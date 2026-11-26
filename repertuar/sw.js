@@ -6,6 +6,11 @@
 
 var SURUM = 'repertuar-v23';
 
+/* ONEK, SURUM'den TURETILIYOR, elle yazilmiyor: elle yazilsaydi surum adi
+   degistiginde onek geride kalir ve temizlik SESSIZCE hicbir seyi silmez
+   olurdu -- eski onbellekler birikirdi. */
+var ONEK = SURUM.replace(/v\d+$/, '');
+
 var DOSYALAR = [
   './',
   './index.html',
@@ -49,9 +54,16 @@ self.addEventListener('install', function (o) {
 self.addEventListener('activate', function (o) {
   o.waitUntil(
     caches.keys().then(function (adlar) {
-      return Promise.all(adlar.map(function (ad) {
-        if (ad !== SURUM) return caches.delete(ad);      // eski damga temizlenir
-      }));
+      /* YALNIZ KENDI KOVALARIMIZ. Onceden `ad !== SURUM` deniyordu ve
+         `caches` KOKEN genelindedir, klasore ozel degil: meteotr06.github.io
+         uzerinde portal, hesap, kahve, muhasebe, arsa, kur-pusulasi da var.
+         Bu yuzden Repertuar her surum degisiminde KARDES UYGULAMALARIN
+         cevrimdisi onbellegini siliyordu. Hicbir hata gorunmez; kullanici
+         sonra Hava Durumu'nu internetsiz acar ve calismaz. Sekiz uygulamada
+         kapatilan sinif (02 ve hesap boyle yapiyor), 13 atlanmis. */
+      return Promise.all(adlar
+        .filter(function (ad) { return ad !== SURUM && ad.indexOf(ONEK) === 0; })
+        .map(function (ad) { return caches.delete(ad); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
