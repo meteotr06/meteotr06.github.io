@@ -12,7 +12,7 @@ const GELEN=()=>BULUNANLAR().filter(w=>!D.ogr[w.k]||GUN()>=D.ogr[w.k].g);
 // 28 kelime bitince: bulunanlar sozlukte kalir, siradaki 28 kelime yerlere rastgele dagilir. 19. turdan sonra basa doner.
 function yeniTur(){ if(HEPSI()<TOPLAM())return; for(const w of TURKEL[havuzNo(D.tur)])D.eski.add(w.k); kaydet(); D.tur++;D.toh=Math.floor(Math.random()*2**31);D.ana=0;D.acik=0;D.bul=new Set();D.dur=0;D.s=0;D.hz=-1; for(const s of SAHNELER)if(s.ham)birak(s); turKur(D.tur,D.toh); for(const s of SAHNELER){s.v=VARLIK.yer[s.ad].bilgi;s.plan=s.plang=null} D.gor.gordu=D.tur; kayitYaz(PAKETLE()); ses("bravo"); window.TUMU=arkaYukle(); git("mektup") }
 function git(f){ try{if(f!=="yol"&&!history.state?.ic)history.pushState({ic:1},"");else if(f==="yol"&&history.state?.ic&&!D.geri)history.back()}catch(e){} window.speechSynthesis?.cancel(); D.degis=performance.now(); if(!SAHNEDE.has(D.faz))D.girT=D.T; D.faz=f; D.t=0; D.kapa=null; D.et=null; D.acT=null; if(f!=="yakin")D.th=null;
-  if(f==="mektup")mektupKur(); if(f==="plan"){D.tBekle=0;ses("cevir",.6)} if(f==="merak")D.balonSes=0; if(f==="gir")N.gor=0; if(f==="yol"){D.git=-1;D.kap=-1;D.yukHata=0;N.gor=0;D.gelen=BULUNANLAR().length>2?GELEN().length:0;if(D.dur>D.acik)D.dur=kis(D.acik,0,SON())} muzik();ortam() }
+  if(f==="mektup")mektupKur(); if(f==="plan"){D.tBekle=0;ses("cevir",.6)} if(f==="merak")D.balonSes=0; if(f==="gir")N.gor=0; if(f==="yol"){D.git=-1;D.kap=-1;D.yukHata=0;N.gor=0;D.gelen=BULUNANLAR().length>2?GELEN().length:0;if(D.dur>D.acik)D.dur=kis(D.acik,0,SON())} muzik();ortam(); if(D.kisiDeg&&f!=="kisi"){D.kisiDeg=0;window.TUMU=arkaYukle()} }
 function yereGit(i){ if(i>SON()||i>D.acik)return; ses("tik");sesBaslat(); D.hedef=D.dur=i;D.git=D.t;D.yukHata=0;D.hz=-1;hazirla(i).then(()=>{D.hz=i},()=>{if(D.faz==="yol"&&D.hedef===i){D.git=-1;D.yukHata=1}}) }
 function durakSec(i){ if(D.git>=0)return; if(i>D.acik){uyar(`Önce ${SAHNELER[D.acik].icin} 3 kelime bul.`,i);return} ses("tik"); D.dur=i; D.yukHata=0 }
 function ekranAc(f){ ses("tik");sesBaslat();git(f);if(f==="hatirla")hatirlaBasla();if(f==="sozluk")sozlukCiz() }
@@ -25,7 +25,7 @@ function adim(dt){ D.T+=dt; D.t+=dt; if(D.tBekle!=null)D.tBekle+=dt; const f=D.f
   else if(f==="merak"&&(D.balonSes===0&&D.t>.3||D.balonSes===1&&D.t>1.2)){D.balonSes++;ses("pop")}
   if(D.faz==="kes"){kesAdim(dt);arkadasAdim(dt)} else if(D.faz==="yakin"){if(D.yur)yAdim(D,dt);if(N.gor)arkadasAdim(dt);if(D.kapa!=null&&D.t-D.kapa>.45){D.kapa=null;D.sec=null;const y=D.yeni;D.yeni=false;git("kes");D.dokT=D.T;if(y&&BULUNAN(D.s)===HER(D.s)){ses("bravo");D.tam=D.T}}} }
 const BAKIS=()=>"_"+(SAHNELER[D.s].v?.bakis||"yukari");
-function hareket(){ const s=D.t,f=D.faz,yon=BAKIS(),V=D.v,seri=(a,fps,t,don)=>{if(!V.seri[a])a="bekle_karsi";const n=V.seri[a].n,k=Math.floor(Math.max(0,t)*fps);return[a,don?k%n:Math.min(n-1,k)]};
+function hareket(){ const s=D.t,f=D.faz,yon=BAKIS(),V=D.v,seri=(a,fps,t,don)=>{if(!V.og[a]?.im[0]&&V.seri["bekle"+yon])a="bekle"+yon;const n=V.seri[a].n,k=Math.floor(Math.max(0,t)*fps);return[a,don?k%n:Math.min(n-1,k)]};
   if(f==="gir"){ const G=yGir(V,yon); return s<G.n?G.oku(s):{x:DURX,k:seri("bak"+yon,24,s-G.n)} }
   if(f==="plan"||f==="merak"&&s<.25)return{x:DURX,k:seri("bekle"+yon,15,D.tBekle,1)};
   if(f==="merak"){ const t=s-.25; return t<4?{x:DURX,k:seri("dusun"+yon,15,t)}:{x:DURX,k:seri("bekle"+yon,15,t-4,1)} }
@@ -113,14 +113,16 @@ function yolCiz(){ const i=D.dur,s=SAHNELER[i],bek=D.git>=0&&D.hz!==D.hedef&&D.t
     yaz("#gitD",D.yukHata?"Açılmadı. Yeniden dene":bek&&YUZDE(D.hedef)<100?`Yükleniyor… %${YUZDE(D.hedef)}`:D.git>=0?"Yoldayım…":s.git); yaz("#mkAd",bitti?"Mektup tamam, aç ve oku":D.ana>SON()?"Mektubu oku":D.tur+". mektup"); yaz("#mkSay",`${HEPSI()} / ${TOPLAM()} kelime`); $("#mkDol").style.width=100*HEPSI()/TOPLAM()+"%"; $("#mkSer").classList.toggle("parla",bitti); const g=$('#alt [data-ekran="hatirla"] u'); g.hidden=!D.gelen; g.textContent=D.gelen>9?"9+":D.gelen }
   const k=$("#mini"),w=k.clientWidth,h=k.clientHeight,q=Math.min(3,(devicePixelRatio||1)*MK); if(!w)return; if(k.width!==Math.round(w*q)||k.height!==Math.round(h*q)){k.width=Math.round(w*q);k.height=Math.round(h*q)} const g=k.getContext("2d"),z=Math.max(w/HERO.en,h/HERO.boy),V=D.v; g.setTransform(q,0,0,q,0,0); g.clearRect(0,0,w,h);
   let mx=1410+DURX*PXM,kr=yDurus({v:V}); if(D.git>=0){const m=(D.t-D.git)*60*TEMPO,sag=HERO.x0+HERO.en+190,sol=HERO.x0-190;mx+=m/64*V.adim*PXM;while(mx>sag)mx-=sag-sol;kr=["yuru",Math.floor(m)%64];YK.v=V;yBas(YK,kr,.4)}
-  kisiBas(g,V.og[kr[0]],kr[1],(w-HERO.en*z)/2+(mx-HERO.x0)*z,h-HERO.boy*z+(AYAK-HERO.y0)*z,V.metre*PXM*z) }
+  let S=V.og[kr[0]],fr=kr[1],ol=V.metre*PXM*z; if(!S?.im[0]){const q=kucukAl(OYUNCU[V.ad].kucuk);S={...q,dosya:[1],im:q.im||[]};fr=D.git>=0?fr>>1:17;ol*=V.seri.yuru.ay/q.ay}          // buyuk kareler inene dek kucuk serit
+  kisiBas(g,S,fr,(w-HERO.en*z)/2+(mx-HERO.x0)*z,h-HERO.boy*z+(AYAK-HERO.y0)*z,ol) }
 
 // ---------- karakter secme: dort ogrenci kendi karesinde yurur
+const kucukAl=S=>{if(!S.yol){S.yol=1;GOM(S.dosya).then(im=>{S.im=[im]},()=>{S.yol=0})}return S};
 const KSEC=[["erkek",true],["erkek",false],["kiz",true],["kiz",false]].filter(([k,c])=>OYUNCU[k+(c?"_canta":"")]), KSECO=i=>OYUNCU[KSEC[i][0]+(KSEC[i][1]?"_canta":"")].kucuk;
 function kisiCizEkran(){ const L=$("#kisiL"); if(!L.children.length){L.innerHTML=KSEC.map(([k,c],i)=>`<button class="ks" data-kisi="${i}"><canvas></canvas><b>${k==="kiz"?"Kız":"Erkek"}</b><i>${c?"çantalı":"çantasız"}</i></button>`).join("")}
-  const sk=D.kisi||"erkek"; [...L.children].forEach((e,i)=>{ const S=KSECO(i),sec=KSEC[i][0]===sk&&KSEC[i][1]===D.canta; if(!S.yol){S.yol=1;GOM(S.dosya).then(im=>{S.im=[im]},()=>{S.yol=0})} if(String(sec)!==e.getAttribute("aria-pressed")){e.classList.toggle("sec",sec);e.setAttribute("aria-pressed",sec)}
+  const sk=D.kisi||"erkek"; [...L.children].forEach((e,i)=>{ const S=KSECO(i),sec=KSEC[i][0]===sk&&KSEC[i][1]===D.canta; kucukAl(S); if(String(sec)!==e.getAttribute("aria-pressed")){e.classList.toggle("sec",sec);e.setAttribute("aria-pressed",sec)}
     const t=e.firstChild,w=t.clientWidth,h=t.clientHeight,q=Math.min(3,(devicePixelRatio||1)*MK); if(!w)return; if(t.width!==Math.round(w*q)||t.height!==Math.round(h*q)){t.width=Math.round(w*q);t.height=Math.round(h*q)} const g=t.getContext("2d"); g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h); if(S.im)kisiBas(g,{...S,dosya:[1]},sec&&!AZ?Math.floor(D.T*30*TEMPO)%S.n:0,w/2,h-8,(h-14)/S.ay) }) }
-async function kisiSec(i){ const[k,c]=KSEC[i]; ses("tik"); D.kisi=k;D.canta=c; const V=oyuncu(KISI_AD()); kaydet(); try{await V.al(TEMEL)}catch(e){return} if(oyuncu(KISI_AD())!==V||D.v===V)return; D.v=V;N.v=null;D.hz=-1;window.TUMU=arkaYukle() }
+function kisiSec(i){ const[k,c]=KSEC[i]; ses("tik"); D.kisi=k;D.canta=c; const V=oyuncu(KISI_AD()); kaydet(); D.kisiDeg=1; if(D.v!==V){D.v=V;N.v=null;D.hz=-1;arkaNo++} }          // resimler ekrandan cikinca iner: denenen her ogrenci inmesin
 
 // ---------- cizim ve arayuz
 function ciz(){ if(SAHNEDE.has(D.faz)){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,c.width,c.height); const ol=c.height/VH; x.setTransform(ol,0,0,ol,c.width/2-540*ol,-Y0*ol); const f=D.faz,t=D.t;
@@ -157,7 +159,7 @@ document.addEventListener("click",e=>{ if(performance.now()-(D.degis??-999)<300&
   else if(q("[data-oku]")){const w=KEL.get(D.faz==="yakin"?D.sec.k:SAHNELER[D.s].kelime);soyle(kucult(w.k)+". "+w.anlam)}
   else if(k=q("[data-dinle]"))soyle(kucult(k.dataset.dinle)); else if(k=q("[data-kart]")){ses("tik",.6);kartAc(k)} else if(k=q("[data-sek]")){SEK=k.dataset.sek;ses("tik",.6);sozlukCiz();$("#szL").scrollTop=0}
   else if(k=q("[data-tah]"))tahminSec(+k.dataset.tah); else if(k=q("[data-sik]"))sikSec(+k.dataset.sik); else if(k=q("[data-h]")){if(k.dataset.h==="yeni")hatirlaBasla();else{D.degis=performance.now();D.q.i++;D.q.c=-1;ses(D.q.i>=D.q.L.length?"bravo":"tik");hatirlaCiz()}}
-  else if(k=q("[data-kisi]"))kisiSec(+k.dataset.kisi); else if(q("#kisiD")){if(!D.kisi){D.kisi="erkek";kaydet()}ses("tik");git("yol");window.TUMU=arkaYukle()} else if(q("#mkSer")){ses("tik");sesBaslat();git("mektup")} else if(q("#geri")){ses("tik");git("yol")}
+  else if(k=q("[data-kisi]"))kisiSec(+k.dataset.kisi); else if(q("#kisiD")){if(!D.kisi){D.kisi="erkek";kaydet()}ses("tik");D.kisiDeg=1;git("yol")} else if(q("#mkSer")){ses("tik");sesBaslat();git("mektup")} else if(q("#geri")){ses("tik");git("yol")}
   else if(k=q("[data-gonder]"))gonder(k); else if(k=q("[data-ekran]")){if(k.dataset.ekran!==D.faz)ekranAc(k.dataset.ekran)}
   else if(q("#gitD")){if(D.git<0)yereGit(D.dur)} else if(k=q("[data-durak]"))durakSec(+k.dataset.durak); else if(q("#devam"))devam(); else if(q("#ipucu"))ipucu(); else if(q("#sol,#sag")){D.dokT=D.T;sesBaslat();yuruHedef(D.bx+(q("#sag")?1.7:-1.7))}
   else if(q("#sira")){ses("tik");if(HEPSI()<TOPLAM()&&D.s<SON()){const i=D.s+1;git("yol");D.dur=i;yereGit(i)}else git(D.ana>SON()?"mektup":"yol")}
