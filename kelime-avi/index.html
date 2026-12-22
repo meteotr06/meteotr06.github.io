@@ -118,6 +118,8 @@ canvas.tb{display:block;height:46px;max-width:100%;object-fit:contain;object-pos
 #mkYazi{width:100%;max-width:430px;background:linear-gradient(176deg,#f6eed8,#eadfc2);color:#33281c;border-radius:5px;padding:24px 24px 20px;box-shadow:0 16px 34px rgba(0,0,0,.42);font:italic 21px/1.62 Georgia,"Noto Serif",serif;transform:rotate(-.7deg)}#mkYazi p+p{margin-top:8px}#mkYazi b{color:#9b2c14;font-weight:700}#mkYazi .imza{text-align:right}
 .mk{font:inherit;font-weight:700;color:#1d5b41;border-bottom:3px dotted #1d5b41;padding:3px 2px}.mk.ac{border-bottom-style:solid;background:rgba(29,91,65,.12)}
 #mkD{width:100%;max-width:430px;display:grid;gap:10px}
+.iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}.iki .dugme{font-size:16px;width:100%;padding:12px 4px 14px}
+.basik #mektup{padding:12px var(--kenar);gap:10px}.basik #mkUst{font-size:20px}.basik #mkYazi{font-size:19px;line-height:1.46;padding:14px 20px 12px}.basik #mkAlt{font-size:17px}.basik #mkD{gap:8px}
 /* genis ekran: bilgisayar ve yan cevrilmis telefon */
 .genis #panel{left:auto;right:0;top:0;bottom:0;max-height:none;width:390px;border-top:0;border-left:8px solid #8a5c35;box-shadow:-10px 0 26px rgba(8,14,10,.38);padding:22px}
 .genis #panel:not(.th)::before,.genis #panel::after,.genis #panel.th::before{content:"";margin:auto}
@@ -131,7 +133,7 @@ canvas.tb{display:block;height:46px;max-width:100%;object-fit:contain;object-pos
 .genis #hatirla .bas,.genis #hIc{width:560px;max-width:100%;margin-left:auto;margin-right:auto}.genis #hIc .dugme{margin-top:8px}
 .genis #sozluk .bas,.genis #ara,.genis .sekme{width:720px;max-width:100%;margin-left:auto;margin-right:auto}.genis #szL{width:calc(720px + 2*var(--kenar));max-width:100%;margin-left:auto;margin-right:auto}
 .genis #kisiL{grid-template:1fr/repeat(4,1fr);gap:16px}.genis #kisiD{width:360px;margin:0 auto}
-.orta .dur .res{aspect-ratio:1.6}.kisa{--altb:62px}.kisa .sayfa{padding-top:12px;gap:9px}.kisa #alt button{gap:1px}.kisa #alt u{font-size:16px;height:24px;line-height:22px;min-width:24px;border-radius:12px;top:2px}.kisa #yolEkran{row-gap:9px}.kisa #duraklar{grid-template-columns:repeat(5,1fr);gap:8px}.kisa .dur .res{aspect-ratio:1}
+.orta .dur .res{aspect-ratio:1.6}.kisa{--altb:62px}.kisa .sayfa{padding-top:12px;gap:9px}.kisa #mektup{padding:10px var(--kenar);gap:9px}.kisa #mkUst{font-size:19px;max-width:620px}.kisa #mkYazi{max-width:620px;font-size:18px;line-height:1.5;padding:14px 22px 12px}.kisa #mkAlt{font-size:17px;max-width:620px}.kisa #mkD{max-width:620px}.kisa #alt button{gap:1px}.kisa #alt u{font-size:16px;height:24px;line-height:22px;min-width:24px;border-radius:12px;top:2px}.kisa #yolEkran{row-gap:9px}.kisa #duraklar{grid-template-columns:repeat(5,1fr);gap:8px}.kisa .dur .res{aspect-ratio:1}
 </style></head><body>
 <div id="ekran"><canvas id="tuval" role="img" aria-label="Oyun sahnesi"></canvas>
 <div id="tasarim"><div id="balon" hidden><div class="ic"><span id="balonYazi"></span><div id="sez"></div></div><i class="n1"></i><i class="n2"></i></div></div>
@@ -167,5 +169,5 @@ canvas.tb{display:block;height:46px;max-width:100%;object-fit:contain;object-pos
   <button data-ekran="hatirla"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.300h-4.300"/></svg>Tekrar<u hidden></u></button>
   <button data-ekran="kisi"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>Karakter</button></nav>
 </div><div id="kapanis" hidden></div></div>
-<script src="veri.js?s=c5fc1904"></script><script src="ekler.js?s=c5fc1904"></script><script src="sozluk.js?s=c5fc1904"></script><script src="havuz.js?s=c5fc1904"></script><script src="tur.js?s=c5fc1904"></script><script src="oyuncu.js?s=c5fc1904"></script><script src="varlik/varlik.js?s=c5fc1904"></script><script src="kelime.js?s=c5fc1904"></script><script src="yuru.js?s=c5fc1904"></script><script src="ses.js?s=c5fc1904"></script><script src="sahne.js?s=c5fc1904"></script><script src="film.js?s=c5fc1904"></script>
+<script src="veri.js?s=cda431b0"></script><script src="ekler.js?s=cda431b0"></script><script src="sozluk.js?s=cda431b0"></script><script src="havuz.js?s=cda431b0"></script><script src="tur.js?s=cda431b0"></script><script src="oyuncu.js?s=cda431b0"></script><script src="varlik/varlik.js?s=cda431b0"></script><script src="kelime.js?s=cda431b0"></script><script src="yuru.js?s=cda431b0"></script><script src="ses.js?s=cda431b0"></script><script src="sahne.js?s=cda431b0"></script><script src="film.js?s=cda431b0"></script>
 </body></html>
