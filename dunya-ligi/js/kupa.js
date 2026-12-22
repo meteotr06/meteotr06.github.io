@@ -12,7 +12,7 @@
    - 8 ve üstünde seri başı (ölçüt 5): sıralamanın üst yarısı (P/2) A torbası, kalanlar B; bay en üst seri başlarına; A torbası ilk turda kendi içinde eşleşmez. 4-7 kulüpte düz kura.
    - Ev sahibi kura sırasıyla, küçük kulübe ev hakkı YOK (ölçüt 6 varsayılanı).
    Saf modül: rastgelelik tohumdan, aynı girdi aynı sonucu verir. Takvim, ödül, kasa, moral burada YAPILMAZ. */
-import { tohumla, uretec } from './simulasyon.js?v=1797966499';
+import { tohumla, uretec } from './simulasyon.js?v=1797972897';
 
 export const KUPA = Object.freeze({ penaltiBasari: 0.75, penaltiGuc: 0.03, gucOlcek: 20, uzatmaPay: 30 / 90, seriAtis: 5, seriBasiEnAz: 8 });
 

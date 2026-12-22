@@ -21,9 +21,9 @@
    EKRAN METNINDE KESME ISARETI YOK (bkz. turkce-kesme-tuzagi).
    ══════════════════════════════════════════════════════════════════ */
 
-import { sezonNeti } from './merkez.js?v=1797966499';
-import { haberKapisi } from './haber-kapisi.js?v=1797966499';
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797966499';
+import { sezonNeti } from './merkez.js?v=1797972897';
+import { haberKapisi } from './haber-kapisi.js?v=1797972897';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797972897';
 
 export const GONDERENLER = {
   mac: 'Maç Raporu',

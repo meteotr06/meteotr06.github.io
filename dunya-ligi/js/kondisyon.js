@@ -46,12 +46,12 @@
 // degiliz: 15 kisilik kadroda 0,6/mac kadroyu bitirir, projenin kendi
 // notu da "0,15-0,20 tarafinda kalin" diyor (belge/OYUN-SISTEMLERI.md:552).
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797966499';
-import { keskinlikCarpani } from './keskinlik.js?v=1797966499';
-import { cezaliMi } from './ceza.js?v=1797966499';
-import { tdSakatlikKati, tdToparlanmaEki, tdYargiHatasi } from './teknikdirektor.js?v=1797966499';
-import { tavirAyari, yorgunlukPayi, tavirSecimi, tavirAcikMi } from './tavir.js?v=1797966499';
-import { ilkOnbir, takimGucu, uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797972897';
+import { keskinlikCarpani } from './keskinlik.js?v=1797972897';
+import { cezaliMi } from './ceza.js?v=1797972897';
+import { tdSakatlikKati, tdToparlanmaEki, tdYargiHatasi } from './teknikdirektor.js?v=1797972897';
+import { tavirAyari, yorgunlukPayi, tavirSecimi, tavirAcikMi } from './tavir.js?v=1797972897';
+import { ilkOnbir, takimGucu, uretec, tohumla } from './simulasyon.js?v=1797972897';
 
 /**
  * kurallar.js icindeki VARSAYILAN_KURALLAR'a `kondisyon:` anahtari olarak
@@ -1772,7 +1772,7 @@ export function sezonuSifirla(lig, kurallar) {
 
 /**
  * BAGIMSIZ SINAMA (K-22). Tarayici konsolunda kosturulur:
- *   import('./js/kondisyon.js?v=1797966499').then(m => console.table(m.kondisyonSinamasi().satirlar))
+ *   import('./js/kondisyon.js?v=1797972897').then(m => console.table(m.kondisyonSinamasi().satirlar))
  *
  * DONUS: { tumu, gecti, basarisiz, satirlar } — js/gelisim.js gelisimiSina
  * ile AYNI bicim. Her satir { ad, beklenen, gercek, gecti, not }.

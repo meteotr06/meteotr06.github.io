@@ -11,12 +11,12 @@
 //
 // Boylece en iyi serbest oyuncuyu "en hizli tiklayan" degil, "sirasi gelen" alir.
 
-import { ulkeSiniri, kulupSiniri, eskiOyuncuEngeli } from './ulke.js?v=1797966499';
-import { mevkiGrubu } from './veri.js?v=1797966499';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797966499';
-import { borcDurumu } from './borc.js?v=1797966499';
-import { tohumla, uretec } from './simulasyon.js?v=1797966499';
-import { serbestAlisFiyati, serbestSatisFiyati } from './ekonomi.js?v=1797966499';
+import { ulkeSiniri, kulupSiniri, eskiOyuncuEngeli } from './ulke.js?v=1797972897';
+import { mevkiGrubu } from './veri.js?v=1797972897';
+import { harcanabilirKasa } from './sezonprimi.js?v=1797972897';
+import { borcDurumu } from './borc.js?v=1797972897';
+import { tohumla, uretec } from './simulasyon.js?v=1797972897';
+import { serbestAlisFiyati, serbestSatisFiyati } from './ekonomi.js?v=1797972897';
 
 /* TURKCE SAYI (24 Kas): '46.4' Turkcede binlik ayraci gibi okunur; ondalik VIRGUL. */
 const virgul = x => String(Math.round((Number(x) || 0) * 1000) / 1000).replace('.', ',');   // ret sebebi TAM yazilir: yuvarlaninca iki sayi esit gorunuyordu

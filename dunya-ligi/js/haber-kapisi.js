@@ -15,7 +15,7 @@
    denetim olmaz. Olasilik hesabi da kendi (ayri kesme sinirli) Poisson'u.
    ══════════════════════════════════════════════════════════════════ */
 /* 22 Ara: kural kaynagi (uretici degil). Gosterilen olasiligin lambda katsayisi (simulasyon.beklentiKati) buradan KENDI okunur. */
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797966499';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797972897';
 
 export const KALIPLAR = ['mac', 'sakatlik', 'iyilesme', 'ceza', 'kasa', 'odul', 'borc', 'olay',
   'skor', 'surpriz', 'hattrick', 'sonDakika', 'kart', 'transfer', 'lider', 'hoca'];

@@ -3,10 +3,10 @@
    Yapay kulup emeklilik yasina gelen oyuncusunu birakir, yerine HAVUZDAKI GERCEK genci alir (uydurma oyuncu YOK, K-DL4). Parasi varsa oder.
    Yerine genc bulunamazsa oyuncu kalir: kadro asla eksilmez, kalecisiz kalmaz. Kullanicinin (insan menajerin) oyuncusuna DOKUNULMAZ; karar onun.
    Kural: gelisim.emeklilikYasi (0 = kapali), gelisim.emeklilikUygula. Belirlenimci: zar yok. */
-import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=1797966499';
-import { serbestAlisFiyati } from './ekonomi.js?v=1797966499';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797966499';
-import { ulkeSiniri, kulupSayisi } from './ulke.js?v=1797966499';
+import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=1797972897';
+import { serbestAlisFiyati } from './ekonomi.js?v=1797972897';
+import { harcanabilirKasa } from './sezonprimi.js?v=1797972897';
+import { ulkeSiniri, kulupSayisi } from './ulke.js?v=1797972897';
 
 /** Genc yasi kademeleri: once 20 ve alti; havuzda kalmadiysa yukari cikilir. */
 export const GENC_YAS = [20, 22, 24, 27];

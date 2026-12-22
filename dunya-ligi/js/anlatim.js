@@ -1,7 +1,7 @@
 // MAC ANLATIMI (24 Kasim 2026 gece) — cumleler 10 gorevli + bagimsiz denetmen dalgasindan (ICERIK-TASLAK-24KAS.json), mekanik
 // denetimden gecti: kesme yok, yer tutucuya ek yok, uydurma olay yok. Sayilar ve adlar MAC KAYDINDAN; ayni mac hep ayni cumle.
 
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
 
 export const BANKA = {
   acilis: [

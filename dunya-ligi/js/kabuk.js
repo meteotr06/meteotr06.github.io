@@ -28,7 +28,7 @@ const AY_FAVORI = 'dunyaligi.favoriler';
 const AY_SON_SAYFA = 'dunyaligi.sonSayfa';
 
 /** En cok kac favori tutulur (FM26 yuksek cozunurlukte 12 veriyor). */
-import { aramaAnahtari, oyuncuSuzgeci } from './arama.js?v=1797966499';
+import { aramaAnahtari, oyuncuSuzgeci } from './arama.js?v=1797972897';
 export const FAVORI_ENCOK = 12;
 
 /* ───────────────────────────────────────────────────────────────────

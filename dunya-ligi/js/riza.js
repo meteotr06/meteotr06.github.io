@@ -16,10 +16,10 @@
 //   T-1 (24 Kas): kart etkisi surekli + isaretli, gorusme zari; en uygun kartla ~%70 (olculdu).
 // Esiklerin hepsi TAHMIN (OLCULMEDI); kurallar.transfer.riza ile ezilir.
 
-import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=1797966499';
-import { fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=1797966499';
-import { sozAyari } from './soz.js?v=1797966499';
-import { karakter } from './kisilik.js?v=1797966499';
+import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=1797972897';
+import { fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=1797972897';
+import { sozAyari } from './soz.js?v=1797972897';
+import { karakter } from './kisilik.js?v=1797972897';
 
 export const VARSAYILAN_RIZA = {
   hirsAgirligi: 1.0,     // guc farki x hirs

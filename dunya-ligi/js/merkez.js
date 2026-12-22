@@ -5,10 +5,10 @@
 // KURAL: HICBIR SAYI URETILMEZ. Veriyi uygulama.js verir (motorun kendi islevleri); kayitta yoksa satir CIZILMEZ ya da sebebi yazilir.
 // EKRAN METNINDE KESME ISARETI YOK.
 
-import { sezonKasaSatirlari } from './lig.js?v=1797966499';
-import { soyunmaHaritasi, haritaCumlesi } from './soyunma-haritasi.js?v=1797966499';
-import { yuzSvg } from './duygu.js?v=1797966499';
-import { kacis, hexRgb, karsitlikOrani } from './kabuk.js?v=1797966499';
+import { sezonKasaSatirlari } from './lig.js?v=1797972897';
+import { soyunmaHaritasi, haritaCumlesi } from './soyunma-haritasi.js?v=1797972897';
+import { yuzSvg } from './duygu.js?v=1797972897';
+import { kacis, hexRgb, karsitlikOrani } from './kabuk.js?v=1797972897';
 
 /* Ileti turu -> etiket + renk belirteci (css/merkez.css). */
 export const ILETI_TURU = {

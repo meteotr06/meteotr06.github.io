@@ -4,10 +4,10 @@
    bazi cevaplar BAHISTIR (sonraki macin sonucuna baglanir) ya da haftalar sonra yeni bir karari tetikler.
    Moral defteri her hafta bastan kuruldugu icin etki birikmez: tavir.js gibi GECMISTEN hesaplanir (pencere MAC sayar).
    Kayit lig.kararDefteri = { sezon, siklik, hafta, acik, bahis:[], zincir:[], gecmis:[], etki:[] }. Defter yoksa hicbir sey yapmaz. SAF + TOHUMLU. */
-import { gucCarpani, moralAcikMi } from './moral.js?v=1797966499';
-import { karakter } from './kisilik.js?v=1797966499';
-import { dkHarita } from './soyunma.js?v=1797966499';
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { gucCarpani, moralAcikMi } from './moral.js?v=1797972897';
+import { karakter } from './kisilik.js?v=1797972897';
+import { dkHarita } from './soyunma.js?v=1797972897';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
 
 export const SIKLIK = { kapali: 0, az: 0.2, normal: 0.55 };   /* bir haftada karar cikma ihtimali */
 const YUK = 14, DUS = 7, yv = x => Math.round(x * 100) / 100;

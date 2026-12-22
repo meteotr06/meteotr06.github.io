@@ -1,19 +1,19 @@
 /* SEZON ZINCIRI — TEK KAPI (15 Ara 2026). Sezon kapanisi ve yeni sezona gecis eskiden uygulama.js icinde, ekran kodunun arasinda duruyordu;
    yeni arayuz (tasarim-7) ayni zinciri ikinci kez yazsaydi iki kopya zamanla ayrisirdi. Sira ve korumalar AYNEN tasindi (sezon_gecis.py ile
    gercek sezon sonu kayitlarinda once/sonra ayni cikti). DOM'a dokunmaz, depoya yazmaz. */
-import { puanDurumu, sezonGeliriDagit } from './lig.js?v=1797966499';
-import { sezonuIsle, ligiGiydir } from './gelisim.js?v=1797966499';
-import { sezonuSifirla as kondisyonSezonuSifirla } from './kondisyon.js?v=1797966499';
-import { sezonuSifirla as antrenmanSezonuSifirla } from './antrenman.js?v=1797966499';
-import { sezonuSifirla as cezaSezonuSifirla } from './ceza.js?v=1797966499';
-import { siraySifirla } from './waiver.js?v=1797966499';
-import { sezonuArsivle, sonrakiSezonAdi } from './kulup-tarihi.js?v=1797966499';
-import { emeklilikIsle } from './emeklilik.js?v=1797966499';
-import { kutuyaEkle, emeklilikIletisi } from './gelenkutusu.js?v=1797966499';
-import { gelirleriYaz } from './katilim.js?v=1797966499';
-import { fiksturUret } from './fikstur.js?v=1797966499';
-import { sozlesmeHazirla, sozlesmeSezonu, sozlesmeIletisi } from './sozlesme.js?v=1797966499';
-import { keskinlikSezonuSifirla } from './keskinlik.js?v=1797966499';
+import { puanDurumu, sezonGeliriDagit } from './lig.js?v=1797972897';
+import { sezonuIsle, ligiGiydir } from './gelisim.js?v=1797972897';
+import { sezonuSifirla as kondisyonSezonuSifirla } from './kondisyon.js?v=1797972897';
+import { sezonuSifirla as antrenmanSezonuSifirla } from './antrenman.js?v=1797972897';
+import { sezonuSifirla as cezaSezonuSifirla } from './ceza.js?v=1797972897';
+import { siraySifirla } from './waiver.js?v=1797972897';
+import { sezonuArsivle, sonrakiSezonAdi } from './kulup-tarihi.js?v=1797972897';
+import { emeklilikIsle } from './emeklilik.js?v=1797972897';
+import { kutuyaEkle, emeklilikIletisi } from './gelenkutusu.js?v=1797972897';
+import { gelirleriYaz } from './katilim.js?v=1797972897';
+import { fiksturUret } from './fikstur.js?v=1797972897';
+import { sozlesmeHazirla, sozlesmeSezonu, sozlesmeIletisi } from './sozlesme.js?v=1797972897';
+import { keskinlikSezonuSifirla } from './keskinlik.js?v=1797972897';
 
 /** Son hafta oynandiktan sonra bir kez: gelisim islenir ve oyunculara giydirilir, siralama odulu dagitilir. Ikinci cagri bir sey yapmaz (iki islev de sezonu damgalar). */
 export function sezonuKapat(lig, kurallar) {
@@ -65,10 +65,10 @@ export function yeniSezonuAc(lig, kurallar, { havuz = null, disSahip = null, sez
     Önce yalnız tarayıcı ölçümü (sezon_gecis.py) vardı; ana sınamada hiç koşmuyordu. */
 export async function sezonZinciriSinamasi() {
   const s = [], ok = (ad, g, ayrinti) => s.push({ ad, gecti: !!g, ayrinti: String(ayrinti == null ? '' : ayrinti) });
-  const { sentetikHavuz } = await import('./prim-olcum.js?v=1797966499');
-  const { VARSAYILAN_KURALLAR } = await import('./kurallar.js?v=1797966499');
-  const { ligKur, kadroCek, haftaOynat } = await import('./lig.js?v=1797966499');
-  const { uretec, tohumla } = await import('./simulasyon.js?v=1797966499');
+  const { sentetikHavuz } = await import('./prim-olcum.js?v=1797972897');
+  const { VARSAYILAN_KURALLAR } = await import('./kurallar.js?v=1797972897');
+  const { ligKur, kadroCek, haftaOynat } = await import('./lig.js?v=1797972897');
+  const { uretec, tohumla } = await import('./simulasyon.js?v=1797972897');
   const havuz = sentetikHavuz('sezon-zinciri');
   const kur = JSON.parse(JSON.stringify(VARSAYILAN_KURALLAR)); kur.sezon = '2026-27';
   const lig = ligKur({ ad: 'Sinama FK', kisa: 'SIN' }, kadroCek(havuz.oyuncular, new Set(), kur, uretec(tohumla('sz-ben'))), havuz, kur, 8);

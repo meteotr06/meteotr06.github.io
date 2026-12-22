@@ -4,7 +4,7 @@ import { K, OYUNCU, S, enUzunSeri, esc, kaydet, kaliplar, sampiyonluk, ligKalibi
 import { IK } from './cizim.js';
 import { ESIK, FDESEN, FM_VARSAYILAN, FORMA_DESEN, NUMARA_TIP, eskidenFm, formaP, pKit, depKit, depOneri, formaFark, formaKucuk, formaTuval, gozFark, kit, macKiti, numara, numaraOkunur, numaraVer, numaralar } from './gorsel.js';
 import { $, $$, E, EY, bildir, canlandir, sayfaAc, sayfaKapat, soyad, titre, ITIS } from './ekran.js';
-import { statCiz, statHazir } from './stat.js';
+import { statCiz, statHazir, statAn } from './stat.js';
 import { ALAN, HARF, KENAR, SEKIL, SIMGE, SIMGE_ODUL, armaTuval, tarifTam } from './armaci.js';
 import { tik } from './ses.js';
 
@@ -101,9 +101,14 @@ export function takimKurAc(ilk) {
       <div class="sy-ic tk-form" id="tkIc"></div><div class="tk-alt"><button class="hap ince" data-e="tkzar">Karıştır</button><button class="hap genis" data-e="tkkaydet">${ilk ? 'Kariyere başla' : 'Kaydet'}</button></div></div>`, 'takimkur');
   onizle(true); statHazir().then(() => t && statYaz());
 }
+/* 22 Ara gece (Opus, telefon hızı): pencere açılınca stadyum İKİ kez çiziliyordu (onizle içindeki statYaz + statHazir().then). Stadyum yalnız kulüp ADI ve RENGİne bağlı
+   (stat.js statAn; panolar serit/panoRengi): aynı tuval + boy + statAn için ikinci çizim atlanır; ad/renk değişince yeniden çizilir. Ölçüm: scratchpad stat_say.py */
+let statSon = null;
 function statYaz() {
-  const c = $('#tkStat'); if (!c || !c.clientWidth) return; const d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  const sh = 214, sw = sh * w / h; statCiz(c.getContext('2d'), S.biz, 1300 - sw / 2, 128, sw, sh, w, h); c.setAttribute('aria-label', `Stadın: tribün ve panolarda ${K[S.biz].ad}`);
+  const c = $('#tkStat'); if (!c || !c.clientWidth) return; const d = Math.min(2, devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d);
+  const an = [w, h, statAn(S.biz)].join('|'); if (statSon && statSon.c === c && statSon.an === an) return;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const sh = 214, sw = sh * w / h; statSon = statCiz(c.getContext('2d'), S.biz, 1300 - sw / 2, 128, sw, sh, w, h) ? { c, an } : null; c.setAttribute('aria-label', `Stadın: tribün ve panolarda ${K[S.biz].ad}`);
 }
 async function onizle(ilk, parca = true) {
   if (!t) return; const bas_ = performance.now();

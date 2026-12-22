@@ -6,7 +6,7 @@
 // SAF + KAYITTAN: secim lig.tavirDefteri.secim'de, oynanan tavirlar gecmis'te; sonraki etkiler her hafta GECMISTEN
 // hesaplanir (moral defteri her hafta bastan kuruldugu icin biriktirme yok). Yapay takimlar tavir kullanmaz.
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=1797966499';
+import { gucCarpani, moralAcikMi } from './moral.js?v=1797972897';
 
 export const VARSAYILAN_TAVIR = {
   acik: true,

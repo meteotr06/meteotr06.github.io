@@ -14,9 +14,9 @@
 //   ya da tur siniri asilirsa gorusme KOPAR ve ayni hafta yeniden acilmaz.
 // Butun esikler TAHMIN (OLCULMEDI); kurallar.transfer.pazarlik ile ezilir.
 
-import { yapayHesap, kademeBul, KADEME_METNI, yapayKadroEngeli } from './transfer.js?v=1797966499';
-import { VARSAYILAN_EKONOMI, fiyat } from './ekonomi.js?v=1797966499';
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { yapayHesap, kademeBul, KADEME_METNI, yapayKadroEngeli } from './transfer.js?v=1797972897';
+import { VARSAYILAN_EKONOMI, fiyat } from './ekonomi.js?v=1797972897';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
 
 export const VARSAYILAN_PAZARLIK = {
   enCokTur: 4,         // OLCULMEDI (arastirma onerisi 3-4)

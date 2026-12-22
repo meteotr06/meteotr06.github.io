@@ -42,7 +42,10 @@ EY.kararsec = (arg, b) => {
   if (f.length) { say($('#mrS'), o0, o1, 900); canlandir($('.moral-b u'), [{ transform: `scaleX(${o0 / 100})` }, { transform: `scaleX(${o1 / 100})` }], { duration: 900, fill: 'both' }); }
 };
 /* TEK KARAR KUYRUĞU: cevap bekleyen her şey tek listede (transfer + cevaplı mesaj). Merkez, gelen kutusu ve üstteki sayaç aynı listeyi okur */
-E.kararlar = () => [...(E.pazarKarar?.() || []), ...S.mesajlar.filter(m => m.secenek.length > 1).map(m => ({ e: 'mesaj:' + m.id, ik: m.tur, b: m.baslik, alt: m.kim, et: 'Karar' }))];
+/* 22 Ara gece (Opus, kullanıcı: "kimse bir şey anlamıyor"): alt şeritteki büyük düğme her konuda "Karar ver" diyordu. Artık bekleyenin kim olduğuna göre düz eylem söyler (dg).
+   Sağlık ekibinin sorusu gerçekten bir karar: o "Karar ver" kalır. Bilinmeyen tür de "Karar ver" */
+const KARAR_DG = { oyuncu: 'Konuş', basin: 'Cevap ver', yonetim: 'Cevap ver', taraftar: 'Cevap ver', personel: 'Cevap ver', saglik: 'Karar ver' };
+E.kararlar = () => [...(E.pazarKarar?.() || []), ...S.mesajlar.filter(m => m.secenek.length > 1).map(m => ({ e: 'mesaj:' + m.id, ik: m.tur, b: m.baslik, alt: m.kim, et: 'Karar', dg: KARAR_DG[m.tur] || 'Karar ver' }))];
 E.bilgiler = () => S.mesajlar.filter(m => m.secenek.length <= 1).map(m => ({ e: 'mesaj:' + m.id, ik: m.tur, b: m.baslik, alt: m.kim, et: 'Bilgi' }));
 E.kuyrukSat = x => `<button class="gs ${x.et === 'Karar' ? 'karar' : ''}" data-e="${x.e}"><span class="gi">${IK[x.ik] || IK.kutu}</span><span class="gm"><b>${esc(x.b)}</b><small>${esc(x.alt)}</small></span><em class="${x.et === 'Karar' ? 'kr' : 'bl'}">${x.et}</em><i class="ok">${IK.sag}</i></button>`;
 EY.mesajlar = () => {

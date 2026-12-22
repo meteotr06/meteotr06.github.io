@@ -11,8 +11,8 @@
    - Hastalik SAKATLIK DEGILDIR: sakatlikSayisi artmaz, nuks acilmaz (kondisyon.js donus dalinda bant 'hastalık' denetimi).
    - Kondisyon modulu kapaliysa hastalik da yoktur (kapali modul yok sayilir).
    - Tohumlu: ayni lig tohumu + sezon + hafta -> ayni sonuc. Gizli bagisiklik oyuncu id'sinden, kayda yazilmaz. */
-import { kondisyonAcikMi, kondisyonDefteriHazirla, VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797966499';
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { kondisyonAcikMi, kondisyonDefteriHazirla, VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797972897';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
 
 export const VARSAYILAN_HASTALIK = {
   acik: true,

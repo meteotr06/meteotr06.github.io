@@ -284,3 +284,14 @@ html.az-hareket .oda-pazar .tp-s, html.az-hareket .oda-pazar.giris > * { animati
   .oda-pazar .tp-ls:not(.sir-deger) .tp-s .tp-d { display: none; }
   .oda-pazar .tp-ls:not(.sir-deger) .tp-s .tp-b { align-self: center; }
 }
+/* 22 Ara gece (Opus, kullanıcı: "çok karışık arayüz, kimse bir şey anlamıyor"): telefonda kasa, kadro, taraftar TEK satır; adı üstte küçük, sayı altta.
+   Önce iki satır (96 px) kaplıyordu; 360 px'te ilk ekranda listeden hiç oyuncu görünmüyordu. Ölçüm: _olcum-22ara/karisiklik/pazar_kasa_olc.py */
+@media (max-width: 599px) {
+  .oda-pazar .tp-kasa { gap: 6px; }
+  .oda-pazar .tp-kasa-s { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; padding: 6px 4px; }
+  .oda-pazar .tp-kasa-s span { font-size: 14px; letter-spacing: .06em; }
+  .oda-pazar .tp-kasa-s b { font-size: 22px; white-space: nowrap; }
+  /* dönem bandı: başlık kendi satırında; alt satıra inen yazı "·" ile başlamasın (önce "· Ara transfer dönemi..." diye başlıyordu) */
+  .oda-pazar .tp-bant > p > b { flex-basis: 100%; }
+  .oda-pazar .tp-bant > p > b + span::before { content: none; }
+}

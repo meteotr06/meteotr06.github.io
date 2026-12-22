@@ -1,13 +1,13 @@
 /* MOTOR-2 KOPRUSU (25 Kas 2026): eski motorun KALIBRELI beklentisini (macOynat) alir, maci motor2 ile oyuncu oyuncu oynatir ve
    lig.js'in bekledigi sekilde dondurur. Kural: kurallar.simulasyon.motor === 2 iken kullanilir; varsayilan motor 1 (degismedi).
    Tek kapi: guc, uyum, moral, kondisyon, surpriz hesabi macOynat'ta kalir; burada yeniden yazilmaz. */
-import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=1797966499';
-import { uyumuUygula } from './uyum.js?v=1797966499';
-import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797966499';
-import { dizilisBul } from './dizilis.js?v=1797966499';
-import { yapayPlan } from './mac-plani.js?v=1797966499';
-import { mac2 } from './motor2.js?v=1797966499';
-import { stilKati } from './oyun-stili.js?v=1797966499';
+import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=1797972897';
+import { uyumuUygula } from './uyum.js?v=1797972897';
+import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797972897';
+import { dizilisBul } from './dizilis.js?v=1797972897';
+import { yapayPlan } from './mac-plani.js?v=1797972897';
+import { mac2 } from './motor2.js?v=1797972897';
+import { stilKati } from './oyun-stili.js?v=1797972897';
 
 /** Motor-1 beklentisi -> motor-2 lambda. 3,2 pozisyon x 0,32 cevrim = 1,024; uzatma 3 dk yerine gercege yakin ~8,4 dk oldugu icin
     olculerek 0,925 katina indi (20 sezon, 1.120 mac: 1,024 ile 3,093, x0,907 ile 2,747 gol; hedef motor-1'in 2,804'u). */

@@ -31,7 +31,7 @@ html[data-oda=lig] .oda-lig { padding: calc(var(--ust) + 12px) 12px 0; max-width
 .oda-lig .lg-pn { padding: 14px 18px 16px; }
 @media (max-width: 599px) { .oda-lig .lg-pn { padding: 10px 8px 12px; border-radius: var(--s1-r2); } }
 
-/* bakış (Puan · Form · Zorluk · Seyir) ve maçlar (Tüm · İç · Dış) */
+/* tablo seçici (Puan · Son 5 maç · Sıradaki rakipler · Sıra geçmişi) ve maç seçici (Tüm · İç · Dış): 22 Ara gece tek satırda iki seçici */
 .oda-lig .lg-arac { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 10px; }
 .oda-lig .lg-bakis .s1-sekme { padding: 0 18px; }
 .oda-lig .lg-kapsam { display: inline-flex; gap: 6px; }
@@ -44,15 +44,16 @@ html[data-oda=lig] .oda-lig { padding: calc(var(--ust) + 12px) 12px 0; max-width
   .oda-lig .lg-arac > * { display: flex; width: 100%; }
   .oda-lig .lg-bakis .s1-sekme, .oda-lig .lg-kapsam button { flex: 1 1 0; padding: 0 6px; }
   .oda-lig .lg-kapsam button { font-size: 14px; }
+  .oda-lig .lg-arac > .lg-sec { display: block; flex: 1 1 0; width: auto; min-width: 0; }
 }
 
 /* ================= PUAN TABLOSU ================= */
 /* 22 Ara akşam (Opus, "karışıklığı gider"): maç kapsamı tablonun Takım başlığında küçük seçici; telefonda puan tablosunda son 5 kutuları
    yok (Form bakışında zaten var), satır tek satıra iner ve ilk ekranda daha çok takım görünür. Ölçüm: _olcum-22ara/karisiklik/lig_olc.py */
-.oda-lig .lg-t th.sl .lg-kapsam-sec { margin: 0 0 0 10px; min-height: 40px; max-width: 100%; padding: 0 8px; border-radius: 8px; vertical-align: middle;
+.oda-lig .lg-sec { margin: 0; min-height: 44px; max-width: 100%; padding: 0 10px; border-radius: 10px; vertical-align: middle;
   background: rgba(5, 9, 22, .9); color: var(--s1-yazi); border: 1px solid var(--s1-cizgi2, rgba(255, 255, 255, .26));
   font: 700 15px/1 var(--s1-govde); letter-spacing: 0; text-transform: none; cursor: pointer; }
-.oda-lig .lg-kapsam-sec option { background: #070c1d; color: #f2f4f9; }
+.oda-lig .lg-sec option { background: #070c1d; color: #f2f4f9; }
 @media (max-width: 999px) { .oda-lig .lg-t.lg-t-puan .lg-alt, .oda-lig .lg-dip .lg-s5 { display: none; } .oda-lig .lg-t.lg-t-puan td.sl .lg-tk { padding: 4px 0; } } /* özgüllük: aşağıdaki dar ekran kuralı (.oda-lig .lg-t .lg-alt) sonra geldiği için bir sınıf fazlası */
 .oda-lig .lg-tablo-kap { min-width: 0; }
 .oda-lig .lg-t { width: 100%; border-collapse: collapse; font-size: 16px; }

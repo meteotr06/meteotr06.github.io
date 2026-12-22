@@ -5,11 +5,11 @@
    Alan: oyuncu.sozlesme = { son: <son sezonun başlangıç yılı>, carpan: <maaş çarpanı>, yenilendi?: <sezon adı> }.
    Örnek: 2026-27 sezonunda son 2027 → 2027-28 son sezonu, ekranda "2028 yazına kadar".
    KARAR (kaynaksız, işaretli): yaşa göre ilk süre bantları, istek çarpanları, uyarı haftası. Gerçek dünyada sözleşmeler çoğunlukla 1-5 yıl. */
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
-import { piyasaMaasi, maas, maasZamCarpani } from './ekonomi.js?v=1797966499';
-import { karakter } from './kisilik.js?v=1797966499';
-import { oyuncuBirak } from './waiver.js?v=1797966499';
-import { oynayabilirler } from './ceza.js?v=1797966499';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
+import { piyasaMaasi, maas, maasZamCarpani } from './ekonomi.js?v=1797972897';
+import { karakter } from './kisilik.js?v=1797972897';
+import { oyuncuBirak } from './waiver.js?v=1797972897';
+import { oynayabilirler } from './ceza.js?v=1797972897';
 
 export const VARSAYILAN_SOZLESME = {
   acik: true,

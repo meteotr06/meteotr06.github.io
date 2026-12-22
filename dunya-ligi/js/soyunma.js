@@ -3,8 +3,8 @@
    - ayrilma isteginden once en az 2 hafta uyari (1 -> 2 en az 2 hafta, 2 -> 3 en az 2 hafta ve konusma sorulmus olmali);
    - takimda haftada en cok 1 yeni istek (2 ya da 3'e cikan);  - morali RAHAT ve ustunde olan oyuncu hic basamak cikmaz.
    Sorular karar.js'ten gecer (tek karar motoru). Kayit lig.soyunma = { sezon, hafta, kisi:{id:{b,h,ilk,neden,iyi,sor}}, kaptan, degisim }. SAF. */
-import { karakter } from './kisilik.js?v=1797966499';
-import { oynayanlar } from './mac-oynayan.js?v=1797966499';
+import { karakter } from './kisilik.js?v=1797972897';
+import { oynayanlar } from './mac-oynayan.js?v=1797972897';
 
 export const BASAMAK = ['', 'Sıkıldı', 'Konuşmak istiyor', 'Ayrılmak istiyor'], RAHAT = 60, KAPTAN_HAK = 2;
 export const ESIK = 47; const SIRA = 14, PEN = 5;

@@ -4,7 +4,7 @@
    Düzeltme kulüp başına TEK kaydırma s (kulübün bütün oyuncularına aynı), lig parametrelerinden: s = d_lig + (k_lig - 1) * (r_kulup - mu_lig);
    k ve d yalnız 2 SH ile anlamlıysa (tasarim-7/arac/lig_duzelt_uret.py). Özellikler (hücum/orta/defans/kaleci/hız) mevki eğimiyle aynı yöne kayar.
    Veri gercek/lig-duzeltme.json (YALNIZ YEREL). Kural kurallar.simulasyon.ligDuzeltme: yeni dünyada açık, eski kayıtta göçle kapalı (oyuncu sayıları kayıt ortasında değişmez). */
-import { gelisimKurallari } from './gelisim.js?v=1797966499';
+import { gelisimKurallari } from './gelisim.js?v=1797972897';
 const veri = () => globalThis.DL_LIGDUZ || null;
 const gecerli = j => !!(j && j.kulup && typeof j.kulup === 'object' && j.ozEgim && typeof j.ozEgim === 'object' && j.imza);
 /* KAYIT KENDİ TABLOSUNU TAŞIR (22 Ara, motor denetimi iş akışı): eskiden eski kayıt açılışta o an yüklü veriyi kullanıyordu; veri yeniden üretilince

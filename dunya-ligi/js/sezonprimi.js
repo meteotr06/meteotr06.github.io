@@ -23,7 +23,7 @@
 // kalibi birebir korunuyor; ikinci bir carpan yolu ACILMIYOR, her sey
 // `moralDefteri.durumlar[id].gucCarpani` uzerinden gidiyor.
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=1797966499';
+import { gucCarpani, moralAcikMi } from './moral.js?v=1797972897';
 
 export const VARSAYILAN_SEZON_PRIMI = {
   acik: true,

@@ -2,35 +2,35 @@
 // Rakip takimlar simdilik otomatik kurulur; Faz 3'te yerlerini gercek
 // kullanicilar alacak. Havuzdan oyuncu CAKISMADAN dagitilir.
 
-import { ulkeAnahtari, kulupAnahtari } from './ulke.js?v=1797966499';
-import { haftayiIsle, oynayabilirler } from './ceza.js?v=1797966499';
-import { macKadrosu, kondisyonHaftasiniIsle, kondisyonAcikMi, kondisyonGoruntusu, macSakatlikRiskleri, nuksBolgeleri } from './kondisyon.js?v=1797966499';
-import { haftaOlayiniIsle } from './olay-motoru.js?v=1797966499';
-import { haftaHastaliginiIsle } from './hastalik.js?v=1797966499';
-import { keskinlikHaftasiniIsle } from './keskinlik.js?v=1797966499';
-import { sozlesmeHazirla } from './sozlesme.js?v=1797966499';
-import { mevkiIlerlemesi, haftayiIsle as antrenmanHaftasiniIsle } from './antrenman.js?v=1797966499';
+import { ulkeAnahtari, kulupAnahtari } from './ulke.js?v=1797972897';
+import { haftayiIsle, oynayabilirler } from './ceza.js?v=1797972897';
+import { macKadrosu, kondisyonHaftasiniIsle, kondisyonAcikMi, kondisyonGoruntusu, macSakatlikRiskleri, nuksBolgeleri } from './kondisyon.js?v=1797972897';
+import { haftaOlayiniIsle } from './olay-motoru.js?v=1797972897';
+import { haftaHastaliginiIsle } from './hastalik.js?v=1797972897';
+import { keskinlikHaftasiniIsle } from './keskinlik.js?v=1797972897';
+import { sozlesmeHazirla } from './sozlesme.js?v=1797972897';
+import { mevkiIlerlemesi, haftayiIsle as antrenmanHaftasiniIsle } from './antrenman.js?v=1797972897';
 import { fiyat, haftalikMaas, macGeliri, siralamaGeliri, kadroDegeri, dengeliYayinGeliri, yayinGeliriniAl, yayinPaylari, taraftarHazirla, taraftarAdim, formaPaylari, formaPayOrani }
-  from './ekonomi.js?v=1797966499';
-import { fiksturUret } from './fikstur.js?v=1797966499';
-import { macOynat, uretec, tohumla, onbirSec } from './simulasyon.js?v=1797966499';
-import { uyumuUygula } from './uyum.js?v=1797966499';   // anlikReytingler: sahadaki 11'in uyumu (macOynat'in AYNI adimi)
-import { hakemAcikMi, hakemSec, hakemliKural } from './hakem.js?v=1797966499';
-import { macOynat2, motor2Mi } from './motor2-kopru.js?v=1797966499';
-import { kisaOzet, tamOzet } from './mac-depo.js?v=1797966499';
-import { mevkiGrubu } from './veri.js?v=1797966499';
+  from './ekonomi.js?v=1797972897';
+import { fiksturUret } from './fikstur.js?v=1797972897';
+import { macOynat, uretec, tohumla, onbirSec } from './simulasyon.js?v=1797972897';
+import { uyumuUygula } from './uyum.js?v=1797972897';   // anlikReytingler: sahadaki 11'in uyumu (macOynat'in AYNI adimi)
+import { hakemAcikMi, hakemSec, hakemliKural } from './hakem.js?v=1797972897';
+import { macOynat2, motor2Mi } from './motor2-kopru.js?v=1797972897';
+import { kisaOzet, tamOzet } from './mac-depo.js?v=1797972897';
+import { mevkiGrubu } from './veri.js?v=1797972897';
 import { defteriYenile as moralDefteriniYenile, onbiriUygula as moraliUygula, gucCarpani as moralGucCarpani, defterTaze as moralDefterTaze }
-  from './moral.js?v=1797966499';
-import { primiMoraleIsle, primiOde } from './prim.js?v=1797966499';
-import { tdMaasi } from './teknikdirektor.js?v=1797966499';
-import { rakipHocaHaftasi } from './rakip-hoca.js?v=1797966499';
-import { haftaOdulleriniIsle, odulMoraliniIsle, sezonOdulleri } from './oduller.js?v=1797966499';
-import { borcHaftasiniIsle } from './borc.js?v=1797966499';
-import { sezonPriminiMoraleIsle, sezonPriminiKapat } from './sezonprimi.js?v=1797966499';
-import { sozuMoraleIsle } from './soz.js?v=1797966499';
-import { kararMoraliniIsle } from './karar.js?v=1797966499';
-import { planGucunuIsle } from './haftaplan.js?v=1797966499';
-import { tavirMoraliniIsle, tavirGucunuIsle, tavirHaftasiniKapat, tavirAyari, tavirSecimi } from './tavir.js?v=1797966499';
+  from './moral.js?v=1797972897';
+import { primiMoraleIsle, primiOde } from './prim.js?v=1797972897';
+import { tdMaasi } from './teknikdirektor.js?v=1797972897';
+import { rakipHocaHaftasi } from './rakip-hoca.js?v=1797972897';
+import { haftaOdulleriniIsle, odulMoraliniIsle, sezonOdulleri } from './oduller.js?v=1797972897';
+import { borcHaftasiniIsle } from './borc.js?v=1797972897';
+import { sezonPriminiMoraleIsle, sezonPriminiKapat } from './sezonprimi.js?v=1797972897';
+import { sozuMoraleIsle } from './soz.js?v=1797972897';
+import { kararMoraliniIsle } from './karar.js?v=1797972897';
+import { planGucunuIsle } from './haftaplan.js?v=1797972897';
+import { tavirMoraliniIsle, tavirGucunuIsle, tavirHaftasiniKapat, tavirAyari, tavirSecimi } from './tavir.js?v=1797972897';
 
 const RAKIP_ADLARI = [
   ['Kuzey Kartalları', 'KUZ', '#8B1E2D', '#F2E6C9', '#1A1A1A'],
@@ -663,7 +663,7 @@ export function haftaOynat(lig, kurallar) {
 
      NEDEN BURAYA EKLENDI (olculdu 13 Kas 2026): `js/moral.js` 1.706 satir,
      19 disa acik islev, kendi sinamasi 21/23 geciyor — ve HICBIR YERDEN
-     IMPORT EDILMIYORDU. `grep "from './moral.js?v=1797966499"` sifir sonuc veriyordu.
+     IMPORT EDILMIYORDU. `grep "from './moral.js?v=1797972897"` sifir sonuc veriyordu.
      Dahasi `onbiriUygula`nin kendi yorumu "lig.js hem moral.onbiriUygula
      hem uyum.uyumuUygula cagiriyor" diyordu — lig.js onu cagirmiyordu.
      Yorum var olmayan kodu anlatiyordu.

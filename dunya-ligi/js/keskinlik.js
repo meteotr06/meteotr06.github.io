@@ -4,7 +4,7 @@
    KAYNAK: FM'de keskinlik kondisyondan ayrı bir değer, "3 maçın 2'si" kabaca yeterli [ÖZET, topluluk: ARASTIRMA-21ARA/oyuncu-modeli-derin.md 1.5].
    KARAR (resmi sayı yok, işaretli): artış/düşüş hızları ve etki büyüklüğü. Seçim ölçüldü: her hafta oynayan 100'de kalır, 3 maçın 2'si yükselir,
    3 maçın 1'i yavaş düşer, uzun sakatlıktan dönen ~5 maçta toparlanır; en düşük keskinlik gücü %3,5 azaltır (kondisyon en çok %15). */
-import { oynayanlar, oynananDk } from './mac-oynayan.js?v=1797966499';
+import { oynayanlar, oynananDk } from './mac-oynayan.js?v=1797972897';
 
 export const VARSAYILAN_KESKINLIK = {
   acik: true,

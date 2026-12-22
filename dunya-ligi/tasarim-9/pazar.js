@@ -369,9 +369,9 @@ document.addEventListener('input', e => { if (e.target.id !== 'gtI' || !gt) retu
 /* tek karar kuyruğu: transferden gelen kararlar. Aynı oyuncunun teklifleri tek satır. Kulüpler tam adıyla (kısaltma yok) */
 E.pazarKarar = () => {
   if (!P || !M.KOPRU || S.asama === 'canli') return []; const L = [], b = P.bekleyen(), G = new Map();
-  if (b && b.t.istenen[0]) { const p = b.t.istenen[0]; L.push({ e: 'masa:' + p.id, ik: 'transfer', b: `${K[p.ki].ad} ile anlaştın`, alt: `${kisaAd(p.ad)} ${b.adim === 'oyuncu' ? 'ikna bekliyor' : 'imza bekliyor'}, bu hafta sonuna kadar`, et: 'Karar', son: 1 }); }
+  if (b && b.t.istenen[0]) { const p = b.t.istenen[0]; L.push({ e: 'masa:' + p.id, ik: 'transfer', b: `${K[p.ki].ad} ile anlaştın`, alt: `${kisaAd(p.ad)} ${b.adim === 'oyuncu' ? 'ikna bekliyor' : 'imza bekliyor'}, bu hafta sonuna kadar`, et: 'Karar', son: 1, dg: b.adim === 'oyuncu' ? 'İkna et' : 'İmzaya git' }); }
   P.gelen.liste().forEach(x => { if (!G.has(x.Y.id)) G.set(x.Y.id, []); G.get(x.Y.id).push(x); });
-  for (const g of G.values()) { g.sort((x, y) => y.nakit - x.nakit); const kl = g.map(x => K[kiOf(x.al)]).filter(Boolean), k = Math.min(...g.map(x => x.kalan)); L.push({ e: 'gelen:' + g[0].Y.id, ik: 'takas', b: `${kisaAd(g[0].Y.ad)} için ${g.length > 1 ? `${g.length} teklif` : 'teklif var'}`, alt: `${kl.map(x => x.ad).join(', ')} · ${g.length > 1 ? 'en çok ' : ''}${para(g[0].nakit)} · ${k > 1 ? `${k} hafta` : 'bu hafta son'}`, et: 'Karar', son: k <= 1 ? 1 : 0 }); }
+  for (const g of G.values()) { g.sort((x, y) => y.nakit - x.nakit); const kl = g.map(x => K[kiOf(x.al)]).filter(Boolean), k = Math.min(...g.map(x => x.kalan)); L.push({ e: 'gelen:' + g[0].Y.id, ik: 'takas', dg: 'Teklife bak', b: `${kisaAd(g[0].Y.ad)} için ${g.length > 1 ? `${g.length} teklif` : 'teklif var'}`, alt: `${kl.map(x => x.ad).join(', ')} · ${g.length > 1 ? 'en çok ' : ''}${para(g[0].nakit)} · ${k > 1 ? `${k} hafta` : 'bu hafta son'}`, et: 'Karar', son: k <= 1 ? 1 : 0 }); }
   return L;
 };
 export const pazarAcik = !!P;

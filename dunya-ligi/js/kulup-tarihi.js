@@ -4,9 +4,9 @@
 // (butun maclar degil: kayit sismesin) ve kupa dolabi / kulup tarihi / rekorlar bu arsivden URETILIR.
 // SAF: ozet yalniz lig.sonuclar + puan tablosundan; ayni sonuclar = ayni ozet (sil -> uret -> ayni). Ekran GPT'nin (K-108).
 
-import { ciftOzeti } from './rakiplik.js?v=1797966499';
-import { puanDurumu, kralliklar } from './lig.js?v=1797966499';
-import { macBeklentisi } from './gelenkutusu.js?v=1797966499';
+import { ciftOzeti } from './rakiplik.js?v=1797972897';
+import { puanDurumu, kralliklar } from './lig.js?v=1797972897';
+import { macBeklentisi } from './gelenkutusu.js?v=1797972897';
 
 /** Biten sezonun ozeti (henuz arsivlemez). */
 export function sezonOzeti(lig, kurallar) {

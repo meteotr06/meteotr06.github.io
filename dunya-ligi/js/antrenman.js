@@ -23,11 +23,11 @@
 // `KURAL_BILGI` icinde bunlar "Olculmedi — tahmin" rozetiyle gorunur.
 // Dengeleme olcumleri yapildikca bu not guncellenecek.
 
-import { oynayanlar } from './mac-oynayan.js?v=1797966499';
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
-import { antrenmanKazanciniIsle, ozellikKazanci, OZEL_TAVAN, giydir } from './gelisim.js?v=1797966499';
-import { tdGelisimKati } from './teknikdirektor.js?v=1797966499';
-import { potansiyel as potansiyelHesapla, gelisimProfili, gelisimKurallari, egriDegeri } from './gelisim.js?v=1797966499';
+import { oynayanlar } from './mac-oynayan.js?v=1797972897';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
+import { antrenmanKazanciniIsle, ozellikKazanci, OZEL_TAVAN, giydir } from './gelisim.js?v=1797972897';
+import { tdGelisimKati } from './teknikdirektor.js?v=1797972897';
+import { potansiyel as potansiyelHesapla, gelisimProfili, gelisimKurallari, egriDegeri } from './gelisim.js?v=1797972897';
 
 /** Antrenman turleri — kullanicinin sectigi uc etki. */
 export const OZ_KAT = 2;
@@ -647,7 +647,7 @@ export function antrenmanDokumu(lig, takimId, kurallar) {
 
 /**
  * KENDI SINAMASI — tarayici konsolundan:
- *   import('./js/antrenman.js?v=1797966499').then(m => console.table(m.antrenmanSinamasi().satirlar))
+ *   import('./js/antrenman.js?v=1797972897').then(m => console.table(m.antrenmanSinamasi().satirlar))
  */
 export function antrenmanSinamasi() {
   const satirlar = [];

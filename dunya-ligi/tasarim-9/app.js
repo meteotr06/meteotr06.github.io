@@ -51,7 +51,7 @@ const YER_AD = { merkez: 'Merkez', kadro: 'Kadro', taktik: 'Taktik', mac: 'Maç'
 /* ---------- üst bant ve rıhtım ---------- */
 export const kararVar = () => !!bekleyenKarar();
 function devam() { /* oyunun tek büyük adımı: her ekranda görünür */
-  if (kararVar()) return ['Karar ver', IK.karar, 'karar'];
+  if (kararVar()) { const kb = (E.kararlar?.() || []).find(x => x.e === bekleyenKarar()); return [(kb && kb.dg) || 'Karar ver', kb && /^(masa|gelen):/.test(kb.e) ? SIM.pazar : IK.karar, 'karar']; }   /* düğme adı konuya göre (karar.js KARAR_DG, pazar.js); tip yine 'karar' */
   if (S.asama === 'hazirlik' && E.macSaatli()) return ui.oda === 'mac' ? [`Maç ${E.saatYazi()}`, IK.saat || IK.oyna, 'mac'] : ['Maç günü', IK.oyna, ''];
   if (S.asama === 'canli' && E.macSaatli()) return ui.oda === 'mac' ? (E.macGec() ? ['Maça gir', IK.oyna, 'mac'] : ['Merkeze dön', IK.merkez, 'mac']) : ['Canlı izle', IK.oyna, 'mac'];
   if (S.asama === 'hazirlik' && akis() === 'sade') return ['Haftayı oyna', IK.atla, 'mac'];

@@ -1,5 +1,5 @@
 /* LİG — Seçenek 1 “Yayın Gecesi” (tasarim-9, 22 Ara). Tek ana odak: tam puan durumu (18 takım; O G B M A Y Av P ve son 5).
-   Görünüm: Puan durumu | Fikstür | Oyuncular | Kupa (kupa yalnız sezon sonunda). Puan durumunda bakış: Puan · Form · Zorluk · Seyir; maçlar: Tüm · İç saha · Dış saha.
+   Görünüm: Puan durumu | Fikstür | Oyuncular | Kupa (kupa yalnız sezon sonunda). Puan durumunda tablo seçici: Puan · Son 5 maç · Sıradaki rakipler · Sıra geçmişi; yanında maç seçici: Tüm · İç saha · Dış saha.
    Sayılar: “tüm maçlar” tablosu motorun KENDİ tablosudur (S.tablo + siralama(): puan, averaj, atılan gol, ikili averaj).
    İç saha, dış saha ve son 5 bakışı hafta arşivinden (S.sonuclar) yeniden toplanır. Takım kimliği forma resmidir (gorsel.js arma = iç saha forması), logo yok.
    Eski tasarim-7 kodu: _eski/lig.js.tasarim7. Kaldırılan kupa vitrininin (ilk üç forma) işlevi = tablo satırı (takım sayfası). */
@@ -40,7 +40,8 @@ export function siradaki(ki, n = 3) { const L = []; for (let h = S.hafta + (S.as
 /* takım gücü: ilk 11’in motor gücü; 11’de gücü tahmin edilen oyuncu varsa toplam da tahmindir (≈) */
 const gucT = ki => { const xi = ki === S.biz ? bizXI() : aiXI(ki); return { v: guc(xi, tamAnlikHam), tah: xi.some(s => s.p && s.p.reytingTahmini) }; };
 const ort = L => L.reduce((t, x) => t + x, 0) / (L.length || 1);
-const MERCEK = { puan: ['Puan', 'Puan durumu'], form: ['Form', 'Son beş maçın tablosu'], zorluk: ['Zorluk', 'Fikstür zorluğu: sıradaki üç rakip'], seyir: ['Seyir', 'Haftalara göre sıra seyri'] };
+/* 22 Ara gece (Opus, kullanıcı: "çok karışık, kimse bir şey anlamıyor"): dört sekmelik ikinci sıra yerine TEK seçici, adlar düz Türkçe (Zorluk, Seyir anlaşılmıyordu) */
+const MERCEK = { puan: ['Puan', 'Puan durumu'], form: ['Son 5 maç', 'Son beş maçın tablosu'], zorluk: ['Sıradaki rakipler', 'Sıradaki üç rakibin gücü'], seyir: ['Sıra geçmişi', 'Haftalara göre sıra'] };
 const KAPSAM = { tum: 'Tüm maçlar', ic: 'İç saha', dis: 'Dış saha' };
 /* sütun başlığı: dar ekranda harf, geniş ekranda tam ad; ekran okuyucu her zaman tam adı okur */
 const bas = (kisa, uzun, tam, cls = '') => `<th scope="col" class="${cls}" title="${tam}"><span class="kz" aria-hidden="true">${kisa}</span><span class="uz" aria-hidden="true">${uzun}</span><span class="s1-gizli">${tam}</span></th>`;
@@ -49,7 +50,7 @@ const takimH = (ki, alt = '') => `<td class="sl"><button class="lg-tk" data-e="t
 const satir = (ki, i, ic, ek = '') => `<tr data-ki="${ki}" data-e="takim:${ki}" class="${ki === S.biz ? 's1-biz' : ''}" style="--i:${i}" ${ek}>${ic}</tr>`;
 const tbl = (cap, kafa, govde, cls = '', ek = '') => `<div class="lg-tablo-kap"><table class="s1-tablo lg-t ${cls}" id="puan"><caption class="s1-gizli">${cap}</caption><thead><tr><th scope="col" class="sr" title="Sıra"><span aria-hidden="true">#</span><span class="s1-gizli">Sıra</span></th><th scope="col" class="sl">Takım${ek}</th>${kafa}</tr></thead><tbody>${govde}</tbody></table></div>`;
 /* 22 Ara akşam (Opus, kullanıcı: "karışıklığı gider"): Tüm · İç saha · Dış saha artık ayrı bir sekme sırası değil, tablonun Takım başlığındaki küçük seçici (FM'deki gibi). Telefonda sekme sırası 3'ten 2'ye indi */
-const kapsamSec = kp => `<select class="lg-kapsam-sec" aria-label="Hangi maçlar">${Object.entries(KAPSAM).map(([k, a]) => `<option value="${k}"${kp === k ? ' selected' : ''}>${a}</option>`).join('')}</select>`;
+const kapsamSec = kp => `<select class="lg-sec lg-kapsam-sec" aria-label="Hangi maçlar">${Object.entries(KAPSAM).map(([k, a]) => `<option value="${k}"${kp === k ? ' selected' : ''}>${a}</option>`).join('')}</select>`;
 const yok = m => `<p class="lg-bos">${m}</p>`;
 /* dar ekranda (1280 px altı) başlıklar tek harf: anlamları dipnotta yazılı (dokunmatikte title açılmaz). Telefonda gizli sütunların (G B M A Y) açıklaması da gizli */
 const HARF_PUAN = '<span class="lg-harf" aria-hidden="true">O: oynadığı maç<span class="lg-gz">, G: galibiyet, B: beraberlik, M: mağlubiyet, A: attığı gol, Y: yediği gol</span>, Av: averaj, P: puan.</span>';
@@ -61,32 +62,32 @@ function seyirBuyuk() {
 }
 function tablo() {
   const o = oynananHafta(), mr = MERCEK[ui.mercek] ? ui.mercek : 'puan', kp = (mr === 'puan' || mr === 'form') && KAPSAM[ui.kapsam] ? ui.kapsam : 'tum';
-  const arac = `<div class="lg-arac"><div class="s1-sekmeler lg-bakis" role="group" aria-label="Bakış">${Object.entries(MERCEK).map(([k, [a, t]]) => `<button class="s1-sekme" data-e="mercek:${k}" aria-pressed="${mr === k}" title="${t}">${a}</button>`).join('')}</div></div>`;
+  const arac = `<div class="lg-arac"><select class="lg-sec lg-bakis-sec" aria-label="Tablo">${Object.entries(MERCEK).map(([k, [a, t]]) => `<option value="${k}"${mr === k ? ' selected' : ''} title="${t}">${a}</option>`).join('')}</select>${mr === 'puan' || mr === 'form' ? kapsamSec(kp) : ''}</div>`;
   if (mr === 'puan') {
     const T = kp === 'tum' ? S.tablo : tabloHesap(kp), s = kp === 'tum' ? siralama() : siralama(T), on = kp === 'tum' && o > 1 && S.oncekiSira ? S.oncekiSira : null;
     const kafa = bas('O', 'Maç', 'Oynadığı maç') + bas('G', 'Galibiyet', 'Galibiyet', 'lg-gz') + bas('B', 'Beraberlik', 'Beraberlik', 'lg-gz') + bas('M', 'Mağlubiyet', 'Mağlubiyet', 'lg-gz') + bas('A', 'Attığı gol', 'Attığı gol', 'lg-gz') + bas('Y', 'Yediği gol', 'Yediği gol', 'lg-gz') + bas('Av', 'Averaj', 'Averaj') + bas('P', 'Puan', 'Puan', 'p') + bas('Son 5', 'Son 5 maç', 'Son 5 maç, soldan sağa eskiden yeniye', 'fr');
     const govde = s.map((ki, i) => { const r = T[ki], e0 = on ? on.indexOf(ki) : i, e = e0 < 0 ? i : e0, f = formHtml(r.form.slice(-5)); return satir(ki, i, `${sraH(i, e)}${takimH(ki, f)}<td>${r.o}</td><td class="lg-gz">${r.g}</td><td class="lg-gz">${r.b}</td><td class="lg-gz">${r.m}</td><td class="lg-gz">${r.a}</td><td class="lg-gz">${r.y}</td><td class="av">${avYaz(r.a - r.y)}</td><td class="p" data-say="${r.p}">${r.p}</td><td class="fr">${f}</td>`, `data-d="${e - i}"`); }).join('');
-    return arac + tbl(`${ligAdi} puan durumu, ${KAPSAM[kp].toLowerCase()}, ${o}. hafta sonunda`, kafa, govde, 'lg-t-puan', kapsamSec(kp)) + `<p class="s1-dipnot lg-dip"><span>${kp === 'tum' ? 'Puan eşitse averaja, sonra atılan gole, sonra aralarındaki maçların averajına bakılır.' : 'Yalnız ' + (kp === 'ic' ? 'iç saha' : 'dış saha') + ' maçları sayılır; eşitlikte averaj, sonra atılan gol.'}</span><span class="lg-dar">Galibiyet, beraberlik ve goller için takıma dokun.</span><span class="lg-s5">Son 5: soldan sağa eskiden yeniye.</span>${HARF_PUAN}</p>`;
+    return arac + tbl(`${ligAdi} puan durumu, ${KAPSAM[kp].toLowerCase()}, ${o}. hafta sonunda`, kafa, govde, 'lg-t-puan') + `<p class="s1-dipnot lg-dip"><span>${kp === 'tum' ? 'Puan eşitse averaja, sonra atılan gole, sonra aralarındaki maçların averajına bakılır.' : 'Yalnız ' + (kp === 'ic' ? 'iç saha' : 'dış saha') + ' maçları sayılır; eşitlikte averaj, sonra atılan gol.'}</span><span class="lg-dar">Galibiyet, beraberlik ve goller için takıma dokun.</span><span class="lg-s5">Son 5: soldan sağa eskiden yeniye.</span>${HARF_PUAN}</p>`;
   }
   if (mr === 'form') {
-    if (!o) return arac + yok('Form, ilk maçtan sonra görünür.'); const T = tabloHesap(kp, 5);
+    if (!o) return arac + yok('Son 5 maç tablosu ilk maçtan sonra görünür.'); const T = tabloHesap(kp, 5);
     const kafa = bas('Son 5', 'Son 5 maç', 'Son 5 maç, soldan sağa eskiden yeniye', 'fr fr5') + bas('Av', 'Averaj', 'Son 5 maçta averaj') + bas('P', 'Puan', 'Son 5 maçta puan', 'p');
-    return arac + tbl(`Son beş ${kp === 'ic' ? 'iç saha maçı' : kp === 'dis' ? 'dış saha maçı' : 'maç'} tablosu`, kafa, siralama(T).map((ki, i) => { const f = formHtml(T[ki].form); return satir(ki, i, `${sraH(i, i)}${takimH(ki, f)}<td class="fr fr5">${f}</td><td class="av">${avYaz(T[ki].a - T[ki].y)}</td><td class="p">${T[ki].p}</td>`); }).join(''), 'lg-t-form', kapsamSec(kp)) + `<p class="s1-dipnot lg-dip"><span>Yalnız son beş ${kp === 'ic' ? 'iç saha maçı' : kp === 'dis' ? 'dış saha maçı' : 'maç'} sayılır.</span><span>Soldan sağa eskiden yeniye.</span>${HARF_FORM}</p>`;
+    return arac + tbl(`Son beş ${kp === 'ic' ? 'iç saha maçı' : kp === 'dis' ? 'dış saha maçı' : 'maç'} tablosu`, kafa, siralama(T).map((ki, i) => { const f = formHtml(T[ki].form); return satir(ki, i, `${sraH(i, i)}${takimH(ki, f)}<td class="fr fr5">${f}</td><td class="av">${avYaz(T[ki].a - T[ki].y)}</td><td class="p">${T[ki].p}</td>`); }).join(''), 'lg-t-form') + `<p class="s1-dipnot lg-dip"><span>Yalnız son beş ${kp === 'ic' ? 'iç saha maçı' : kp === 'dis' ? 'dış saha maçı' : 'maç'} sayılır.</span><span>Soldan sağa eskiden yeniye.</span>${HARF_FORM}</p>`;
   }
   if (mr === 'zorluk') {
     const G = K.map((_, ki) => gucT(ki)), Z = K.map((_, ki) => { const L = siradaki(ki); return { ki, L, z: ort(L.map(x => G[x.r].v)), tah: L.some(x => G[x.r].tah) }; }).filter(x => x.L.length).sort((a, b) => b.z - a.z);
     if (!Z.length) return arac + yok('Sezonun bütün maçları oynandı.');
     const kafa = bas('Sıradaki rakipler', 'Sıradaki rakipler', 'Sıradaki üç rakip', 'r3') + bas('Güç', 'Ortalama güç', 'Rakiplerin ortalama ilk 11 gücü', 'p');
-    return arac + tbl('Fikstür zorluğu, en zor fikstür üstte', kafa, Z.map((x, i) => satir(x.ki, i, `${sraH(i, i)}${takimH(x.ki)}<td class="r3">${x.L.map(q => `<span class="lg-rk" title="${esc(K[q.r].ad)}, ${q.ic ? 'iç saha' : 'dış saha'}, güç ${G[q.r].tah ? '≈ ' : ''}${tr1(G[q.r].v)}">${fk(q.r)}<small aria-hidden="true">${q.ic ? 'İç' : 'Dış'}</small><span class="s1-gizli">${esc(K[q.r].ad)}, ${q.ic ? 'iç saha' : 'dış saha'}</span></span>`).join('')}</td><td class="p">${yak(tr1(x.z), x.tah, 'güç')}</td>`)).join(''), 'lg-t-zor') + `<p class="s1-dipnot lg-dip"><span>Güç: sıradaki üç rakibin ilk 11 gücünün ortalaması. En zor fikstür üstte.</span><span>İç: o maç kendi sahasında · Dış: deplasmanda.</span>${Z.some(x => x.tah) ? '<span>≈ tahmini: rakibin 11’inde gücü tahmin edilen oyuncu var.</span>' : ''}</p>`;
+    return arac + tbl('Sıradaki üç rakip, en zor fikstür üstte', kafa, Z.map((x, i) => satir(x.ki, i, `${sraH(i, i)}${takimH(x.ki)}<td class="r3">${x.L.map(q => `<span class="lg-rk" title="${esc(K[q.r].ad)}, ${q.ic ? 'iç saha' : 'dış saha'}, güç ${G[q.r].tah ? '≈ ' : ''}${tr1(G[q.r].v)}">${fk(q.r)}<small aria-hidden="true">${q.ic ? 'İç' : 'Dış'}</small><span class="s1-gizli">${esc(K[q.r].ad)}, ${q.ic ? 'iç saha' : 'dış saha'}</span></span>`).join('')}</td><td class="p">${yak(tr1(x.z), x.tah, 'güç')}</td>`)).join(''), 'lg-t-zor') + `<p class="s1-dipnot lg-dip"><span>Güç: sıradaki üç rakibin ilk 11 gücünün ortalaması. En zor fikstür üstte.</span><span>İç: o maç kendi sahasında · Dış: deplasmanda.</span>${Z.some(x => x.tah) ? '<span>≈ tahmini: rakibin 11’inde gücü tahmin edilen oyuncu var.</span>' : ''}</p>`;
   }
-  if (!o) return arac + yok('Seyir, ilk maçtan sonra çizilir.'); const Y = seyir();
-  const kafa = bas('Sıra seyri', 'Sıra seyri', 'Haftalara göre sıra seyri', 'cz') + bas('Aralık', 'En iyi – en kötü', 'En iyi ve en kötü sıra', 'ar');
-  return arac + seyirBuyuk() + tbl('Haftalara göre sıra seyri', kafa, siralama().map((ki, i) => { const c = cizgi(Y[ki], 96, 30); return satir(ki, i, `${sraH(i, i)}${takimH(ki)}<td class="cz"><svg viewBox="0 0 96 30" aria-hidden="true"><polyline points="${c.d}"/><circle cx="${c.x}" cy="${c.y}" r="2.6"/></svg></td><td class="ar">${Math.min(...Y[ki])}–${Math.max(...Y[ki])}</td>`); }).join(''), 'lg-t-sey') + '<p class="s1-dipnot lg-dip"><span>Çizgi yukarı çıktıkça sıra yükselir.</span></p>';
+  if (!o) return arac + yok('Sıra geçmişi ilk maçtan sonra çizilir.'); const Y = seyir();
+  const kafa = bas('Haftalar', 'Hafta hafta sıra', 'Haftalara göre sıra', 'cz') + bas('Aralık', 'En iyi – en kötü', 'En iyi ve en kötü sıra', 'ar');
+  return arac + seyirBuyuk() + tbl('Haftalara göre sıra', kafa, siralama().map((ki, i) => { const c = cizgi(Y[ki], 96, 30); return satir(ki, i, `${sraH(i, i)}${takimH(ki)}<td class="cz"><svg viewBox="0 0 96 30" aria-hidden="true"><polyline points="${c.d}"/><circle cx="${c.x}" cy="${c.y}" r="2.6"/></svg></td><td class="ar">${Math.min(...Y[ki])}–${Math.max(...Y[ki])}</td>`); }).join(''), 'lg-t-sey') + '<p class="s1-dipnot lg-dip"><span>Çizgi yukarı çıktıkça sıra yükselir.</span></p>';
 }
 const tabloYenile = () => { const p = $('.oda-lig .lg-pd'); if (!p) return; p.innerHTML = tablo(); canlandir($('#puan') || $('.oda-lig .lg-bos'), [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220 }); };
-EY.mercek = k => { ui.mercek = k; tabloYenile(); $(`[data-e="mercek:${k}"]`)?.focus({ preventScroll: true }); };
+EY.mercek = k => { ui.mercek = k; tabloYenile(); $('.oda-lig .lg-bakis-sec')?.focus({ preventScroll: true }); };
 EY.kapsam = k => { if (!KAPSAM[k]) return; ui.kapsam = k; tabloYenile(); $('.oda-lig .lg-kapsam-sec')?.focus({ preventScroll: true }); };
-document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('lg-kapsam-sec')) EY.kapsam(t.value); });
+document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('lg-kapsam-sec')) EY.kapsam(t.value); if (t && t.classList && t.classList.contains('lg-bakis-sec')) EY.mercek(t.value); });
 
 /* ---------- FİKSTÜR: haftanın dokuz maçı; uçta olmayan ok gösterilmez (ölü düğme yok) ---------- */
 function fikstur() {

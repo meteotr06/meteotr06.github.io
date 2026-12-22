@@ -10,7 +10,7 @@
 // ucgen dagilimda ~%10,1; 50.034 oyuncuda olumlu her etiket ~5.050 kez olculdu). Etiket yalniz GOSTERIMDIR:
 // transfer ikna hesabi (riza.js kartUyumlari, ilgi) nitelik SAYISINI okur, etiketi okumaz.
 
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
 
 /** D1: karakter. Ucgen dagilim (iki zarin ortalamasi): ortalar daha sik. Tohum ve formul DEGISMEZ (eski kayitlar). */
 export function karakter(oyuncu) {

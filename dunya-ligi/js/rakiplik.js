@@ -15,7 +15,7 @@
    rekabet hissi urettigine dair karar. Her biri yaniyla birlikte
    yazildi ki degistirilebilsin.
    ========================================================================== */
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797966499';   /* 22 Ara: kazanmaOlasiligi icin olasilik kati */
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797972897';   /* 22 Ara: kazanmaOlasiligi icin olasilik kati */
 
 export const AGIRLIK = {
   karsilasma: 1.0,   // her karsilasma taban puan — tanisiklik

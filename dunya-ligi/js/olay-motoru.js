@@ -6,8 +6,8 @@
    O-3 kategori kuraklik: bir kategori 'kurakHafta' boyunca cikmadiysa agirligi katlanir; 'zorunluHafta' gecince o kategori secilir (Randy, D).
    O-4 deste: cikan olay ayni sezonda bir daha cikmaz.
    O-5 agir olumsuz olaydan sonraki planli olay olumsuz olamaz (dinlenme). */
-import { kondisyonAcikMi } from './kondisyon.js?v=1797966499';
-import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { kondisyonAcikMi } from './kondisyon.js?v=1797972897';
+import { uretec, tohumla } from './simulasyon.js?v=1797972897';
 
 export const VARSAYILAN_OLAY = {
   acik: true,          /* K-DL21 (30 Kas 2026, kullanici karari): olaylar ACIK, butce normal (4-6/sezon); kurallar.olay.acik false ile kapanir */

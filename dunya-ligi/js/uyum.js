@@ -63,8 +63,8 @@
 //    ikincisi ciktidan SESSIZCE dusuyordu. Artik nesne kimligi tutuluyor.
 // ------------------------------------------------------------------------
 
-import { DIZILISLER, dizilisBul } from './dizilis.js?v=1797966499';
-import { MEVKILER, mevkiAdi, mevkiGrubu } from './veri.js?v=1797966499';
+import { DIZILISLER, dizilisBul } from './dizilis.js?v=1797972897';
+import { MEVKILER, mevkiAdi, mevkiGrubu } from './veri.js?v=1797972897';
 
 /**
  * Mevkilerin saha uzerindeki yeri — uzaklik bundan hesaplanir.
@@ -953,7 +953,7 @@ export function uyumUyarilari(onbir, kurallar, dizilis, ogrenme) {
 
 /**
  * BAGIMSIZ SINAMA (K-22). Tarayici konsolunda kosturulur:
- *   import('./js/uyum.js?v=1797966499').then(m => console.table(m.uyumSinamasi()))
+ *   import('./js/uyum.js?v=1797972897').then(m => console.table(m.uyumSinamasi()))
  * Ekranda gorunen her katsayi burada elle yazilmis beklenen degerle
  * karsilastirilir; "gecti" sutunu false ise motor degismis demektir.
  * 11.11.2026: sekiz olumcul kusurun her biri icin satir eklendi.

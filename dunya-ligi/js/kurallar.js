@@ -2,13 +2,13 @@
 // Hicbir kural koda gomulu degildir; hepsi burada ve arayuzden degistirilir.
 // Degisiklikler localStorage'a yazilir, disari JSON olarak verilebilir.
 
-import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=1797966499';
-import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=1797966499';
-import { VARSAYILAN_GELISIM } from './gelisim.js?v=1797966499';
-import { VARSAYILAN_UYUM } from './uyum.js?v=1797966499';
-import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797966499';
-import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=1797966499';
-import { veriTemizle } from './guvenli-veri.js?v=1797966499';
+import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=1797972897';
+import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=1797972897';
+import { VARSAYILAN_GELISIM } from './gelisim.js?v=1797972897';
+import { VARSAYILAN_UYUM } from './uyum.js?v=1797972897';
+import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797972897';
+import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=1797972897';
+import { veriTemizle } from './guvenli-veri.js?v=1797972897';
 
 export const VARSAYILAN_KURALLAR = {
   surum: 1,

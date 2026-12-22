@@ -13,9 +13,9 @@
    Cikti: en yuksek = MANSET (cekirdek); uydu en cok 4 ve cekirdegin
    %20sinin altina inince durur. Zar YOK: ayni kayit ayni sira.
    ══════════════════════════════════════════════════════════════════ */
-import { macBeklentisi } from './gelenkutusu.js?v=1797966499';
-import { derbiMi, rakiplikleriHesapla } from './rakiplik.js?v=1797966499';
-import { puanDurumu } from './lig.js?v=1797966499';
+import { macBeklentisi } from './gelenkutusu.js?v=1797972897';
+import { derbiMi, rakiplikleriHesapla } from './rakiplik.js?v=1797972897';
+import { puanDurumu } from './lig.js?v=1797972897';
 
 export const MASA_AYAR = { uyduEnCok: 4, uyduEsigi: 0.2, enAzDagilim: 8, sonHaftaSayisi: 3,
   onem: { benim: 3, derbi: 2, lider: 1.5, sonHaftalar: 1.5 },

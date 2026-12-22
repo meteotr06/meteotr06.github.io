@@ -6,6 +6,18 @@ import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam } from './armaci.js';
 const im = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
 const [TABAN, PARCA, SAHA_IZ] = await Promise.all([im('gercek/forma/taban.webp'), im('gercek/forma/parca.webp'), fetch('gercek/saha.json').then(r => r.json())]);
+/* 22 Ara gece (kullanıcı: "kumaş daha gerçek olsun"; Poly Haven Cotton Jersey, CC0, kumas/KUNYE.json): gerçek örgü fotoğrafı gövdeye parlaklık
+   çarpanı olarak biner. Doku ortalaması 128 (nötr) → takım rengi korunur; saydamlık (forma şekli) hiç değişmez. Ölçek gerçeğe yakın:
+   doku 30 cm = 1024 px, forma ~55 cm = 540 px → 0,29. Dosya yoksa forma eskisi gibi. o.orguYok ölçüm içindir. */
+const ORGU = await im('kumas/orgu.webp').catch(() => null), ORGU_OLCEK = 0.5, ORGU_GUC = 0.2;   /* 0,29 (tam gerçek ölçek) gözle seçilemedi (fark std 0,6-2); 0,5 + parlaklık çarpanı yan yana bakılarak seçildi (orgu-dene.png) */
+let orguV = null;
+function orguUygula(g) {
+  if (!ORGU) return;
+  if (!orguV) { const [c, k] = tuval(FW, FH), p = k.createPattern(ORGU, 'repeat'); p.setTransform(new DOMMatrix().scale(ORGU_OLCEK)); k.fillStyle = p; k.fillRect(0, 0, FW, FH); const d = k.getImageData(0, 0, FW, FH).data; orguV = new Float32Array(FW * FH); for (let i = 0; i < orguV.length; i++) orguV[i] = d[i * 4] / 255; }
+  const v = g.getImageData(0, 0, FW, FH), d = v.data;
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) { if (!d[i + 3]) continue; const f = 1 + ORGU_GUC * (2 * orguV[j] - 1); for (let k = 0; k < 3; k++) d[i + k] = Math.max(0, Math.min(255, Math.round(d[i + k] * f))); }   /* parlaklık çarpanı: beyaz formada da görünür (soft-light beyazda sönüyordu) */
+  g.putImageData(v, 0, 0);
+}
 await Promise.race([Promise.all([document.fonts.load('900 60px "Big Shoulders Display"', 'ĞŞİ8'), document.fonts.load('700 14px "Plus Jakarta Sans"', 'ĞŞİ')]), new Promise(r => setTimeout(r, 1500))]).catch(() => 0);
 
 /* ---------- saha izdüşümü: oyuncu, görüntüdeki çizgilerle aynı yere basar ---------- */
@@ -149,7 +161,7 @@ function yaz(g, t, x, y, boy, renk, kon, en, egri = 0, tip = 0, iki = null) {
 const onbellek = new Map();
 /* o: {arka, ad, no, kl, w, kol:false} */
 function formaBoya(ki, kt, o) {
-  const ar = o.arka ? 1 : 0, nm = ki === S.biz && !o.kl && K[ki].numara || {}, [c, g] = tuval(FW, FH); g.drawImage(govdeCiz(kt, ar), 0, 0); const [t, h] = tuval(FW, FH), [renk, kon] = baskiRengi(kt, nm.renk), tip = nm.tip || 0, iki = !tip ? null : [kt.b, kt.a, '#14171A', '#F5F7F7'].find(x => gozFark(x, renk) >= OKU && gozFark(x, kt.a) >= 20) || (lum(renk) > .4 ? '#14171A' : '#F5F7F7');
+  const ar = o.arka ? 1 : 0, nm = ki === S.biz && !o.kl && K[ki].numara || {}, [c, g] = tuval(FW, FH); g.drawImage(govdeCiz(kt, ar), 0, 0); if (!o.orguYok) orguUygula(g); const [t, h] = tuval(FW, FH), [renk, kon] = baskiRengi(kt, nm.renk), tip = nm.tip || 0, iki = !tip ? null : [kt.b, kt.a, '#14171A', '#F5F7F7'].find(x => gozFark(x, renk) >= OKU && gozFark(x, kt.a) >= 20) || (lum(renk) > .4 ? '#14171A' : '#F5F7F7');
   if (ar) { if (o.ad) yaz(h, o.ad.toLocaleUpperCase(o.dil === 'en' ? 'en-US' : 'tr-TR'), FW / 2, 138, 54, renk, kon, 232, 9); if (o.no) yaz(h, String(o.no), FW / 2, o.ad ? 282 : 262, o.ad ? 226 : 268, renk, kon, 250, 0, tip, iki); }
   else { if (o.no) yaz(h, String(o.no), FW / 2, 282, 120, renk, kon, 160);
     /* 22 Ara akşam (kullanıcı: "göğüste arma olsun"): sol göğüs (bakana göre sağ), yakanın altı. Kıvrım gölgesi aşağıda üstüne düşer. Gerçek logo kare (60), özgün arma 56 x 65 */
