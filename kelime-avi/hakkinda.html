@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17332a"><title>Kelime Avı: Hakkında</title><meta name="description" content="Kelime Avı hakkında bilgi, gizlilik ve kaynaklar."><link rel="icon" href="simge.png"><style>
+:root{--tahta:#1f4334;--koyu:#17332a;--krem:#f7f6ec;--sari:#ffd65c;--soluk:#cfe0d5;--cizgi:rgba(247,246,236,.24)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--tahta) url(varlik/tahta.jpg) center/cover fixed;color:var(--krem);font:18px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif}
+main{max-width:680px;margin:auto;padding:20px 22px 60px}
+.geri{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 2px 14px;border-radius:24px;background:rgba(12,32,25,.6);color:var(--krem);font-weight:700;text-decoration:none}
+.geri svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:32px;line-height:1.2;font-weight:800;margin:22px 0 8px;text-wrap:balance}
+h2{font-size:21px;line-height:1.3;color:var(--sari);margin:28px 0 6px}
+p+p{margin-top:8px}a{color:var(--sari)}ol,ul{padding-left:24px}li{margin-top:7px}li::marker{color:var(--sari);font-weight:700}
+button,.dugme{display:inline-block;border:0;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;line-height:1.25;min-height:50px;padding:12px 20px 14px;border-radius:15px;background:var(--sari);color:#18332a;text-decoration:none}
+button.ince,.dugme.ince{background:rgba(247,246,236,.16);color:var(--krem)}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+summary{cursor:pointer;font-weight:700;padding:8px 0}small,.kucuk{font-size:16px;color:var(--soluk)}ol+p{margin-top:12px}
+details pre{white-space:pre-wrap;font:14px/1.45 Consolas,monospace;color:var(--soluk);background:rgba(12,32,25,.6);padding:14px;border-radius:12px}#silS{margin-top:10px;font-weight:700}</style></head><body><main><a class="geri" href="./"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Oyuna dön</a>
+<h1>Kelime Avı</h1>
+<p>Eskiden çok kullanılan, bugün az bilinen kelimeleri gerçek yerlerde aratan ücretsiz bir oyun. Dedenin mektubunda anlamadığın kelimeler var. Onları metroda, okulda, sokakta, otobüste ve evde bulup öğreniyorsun.</p>
+<p>Toplam 19 mektup ve 532 kelime var. Yapan: Babaoğlan.</p>
+<h2>Öğretmenler için</h2>
+<p>Sınıfta nasıl oynanacağı ve yazdırılacak çalışma kâğıdı ayrı bir sayfada.</p>
+<p><a class="dugme ince" href="ogretmen.html">Öğretmen sayfasını aç</a></p>
+<h2>Gizlilik</h2>
+<p>Oyun adını, okulunu ya da e-postanı sormaz ve senden bilgi toplamaz. Reklam ve çerez yoktur. Bulduğun kelimeler yalnız bu cihazın tarayıcısında durur.</p>
+<p>Site GitHub üzerinde yayınlanır. GitHub, güvenlik için sitelerine girenlerin IP adresini kaydeder.</p>
+<h2>Kaydın</h2>
+<p>Tarayıcının geçmişini silersen oyundaki ilerlemen de silinir. iPhone’da oyunu uzun süre açmazsan tarayıcı kaydı kendisi silebilir. Bunu istemiyorsan oyunu en baştan ana ekrana ekle ve hep oradan aç.</p>
+<p><button class="ince" id="sil">Kayıtları sil</button></p><p id="silS" role="status"></p>
+<h2>Kolaylıklar</h2>
+<ul><li>Bilgisayarda ok tuşlarıyla yürünür, Enter en yakın eşyaya bakar, Esc geri döner.</li><li>Kelimeler ve anlamları sesli dinlenebilir.</li><li>Cihazında “hareketi azalt” açıksa oyun da hareketi azaltır.</li></ul>
+<h2>Kaynaklar</h2>
+<ul><li>Anlamlar, Türk Dil Kurumunun Güncel Türkçe Sözlük’üne bakılarak sade bir dille yazıldı. Bu oyun TDK’nin uygulaması değildir.</li><li>Öğrenciler ve hareketleri: Microsoft Rocketbox, MIT lisansı.</li><li>Pencereden görünen yerlerin ve ışığın fotoğrafları: Poly Haven, CC0.</li><li>Yerler Blender ile bu oyun için kuruldu. Sesler ve müzik bilgisayarda üretildi.</li></ul>
+<details><summary>Microsoft Rocketbox lisans metni</summary><pre>MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+</main><script>
+let bir=0;const b=document.getElementById("sil"),s=document.getElementById("silS");
+b.onclick=()=>{if(!bir){bir=1;b.textContent="Evet, hepsini sil";s.textContent="Bulduğun bütün kelimeler silinir ve geri gelmez. Emin misin?";return}
+ try{for(const a of Object.keys(localStorage))if(a.startsWith("kelimeAvi"))localStorage.removeItem(a);s.textContent="Kayıtlar silindi. Oyun baştan başlayacak.";b.hidden=true}catch(e){s.textContent="Silinemedi. Tarayıcının ayarları izin vermiyor."}};
+</script></body></html>

@@ -2,7 +2,7 @@
 // Yuruyus: gercek insan kaydindan basilmis kareler (saniyede 60). yol: her karede alinan yol, basan ayaktan olculdu; bu yuzden ayak kaymaz.
 // kalk -> yuru (64 kare = 2 adim) -> KAPI karesinde dur (B: oburu ayakla). Arkaya: don (yerinde) ya da donyur (donerek yuru).
 // Parca = {a:seri, k:kare, d:yol, s:kac kare durur, y:yon}.   K = kisi: {v:oyuncu, bx:yer, yon, hx:hedef, sec:gidilen esya, yur:plan}
-const KAPI={6:"kisaB",18:"durA",38:"kisaA",50:"durB"}, TEMPO=1.12;
+const KAPI={6:"kisaB",18:"durA",38:"kisaA",50:"durB"}, TEMPO=1, KARE60=s=>{const f=s*60,r=Math.round(f);return Math.abs(f-r)<.15?r:f};          // TEMPO 1: her ekran karesinde tam bir hareket karesi (1,12 iken govde saniyede 7 kez one sicriyordu)
 const kis=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), yum=x=>{x=kis(x);return x*x*(3-2*x)}, ara=(a,b,o)=>a+(b-a)*o;
 const yDiz=(V,a,i=0,j)=>{const L=[],uz=a.startsWith("durA_")?28:a.startsWith("dur")?50:999;j??=V.yol[a].length;for(;i<j;i++)L.push({a,k:i,d:V.yol[a][i],s:i>=uz?2:1});return L};
 const yBoy=L=>L.reduce((t,q)=>t+q.d,0);
@@ -23,10 +23,11 @@ function yBasla(K){ const V=K.v,h=K.hx,e=K.sec,y=K.yur; if(!y){K.yur={q:ySon(V,y
   let x=K.bx; for(let j=Math.max(0,y.i);j<y.q.length;j++){ if(j>y.i)x+=y.q[j].y*y.q[j].d; const d=yDurum(y.q[j]),L=d&&yPlan(V,d,x,yTers(y.q[j]),h,e); if(L){const L2=ySon(V,L,x,yTers(y.q[j]),e);y.q=[...y.q.slice(0,j+1).map((q,n)=>n>y.i?{...q,s:1}:q),...L2];break} } y.h=h; y.e=e }          // yeni hedef: adimi bozmadan, ilk uygun kareden sonra
 const yBas=(K,k,g)=>{const p=K.bk;K.bk=k;if(p&&p[0]===k[0]&&p[1]===k[1])return;const a=p&&p[0]===k[0]&&p[1]<k[1]?p[1]+1:k[1];if((K.v.basis[k[0]]||[]).some(q=>q>=a&&q<=k[1]))ses("adim",g)};          // ses, ayagin yere degdigi karede
 // kisiyi dt kadar yurut. donen: 0 yuruyor/duruyor, 1 durmak uzere, 2 bitti
-function yAdim(K,dt,g=.5){ if(K.hx!=null&&(!K.yur||K.yur.h!==K.hx||K.yur.e!==K.sec))yBasla(K); const y=K.yur; if(!y)return 0; let bitti=false; y.t+=dt*60*TEMPO;
+function yAdim(K,dt,g=.5){ if(K.hx!=null&&(!K.yur||K.yur.h!==K.hx||K.yur.e!==K.sec))yBasla(K); const y=K.yur; if(!y)return 0; let bitti=false; const a=dt*60*TEMPO; y.t+=a>.78?Math.max(1,Math.round(a)):a;
   while(y.t>=1){ y.t-=1; if(--y.kal>0)continue; const son=y.q[y.i]; y.i++; if(y.i>=y.q.length){if(son)K.yon=yTers(son);bitti=true;break} const q=y.q[y.i]; K.yon=q.y; K.bx+=q.y*q.d; y.kal=q.s; y.k=[q.a,q.k]; if(g)yBas(K,y.k,g) }
   const q=y.q[y.i], dur=q&&q.a.startsWith("dur")&&q.k>=44&&y.q.length-y.i<24; if(bitti){K.hx=null;K.yur=null;K.bosT=D.T} return bitti?2:dur?1:0 }
+const yPay=K=>{const y=K.yur,a=y?.q[y.i],b=y?.q[y.i+1];return a&&b?b.y*b.d*kis((a.s-y.kal+y.t)/a.s):0};          // iki hareket karesi arasindaki pay: hizli ekranda govde akar
 const yDurus=K=>K.yur?.k?K.yur.k:["bekle_karsi",Math.floor(Math.max(0,D.T-(K.bosT||0))*15)%K.v.seri.bekle_karsi.n];
 // yere giris: ekran disindan yuruyup DURX noktasinda kelimeye bakar
 function yGir(V,yon){ V.gir??={}; if(V.gir[yon])return V.gir[yon]; const son=yon==="_karsi"?yDiz(V,"durA"):[...yDiz(V,"durA",0,22),...yDiz(V,"durA"+yon)],L=[]; let t=yBoy(son),f=17; while(t<DURX-GIRX){L.unshift({a:"yuru",k:f,d:V.yol.yuru[f],s:1});t+=V.yol.yuru[f];f=(f+63)%64}
-  let x=DURX-t,z=0; const Z=[...L,...son].map(q=>{x+=q.d;const r={x,k:[q.a,q.k],t:z};z+=q.s;return r}); return V.gir[yon]={Z,n:z/60/TEMPO,oku(s){const f=s*60*TEMPO;let i=0;while(i<Z.length-1&&Z[i+1].t<=f)i++;return Z[i]}} }
+  let x=DURX-t,z=0; const Z=[...L,...son].map(q=>{x+=q.d;const r={x,k:[q.a,q.k],t:z};z+=q.s;return r}); return V.gir[yon]={Z,n:z/60,oku(s){const f=KARE60(s);let i=0;while(i<Z.length-1&&Z[i+1].t<=f)i++;const a=Z[i],b=Z[i+1];return b?{...a,x:a.x+(b.x-a.x)*(f-a.t)/(b.t-a.t)}:a}} }

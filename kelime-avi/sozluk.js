@@ -128,7 +128,7 @@ const SOZLUK=[
 {"k": "LATİFE", "tur": "isim", "bugun": "şaka", "anlam": "Kimseyi kırmadan yapılan ince şaka.", "cumle": "Dedem latife yapmayı çok severdi.", "koken": "Arapça"},
 {"k": "LAYEMUT", "tur": "sıfat", "bugun": "ölümsüz", "anlam": "Hiç unutulmayacak, hep yaşayacak olan.", "cumle": "Şair, arkasında layemut dizeler bıraktı.", "koken": "Arapça"},
 {"k": "LETAFET", "tur": "isim", "bugun": "hoşluk", "anlam": "İnsana iyi gelen ince güzellik.", "cumle": "Baharın letafeti herkesi sokağa döktü.", "koken": "Arapça"},
-{"k": "LEVENT", "tur": "isim", "bugun": "Osmanlı denizcisi", "anlam": "Osmanlı donanmasında görevli asker; boylu boslu genç.", "cumle": "Leventler kadırgadan karaya atladı.", "koken": "Farsça"},
+{"k": "LEVENT", "tur": "isim", "bugun": "Osmanlı denizcisi", "anlam": "Osmanlı donanmasında görevli asker; uzun boylu, yakışıklı genç.", "cumle": "Leventler kadırgadan karaya atladı.", "koken": "Farsça"},
 {"k": "LONCA", "tur": "isim", "bugun": "esnaf birliği", "anlam": "Osmanlı’da aynı işi yapan ustaların kurduğu birlik.", "cumle": "Lonca, kötü mal satan esnafı cezalandırırdı.", "koken": "İtalyanca"},
 {"k": "LÜGAT", "tur": "isim", "bugun": "sözlük", "anlam": "Kelimelerin anlamını veren kitap; eskiden “kelime” anlamında da geçer.", "cumle": "Anlamını bilmediği sözlere lügatten bakardı.", "koken": "Arapça"},
 {"k": "MAARİF", "tur": "isim", "bugun": "eğitim", "anlam": "Bir ülkenin eğitim ve öğretim işleri.", "cumle": "Eskiden Millî Eğitim Bakanlığına Maarif Vekâleti denirdi.", "koken": "Arapça"},

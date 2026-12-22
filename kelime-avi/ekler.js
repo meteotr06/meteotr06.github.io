@@ -32,7 +32,7 @@ const EKLER={
    "tip": "bilet",
    "x": -1.3,
    "y": 0.02,
-   "h": 0.14,
+   "h": 0.16,
    "kullanim": "Haberlerde hâlâ geçer. “Münferit olay”, tek tük görülen, yaygın olmayan olay demektir.",
    "yanlis": [
     "çok önemli",
@@ -151,7 +151,7 @@ const EKLER={
    "tip": "cikartma",
    "x": 1.02,
    "y": 1.24,
-   "h": 0.15,
+   "h": 0.19,
    "renk": [
     206,
     120,
@@ -166,6 +166,7 @@ const EKLER={
   },
   {
    "id": "ste",
+   "dip": 0.617,
    "k": "MÜSTEMLEKE",
    "bugun": "sömürge",
    "anlam": "Başka bir devletin yönettiği, bağımsız olmayan ülke.",
@@ -274,7 +275,7 @@ const EKLER={
    "tip": "cikartma",
    "x": 3.18,
    "y": 1.63,
-   "h": 0.17,
+   "h": 0.205,
    "renk": [
     120,
     50,
@@ -337,8 +338,8 @@ const EKLER={
    "cumle": "<b>Esrik</b> adam sağa sola çarparak yürüyordu.",
    "tip": "bilet",
    "x": 1.0,
-   "y": 0.02,
-   "h": 0.13,
+   "y": 0,
+   "h": 0.19,
    "kullanim": "Eski şiirde çoğu zaman mecazdır: aşktan ya da sevinçten kendinden geçen kişi.",
    "yanlis": [
     "dikkatli",
@@ -391,6 +392,7 @@ const EKLER={
   },
   {
    "id": "yei",
+   "isiksiz": 1,
    "k": "YEİS",
    "bugun": "umutsuzluk",
    "anlam": "Umudu kalmamanın verdiği derin üzüntü.",
@@ -431,7 +433,7 @@ const EKLER={
    "k": "ÇALAP",
    "bugun": "Tanrı",
    "anlam": "Eski Anadolu şairlerinin Allah için kullandığı ad.",
-   "cumle": "Yunus Emre’nin şiirinde dertli dolap der ki: “Böyle emreylemiş <b>Çalap</b>.”",
+   "cumle": "Yunus Emre’ye atfedilen şiirde dertli dolap der ki: “Böyle emreylemiş <b>Çalap</b>.”",
    "tip": "kitap",
    "x": 2.06,
    "y": 0.755,
@@ -456,9 +458,9 @@ const EKLER={
    "anlam": "Ağlarken gözden akan damla.",
    "cumle": "Haberi duyan ninemin yanağından bir damla <b>yaş</b> süzüldü.",
    "tip": "not",
-   "x": 0.54,
-   "y": 0.47,
-   "h": 0.13,
+   "x": 0.46,
+   "y": 0.44,
+   "h": 0.2,
    "kullanim": "“Yaş dökmek” ağlamak demektir. Türkülerde “gözyaşı” yerine tek başına geçer.",
    "yanlis": [
     "ter",
