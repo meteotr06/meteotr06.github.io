@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title data-i18n="sayfaBasligi">RoastLog — kavurma firesi, maliyet, harman, defter</title>
-<meta name="description" content="RoastLog — kavurma firesi, kilo maliyeti, harman oranı ve kavurma defteri. Türkçe ve İngilizce. Ücretsiz, çevrimdışı çalışır. Roast loss, cost per kilo, blend ratios and a roast log." />
+<title data-i18n="sayfaBasligi">Kavurga — kavurma firesi, maliyet, harman, defter</title>
+<meta name="description" content="Kavurga — kavurma firesi, kilo maliyeti, harman oranı ve kavurma defteri. Türkçe ve İngilizce. Ücretsiz, çevrimdışı çalışır. Roast loss, cost per kilo, blend ratios and a roast log." />
 <meta name="theme-color" content="#0d0b09" />
 <meta name="color-scheme" content="dark light" />
 <script>
@@ -45,40 +45,46 @@
 <link rel="icon" type="image/png" href="favicon.png" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="RoastLog" />
-<link rel="stylesheet" href="stil.css?v=83" />
+<meta name="apple-mobile-web-app-title" content="Kavurga" />
+<link rel="stylesheet" href="stil.css?v=94" />
 </head>
 <body>
 <div class="sarmal">
 
 <header class="ust">
-    <!-- MARKA ISARETI: CEKIRDEK + OLCU CIZGISI.
-         Kullanicinin secimi (06.09.2026). Anlatmak istedigi sey su:
+    <!-- MARKA ISARETI: CEKIRDEK + YUKSELEN OLCU.
+         Kullanicinin 06.09.2026'daki secimindeki mesaj duruyor:
          bu uygulama TAHMIN etmez, OLCER. Cekirdek ne yaptigimizi,
-         altindaki cetvel nasil yaptigimizi soyluyor.
+         altindaki olcu nasil yaptigimizi soyluyor.
+         Duz cetvel yerine YUKSELEN uc cubuk var: ayni olcu fikri,
+         ustune kavurmanin kendisi -- isi ve ilerleme yukari gider.
          Emoji kullanilmiyor: her isletim sisteminde baska cizilir,
          boyutu ve rengi denetlenemez. -->
     <h1 class="marka">
         <svg class="marka-im" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
             <!-- cekirdek: hafif egik, ortadaki yariktan taniniyor -->
-            <g transform="rotate(-18 16 13)">
-                <ellipse cx="16" cy="13" rx="7.4" ry="9.2" fill="currentColor"/>
-                <path d="M16 4.6c-2.6 3.1-2.6 13.7 0 16.8"
-                      fill="none" stroke="var(--kart)" stroke-width="1.7"
+            <g transform="rotate(-18 16 11.5)">
+                <ellipse cx="16" cy="11.5" rx="6.6" ry="8.2" fill="currentColor"/>
+                <path d="M16 4.4c-2.4 2.8-2.4 12.3 0 15.1"
+                      fill="none" stroke="var(--kart)" stroke-width="1.5"
                       stroke-linecap="round"/>
             </g>
-            <!-- olcu cizgisi: cetvel + centikler -->
-            <path d="M3.5 26.5h25" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" opacity=".55"/>
-            <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55">
-                <path d="M6 26.5v-2.6"/>
-                <path d="M11 26.5v-1.6"/>
-                <path d="M16 26.5v-3.4"/>
-                <path d="M21 26.5v-1.6"/>
-                <path d="M26 26.5v-2.6"/>
+            <!-- yukselen olcu: uc cubuk, soldan saga hem uzuyor hem
+                 koyulasiyor -- iki isaret ayni seyi soyluyor, biri
+                 gozden kacsa oteki tutuyor -->
+            <g stroke="currentColor" stroke-linecap="round" fill="none">
+                <path d="M8 28.2v-3.6"  stroke-width="2.8" opacity=".45"/>
+                <path d="M16 28.2v-5.8" stroke-width="2.8" opacity=".70"/>
+                <path d="M24 28.2v-8.0" stroke-width="2.8"/>
             </g>
         </svg>
-        <span class="marka-ad">Roast<span>Log</span></span>
+        <!-- AD TEK PARCA YAZILIR.
+             Onceden "Roast<span>Log</span>" seklinde IKIYE BOLUNMUSTU;
+             ad degisikliginde grep bunu goremedi ve "0 kaldi" dedigi
+             halde ekranda eski ad duruyordu. Ustelik ictaki <span>
+             icin stil.css'te hicbir kural yoktu, yani hicbir ise
+             yaramiyordu. -->
+        <span class="marka-ad">Kavurga</span>
     </h1>
     <div class="ust-sag">
         <!-- DIL DUGMESI: etkin dili DEGIL, gecilecek dili yazar.
@@ -668,12 +674,12 @@
 
 </div><!-- /sarmal -->
 
-<script src="cekirdek.js?v=83"></script>
-<script src="dil.js?v=83"></script>
-<script src="veri.js?v=83"></script>
-<script src="kurulum.js?v=83"></script>
-<script src="arayuz.js?v=83"></script>
-<script src="guncelle.js?v=83"></script>
+<script src="cekirdek.js?v=94"></script>
+<script src="dil.js?v=94"></script>
+<script src="veri.js?v=94"></script>
+<script src="kurulum.js?v=94"></script>
+<script src="arayuz.js?v=94"></script>
+<script src="guncelle.js?v=94"></script>
 <script>
 /* TESLIMAT. Ortak modul: HESAP MAKİNESİ\ortak\guncelle.js
    Degisiklik ONCE orada yapilir, sonra kopyalar tazelenir (K-69).
@@ -725,5 +731,37 @@ if ('serviceWorker' in navigator) {
     });
 }
 </script>
+    <section class="anlatim">
+        <h2>Kavurma firesi neden takip edilir?</h2>
+        <p>Çiğ çekirdek kavrulurken su kaybeder ve ağırlığı azalır. Bu kayba <b>fire</b>
+        denir ve kavurma derecesine göre genellikle <b>%12–20</b> arasında değişir.
+        Fireyi bilmeden maliyet hesaplanamaz: 10 kg çiğ çekirdekten %16 fireyle
+        8,4 kg kavrulmuş kahve çıkar. Satış fiyatını çiğ kilo üzerinden kurarsanız
+        her satışta zarar edersiniz.</p>
+
+        <h2>Kilo maliyeti nasıl bulunur</h2>
+        <p><b>Kavrulmuş kilo maliyeti = çiğ kilo maliyeti ÷ (1 − fire oranı).</b>
+        Çiğ kilosu 300 TL olan bir çekirdek %16 fireyle kavrulduğunda:
+        300 ÷ 0,84 ≈ <b>357 TL</b> olur. Üzerine enerji, işçilik, ambalaj ve zayiat
+        eklenerek gerçek maliyete ulaşılır.</p>
+
+        <h2>Harman oranı</h2>
+        <p>Birden fazla çekirdeği karıştırıyorsanız, harmanın maliyeti her bileşenin
+        <b>ağırlıklı ortalamasıdır</b>. %70 Brezilya (300 TL) ve %30 Etiyopya (420 TL)
+        bir harmanda: 300 × 0,70 + 420 × 0,30 = <b>336 TL</b>. Oranı değiştirdiğinizde
+        hem tat hem maliyet değişir; ikisini birlikte takip etmek gerekir.</p>
+
+        <h2>Kavurma defteri neden tutulur?</h2>
+        <p>Beğendiğiniz bir kavurmayı tekrar edebilmek için kayıt şart: giriş sıcaklığı,
+        first crack zamanı, toplam süre, çıkış ağırlığı. Bu dört sayı olmadan "geçen
+        seferki gibi" yapmak mümkün değildir. Defter, kavurmayı tesadüf olmaktan
+        çıkarıp tekrarlanabilir hâle getirir.</p>
+
+        <h2>Fire oranınız size özeldir</h2>
+        <p>Buradaki aralıklar genel kabullerdir; sizin makineniz, çekirdeğinizin rutubeti
+        ve hedeflediğiniz kavurma derecesi kendi oranınızı belirler. Birkaç kavurmanın
+        giriş ve çıkış ağırlığını kaydedip <b>kendi ortalamanızı</b> çıkarın — maliyet
+        hesabınız ancak o zaman gerçeği yansıtır.</p>
+    </section>
 </body>
 </html>

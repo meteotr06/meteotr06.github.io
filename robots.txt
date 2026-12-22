@@ -18,6 +18,14 @@ Disallow: /sinama_yayin_denetle.py
 Disallow: /kur-pusulasi/BENIOKU.md
 Disallow: /mobil/damga_denetle.py
 
+# TASLAK/ONIZLEME DOSYALARI -- 14.10.2026
+# kur-pusulasi/_onizleme.html yayinda duruyor ve icinde 5 kelime var.
+# Icerik degil, taslak. Dizine girerse "dusuk degerli icerik" karari
+# tam da boyle sayfalarla besleniyor; AdSense reddinin sebebi buydu.
+# Alt cizgiyle baslayan butun dosyalar kapatiliyor.
+Disallow: /*/_*
+Disallow: /_*
+
 # Genel desen: ileride eklenecek arac/belge de kendiliginden kapansin.
 Disallow: /planlayici/sinama.html
 Disallow: /*.py$

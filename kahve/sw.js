@@ -41,7 +41,7 @@ const tazeAl = async (k, u) => {
       hatayı kalıcı hâle getirir.
    ================================================================== */
 
-const SURUM = 'kahve-v83';
+const SURUM = 'kahve-v94';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -51,7 +51,7 @@ const SURUM = 'kahve-v83';
    Buradaki temizlik eskiden "adi SURUM olmayan her onbellegi sil"
    diyordu -- yani BUTUN KARDES UYGULAMALARIN onbellegini siliyordu:
    portal, Hesap Araclari, Muhasebe, Kur Pusulasi, Planlayici, Arsa,
-   RoastLog, Hava Durumu, Goz Molasi.
+   Kavurga, Hava Durumu, Goz Molasi.
 
    Kullanicinin gordugu sey: ucakta kurulu bir kardes uygulamayi
    aciyor, BOS SAYFA geliyor. Simetrik olduğu icin ailenin cevrimdisi

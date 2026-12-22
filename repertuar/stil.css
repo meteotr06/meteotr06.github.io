@@ -152,6 +152,8 @@ textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Conso
 }
 .uyari-kutu h3 { margin: 0 0 6px; font-size: 14px; color: var(--uyari); }
 .uyari-kutu ul { margin: 0; padding-left: 18px; }
+.surum-serit { margin: 8px 12px; line-height: 1.5; }
+.surum-serit button { min-height: 44px; margin-top: 6px; }
 
 .bilgi-serit { color: var(--soluk); font-size: 13px; margin-top: 20px;
                border-top: 1px solid var(--cizgi); padding-top: 10px; }
@@ -229,6 +231,7 @@ textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Conso
 .baski #etiketler,
 .baski .alan,
 .baski .bilgi-serit,
+.baski .surum-serit,
 .baski button { display: none !important; }
 
 .baski .baslik-satiri h2 { color: #000; font-size: 20pt; }

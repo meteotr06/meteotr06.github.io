@@ -68,8 +68,8 @@
            acilmanin amaci tam da bulunabilmekti.
            `uygula()` zaten `textContent` yaziyor; `<title>` uzerinde
            bu dogrudan sekme basligini degistirir, yeni kod gerekmez. */
-        sayfaBasligi: { tr: 'RoastLog — kavurma firesi, maliyet, harman, defter',
-                        en: 'RoastLog — roast loss, cost, blend and roast log' },
+        sayfaBasligi: { tr: 'Kavurga — kavurma firesi, maliyet, harman, defter',
+                        en: 'Kavurga — roast loss, cost, blend and roast log' },
 
         /* ---- sekmeler ---- */
         sekmeler:    { tr: 'Bölümler',                en: 'Sections' },

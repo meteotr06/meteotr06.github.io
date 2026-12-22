@@ -695,6 +695,17 @@
             metalYap(0xc3c8cd, 0.92, 0.24, 2.0)));
         govdeUst.rotation.x = Math.PI / 2;    /* ekseni Z */
         govdeUst.position.set(TMX, GVT + GVH * 0.46, 0); kokG.add(govdeUst);
+        /* ARKA PLAKA. `govdeUst` yarim silindir ve kapakli; arkadan
+           bakinca kapak isigi alip PARLAK bir yarim daire gibi
+           cikiyordu ve delik izlenimi veriyordu. Geometri dogruydu,
+           GORUNUM yanlisti: uzerine koyu bir plaka kondu. */
+        var arkaPlaka = golgeli(new T.Mesh(
+            new T.CylinderGeometry(GVW * 0.53, GVW * 0.53, 0.05, 40, 1, false, 0, Math.PI),
+            M.siyahKoyu));
+        arkaPlaka.rotation.x = Math.PI / 2;
+        arkaPlaka.position.set(TMX, GVT + GVH * 0.46, -GVU / 2 - 0.02);
+        kokG.add(arkaPlaka);
+
         /* gövdenin yan yüzünde ince etiket yuvası */
         var etiket = golgeli(new T.Mesh(new T.BoxGeometry(0.012, 0.055, GVU * 0.30), M.siyahKoyu));
         etiket.position.set(TMX - GVW / 2 - 0.008, GVT + GVH * 0.24, -GVU * 0.10);
@@ -744,6 +755,33 @@
             new T.CylinderGeometry(TR * 0.13, TR * 0.13, 0.032, 6), M.bakir));
         somun.rotation.x = Math.PI / 2;
         somun.position.set(-TR * 0.52, TR * 0.42, 0.050); onYuzG.add(somun);
+
+        /* ---- GOZETLEME CAMI (sight glass) ----
+           Arastirma: davul kavurucularin ON YUZUNDE standart parca.
+           Bizde yan yuzde duruyordu -- yanlis yerdeydi. Kavurmaci
+           cekirdegin akisini buradan gorur. */
+        var gozCer = golgeli(new T.Mesh(
+            new T.TorusGeometry(TR * 0.19, 0.018, 12, 24), M.celikMat));
+        gozCer.position.set(-TR * 0.50, -TR * 0.10, 0.050); onYuzG.add(gozCer);
+        var gozetlemeCam = golgeli(new T.Mesh(
+            new T.CylinderGeometry(TR * 0.17, TR * 0.17, 0.014, 24),
+            new T.MeshStandardMaterial({ color: 0x14202a, metalness: 0.35,
+                                         roughness: 0.10 })));
+        gozetlemeCam.rotation.x = Math.PI / 2;
+        gozetlemeCam.position.set(-TR * 0.50, -TR * 0.10, 0.048); onYuzG.add(gozetlemeCam);
+
+        /* ---- KAPAKTAKI CAM ----
+           Referanslarda kapak duz plaka degil; ortasinda cam var,
+           kavrulan cekirdek oradan gorulur. */
+        var kapakCam = golgeli(new T.Mesh(
+            new T.CylinderGeometry(TR * 0.34, TR * 0.34, 0.014, 28),
+            new T.MeshStandardMaterial({ color: 0x14202a, metalness: 0.35,
+                                         roughness: 0.10 })));
+        kapakCam.rotation.x = Math.PI / 2;
+        kapakCam.position.set(0, -0.02, 0.058); onYuzG.add(kapakCam);
+        var kapakCamCer = golgeli(new T.Mesh(
+            new T.TorusGeometry(TR * 0.36, 0.016, 12, 30), M.celikMat));
+        kapakCamCer.position.set(0, -0.02, 0.058); onYuzG.add(kapakCamCer);
 
         /* ================= KASNAK = DÖNEN PARÇA (P.tambur) =================
            Gerçek tambur kapağın arkasında döner, yani görünmez; ekranda
@@ -795,7 +833,8 @@
         var ustKol = new T.Group();
         ustKol.position.set(TMX + GVW * 0.34, GVT + GVH + H * 0.02, -GVU * 0.02);
         kokG.add(ustKol); P.hazneKol = ustKol;
-        var ukMil = golgeli(new T.Mesh(new T.CylinderGeometry(0.013, 0.013, H * 0.10, 12), M.celikMat));
+        /* 0.013 idi: boy/cap 10:1, telgibi okunuyordu. */
+        var ukMil = golgeli(new T.Mesh(new T.CylinderGeometry(0.026, 0.026, H * 0.10, 14), M.celikMat));
         ukMil.position.y = H * 0.05; ustKol.add(ukMil);
         var ukAh = golgeli(new T.Mesh(new T.CylinderGeometry(0.026, 0.022, 0.11, 16), M.bakir));
         ukAh.position.y = H * 0.10; ustKol.add(ukAh);
@@ -803,14 +842,13 @@
         /* ================= BACA + SİKLON =================
            Çizimin sağında ayrı duran, konik tabanlı uzun silindir.
            Makinenin siluetinin bir parçası; yoksa çizime benzemiyor. */
-        var SKX = KAU * 0.86;   /* siklon SAGDA, ayri duruyor */
-        /* Siklonu govdeye baglayan KANAL. Onceden arada hicbir sey
-           yoktu ve siklon ayri bir nesne gibi duruyordu. */
-        var siklonKanal = golgeli(new T.Mesh(
-            new T.CylinderGeometry(0.05, 0.05, Math.abs(SKX - TMX) * 0.9, 16), M.siyahAcik));
-        siklonKanal.rotation.z = Math.PI / 2;
-        siklonKanal.position.set((SKX + TMX) / 2, GVT + H * 0.12, -GVU * 0.24);
-        kokG.add(siklonKanal);
+        /* 0.86 idi. Aciklik uzundu ve kanali TEL gibi gosteriyordu;
+           siklon yaklastirilinca hem aciklik kisaldi hem de makine
+           daha derli toplu duruyor. Govdeye girmiyor: govde sagi
+           0,260'ta, siklonun sol kenari 0,397'de. */
+        var SKX = KAU * 0.72;   /* siklon SAGDA, ayri duruyor */
+        /* siklonKanal (9.1:1) SILINDI: uzun+ince, telgibiydi. */
+
         var siklon = golgeli(new T.Mesh(new T.CylinderGeometry(H * 0.115, H * 0.115, H * 0.34, 26), M.siyah));
         siklon.position.set(SKX, GVT + H * 0.18, -GVU * 0.24); kokG.add(siklon);
         var siklonKoni = golgeli(new T.Mesh(new T.CylinderGeometry(H * 0.115, H * 0.035, H * 0.20, 26), M.siyah));
@@ -825,10 +863,8 @@
         var siklonBoyun = golgeli(new T.Mesh(
             new T.CylinderGeometry(H * 0.035, H * 0.035, H * 0.07, 18), M.siyahAcik));
         siklonBoyun.position.set(SKX, GVT - H * 0.195, -GVU * 0.24); kokG.add(siklonBoyun);
-        var bacaUst = golgeli(new T.Mesh(new T.CylinderGeometry(0.055, 0.055, SKX - TMX, 18), M.siyahAcik));
-        bacaUst.rotation.z = Math.PI / 2;
-        bacaUst.position.set((SKX + TMX) / 2, GVT + GVH + 0.02, -GVU * 0.24);
-        kokG.add(bacaUst);
+        /* bacaUst (9.2:1) SILINDI: uzun+ince, telgibiydi. */
+
 
         /* ---- SARI UYARI ETIKETI ----
            Fotografta govdenin on yuzunde kucuk sari bir uyari plakasi
@@ -856,14 +892,13 @@
 
            Referans fotografta da boru govdeye YAPISIK; havada uzun bir
            hat yok. Kisa, kalin, govdenin sagina bitisik bir kanal. */
-        var siklonUst = GVT + H * 0.18 + (H * 0.34) / 2;
-        var kanalBoy = Math.abs(SKX - (TMX + KAU * 0.42)) + 0.10;
-        var bacaKanal = golgeli(new T.Mesh(
-            new T.CylinderGeometry(0.055, 0.055, kanalBoy, 18), M.celik));
-        bacaKanal.rotation.z = Math.PI / 2;
-        bacaKanal.position.set((SKX + TMX + KAU * 0.42) / 2,
-                               siklonUst - 0.02, -GVU * 0.20);
-        kokG.add(bacaKanal);
+        /* bacaKanal SILINDI. Siklonun TEPESINDE, kabinin 0.90 birim
+           ustunde, sol ucu bosluga bakan krom bir kapsuldu -- kullanici
+           yakin cekimde gosterdi. Baglayacagi iki sey zaten temas
+           halinde: siklon kabinin icine gomulu. Baglanti gerekmiyordu.
+           Uc dedektorum de bunu kacirdi: kutusu siklonunkiyle kesistigi
+           icin "degiyor" ve "bagli" sayildi, kalin oldugu icin "tel"
+           degildi. Hicbiri "altinda tasiyici var mi" diye sormuyordu. */
 
         /* EKRAN KOLU YOK -- bilerek.
            Bir sure govdenin soluna uzanan, ucunda dokunmatik panel olan
@@ -899,37 +934,97 @@
            (ONZ = GVU/2) ondeydi ve ekrani orturuyordu: parca sahnede
            vardi ama kameradan gorunmuyordu. Ucuncu kez ayni sinif --
            "eklendi" ile "gorunuyor" ayri seyler. */
-        ekranG.position.set(TMX - KAU * 0.80, GVT + GVH * 0.74, ONZ + 0.22);
+        /* YUK NEREYE BASIYOR? Panel eskiden yandan uzanan yatay bir
+           kolun ucundaydi. Ada dedektoru "govdeye bagli" diyordu ve
+           haliydi -- ama yatay bir kolun ucundaki agir bir panel,
+           bagli olsa bile havada okunuyor. Uc turdur "neye degiyor"
+           diye sordum; "agirligi nereye biniyor" diye sormadim.
+           Simdi panelin altindan kabinin ustune inen KISA ve KALIN
+           bir ayak var. */
+        var EKX = TMX - KAU * 0.86;
+        var EKZ = ONZ - 0.30;
+        var EKY = GVT + GVH * 0.40;
+        ekranG.position.set(EKX, EKY, EKZ);
         kokG.add(ekranG);
-        /* Dirsek: govdeye giren kalin kutu -- cubuk degil. */
-        var ekranKol = golgeli(new T.Mesh(
-            new T.BoxGeometry(KAU * 0.42, 0.055, 0.075), M.bakir));
-        ekranKol.position.set(KAU * 0.21, 0, 0);
-        ekranG.add(ekranKol);
-        /* Dirsegin govdeye oturdugu flans */
-        var ekranFlans = golgeli(new T.Mesh(
-            new T.BoxGeometry(0.035, 0.11, 0.11), M.bakirMat));
-        ekranFlans.position.set(KAU * 0.42, 0, 0);
-        ekranG.add(ekranFlans);
+
+        /* AYAK KONUMU TEKNEYE GORE SECILIYOR, GOZ KARARIYLA DEGIL.
+           Tekne (TPX,TPZ) merkezli ve yaricapi TPR; ayak o daireden
+           uzak durmali, yoksa direk teknenin icinden gecer. Tekne
+           degerleri asagida tanimlandigi icin burada AYNI FORMULLE
+           yeniden hesaplaniyor ve uzaklik dogrulanıyor. */
+        var _tpr = KAU * 0.66, _tpz = ONZ + _tpr * 0.62;
+        var _uzak = Math.sqrt((EKX - TMX) * (EKX - TMX) +
+                              (EKZ - _tpz) * (EKZ - _tpz));
+        if (_uzak < _tpr) {
+            console.warn('Makine3D: ekran ayagi teknenin icinde -- uzaklik ' +
+                         _uzak.toFixed(3) + ' < yaricap ' + _tpr.toFixed(3));
+        }
+        var ekranAyak = golgeli(new T.Mesh(
+            new T.CylinderGeometry(0.055, 0.070, Math.max(0.08, EKY - 0.16 - GVT), 16),
+            M.siyahAcik));
+        ekranAyak.position.set(EKX, (GVT + EKY - 0.16) / 2, EKZ);
+        kokG.add(ekranAyak);
+        /* Ayagin kabine oturdugu taban plakasi -- nereye bastigi
+           gorunsun. */
+        var ekranTaban = golgeli(new T.Mesh(
+            new T.CylinderGeometry(0.105, 0.115, 0.035, 20), M.siyahKoyu));
+        ekranTaban.position.set(EKX, GVT + 0.018, EKZ);
+        kokG.add(ekranTaban);
         /* Panel: EGIK, kullaniciya donuk */
         /* BUYUK VE BELIRGIN. Kullanici "ekran onemli" dedi; onceki
            olcude (0,26 x 0,19) makinenin yaninda kucuk bir cikinti gibi
            kaliyordu ve ekranda secilmiyordu. */
-        var ekranKutu = golgeli(yuvarlakKutu(0.42, 0.30, 0.055, 0.020, M.siyahKoyu));
+        /* ---- CERCEVE ---- */
+        /* 0,44 x 0,32 idi: makinenin yaninda dizustu bilgisayar
+           gibi duruyordu. */
+        var ekranKutu = golgeli(yuvarlakKutu(0.34, 0.25, 0.050, 0.018, M.siyahKoyu));
         ekranKutu.rotation.y = 0.42;
         ekranKutu.rotation.x = -0.20;
         ekranG.add(ekranKutu);
-        /* Cam: koyu, YAZI YOK. Uzerine sayi koysaydik olculmus bir
-           deger sanilirdi -- makine hicbir sey olcmuyor (K-22). */
-        /* Cam hafif isikli: koyu zeminde koyu bir dikdortgen
-           gorunmuyordu. YAZI YOK -- uzerine sayi koysaydik olculmus bir
-           deger sanilirdi (K-22). */
-        var ekranCam = new T.Mesh(new T.BoxGeometry(0.35, 0.24, 0.012),
-                                  new T.MeshBasicMaterial({ color: 0x1c3348 }));
+
+        /* ---- GOSTERGE: ACIK RENKLI ----
+           Onceki halde koyu mavi bir dikdortgendi ve koyu govdenin
+           uzerinde "ekran" gibi okunmuyordu -- sadece bir cukur gibi
+           duruyordu. Fotografta gosterge cevresinden AYRISIYOR.
+           Uzerine YAZI/SAYI konmuyor: makine hicbir sey olcmuyor,
+           gostergede rakam olsaydi olculmus bir deger sanilirdi (K-22). */
+        var ekranCam = new T.Mesh(new T.BoxGeometry(0.25, 0.17, 0.012),
+                                  new T.MeshBasicMaterial({ color: 0xc9d3d8 }));
         ekranCam.rotation.y = 0.42;
         ekranCam.rotation.x = -0.20;
-        ekranCam.position.set(0.012, 0.004, 0.034);
+        ekranCam.position.set(0.012, 0.008, 0.033);
         ekranG.add(ekranCam);
+
+        /* ---- KIRMIZI ACIL DURDURMA DUGMESI (solda) ----
+           Fotografta cercevenin solunda duruyor. */
+        var acilDugme = golgeli(new T.Mesh(
+            new T.CylinderGeometry(0.032, 0.032, 0.030, 18),
+            new T.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.45 })));
+        acilDugme.rotation.x = Math.PI / 2 - 0.20;
+        acilDugme.rotation.y = 0.42;
+        acilDugme.position.set(-0.155, -0.015, 0.037);
+        ekranG.add(acilDugme);
+        var acilYuva = golgeli(new T.Mesh(
+            new T.CylinderGeometry(0.042, 0.042, 0.018, 18), M.siyahAcik));
+        acilYuva.rotation.x = Math.PI / 2 - 0.20;
+        acilYuva.rotation.y = 0.42;
+        acilYuva.position.set(-0.155, -0.015, 0.028);
+        ekranG.add(acilYuva);
+
+        /* ---- AHSAP TUTAMAK (altta) ----
+           Fotografta cercevenin altinda yatay bir ahsap cubuk var. */
+        var tutamak = golgeli(new T.Mesh(
+            new T.CylinderGeometry(0.022, 0.022, 0.31, 16), M.ahsap));
+        tutamak.rotation.z = Math.PI / 2;
+        tutamak.rotation.y = 0.42;
+        tutamak.position.set(0.015, -0.155, 0.028);
+        ekranG.add(tutamak);
+        [-0.12, 0.15].forEach(function (dx) {
+            var ayak = golgeli(new T.Mesh(
+                new T.CylinderGeometry(0.016, 0.016, 0.07, 12), M.celikMat));
+            ayak.position.set(dx, -0.120, 0.024);
+            ekranG.add(ayak);
+        });
 
         /* ---- KIVRIK BAKIR BORU (on yuzde) ----
            Fotografta yuzden asagi kivrilarak inen kalin bakir hat.
@@ -990,7 +1085,9 @@
            kapatiyordu. */
         var TPR = KAU * 0.66;
         var TPH = H * 0.045;   /* 0.09 idi -- yariya indi */
-        var TPX = TMX, TPY = GVT + TPH * 0.5, TPZ = ONZ + TPR * 0.62;
+        /* Kullanici "daha asagiya olmali" dedi: tekne kaidenin ust
+           hizasindaydi, biraz alcaltildi. */
+        var TPX = TMX, TPY = GVT - TPH * 0.9, TPZ = ONZ + TPR * 0.62;
         var tepsiG = new T.Group();
         tepsiG.position.set(TPX, TPY, TPZ);
         kokG.add(tepsiG); P.tepsi = tepsiG;
@@ -1038,8 +1135,14 @@
         /* Kaide TABLADAN INCE: fotografta tabla disari tasiyor,
            altindaki govde daha dar. Onceden neredeyse ayni capta
            oldugu icin butun parca bir kova gibi gorunuyordu. */
-        var teknGovde = golgeli(new T.Mesh(new T.CylinderGeometry(TPR * 0.58, TPR * 0.54, (GVT - KAY) * 0.62, 40), M.siyah));
-        teknGovde.position.set(TPX, GVT - (GVT - KAY) * 0.31, TPZ); kokG.add(teknGovde);
+        /* AYAK YERE KADAR INMELI. Yuksekligi (GVT-KAY)*0.62 idi, yani
+           kaideye ULASMIYORDU: tabla ile kaide arasinda bosluk kaliyor
+           ve ayak KISA gorunuyordu. Artik boy iki uctan hesaplaniyor --
+           tablanin alt yuzu ile sasenin ustu arasi. Parcalardan biri
+           kayarsa boy da onunla kayar, elle sayi tutmuyorum. */
+        var teknAyakBoy = (TPY - TPH / 2) - KAY;
+        var teknGovde = golgeli(new T.Mesh(new T.CylinderGeometry(TPR * 0.58, TPR * 0.54, teknAyakBoy, 40), M.siyah));
+        teknGovde.position.set(TPX, KAY + teknAyakBoy / 2, TPZ); kokG.add(teknGovde);
         /* Teknenin sol yaninda, kolun ucunda SIYAH TOPUZ (fotografta
            bariz). Kol zaten vardi, ucu bostu. */
         var teknKol = golgeli(new T.Mesh(
@@ -1385,14 +1488,43 @@
             donme.x = Math.max(-0.5, Math.min(0.45, donme.x - (e.clientY - donme.sonY) * 0.006));
             donme.sonX = e.clientX; donme.sonY = e.clientY;
         });
+        /* SECIM IKI YOLDAN DA TETIKLENIR.
+           Onceden yalniz `pointerup` dalindaydi ve o dal
+           `setPointerCapture` ile birlikte calisiyordu: yakalama
+           bitince `lostpointercapture` de ayni gruba dusuyor ve `bas`i
+           temizliyor. Sira motorlara gore degisiyor; `lostpointercapture`
+           once gelirse tiklama SESSIZCE dusuyor.
+
+           Kendi sinamamda tam bu oldu ve "dogrulanamadi" diye
+           isaretlemistim; kullanici ayni seyi GERCEK PARMAKLA yasadi:
+           "etkilesimler olmuyor". Dogrulanmamis birakmak, calisiyor
+           saymakla ayni sonucu verdi.
+
+           `click` olayi pointer olaylarindan sonra ve yakalama bitince
+           gelir -- daha guvenilir. Iki yol da acik, ama IS BIR KEZ
+           yapiliyor: `sonSecimAn` ayni dokunusta ikinci tetiklemeyi
+           yutuyor. */
+        var sonSecimAn = 0;
+        function secimDene(e, kaydiMi) {
+            if (kaydiMi) return;
+            var simdi = Date.now();
+            if (simdi - sonSecimAn < 350) return;   /* ayni dokunus */
+            sonSecimAn = simdi;
+            secim(e, tiklandi);
+        }
         ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (o) {
             tuval.addEventListener(o, function (e) {
                 if (!bas) return;
                 var kisa = !bas.kaydi && (Date.now() - bas.an) < 400;
+                var kaydi = bas.kaydi;
                 bas = null;
                 tuval.style.cursor = 'grab';
-                if (kisa && o === 'pointerup') secim(e, tiklandi);
+                if (kisa && o === 'pointerup') secimDene(e, kaydi);
             });
+        });
+        /* Yedek yol: pointer zinciri kacarsa `click` yakalar. */
+        tuval.addEventListener('click', function (e) {
+            secimDene(e, false);
         });
         /* Klavye: ok tuslariyla da cevrilsin. */
         tuval.tabIndex = 0;
@@ -1594,6 +1726,165 @@
            bir kutuya degiyor gorunup gercekte degmeyebilir. Yani bos
            liste "temiz" degil, "kaba elekten gecti" demektir; gozle
            bakmanin yerine gecmez, isini daraltir (K-96). */
+        /* GOVDEYE BAGLI MI? -- havadaOlanlar()'in soramadigi soru.
+           O islev "hicbir seye degmiyor mu?" diye soruyor ve bugun 0
+           dedi; ekranda ise ekran paneli havada duruyordu. Cunku panel
+           KENDI KOLUNA degiyor, kol kendi flansina, flansin ucu ise
+           bosluga gidiyor: uc parca birbirine sarilmis, hep birlikte
+           havada. Dedektor icin "degiyor", goz icin havada.
+
+           Burada soru degisiyor: her parca TEMAS ZINCIRIYLE govdeye
+           ulasiyor mu? Ulasmiyorsa bir ADA'dir ve ada havada demektir.
+           En buyuk hacimli parca (kabin) capa aliniyor.
+
+           SINIRI ayni: sinir kutusu kabadir, kesisen iki kutunun
+           sekilleri gercekte degmiyor olabilir. "0 ada" temiz degil,
+           kaba elekten gecti demektir (K-96). */
+        /* TEL GIBI MI? -- ucuncu soru.
+           havadaOlanlar() "neye degiyor", adaOlanlar() "govdeye bagli
+           mi" diye soruyor. Kullanicinin itiraz ettigi borularin
+           HEPSI baglilydi ve ikisi de bu iki elekten gecti. Gozun
+           gordugu sey baglanti degil ORAN: uzun ve ince bir parca,
+           iki ucu da bagli olsa bile bosluktan gecen bir tel gibi
+           okunuyor. Ucuncu kez ayni sinif; bu yuzden olculuyor.
+
+           En uzun kenar / en kisa kenar orani esigi asan her parca
+           doner. Esik 6 secildi: silinen iki boru 9.2 ve 9.1'di,
+           kalan kalin kanal 1.0. Duz levhalar (etiket, cam) da
+           yuksek oran verir -- o yuzden liste GOZLE bakilarak
+           degerlendirilir, korukorune kisaltilmaz (K-96). */
+        /* ALTINDA TASIYAN BIR SEY VAR MI? -- dorduncu soru.
+           Uc dedektorum de bacaKanal'i kacirdi: siklonun tepesine
+           deger durumdaydi (havada degil, ada degil) ve kalindi
+           (tel degil) -- ama geri kalani bosluga uzaniyordu.
+           Gozun itiraz ettigi sey buydu: konsol gibi sarkma.
+
+           Burada parcanin alt yuzu izgaraya bolunup her noktadan
+           ASAGI ve YUKARI isin gonderiliyor. Yukari da bakiliyor,
+           cunku bazi parcalar mesru olarak ASILIDIR (huni boynundan
+           sarkar, tabela duvardan cikar).
+
+           SINIRI: bu bir TESHIS listesidir, gecti/kaldi degil.
+           Dusuk oranli her parca kusurlu degildir; liste gozle
+           degerlendirilir. Sayinin sifir olmasi hedef degil (K-96). */
+        desteksizler: function (mesafe, izgara) {
+            if (!P.kok || !T) return null;
+            var maks = (mesafe === undefined) ? 0.22 : mesafe;
+            var n = (izgara === undefined) ? 3 : izgara;
+            P.kok.updateMatrixWorld(true);
+            var hepsi = [];
+            P.kok.traverse(function (o) {
+                if (!o.isMesh || !o.geometry) return;
+                if (o.material && o.material.visible === false) return;
+                hepsi.push(o);
+            });
+            var isin = new T.Raycaster();
+            isin.far = maks;
+            var liste = [];
+            for (var i = 0; i < hepsi.length; i++) {
+                var k = new T.Box3().setFromObject(hepsi[i]);
+                if (k.isEmpty()) continue;
+                var b = k.getSize(new T.Vector3());
+                if (b.x * b.y * b.z < 2e-4) continue;   /* civata boyu parcalar */
+                var oteki = [];
+                for (var q = 0; q < hepsi.length; q++)
+                    if (hepsi[q] !== hepsi[i]) oteki.push(hepsi[q]);
+                var toplam = 0, tutulan = 0;
+                for (var a = 0; a < n; a++) {
+                    for (var c = 0; c < n; c++) {
+                        var px = k.min.x + b.x * (a + 0.5) / n;
+                        var pz = k.min.z + b.z * (c + 0.5) / n;
+                        toplam++;
+                        var altVar = false;
+                        isin.set(new T.Vector3(px, k.min.y - 0.004, pz),
+                                 new T.Vector3(0, -1, 0));
+                        if (isin.intersectObjects(oteki, false).length) altVar = true;
+                        if (!altVar) {
+                            isin.set(new T.Vector3(px, k.max.y + 0.004, pz),
+                                     new T.Vector3(0, 1, 0));
+                            if (isin.intersectObjects(oteki, false).length) altVar = true;
+                        }
+                        if (altVar) tutulan++;
+                    }
+                }
+                liste.push({ ad: hepsi[i].name || hepsi[i].geometry.type,
+                             destek: +(tutulan / toplam).toFixed(2),
+                             x: +((k.min.x + k.max.x) / 2).toFixed(2),
+                             y: +((k.min.y + k.max.y) / 2).toFixed(2),
+                             z: +((k.min.z + k.max.z) / 2).toFixed(2) });
+            }
+            liste.sort(function (u, v) { return u.destek - v.destek; });
+            return { mesafe: maks, incelenen: liste.length,
+                     enZayif: liste.slice(0, 12) };
+        },
+        incelikBekcisi: function (esik) {
+            if (!P.kok || !T) return null;
+            var e = (esik === undefined) ? 6 : esik;
+            var suclu = [];
+            P.kok.updateMatrixWorld(true);
+            P.kok.traverse(function (o) {
+                if (!o.isMesh || !o.geometry) return;
+                if (o.material && o.material.visible === false) return;
+                var k = new T.Box3().setFromObject(o);
+                if (k.isEmpty()) return;
+                var b = k.getSize(new T.Vector3());
+                var d = [b.x, b.y, b.z].sort(function (x, y) { return x - y; });
+                /* ORTANCA kenara bolunuyor, en kisaya DEGIL.
+                   Ilk olcumde en kisaya boluyordum ve DUZ LEVHALAR
+                   da suclu cikiyordu (sase plakasi 2.535 x 0.402).
+                   Tel olmanin sarti iki kesit yonunun de ince
+                   olmasi: levhada ortanca buyuktur, oran duser. */
+                if (d[1] < 1e-6) return;
+                var oran = d[2] / d[1];
+                if (oran >= e) {
+                    var m = k.getCenter(new T.Vector3());
+                    suclu.push({ ad: o.name || o.geometry.type,
+                                 oran: +oran.toFixed(1),
+                                 boy: +d[2].toFixed(3), en: +d[1].toFixed(3),
+                                 x: +m.x.toFixed(2), y: +m.y.toFixed(2), z: +m.z.toFixed(2) });
+                }
+            });
+            suclu.sort(function (a, b2) { return b2.oran - a.oran; });
+            return { esik: e, sayi: suclu.length, suclu: suclu };
+        },
+        adaOlanlar: function (tolerans) {
+            if (!P.kok || !T) return null;
+            var t = (tolerans === undefined) ? 0.02 : tolerans;
+            var d = [];
+            P.kok.updateMatrixWorld(true);
+            P.kok.traverse(function (o) {
+                if (!o.isMesh || !o.geometry) return;
+                if (o.material && o.material.visible === false) return;
+                var k = new T.Box3().setFromObject(o);
+                if (k.isEmpty()) return;
+                k.expandByScalar(t);
+                var b = k.getSize(new T.Vector3());
+                d.push({ ad: o.name || o.geometry.type, kutu: k,
+                         hacim: b.x * b.y * b.z });
+            });
+            var ata = [];
+            for (var a = 0; a < d.length; a++) ata.push(a);
+            function bul(x) { while (ata[x] !== x) { ata[x] = ata[ata[x]]; x = ata[x]; } return x; }
+            for (var i = 0; i < d.length; i++)
+                for (var j = i + 1; j < d.length; j++)
+                    if (d[i].kutu.intersectsBox(d[j].kutu)) ata[bul(i)] = bul(j);
+            var capa = 0;
+            for (var c = 1; c < d.length; c++) if (d[c].hacim > d[capa].hacim) capa = c;
+            var govde = bul(capa);
+            var kume = {};
+            for (var m = 0; m < d.length; m++) {
+                if (bul(m) === govde) continue;
+                var kok = bul(m);
+                if (!kume[kok]) kume[kok] = [];
+                var o = d[m].kutu.getCenter(new T.Vector3());
+                kume[kok].push({ ad: d[m].ad,
+                                 x: +o.x.toFixed(2), y: +o.y.toFixed(2), z: +o.z.toFixed(2) });
+            }
+            var adalar = [];
+            for (var g in kume) if (kume.hasOwnProperty(g)) adalar.push(kume[g]);
+            return { adaSayisi: adalar.length, toplamParca: d.length,
+                     capaHacim: +d[capa].hacim.toFixed(3), adalar: adalar };
+        },
         havadaOlanlar: function (tolerans) {
             if (!P.kok || !T) return null;
             var t = (tolerans === undefined) ? 0.02 : tolerans;

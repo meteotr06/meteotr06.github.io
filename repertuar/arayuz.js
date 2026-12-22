@@ -24,6 +24,8 @@ var ikiliAcik = false;      // tutulan ve duyulani BIRLIKTE goster
 var setler = [];
 var setBozuklar = [];
 var acikSet = null;        // duzenlenen set
+var setTaban = null;       // setin acildigi andaki hali (yeni set: null)
+var sonImza = null;        // diskte en son gordugumuz ham metin
 var calanSet = null;       // sahne sirasi: {set, sira}
 var seciliEtiketler = [];
 var kaydirmaAcik = false;
@@ -43,17 +45,101 @@ function $(id) { return document.getElementById(id); }
 
 /* ---------- yükleme ---------- */
 
-function yukle() {
+function diskiAl() {
+  sonImza = DEPO.imza();
   var o = DEPO.oku();
   sarkilar = o.sarkilar;
   bozuklar = o.bozuklar || [];
   var so = DEPO.setleriOku();
   setler = so.setler;
   setBozuklar = so.bozuklar || [];
+}
+
+function yukle() {
+  diskiAl();
+  eskiSurumBak();
 
   // Ornek yalnizca ILK acilista gelir. Kullanici hepsini silerse geri gelmez.
   if (sarkilar.length === 0 && bozuklar.length === 0 && !DEPO.tohumlandiMi()) {
     if (DEPO.tohumla(ORNEK_SARKILAR.concat(typeof BASLANGIC_PAKETI !== 'undefined' ? BASLANGIC_PAKETI : [])).tamam) sarkilar = ORNEK_SARKILAR.concat(typeof BASLANGIC_PAKETI !== 'undefined' ? BASLANGIC_PAKETI : []);
+  }
+}
+
+/* ---------- kapanmayan uyari seritleri ---------- */
+
+function seritGoster(id, metin, dugmeMetni, islev) {
+  var e = $(id);
+  if (!e) {
+    e = document.createElement('div');
+    e.id = id;
+    e.className = 'uyari-kutu surum-serit';
+    e.setAttribute('role', 'alert');
+    document.body.insertBefore(e, document.body.firstChild);
+  }
+  e.textContent = metin + ' ';
+  var d = document.createElement('button');
+  d.type = 'button';
+  d.textContent = dugmeMetni;
+  d.addEventListener('click', function () { islev(e); });
+  e.appendChild(d);
+  e.classList.remove('gizli');
+}
+
+var gosterilenEskiIz = null;
+
+function eskiSurumBak() {
+  var iz = DEPO.eskiIz();
+  if (!iz || iz === gosterilenEskiIz) return;
+  gosterilenEskiIz = iz;
+  seritGoster('eskiSurumSerit', 'Repertuarın eski sürümü başka bir sekmede ya da kurulu uygulamada açık ' +
+    've kayıt yaptı. Orada kaydedilen şarkı ya da set, burada yaptığın değişikliği geri almış olabilir: ' +
+    'kontrol et, o sekmeyi kapat ya da yenile.', 'Tamam', function (e) { e.classList.add('gizli'); });
+}
+
+/* Yeni surum sayfayi devralinca acik sekme SOYLER, kendiliginden yenilemez:
+   yarim yazilmis sarki silinmesin. Ilk kurulumda (onceden denetleyici yokken)
+   cikmaz. Uzun acik kalan sekme icin one gelince yarim saatte bir sorulur. */
+var swVardi = false;
+var swKaydi = null;
+var swSonBakis = Date.now();
+
+function yeniSurumBildir() {
+  seritGoster('yeniSurumSerit', 'Repertuarın yeni sürümü hazır. Yarım kalan yazın varsa önce kaydet.',
+    'Sayfayı yenile', function () { location.reload(); });
+}
+
+function swYokla() {
+  if (!swKaydi || Date.now() - swSonBakis < 30 * 60 * 1000) return;
+  swSonBakis = Date.now();
+  swKaydi.update().catch(function () { /* internet yok: sonra yine bakilir */ });
+}
+
+/* ---------- baska sekme yazdi ----------
+   Yalniz OKUR: diske yazmaz, ornek ekmez (iki sekme birbirine yaziyla cevap
+   vermesin; baska sekmede bosaltilan depo burada dolmasin). Acik formdaki
+   ve acik setteki yarim is ellenmez -- onlar kaydederken birlestirilir. */
+function disTazele() {
+  if (!KALICI) return;
+  var imza = DEPO.imza();
+  if (imza === undefined || imza === sonImza) return;
+  diskiAl();
+  eskiSurumBak();
+  etiketSeridiCiz();
+  listeCiz();
+  depoUyarisiCiz();
+  setleriCiz();
+  if (secili) {
+    var taze = sarkiBul(secili.id);
+    if (taze) {
+      var degisti = !ayniMi(taze, secili);
+      secili = taze;
+      if (degisti && suankiEkran === 'sarki') sarkiCiz();   // kapo/ton secimi korunur
+    }
+  }
+  if (suankiEkran === 'set' && acikSet) {
+    var secim = $('sSarkiSec').value;
+    setIcerikCiz();
+    $('sSarkiSec').value = secim;
   }
 }
 
@@ -393,9 +479,31 @@ function uyanikBirak() {
 /* ---------- düzenleme ---------- */
 
 var duzenlenen = null;
+var duzenTaban = null;     // sarkinin form acildigi andaki hali (yeni sarki: null)
+var duzenHam = {};         // form kutularinin acilistaki degerleri
+
+var DUZEN_ALANLARI = {
+  ad: ['dAd', 'ad'], sanatci: ['dSanatci', 'sanatçı'], calgi: ['dCalgi', 'çalgı'],
+  kapo: ['dKapo', 'kapo'], yazim: ['dYazim', 'yazım'], etiketler: ['dEtiketler', 'etiketler'],
+  govde: ['dGovde', 'söz ve akorlar'], notlar: ['dNotlar', 'notlar'],
+  sure: ['dSure', 'süre'], ton: ['dTon', 'ton']
+};
+
+function duzenHamOku() {
+  var h = {};
+  for (var alan in DUZEN_ALANLARI) h[alan] = $(DUZEN_ALANLARI[alan][0]).value;
+  return h;
+}
+
+/* Bu formda GERCEKTEN degistirilen alanlar. */
+function duzenDegisenler() {
+  var simdi = duzenHamOku();
+  return Object.keys(DUZEN_ALANLARI).filter(function (a) { return simdi[a] !== duzenHam[a]; });
+}
 
 function duzenAc(sarki) {
   duzenlenen = sarki;
+  duzenTaban = sarkiBul(sarki.id) ? kopyala(sarki) : null;
   $('dAd').value = sarki.ad;
   $('dSanatci').value = sarki.sanatci || '';
   $('dCalgi').value = sarki.calgi || 'gitar';
@@ -406,7 +514,8 @@ function duzenAc(sarki) {
   $('dNotlar').value = sarki.notlar || '';
   $('dSure').value = sureYaz(sarki.sure) || '';
   $('dTon').value = sarki.ton || '';
-  $('dSil').className = sarkilar.indexOf(sarki) === -1 ? 'tehlike gizli' : 'tehlike';
+  $('dSil').className = duzenTaban ? 'tehlike' : 'tehlike gizli';
+  duzenHam = duzenHamOku();
   $('ustBaslik').textContent = sarki.ad || 'Yeni şarkı';
   ekranGoster('duzen');
 }
@@ -451,8 +560,23 @@ function duzenKaydet() {
   var sebep = sarkiDogrula(taslak);
   if (sebep) { alert('Kaydedilemedi: ' + sebep); return; }
 
-  var varMi = sarkilar.some(function (s) { return s.id === taslak.id; });
-  var sonuc = varMi ? DEPO.guncelle(taslak) : DEPO.ekle(taslak);
+  /* Var olan sarkida yalniz BU formda degisen alanlar, diskteki GUNCEL kaydin
+     ustune yazilir. Vazgecilirse form acik kalir, yazilan durur. */
+  var diskteki = DEPO.oku().sarkilar.filter(function (s) { return s.id === taslak.id; })[0] || null;
+  if (duzenTaban && !diskteki) {
+    if (!confirm('Bu şarkı başka sekmede silindi. Yazdıkların yeni şarkı olarak eklensin mi?')) return;
+    var yeniKopya = kopyala(taslak);
+    delete yeniKopya.id;                          // yeniSarki taze kimlik versin
+    taslak = yeniSarki(yeniKopya);
+  } else if (duzenTaban) {
+    var b = kayitBirlestir(diskteki, taslak, duzenDegisenler(), duzenTaban);
+    if (b.cakisan.length && !confirm('Bu şarkı sen düzenlerken başka sekmede de değişti: ' +
+        b.cakisan.map(function (a) { return DUZEN_ALANLARI[a][1]; }).join(', ') +
+        '. Senin yazdıkların geçerli olsun mu?')) return;
+    taslak = b.kayit;
+  }
+
+  var sonuc = diskteki ? DEPO.guncelle(taslak) : DEPO.ekle(taslak);
   if (!sonuc.tamam) { alert('Kaydedilemedi: ' + sonuc.sebep); return; }
 
   yukle();
@@ -552,6 +676,7 @@ function setleriCiz() {
 
 function setAc(st) {
   acikSet = JSON.parse(JSON.stringify(st));       // kopya üstünde çalış
+  setTaban = setler.some(function (x) { return x.id === st.id; }) ? kopyala(st) : null;
   $('sAd').value = acikSet.ad;
   $('ustBaslik').textContent = acikSet.ad || 'Set';
   setIcerikCiz();
@@ -606,8 +731,22 @@ function setiKaydet() {
   acikSet.ad = $('sAd').value.trim();
   var sebep = setDogrula(acikSet);
   if (sebep) { alert('Kaydedilemedi: ' + sebep); return false; }
-  var sonuc = DEPO.setKaydet(acikSet);
+
+  var diskteki = DEPO.setleriOku().setler.filter(function (x) { return x.id === acikSet.id; })[0] || null;
+  var yazilacak = acikSet;
+  if (setTaban && !diskteki) {
+    if (!confirm('Bu set başka sekmede silindi. Yeniden eklensin mi?')) return false;
+  } else if (setTaban) {
+    var b = setBirlestir(diskteki, acikSet, setTaban);
+    if (b.cakisan.length && !confirm('Bu set sen düzenlerken başka sekmede de değişti: ' +
+        b.cakisan.map(function (a) { return a === 'ad' ? 'adı' : 'şarkı sırası'; }).join(', ') +
+        '. Senin yaptığın geçerli olsun mu?')) return false;
+    yazilacak = b.kayit;
+  }
+  var sonuc = DEPO.setKaydet(yazilacak);
   if (!sonuc.tamam) { alert('Kaydedilemedi: ' + sonuc.sebep); return false; }
+  acikSet = kopyala(yazilacak);
+  setTaban = kopyala(yazilacak);
   yukle(); setleriCiz();
   return true;
 }
@@ -789,7 +928,16 @@ function uyanikTut(istensin) {
 
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'visible' && suankiEkran === 'sarki') uyanikTut(true);
+  if (document.visibilityState === 'visible') { disTazele(); swYokla(); }
 });
+
+/* Baska sekme yazinca storage olayi gelir. Dondurulan ya da geri tusuyla
+   donulen sekmeye gelmeyebilir; one gelince ayrica bakilir. */
+window.addEventListener('storage', function (o) {
+  if (o.key === null || o.key === DEPO.anahtar) disTazele();
+});
+window.addEventListener('pageshow', disTazele);
+window.addEventListener('focus', disTazele);
 
 
 function ekranGoster(hangi) {
@@ -937,5 +1085,11 @@ depoUyarisiCiz();
 ekranGoster('liste');
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(function () { /* çevrimdışı olmaz, uygulama yine çalışır */ });
+  swVardi = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (swVardi) yeniSurumBildir();
+    swVardi = true;
+  });
+  navigator.serviceWorker.register('sw.js').then(function (k) { swKaydi = k || null; })
+    .catch(function () { /* çevrimdışı olmaz, uygulama yine çalışır */ });
 }

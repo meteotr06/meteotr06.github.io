@@ -85,7 +85,64 @@ function yeniSarki(alanlar) {
   return s;
 }
 
+/* ---------- IKI SEKME (24.11.2026) ----------
+   Olculdu (iki gercek sekme): ikinci sekmede sarki sozu yazildi, birinci
+   sekmede YALNIZ kapo degistirildi; soz uyarisiz eski haline dondu. Ikinci
+   sekmede silinen set, birinci sekmede Kaydet ile geri geldi.
+
+   Yazmadan once diski okumak YETMIYORDU: baska sarkilar korunuyor ama acik
+   sarkinin ekrandaki BAYAT KOPYASI butun alanlariyla geri yaziliyordu.
+
+   Cozum: ekran acildigi andaki hal (taban) saklanir. Kaydederken yalniz BU
+   sekmede degisen alan, diskteki guncel kaydin ustune konur. Ayni alan iki
+   yerde birden degistiyse `cakisan` listesine girer; karari kullanici verir. */
+
+function ayniMi(a, b) {
+  return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+}
+
+function kopyala(x) { return JSON.parse(JSON.stringify(x)); }
+
+/* diskteki: depodaki guncel kayit · benim: formdaki kayit
+   degisenler: bu sekmede degisen alan adlari · taban: form acildigindaki kayit */
+function kayitBirlestir(diskteki, benim, degisenler, taban) {
+  var sonuc = kopyala(diskteki), cakisan = [];
+  for (var i = 0; i < degisenler.length; i++) {
+    var alan = degisenler[i];
+    if (!ayniMi(diskteki[alan], taban[alan]) && !ayniMi(diskteki[alan], benim[alan])) cakisan.push(alan);
+    if (benim[alan] === undefined) delete sonuc[alan];
+    else sonuc[alan] = kopyala(benim[alan]);
+  }
+  return { kayit: sonuc, cakisan: cakisan };
+}
+
+function setBirlestir(diskteki, benim, taban) {
+  var degisen = ['ad', 'sarkiIdleri'].filter(function (a) { return !ayniMi(benim[a], taban[a]); });
+  return kayitBirlestir(diskteki, benim, degisen, taban);
+}
+
+/* ---------- ESKI SURUMLU SEKME YAZARSA SOYLENSIN ----------
+   Yayindan sonra acik kalan eski sekme, duzenledigi tek sarkiyi butun
+   alanlariyla yazmaya devam eder; eski koda denetim eklenemez. Kayit anahtari
+   BILEREK degistirilmedi (kullanicinin sarki kitapligini goc ettirmek, dar bir
+   kazanc icin genis bir risk). Ama sessiz kalan sinir, kusurdur.
+
+   Iz: yeni surum her yazista `yazanIz` = `yazildi` koyar. Eski kod bilmedigi
+   alanlari korur, yalniz `yazildi`yi tazeler; ikisi ayrismissa eski surum
+   yazmistir. Iz hic yoksa (ilk yukseltme) hukum verilmez. */
+function izKoy(paket) {
+  paket.yazildi = new Date().toISOString();
+  paket.yazanIz = paket.yazildi;
+}
+
+function eskiYazimIzi(paket) {
+  return paket && paket.yazanIz && paket.yazildi !== paket.yazanIz ? String(paket.yazildi) : null;
+}
+
 function depoKur(saklama) {
+
+  var sonEskiIz = null;      // kendi yazisimiz izi silmeden once burada saklanir
+  function eskiyeBak(paket) { var iz = eskiYazimIzi(paket); if (iz) sonEskiIz = iz; }
 
   function yedekle(ham) {
     try { saklama.setItem(DEPO_YEDEK_ANAHTAR, ham); } catch (h) { /* yedek de alinamadi */ }
@@ -150,8 +207,9 @@ function depoKur(saklama) {
       }
     } catch (h) { paket = {}; }
 
+    eskiyeBak(paket);
     paket.surum = DEPO_SURUM;
-    paket.yazildi = new Date().toISOString();
+    izKoy(paket);
     paket.sarkilar = hepsi;
 
     try {
@@ -225,8 +283,9 @@ function depoKur(saklama) {
       }
     }
     var paket = paketiAl();
+    eskiyeBak(paket);
     paket.surum = DEPO_SURUM;
-    paket.yazildi = new Date().toISOString();
+    izKoy(paket);
     paket.setler = hepsi;
     if (!Array.isArray(paket.sarkilar)) paket.sarkilar = [];   // sarkilari dusurme
     try {
@@ -278,7 +337,16 @@ function depoKur(saklama) {
     return sonuc;
   }
 
-  return { oku: oku, yaz: yaz, ekle: ekle, guncelle: guncelle, sil: sil,
+  /* Diskteki ham metin: baska sekme yazdi mi diye karsilastirmak icin.
+     Okunamazsa undefined doner ("kayit yok" olan null ile karismasin). */
+  function imza() {
+    try { return saklama.getItem(DEPO_ANAHTAR); } catch (h) { return undefined; }
+  }
+
+  /* Eski surumlu sekmenin son yaziminin izi; yoksa null. */
+  function eskiIz() { eskiyeBak(paketiAl()); return sonEskiIz; }
+
+  return { eskiIz: eskiIz, imza: imza, oku: oku, yaz: yaz, ekle: ekle, guncelle: guncelle, sil: sil,
            setleriOku: setleriOku, setleriYaz: setleriYaz,
            setKaydet: setKaydet, setSil: setSil,
            tohumlandiMi: tohumlandiMi, tohumla: tohumla, anahtar: DEPO_ANAHTAR };

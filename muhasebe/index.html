@@ -27,6 +27,15 @@
   --arka:#0f1620; --panel:#1c2733; --ickart:#0e1620; --cizgi:#243444;
   --yazi:#ffffff; --yazi2:#9fb0c0; --yazi3:#8a9db0;
   --vurgu:#1f8fff; --vurgu-yazi:#0f1620; --gelir:#33c07a; --gider:#ff6b6b; --uyari:#ffcf5c;
+  /* RENKLI ZEMIN USTUNDEKI YAZI, `--vurgu-yazi` ile ayni desen.
+     Olculdu (07.09.2026, http): kayit formundaki secili "Gelir" dugmesi
+     KOYU temada beyaz yazi / acik yesil zemin -> 2,34 (esik 4,5).
+     Acik temada ayni kural 5,31 veriyordu, cunku orada --gelir KOYU.
+     Yani `color:#fff` sabiti yalniz bir temada dogruydu.
+     Koyu temada zemin ACIK oldugu icin yazi KOYU olmali:
+         #0f1620 uzerine #33c07a -> 7,76
+         #0f1620 uzerine #ff6b6b -> 6,55  */
+  --gelir-yazi:#0f1620; --gider-yazi:#0f1620;
   /* VURGU IKI AYRI ISI YAPIYORDU, ikisinin sarti TERS.
      · ZEMIN olarak: ustundeki `--vurgu-yazi` okunsun diye KOYU olmali
      · YAZI olarak (secili alt menu, gizlilik baglantisi): koyu panelin
@@ -132,6 +141,7 @@ html[data-tema="acik"]{
        Vurgu rengi temaya gore degismiyor zaten -- yalnizca YAZI
        olarak kullanimi (--vurgu-metin) degisiyor. */
     --gelir:#007c3e; --gider:#c63535; --uyari:#936100;
+    --gelir-yazi:#ffffff; --gider-yazi:#ffffff;   /* zemin koyu, yazi beyaz kalir */
     /* ACIK PALETTE vurgu YAZI olarak zaten geciyor (lacivert 8,45),
        o yuzden burada ozgun degerine donuyor. */
     /* ACIK PALETTE de olculdu, ve ilk varsayimim YANLISTI: "acikta
@@ -197,6 +207,7 @@ html[data-tema="acik"]{
        Vurgu rengi temaya gore degismiyor zaten -- yalnizca YAZI
        olarak kullanimi (--vurgu-metin) degisiyor. */
     --gelir:#007c3e; --gider:#c63535; --uyari:#936100;
+    --gelir-yazi:#ffffff; --gider-yazi:#ffffff;   /* zemin koyu, yazi beyaz kalir */
     /* ACIK PALETTE vurgu YAZI olarak zaten geciyor (lacivert 8,45),
        o yuzden burada ozgun degerine donuyor. */
     /* ACIK PALETTE de olculdu, ve ilk varsayimim YANLISTI: "acikta
@@ -284,11 +295,27 @@ h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;
 .firma{font-size:13px; color:var(--yazi3); font-weight:400;}
 
 /* ==== Ozet kartlari ==== */
-.kartlar{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px;}
+/* minmax(0,1fr), duz 1fr DEGIL. Olculdu (07.09.2026): milyonluk
+   tutarlarda kart genislikleri 113 / 80 / 126 px'e ayrisiyordu, cunku
+   `1fr`in ortuk alt siniri `auto`dur -- yani KUTU ICERIGE gore siser.
+   Uc kart esitligini kaybediyor ve satir ekrandan tasiyordu. minmax(0,..)
+   o alt siniri kaldiriyor: kutular her zaman esit, sayi `sigdir()` ile
+   kuculerek siginiyor. */
+.kartlar{display:grid; grid-template-columns:repeat(3, minmax(0,1fr));
+  gap:8px; margin-bottom:14px;}
 .kart{background:var(--panel); border:1px solid var(--cizgi); border-radius:14px;
   padding:12px 10px;}
 .kart .b{font-size:10px; color:var(--yazi3); font-weight:700; letter-spacing:.3px;}
-.kart .d{font-size:16px; font-weight:800; margin-top:4px; word-break:break-word;}
+/* SAYI SATIRA BOLUNMEZ, KIRPILMAZ -- KUCULUR.
+   Olculdu (07.09.2026, telefon genisligi 375px): "+3.882,50 TL" degeri
+   16px'te 89px'lik karta sigmiyordu ve `word-break:break-word` yuzunden
+   TL isareti ALT SATIRA dusuyordu -- kart 43px'e cikip bozuk gorunuyordu.
+   Uc secenek vardi: (1) bolmek -- simdiki, cirkin; (2) `text-overflow`
+   ile kirpmak -- muhasebede RAKAM GIZLEMEK olur, en tehlikelisi;
+   (3) kuculmek. Ucuncusu secildi: butun haneler her zaman gorunur.
+   Yazi boyu `sigdir()` ile olculerek ayarlaniyor, tahminle degil. */
+.kart .d{font-size:16px; font-weight:800; margin-top:4px;
+  white-space:nowrap; overflow:hidden;}
 .gelir{color:var(--gelir);} .gider{color:var(--gider);}
 
 /* ==== Segment (donem) ==== */
@@ -385,8 +412,12 @@ body.serit-var .fab{
 .tur-sec{display:flex; gap:8px; margin-bottom:12px;}
 .tur-sec button{flex:1; min-height:46px; border:0; border-radius:12px; font-weight:800;
   font-size:15px; background:var(--ickart); color:var(--yazi2); cursor:pointer;}
-.tur-sec button.g-aktif{background:var(--gelir); color:#fff;}
-.tur-sec button.x-aktif{background:var(--gider); color:#fff;}
+/* `color:#fff` SABITI YERINE BELIRTEC. Sabit renk, zemini temaya gore
+   degisen bir dugmede yalnizca BIR temada dogru olur; otekinde sessizce
+   okunmaz hale gelir. Uygulamada bu isin dogru deseni zaten vardi
+   (`--vurgu-yazi`), gelir/gider icin kurulmamisti. */
+.tur-sec button.g-aktif{background:var(--gelir); color:var(--gelir-yazi,#fff);}
+.tur-sec button.x-aktif{background:var(--gider); color:var(--gider-yazi,#fff);}
 label{display:block; font-size:13px; color:var(--yazi2); margin:10px 0 4px;}
 input,select{width:100%; min-height:48px; background:var(--ickart); color:var(--yazi);
   border:1px solid var(--cizgi); border-radius:12px; padding:0 14px; font-size:16px; /* 16px: iOS zoom yapmasin */}
@@ -583,16 +614,69 @@ const HAFIZA_VAR = (function(){
 
 // ============ Veri ============
 const VARSAYILAN = {hareketler:[], cariler:[], sayac:1};
+
+/* VERITABANI TEK KAPIDAN GIRER.
+   Butun veri su iki yerden geliyor: acilista localStorage, ve baska bir
+   sekme yazinca `storage` olayi. Ikisi de BOZUK JSON'a karsi korunuyordu
+   ama BOZUK KAYDA karsi korunmuyordu -- JSON gecerli olup icindeki
+   `tutar` metin, `tur` tanimsiz olabilir.
+
+   Bunun neye mal oldugu masaustu surumunde OLCULDU (06.09.2026): yonu
+   okunamayan tek bir kayit cari borcunu YARIYA indirdi, cunku
+       tur === "gelir" ? -tutar : tutar
+   deseni "bilmiyorum"u sessizce "gider" sayiyor. Ayni desen bu dosyada
+   da vardi (cariBakiye). Burada COKME olmuyor, daha kotusu oluyor:
+   0 + "abc" JS'te "0abc" metnini verir ve toplam sessizce cope gider.
+
+   Korumayi her toplama yerine kopyalamak yerine (bugun bir kez oyle
+   yapildi ve elde dort kopya kaldi) veri IÇERI GIRERKEN suzuluyor:
+   iceride herkes temiz kayitla calisiyor. */
+function dbSuz(ham){
+  /* ATILAN KAYITLAR SAKLANIR, SILINMEZ. Ilk yazista bu bir veri kaybi
+     hatasiydi: `kaydet()` JSON.stringify(db) yaziyor, yani suzulup
+     disarda kalan kayitlar kullanicinin ekledigi ILK kayitta kalici
+     olarak silinecekti. Okunamayan bir kaydi ekranda gostermemek baska,
+     diskten SILMEK baska. Ham hallerini `atilanlar`da tasiyip geri
+     yaziyoruz; ileride duzeltilebilsinler. */
+  const cikti = {hareketler:[], cariler:[], sayac:1,
+                 atilan:0, atilanlar:[], atilanCari:[]};
+  if(!ham || typeof ham!=="object") return cikti;
+  cikti.sayac = Number.isFinite(ham.sayac) ? ham.sayac : 1;
+  (Array.isArray(ham.hareketler)?ham.hareketler:[]).forEach(h=>{
+    const saglam = h && typeof h==="object" &&
+                   (h.tur==="gelir" || h.tur==="gider") &&
+                   typeof h.tutar==="number" && isFinite(h.tutar) &&
+                   typeof h.tarih==="string" && /^\d{4}-\d{2}-\d{2}$/.test(h.tarih);
+    if(saglam) cikti.hareketler.push(h);
+    else { cikti.atilan++; cikti.atilanlar.push(h); }
+  });
+  (Array.isArray(ham.cariler)?ham.cariler:[]).forEach(c=>{
+    const saglam = c && typeof c==="object" &&
+                   (c.acilis==null || (typeof c.acilis==="number" && isFinite(c.acilis)));
+    if(saglam) cikti.cariler.push(c);
+    else { cikti.atilan++; cikti.atilanCari.push(c); }
+  });
+  return cikti;
+}
+
 let db;
-try{ db = JSON.parse(Hafiza.oku("muhasebe_mobil") || "null") || VARSAYILAN; }
-catch(e){ db = VARSAYILAN; }   // bozuk/yarim JSON de sayfayi coldurmesin
+try{ db = dbSuz(JSON.parse(Hafiza.oku("muhasebe_mobil") || "null")); }
+catch(e){ db = dbSuz(null); }   // bozuk/yarim JSON de sayfayi coldurmesin
 /* YAZMA BAŞARISIZ OLURSA SUSMUYORUZ. `Hafiza.yaz` false dönüyordu ve
    burada yok sayılıyordu: depolama dolu ya da engelliyken kullanıcı
    kaydı ekranda GÖRÜYOR, kapatınca kaybediyordu. Muhasebede sessiz
    kayıp, çökmekten kötüdür — çünkü fark edilmez. */
 let yazmaUyarildi = false;
 function kaydet(){
-  const oldu = Hafiza.yaz("muhasebe_mobil", JSON.stringify(db));
+  /* DISKE YAZARKEN atilan kayitlar geri konur -- yoksa okunamayan
+     kayitlar ilk kayittan sonra kalici kaybolurdu. Ekranda yoklar,
+     diskte varlar. */
+  const diske = {
+    hareketler: db.hareketler.concat(db.atilanlar || []),
+    cariler:    db.cariler.concat(db.atilanCari || []),
+    sayac:      db.sayac
+  };
+  const oldu = Hafiza.yaz("muhasebe_mobil", JSON.stringify(diske));
   if(!oldu && !yazmaUyarildi){
     yazmaUyarildi = true;
     const serit = document.getElementById("hafiza-uyari");
@@ -643,7 +727,14 @@ const GIDER_KAT = ["Alış","Kira","Maaş","Elektrik/Su/Doğalgaz","Telefon/İnt
 const SAYI_KALIBI = /^(\d+(\.\d+)?|\.\d+)$/;
 function kurusa(m){
   if(m==null) return null;
-  if(typeof m === "number") return isFinite(m) ? Math.round(m*100) : null;
+  /* Sayi turu de ayni yoldan: String(m) kanonik ondalik verir ve
+     carpma yine yapilmaz. */
+  if(typeof m === "number"){
+    if(!isFinite(m)) return null;
+    const eksiSayi = m < 0;
+    const kk = kurusaCevir(String(Math.abs(m)));
+    return (kk===null || !Number.isSafeInteger(kk)) ? null : (eksiSayi?-kk:kk);
+  }
   /* BICIM ONCE DOGRULANIR, SONRA DONUSTURULUR.
 
      Eski sira tersti: once `\s` HER YERDEN, `TL` HER YERDEN siliniyor,
@@ -700,12 +791,71 @@ function kurusa(m){
     if(!(p.length===2 && p[1].length>=1 && p[1].length<=2)) s=s.replace(/\./g,"");
   }
   if(!SAYI_KALIBI.test(s)) return null;          // <- eksik olan satir buydu
-  const sayi=parseFloat(s);
-  if(!isFinite(sayi)) return null;
-  const k=Math.round(sayi*100);
-  if(!Number.isSafeInteger(k)) return null;
+  const k = kurusaCevir(s);
+  if(k===null || !Number.isSafeInteger(k)) return null;
   return eksi?-k:k;
 }
+
+/* KANONIK ONDALIK METINDEN KURUSA -- CARPMA YAPMADAN.
+
+   Onceden `Math.round(parseFloat(s)*100)` idi ve IKI kusur uretiyordu;
+   ikisi de masaustunde de vardi, orada Decimal ile kapatildi
+   (kaynak/muhasebe_veri.py -> kurus_yuvarla).
+
+   1. FLOAT HATASI. Olculdu:
+          1.005 * 100  ->  100.49999999999999
+      Deger yarima hic ULASMIYOR; hangi kiple yuvarlarsan yuvarla 100
+      cikiyor, dogrusu 101. Kullanici "1,005" yaziyor, uygulama
+      1,00 TL anliyor. Yuvarlama kipini degistirmek BUNU COZMEZ.
+
+   2. EKSI TUTARDA ASIMETRI. JS'te `Math.round` yarimi +sonsuza dogru
+      alir: Math.round(-2.5) = -2. Ticari kural sifirdan UZAGA'dir
+      (-3). Iade/iptal kayitlarinda fark eder.
+
+   COZUM: carpma hic yapilmiyor. Metin nokta kaydirilarak kurusa
+   ceviriliyor; ucuncu ondalik hane 5 ve uzeriyse bir kurus eklenir.
+   Isaret disarida ele alindigi icin bu dogrudan "sifirdan uzaga"
+   demektir. JS'te Decimal yok, ama buna gerek de yok: girdi zaten
+   dogrulanmis kanonik bir metin. */
+function kurusaCevir(metin){
+  const parca = String(metin).split(".");
+  if(parca.length > 2) return null;
+  const tam = parca[0] || "0";
+  const kesir = parca[1] || "";
+  const ikiHane = (kesir + "00").slice(0, 2);
+  const artan = kesir.slice(2);            // ucuncu ve sonraki haneler
+  let k = Number(tam) * 100 + Number(ikiHane);
+  if(!Number.isFinite(k)) return null;
+  if(artan && artan[0] >= "5") k += 1;     // yarim ve uzeri YUKARI
+  return k;
+}
+/* Bir kutuya sigmayan sayiyi KUCULTEREK sigdirir. Kirpmaz ve bolmez:
+   muhasebede eksik gorunen bir hane, yanlis bir hanedir. */
+function sigdir(el, enBuyuk, enKucuk){
+  if(!el) return;
+  enBuyuk = enBuyuk || 16; enKucuk = enKucuk || 9.5;
+  /* METIN GENISLIGI RANGE ILE OLCULUR, scrollWidth ILE DEGIL.
+     Ilk yazimda `scrollWidth > clientWidth` kullanildi ve OLCULDU
+     (07.09.2026): `overflow:hidden` olan kutuda tarayici scrollWidth'i
+     clientWidth'e esitliyor -- tasma HIC gorunmuyordu. Yani dongu bir
+     kez bile donmuyor, yazi kucultulmuyor ve metin SESSIZCE KIRPILIYOR.
+     Satiri bolmeyi sessiz kirpmayla degistirmek, hatayi buyutmek olurdu:
+     bolunmus sayi cirkin ama okunur, kirpilmis sayi YANLIS okunur.
+     Range gercek metin genisligini verir, kutunun tasma ayarindan
+     bagimsiz olarak. */
+  const olc = () => {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    return r.getBoundingClientRect().width;
+  };
+  let b = enBuyuk;
+  el.style.fontSize = b + "px";
+  let adim = 0;
+  while(b > enKucuk && olc() > el.clientWidth && adim++ < 40){
+    b -= 0.5; el.style.fontSize = b + "px";
+  }
+}
+
 function para(k, simge=true){
   /* Bozuk kayit SAYI GIBI GORUNMESIN. Eski surumde `tutar:null` olan bir
      kayit "0,00 TL" diye ciziliyordu -- kullanici sifir tutarli gecerli
@@ -792,12 +942,15 @@ function ozetCiz(){
   let g=hs.filter(h=>h.tur==="gelir").reduce((t,h)=>t+h.tutar,0);
   let x=hs.filter(h=>h.tur==="gider").reduce((t,h)=>t+h.tutar,0);
   let net=g-x;
+  /* Once metin yazilir, SONRA sigdirilir: olcum gercek metnin
+     genisligine gore yapiliyor, varsayilan bir boya gore degil. */
   document.getElementById("k-gelir").textContent=para(g);
   document.getElementById("k-gider").textContent=para(x);
   let netEl=document.getElementById("k-net");
   netEl.textContent=(net>0?"+":"")+para(net);
   netEl.className="d "+(net>=0?"gelir":"gider");
   document.getElementById("k-net-b").textContent = net>=0?"KÂR":"ZARAR";
+  ["k-gelir","k-gider","k-net"].forEach(id=>sigdir(document.getElementById(id)));
 }
 function hareketleriCiz(){
   let hs=suzulmus(), el=document.getElementById("hareket-liste");
@@ -823,9 +976,31 @@ function hareketleriCiz(){
 }
 
 // ============ Cari ============
+/* ATILAN KAYIT SESSIZ ATILMAZ (K-89). Suzgec calistiysa kullanici
+   BILMELI: yoksa toplamlarin dusuk olmasini isin azligi sanar. */
+let atilanUyarildi = false;
+function atilanUyar(){
+  if(!db.atilan || atilanUyarildi) return;
+  atilanUyarildi = true;
+  const serit = document.getElementById("hafiza-uyari");
+  if(serit){
+    serit.textContent = "⚠️ " + db.atilan + " kayıt okunamadı ve "+
+      "toplamlara KATILMADI. Kayıtlar SİLİNMEDİ, diskte duruyor.";
+    serit.hidden = false;
+  }
+}
+
 function cariBakiye(c){
-  let b=c.acilis||0;
-  db.hareketler.forEach(h=>{ if(h.cari===c.id){ b += h.tur==="gelir"? -h.tutar : h.tutar; } });
+  let b = (typeof c.acilis==="number" && isFinite(c.acilis)) ? c.acilis : 0;
+  /* `tur==="gelir" ? -tutar : tutar` deseni ARTIK YOK: o desen
+     "bilmiyorum"u sessizce gidere sayiyordu. Kapida suzuldugu icin
+     buraya yalniz "gelir"/"gider" ulasiyor, yine de aciktan yaziliyor
+     ki desen geri sizmasin. */
+  db.hareketler.forEach(h=>{
+    if(h.cari!==c.id) return;
+    if(h.tur==="gelir") b -= h.tutar;
+    else if(h.tur==="gider") b += h.tutar;
+  });
   return b;
 }
 function carileriCiz(){
@@ -854,7 +1029,7 @@ function carileriCiz(){
   });
 }
 
-function ciz(){ kaydet(); ozetCiz(); hareketleriCiz(); carileriCiz(); }
+function ciz(){ kaydet(); ozetCiz(); hareketleriCiz(); carileriCiz(); atilanUyar(); }
 
 /* SEKMELER BIRBIRINI DUYSUN — YOKSA SON KAYDEDEN OTEKINI SILIYOR.
 
@@ -909,7 +1084,8 @@ window.addEventListener("storage", (e)=>{
   try{
     const taze = JSON.parse(e.newValue || "null");
     if(!taze || !Array.isArray(taze.hareketler)) return;
-    db = taze;
+    db = dbSuz(taze);          // oteki sekmeden gelen veri de suzulur
+    atilanUyar();
   }catch(err){ return; }   // bozuk JSON gelirse ekrandakini bozma
   ozetCiz(); hareketleriCiz(); carileriCiz();
 });
@@ -963,6 +1139,8 @@ function formAc(){
 }
 function formKapat(){ perde.classList.remove("acik"); }
 document.getElementById("fab").onclick=formAc;
+
+
 document.getElementById("f-vaz").onclick=formKapat;
 perde.onclick=(e)=>{ if(e.target===perde) formKapat(); };
 
@@ -1119,5 +1297,37 @@ try { new Guncelle({ otomatik: false }); } catch (e) {}
    hatasi kaydin sonsuz yasamasindan doguyordu. */
 try { new Kurulum({ anahtar: 'muhasebe-kurulum-ertelendi' }); } catch (e) {}
 </script>
+    <section class="anlatim">
+        <h2>Bu uygulama ne işe yarar?</h2>
+        <p>Küçük işletme ve esnaf için gelir, gider, kasa ve cari takibi yapar. Her
+        hareketi tarih, tutar ve açıklamasıyla kaydeder; ay sonunda ne kazandığınızı,
+        kime borçlu olduğunuzu ve kimden alacağınız olduğunu tek ekranda gösterir.
+        Defter tutmaya alışkın olmayan biri için tasarlandı: hesap planı, muhasebe
+        kodu veya fiş numarası bilmeniz gerekmez.</p>
+
+        <h2>Veriler nerede duruyor?</h2>
+        <p>Bütün kayıtlar <b>kendi cihazınızda</b> saklanır; bir sunucuya gönderilmez.
+        Bu, verilerinizin sizde kalması demektir — ama aynı zamanda sorumluluk da
+        sizdedir: tarayıcı verisini temizlerseniz kayıtlar silinir. Düzenli olarak
+        <b>yedek alın</b>; uygulama kayıtları tek dosya hâlinde dışa aktarabilir.</p>
+
+        <h2>Cari hesap nedir, neden ayrı tutulur?</h2>
+        <p>Kasa, elinizdeki parayı gösterir; cari ise kimden alacaklı, kime borçlu
+        olduğunuzu. Veresiye satış yaptığınızda kasaya para girmez ama cari alacağınız
+        artar. Bu ikisini ayırmadan kârlı görünüp parasız kalmak çok sık yaşanır —
+        uygulamanın ikisini ayrı göstermesinin sebebi budur.</p>
+
+        <h2>Ay sonunda neye bakmalı</h2>
+        <p>Üç sayı: <b>gelir − gider</b> (dönem sonucu), <b>kasa bakiyesi</b> (gerçekten
+        elinizdeki para) ve <b>cari bakiye</b> (tahsil edilmemiş alacak). Kâr yüksek ama
+        kasa boşsa, satışlarınız tahsil edilmemiş demektir. Nakit akışı, kârdan daha
+        hızlı batırır.</p>
+
+        <h2>Bu resmî defter değildir</h2>
+        <p>Buradaki kayıtlar işinizi takip etmeniz içindir; <b>yasal defter ve beyanname
+        yerine geçmez</b>. Vergi beyannameleri, e-fatura ve resmî kayıtlar için
+        muhasebecinizle çalışmanız gerekir. Bu uygulama, muhasebecinize götüreceğiniz
+        bilgiyi düzenli tutmanıza yarar.</p>
+    </section>
 </body>
 </html>
