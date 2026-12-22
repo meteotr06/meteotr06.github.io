@@ -26,10 +26,10 @@
 // prim merdiveninden: UCL 2,1m/700k · UEL 450k/150k · UECL 400k/133k,
 // ucunde de tam 3:1. Bizim galibiyet/beraberlik geliri de 3,00/1,00.
 
-import { haftalikMaas, paraTam } from './ekonomi.js?v=1797931339';
-import { gucCarpani, moralAcikMi } from './moral.js?v=1797931339';
+import { haftalikMaas, paraTam } from './ekonomi.js?v=1797966499';
+import { gucCarpani, moralAcikMi } from './moral.js?v=1797966499';
 const MORAL_KAPALI = 'Moral kapalı: prim takımın gücünü moral üzerinden değiştirir, şu an etkisi olmaz. Söz verilemez.';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797931339';
+import { harcanabilirKasa } from './sezonprimi.js?v=1797966499';
 
 export const VARSAYILAN_PRIM = {
   acik: true,

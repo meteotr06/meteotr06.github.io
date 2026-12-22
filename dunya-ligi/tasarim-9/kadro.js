@@ -8,7 +8,7 @@ import { ANLAYIS, DEKUPE, DIZ, HAT, HAT_SIRA, K, MEVKI_AD, OYUNCU, PRES, S, TEMP
 import * as M from './motor.js';
 import { IK } from './cizim.js';
 import { arma, forma, formaUrl, klMi, numara } from './gorsel.js';
-import { $, $$, E, EY, ITIS, az, bildir, canlandir, dil, etkin, foto, formYaz, puanR, say, sayfaAc, sayfaKapat, soyad, titre, ui, hastaMi, yokTur, yokUzun, yon, yak, gucYaz, yasYaz } from './ekran.js';
+import { $, $$, E, EY, ITIS, az, bildir, canlandir, dil, foto, formYaz, puanR, say, sayfaAc, sayfaKapat, soyad, titre, ui, hastaMi, yokTur, yokUzun, yon, yak, gucYaz, yasYaz } from './ekran.js';
 import { tik } from './ses.js';
 import { YAYIN } from './yayin.js';
 
@@ -37,10 +37,14 @@ const BILGI = {
   deger: { ad: 'Değer', ort: 'toplam değer', v: p => p.deger || 0, yaz: degerK, et: () => 0, top: deger, tah: p => !!p.reytingTahmini, tn: 'değer', c: 'dg' },
 };
 const bilgiK = () => (BILGI[ui.bilgi] ? ui.bilgi : 'guc');
+/* 22 Ara (çift yuvarlama): ekranda yazan güç TEK yuvarlamayla motorun sayısıdır: sahadaki oyuncuda round(anlikHam × yuva katsayısı), sahada olmayanda round(anlikHam).
+   Eskiden round(round(anlikHam) × k) idi ve 1 puan şaşabiliyordu (kayit-5h, 6 diziliş × 17 döndürme: 1122 yuvanın 195’inde; ör. Aguado rozet 66, motor 65,47).
+   Rozet, liste, seçim şeridi, güç dökümü, oyuncu kartı ve Güç sıralaması hep bu sayıyı kullanır */
+const gosterGuc = (p, s) => (s ? Math.round(anlikHam(p) * s.k) : anlik(p));
 /* rozet: [html, renk sınıfı, ekran okuyucu metni]. Sahadaki oyuncunun gücü o yerde motorun saydığı değerdir (anlık × mevki uyumu) */
 const bilgiYaz = (p, s) => {
   const q = BILGI[bilgiK()];
-  if (!q.v) { const r = s ? Math.round(anlik(p) * s.k) : anlik(p); return [gucYaz(p, r), yon(r, p.reyting), `${p.reytingTahmini ? 'tahmini ' : ''}güç ${r}`]; }
+  if (!q.v) { const r = gosterGuc(p, s); return [gucYaz(p, r), yon(r, p.reyting), `${p.reytingTahmini ? 'tahmini ' : ''}güç ${r}`]; }
   const e = q.et(p), t = q.tah ? q.tah(p) : false, y = q.yaz(q.v(p)); return [yak(y, t, q.tn), `${q.c || ''} ${e > .049 ? 'iyi' : e < -.049 ? 'kotu' : ''}`.trim(), `${t ? 'tahmini ' : ''}${kucuk(q.ad)} ${y}${q.c ? ' avro' : ''}`];
 };
 /* ilk 11’in ortalaması (değerde toplamı): içinde tahmini değer varsa sonuç da ≈ */
@@ -48,8 +52,15 @@ const ortalama = xi => { const q = BILGI[bilgiK()], L = xi.filter(s => s.p).map(
 /* ilk 11 gücü bir ortalamadır: içinde gücü tahmini oyuncu varsa sayı da tahmindir (Merkez, Maç, Lig ile aynı kural) */
 const xiTah = xi => xi.some(s => s.p && s.p.reytingTahmini);
 const YAK = '<span class="s1-yak" title="Tahmini güç: ilk 11’de gücü tahmini oyuncu var"><i aria-hidden="true">≈</i></span>';
-const degeri = (p, slot) => Math.round(anlik(p) * uyum(slot, p.mevki, undefined, p)); /* o yerde motorun sayacağı reyting */
-const yerde = (p, i, xi) => Math.round(anlik(p) * uyum(xi[i].slot, p.mevki, i, p)); /* i. yuvada (aynı adlı iki yuva ayrı sayılır) */
+/* 22 Ara ("Gücü düşenler" yanlış sayı): yuva adıyla bakan degeri() kaldırıldı. Aynı adlı iki yuvanın (4-3-3’te iki OS) ilkinin katsayısını alıyordu: Mané rozet 72, dökümde 67.
+   Güç dökümü artık sahadaki yuvanın kendi katsayısıyla yazar (gosterGuc) */
+const yerdeHam = (p, i, xi) => anlikHam(p) * uyum(xi[i].slot, p.mevki, i, p); /* i. yuvada motorun saydığı güç, yuvarlamasız (aynı adlı iki yuva ayrı sayılır) */
+const yerdeGos = (p, i, xi) => Math.round(yerdeHam(p, i, xi)); /* i. yuvada ROZETTE yazacak sayı (gosterGuc ile aynı tek yuvarlama) */
+const yerde = (p, i, xi) => Math.round(yerdeHam(p, i, xi));
+/* 22 Ara (aynı güç): ilk 11 gücü "aynı" kararı ekranda YAZAN sayıyla verilir (bant ve bildirim tr1 ile, 1 ondalık). Yazan sayı değişmiyorsa seçimdeki kazanç "=",
+   değişiklik ve geri al bildirimi "aynı" der; değişiyorsa üçü birlikte değişir. Eskiden |fark| < 0,05 eşiğiydi: 3 kayıtta 2046 olası değişikliğin 6’sında tutmuyordu
+   (kayit-5h 3-5-2 Benlahlou ↔ Mané: kazanç −1, bildirim "63,3 → 63,3"; kayit-4h 5-3-2 Gilmore ↔ Þorbjörnsson: kazanç "=", bildirim "güç aynı", bant 62,6 → 62,5) */
+const ayniGuc = (g0, g1) => tr1(g0) === tr1(g1);
 const mevkiSira = (a, b) => HAT_SIRA[HAT[a.mevki]] - HAT_SIRA[HAT[b.mevki]] || anlik(b) - anlik(a);
 const yedekler = xi => { const ids = new Set(xi.filter(s => s.p).map(s => s.p.id)); return kadro().filter(p => !ids.has(p.id)).sort((a, b) => (durum(a).sakat > 0) - (durum(b).sakat > 0) || mevkiSira(a, b)); };
 const renk = v => (v < 55 ? 'kotu' : v >= 75 ? 'iyi' : '');
@@ -129,6 +140,34 @@ export function adCoz(kap) {
   };
   const I = T.map((t, i) => i), orta = W / 2;
   let en = null; for (const sr of [(a, b) => T[a].cy - T[b].cy || T[a].cx - T[b].cx, (a, b) => T[b].cy - T[a].cy, (a, b) => T[a].cx - T[b].cx, (a, b) => T[b].cx - T[a].cx, (a, b) => Math.abs(T[a].cx - orta) - Math.abs(T[b].cx - orta) || T[a].cy - T[b].cy]) { const r = coz(I.slice().sort(sr)); if (!en || r.top < en.top - 1e-9) en = r; if (en.top < 1) break; }
+  /* 22 Ara (K2, uzun adlar): yukarıdaki arama, birkaç adın BİRLİKTE yer değiştirmesi gereken sıkışık dizilişte binmeli kalıyordu ("top rakipte" 3-4-3 / 3-5-2;
+     en uzun 11 adla 360x740’ta 23/66, 1280x800’de 3/66 düzen) — binmesiz düzen varken. Binme ya da saha dışı kaldıysa tam arama yapılır: her adımda en az seçeneği
+     kalan ad yerleşir, seçtiği yerin bindiği seçenekler öbür adlardan düşülür, seçeneği biten dal bırakılır. Binmesiz düzenlerden yeğleme cezası toplamı en az olan
+     alınır (dal ve sınır: ceza toplamı bulunan en iyiyi geçecek dal kesilir; böylece ad gereksiz yere iki üç satıra inmez). Arama en çok 3000 adım; hiç binmesiz düzen
+     bulunamazsa yukarıdaki çözüm kalır; adım biterse o ana kadarki en iyisi alınır, sonra her ad daha az cezalı yerine geçer (binme eklenmez: binme 1, ceza 1’den küçük).
+     Binmesiz düzenlere hiç dokunulmaz: koşul binme sayısıdır (sert), toplam bedel değil (on bir adın cezaları toplamı binme olmadan da 1’i geçebilir) */
+  const sert = L => { let t = 0; L.forEach((c, i) => { t += Math.floor(c.sb); for (let j = i + 1; j < L.length; j++) if (kes(c, L[j])) t++; }); return t; };
+  const ilk = sert(en.S) >= 1 ? I.map(i => [i, T[i].A.filter(c => c.sb < 1).sort((a, b) => a.ceza - b.ceza)]) : null; /* her adın binmesiz (yüz, rozet, saha dışı yok) adayları */
+  if (ilk && ilk.every(([, L]) => L.length)) {
+    const X = T.map(() => null); let adim = 0, eniyi = 1e9, EN = null;
+    const ara = (kalan, cur) => {
+      if (!kalan.length) { if (cur < eniyi - 1e-9) { eniyi = cur; EN = X.slice(); } return; }
+      let lb = 0, m = 0; for (let q = 0; q < kalan.length; q++) { lb += kalan[q][1][0].ceza; if (kalan[q][1].length < kalan[m][1].length) m = q; }
+      if (cur + lb >= eniyi - 1e-9) return;
+      const [i, L] = kalan[m], diger = kalan.filter((_, q) => q !== m);
+      for (const c of L) {
+        if (++adim > 3000 || cur + lb - L[0].ceza + c.ceza >= eniyi - 1e-9) return; /* L cezaya göre sıralı: sonrakiler daha kötü */
+        const yeni = []; let bos = false;
+        for (const [j, Lj] of diger) { const f = Lj.filter(d => !kes(c, d)); if (!f.length) { bos = true; break; } yeni.push([j, f]); }
+        if (bos) continue; X[i] = c; ara(yeni, cur + c.ceza); X[i] = null;
+      }
+    };
+    ara(ilk, 0);
+    if (EN) {
+      for (let tur = 0; tur < 8; tur++) { let d = false; for (const i of I) { let e = EN[i], eb = bedel(i, EN[i], EN); for (const c of T[i].A) { const b = bedel(i, c, EN); if (b < eb - 1e-9) { e = c; eb = b; } } if (e !== EN[i]) { EN[i] = e; d = true; } } if (!d) break; }
+      en = { S: EN, top: 0 };
+    }
+  }
   const S = en.S;
   T.forEach((t, i) => kur(t, S[i]));
 }
@@ -137,7 +176,8 @@ let rzB = 0; addEventListener('resize', () => { if (rzB) return; rzB = requestAn
 document.fonts?.ready.then(adlariCoz);
 
 /* ---------- KADRO ODASI ---------- */
-const SUTUN = { mevki: ['Mevki', (a, b) => mevkiSira(a, b)], ad: ['Oyuncu', (a, b) => kisaAd(a.ad).localeCompare(kisaAd(b.ad), 'tr')], sakat: ['Durum', (a, b) => durum(a).sakat - durum(b).sakat], yas: ['Yaş', (a, b) => a.yas - b.yas], form: ['Form', (a, b) => durum(a).form - durum(b).form], moral: ['Moral', (a, b) => durum(a).moral - durum(b).moral], kond: ['Kondisyon', (a, b) => durum(a).kond - durum(b).kond], anlik: ['Güç', (a, b) => anlik(a) - anlik(b)] };
+/* 22 Ara (sıralama): Güç sütunu ekranda yazan sayıyla sıralanır (G: id → gosterGuc; sahadakinde yuva katsayılı). Eskiden anlik ile sıralanıyordu (kayit-5h, 4-4-2, azalan: Mané 72, Aguado 73’ün üstünde) */
+const SUTUN = { mevki: ['Mevki', (a, b) => mevkiSira(a, b)], ad: ['Oyuncu', (a, b) => kisaAd(a.ad).localeCompare(kisaAd(b.ad), 'tr')], sakat: ['Durum', (a, b) => durum(a).sakat - durum(b).sakat], yas: ['Yaş', (a, b) => a.yas - b.yas], form: ['Form', (a, b) => durum(a).form - durum(b).form], moral: ['Moral', (a, b) => durum(a).moral - durum(b).moral], kond: ['Kondisyon', (a, b) => durum(a).kond - durum(b).kond], anlik: ['Güç', (a, b, G) => G.get(a.id) - G.get(b.id)] };
 const SIRA_T = { mevki: 'Mevkiye', ad: 'Ada', sakat: 'Duruma', yas: 'Yaşa', form: 'Forma', moral: 'Morale', kond: 'Kondisyona', anlik: 'Güce' };
 const YON1 = k => (k === 'ad' || k === 'mevki' || k === 'yas' ? 1 : -1);
 if (!ui.k9) { ui.k9 = 1; if (ui.sirala[0] === 'anlik' && ui.sirala[1] === -1) ui.sirala = ['mevki', 1]; } /* Seçenek 1: liste ilk açılışta İlk 11 · Yedekler diye gruplu */
@@ -152,7 +192,7 @@ function rozetler(p, d, s, HZ, TK) {
   return L.join('');
 }
 function satir(p, s, i, HZ, TK) {
-  const d = durum(p), ters = !!(s && s.k < 1), a = s ? Math.round(anlik(p) * s.k) : anlik(p), rz = rozetler(p, d, s, HZ, TK);
+  const d = durum(p), ters = !!(s && s.k < 1), a = gosterGuc(p, s), rz = rozetler(p, d, s, HZ, TK);
   const yer = s ? (ters ? `${MEVKI_AD[s.slot]} oynuyor · kendi yeri ${kucuk(MEVKI_AD[p.mevki])}` : MEVKI_AD[s.slot]) : MEVKI_AD[p.mevki];
   const ek = { form: `Form ${formYaz(d.form)}`, moral: `Moral ${Math.round(d.moral)}`, kond: `Kondisyon %${Math.round(d.kond)}` }[ui.sirala[0]];
   const al = `${p.ad}, ${yer}, ${p.yasTahmini ? 'tahmini ' : ''}${p.yas} yaş, ${p.reytingTahmini ? 'tahmini ' : ''}güç ${a}${a !== p.reyting ? `, taban ${p.reyting}` : ''}${d.sakat ? `, ${kucuk(yokUzun(d))}` : ''}${ters ? ', yeri değil' : ''}${s ? ', ilk 11' : ''}`;
@@ -162,6 +202,7 @@ const grup = (ad, L, n = true) => (L.length ? `<p class="k9-gb">${ad}${n ? ` <sp
 function liste() {
   const xi = bizXI(), [k, y] = ui.sirala, yer = new Map(), HZ = M.soyunma?.kisi?.() || {}, TK = teklifli();
   xi.forEach((s, i) => { if (s.p) yer.set(s.p.id, i); });
+  const G = new Map(kadro().map(p => [p.id, gosterGuc(p, yer.has(p.id) ? xi[yer.get(p.id)] : null)])); /* satırda yazan güç: sıralama bununla */
   const sat = p => (yer.has(p.id) ? satir(p, xi[yer.get(p.id)], yer.get(p.id), HZ, TK) : satir(p, null, undefined, HZ, TK));
   /* başlık satırdaki sütunlara oturur: No (forma numarası) · Oyuncu, Mevki, Durum (üçü de ad hücresinde: ad, altında mevki ve durum rozeti) · Yaş · Form · Moral · Kondisyon · Güç.
      Durum başlığı yalnız geniş ekranda; dar ekranda bütün sıralamalar "Sırala" seçicisinde */
@@ -173,7 +214,7 @@ function liste() {
     if (y < 0) { X.reverse(); ok.reverse(); yok.reverse(); }
     ic = grup('İlk 11', X.map(sat), false) + grup('Yedekler', ok.map(sat)) + grup('Bu hafta oynayamaz', yok.map(sat));
   } else {
-    const L = kadro().slice().sort((a, b) => (k === 'sakat' ? 0 : (durum(a).sakat > 0) - (durum(b).sakat > 0)) || SUTUN[k][1](a, b) * y || anlik(b) - anlik(a)); /* bu hafta oynayamayan sona */
+    const L = kadro().slice().sort((a, b) => (k === 'sakat' ? 0 : (durum(a).sakat > 0) - (durum(b).sakat > 0)) || SUTUN[k][1](a, b, G) * y || G.get(b.id) - G.get(a.id) || anlik(b) - anlik(a)); /* bu hafta oynayamayan sona; eşitlikte yazan güç */
     ic = `<div class="k9-gl">${L.map(sat).join('')}</div>`;
   }
   return `${bas}<div class="k9-ls">${ic}</div>`;
@@ -209,7 +250,7 @@ export function gucDokumu(xi = bizXI()) {
   const D = xi.filter(s => s.p).map(s => ({ ...dokum(s.p), s })), o = f => D.reduce((t, d) => t + f(d), 0) / 11, y1 = v => Math.round(v * 10) / 10, top = y1(guc(xi, anlikHam));
   const sat = [['Taban reyting', y1(o(d => d.taban))], ['Form', y1(o(d => d.form))], ['Moral', y1(o(d => d.moral))], ['Kondisyon', y1(o(d => d.kond))], ...(D.some(d => Math.abs(d.kes || 0) > .001) ? [['Keskinlik', y1(o(d => d.kes))]] : []), ...(D.some(d => Math.abs(d.ek || 0) > .001) ? [['Prim ve maç tavrı', y1(o(d => d.ek))]] : []), ['Mevki dışı oynayan', y1(o(d => d.anlik * (d.s.k - 1)))]];
   const yv = y1(top - sat.reduce((t, x) => t + x[1], 0)); if (yv) sat.push(['Yuvarlama', yv]);
-  return { sat, top, tah: xiTah(xi), kisi: D.map(d => ({ p: d.s.p, slot: d.s.slot, once: d.taban, simdi: degeri(d.s.p, d.s.slot), d })).filter(x => x.simdi < x.once).sort((a, b) => (a.simdi - a.once) - (b.simdi - b.once)) };
+  return { sat, top, tah: xiTah(xi), kisi: D.map(d => ({ p: d.s.p, slot: d.s.slot, once: d.taban, simdi: gosterGuc(d.s.p, d.s), d })).filter(x => x.simdi < x.once).sort((a, b) => (a.simdi - a.once) - (b.simdi - b.once)) }; /* simdi: sahadaki rozetle aynı sayı (yuvanın kendi katsayısı) */
 }
 EY.gucdok = () => {
   const { sat, top, tah, kisi } = gucDokumu(), z = tah ? YAK : '', neden = x => (x.d.s.k < 1 ? `kendi yeri ${kucuk(MEVKI_AD[x.p.mevki])}` : [['form', 'formu düşük'], ['moral', 'morali düşük'], ['kond', 'yorgun']].sort((a, b) => x.d[a[0]] - x.d[b[0]])[0][1]);
@@ -225,28 +266,36 @@ export function canliMi() { if (S.asama !== 'canli') return false; bildir('Maç 
 
 /* ---------- seç → kimle değişeceğini gör → dokun. Kazanç, bırakmadan önce görünür ---------- */
 function farklar(sc) { /* seçili oyuncuya göre öbürlerinde "o değişiklik ne kazandırır" (motorun saydığı güçle). Kazanç, güç rozetinin (sahada) ya da güç sütununun (listede) yerinde görünür: k9-fk sınıfı o sırada gücü gizler, ad ve numaraya binmez */
-  const xi = bizXI(), P = sc && OYUNCU.get(sc.id);
+  /* 22 Ara akşam (Opus, YÜKSEK doğrulayıcısının gerilemesi): kazanç OYUNCU düzeyinde bir sayıdır ve rozetin yerinde görünür → ekrandaki rozetlerin farkı (yerdeGos, tek yuvarlama). Ham fark rozetle ±1 tutmuyordu (0h Harwood-Bellis→Zulfic: kazanç −35, rozet 84→50). Takım düzeyi ayrı: bant ve bildirim 'İlk 11 gücü' der (ayniGuc, 1 ondalık).
+     ESKİ YORUM: kazanç yuvarlanmış iki sayının farkı değil, motorun ham farkıdır (yerdeHam). Değişince ekranda yazan ilk 11 gücü (g0 + ham fark / 11, guc() gibi)
+     değişmiyorsa "=" (bildirim de "güç aynı" der, ayniGuc); değişiyorsa ham farkın yuvarlanmışı, en az 1. Eskiden "−1" görünüp bildirim "güç aynı" diyebiliyordu (kayit-5h Shoukat Ali, kayit-4h Yusoff tersi) */
+  const xi = bizXI(), P = sc && OYUNCU.get(sc.id), g0 = guc(xi, anlikHam);
   $$('.oda-kadro .k9-oy').forEach(el => { const f = $('.k9-fark', el); if (!f) return; let d = null; const id = el.dataset.id, sl = el.dataset.slot;
     if (P && id !== sc.id) {
-      if (sc.slot !== undefined && sl === undefined && !durum(OYUNCU.get(id)).sakat) d = yerde(OYUNCU.get(id), sc.slot, xi) - yerde(P, sc.slot, xi);
-      if (sc.slot === undefined && sl !== undefined) d = yerde(P, +sl, xi) - (xi[+sl].p ? yerde(xi[+sl].p, +sl, xi) : 0);
-      if (sc.slot !== undefined && sl !== undefined && xi[+sl].p) d = yerde(P, +sl, xi) + yerde(xi[+sl].p, sc.slot, xi) - yerde(P, sc.slot, xi) - yerde(xi[+sl].p, +sl, xi);
+      if (sc.slot !== undefined && sl === undefined && !durum(OYUNCU.get(id)).sakat) d = yerdeGos(OYUNCU.get(id), sc.slot, xi) - yerdeGos(P, sc.slot, xi);
+      if (sc.slot === undefined && sl !== undefined) d = yerdeGos(P, +sl, xi) - (xi[+sl].p ? yerdeGos(xi[+sl].p, +sl, xi) : 0);
+      if (sc.slot !== undefined && sl !== undefined && xi[+sl].p) d = yerdeGos(P, +sl, xi) + yerdeGos(xi[+sl].p, sc.slot, xi) - yerdeGos(P, sc.slot, xi) - yerdeGos(xi[+sl].p, +sl, xi);
     }
-    f.textContent = d === null ? '' : d > 0 ? '+' + d : d < 0 ? '−' + -d : '='; f.className = 'k9-fark ' + (d === null ? '' : d > 0 ? 'iyi' : d < 0 ? 'kotu' : 'esit'); el.classList.toggle('k9-fk', d !== null); });
+    const n = d === null ? 0 : d; /* rozet farkı: tam sayı, ekranda yazan sayıların farkı */
+    f.textContent = d === null ? '' : n > 0 ? '+' + n : n < 0 ? '−' + -n : '='; f.className = 'k9-fark ' + (d === null ? '' : n > 0 ? 'iyi' : n < 0 ? 'kotu' : 'esit'); el.classList.toggle('k9-fk', d !== null); });
 }
 function sec(el) {
   const p = OYUNCU.get(el.dataset.id); if (!p) return; const sl = el.dataset.slot === undefined ? undefined : +el.dataset.slot, xi = bizXI(), d = durum(p);
   ui.secili = { id: p.id, slot: sl }; isaretle(); $('.oda-kadro')?.classList.add('seciyor'); tik(820); titre(8);
   const r = sl === undefined ? anlik(p) : yerde(p, sl, xi), b = $('#k9-sec');
   if (b) { b.innerHTML = `<div class="k9-sb"><span class="k9-y">${foto(p, 'k9-yf')}</span><span class="k9-sb-m"><b lang="${dil(p)}">${esc(kisaAd(p.ad))} <em>${gucYaz(p, r)}</em></b><small>${d.sakat ? esc(yokUzun(d)) : sl === undefined ? 'Sahada yerine geçeceği oyuncuya dokun' : 'Yerine geçecek oyuncuya dokun'}</small></span><button type="button" class="s1-dugme ikincil kucuk" data-e="oyuncu:${esc(p.id)}">Oyuncu kartı</button><button type="button" class="s1-dugme ikincil kucuk k9-x" data-e="secbirak" aria-label="Seçimi bırak">${IK.kapat}</button></div>`; canlandir($('.k9-sb', b), [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200 }); }
+  /* 22 Ara telefon avı B1: telefonda seçim kartı ekranın altına yapışık. (1) Sayfa sonuna kart boyu kadar pay: son yedek satırı kartın üstüne kaydırılabilsin.
+     (2) 'Oyuncuya dokun' ipucu aynı yerde ve kartın üstünde duruyordu; oyuncuya dokunuldu, ipucu yerine geldi, kapanır */
+  $('#ipucu')?.remove(); const oda = $('.oda-kadro'); if (oda && b) oda.style.setProperty('--k9-sec-h', `${Math.ceil(b.getBoundingClientRect().height) + 16}px`);
 }
 /* GERİ AL (16 Ara; tarama #3, ARASTIRMA: dizilişi değiştirmek geri alınabilir olsun, süre baskısı yok). Yer değişikliği, en iyi 11 ve diziliş
    değişikliğinden ÖNCEKİ hal saklanır; en çok 20 adım, yalnız aynı hafta ve hazırlıkta. Oyuncu o arada sakatlandıysa motor zaten oynatmaz (motor.js sakat süzgeci). */
-const geriY = [], geriVar = () => geriY.length > 0 && geriY[geriY.length - 1].hafta === S.hafta && S.asama === 'hazirlik';
+/* 22 Ara akşam (Opus): maç bittikten sonra ('bitti') da diziliş değişebiliyor ve Geri al düğmesi görünüyordu, ama basınca hiçbir şey olmuyordu (kayit-son 9/24). Aynı hafta içinde 'bitti' de geri alınır */
+const geriY = [], geriVar = () => geriY.length > 0 && geriY[geriY.length - 1].hafta === S.hafta && (S.asama === 'hazirlik' || S.asama === 'bitti');
 const geriKoy = () => { geriY.push({ hafta: S.hafta, diz: S.takt.diz, elle: S.elle ? JSON.parse(JSON.stringify(S.elle)) : null }); if (geriY.length > 20) geriY.shift(); const b = $('.k9-geri'); if (b) b.hidden = false; };
 const gYaz = (xi, g) => (xiTah(xi) ? '≈' : '') + tr1(g); /* bildirimde ilk 11 gücü (tahmini oyuncu varsa ≈) */
 EY.geriAl = () => { if (!geriVar()) return; const x0 = bizXI(), g0 = guc(x0, anlikHam), g = geriY.pop(); S.takt.diz = g.diz; S.elle = g.elle; kaydet(); secimBirak(); E.ciz(); titre(12); tik(520);
-  const x1 = bizXI(), g1 = guc(x1, anlikHam); bildir('Geri alındı', Math.abs(g1 - g0) < .05 ? 'İlk 11 gücü aynı.' : `İlk 11 gücü ${gYaz(x0, g0)} → ${gYaz(x1, g1)}`); };
+  const x1 = bizXI(), g1 = guc(x1, anlikHam); bildir('Geri alındı', ayniGuc(g0, g1) ? 'İlk 11 gücü aynı.' : `İlk 11 gücü ${gYaz(x0, g0)} → ${gYaz(x1, g1)}`); };
 function secimBirak() { if (!ui.secili) return; ui.secili = null; isaretle(); $('.oda-kadro')?.classList.remove('seciyor'); farklar(null); const b = $('#k9-sec'); if (b) b.innerHTML = ''; }
 E.secimBirak = secimBirak; EY.secbirak = secimBirak;
 function takas(a, b, hayalet) { /* a, b: {id, slot} — en az biri sahada */
@@ -260,7 +309,7 @@ function takas(a, b, hayalet) { /* a, b: {id, slot} — en az biri sahada */
   const sakli = ids.map((id, i) => { const e = once?.[i]; return e && e !== id && i !== a.slot && i !== b.slot && !ids.includes(e) && durum(OYUNCU.get(e)).sakat ? e : id; });
   geriKoy(); S.elle = { diz: S.takt.diz, ids: sakli }; if (bizXI().some((q, i) => (q.p ? q.p.id : null) !== ids[i])) S.elle.ids = ids;
   kaydet(); secimBirak(); yenile(hayalet); titre([8, 30, 14]); tik(520);
-  const x1 = bizXI(), g1 = guc(x1, anlikHam), d = g1 - g0; bildir(Math.abs(d) < .05 ? 'Yer değişti, güç aynı' : `İlk 11 gücü ${gYaz(xi, g0)} → ${gYaz(x1, g1)}`); return true;
+  const x1 = bizXI(), g1 = guc(x1, anlikHam); bildir(ayniGuc(g0, g1) ? `Yer değişti; ilk 11 gücü aynı: ${gYaz(x1, g1)}` : `İlk 11 gücü ${gYaz(xi, g0)} → ${gYaz(x1, g1)}`); return true;
 }
 function yenile(hayalet) { /* jetonlar eski yerinden yenisine uçar */
   const kt = $('.oda-kadro'); if (!kt) return; const eski = new Map($$('.k9-j[data-id]', kt).filter(el => el.offsetParent).map(el => [el.dataset.id, el.getBoundingClientRect()]));
@@ -350,9 +399,9 @@ const GD_BAS = '<h3>Gerçek dünyada</h3>', GD_KAYNAK = 'Kaynak: Transfermarkt a
 const gdBoyAyak = p => { const x = GD?.o[p.id], i = GD?.i; return !!(x && x[i.dk] > 0 && (gdBoy(x[i.boy]) || GD_AYAK[x[i.ayak]])); };
 function gdIc(p) {
   const { m, o, i, n } = GD, x = o[p.id], bas = `<h3>Gerçek dünyada <small>${esc(m.pencereAd)}</small></h3>`;
-  if (!x) return `${bas}<p class="k9-gd-yok"><b>Gerçek veri yok.</b> Bu oyuncu Transfermarkt açık verisinde yok.</p>`;
+  if (!x) return ''; /* 22 Ara akşam (karışıklık): veri yoksa bölüm yok; kartın dipnotu kaynağı zaten söylüyor (eski: "Gerçek veri yok" kutusu) */
   const dk = x[i.dk], mac = x[i.mac];
-  if (!(dk > 0)) return `${bas}<p class="k9-gd-yok"><b>Gerçek veri yok.</b> Bu dönemde kaynaktaki liglerde maçı yok.</p>`;
+  if (!(dk > 0)) return '';
   const g = x[i.grup], kl = g === 'KL' || (g == null && HAT[p.mevki] === 'KL'), boy = gdBoy(x[i.boy]), ay = GD_AYAK[x[i.ayak]];
   const ky = [boy && ['Boy', `${boy} cm`], ay && ['Ayak', ay]].filter(Boolean), kn = ky.length ? `<dl class="k9-gd-k">${ky.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : '';
   const oz = L => `<div class="k9-gd-oz${L.length < 6 ? ' k9-gd-kl' : ''}">${L.map(([v, a]) => `<div><b>${bin(v)}</b><small>${a}</small></div>`).join('')}</div>`;
@@ -382,7 +431,8 @@ export function oyuncuAc(id, y = 0) {
   if (!y) { const xi = biz ? bizXI().filter(s => s.p).map(s => s.p.id) : []; sira = biz ? xi.concat(yedekler(bizXI()).map(q => q.id)) : K[p.ki].kadro.slice().sort((a, b) => b.reyting - a.reyting).map(q => q.id); no = Math.max(0, sira.indexOf(id)); }
   const d = biz ? durum(p) : null, D = biz ? dokum(p) : null, r = biz ? D.anlik : anlik(p), xs = biz ? bizXI().find(s => s.p && s.p.id === id) : null, k = karakter(p), et = kisilikEtiketleri(k);
   const ks =[['Hırs', k.hirs], ['Sadakat', k.sadakat], ['Profesyonellik', k.profesyonellik], ['Mizaç', k.mizac]];
-  const drm = !biz ? '' : d.sakat ? `<p class="serh kotu"><b>${yokTur(d)}.</b> ${hastaMi(d) ? `${esc(d.hasta.ad[0].toLocaleUpperCase('tr-TR') + d.hasta.ad.slice(1))}. ` : ''}${d.sakat} ${d.ceza ? 'maç' : 'hafta'} oynayamaz.</p>` : d.hasta ? `<p class="serh"><b>Hasta.</b> ${esc(d.hasta.ad[0].toLocaleUpperCase('tr-TR') + d.hasta.ad.slice(1))}. Oynayabilir ama kondisyonu düştü.</p>` : xs && xs.k < 1 ? `<p class="serh kotu"><b>Yeri değil.</b> ${MEVKI_AD[xs.slot]} oynuyor: ${gucYaz(p, D.anlik)} → ${gucYaz(p, etkin(xs))}. Kendi yeri ${kucuk(MEVKI_AD[p.mevki])}.</p>` : '';
+  /* 22 Ara (çift yuvarlama): "Yeri değil" satırındaki yerdeki güç sahadaki rozetle aynı sayı (gosterGuc); ekran.js etkin() iki kez yuvarlıyordu */
+  const drm = !biz ? '' : d.sakat ? `<p class="serh kotu"><b>${yokTur(d)}.</b> ${hastaMi(d) ? `${esc(d.hasta.ad[0].toLocaleUpperCase('tr-TR') + d.hasta.ad.slice(1))}. ` : ''}${d.sakat} ${d.ceza ? 'maç' : 'hafta'} oynayamaz.</p>` : d.hasta ? `<p class="serh"><b>Hasta.</b> ${esc(d.hasta.ad[0].toLocaleUpperCase('tr-TR') + d.hasta.ad.slice(1))}. ${d.hasta.dusus === 0 ? 'Oynayabilir; kondisyonu zaten en altta.' : 'Oynayabilir ama kondisyonu düştü.'}</p>` /* 22 Ara (YÜKSEK B4 kart kısmı): düşüş 0 (oyuncu tabanda) iken 'düştü' yanlıştı; gelen kutusuyla aynı söz */ : xs && xs.k < 1 ? `<p class="serh kotu"><b>Yeri değil.</b> ${MEVKI_AD[xs.slot]} oynuyor: ${gucYaz(p, D.anlik)} → ${gucYaz(p, gosterGuc(p, xs))}. Kendi yeri ${kucuk(MEVKI_AD[p.mevki])}.</p>` : '';
   const sh = d && !d.sakat && d.sozHal, sozY = !sh ? '' : sh.durum === 'suruyor' ? `<p class="serh"><b>İlk 11 sözün var.</b> ${sh.gereken} maçın ${sh.ilk} tanesi tamam, ${sh.kalanMac} maç kaldı.</p>` : sh.durum === 'tutuldu' ? '<p class="serh iyi"><b>Sözünü tuttun.</b></p>' : sh.cezaAktif ? `<p class="serh kotu"><b>Sözünü tutmadın.</b> Onun ve takımın morali düşük, ${sh.cezaKalan} maç daha sürer.</p>` : '';
   /* SÖZLEŞME (22 Ara, js/sozlesme.js): bitiş yılı her zaman; son iki sezonda uzatma seçenekleri (maaş ekonomi kapısından) */
   const sz = biz && M.sozlesme ? M.sozlesme(p) : null, ist = sz && sz.kalan <= 1 ? M.uzatmaIstegi(p) : null;
@@ -392,16 +442,16 @@ export function oyuncuAc(id, y = 0) {
   const tarzK = tz ? `<p class="serh tarz${tz.etkin ? '' : ' sonuk'}"><b>${esc(tz.ad)}.</b> ${esc(tz.kisa)}${tz.etkin ? '' : ` Bu yerde (${kucuk(MEVKI_AD[xs.slot])}) tarzı sönük.`} <small>Kayıtlı maç verisine göre.</small></p>` : '';
   /* GÜÇ NEDENİ: taban + paylar = bu haftaki ham güç. Paylar tek tek 0,1’e yuvarlanır; toplamları ham güçten şaşarsa farkı "yuvarlama" payı gösterir (güç dökümündeki gibi), kullanıcı toplayınca tutar */
   const PAY = !biz ? [] : [['form', D.form, `form ${formYaz(d.form)}`], ['moral', D.moral, `moral ${Math.round(d.moral)}`], ['kond', D.kond, `kondisyon %${Math.round(d.kond)}`], ...(Math.abs(D.kes || 0) > .049 ? [['kes', D.kes, `keskinlik %${Math.round(d.kes)}`]] : []), ...(Math.abs(D.ek || 0) > .001 ? [['ek', D.ek, 'prim, tavır']] : [])];
-  if (biz && !d.sakat) { const y1 = v => Math.round(v * 10) / 10, yv = y1(y1(D.ham) - D.taban - PAY.reduce((t, x) => t + y1(x[1]), 0)); if (Math.abs(yv) > .049) PAY.push(['yuv', yv, 'yuvarlama']); }
+  /* 22 Ara akşam (Opus, kullanıcı: "karışıklığı gider"): kartta yalnız güce ETKİ eden paylar yazar; taban ve bu haftaki güç kartın başında zaten büyük yazıyor, "yuvarlama" payı oyuncuya gösterilmez. Her pay kendi değerinin 0,1’e yuvarlanmışıdır; sıfır pay yazılmaz */
   const no_ = numara(p), kit = { ad: soyad(p.ad), dil: dil(p), no: no_ || '', kl: klMi(p), w: 440 };
   /* büyük güç: sayı sayarak gelir (#dosR yalnız sayıyı taşır); tahmini güçte ≈ önünde durur */
   sayfaAc(`<button class="kapat" data-e="kapat" aria-label="Kapat">${IK.kapat}</button><div class="dolap ${y > 0 ? 'd-ileri' : y < 0 ? 'd-geri' : ''}"><button class="d-cevir" data-e="cevir" aria-label="Formayı çevir"><span>${forma(p.ki, { ...kit, arka: 1 }, 'd-forma')}${forma(p.ki, { kl: klMi(p), w: 440 }, 'd-forma on')}</span></button><div class="d-yan d-r"><b>${p.reytingTahmini ? '<span class="s1-yak" title="Tahmini güç"><i aria-hidden="true">≈</i><span class="s1-gizli">yaklaşık </span></span>' : ''}<span id="dosR">${r}</span></b><small>${biz || M.KOPRU ? `taban ${gucYaz(p)}` : 'güç'}</small></div>${biz ? `<button class="d-no" data-e="numara:${p.id}">Numara ${no_}</button>` : ''}</div>
     <div class="dos-ad">${foto(p, 'dos-foto')}<div><h2 lang="${dil(p)}" style="--n:${Math.max(...p.ad.split(/[\s-]/).map(x => x.length))}">${esc(p.ad)}</h2><small>${MEVKI_AD[p.mevki]} · ${yasYaz(p)} yaş · ${esc(ulke(p.ulke))}${p.reytingTahmini ? (p.yasTahmini ? ' · yaş ve güç tahmini' : ' · güç tahmini') : ''}</small></div>${sira.length > 1 ? `<button class="gec" data-e="gec:-1" aria-label="Önceki oyuncu">${IK.sol}</button><button class="gec" data-e="gec:1" aria-label="Sonraki oyuncu">${IK.sag}</button>` : ''}</div>
     <div class="sy-ic">${tarzK}${drm}${sozY}${sozK}${(L => (L.length ? `<button class="gs karar dsy-t" data-e="gelen:${p.id}"><span class="gi">${IK.takas}</span><span class="gm"><b>${L.length > 1 ? `${L.length} kulüp istiyor` : 'Bir kulüp istiyor'}</b><small>Teklifi gör</small></span><em class="kr">Karar</em><i class="ok">${IK.sag}</i></button>` : ''))(biz && M.pazar ? M.pazar.gelen.liste().filter(x => x.Y.id === p.id) : [])}
-      ${biz ? E.huzurSerh?.(p) || '' : ''}${biz ? `<div class="neden${PAY.length > 3 ? ' cok' : ''}"><div><b>${gucYaz(p)}</b><small>taban</small></div>${PAY.map(([, v, a]) => `<div><b class="${v > .049 ? 'iyi' : v < -.049 ? 'kotu' : ''}">${isaret(v)}</b><small>${a}</small></div>`).join('')}<div class="top">${d.sakat ? `<b>–</b><small>bu hafta yok</small>` : `<b>${gucYaz(p, r)}</b><small>${tr1(D.ham)} → bu hafta</small>`}</div></div>
+      ${biz ? E.huzurSerh?.(p) || '' : ''}${biz ? `${(P => (P.length ? `<div class="k9-etki"><small class="k9-etki-b">Güce etkisi</small>${P.map(([, v, a]) => `<div><b class="${v > 0 ? 'iyi' : 'kotu'}">${isaret(v)}</b><small>${a}</small></div>`).join('')}</div>` : ''))(PAY.filter(x => Math.abs(x[1]) > .049))}
         ${(x => x && x.fark ? `<p class="dgs-p">Geçen maçtan beri <b class="${x.fark > 0 ? 'iyi' : 'kotu'}">${x.once} → ${x.simdi}</b>: ${x.pay.slice(0, 2).map(([a, v]) => `${a} ${isaret(v)}`).join(', ')}</p>` : '')(M.degisim?.(p))}
-        ${d.sakat ? '' : `<button class="hap genis" data-e="yerlestir:${p.id}">${xs ? 'Sahada yerini değiştir' : 'Sahaya al'}</button>`}` : M.pazar ? `<button class="hap genis" data-e="masa:${p.id}">Transfer masasını aç</button>` : ''}
-      <div class="k9-gd-kars"><button class="s1-dugme ikincil kucuk" data-e="kars:${p.id}">${IK.takas}<span>Karşılaştır</span></button></div>
+` : ''}
+      <div class="k9-eylem">${biz ? (d.sakat ? '' : `<button class="hap genis" data-e="yerlestir:${p.id}">${xs ? 'Yerini değiştir' : 'Sahaya al'}</button>`) : M.pazar ? `<button class="hap genis" data-e="masa:${p.id}">Transfer masasını aç</button>` : ''}<button class="s1-dugme ikincil kucuk" data-e="kars:${p.id}">${IK.takas}<span>Karşılaştır</span></button></div>
       ${M.macPuanlari ? (L => L.length ? `<h3>Maç puanları <small>sezon ortalaması, ${L.length} maç</small></h3><div class="mp">${puanR(M.sezonPuani(id).ort, 2)}<span>${L.slice(-5).map(x => `<i title="${x.h}. hafta, ${esc(K[x.rk].ad)}">${puanR(x.v)}${arma(x.rk)}</i>`).join('')}</span></div>${biz && d.mac > L.length ? `<p class="dip k9-mpd">Bu sezon ${d.mac} maçta oynadı; ${d.mac - L.length} maçta puan almadı: çok kısa süre oynanan maça puan verilmez.</p>` : ''}` : '')(M.macPuanlari(id)) : ''}
       ${YAYIN ? '' : `<div class="k9-gd" data-gd="${esc(p.id)}"${GD ? '' : ' aria-busy="true"'}>${GD ? gdIc(p) : `${GD_BAS}<p class="dip k9-gd-bek">Gerçek veri yükleniyor…</p>`}</div>`}
       ${biz ? dosyaHarita(id) : ''}<h3>Kişilik</h3><div class="oz-l ks">${ks.map(([a, v], i) => `<div style="--i:${i + 4}"><span>${a}</span><i><u style="width:${v * 5}%"></u></i><b>${v}</b></div>`).join('')}</div>${kisilikNot(p)}${et.length ? `<p class="etk">${et.map(x => `<span class="${x.olumsuz ? 'kotu' : ''}">${x.ad}</span>`).join('')}</p>` : ''}<div class="gk-k" data-gk="${esc(p.id)}"></div>
@@ -485,7 +535,7 @@ document.addEventListener('input', e => { const k = e.target.dataset?.ayar; if (
 EY.diz = d => { if (S.takt.diz === d || canliMi()) return; geriKoy(); if (S.elle) { const ids = bizXI().filter(s => s.p).map(s => s.p.id); S.takt.diz = d; S.elle = { diz: d, ids: ilk11(S.biz, d, anlik, ids).map(s => (s.p ? s.p.id : null)) }; } else S.takt.diz = d; kaydet(); $$('.dz button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === 'diz:' + d)); E.tkDiz?.(); tahtaYenile(); titre(12); tik(560); };
 /* kişiliğin kaynağı açıkça yazılır: gerçek veriden gelen nitelik ve geri kalanı (oyun içi tahmin) */
 function kisilikNot(p) {
-  const g = M.kisilikKaynagi?.(p); if (!g) return '<p class="dip">Kişilik oyun içi tahmin; gerçek veri yok.</p>';
+  const g = M.kisilikKaynagi?.(p); if (!g) return ''; /* 22 Ara akşam (karışıklık): kartın dipnotu "kişilik oyun içi karakterdir" diyor; ikinci kez yazılmaz */
   const m = g.mizac && g.mizac.kart, k = g.sadakat && g.sadakat.kariyer, ad = { hirs: 'hırs', sadakat: 'sadakat', profesyonellik: 'profesyonellik', mizac: 'mizaç' };
   const kal = Object.keys(ad).filter(a => !g[a]).map(a => ad[a]), bas = s => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1);
   const p1 = m ? `Mizaç gerçek kartlarından: ${m[0]} sarı, ${m[1]} kırmızı, ${m[2]} maç (aynı mevkidekilerle kıyas). ` : '', p2 = k ? `Sadakat gerçek kariyerinden: en uzun kaldığı kulüpte ${String(k[1]).replace('.', ',')} yıl, ${k[0]} kulüp (kariyeri benzer uzunlukta olanlarla kıyas). ` : '';

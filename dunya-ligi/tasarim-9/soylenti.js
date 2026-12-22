@@ -36,8 +36,12 @@ E.soylentiListe = () => {
   if (S.asama === 'canli') return '<p class="pz-bos">Maç sürerken söylenti güncellenmez.</p>'; const L = liste(), h = O.hafta(), y = O.yari(), A = L.filter(acik), B = L.filter((x, i) => !acik(x) && L.findIndex(q => !acik(q) && q.y === x.y) === i).sort((a, b) => (b.d === 'resmi') - (a.d === 'resmi') || b.son - a.son).slice(0, 6), k = y - h;
   return `<div class="pz-say"><p role="status"><b>${A.length ? `${A.length} söylenti` : 'Şimdilik söylenti yok'}</b><small>${k > 0 ? `devre arası transferine ${k} hafta` : 'devre arası transferi bitti'}</small></p></div>${A.map(satir).join('')}${!A.length ? `<p class="pz-bos">${h < ILK ? `Kulüpler kadrolarını tartıyor. İlk söylentiler ${ILK + 1}. haftada başlar.` : 'Yeni bir gelişme olunca burada görürsün.'}</p>` : ''}${B.length ? `<h3 class="syl-h">Kapananlar</h3>${B.map(satir).join('')}` : ''}`;
 };
+/* Merkez GÜNDEM (22 Ara akşam): en öndeki açık söylenti (liste sırası: bize yönelik önce, sonra yüzde), yüzdesi düşük olsa da: haberdir, yapılacak iş değil.
+   Cümle ek almaz (ad sonuna -i/-ı getirmek ünlü uyumu ister): "Real Madrid, Mahoney ile ilgileniyor". Yüzde ölçülmüş tablodan (IYI, BIZE). */
+E.soylentiHaber = () => { if (!O || S.asama !== 'hazirlik') return null; const x = liste().find(q => acik(q) && oy(q)); if (!x) return null; const p = oy(x), bz = x.tur === 'bize';
+  return { e: `soylenti:${x.no}`, b: `${esc(K[ki(x.al)].ad)}, ${bz ? 'bizim ' : ''}${esc(kisaAd(p.ad))} ile ilgileniyor`, alt: `${bz ? 'Bizim oyuncumuz' : `${esc(K[ki(x.st)]?.ad || 'Serbest')} oyuncusu`} · %${x.p} ihtimal`, p, no: x.no, yuzde: x.p }; };
 /* Merkez gündemi: tek satır, en güçlü söylenti */
-E.soylentiSat = () => { if (!O || S.asama !== 'hazirlik') return null; const x = liste().find(q => acik(q) && q.p >= 50 && oy(q)); if (!x) return null; const p = oy(x); return { e: `soylenti:${x.no}`, b: x.tur === 'bize' ? `${esc(K[ki(x.al)].ad)}, ${esc(kisaAd(p.ad))} peşinde` : `${esc(kisaAd(p.ad))}, ${esc(K[ki(x.al)].ad)} yolunda`, alt: `Söylenti · %${x.p} ihtimal`, sag: `<em class="kr">${DURUM[durumu(x)]}</em>` }; };
+E.soylentiSat = () => { if (!O || S.asama !== 'hazirlik') return null; const x = liste().find(q => acik(q) && q.p >= 50 && oy(q)); if (!x) return null; const p = oy(x); return { e: `soylenti:${x.no}`, b: x.tur === 'bize' ? `${esc(K[ki(x.al)].ad)}, ${esc(kisaAd(p.ad))} peşinde` : `${esc(kisaAd(p.ad))}, ${esc(K[ki(x.al)].ad)} yolunda`, alt: `Söylenti · %${x.p} ihtimal`, sag: `<em class="kr">${DURUM[durumu(x)]}</em>`, p }; };
 
 const cubuk = (ad, v, yazi) => `<li><span>${ad}</span><i><u style="width:${Math.round(kirp(v, 4, 100))}%"></u></i><small>${yazi}</small></li>`;
 EY.soylenti = no => {

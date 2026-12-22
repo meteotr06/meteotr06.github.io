@@ -1,5 +1,7 @@
 /* Dünya Ligi · tasarim-9 · KABUK — Seçenek 1 "Yayın Gecesi" (22 Ara): üst bant (telefonda üst şerit + alt menü), oda sekmeleri, devam düğmesi,
    her odanın arkasında gerçek stadyum fotoğrafı ve künye satırı. Oda geçişi ve dokunma tasarim-7 ile aynı. Motor: motor.js (importmap ile motor-asil.js). */
+/* 22 Ara İKİ PENCERE KAPISI: EN ÖNCE yüklenir (motor açılışta kayda yazabilir; sarmalayıcı ondan önce kurulmalı). Bayat pencere kariyeri geri saramaz, kilit ekranı "yenile" der */
+import './kayit-kapisi9.js';
 import { isikRengi } from './salon.js';
 import { K, KAYIT, OYUNCU, S, setS, UI, basla, kaydet, lum, macaCik, parlak, sinama, sonrakiHafta, sonucaAtla, yeniOyun, yeniSezon, yukle, esc, N } from './motor.js';
 import { IK } from './cizim.js';
@@ -64,11 +66,13 @@ function ustKur() { /* iskelet bir kez kurulur: devam düğmesinin durumu ve har
     <div class="ust-sag" id="ustSag"></div><div id="altSerit"><p class="as-durum" id="altDurum"></p><button id="devam" data-e="devam" aria-describedby="altDurum"></button></div>`;   /* #altSerit: masaüstünde kutusuz (display: contents, düğme bantta), telefonda alt menünün üstündeki tam genişlik şerit (s1-ortak.css) */
   $('#ust').insertBefore($('#rihtim'), $('#ustSag')); /* sekmeler bandın içinde: masaüstünde akışta yer alır (sağ grupla binmez), telefonda alt menü olarak sabit */
 }
+/* 22 Ara akşam (Opus, kullanıcı: "maç gerçek maç gibi olsun"): ses düğmesi .s1-masa ile yalnız ≥ 1600 px genişlikte görünüyordu; telefonda ve dizüstünde
+   tribün sesi hiç açılamıyordu. Maç odasında ve canlı maç sürerken her boyda görünür (ses yine varsayılan kapalı, tek dokunuşla açılır). */
 export function ust() {
   const k = K[S.biz], n = S.mesajlar.length + (E.pazarKarar?.().length || 0), kr = E.kararlar().length, hf = S.asama === 'sezonsonu' ? 'sezon bitti' : S.hafta > M.HAFTA_SAYI ? 'sezon sonu kupası' : `${S.hafta}. hafta`, sa = sesAcik();
   $('#ustSag').innerHTML = `<button class="kulup" data-e="takimkur" aria-label="Takımını düzenle: ${esc(k.ad)}, ${S.sezon}, ${hf}">${arma(S.biz)}<span><b>${esc(k.ad)}</b><small>${S.sezon} · ${hf}</small></span></button>
     <button class="ikon" data-e="mesajlar" title="Gelen kutusu" aria-label="Gelen kutusu: ${n}${kr ? `, ${kr} karar bekliyor` : ''}">${IK.kutu}${n ? `<i class="${kr ? 'kr' : ''}">${n}</i>` : ''}</button>
-    <button class="ikon s1-masa" data-e="ses" title="Ses" aria-pressed="${sa}" aria-label="Ses ${sa ? 'açık' : 'kapalı'}">${sa ? IK.ses : IK.sessiz}</button>
+    <button class="ikon${S.asama === 'canli' || ui.oda === 'mac' ? ' ses-mac' : ' s1-masa'}" data-e="ses" title="Ses" aria-pressed="${sa}" aria-label="Ses ${sa ? 'açık' : 'kapalı'}">${sa ? IK.ses : IK.sessiz}</button>
     <button class="ikon" data-e="kunye" title="Ayarlar ve künye" aria-label="Ayarlar ve künye">${SIM.bilgi}</button>`;
   const [lab, ik, tip] = devam(), d = $('#devam');
   if (d.dataset.lab !== lab) { d.dataset.lab = lab; d.dataset.tip = tip; d.innerHTML = `${ik}<span>${lab}</span>`; canlandir(d.firstElementChild, [{ transform: 'translateX(-6px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240 }); }
@@ -77,6 +81,9 @@ export function ust() {
 }
 /* alt şeridin solundaki kısa durum (yalnız telefonda görünür): DEVAM’ın götürdüğü maç. Motorun sıradaki maçından okunur (merkezdeki "Sıradaki maç" ile aynı kaynak) */
 function durumYazi() {
+  /* 22 Ara akşam (Opus, kullanıcı: "kimse bir şey anlamıyor"): bekleyen karar varsa KARAR VER düğmesinin yanında KİMİN/NEYİN kararı olduğu yazar (önce: "6. hafta · Deplasman") */
+  const kb = kararVar() ? (E.kararlar?.() || []).find(x => x.e === bekleyenKarar()) : null;
+  if (kb) { const kim = String(kb.alt || ''), bas = String(kb.b || ''); return kim && bas.startsWith(kim) ? [kim, bas.slice(kim.length).trim()] : [bas || 'Karar bekliyor', kim]; }
   const n = M.siradaki?.(), h = S.asama === 'bitti' ? S.hafta + 1 : S.hafta;
   if (!n) return S.asama === 'sezonsonu' ? ['Sezon bitti', ''] : h <= M.HAFTA_SAYI ? [`${h}. hafta`, 'Bay · maçın yok'] : ['Sezon sonu', ''];   /* tek sayılı ligde bay haftası da boş döner: ona "Sezon sonu" yazılmaz */
   return [n.kupa || `${n.h}. hafta`, `${n.kupa ? 'Kupa · ' : ''}${n.ic ? 'İç saha' : 'Deplasman'}`];
@@ -195,6 +202,8 @@ E.tema = tema; E.ciz = () => { ciz(); ust(); };
 new MutationObserver(() => fotoKur()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 if ('ResizeObserver' in window && $('#oda')) new ResizeObserver(() => kunyeYer()).observe($('#oda'));
 addEventListener('resize', kunyeYer);
+/* 22 Ara akşam: gerçek logo geç yüklenince (yeni kariyer, yavaş disk) forma göğsündeki arma için oda yeniden çizilir; canlı maçta dokunulmaz (gorsel.js 'dl-arma') */
+addEventListener('dl-arma', () => { if (S.asama !== 'canli') E.ciz(); });
 
 /* ---------- motor kancaları ---------- */
 Object.assign(UI, { odaAc, adim: y => E.macAdim(y), gol: (g, c) => E.golAni(g, c), bitti: () => { tribun(.12); ciz(ui.oda === 'mac'); window.scrollTo({ top: 0 }); }, hafta: () => { ui.ligH = null; odaAc('merkez', true); if (S.asama === 'sezonsonu') E.kupaToren?.(); }, kayitHatasi: e => bildir('Kayıt yapılamadı', `Bu cihazda yer kalmamış olabilir; oyunu kapatırsan son adım kaybolur. (${e.name || 'hata'})`, true) });

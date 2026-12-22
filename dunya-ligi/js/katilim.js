@@ -29,9 +29,9 @@
 // TOHUM KURALI: Math.random() YOK. Rastgelelik gerektigi yerde
 // uretec(tohumla(metin)) kullanilir, boylece ayni girdi ayni sonucu verir.
 
-import { uretec, tohumla } from './simulasyon.js?v=1797931339';
-import { fiksturUret } from './fikstur.js?v=1797931339';
-import { dengeliYayinGeliri, yayinGeliriniAl } from './ekonomi.js?v=1797931339';
+import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { fiksturUret } from './fikstur.js?v=1797966499';
+import { dengeliYayinGeliri, yayinGeliriniAl } from './ekonomi.js?v=1797966499';
 
 /**
  * Ligin durumlari. Metin degerler localStorage'a ve Firestore'a yazildigi
@@ -1701,7 +1701,7 @@ export function havuzKimlikleriniDenetle(oyuncular) {
 //
 // Tohumlu: Math.random / Date.now yok, zaman disaridan gelir.
 // Kosturma (tarayici konsolu):
-//   import('./js/katilim.js?v=1797931339').then(m => console.table(m.denetim().satirlar))
+//   import('./js/katilim.js?v=1797966499').then(m => console.table(m.denetim().satirlar))
 
 /** Denetimde kullanilan asgari kural nesnesi (kurallar.js'e dokunmaz). */
 function denetimKurallari(ek) {

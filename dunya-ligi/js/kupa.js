@@ -3,15 +3,16 @@
    - Tek maç, tek eleme; tekrar maçı ve deplasman golü YOK (UEFA 2021'de kaldırdı, FA Cup 2024-25'ten beri tekrar maçı yok).
    - 90 dk berabere biterse 2x15 uzatma (90 dakikalık gol beklentisinin 30/90'ı), o da eşitse penaltı serisi: 5'er atış, sırayla, sonra ani ölüm (IFAB ABAB sırası).
    - İlk vuran yazı-turayla: ilk vuranın üstünlüğü örneklem büyüyünce kayboluyor (UEFA 268 seri %53,4 p=0,299; 540 seri %53,3 anlamsız).
-   - Atış başarısı %75 (22 Ara, iki kaynak + hakem, ARASTIRMA-22ARA/antrenman-sakatlik-hakem.md: Vollmer 2024 PLOS ONE 1.759 seri %74,92; Dünya Kupası
-     serileri %69,4 (The Analyst) milli turnuvaya özgü, bizim kupa KULÜP kupası). Eski değer 0,694 idi.
+   - Atış başarısı %75 (22 Ara; hakem: ARASTIRMA-22ARA/antrenman-sakatlik-hakem.md). Kulüp kupası için TEK kaynak: Vollmer 2024 PLOS ONE 1.759 seri
+     %74,92. İkinci kaynak (The Analyst) yalnız milli turnuva ölçer: Dünya Kupası serileri %69,4; iki kaynakta tutan, milli serinin daha düşük olması.
+     Bizim kupa KULÜP kupası. Eski değer 0,694 idi. (22 Ara K-028: bu not önce "iki kaynak" diyordu; araştırmada kulüp serisi için ikinci bağımsız veri yok.)
    - Penaltıda güç etkisi çok küçük: UEFA 2000-25 268 seride Elo'su güçlü olan %47 kazandı (bulgu 10). Ölçüt 4: en uç güç farkında bile güçlü taraf ≤ %56.
      penaltiGuc = 0,03 BİZİM SEÇİMİMİZ: atış başına en çok ±1,5 puan; ölçüldü (200 bin seri): en uç farkta güçlü ~%55, eşitte %50.
    - Kulüp sayısı 2'nin kuvveti değilse bay: P = üstteki 2'nin kuvveti, bay = P − N (6'da 2, 12'de 4; ölçüt 1).
    - 8 ve üstünde seri başı (ölçüt 5): sıralamanın üst yarısı (P/2) A torbası, kalanlar B; bay en üst seri başlarına; A torbası ilk turda kendi içinde eşleşmez. 4-7 kulüpte düz kura.
    - Ev sahibi kura sırasıyla, küçük kulübe ev hakkı YOK (ölçüt 6 varsayılanı).
    Saf modül: rastgelelik tohumdan, aynı girdi aynı sonucu verir. Takvim, ödül, kasa, moral burada YAPILMAZ. */
-import { tohumla, uretec } from './simulasyon.js?v=1797931339';
+import { tohumla, uretec } from './simulasyon.js?v=1797966499';
 
 export const KUPA = Object.freeze({ penaltiBasari: 0.75, penaltiGuc: 0.03, gucOlcek: 20, uzatmaPay: 30 / 90, seriAtis: 5, seriBasiEnAz: 8 });
 
@@ -106,7 +107,9 @@ export function kupaSinamasi() {
     const p = penaltiSerisi(75, 75, 'e' + i); p.atislar.forEach(([, x]) => { at++; gol += x; }); ilk += p.kazanan === p.ilk; esit += p.kazanan === 'ev';
     uc += penaltiSerisi(95, 55, 'u' + i).kazanan === 'ev';
   }
-  bak('atış başarısı %75 ± 1,5', Math.abs(gol / at - 0.75) <= 0.015, true, (gol / at).toFixed(3));
+  /* 22 Ara (K-027): aralık ±0,015 -> ±0,005. 20.000 seri = 216.187 atış, SH 0,0009 (30 ayrı tohum ailesinde ölçülen 0,00088). ±0,015 = 16 SH idi:
+     penaltiBasari 0,74 / 0,76 / 0,765 bozmaları 18/18 geçiyordu. ±0,005 = 5,4 SH: üçü kırmızı, 0,75 yeşil (_olcum-22ara/orta-k2-kupa/k027_tolerans.py). */
+  bak('atış başarısı %75 ± 0,5', Math.abs(gol / at - 0.75) <= 0.005, true, (gol / at).toFixed(3));
   bak('ilk vuran %50 ± 2', Math.abs(ilk / N - 0.5) <= 0.02, true, (ilk / N).toFixed(3));
   bak('eşit güçte ev %50 ± 2', Math.abs(esit / N - 0.5) <= 0.02, true, (esit / N).toFixed(3));
   bak('en uç güç farkında güçlü %50-56', uc / N >= 0.5 && uc / N <= 0.56, true, (uc / N).toFixed(3));

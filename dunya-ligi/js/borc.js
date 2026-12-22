@@ -29,9 +29,9 @@
 // KULLANICIYA KAC BIRIM TOPLAMASI GEREKTIGI SOYLENIR — FM'in resmi
 // davranisi. "Kotu durumdasin" demek yetmez; sayisi verilir.
 
-import { haftalikMaas, serbestSatisFiyati, fiyat } from './ekonomi.js?v=1797931339';
-import { tdMaasi } from './teknikdirektor.js?v=1797931339';
-import { mevkiGrubu } from './veri.js?v=1797931339';
+import { haftalikMaas, serbestSatisFiyati, fiyat } from './ekonomi.js?v=1797966499';
+import { tdMaasi } from './teknikdirektor.js?v=1797966499';
+import { mevkiGrubu } from './veri.js?v=1797966499';
 
 export const VARSAYILAN_BORC = {
   acik: true,

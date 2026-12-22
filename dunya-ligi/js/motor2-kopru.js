@@ -1,13 +1,13 @@
 /* MOTOR-2 KOPRUSU (25 Kas 2026): eski motorun KALIBRELI beklentisini (macOynat) alir, maci motor2 ile oyuncu oyuncu oynatir ve
    lig.js'in bekledigi sekilde dondurur. Kural: kurallar.simulasyon.motor === 2 iken kullanilir; varsayilan motor 1 (degismedi).
    Tek kapi: guc, uyum, moral, kondisyon, surpriz hesabi macOynat'ta kalir; burada yeniden yazilmaz. */
-import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=1797931339';
-import { uyumuUygula } from './uyum.js?v=1797931339';
-import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797931339';
-import { dizilisBul } from './dizilis.js?v=1797931339';
-import { yapayPlan } from './mac-plani.js?v=1797931339';
-import { mac2 } from './motor2.js?v=1797931339';
-import { stilKati } from './oyun-stili.js?v=1797931339';
+import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=1797966499';
+import { uyumuUygula } from './uyum.js?v=1797966499';
+import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797966499';
+import { dizilisBul } from './dizilis.js?v=1797966499';
+import { yapayPlan } from './mac-plani.js?v=1797966499';
+import { mac2 } from './motor2.js?v=1797966499';
+import { stilKati } from './oyun-stili.js?v=1797966499';
 
 /** Motor-1 beklentisi -> motor-2 lambda. 3,2 pozisyon x 0,32 cevrim = 1,024; uzatma 3 dk yerine gercege yakin ~8,4 dk oldugu icin
     olculerek 0,925 katina indi (20 sezon, 1.120 mac: 1,024 ile 3,093, x0,907 ile 2,747 gol; hedef motor-1'in 2,804'u). */
@@ -17,14 +17,18 @@ const DONUS = 3.2 * 0.32 * 0.902 * 0.98 * 1.015;
 
 export const motor2Mi = kurallar => Number(((kurallar || {}).simulasyon || {}).motor) === 2;
 
-/** Olay dakikasi motor-1 sayimiyla: 1..90, uzatma 91+ (ilk yari uzatmasi 45 yazilir). */
+/** Olay dakikasi motor-1 sayimiyla: 1..90, uzatma 91+ (ilk yari uzatmasi 45 yazilir; kacinci uzatma dakikasi oldugu ilkYariEk'te). */
 export const olayDakikasi = e => (e.yari === 2 ? 45 + Math.floor(e.sn / 60) + 1 : Math.min(45, Math.floor(e.sn / 60) + 1));
+/* 22 Ara (avci B4): ilk yari uzatmasindaki olay kayda yine 45 yazilir (dakika sirasi ve 1..90+uzatma kurali bozulmasin); kacinci uzatma dakikasi oldugu
+   ozet satirinda ayrica ilkYariEk (45+n). Sinir canli akisla ayni: ilan edilen ilk yari uzatmasi (m.uzatma[0], motor-asil canliYap b1). 0 = uzatma degil */
+export const ilkYariEk = (e, m) => (e.yari === 2 ? 0 : Math.max(0, Math.min(Math.floor(e.sn / 60) + 1 - 45, Number(m.uzatma && m.uzatma[0]) || 0)));
 
 /** Ozet satirlari ve KAYNAK olaylari ayni sirada: [[satir, kaynak]]. Yayin ekrani olayin gercek saniyesini buradan bilir. */
 export function ozetCiftleri(m) {
   const out = [];
   for (const e of m.olaylar) {
-    const koy = x => out.push([x, e]);
+    const ek = ilkYariEk(e, m);
+    const koy = x => out.push([ek ? Object.assign(x, { ilkYariEk: ek }) : x, e]);
     const dakika = Math.min(olayDakikasi(e), 90 + m.uzatma[1]);
     if (e.tur === 'gol') koy({ dakika, tur: 'gol', takim: e.takim, oyuncu: e.kendiKalesine ? e.ad + ' (kendi kalesine)' : e.ad, oyuncuId: e.kendiKalesine ? null : e.id,
       asist: e.asist || null, asistId: e.asistId || null, skor: e.skor, cins: e.cins, vucut: e.vucut, kendiId: e.kendiKalesine ? e.id : undefined });

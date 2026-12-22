@@ -26,8 +26,8 @@
 // sonra oyuncu kimligi alfabetik. Rastgelelik YOK — ayni mac her zaman
 // ayni oyuncuyu secer (projenin tohumlu olma kurali).
 
-import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=1797931339';
-import { kralliklar } from './lig.js?v=1797931339';
+import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=1797966499';
+import { kralliklar } from './lig.js?v=1797966499';
 
 export const VARSAYILAN_ODUL = {
   acik: true,
@@ -454,7 +454,7 @@ export async function moralMetniSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
   const kapali = { moral: { acik: false } }, acik = {};
-  const SZ = await import('./soz.js?v=1797931339');
+  const SZ = await import('./soz.js?v=1797966499');
   const mo = typeof macinOyuncusuMetni === 'function' ? macinOyuncusuMetni : null, sz = typeof SZ.sozBozukRozetMetni === 'function' ? SZ.sozBozukRozetMetni : null;
   const mk = mo && mo('25 bin', kapali), ma = mo && mo('25 bin', acik);
   ok('MORAL METNI: macin oyuncusu — moral kapaliyken moral artisini SOYLEMEZ, odulu yine soyler; acikken ikisini de',

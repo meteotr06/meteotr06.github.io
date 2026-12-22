@@ -1,10 +1,10 @@
 /* YAPAY KULUPLER ARASI TRANSFER (K-P2, kullanici karari 25 Kas 2026). Az: kulup basi pencerede EN COK BIR is (alan ya da satan), sezonda iki pencere
    (sezon basi ve yari). Iki taraf da kazanir: alan en zayif ilk on bir yuvasini guclendirir, satan ilk on birine girmeyen oyuncuyu verip para + oyuncu alir.
    Kadro boyu degismez (bire bir), kural denetimi (teklifiDenetle) aynen gecer, kullanicinin kulubune ve insan menajere DOKUNULMAZ. Zar yok, belirlenimci. */
-import { teklifiDenetle, teklifiUygula, pencereDurumu } from './transfer.js?v=1797931339';
-import { ilkOnbir } from './simulasyon.js?v=1797931339';
-import { fiyat } from './ekonomi.js?v=1797931339';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797931339';
+import { teklifiDenetle, teklifiUygula, pencereDurumu } from './transfer.js?v=1797966499';
+import { ilkOnbir } from './simulasyon.js?v=1797966499';
+import { fiyat } from './ekonomi.js?v=1797966499';
+import { harcanabilirKasa } from './sezonprimi.js?v=1797966499';
 
 export const EN_AZ_FARK = 3, KASA_PAYI = 0.4, PRIM = 1.05;
 export const yapayTransferAcik = kurallar => ((kurallar || {}).transfer || {}).acik !== false && ((kurallar || {}).transfer || {}).yapayTransfer !== false;

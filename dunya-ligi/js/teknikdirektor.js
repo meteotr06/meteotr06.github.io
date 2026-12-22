@@ -28,9 +28,9 @@
 // Bu bilincli: "pahali TD her zaman dogru" olmamali.
 // `tdOlcumu()` bunu gercekten olcer.
 
-import { uretec, tohumla } from './simulasyon.js?v=1797931339';
-import { haftalikMaas, paraYaz } from './ekonomi.js?v=1797931339';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797931339';
+import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { haftalikMaas, paraYaz } from './ekonomi.js?v=1797966499';
+import { harcanabilirKasa } from './sezonprimi.js?v=1797966499';
 
 /* KISA VADELI ETKI EKLENDI — 13 Kas 2026, OLCULEREK.
 
@@ -57,7 +57,7 @@ import { harcanabilirKasa } from './sezonprimi.js?v=1797931339';
    antrenman seansi YOK, yani gelisim etkisi bu olcumde yok): Buyuk hoca sakatlik -%10,8 ve -%13,6 · puan +0,15 +- 0,23 ve
    -0,01 +- 0,26 (olculebilir puan kazanci YOK). Cirak sakatlik +%4,9 ve +%5,2. DIKKAT: bu etki S-1 duzeltmesine (24 Kas aksam)
    kadar maca HIC ulasmiyordu; haftalik cekilis hocayi gormuyordu. */
-import { potansiyel as potansiyelHesapla, gelisimProfili } from './gelisim.js?v=1797931339';
+import { potansiyel as potansiyelHesapla, gelisimProfili } from './gelisim.js?v=1797966499';
 
 export const KADEMELER = [
   { kod: 'cirak',  ad: 'Çırak',      maasOrani: 0.10, gelisimKat: 0.90,

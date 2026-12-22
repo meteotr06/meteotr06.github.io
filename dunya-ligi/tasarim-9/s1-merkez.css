@@ -133,11 +133,12 @@ html.az-hareket .mk-cubuk i { animation: none; }
   .oda-merkez { padding: calc(var(--ust) + 16px) 24px 0; }
   .oda-merkez .mk-izgara { max-width: none; gap: 16px; height: max(720px, calc(100svh - var(--ust) - 16px - 44px));
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(340px, 28vw, 420px); grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas: "mac mac yap" "son tab yap"; }
+    grid-template-areas: "mac mac yap" "son gd yap"; }
   .oda-merkez .mk-mac { grid-area: mac; min-height: 0; }
   .oda-merkez .mk-yap { grid-area: yap; min-height: 0; contain: size; }
   .oda-merkez .mk-son { grid-area: son; min-height: 0; contain: size; }
   .oda-merkez .mk-tablo { grid-area: tab; }
+  .oda-merkez .mk-gd { grid-area: gd; min-height: 0; }
   .mk-yap-l { flex: 0 1 auto; overflow: hidden; }
   /* liste açık (22 Ara düzeltme): panel içinde kaydırma yok; merkez.js sigdir ızgarayı .mk-yap-acik yapar, iki satır kapalı hâldeki boylarında (--mk-r1, --mk-r2) kalır,
      Yapılacaklar aşağı uzar, sayfa kayar (aşağıdaki ≥ 1280 px bloğu). Eski hali (overflow-y: auto) en alttaki maddeyi yarım bırakıyordu, çubuk koyu zeminde görünmüyordu */
@@ -198,3 +199,19 @@ html.az-hareket .mk-cubuk i { animation: none; }
 #sayfa.mk-sonmac-s .mk-sy-iki h3 { margin: 18px 0 6px; font-size: 16px; }
 #sayfa.mk-sonmac-s .olay-l li { font-size: 15px; }
 @media (max-width: 420px) { #sayfa.mk-sonmac-s .mk-sy-iki { grid-template-columns: 1fr; gap: 0; } }
+
+/* ================= GÜNDEM (22 Ara akşam): spor gazetesi gibi üç haber; büyük okunur başlık, küçük üst etiket, tek satır ayrıntı, solda gerçek görsel ================= */
+.mk-gd-l { list-style: none; margin: 0; padding: 0; }
+.mk-gd-l li + li { border-top: 1px solid var(--s1-cizgi2); }
+.mk-gd-l button { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 4px; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.mk-gd-l button:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.mk-gd-r { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #26355a, #0a1226 75%); }
+.mk-gd-r .mk-gd-g { width: 44px; height: auto; aspect-ratio: 300 / 347; object-fit: contain; }
+.mk-gd-r .mk-gd-f { width: 56px; height: 56px; }
+.mk-gd-m { display: grid; gap: 2px; min-width: 0; }
+.mk-gd-m small { font: 700 13px/1.2 var(--s1-baslik); letter-spacing: .08em; text-transform: uppercase; color: var(--s1-sari); }
+.mk-gd-m b { font-size: 17px; line-height: 1.3; color: var(--s1-yazi); font-weight: 700; }
+.mk-gd-m em { font-style: normal; font-size: 15px; line-height: 1.3; color: var(--s1-yazi2); }
+
+/* 22 Ara akşam: Gündem simgesi kulübün armasıysa (yerelde gerçek logo) dairenin içinde kare, biraz büyük */
+.mk-gd-r .mk-gd-g.logo { width: 42px; height: 42px; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }

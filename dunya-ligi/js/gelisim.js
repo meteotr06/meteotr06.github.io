@@ -47,8 +47,8 @@
 // 1 = havuzun olctugu dusus, 1,5 = yarisi kadar daha dik. Hangisinin
 // dogru oldugu OLCULMEDI.
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797931339';
-import { uretec, tohumla } from './simulasyon.js?v=1797931339';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797966499';
+import { uretec, tohumla } from './simulasyon.js?v=1797966499';
 
 /**
  * GELISIM KURALLARI — hicbir sayi koda gomulu degil, hepsi burada.
@@ -1496,7 +1496,7 @@ function sinaLig(kadro) {
 
 /**
  * MODULUN KENDI SINAMASI — tarayici konsolunda kosturulur:
- *   import('./gelisim.js?v=1797931339').then(m => console.table(m.gelisimiSina(kurallar).satirlar))
+ *   import('./gelisim.js?v=1797966499').then(m => console.table(m.gelisimiSina(kurallar).satirlar))
  *
  * Her satir SOMUT bir girdi -> cikti karsilastirmasidir; beklenen
  * sayilarin yanina nereden geldigi yazilidir. Hicbir satir Math.random
@@ -1695,7 +1695,7 @@ export function gelisimiSina(kurallar) {
 
    YAMA 1 · js/kurallar.js
      import satirlarina:
-       import { VARSAYILAN_GELISIM } from './gelisim.js?v=1797931339';
+       import { VARSAYILAN_GELISIM } from './gelisim.js?v=1797966499';
      VARSAYILAN_KURALLAR icine, `ceza:` blogunun yanina:
        gelisim: VARSAYILAN_GELISIM,
 
@@ -1745,7 +1745,7 @@ export function gelisimiSina(kurallar) {
    YAMA 5 · js/uygulama.js · import satirlari
          import { sezonuIsle, giydir, ligiGiydir, gelisimDokumu,
                   egriTablosu, denetimDokumu, onIzle, gelisimiSina }
-           from './gelisim.js?v=1797931339';
+           from './gelisim.js?v=1797966499';
      (surum.py `?v=` damgasini kendisi basar.)
      `onIzle` ekrana baglanirken MUTLAKA `{ kurallar, lig }` verilmeli:
      lig verilmezse kart oyuncunun HAVUZ halinden baslar ve donus

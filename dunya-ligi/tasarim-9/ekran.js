@@ -46,11 +46,18 @@ export function say(el, a, b, ms = 600, yaz = Math.round) {
 const siluet = (cls, bh) => `<span class="${cls} basharf siluet"><svg viewBox="0 0 100 130" aria-hidden="true"><path d="M50 14c13 0 22 10 22 25 0 11-5 20-11 25v6c3 3 9 5 17 8 13 5 20 12 22 26v26H0v-26c2-14 9-21 22-26 8-3 14-5 17-8v-6c-6-5-11-14-11-25 0-15 9-25 22-25z"/></svg><b>${bh}</b></span>`;
 /* 21 Ara gece: uzak (Transfermarkt) portre açılmazsa kırık resim kalmaz, baş harfli siluete döner (telefonda Transfer'de görüldü) */
 document.addEventListener('error', e => { const i = e.target; if (i?.tagName !== 'IMG' || i.dataset.bas === undefined || i.dataset.dus) return; i.dataset.dus = 1; const c = [...i.classList].filter(x => x !== 'uzak').join(' '); i.insertAdjacentHTML('afterend', siluet(c, esc(i.dataset.bas))); i.remove(); }, true);
+/* 22 Ara akşam (Opus): yerel kesik portre (foto-lig, foto-dunya, eski dekupe) "kes" sınıfı taşır; s1-ortak.css onu FC portre karosu gibi çerçeveler (bütün baş, alta oturur).
+   foto-kes.json (yalnız yerel, yayın paketine girmez; araç _olcum-22ara/karisiklik/foto_kalite.py): kesimi BOZUK portre (boş, yüzü delik, arka planı kalmış, parçalı)
+   kesik yoldan gösterilmez; asıl fotoğrafa (uzak) ya da siluete döner. orta: başı ortada olmayan temiz portreye yan pay (yüzde; eksi = sola pay). Dosya yoksa eski davranış. */
+const FK = YAYIN ? {} : await fetch('foto-kes.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+const KES_BOZUK = new Set(FK.bozuk || []), KES_ORTA = FK.orta || {};
+const kesPay = id => { const d = KES_ORTA[id]; return d ? ` style="${d < 0 ? `--kes-sol:${d}%` : `--kes-sag:${-d}%`}"` : ''; };
 export function foto(p, cls = '') {
   const bh = esc(basHarf(p.ad));
-  if (YAYIN) return siluet(cls, bh); /* 22 Ara: yayında gerçek portre yok, Transfermarkt'a istek yok (yayin.js) */
-  if (M.KOPRU && !DEKUPE.has(p.id) && p.foto && !p.foto.startsWith('default')) return `<img class="${cls} uzak" src="${esc(fotoUrl(p))}" alt="" loading="lazy" decoding="async" draggable="false" data-bas="${bh}">`;
-  return DEKUPE.has(p.id) ? `<img class="${cls}" src="${esc(fotoUrl(p))}" alt="" decoding="async" draggable="false" data-bas="${bh}">` : siluet(cls, bh); /* fotoğrafı hiçbir kaynakta olmayan oyuncu: gerçek kişiye benzemeyen siluet + baş harf */
+  if (YAYIN) return siluet(cls, bh); /* 22 Ara: yayında gerçek portre yok, Transfermarkt’a istek yok (yayin.js) */
+  if (DEKUPE.has(p.id) && !KES_BOZUK.has(p.id)) return `<img class="${cls} kes" src="${esc(fotoUrl(p))}"${kesPay(p.id)} alt="" decoding="async" draggable="false" data-bas="${bh}">`;
+  if (M.KOPRU && p.foto && !p.foto.startsWith('default')) return `<img class="${cls} uzak" src="${esc(M.VERI.fotoKok + p.foto)}" alt="" loading="lazy" decoding="async" draggable="false" data-bas="${bh}">`;
+  return siluet(cls, bh); /* fotoğrafı hiçbir kaynakta olmayan (ya da kesimi bozuk, asıl fotoğrafı da olmayan) oyuncu: gerçek kişiye benzemeyen siluet + baş harf */
 }
 document.addEventListener('error', e => { const t = e.target; if (t?.dataset?.forma) { const f = t.dataset.forma; delete t.dataset.forma; t.className = 'oy-f fr'; t.src = E.formaYedek(f); return; } if (t && t.tagName === 'IMG' && t.dataset.bas !== undefined) { const s = document.createElement('span'); s.className = t.className + ' basharf'; s.textContent = t.dataset.bas; t.replaceWith(s); } }, true);
 
@@ -61,7 +68,8 @@ export const puanR = (v, n = 1) => (v == null ? '<em class="pu p0">–</em>' : `
 export const formHtml = (f = []) => `<span class="form" role="img" aria-label="Son maçlar: ${f.length ? f.map(x => SONUC[x]).join(', ') : 'henüz yok'}">${[0, 1, 2, 3, 4].map(i => { const x = f[f.length - 5 + i]; return `<i class="${x || ''}">${x || ''}</i>`; }).join('')}</span>`;
 export const tamAnlik = p => (M.KOPRU || p.ki === S.biz ? anlik(p) : p.reyting);
 export const tamAnlikHam = p => (M.KOPRU || p.ki === S.biz ? (M.anlikHam || M.anlik)(p) : p.reyting); /* takım gücü toplamı için (yuvarlanmamış) */
-export const etkin = s => Math.round(tamAnlik(s.p) * s.k); /* sahadaki yerinde motorun saydığı değer */
+export const etkin = s => Math.round(tamAnlikHam(s.p) * s.k); /* sahadaki yerinde motorun saydığı değer. 22 Ara (B2 çift yuvarlama): ham güç × uyum TEK kez yuvarlanır;
+   eskiden round(round(ham) × uyum) idi, yeri olmayan oyuncu maç önünde ve değişiklik penceresinde kadro ekranından (kadro.js gosterGuc) 1 farklı yazıyordu (kayıtlarda 7-14 yuva) */
 export const yildiz = ki => (ki === S.biz ? bizXI() : aiXI(ki)).filter(s => s.p && HAT[s.p.mevki] !== 'KL').map(s => s.p).sort((a, b) => tamAnlik(b) - tamAnlik(a))[0];
 export const yon = (a, b) => (a > b ? 'iyi' : a < b ? 'kotu' : '');
 /* soyad: son sözcük; "van", "de", "el" gibi ekler soyada dahil. Büyük harf dili: yalnız Türk adlarında i → İ (OSIMHEN, ama İLKAY) */
@@ -100,7 +108,7 @@ export const yak = (v, tah, ne = 'değer') => (tah ? `<span class="s1-yak" title
 export const gucYaz = (p, v = p.reyting) => yak(v, !!p.reytingTahmini, 'güç');
 export const yasYaz = p => yak(p.yas, !!p.yasTahmini, 'yaş');
 /* FOTOĞRAF KÜNYESİ: foto-s1/ (odaların arkası) ve gercek-s1/ (maç sahneleri) içindeki gerçek fotoğraflar (kaynak: foto-s1/KUNYE.md, gercek-s1/KUNYE-22ARA.json; hepsi Wikimedia Commons). CC BY ve CC BY-SA karelerde yazar + lisans ekranda yazılır */
-const CC = { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0 de': 'https://creativecommons.org/licenses/by-sa/3.0/de/deed.en', 'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/', 'Kamu malı': 'https://commons.wikimedia.org/wiki/Commons:Public_domain' };
+const CC = { 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0 de': 'https://creativecommons.org/licenses/by-sa/3.0/de/deed.en', 'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/', 'Kamu malı': 'https://commons.wikimedia.org/wiki/Commons:Public_domain', 'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
 const F = (baslik, yazar, lisans, sayfa) => ({ baslik, yazar, lisans, lisansUrl: CC[lisans], kaynak: 'https://commons.wikimedia.org/wiki/File:' + sayfa });
 const NOU = F('CampNouPano2010', 'Niels Elgaard Larsen', 'CC BY-SA 3.0', 'CampNouPano2010.jpg'), MAR = F('Estádio do Maracanã - panorama', 'Rodrigo Silveira Camargo', 'Kamu malı', 'Est%C3%A1dio_do_Maracan%C3%A3_-_panorama.jpg'), AZT = F('Panorama Estadio Azteca football game Club America', 'Uwebart', 'CC BY-SA 3.0', 'Panorama_Estadio_Azteca_football_game_Club_America.jpg');
 export const FOTO = {
@@ -115,12 +123,14 @@ export const FOTO = {
   'tunel-3': F('Players’ tunnel at Tottenham Hotspur Stadium - view from pitchside', 'Hzh', 'CC BY-SA 4.0', 'Players%27_tunnel_at_Tottenham_Hotspur_Stadium_-_view_from_pitchside.jpg'),
   'tunel-4': F('The Tunnel of Hope', 'Udit Kapoor', 'CC BY-SA 4.0', 'The_Tunnel_of_Hope.jpg')
 };
-/* 22 Ara · MAÇ SAHNELERİNİN KARELERİ (gercek-s1/, künye: gercek-s1/KUNYE-22ARA.json): iki Commons kaynağından 13 dosya — saha (Camp Nou) ve tünel (6 hava hâli × geniş/dik ekran).
+/* 22 Ara · MAÇ SAHNELERİNİN KARELERİ (gercek-s1/, künye: gercek-s1/KUNYE-22ARA.json): saha (Signal Iduna Park, Dortmund; maç girişi ve gol sahnesi) ve tünel (geniş/dik ekran; 22 Ara akşamdan beri maç girişinde
+   ÇİZİLİYOR, her havada aynı kare: önceden künye bu kareleri yazıyor ama sahne yapay tüneli çiziyordu).
+   İmza ve kupa törenleri (toren.js) de 22 Ara akşamdan beri bu kareyi çiziyor (Opus; profil ve künye kendiliğinden). Maç yayını karesi: FOTO['sahne-yayin'] (stat.js KARE).
    yol: dosyanın oyundaki adresi; sahne künyeyi dokuya verdiği resmin adresiyle bulur (sahneKunye). sahne: hangi sahne için hazırlandı. degisiklik: CC BY-SA gereği, kaynağa yapılan değişiklik */
-const TUN = F('The Tunnel of Hope', 'Udit Kapoor', 'CC BY-SA 4.0', 'The_Tunnel_of_Hope.jpg'), TUN_DEG = 'açıklıktaki marka yazıları bulanıklaştırılıp ışığa çevrildi, kırpıldı, küçültüldü';
-FOTO['sahne-saha'] = { ...NOU, yol: 'gercek-s1/gece-stadi.webp', sahne: 'Maç girişi, gol, imza ve kupa sahnelerinde saha', degisiklik: 'skorbord dışarıda kalacak biçimde kırpıldı, büyütüldü' };
-for (const [ek, hava] of [['', 'gece, açık hava'], ['-aksam-acik', 'akşam, açık hava'], ['-aksam-sis', 'akşam, sisli'], ['-aksam-yagmur', 'akşam, yağmurlu'], ['-gece-sis', 'gece, sisli'], ['-gece-yagmur', 'gece, yağmurlu']])
-  for (const [b, ekran] of [['desktop', 'geniş ekran'], ['mobile', 'dik ekran']]) FOTO[`sahne-tunel-${b}${ek}`] = { ...TUN, yol: `gercek-s1/mekan/stadium-${b}${ek}.webp`, sahne: `Maç girişi tüneli · ${ekran} · ${hava}`, degisiklik: TUN_DEG };
+const TUN = F('The Tunnel of Hope', 'Udit Kapoor', 'CC BY-SA 4.0', 'The_Tunnel_of_Hope.jpg'), TUN_DEG = 'açıklıktaki marka yazıları bulanıklaştırılıp ışığa çevrildi, kırpıldı, küçültüldü; zemindeki trafik konisi rötuşla kaldırıldı (karşı duvarın aynalanmış dokusuyla)';
+FOTO['sahne-saha'] = { ...F('Signal Iduna Park, Dortmund, Germany (Unsplash)', 'Marvin Ronsdorf', 'CC0', 'Signal_Iduna_Park,_Dortmund,_Germany_(Unsplash).jpg'), yol: 'gercek-s1/gece-stadi-dortmund.webp', sahne: 'Maç girişi, gol, imza ve kupa sahnelerinde saha', degisiklik: 'kırpıldı; koltuktaki kulüp adı ve pano yazıları rötuşla silindi' };
+FOTO['sahne-yayin'] = { ...F('Estádio Nilton Santos 2017', 'Phill ad', 'CC BY-SA 4.0', 'Est%C3%A1dio_Nilton_Santos_2017.jpg'), yol: 'gercek-s1/yayin-nilton.webp', sahne: 'Maç yayını (canlı maç, yayın görünümü)', degisiklik: 'kırpıldı ve küçültüldü; koltuk armaları, marka panoları (sönükleştirildi), maç öncesi bando, sahadaki pankart ve boyalı saha armaları rötuşla kaldırıldı; sol kale çerçevesi yeniden çizildi; tribün maskesi (gercek-s1/tribun-nilton.webp) aynı kareden üretildi; tribüne ve panoya oyunda kulüp rengi basılır' };
+for (const [b, ekran] of [['desktop', 'geniş ekran'], ['mobile', 'dik ekran']]) FOTO[`sahne-tunel-${b}`] = { ...TUN, yol: `gercek-s1/mekan/stadium-${b}.webp`, sahne: `Maç girişi tüneli · ${ekran} · her havada`, degisiklik: TUN_DEG };
 const fotoYolu = ad => FOTO[ad].yol || `foto-s1/${ad}.webp`;
 /* kısa künye satırı: "Fotoğraf: yazar · lisans" */
 export const fotoAtif = ad => { const f = FOTO[ad]; return f ? `Fotoğraf: ${f.yazar} · ${f.lisans}` : ''; };

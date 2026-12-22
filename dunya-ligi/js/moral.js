@@ -57,9 +57,9 @@
 // Her düzeltmenin sınaması aşağıdaki kendiSinamasi() içinde.
 // ----------------------------------------------------------------------------
 
-import { mevkiGrubu } from './veri.js?v=1797931339';
-import { dizilisBul } from './dizilis.js?v=1797931339';
-import { karakter } from './kisilik.js?v=1797931339';
+import { mevkiGrubu } from './veri.js?v=1797966499';
+import { dizilisBul } from './dizilis.js?v=1797966499';
+import { karakter } from './kisilik.js?v=1797966499';
 
 /** Grup uzaklığı için sıra: kaleciden forvete. */
 const GRUP_SIRA = ['KL', 'DEF', 'OS', 'FOR'];
@@ -1312,7 +1312,7 @@ export function kuralDenetimi(kurallar) {
  * Kural BİÇİMİ maddeleri ayrı işlevde: kuralDenetimi(kurallar).
  *
  * TARAYICIDA NASIL KOŞULUR:
- *   import('./js/moral.js?v=1797931339').then(M => console.table(
+ *   import('./js/moral.js?v=1797966499').then(M => console.table(
  *     M.denetim(JSON.parse(localStorage.getItem('dunyaligi.lig')),
  *               JSON.parse(localStorage.getItem('dunyaligi.kurallar') || '{}'))));
  *
@@ -1446,7 +1446,7 @@ export function denetim(lig, kurallar) {
 // içinde Math.random/Date.now yok, aynı girdi her zaman aynı sonucu veriyor.
 //
 // TARAYICIDA NASIL KOŞULUR:
-//   import('./js/moral.js?v=1797931339').then(M => { const r = M.kendiSinamasi();
+//   import('./js/moral.js?v=1797966499').then(M => { const r = M.kendiSinamasi();
 //     console.log(r.gecti ? 'HEPSİ GEÇTİ' : 'KALAN VAR'); console.table(r.satirlar); });
 //
 // Her satır: ne sınandı · BEKLENEN · ÇIKAN. 'bilgi' satırları geçer/kalır

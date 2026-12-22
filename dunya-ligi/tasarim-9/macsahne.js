@@ -2,14 +2,16 @@
    top pasla dolaşır, oyuncular gerçek koşu hızında hareket eder, pozisyonlar (şut, kurtarış, direk, gol) sahnede yaşanır.
    Oyuncu yerleri temsilîdir (motor konum üretmez); hangi takımın topla oynadığı, bölge, olay ve oyuncu motordan gelir. */
 import { K, kirp, rng } from './motor.js';
-import { iz, macKiti } from './gorsel.js';
+import { macKiti } from './gorsel.js';
 import { yayinHava, yayinZemin } from './ortam.js';
-import { PANO, golPanosu, statAn, statZemin } from './stat.js';
+import { KARE, PANO, golPanosu, statAn, statZemin } from './stat.js';
 
 const EN = 105, BOY = 68, RW = 2600, RH = 1050;
-const resim = new Image(); resim.src = 'gercek/yayin.webp';
+const resim = new Image(); resim.src = KARE.src; /* yayın karesi, homografisi, kamera payları: stat.js KARE (geri dönüş orada tek satır) */
+/* homografi, yüzde biriminde: saha (x%, y%) → kare (u%, v%) */
+const iz = (x, y) => { const m = KARE.H, q = m[2][0] * x + m[2][1] * y + m[2][2]; return [(m[0][0] * x + m[0][1] * y + m[0][2]) / q, (m[1][0] * x + m[1][1] * y + m[1][2]) / q]; };
 /* metre → resim pikseli; üçüncü değer o noktadaki piksel/metre */
-const pr = (x, y) => { const [a, b] = iz(x / 1.05, y / .68, 'yayin'), [c] = iz((x + 1) / 1.05, y / .68, 'yayin'); return [a / 100 * RW, b / 100 * RH, (c - a) / 100 * RW]; };
+const pr = (x, y) => { const [a, b] = iz(x / 1.05, y / .68), [c] = iz((x + 1) / 1.05, y / .68); return [a / 100 * RW, b / 100 * RH, (c - a) / 100 * RW]; };
 const TEN = ['#f0c9a4', '#e3b48c', '#c98f65', '#9a6644', '#6f4630'], SAC = ['#1c1512', '#2a1d16', '#4a3222', '#8a6a3f', '#15110f'];
 /* vuruş çeşitleri: z = kaleye varış yüksekliği, c = yana kavis (metre), yuk = kavis yüksekliği, sek = yolun neresinde yere çarpar, sn = süre katı */
 export const VURUS = {
@@ -144,12 +146,12 @@ export function sahneAc(cv, rd, c, xiOf, o = {}) {
   }
   function ciz() {
     const d = Math.min(2.5, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !resim.complete) return; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
-    const W = cv.width, H = cv.height, vh0 = Math.min(RH, RW * H / W), VH = vh0 * lerp(w > 700 ? .76 : .64, w > 700 ? .6 : .5, yak), VW = VH * W / H, [cx, cy] = pr(kam[0], kam[1]), X0 = kirp(cx - VW / 2, 0, RW - VW), Y0 = kirp(cy - VH * .60, 0, RH - VH), q = W / VW;
-    g.imageSmoothingQuality = 'high'; if (resim.naturalWidth) { g.drawImage(yayinZemin(statZemin(resim, c.ev), o.ortam, statAn(c.ev)), X0, Y0, VW, VH, 0, 0, W, H); if (golT > sure && (sure * 2.6 | 0) % 2 === 0) g.drawImage(golPanosu(c.ev), X0, 0, VW, PANO.h, 0, (PANO.y - Y0) * q, W, PANO.h * q); } else { g.fillStyle = '#2c6a2f'; g.fillRect(0, 0, W, H); } /* görsel inmese de maç oynanır */
-    if (flas > 0) { const r = rng(sure * 24 | 0); g.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { const x = r() * RW, y = 120 + r() * 190; g.globalAlpha = r() * .9 * Math.min(1, flas); g.beginPath(); g.arc((x - X0) * q, (y - Y0) * q, (1.5 + r() * 2.6) * q, 0, 7); g.fill(); } g.globalAlpha = 1; }
+    const W = cv.width, H = cv.height, vh0 = Math.min(RH, RW * H / W), VH = vh0 * lerp(...(w > 700 ? KARE.kam.masa : KARE.kam.tel), yak), VW = VH * W / H, [cx, cy] = pr(kam[0], kam[1]), X0 = kirp(cx - VW / 2, 0, RW - VW), Yu = KARE.kam.pay ? Math.max(0, pr(kam[0], 0)[1] - VH * KARE.kam.pay) : 0, Y0 = kirp(cy - VH * .60, Math.min(Yu, RH - VH), RH - VH), q = W / VW; /* Yu: uzak taç çizgisinin üstü (tribün + pist) görüntünün en çok kam.pay kadarı */
+    g.imageSmoothingQuality = 'high'; if (resim.naturalWidth) { g.drawImage(yayinZemin(statZemin(resim, c.ev), o.ortam, statAn(c.ev), KARE.gok), X0, Y0, VW, VH, 0, 0, W, H); if (golT > sure && (sure * 2.6 | 0) % 2 === 0) g.drawImage(golPanosu(c.ev), X0, 0, VW, PANO.h, 0, (PANO.y - Y0) * q, W, PANO.h * q); } else { g.fillStyle = '#2c6a2f'; g.fillRect(0, 0, W, H); } /* görsel inmese de maç oynanır */
+    if (flas > 0) { const r = rng(sure * 24 | 0); g.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { const x = r() * RW, y = KARE.flas[0] + r() * KARE.flas[1]; g.globalAlpha = r() * .9 * Math.min(1, flas); g.beginPath(); g.arc((x - X0) * q, (y - Y0) * q, (1.5 + r() * 2.6) * q, 0, 7); g.fill(); } g.globalAlpha = 1; }
     const L = P.flat().filter(p => !p.cik), [bx, by, bm] = pr(T.x, T.y), S2 = (x, y) => [(x - X0) * q, (y - Y0) * q], topCiz = () => { const [a, b] = S2(bx, by), r = Math.max(2.3 * d, bm * q * .24); g.fillStyle = `rgba(4,14,6,${.42 / (1 + T.z * .4)})`; g.beginPath(); g.ellipse(a, b, r * (1.05 + T.z * .12), r * .42, 0, 0, 7); g.fill(); const yy = b - r * .8 - T.z * bm * q * .9, gl = g.createRadialGradient(a - r * .35, yy - r * .4, r * .1, a, yy, r); gl.addColorStop(0, '#fff'); gl.addColorStop(.6, '#eef1f0'); gl.addColorStop(1, '#a9b2b0'); g.fillStyle = gl; g.beginPath(); g.arc(a, yy, r, 0, 7); g.fill(); if (r > 3 * d) { g.fillStyle = 'rgba(20,26,30,.75)'; const f = T.x * 2.1 + T.y; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(a + Math.cos(f + i * 2.1) * r * .55, yy + Math.sin(f + i * 2.1) * r * .5, r * .24, 0, 7); g.fill(); } } };
     L.sort((a, b) => a.y - b.y); let tc = false;
-    for (const p of L) { if (!tc && p.y > T.y) { topCiz(); tc = true; } const [x, y, m] = pr(p.x, p.y), [a, b] = S2(x, y), bo = m * q * 1.84 * 1.22; if (a < -bo || a > W + bo || b < -bo || b > H + bo * 1.2) continue; figur(g, a, b, bo, p, sure); }
+    for (const p of L) { if (!tc && p.y > T.y) { topCiz(); tc = true; } const [x, y, m] = pr(p.x, p.y), [a, b] = S2(x, y), bo = m * q * 1.84 * (KARE.boy || 1.22); if (a < -bo || a > W + bo || b < -bo || b > H + bo * 1.2) continue; figur(g, a, b, bo, p, sure); }
     if (!tc) topCiz(); yayinHava(g, W, H, sure, o.ortam);
     const h1 = olay ? (T.h && !T.h.kl && !olay.vurdu ? T.h : olay.vuran) : T.h; if (h1 && h1.ad) { const [x, y] = pr(h1.x, h1.y), [a, b] = S2(x, y); g.font = `700 ${12 * d}px "Plus Jakarta Sans",sans-serif`; g.textAlign = 'center'; g.lineWidth = 3 * d; g.strokeStyle = 'rgba(0,0,0,.7)'; const s = h1.ad.split(/\s+/).slice(1).join(' ') || h1.ad, yy = Math.min(H - 6 * d, b + 17 * d); g.lineJoin = 'round'; g.strokeText(s, a, yy); g.fillStyle = '#fff'; g.fillText(s, a, yy); }
     if (kara > 0) { g.fillStyle = `rgba(3,6,8,${Math.min(1, kara)})`; g.fillRect(0, 0, W, H); }
@@ -167,6 +169,8 @@ export function sahneAc(cv, rd, c, xiOf, o = {}) {
     /* ölçüm: gerçek zamandan bağımsız n adım */ sina(n, dt = .034) { for (let i = 0; i < n; i++) adimla(dt); ciz(); return api.durum(); },
     bit() { bitti = true; cancelAnimationFrame(raf); if (olay) olay.tamam(); },
   };
-  AKTIF = api; api.dakika(c.t); raf = requestAnimationFrame(kare); return api;
+  /* 22 Ara (Opus, doğrulayıcı bulgusu): sahne maç başında açılınca oyuncular dizilişte duruyordu, ev sahibinin 3 hücumcusu ve rakibin forveti öbür yarıdaydı
+     (santra_olc.py: 4/22). Maç başlamadan (t ≤ 0) açılan sahne santra dizilişiyle başlar: herkes kendi yarısında, top ortada, santrayı ev sahibi yapar */
+  AKTIF = api; if (!(c.t > 0)) api.santra(0); api.dakika(c.t); raf = requestAnimationFrame(kare); return api;
 }
 const S0 = c => c.h * 101 + c.ev * 7 + c.dep * 31;

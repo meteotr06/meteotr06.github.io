@@ -490,3 +490,44 @@ html.az-hareket .s1-panel.karo:hover { transform: none; }
    antrenman sayfasının alt yazısı ve oyuncu kartındaki büyük güç sayısı. Başlık bloğu düğmeye yer bırakır, güç sayısı düğmenin altından başlar. */
 #sayfa .sy-ic > h2:first-child, #sayfa .sy-ic > h2:first-child + .dip { padding-right: 56px; }
 @media (max-width: 999px) { #sayfa .dolap .d-yan { top: max(calc(var(--sw) * .13), 62px); } }
+
+/* 22 Ara akşam (Opus, kullanıcı telefondan: "fotoğraflar çok kötü, onları ortala; gerçek FIFA ya da PES'te nasılsa"): yerel portreler (foto-lig,
+   foto-dunya, eski dekupe) SIKI KIRPILMIŞ yüzlerdir: saç üst kenara, çene alt kenara değer (300x390, arka planı silinmiş). Çerçeveler eski omuzlu
+   portreye göre "cover + üstten %12" ayarlıydı: yuvarlak/kare çerçevede ağız ve çene kesiliyordu. FC kariyer "portre karosu" gibi (araştırma:
+   ARASTIRMA-ARAYUZ-14ARA/GERCEK-EKRANLAR-FC27-FM27.md): bütün baş görünür, ortada durur, alt kenara oturur. Kendi pikselinden büyük gösterilmez.
+   tp-portre (transfer büyük portre) zaten böyleydi; oy-f (eski salon kartı) kendi yerleşimini korur.
+   FC 27 reyting listesi kartı (ea.com, 22 Ara bakıldı): baş kesilmez, yatayda ortada, saçın üstünde boşluk var, omuz altta. Bizim portrede
+   saç üst kenara değiyor (alfa ölçümü: tepe boşluğu medyan %1, baş ortası medyan %50) → üste %8 saydam pay (object-view-box).
+   --kes-sol / --kes-sag: başı ortada olmayan az sayıdaki portre için yan pay (foto() yazar; yoksa 0). */
+img.kes:not(.tp-portre):not(.oy-f) { object-fit: contain !important; object-position: 50% 100% !important; object-view-box: inset(-8% var(--kes-sag, 0%) 0 var(--kes-sol, 0%)); }
+/* 22 Ara akşam (Opus, "fotoğraflar çok kötü" + "çok karışık"): fotoğrafı hiçbir kaynakta olmayan oyuncu (çoğu az bilinen dünya oyuncusu; 5h kaydında
+   bizim 18 kişinin 12'si) tek tip gri siluetle görünür, baş harf yazısı kalkar: adı her yerde yanında ya da altında yazar. Fotoğraflı yüzlerle aynı
+   "dairede baş" görüntüsü; sahada baş harf + yüz karışıklığı biter. Siluet gerçek kişiye benzemez (uydurma yüz yok). */
+.basharf.siluet b { display: none !important; }
+.k9-y .k9-yf.siluet svg { display: block !important; }
+/* 22 Ara akşam (Opus, kullanıcı: "çok karışık arayüz, kimse bir şey anlamıyor"): telefonda oda adının sarı etiketi alt menüde yanan adın
+   tekrarıydı (Kadro'da üç kez KADRO). Görünmez olur, ekran okuyucu için başlık kalır; alt yazı (dönem, diziliş, hafta) tam genişlikte düz kutu. */
+@media (max-width: 999px) {
+  .s1-bant > h1:first-child { position: absolute !important; width: 1px; height: 1px; padding: 0 !important; margin: -1px !important; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%) !important; white-space: nowrap; border: 0; }
+  .s1-bant > h1:first-child + * { margin-left: 0 !important; clip-path: none !important; border-radius: var(--s1-r1, 10px); padding-left: 16px !important; }
+}
+
+/* 22 Ara akşam (gerçek arma geri geldi, yalnız yerel): koyu logolar (Juventus’un siyah J’si gibi) koyu zeminde kaybolmasın diye ince açık kontur + gölge.
+   Özgüllük: odaların kendi .s1-forma-k gölge kurallarını (0,3,0) geçer. */
+img.arma.logo, .oda-lig img.arma.logo, .oda-pazar img.arma.logo, .oda-merkez img.arma.logo, .oda-mac img.arma.logo { filter: drop-shadow(0 0 .7px rgba(255, 255, 255, .95)) drop-shadow(0 0 1.4px rgba(255, 255, 255, .35)) drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
+
+/* 22 Ara akşam: Takımını kur > Arma (armaci.js). Üstte armanın büyük hali + adı, altta seçenekler (her küçük resim o seçenekle armanın kendisi) */
+.tk-arma-b { display: flex; align-items: center; gap: 14px; margin: 6px 0 2px; }
+.tk-arma-b canvas { width: 92px; height: auto; flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); }
+.tk-arma-b b { display: block; font-size: 18px; line-height: 1.2; }
+.tk-arma-b small { display: block; margin-top: 3px; color: rgba(233, 238, 246, .72); font-size: 14px; line-height: 1.35; }
+.tk-sec.sab .fs.ak canvas { width: min(52px, 74%); height: auto; }
+
+/* 22 Ara akşam: Takımını kur dört sekme oldu (Arma geri geldi); telefonda Deplasman taşıyordu (360 px: 31 px ekran dışı, ölçüm sekme_olc). Dört eşit sütun, dar ekranda yazı küçülür */
+.ikili.tk-sk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ikili.tk-sk button { min-width: 0; padding: 0 4px; }
+@media (max-width: 420px) { .ikili.tk-sk button { font-size: 15px; } }
+@media (max-width: 380px) { .ikili.tk-sk button { font-size: 13.5px; } }   /* 360 px: Deplasman 15 px yazıda düğmeden 6 px taşıyordu */
+/* 22 Ara: kilitli ödül simgesi (Takımını kur > Arma): soluk, altında koşulu */
+.tk-sec .fs.ak.kilit { position: relative; opacity: .55; cursor: not-allowed; filter: grayscale(.85); }
+.tk-sec .fs.ak.kilit small { position: absolute; left: 2px; right: 2px; bottom: 2px; font-size: 10px; line-height: 1.1; text-align: center; color: #e9eef6; background: rgba(8,12,18,.78); border-radius: 4px; padding: 1px 2px; }

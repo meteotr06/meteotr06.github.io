@@ -3,7 +3,7 @@
 import { DIZ, K, S, beklenen, bizXI, esc, siradaki, tr1 } from './motor.js';
 import * as M from './motor.js';
 import { $, $$, E, EY, soyad, titre, yon } from './ekran.js';
-import { TX, TY, canliMi, fazSec, kararlar, tahta, tahtaYenile, tebesir } from './kadro.js';
+import { TX, TY, adCoz, canliMi, fazSec, kararlar, tahta, tahtaYenile, tebesir } from './kadro.js';
 import { tik } from './ses.js';
 
 const T = M.stil, IKONLAR = { /* stilin sahadaki hareketi: küçük kalın çizim */
@@ -23,6 +23,60 @@ E.tkBlok = faz => {
 };
 /* top rakipteyken savunma ve orta saha hattı tek çizgiyle birleşir */
 E.tkCizgi = (faz, L) => (faz === 'top' ? '' : `<svg class="teb-c t9-hat" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[1, 2, 3].map(h => { const o = L.filter(s => s.sira === h).sort((a, b) => a.x - b.x); return o.length > 1 ? `<path d="M${o.map(s => `${TX(s.x).toFixed(1)} ${TY(s.y).toFixed(1)}`).join('L')}" vector-effect="non-scaling-stroke"/>` : ''; }).join('')}</svg>`);
+/* ---------- sahadaki adlar (22 Ara): binme kalırsa uzun adlar kısalır ----------
+   kadro.js adCoz her adı binmeyen bir yere koymaya çalışır; dar telefonda "top rakipte" sıkışık dizilişlerde uzun adlar yer bulamayınca
+   ad ada ya da yüze biniyordu (360x740 ve 390x844, en uzun 11 adla; tam arama adım sınırına takılıyor). Ad tek satırdır (stil.css: kelime
+   ortasından bölünmez, sığmazsa üç noktayla kısalır). adCoz sonrası hâlâ binen ya da saha dışına taşan ad varsa bütün uzun adlara sırayla
+   7.5 / 6 / 4.6 / 3.8 em sınır konur (--t9-ak) ve adCoz yeniden koşar; binme bitince durur. Bitmezse en iyi düzen kalır, ama kısaltma
+   ancak ad-ad binmesini ya da taşmayı azaltıyorsa veya yüze/rozete binmeyi en az yarıya indiriyorsa; yoksa adlar tam haline döner (1280x710
+   4-4-2 top rakipteyken 1.4 px’lik rozet binmesi için gerçek adlar boşuna kısalıyordu). Boy değişince eski sınırlar silinip baştan bakılır.
+   Kutular yerleşimden alınır: jeton kayarken de durduğu yere göre ölçülür. Oyuncu yerleri değişmez; tam ad dokununca oyuncu kartında,
+   ekran okuyucuda jetonun adında */
+const AD_SINIR = [7.5, 6, 4.6, 3.8];
+function adBinme(d) { /* px² cinsinden [adın ada binmesi + sahadan taşması, adın başka jetonun yüzüne ya da rozetine binmesi]; [0, 0] = temiz */
+  const db = d.getBoundingClientRect(), W = db.width, H = db.height, P = .5;
+  const L = $$('.k9-j[data-x]', d).map(j => {
+    const a = $('.k9-ad', j); if (!a) return null;
+    const jb = j.getBoundingClientRect(), dx = +j.dataset.x / 100 * W - (jb.left + jb.width / 2 - db.left), dy = +j.dataset.y / 100 * H - (jb.top + jb.height / 2 - db.top);
+    const kutu = e => { const r = e.getBoundingClientRect(); return { l: r.left - db.left + dx, u: r.top - db.top + dy, r: r.right - db.left + dx, b: r.bottom - db.top + dy }; };
+    return { a: kutu(a), g: [...j.children].filter(c => c !== a && !c.classList.contains('k9-fark') && c.offsetWidth && c.offsetHeight).map(kutu) };
+  }).filter(Boolean);
+  const kes = (p, q) => { const x = Math.min(p.r, q.r) - Math.max(p.l, q.l), y = Math.min(p.b, q.b) - Math.max(p.u, q.u); return x > P && y > P ? x * y : 0; };
+  let s = 0, y = 0;
+  L.forEach((t, i) => {
+    const a = t.a, dis = v => (v > P ? v : 0);
+    s += (dis(-a.l) + dis(a.r - W)) * (a.b - a.u) + (dis(-a.u) + dis(a.b - H)) * (a.r - a.l);
+    L.forEach((o, k) => { if (k > i) s += kes(a, o.a); if (k !== i) o.g.forEach(g => { y += kes(a, g); }); });
+  });
+  return [s, y];
+}
+function adSigdir(d = $('#t9-dkl')) {
+  if (!d || !d.isConnected || !d.clientWidth) return;
+  const A = $$('.k9-j[data-x] .k9-ad', d), sinir = () => A.map(a => a.style.getPropertyValue('--t9-ak')),
+    koy = S => A.forEach((a, i) => { if (S[i]) a.style.setProperty('--t9-ak', S[i]); else a.style.removeProperty('--t9-ak'); }),
+    iyi = (p, q) => p[0] < q[0] - .5 || (p[0] < q[0] + .5 && p[1] < q[1] - .5);
+  if (sinir().some(Boolean)) { koy([]); adCoz(d); }
+  const ilk = adBinme(d); if (!ilk[0] && !ilk[1]) return;
+  let en = ilk, enS = [];
+  for (const em of AD_SINIR) {
+    let degisti = false;
+    for (const a of A) { const px = Math.round(em * parseFloat(getComputedStyle(a).fontSize)), once = parseFloat(a.style.getPropertyValue('--t9-ak')) || Infinity; if (px < once - .5 && a.scrollWidth > px + 1) { a.style.setProperty('--t9-ak', `${px}px`); degisti = true; } }
+    if (!degisti) continue;
+    adCoz(d); const b = adBinme(d);
+    if (iyi(b, en)) { en = b; enS = sinir(); if (!en[0] && !en[1]) return; }
+  }
+  const S = en[0] < ilk[0] - .5 || en[1] <= ilk[1] / 2 ? enS : [];
+  if (sinir().some((v, i) => v !== (S[i] || ''))) { koy(S); adCoz(d); }
+}
+/* tahtaYenile tahtayı baştan yazınca (innerHTML) gözcü adları yeniden denetler; oda açılışı, boy değişimi ve yazı tipi yüklenmesi kadro.js adCoz’dan sonra gelir */
+let adGozcu = null, adRz = 0;
+const adGozle = () => { adGozcu?.disconnect(); adGozcu = null; const d = $('#t9-dkl'); if (!d) return; adGozcu = new MutationObserver(() => adSigdir(d)); adGozcu.observe(d, { childList: true }); adSigdir(d); };
+E.sonra = E.sonra || {};
+const sonraKadro = E.sonra.taktik;
+E.sonra.taktik = g => { sonraKadro?.(g); adGozle(); };
+addEventListener('resize', () => { if (adRz) return; adRz = requestAnimationFrame(() => { adRz = 0; adSigdir(); }); });
+document.fonts?.ready.then(() => adSigdir());
+
 const kolVar = s => T.KOLLAR.some(k => s[k.kod]);
 E.tkPul = () => { if (kip !== 'stil' || !kolVar(T.ben())) return null; const U = T.uyanlar().oyuncular; return id => { const x = U.find(q => q.o.id === id); return x ? (!x.u || x.u.puan >= 0 ? 'uy' : 'uymaz') : ''; }; };
 

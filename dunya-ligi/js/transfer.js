@@ -5,13 +5,13 @@
 // Bir teklif: ben X + Y oyuncusunu veriyorum, karsiligida Z'yi ve/veya nakit
 // istiyorum. Karsi taraf (simdilik yapay) kabul veya ret veriyor.
 
-import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=1797931339';
-import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=1797931339';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797931339';
-import { sakatlikKalanHafta } from './kondisyon.js?v=1797931339';
-import { borcDurumu } from './borc.js?v=1797931339';
-import { mevkiGrubu } from './veri.js?v=1797931339';
-import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=1797931339';
+import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=1797966499';
+import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=1797966499';
+import { harcanabilirKasa } from './sezonprimi.js?v=1797966499';
+import { sakatlikKalanHafta } from './kondisyon.js?v=1797966499';
+import { borcDurumu } from './borc.js?v=1797966499';
+import { mevkiGrubu } from './veri.js?v=1797966499';
+import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=1797966499';
 
 /* TURKCE SAYI (24 Kas): ondalik VIRGUL ('46.4' binlik ayraci gibi okunur). */
 const virgul = x => String(Math.round((Number(x) || 0) * 1000) / 1000).replace('.', ',');   // ret sebebi TAM yazilir: yuvarlaninca iki sayi esit gorunuyordu

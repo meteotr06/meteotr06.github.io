@@ -7,7 +7,7 @@
    - Yapay kulüpler vekil teklif verir: gizli tavanına kadar her seferinde asgari artışla (Drafty "Auto Bid").
    ÖNERİ (kaynaksız, bizim seçimimiz): asgari artış = max(0,1 milyon, fiyatın %5'i); tutarlar 0,1 milyon adımla.
    Saf modül: zaman dışarıdan verilir (saniye), rastgelelik tohumdan; aynı girdi aynı sonucu verir. Kasa/kadro işlemi burada YAPILMAZ. */
-import { tohumla, uretec } from './simulasyon.js?v=1797931339';
+import { tohumla, uretec } from './simulasyon.js?v=1797966499';
 
 export const ARTIRMA = Object.freeze({ sure: 30, uzatma: 10, artisOran: 0.05, artisEnAz: 0.1, vergi: 0.05, yerAsgari: 0.1 });
 const yuv = x => Math.round(x * 10) / 10;

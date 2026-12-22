@@ -4,15 +4,15 @@
 // sonra reyting, sonra kimlik (rastgelelik YOK). Gazete: her cumle o haftanin mac kaydindan; kart/paket/sans YOK.
 // Ekran metninde kesme isareti yok ("X'den" yerine "Kırmızı kart: Y (X)").
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797931339';
-import { odulAyari } from './oduller.js?v=1797931339';
-import { paraYaz } from './ekonomi.js?v=1797931339';
-import { puanDurumu } from './lig.js?v=1797931339';
-import { DIZILISLER } from './dizilis.js?v=1797931339';
-import { haberSirala, haberKes } from './haber-masasi.js?v=1797931339';
-import { macBeklentisi } from './gelenkutusu.js?v=1797931339';
-import { haftaninHocaDegisimleri, HOCA_AYAR } from './rakip-hoca.js?v=1797931339';
-import { haberKapisi } from './haber-kapisi.js?v=1797931339';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797966499';
+import { odulAyari } from './oduller.js?v=1797966499';
+import { paraYaz } from './ekonomi.js?v=1797966499';
+import { puanDurumu } from './lig.js?v=1797966499';
+import { DIZILISLER } from './dizilis.js?v=1797966499';
+import { haberSirala, haberKes } from './haber-masasi.js?v=1797966499';
+import { macBeklentisi } from './gelenkutusu.js?v=1797966499';
+import { haftaninHocaDegisimleri, HOCA_AYAR } from './rakip-hoca.js?v=1797966499';
+import { haberKapisi } from './haber-kapisi.js?v=1797966499';
 
 export const OZET_AYAR = { temizKaleKaleci: 2, temizKaleSavunma: 1, dizilis: { KL: 1, DEF: 4, OS: 4, FOR: 2 }, sonDakika: 85 };
 const DEF = new Set(['STP', 'SLB', 'SGB']), OS = new Set(['OS', 'DOS', 'SLK', 'SGK']);   // OOS bilerek FOR: oyunun 4-4-2 dizilisinde SNT yuvasinin ikinci tercihi (N-6c)

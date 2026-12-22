@@ -6,7 +6,7 @@
    Konumlar benzetimdir (motor konum kaydi degil, olaylarin yerlesimi); ekranda soylenir.
    Yalniz okur, kayda yazmaz. Ayni mac ayni hareket (zar: macin tohumlu olaylarindan degil, oyuncu sirasindan sabit salinim).
    ══════════════════════════════════════════════════════════════════════════ */
-import { BOY, EN } from './motor2.js?v=1797931339';
+import { BOY, EN } from './motor2.js?v=1797966499';
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 /* Rol tepe hizlari 28,5-32,0 km/sa = 7,9-8,9 m/s; ivme 4,4-4,7 m/s2 (P06, 2. lig tek takim; bant). */

@@ -11,8 +11,8 @@
    - Hastalik SAKATLIK DEGILDIR: sakatlikSayisi artmaz, nuks acilmaz (kondisyon.js donus dalinda bant 'hastalık' denetimi).
    - Kondisyon modulu kapaliysa hastalik da yoktur (kapali modul yok sayilir).
    - Tohumlu: ayni lig tohumu + sezon + hafta -> ayni sonuc. Gizli bagisiklik oyuncu id'sinden, kayda yazilmaz. */
-import { kondisyonAcikMi, kondisyonDefteriHazirla } from './kondisyon.js?v=1797931339';
-import { uretec, tohumla } from './simulasyon.js?v=1797931339';
+import { kondisyonAcikMi, kondisyonDefteriHazirla, VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797966499';
+import { uretec, tohumla } from './simulasyon.js?v=1797966499';
 
 export const VARSAYILAN_HASTALIK = {
   acik: true,
@@ -74,7 +74,9 @@ export function hastaDurumu(lig, oyuncuId) {
   /* 22 Ara (denetim H1/H2): hafif kayıt yalnız AYNI sezonun ŞU ANKİ haftasında geçerli (eskiden önceki sezonun aynı numaralı haftasında hayalet
      'Hasta' çıkıyor, sakat oyuncu 'nezle, 6 hafta yok' görünüyordu); kupada şu anki hafta = 34 + biten kupa turu (kupa kopyası 35, 36... yazar). */
   if (h.siddet === 'hafif' ? (h.hafta !== simdikiHafta(lig) || (h.sezon != null && h.sezon !== lig.sezon)) : !(kalan > 0 && k.bant === 'hastalık')) return null;
-  return { ad: h.ad, tur: h.tur, siddet: h.siddet, kalan: h.siddet === 'hafif' ? 0 : kalan };
+  /* 22 Ara (denetim kupa-hastalık B4): dusus = hafif vakanın motorda ölçülen kondisyon düşüşü (0: oyuncu zaten tabandaydı; null: bilinmiyor).
+     Kadro kartı kondisyonu düştü demeden önce buna bakar (tek kapı; ekrana sayı olarak yazılmaz). */
+  return { ad: h.ad, tur: h.tur, siddet: h.siddet, kalan: h.siddet === 'hafif' ? 0 : kalan, dusus: h.siddet === 'hafif' && Number.isFinite(Number(h.dusus)) ? Number(h.dusus) : null };
 }
 
 /**
@@ -90,8 +92,14 @@ export function haftaHastaliginiIsle(lig, kurallar, hafta, kondisyon) {
   /* 22 Ara (denetim, oyuncu modeli): hafif hastalığın kondisyon düşüşü YALNIZ bir maçı etkiler. Eskiden hiç iade edilmiyordu; her hafta oynayan
      oyuncu (net −2/hafta) bir nezleyi dinlendirilene kadar haftalarca taşıyordu (ECIS: minimal hastalık ≤3 gün). Önceki haftanın hafif vakası
      bu haftanın işlenişinde (maçtan sonra) geri verilir; sezon değişince kayıt zaten silinir. */
+  /* 22 Ara (denetim kupa-hastalık B1, ÖLÇÜLDÜ): iade kondisyon adımından SONRA gelir (lig.js). O adım bu hafta sakatlanana sakatlikKondisyonu
+     tavanını yazmışken iade onu deliyordu (50 -> 70; 3 kayıt + 6 taze lig: nezleden sonraki hafta sakatlanan 17 oyuncunun 17 tanesi tavan üstü,
+     nezlesiz 2.798 yeni sakatta 0). Sakatın (bant hastalık değil) iadesi o tavana kadar; iade kondisyonu hiç düşürmez. Sakat olmayanda bit bit aynı. */
+  const kA = Object.assign({}, VARSAYILAN_KONDISYON, (kurallar && kurallar.kondisyon) || {});
   for (const id in def) { const k = def[id], h = k && k.hasta;
-    if (h && h.siddet === 'hafif' && !h.iade && Number(h.dusus) > 0 && Number(h.hafta) < Number(hafta) && (h.sezon == null || h.sezon === lig.sezon)) { k.kondisyon = Math.min(100, sayi(k.kondisyon, 100) + Number(h.dusus)); h.iade = true; } }
+    if (h && h.siddet === 'hafif' && !h.iade && Number(h.dusus) > 0 && Number(h.hafta) < Number(hafta) && (h.sezon == null || h.sezon === lig.sezon)) {
+      const simdi = sayi(k.kondisyon, 100), tavan = Number(k.kalanHafta) > 0 && k.bant !== 'hastalık' ? sayi(kA.sakatlikKondisyonu, VARSAYILAN_KONDISYON.sakatlikKondisyonu) : sayi(kA.tavan, 100);
+      k.kondisyon = Math.max(simdi, Math.min(tavan, simdi + Number(h.dusus))); h.iade = true; } }
   const vakalar = [], say = d.hastalikSayac = d.hastalikSayac || { uygun: 0, vaka: 0, bulasma: 0, hafta: 0 }; say.hafta++;   /* gerçekleşen/hedef ölçümü için tek sayaç */
   for (const t of lig.takimlar || []) {
     const kadro = (t.kadro || []).filter(o => o && o.id && def[o.id]); if (!kadro.length) continue;
@@ -100,9 +108,11 @@ export function haftaHastaliginiIsle(lig, kurallar, hafta, kondisyon) {
     const yaz = (o, tur, bulasti) => {
       const s = agirlikla(a.siddet, r()), [ad_, , en, ec] = s, k = def[o.id], hf = en + Math.floor(r() * (ec - en + 1)), ad = HASTALIK_AD[tur][ad_];
       k.hasta = { tur, siddet: ad_, ad, hafta, sezon: lig.sezon, bulasti: !!bulasti };
+      let ek = ', biraz eksik';   /* 22 Ara (denetim kupa-hastalık B4): ileti ölçülen düşüşü söyler; tabandaki oyuncuda düşüş 0 iken de biraz eksik diyordu */
       if (hf > 0) { k.kalanHafta = hf; k.toplamHafta = hf; k.bant = 'hastalık'; }
-      else { const taban = sayi(((kurallar || {}).kondisyon || {}).taban, 0), once = sayi(k.kondisyon, 100); k.kondisyon = Math.max(taban, once - sayi(a.hafifKondisyon, 0)); k.hasta.dusus = Math.round((once - k.kondisyon) * 1000) / 1000; }
-      const v = { id: o.id, ad: o.ad, mevki: o.mevki, takim: t.id, hafta: hf, bant: 'hastalık', tur, siddet: ad_, sebep: hf > 0 ? ad : ad + ' · oynayabilir, biraz eksik', bulasti: !!bulasti };
+      else { const taban = sayi(((kurallar || {}).kondisyon || {}).taban, 0), once = sayi(k.kondisyon, 100); k.kondisyon = Math.max(taban, once - sayi(a.hafifKondisyon, 0)); k.hasta.dusus = Math.round((once - k.kondisyon) * 1000) / 1000;
+        if (!(k.hasta.dusus > 0)) ek = once <= taban ? ', kondisyonu zaten en altta' : ''; }
+      const v = { id: o.id, ad: o.ad, mevki: o.mevki, takim: t.id, hafta: hf, bant: 'hastalık', tur, siddet: ad_, sebep: hf > 0 ? ad : ad + ' · oynayabilir' + ek, bulasti: !!bulasti };
       say.vaka++; if (bulasti) say.bulasma++; vakalar.push(v); if (kondisyon && Array.isArray(kondisyon.yeniSakatlar)) kondisyon.yeniSakatlar.push(v);
       return v;
     };
@@ -139,5 +149,20 @@ export function hastalikSinamasi(ligUret, kurallar) {
     haftaHastaliginiIsle(Li, K0, 12, { yeniSakatlar: [] }); const k2 = Li.kondisyonDefteri.oyuncu.p1.kondisyon;
     ok('hafif hastalık düşüşü bir maçtan sonra geri verilir, ikinci kez verilmez', k1 === 100 && k2 === 100 && Li.kondisyonDefteri.oyuncu.p1.hasta.iade === true, { k1, k2 });
   }
+  { /* 22 Ara (denetim kupa-hastalık B1): nezleden sonraki hafta sakatlanana iade sakatlık tavanını delmez, tavan üstündekini düşürmez; sakat olmayanda 60 + 20 = 80 (100 tavanı örtmesin) */
+    const VK = VARSAYILAN_KONDISYON, T = VK.sakatlikKondisyonu, nz = () => ({ tur: 'solunum', siddet: 'hafif', ad: 'nezle', hafta: 10, sezon: '2026-27', dusus: 20 });
+    const Lb = { sezon: '2026-27', oynananHafta: 11, takimlar: [], kondisyonDefteri: { tohum: 3, oyuncu: { s1: { kondisyon: T, kalanHafta: 3, bant: 'orta', hasta: nz() },
+      s2: { kondisyon: T - 7, kalanHafta: 3, bant: 'orta', hasta: nz() }, s3: { kondisyon: T + 5, kalanHafta: 3, bant: 'orta', hasta: nz() }, g1: { kondisyon: 60, kalanHafta: 0, hasta: nz() } } } };
+    haftaHastaliginiIsle(Lb, { kondisyon: VK, hastalik: { gunlukOran: 0 } }, 11, { yeniSakatlar: [] }); const o = Lb.kondisyonDefteri.oyuncu;
+    ok('B1: nezleden sonra sakatlanan oyuncuda iade sakatlık tavanını delmez (sakat olmayanda 60 + 20 = 80)', o.s1.kondisyon === T && o.s2.kondisyon === T && o.s3.kondisyon === T + 5 && o.g1.kondisyon === 80 && o.s1.hasta.iade === true,
+      { s1: o.s1.kondisyon, s2: o.s2.kondisyon, s3: o.s3.kondisyon, g1: o.g1.kondisyon, tavan: T }); }
+  { /* 22 Ara (denetim kupa-hastalık B4): tabandaki oyuncuda hafif hastalık 0 düşürür; ileti ve çip bunu söyler, düşen oyuncuda biraz eksik der */
+    const VK = VARSAYILAN_KONDISYON, kd = { yeniSakatlar: [] }, Lt = { sezon: '2026-27', oynananHafta: 10, takimlar: [{ id: 'ben', kadro: [{ id: 'p1' }, { id: 'p2' }] }],
+      kondisyonDefteri: { tohum: 3, oyuncu: { p1: { kondisyon: VK.taban, kalanHafta: 0 }, p2: { kondisyon: 90, kalanHafta: 0 } } } };
+    haftaHastaliginiIsle(Lt, { kondisyon: VK, hastalik: { gunlukOran: 1, bulasma: 0, siddet: [['hafif', 100, 0, 0]] } }, 10, kd);
+    const v = id => kd.yeniSakatlar.find(x => x.id === id) || {}, c1 = hastaDurumu(Lt, 'p1'), c2 = hastaDurumu(Lt, 'p2');
+    ok('B4: tabandaki oyuncuda hafif hastalık düşüşü 0, ileti eksik demez; düşen oyuncuda biraz eksik der',
+      !!c1 && c1.dusus === 0 && !/eksik/.test(String(v('p1').sebep)) && /en altta/.test(String(v('p1').sebep)) && !!c2 && c2.dusus === VARSAYILAN_HASTALIK.hafifKondisyon && /biraz eksik/.test(String(v('p2').sebep)),
+      { p1: v('p1').sebep, p2: v('p2').sebep, d1: c1 && c1.dusus, d2: c2 && c2.dusus }); }
   return sonuc;
 }

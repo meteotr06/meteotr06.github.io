@@ -4,11 +4,11 @@
 // Her duygunun yaninda sebebi ve (varsa) yapilabilecek is yazar. Bu katman GUC DEGISTIRMEZ: guc etkisi moralde (moral.js) zaten var;
 // burada ikinci bir carpan olsaydi sayi iki kez sayilirdi. EKRAN METNINDE KESME YOK.
 
-import { oynayanlar } from './mac-oynayan.js?v=1797931339';
-import { karakter } from './kisilik.js?v=1797931339';
-import { sozDurumu } from './soz.js?v=1797931339';
-import { mevkiGrubu } from './veri.js?v=1797931339';
-import { rehavetBilgisi } from './moral.js?v=1797931339';
+import { oynayanlar } from './mac-oynayan.js?v=1797966499';
+import { karakter } from './kisilik.js?v=1797966499';
+import { sozDurumu } from './soz.js?v=1797966499';
+import { mevkiGrubu } from './veri.js?v=1797966499';
+import { rehavetBilgisi } from './moral.js?v=1797966499';
 
 /* kod -> [ad, ton (iyi | orta | kotu), yuz] */
 export const DUYGULAR = {

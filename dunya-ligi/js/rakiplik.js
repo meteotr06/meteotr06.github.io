@@ -15,6 +15,7 @@
    rekabet hissi urettigine dair karar. Her biri yaniyla birlikte
    yazildi ki degistirilebilsin.
    ========================================================================== */
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797966499';   /* 22 Ara: kazanmaOlasiligi icin olasilik kati */
 
 export const AGIRLIK = {
   karsilasma: 1.0,   // her karsilasma taban puan — tanisiklik
@@ -72,8 +73,10 @@ export function rakiplikleriHesapla(lig) {
   return tablo;
 }
 
+/* 22 Ara: mac onu yuzdesiyle AYNI olasilik (lambda x kurallar.simulasyon.beklentiKati; muze ve gelen kutusu da boyle). Kural yoksa 1. */
 function kazanmaOlasiligi(m, id) {
-  const i = m.istatistik || {}, a = Number(i.evGucBeklenen), b = Number(i.depGucBeklenen); if (!(a > 0) || !(b > 0)) return null;
+  const kk = (k => Number.isFinite(k) && k > 0 ? k : 1)(Number(((VARSAYILAN_KURALLAR || {}).simulasyon || {}).beklentiKati));
+  const i = m.istatistik || {}, a = Number(i.evGucBeklenen) * kk, b = Number(i.depGucBeklenen) * kk; if (!(a > 0) || !(b > 0)) return null;
   const P = l => { const o = [Math.exp(-l)]; for (let k = 1; k < 11; k++) o.push(o[k - 1] * l / k); return o; }, x = P(a), y = P(b); let w = 0, t = 0;
   for (let g = 0; g < 11; g++) for (let h = 0; h < 11; h++) { t += x[g] * y[h]; if (id === m.ev ? g > h : h > g) w += x[g] * y[h]; }
   return w / t;

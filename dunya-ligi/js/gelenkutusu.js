@@ -21,8 +21,9 @@
    EKRAN METNINDE KESME ISARETI YOK (bkz. turkce-kesme-tuzagi).
    ══════════════════════════════════════════════════════════════════ */
 
-import { sezonNeti } from './merkez.js?v=1797931339';
-import { haberKapisi } from './haber-kapisi.js?v=1797931339';
+import { sezonNeti } from './merkez.js?v=1797966499';
+import { haberKapisi } from './haber-kapisi.js?v=1797966499';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797966499';
 
 export const GONDERENLER = {
   mac: 'Maç Raporu',
@@ -62,6 +63,15 @@ function takimAdi(lig, id) {
    benimId  : kullanicinin takim kimligi (genelde 'ben')
    lig      : takim adlari icin
    Yalniz KULLANICIYI ilgilendiren olaylar uretilir. */
+/* 22 Ara (oran-22ara bulgu 3, kalibrasyon): kayittaki guc beklentisi motorun URETTIGI golden ortalama ~%9 dusuk (8114, oyunun hafta akisiyla,
+   kayit 0h+4h 18.720 mac: uretilen gol / gosterilen lambda 1,100; kayit basina 1,086-1,129); Poisson(lambda) favoriyi kucuk, beraberligi buyuk
+   gosteriyordu. Olasilik lambda x katsayi ile hesaplanir. Katsayi kural: kurallar.simulasyon.beklentiKati (yalniz gosterim ve beklenen puan; mac
+   uretimi DEGISMEZ: ayni sayfada katsayili/katsayisiz skorlar bit bit ayni, olculdu). Kural yoksa 1 = eski davranis AYNEN. Motor degisirse katsayi
+   yeniden olculur (_olcum-22ara/beklenti/cift_kalib.py + analiz.py). haber-kapisi.js ayni kurali KENDISI okur. */
+export function beklentiKati() {
+  const k = Number(((VARSAYILAN_KURALLAR || {}).simulasyon || {}).beklentiKati);
+  return Number.isFinite(k) && k > 0 ? k : 1;
+}
 /** DUNYA-3 (25 Kas 2026): sonuc BEKLENTIYE gore soylenir. Mac oncesi gucten gelen gol beklentisi kayitta (evGucBeklenen / depGucBeklenen);
     kazanma-beraberlik-yenilgi olasiligi bagimsiz Poisson ile (zar cekilmez). KIRMIZI (olculdu): favori 0-1 ile zayif takim 0-1 ayni cumleyi aliyordu.
     Kayitta beklenti yoksa null: cumle uydurulmaz. */
@@ -69,7 +79,7 @@ export function macBeklentisi(mac, benimId) {
   const i = (mac && mac.istatistik) || {}, e = Number(i.evGucBeklenen), q = Number(i.depGucBeklenen);
   if (!(e > 0) || !(q > 0) || (mac.ev !== benimId && mac.dep !== benimId)) return null;
   /* HABER KAPISI buldu (26 Kas 2026): 0-10 gol kesmesi guclu favoride yuzdeyi 0,5 puana kadar kaydiriyordu (98,50 -> "%98"). Kesme 30. */
-  const P = l => { const o = [Math.exp(-l)]; for (let k = 1; k <= 30; k++) o.push(o[k - 1] * l / k); return o; }, a = P(e), b = P(q); let w = 0, t = 0, y = 0;
+  const P = l => { const o = [Math.exp(-l)]; for (let k = 1; k <= 30; k++) o.push(o[k - 1] * l / k); return o; }, kat = beklentiKati(), a = P(e * kat), b = P(q * kat); let w = 0, t = 0, y = 0;   /* 22 Ara: lambda x beklentiKati */
   for (let x = 0; x <= 30; x++) for (let z = 0; z <= 30; z++) { const p = a[x] * b[z]; if (x > z) w += p; else if (x < z) y += p; else t += p; }
   const top = w + t + y, evde = mac.ev === benimId, kazan = (evde ? w : y) / top, kaybet = (evde ? y : w) / top, berabere = t / top;
   const bizim = evde ? mac.evGol : mac.depGol, onlar = evde ? mac.depGol : mac.evGol, fav = kazan >= kaybet - 1e-9, fark = bizim - onlar;   // esit gucte kayan nokta gurultusu favoriyi secmesin (kapi buldu: 1,1-1,1 macta hukum tohuma gore degisiyordu)
@@ -393,6 +403,11 @@ export function gelenKutusuSinamasi() {
   birimAyarla('₺M'); const bt = tutar(1.5); birimAyarla(''); satir.push(ok('para birimi kuraldan; bossa M', '1,50 ₺M|1,50 M', bt + '|' + tutar(1.5)));
   let yon = 0, top1 = 0, tam = 0; for (let i = 0; i < 400; i++) { const e = .4 + (i % 20) * .13, q = .4 + Math.floor(i / 20) * .13, b1 = macBeklentisi(bm(e, q, 1, 0, true), 'ben'), b2 = macBeklentisi(bm(e, q, 1, 0, false), 'ben'); top1++; if (Math.abs(b1.kazan + b1.berabere + b1.kaybet - 1) < 1e-9) tam++; if ((e > q) === (b1.kazan > b1.kaybet) && Math.abs(b1.kazan - b2.kaybet) < 1e-9) yon++; }
   satir.push(ok('400 durumda yon ve simetri dogru, toplam 1', [top1 - 20, top1].join(), [yon >= top1 - 20 ? top1 - 20 : yon, tam].join(), 'esit guclerde (20 durum) yon aranmaz'));
+  { /* 22 Ara (kalibrasyon): olasilik lambda x beklentiKati ile (kural yoksa 1); ikinci yol: kendi Poisson'u 0..40 */
+    const kk = beklentiKati(), P = l => { const o = [Math.exp(-l)]; for (let j = 1; j <= 40; j++) o.push(o[j - 1] * l / j); return o; }, A = P(1.7 * kk), B = P(0.9 * kk);
+    let w = 0, s = 0; A.forEach((x, i) => B.forEach((z, j) => { s += x * z; if (i > j) w += x * z; }));
+    const b = macBeklentisi(bm(1.7, 0.9, 1, 0, true), 'ben');
+    satir.push(ok('22 Ara kalibrasyon: kazanma = Poisson(lambda x beklentiKati), katsayi pozitif sayi', true, Number.isFinite(kk) && kk > 0 && !!b && Math.abs(b.kazan - w / s) < 1e-9, 'katsayi ' + kk)); }
 
   /* HABER KAPISI (26 Kas 2026, DERINLIK-PLANI 1a kabul): 16 bozuk kayit -> cumle 0, cokme 0, atilan defterde 16.
      Eskiden sayi() bozuk alani 0 yapip cumleyi yine yaziyordu ("Berabere kaldik · 0-0", "Oyuncu sakatlandi"). */

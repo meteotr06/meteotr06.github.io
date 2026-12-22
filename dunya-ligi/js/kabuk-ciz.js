@@ -15,18 +15,18 @@
    EKRAN METNINDE KESME ISARETI YOK.
    =================================================================== */
 
-import { seritleriBagla } from './secim-seridi.js?v=1797931339';
-import { GECISLER, GECIS_NOT, gecisOku, gecisYaz } from './gecis.js?v=1797931339';
+import { seritleriBagla } from './secim-seridi.js?v=1797966499';
+import { GECISLER, GECIS_NOT, gecisOku, gecisYaz } from './gecis.js?v=1797966499';
 import {
   KATEGORILER, FAVORI_ENCOK, kacis, maddeKimligi, maddeyiBul,
   tumMaddeler, favorileriOku, favoriCevir, ara,
   sayfaSahibi, kulupVurgusu,
-} from './kabuk.js?v=1797931339';
+} from './kabuk.js?v=1797966499';
 /* KABUKTAKI ARMA — 18 Kas 2026. Sol ust kose her ekranda gorunur;
    orada harf rozeti durmasi kimligin en gorunur yerini bos birakmakti.
    Koleksiyon gelmezse harf rozetine DUSER (uydurma yok). */
-import { armaKoleksiyonSvg, armalariYukle } from './armakoleksiyon.js?v=1797931339';
-import { sebep as rolSebebi, rolAdi } from './roller.js?v=1797931339';
+import { armaKoleksiyonSvg, armalariYukle } from './armakoleksiyon.js?v=1797966499';
+import { sebep as rolSebebi, rolAdi } from './roller.js?v=1797966499';
 
 let _kbArmaHazir = false;
 

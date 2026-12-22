@@ -47,6 +47,13 @@ html[data-oda=lig] .oda-lig { padding: calc(var(--ust) + 12px) 12px 0; max-width
 }
 
 /* ================= PUAN TABLOSU ================= */
+/* 22 Ara akşam (Opus, "karışıklığı gider"): maç kapsamı tablonun Takım başlığında küçük seçici; telefonda puan tablosunda son 5 kutuları
+   yok (Form bakışında zaten var), satır tek satıra iner ve ilk ekranda daha çok takım görünür. Ölçüm: _olcum-22ara/karisiklik/lig_olc.py */
+.oda-lig .lg-t th.sl .lg-kapsam-sec { margin: 0 0 0 10px; min-height: 40px; max-width: 100%; padding: 0 8px; border-radius: 8px; vertical-align: middle;
+  background: rgba(5, 9, 22, .9); color: var(--s1-yazi); border: 1px solid var(--s1-cizgi2, rgba(255, 255, 255, .26));
+  font: 700 15px/1 var(--s1-govde); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.oda-lig .lg-kapsam-sec option { background: #070c1d; color: #f2f4f9; }
+@media (max-width: 999px) { .oda-lig .lg-t.lg-t-puan .lg-alt, .oda-lig .lg-dip .lg-s5 { display: none; } .oda-lig .lg-t.lg-t-puan td.sl .lg-tk { padding: 4px 0; } } /* özgüllük: aşağıdaki dar ekran kuralı (.oda-lig .lg-t .lg-alt) sonra geldiği için bir sınıf fazlası */
 .oda-lig .lg-tablo-kap { min-width: 0; }
 .oda-lig .lg-t { width: 100%; border-collapse: collapse; font-size: 16px; }
 .oda-lig .lg-t th { padding: 6px 8px 8px; font: 700 15px/1.1 var(--s1-baslik); letter-spacing: .06em; color: var(--s1-yazi3); text-transform: uppercase; text-align: right;

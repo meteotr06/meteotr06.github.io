@@ -5,10 +5,10 @@
 import { HAFTA_SAYI, K, S, aiXI, avYaz, bizXI, durum, esc, guc, kisaAd, moralAd, ortMoral, siradaki, siralama, siraNo, tr1 } from './motor.js';
 import * as M from './motor.js';
 import { IK } from './cizim.js';
-import { forma, macKiti, macRenk } from './gorsel.js';
+import { arma, forma, macKiti, macRenk } from './gorsel.js';
 import { ortam } from './ortam.js';
 import { riskli } from './akis.js';
-import { $, E, EY, adBoy, formHtml, ligAdi, sayfaAc, tamAnlik, tamAnlikHam, ui, yak, yokTur } from './ekran.js';
+import { $, E, EY, adBoy, formHtml, foto, ligAdi, sayfaAc, tamAnlik, tamAnlikHam, ui, yak, yokTur } from './ekran.js';
 
 /* ekranın geçici durumu (kayda girmez): Yapılacaklar listesi açık mı, pencere boyu değişince sığdırma */
 let yapAcik = false, rz = 0;
@@ -79,7 +79,7 @@ function yapilacaklar() {
   /* SÖZLEŞME (22 Ara): son sezonu olanlar, sezonun son haftalarında; dokununca oyuncu kartı (uzatma orada) */
   const bt = M.bitecekler ? M.bitecekler().map(o => kd.find(p => p.id === o.id)).filter(Boolean) : [];
   if (bt.length && S.hafta > HAFTA_SAYI - M.sozlesmeUyariHaftasi()) sat(`oyuncu:${bt[0].id}`, IK.kutu, bt.length === 1 ? `${esc(kisaAd(bt[0].ad))}: sözleşmesi bitiyor` : `${bt.length} oyuncunun sözleşmesi bitiyor`, `${bt.slice(0, 4).map(p => esc(kisaAd(p.ad))).join(' · ')} · uzatmazsan sezon sonunda ayrılır`, '<em class="sM">Sözleşme</em>');
-  const sy = E.soylentiSat?.(); if (sy) sat(sy.e, IK.takas, sy.b, sy.alt, sy.sag);
+  /* söylenti 22 Ara akşam Gündem’e taşındı (haber, yapılacak iş değil) */
   /* 3. haberler (tek seçenekli mesajlar), sonra bilgi satırları */
   bl.forEach(x => L.push(E.kuyrukSat(x)));
   if (an && an.secili) sat('antrenman', IK.saat || IK.oyuncu, `Antrenman: ${an.ad.toLocaleLowerCase('tr-TR')}`, esc(an.not));
@@ -131,7 +131,58 @@ function puanKesit() {
     <table class="s1-tablo mk-pt"><thead><tr><th scope="col" title="Sıra">#</th><th scope="col" class="sl">Takım</th><th scope="col">Maç</th><th scope="col">Averaj</th><th scope="col">Puan</th></tr></thead><tbody>${satir.join('')}</tbody></table></section>`;
 }
 
-export const merkezOda = () => `<div class="oda oda-merkez"><h1 class="s1-gizli">Merkez</h1><div class="mk-izgara">${macPanel()}${yapilacaklar()}${sonMacPanel()}${puanKesit()}</div></div>`;
+/* ================= GÜNDEM (22 Ara akşam, kullanıcı: "gerçek bir dünya", "ana ekran spor gazetesi gibi, sayı tablosu değil"): ligin kendi olaylarından
+   haber. HABER UYDURULMAZ: her cümle motorun kaydındaki sayıdan kurulur (S.tablo + siralama, S.sonuclar, FIK, ilk 11 gücü, soylenti.js). Olmayan haber
+   yazılmaz; en çok üç haber: 1) ligin durumu (sezon başında: favori), 2) haftanın oyuncusu, gerçek yüzüyle (sezon başında: bu haftanın büyük maçı),
+   3) geçen haftanın en çarpıcı maçı (yoksa söylenti; o da yoksa bu haftanın büyük maçı). Rakipler transfer yapmadığı için söylenti şimdilik çıkmaz. Puan durumu kesiti buradan kalktı (tam tablo Lig odasında; başlıktaki "Tam tablo"). Ölçüm: _olcum-22ara/karisiklik/gundem_olc.py */
+const adK = ki => esc(K[ki].ad);
+const gucS = ki => `${gucTahmin(ki) ? '≈ ' : ''}${tr1(gucu(ki))}`;
+function buHafta(oynandi) {
+  const h = S.hafta; if (S.asama !== 'hazirlik' || !(h >= 1 && h <= HAFTA_SAYI) || !M.FIK[h - 1]) return null;
+  const R = M.FIK[h - 1].filter(([a, b]) => a !== S.biz && b !== S.biz); if (!R.length) return null;
+  const sn = oynandi ? Object.fromEntries(siralama().map((ki, i) => [ki, i + 1])) : null;
+  const deger = ([a, b]) => (oynandi ? -(sn[a] + sn[b]) : gucu(a) + gucu(b));
+  const [a, b] = R.slice().sort((x, y) => deger(y) - deger(x))[0];
+  return { e: `ligfikstur:${h}`, g: arma(a, 'mk-gd-g'), k: `${h}. hafta`, b: `Haftanın büyük maçı: ${adK(a)} – ${adK(b)}`,
+    alt: oynandi ? `${sn[a]}. sıra ${S.tablo[a].p} puan · ${sn[b]}. sıra ${S.tablo[b].p} puan` : `İlk 11 gücü ${gucS(a)} ve ${gucS(b)}` };
+}
+export function gundemHaber() {
+  const H = [], s = siralama(), oynandi = s.some(ki => S.tablo[ki].o);
+  if (oynandi) {
+    const l = s[0], tl = S.tablo[l], tb = S.tablo[S.biz], ik = s[1] != null ? S.tablo[s[1]] : null, fark = tl.p - tb.p;
+    H.push({ e: 'oda:lig', g: arma(l, 'mk-gd-g'), k: 'Ligden',
+      b: l === S.biz ? `Zirvedeyiz: ${tl.o} maçta ${tl.p} puan` : `${adK(l)} zirvede: ${tl.o} maçta ${tl.p} puan`,
+      alt: l === S.biz ? (ik ? `İkinci ${adK(s[1])}, ${tl.p - ik.p} puan geride` : '') : fark > 0 ? `Biz ${siraNo(S.biz)}. sıradayız, ${fark} puan gerideyiz` : `Biz de ${tb.p} puandayız, averajla ${siraNo(S.biz)}. sıradayız` });
+  } else {
+    const G = Object.keys(K).map(Number).sort((a, b) => gucu(b) - gucu(a)), f = G[0], bs = G.indexOf(S.biz) + 1;
+    if (f != null) H.push({ e: 'oda:lig', g: arma(f, 'mk-gd-g'), k: 'Sezon önü',
+      b: f === S.biz ? `Sezonun favorisi biziz: ilk 11 gücü ${gucS(f)}` : `Sezonun favorisi ${adK(f)}: ilk 11 gücü ${gucS(f)}`,
+      alt: f === S.biz ? `En yakın rakip ${adK(G[1])}, ${gucS(G[1])}` : `Bizim gücümüz ${gucS(S.biz)}, ${G.length} takım içinde ${bs}. sırada` });
+  }
+  let son = null; const hs = Object.keys(S.sonuclar || {}).map(Number).filter(h => (S.sonuclar[h] || []).length).sort((a, b) => b - a)[0];
+  if (hs) {
+    const T = S.sonuclar[hs], R = T.filter(m => m.ev !== S.biz && m.dep !== S.biz), gol = T.reduce((t, m) => t + m.eg + m.dg, 0);
+    if (R.length) {
+      const m = R.slice().sort((a, b) => Math.abs(b.eg - b.dg) - Math.abs(a.eg - a.dg) || (b.eg + b.dg) - (a.eg + a.dg))[0], kaz = m.eg > m.dg ? m.ev : m.dg > m.eg ? m.dep : null;
+      son = { e: 'ligfikstur', g: arma(kaz ?? m.ev, 'mk-gd-g'), k: `${hs}. haftanın maçı`,
+        b: kaz == null ? `${adK(m.ev)} ile ${adK(m.dep)} ${m.eg}-${m.dg} berabere` : `${adK(kaz)}, ${kaz === m.dep ? 'deplasmanda ' : ''}${adK(kaz === m.ev ? m.dep : m.ev)} karşısında ${Math.max(m.eg, m.dg)}-${Math.min(m.eg, m.dg)} kazandı`,
+        alt: `Haftanın ${T.length} maçında ${gol} gol atıldı` };
+    }
+  }
+  /* HAFTANIN OYUNCUSU: son oynanan haftada en az 45 dakika oynayanlar içinde en yüksek maç puanı (Lig odası "haftanın 11’i" ile aynı kaynak, M.haftanin11;
+     eşitlikte gol, asist). Gerçek yüz: oyuncunun portresi (yoksa silüet). Dokununca oyuncu kartı */
+  let oy = null; if (hs && M.KOPRU && M.haftanin11) { const x = M.haftanin11(hs).flat().sort((a, b) => b.v - a.v || b.gol - a.gol || b.asist - a.asist || (a.p.id < b.p.id ? -1 : 1))[0];
+    if (x) oy = { e: `oyuncu:${x.p.id}`, g: foto(x.p, 'mk-gd-f'), k: `${hs}. haftanın oyuncusu`, b: `${esc(x.p.ad)} · ${adK(x.ki)}`, alt: `Maç puanı ${tr1(x.v)}${x.gol ? ` · ${x.gol} gol` : ''}${x.asist ? ` · ${x.asist} asist` : ''}` }; }
+  const sy = E.soylentiHaber?.(), sh = sy ? { e: sy.e, g: sy.p ? foto(sy.p, 'mk-gd-f') : '', k: 'Söylenti', b: sy.b, alt: sy.alt } : null, bh = buHafta(oynandi);
+  H.push(oy || bh, son || sh || (oy ? bh : null));
+  return H.filter(Boolean).slice(0, 3);
+}
+function gundem() {
+  const H = gundemHaber(); if (!H.length) return '';
+  return `<section class="s1-panel mk-gd" aria-labelledby="mk-gd-b"><div class="s1-panel-bas"><h2 id="mk-gd-b">Gündem</h2><span class="mk-bag"><button data-e="oda:lig">Tam tablo${IK.sag}</button></span></div>
+    <ul class="mk-gd-l">${H.map(x => `<li><button data-e="${x.e}"><span class="mk-gd-r" aria-hidden="true">${x.g}</span><span class="mk-gd-m"><small>${x.k}</small><b>${x.b}</b>${x.alt ? `<em>${x.alt}</em>` : ''}</span></button></li>`).join('')}</ul></section>`;
+}
+export const merkezOda = () => `<div class="oda oda-merkez"><h1 class="s1-gizli">Merkez</h1><div class="mk-izgara">${macPanel()}${gundem()}${yapilacaklar()}${sonMacPanel()}</div></div>`;   /* puanKesit (22 Ara akşam) kullanılmıyor: Gündem’in yerini aldı */
 
 /* ================= SIĞDIRMA: masaüstünde panel yüksekliği sabit; sığmayan satır yarım görünmez, "N … daha" düğmesine/satırına geçer. Telefonda ilk 3 madde ================= */
 function sig(L, d, ad, sinir) {

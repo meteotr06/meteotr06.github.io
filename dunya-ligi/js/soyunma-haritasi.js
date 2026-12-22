@@ -10,7 +10,7 @@
      ortaklik    : bu sezon birlikte ilk 11e cikma sayisi (mac kayitlarindan).
    Kaptan yok, kisilik etiketi yok. Motor etkisi 0, lige hicbir sey YAZMAZ.
    ══════════════════════════════════════════════════════════════════ */
-import { kadrodaKacSezon } from './kulup-tarihi.js?v=1797931339';
+import { kadrodaKacSezon } from './kulup-tarihi.js?v=1797966499';
 
 export const HARITA_AYAR = { kusakSiniri: [22, 29], kusakAdi: ['genç', 'orta', 'deneyimli'] };
 

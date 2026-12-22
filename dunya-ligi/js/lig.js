@@ -2,35 +2,35 @@
 // Rakip takimlar simdilik otomatik kurulur; Faz 3'te yerlerini gercek
 // kullanicilar alacak. Havuzdan oyuncu CAKISMADAN dagitilir.
 
-import { ulkeAnahtari, kulupAnahtari } from './ulke.js?v=1797931339';
-import { haftayiIsle, oynayabilirler } from './ceza.js?v=1797931339';
-import { macKadrosu, kondisyonHaftasiniIsle, kondisyonAcikMi, kondisyonGoruntusu, macSakatlikRiskleri, nuksBolgeleri } from './kondisyon.js?v=1797931339';
-import { haftaOlayiniIsle } from './olay-motoru.js?v=1797931339';
-import { haftaHastaliginiIsle } from './hastalik.js?v=1797931339';
-import { keskinlikHaftasiniIsle } from './keskinlik.js?v=1797931339';
-import { sozlesmeHazirla } from './sozlesme.js?v=1797931339';
-import { mevkiIlerlemesi, haftayiIsle as antrenmanHaftasiniIsle } from './antrenman.js?v=1797931339';
-import { fiyat, haftalikMaas, macGeliri, siralamaGeliri, kadroDegeri, dengeliYayinGeliri, yayinGeliriniAl, yayinPaylari }
-  from './ekonomi.js?v=1797931339';
-import { fiksturUret } from './fikstur.js?v=1797931339';
-import { macOynat, uretec, tohumla, onbirSec } from './simulasyon.js?v=1797931339';
-import { uyumuUygula } from './uyum.js?v=1797931339';   // anlikReytingler: sahadaki 11'in uyumu (macOynat'in AYNI adimi)
-import { hakemAcikMi, hakemSec, hakemliKural } from './hakem.js?v=1797931339';
-import { macOynat2, motor2Mi } from './motor2-kopru.js?v=1797931339';
-import { kisaOzet, tamOzet } from './mac-depo.js?v=1797931339';
-import { mevkiGrubu } from './veri.js?v=1797931339';
+import { ulkeAnahtari, kulupAnahtari } from './ulke.js?v=1797966499';
+import { haftayiIsle, oynayabilirler } from './ceza.js?v=1797966499';
+import { macKadrosu, kondisyonHaftasiniIsle, kondisyonAcikMi, kondisyonGoruntusu, macSakatlikRiskleri, nuksBolgeleri } from './kondisyon.js?v=1797966499';
+import { haftaOlayiniIsle } from './olay-motoru.js?v=1797966499';
+import { haftaHastaliginiIsle } from './hastalik.js?v=1797966499';
+import { keskinlikHaftasiniIsle } from './keskinlik.js?v=1797966499';
+import { sozlesmeHazirla } from './sozlesme.js?v=1797966499';
+import { mevkiIlerlemesi, haftayiIsle as antrenmanHaftasiniIsle } from './antrenman.js?v=1797966499';
+import { fiyat, haftalikMaas, macGeliri, siralamaGeliri, kadroDegeri, dengeliYayinGeliri, yayinGeliriniAl, yayinPaylari, taraftarHazirla, taraftarAdim, formaPaylari, formaPayOrani }
+  from './ekonomi.js?v=1797966499';
+import { fiksturUret } from './fikstur.js?v=1797966499';
+import { macOynat, uretec, tohumla, onbirSec } from './simulasyon.js?v=1797966499';
+import { uyumuUygula } from './uyum.js?v=1797966499';   // anlikReytingler: sahadaki 11'in uyumu (macOynat'in AYNI adimi)
+import { hakemAcikMi, hakemSec, hakemliKural } from './hakem.js?v=1797966499';
+import { macOynat2, motor2Mi } from './motor2-kopru.js?v=1797966499';
+import { kisaOzet, tamOzet } from './mac-depo.js?v=1797966499';
+import { mevkiGrubu } from './veri.js?v=1797966499';
 import { defteriYenile as moralDefteriniYenile, onbiriUygula as moraliUygula, gucCarpani as moralGucCarpani, defterTaze as moralDefterTaze }
-  from './moral.js?v=1797931339';
-import { primiMoraleIsle, primiOde } from './prim.js?v=1797931339';
-import { tdMaasi } from './teknikdirektor.js?v=1797931339';
-import { rakipHocaHaftasi } from './rakip-hoca.js?v=1797931339';
-import { haftaOdulleriniIsle, odulMoraliniIsle, sezonOdulleri } from './oduller.js?v=1797931339';
-import { borcHaftasiniIsle } from './borc.js?v=1797931339';
-import { sezonPriminiMoraleIsle, sezonPriminiKapat } from './sezonprimi.js?v=1797931339';
-import { sozuMoraleIsle } from './soz.js?v=1797931339';
-import { kararMoraliniIsle } from './karar.js?v=1797931339';
-import { planGucunuIsle } from './haftaplan.js?v=1797931339';
-import { tavirMoraliniIsle, tavirGucunuIsle, tavirHaftasiniKapat, tavirAyari, tavirSecimi } from './tavir.js?v=1797931339';
+  from './moral.js?v=1797966499';
+import { primiMoraleIsle, primiOde } from './prim.js?v=1797966499';
+import { tdMaasi } from './teknikdirektor.js?v=1797966499';
+import { rakipHocaHaftasi } from './rakip-hoca.js?v=1797966499';
+import { haftaOdulleriniIsle, odulMoraliniIsle, sezonOdulleri } from './oduller.js?v=1797966499';
+import { borcHaftasiniIsle } from './borc.js?v=1797966499';
+import { sezonPriminiMoraleIsle, sezonPriminiKapat } from './sezonprimi.js?v=1797966499';
+import { sozuMoraleIsle } from './soz.js?v=1797966499';
+import { kararMoraliniIsle } from './karar.js?v=1797966499';
+import { planGucunuIsle } from './haftaplan.js?v=1797966499';
+import { tavirMoraliniIsle, tavirGucunuIsle, tavirHaftasiniKapat, tavirAyari, tavirSecimi } from './tavir.js?v=1797966499';
 
 const RAKIP_ADLARI = [
   ['Kuzey Kartalları', 'KUZ', '#8B1E2D', '#F2E6C9', '#1A1A1A'],
@@ -663,7 +663,7 @@ export function haftaOynat(lig, kurallar) {
 
      NEDEN BURAYA EKLENDI (olculdu 13 Kas 2026): `js/moral.js` 1.706 satir,
      19 disa acik islev, kendi sinamasi 21/23 geciyor — ve HICBIR YERDEN
-     IMPORT EDILMIYORDU. `grep "from './moral.js?v=1797931339"` sifir sonuc veriyordu.
+     IMPORT EDILMIYORDU. `grep "from './moral.js?v=1797966499"` sifir sonuc veriyordu.
      Dahasi `onbiriUygula`nin kendi yorumu "lig.js hem moral.onbiriUygula
      hem uyum.uyumuUygula cagiriyor" diyordu — lig.js onu cagirmiyordu.
      Yorum var olmayan kodu anlatiyordu.
@@ -951,7 +951,7 @@ export function kasaTablosu(lig, takimId) {
   const n = l.length, d = l.map(x => (x.hareket || []).find(h => h.takim === takimId)).filter(Boolean);
   if (d.length < n || d.some(h => h.kasaSon === undefined || h.prim === undefined)) return null;
   const top = f => Math.round(d.reduce((t, h) => t + (Number(f(h)) || 0), 0) * 1000) / 1000;
-  const satirlar = [[top(h => h.yayin) < 0 ? 'Lig payı' : 'Yayın geliri', top(h => h.yayin)], ['Maç geliri', top(h => h.gelir - h.yayin)], ['Oyuncu maaşları', -top(h => h.oyuncuMaasi)], ['Teknik direktör', -top(h => h.tdGider)], ['Yuvarlama', top(h => h.net - (h.gelir - h.oyuncuMaasi - h.tdGider))], ['Prim', top(h => h.prim)], ['Ödül', top(h => h.odul)], ['Borç', top(h => h.borc)], ['Transfer ve diğer', top(h => h.diger)], ['Sıralama ve sezon ödülü', top(h => h.sezonSonu || 0)], ['Tesis ve altyapı gideri', -top(h => h.kulupGideri || 0)]].filter(x => Math.abs(x[1]) >= .0005 || x[0] === 'Oyuncu maaşları');
+  const satirlar = [[top(h => h.yayin) < 0 ? 'Lig payı' : 'Yayın geliri', top(h => h.yayin)], ...(top(h => h.forma || 0) ? [['Forma satışı', top(h => h.forma || 0)]] : []), ['Maç geliri', top(h => h.gelir - h.yayin - (h.forma || 0))], ['Oyuncu maaşları', -top(h => h.oyuncuMaasi)], ['Teknik direktör', -top(h => h.tdGider)], ['Yuvarlama', top(h => h.net - (h.gelir - h.oyuncuMaasi - h.tdGider))], ['Prim', top(h => h.prim)], ['Ödül', top(h => h.odul)], ['Borç', top(h => h.borc)], ['Transfer ve diğer', top(h => h.diger)], ['Sıralama ve sezon ödülü', top(h => h.sezonSonu || 0)], ['Tesis ve altyapı gideri', -top(h => h.kulupGideri || 0)]].filter(x => Math.abs(x[1]) >= .0005 || x[0] === 'Oyuncu maaşları');
   const ilk = d[0], bas = Math.round((ilk.kasaSon - ilk.net - ilk.prim - ilk.odul - ilk.borc - ilk.diger - (ilk.sezonSonu || 0) + (ilk.kulupGideri || 0)) * 1000) / 1000;
   return { satirlar, toplam: Math.round(satirlar.reduce((t, x) => t + x[1], 0) * 1000) / 1000, fark: Math.round((d[d.length - 1].kasaSon - bas) * 1000) / 1000, bas, son: d[d.length - 1].kasaSon, hafta: d.length };
 }
@@ -973,6 +973,14 @@ export function kasayiIsle(lig, kurallar, haftaSonuclari) {
       yayinPayi = yayinPaylari(yayinOrt, lig.takimlar.map(x => x.id), id => sira[id], id => unvan[id], e);
     } catch (x) { yayinPayi = null; }
   }
+  /* 22 Ara 2026 FORMA SATIŞI + TARAFTAR (ekonomi.js): önce herkesin taraftarı bu haftanın sonucuyla güncellenir, sonra yayın havuzunun
+     formaPay kadarı taraftara/yıldıza göre paylaşılır. Para nötr; yayın havuzu eksi (lig payı) ise forma satışı yok. */
+  let tSira = {};
+  try { (puanDurumu(lig, kurallar) || []).forEach((x, i) => { if (x && x.id) tSira[x.id] = i + 1; }); } catch (x) { tSira = {}; }
+  const sonucBul = id => { let r = null; for (const s of (haftaSonuclari || [])) { if (s.ev === id) r = s.evGol > s.depGol ? 'G' : (s.evGol < s.depGol ? 'M' : 'B'); else if (s.dep === id) r = s.depGol > s.evGol ? 'G' : (s.depGol < s.evGol ? 'M' : 'B'); } return r; };
+  taraftarHazirla(lig.takimlar, e);
+  for (const t of lig.takimlar) t.taraftar = taraftarAdim(t, sonucBul(t.id), tSira[t.id], lig.takimlar.length, e);
+  const fp = yayinOrt > 0 ? formaPayOrani(e) : 0, formaPayi = fp > 0 ? formaPaylari(yayinOrt * lig.takimlar.length * fp, lig.takimlar, e) : null;
   for (const t of lig.takimlar) {
     if (t.kasa === undefined || t.kasa === null) {
       t.kasa = Number(e.baslangicKasa) || 0;
@@ -982,8 +990,10 @@ export function kasayiIsle(lig, kurallar, haftaSonuclari) {
       if (s.ev === t.id) sonuc = s.evGol > s.depGol ? 'G' : (s.evGol < s.depGol ? 'M' : 'B');
       else if (s.dep === t.id) sonuc = s.depGol > s.evGol ? 'G' : (s.depGol < s.evGol ? 'M' : 'B');
     }
-    const yayin = yayinPayi && Number.isFinite(yayinPayi[t.id]) ? yayinPayi[t.id] : yayinOrt;
-    const gelir = Math.round(((sonuc ? macGeliri(sonuc, e) : 0) + yayin) * 1000) / 1000;
+    const yayinTam = yayinPayi && Number.isFinite(yayinPayi[t.id]) ? yayinPayi[t.id] : yayinOrt;
+    const yayin = fp > 0 ? Math.round(yayinTam * (1 - fp) * 1000) / 1000 : yayinTam;
+    const forma = formaPayi && Number.isFinite(formaPayi[t.id]) ? formaPayi[t.id] : 0;
+    const gelir = Math.round(((sonuc ? macGeliri(sonuc, e) : 0) + yayin + forma) * 1000) / 1000;
     /* GIDER = oyuncu maasi + TEKNIK DIREKTOR maasi.
        TD yoksa tdMaasi() 0 doner ve hicbir sayi degismez. */
     const oyuncuMaasi = haftalikMaas(t.kadro, e);
@@ -992,7 +1002,7 @@ export function kasayiIsle(lig, kurallar, haftaSonuclari) {
     const net = Math.round((gelir - gider) * 1000) / 1000;
     t.kasa = Math.round((t.kasa + net) * 1000) / 1000;
     hareket.push({ takim: t.id, ad: t.ad, sonuc, gelir, gider, net,
-      yayin, kasa: t.kasa, oyuncuMaasi, tdGider });
+      yayin, forma, taraftar: t.taraftar, kasa: t.kasa, oyuncuMaasi, tdGider });
   }
 
   lig.kasaDefteri = (lig.kasaDefteri || []).concat([{

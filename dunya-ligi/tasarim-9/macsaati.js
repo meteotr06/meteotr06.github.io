@@ -55,7 +55,8 @@ E.gecAc = () => {
 EY.msgir = n => { const m = canliMi(); if (!m) return; sayfaKapat(); if (n === 'son') { m.d = 'geri'; yaz(); E.odaAc('mac', true); M.sonucaAtla(); return; } m.d = n; yaz(); E.odaAc('mac', true); M.basla(); if (n === 'canli') UI.duvarAdim(); };
 
 /* ---------- ayar ---------- */
-E.macSaatHap = () => { if (S.asama !== 'hazirlik' || !siradaki()) return ''; const m = mac(); return `<button class="ms-h" data-e="macsaati" aria-label="Maç saati ayarı">${IK.saat || ''}${m ? `<span>${gunAd(m.bas)} ${saatAd(m.bas)}</span><b id="msg">${kalan(m.bas - simdi())}</b>` : '<span>Maç saati: istediğin an</span>'}</button>`; };
+/* 22 Ara akşam (Opus, kullanıcı: "kimse bir şey anlamıyor"): saat seçilmemişken hap durum değil iş söyler: "Maç saati: istediğin an" → "Maç saatini ayarla" (dokununca aynı ayar sayfası) */
+E.macSaatHap = () => { if (S.asama !== 'hazirlik' || !siradaki()) return ''; const m = mac(); return `<button class="ms-h" data-e="macsaati" aria-label="Maç saati ayarı">${IK.saat || ''}${m ? `<span>${gunAd(m.bas)} ${saatAd(m.bas)}</span><b id="msg">${kalan(m.bas - simdi())}</b>` : '<span>Maç saatini ayarla</span>'}</button>`; };
 EY.macsaati = () => {
   const m = mac(), acik = S.asama === 'canli' ? UI.duvar() : !!A.acik, ozel = !SAATLER.includes(A.dk);
   sayfaAc(`<button class="kapat" data-e="kapat" aria-label="Kapat">${IK.kapat}</button><div class="sy-ic ms-s"><h2>Maç saati</h2>

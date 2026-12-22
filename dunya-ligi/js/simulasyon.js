@@ -3,9 +3,9 @@
 // Rastgelelik TOHUMLUDUR: ayni mac yeniden oynatilinca ayni sonuc cikar.
 // Boylece sayfa yenilenince puan durumu degismez.
 
-import { mevkiGrubu } from './veri.js?v=1797931339';
-import { uyumuUygula } from './uyum.js?v=1797931339';
-import { karakter } from './kisilik.js?v=1797931339';   // döngülü içe aktarma güvenli: yalnız maç anında çağrılır (16 Ara, mizaç → kart)
+import { mevkiGrubu } from './veri.js?v=1797966499';
+import { uyumuUygula } from './uyum.js?v=1797966499';
+import { karakter } from './kisilik.js?v=1797966499';   // döngülü içe aktarma güvenli: yalnız maç anında çağrılır (16 Ara, mizaç → kart)
 
 /** Basit, hizli, tekrarlanabilir uretec (mulberry32). */
 export function uretec(tohum) {
@@ -679,7 +679,7 @@ export async function simulasyonSinamasi(kurallar) {
      calisma aninda yuklenir. */
   let kur = kurallar || null;
   if (!kur) {
-    try { kur = JSON.parse(JSON.stringify((await import('./kurallar.js?v=1797931339')).VARSAYILAN_KURALLAR)); }
+    try { kur = JSON.parse(JSON.stringify((await import('./kurallar.js?v=1797966499')).VARSAYILAN_KURALLAR)); }
     catch (e) { kur = null; }
   }
   if (!kur || !kur.simulasyon) {

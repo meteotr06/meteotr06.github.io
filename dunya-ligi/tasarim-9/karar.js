@@ -6,7 +6,10 @@ import { $, E, EY, canlandir, foto, sayfaAc, sayfaKapat, say, titre, dil } from 
 import { tik } from './ses.js';
 
 const BAS = { basin: 'Gazeteciler', taraftar: 'Taraftarlar', personel: 'Teknik ekip', yonetim: 'Yönetim kurulu', saglik: 'Sağlık ekibi', oyuncu: 'Oyuncu' };
-const resim = m => `<picture class="kr-g"><source media="(min-width:1000px)" srcset="gercek/mekan/${m}-desktop.webp"><img src="gercek/mekan/${m}-mobile.webp" alt=""></picture>`;
+/* 22 Ara akşam (Opus, ölçüm _olcum-22ara/yapay-tarama/gorsel_tara.py): eskiden burada künyesiz yapay mekân resmi (gercek/mekan/<yer>-desktop/mobile) basılıyordu;
+   s1-ortak.css içinde #karar .kr-g zaten gizli (display:none) ama img yine de iniyordu (masa office-desktop, telefon office-mobile, ekranda hiç görünmeden).
+   Pencerenin zemini odanın künyeli gerçek fotoğrafıdır; yapay resim artık hiç basılmaz. */
+const resim = () => '';
 let kilit = 0;
 function ac(yer, html) {
   const k = $('#karar'), ilk = !k.classList.contains('acik'); k.dataset.yer = yer; k.innerHTML = resim(yer) + html; k.scrollTop = 0;

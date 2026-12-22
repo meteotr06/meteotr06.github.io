@@ -15,9 +15,9 @@
    Beklenti "sahaya cikan guc"tur (moral, prim ve tavir dahil); cumle bunu soyler.
    Motor etkisi 0: zar cekmez, lige yalniz lig.beklenti yazar.
    ══════════════════════════════════════════════════════════════════ */
-import { macBeklentisi } from './gelenkutusu.js?v=1797931339';
-import { macaHazirla } from './lig.js?v=1797931339';
-import { macOnizleme } from './simulasyon.js?v=1797931339';
+import { macBeklentisi } from './gelenkutusu.js?v=1797966499';
+import { macaHazirla } from './lig.js?v=1797966499';
+import { macOnizleme } from './simulasyon.js?v=1797966499';
 
 export const BEKLENTI_AYAR = { pencere: 6, enAz: 4, esik: [-0.9, -0.4, 0.4, 0.9],
   ad: ['Zor günler', 'Beklentinin altında', 'Beklendiği gibi', 'Beklentinin üstünde', 'Sezonun sürprizi'] };

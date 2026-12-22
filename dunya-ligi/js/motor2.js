@@ -20,10 +20,10 @@
    EKRAN METNINDE KESME ISARETI YOK.
    ══════════════════════════════════════════════════════════════════════════ */
 
-import { gecKati, GEC_DK } from './oyun-stili.js?v=1797931339';
-import { planTemizle, siradakiKural } from './mac-plani.js?v=1797931339';
-import { uretec, tohumla } from './simulasyon.js?v=1797931339';
-import { egilimCarpani, kafaCarpani } from './oyuncu-egilim.js?v=1797931339';
+import { gecKati, GEC_DK } from './oyun-stili.js?v=1797966499';
+import { planTemizle, siradakiKural } from './mac-plani.js?v=1797966499';
+import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { egilimCarpani, kafaCarpani } from './oyuncu-egilim.js?v=1797966499';
 
 export const BOY = 105, EN = 68;
 

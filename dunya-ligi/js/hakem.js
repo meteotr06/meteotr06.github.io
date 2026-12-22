@@ -1,7 +1,7 @@
 /* HAKEM KIMLIGI (K-G2, kullanici karari 25 Kas 2026; KAPALI baslar: simulasyon.hakemKimligi). Adsiz: titiz / dengeli / sakin.
    Hakemler gercekten farkli (log SS 0,10-0,20 turetme, 171 hakem, G-025); takim kayirma YOK. Carpanlarin ortalamasi 1: lig kart ortalamasi degismez.
    Tohumlu: ayni mac hep ayni hakem; mac zarini degistirmez (kapaliyken skorlar birebir ayni). */
-import { uretec, tohumla } from './simulasyon.js?v=1797931339';
+import { uretec, tohumla } from './simulasyon.js?v=1797966499';
 
 export const HAKEM_TIPLERI = [['titiz', 0.25, 1.2], ['dengeli', 0.5, 1], ['sakin', 0.25, 0.8]];
 export const hakemAcikMi = kurallar => !!((kurallar || {}).simulasyon || {}).hakemKimligi;

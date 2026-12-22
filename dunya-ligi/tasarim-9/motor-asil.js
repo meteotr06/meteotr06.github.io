@@ -115,7 +115,11 @@ export const parlak = i => { const [a, b] = K[i].renk, v = lum(a) > lum(b) ? a :
 async function havuzAl() { /* veri.js'in havuzuYukle'si göreli adresle arar ve bulamazsa sessizce 40 kişilik örneğe düşer: burada açıkça çekilir, eksikse durur */
   const y = await fetch(`../veri/oyuncular.json?v=${DAMGA}`); if (!y.ok) throw new Error('Oyuncu havuzu bulunamadı: veri/oyuncular.json');
   const h = await y.json(); h.oyuncular.forEach((o, i) => { if (!o.id) o.id = 'o' + i; }); if (h.oyuncular.length < 20000) throw new Error('Oyuncu havuzu eksik: ' + h.oyuncular.length);
-  const m = await fetch(`../veri/havuz-yama.json?v=${DAMGA}`); if (m.ok) VE.yamayiUygula(h, await m.json()); return h;
+  const m = await fetch(`../veri/havuz-yama.json?v=${DAMGA}`); if (m.ok) VE.yamayiUygula(h, await m.json());
+  /* K-052 (kullanıcı 21 Ara: 'Yalnız yaşı bilinenler'): doğum tarihi bilinmeyen, yaşı lig dağılımından çekilmiş oyuncular dünyaya girmez (yeni dünya paketi,
+     rakip kadroları, dünya pazarı, sezon arası gençler). Kayıt oyuncunun tamamını tuttuğu için kayıtlı kadrolardakiler kalır. Kural: havuz.yasiTahminiOyuncular */
+  if (!(kur.havuz && kur.havuz.yasiTahminiOyuncular === true)) h.oyuncular = h.oyuncular.filter(o => !o.yasTahmini);
+  return h;
 }
 let havuzB = null; /* tam havuz yalnız kurulumda ve sezon arasında gerekir */
 /* LİG DÜZELTMESİ (22 Ara 2026, js/lig-duzeltme.js): YENİ dünyada kural açıksa havuz düzeltilir ve lig damgalanır; eski kayıtta yalnız lig damgalıysa
@@ -143,8 +147,13 @@ function paketCek(havuz, alinan, rast) {
   for (let i = kd.length - 1; i > 0; i--) { const j = Math.floor(rast() * (i + 1)); [kd[i], kd[j]] = [kd[j], kd[i]]; }
   const kul = o => String(o.kulup || '').toLocaleLowerCase('tr-TR').trim(), ulk = o => String(o.ulke || '').toLocaleLowerCase('tr-TR').trim();
   const uygun = (o, m, alt, ust) => !o.pasif && !alinan.has(o.id) && o.mevki === m && o.reyting >= alt && o.reyting <= ust && !(k.enCokAyniKulupten > 0 && kul(o) && (ku[kul(o)] || 0) >= k.enCokAyniKulupten) && !(k.enCokAyniUlkeden > 0 && ulk(o) && (ul[ulk(o)] || 0) >= k.enCokAyniUlkeden);
+  /* 22 Ara akşam (kullanıcı: "gerçek dünya yapıyoruz"; soruya cevap: "tanınan, fotoğraflı oyunculardan kur"): pakete önce FOTOĞRAFI OLAN (yerel kesik
+     portre ya da asıl fotoğraf) ve gücü/yaşı TAHMİN OLMAYAN oyuncu girer; o mevki-kademede yoksa yalnız tahminsiz, o da yoksa eski kural.
+     Ölçüm: _olcum-22ara/karisiklik/paket_olc.py (8 kariyer, önce: 144 oyuncunun 41'i fotoğrafsız, 24'ü tahmini). */
+  const yuz = o => DEKUPE.has(o.id) || (!!o.foto && !String(o.foto).startsWith('default')), tahminsiz = o => !o.reytingTahmini && !o.yasTahmini;
   yuva.forEach((m, i) => {
-    const [, alt, ust] = PAKET.find(x => x[0] === kd[i]); let l = havuz.filter(o => uygun(o, m, alt, ust));
+    const [, alt, ust] = PAKET.find(x => x[0] === kd[i]), ilk = havuz.filter(o => uygun(o, m, alt, ust)); let l = ilk.filter(o => tahminsiz(o) && yuz(o));
+    if (!l.length) l = ilk.filter(tahminsiz); if (!l.length) l = ilk;
     if (!l.length) l = havuz.filter(o => uygun(o, m, 0, 999)); /* o mevkide o kademeden kimse kalmadıysa (çok küçük olasılık) mevkiye sadık kal */
     const o = sec(l); kad.push(o); alinan.add(o.id); if (kul(o)) ku[kul(o)] = (ku[kul(o)] || 0) + 1; if (ulk(o)) ul[ulk(o)] = (ul[ulk(o)] || 0) + 1;
   });
@@ -194,10 +203,12 @@ function gorunumKur() {
   /* 21 Ara (kupa_kalan.py ölçtü): kupa maçı lig.sonuclar'a yazılmaz; Merkez'de kupa maçından sonra hâlâ 34. hafta görünüyordu. Kupa ligden sonra oynanır: varsa bizim son kupa maçımız */
   const k = lig.kupa; if (k && k.sezon === lig.sezon) { const kb = k.turlar.flat().filter(x => x.sonMac).pop(); if (kb) S.sonMac = { ...kb.sonMac, ev: ki(kb.ev), dep: ki(kb.dep) }; }
 }
-const dkYaz = (d, taban = 90) => (d > taban ? `${taban}+${d - taban}'` : `${d}'`);
+/* 22 Ara (avcı B4): ilk yarı uzatmasındaki olay kayıtta 45 yazılı, kaçıncı uzatma dakikası olduğu ilkYariEk alanında (js/motor2-kopru.js); canlı akıştaki gibi 45+n yazılır.
+   Eski kayıttaki maçlarda bu alan yok: onlar 45 kalır */
+const dkYaz = (d, taban = 90, ek = 0) => (ek > 0 ? `${d}+${ek}'` : d > taban ? `${taban}+${d - taban}'` : `${d}'`);
 function sonMacYap(m) {
   const b = m.ev === BEN ? 0 : 1, sk = [m.evGol, m.depGol];
-  return { hafta: m.hafta, ev: ki(m.ev), dep: ki(m.dep), skor: sk, sonuc: sk[b] > sk[1 - b] ? 'G' : sk[0] === sk[1] ? 'B' : 'M', olaylar: m.olaylar.filter(o => o.tur === 'gol' || o.tur === 'kirmizi').map(o => ({ s: o.takim === m.ev ? 0 : 1, tip: o.tur, ad: o.oyuncu, lab: dkYaz(o.dakika), pen: o.cins === 'penalti' })) };
+  return { hafta: m.hafta, ev: ki(m.ev), dep: ki(m.dep), skor: sk, sonuc: sk[b] > sk[1 - b] ? 'G' : sk[0] === sk[1] ? 'B' : 'M', olaylar: m.olaylar.filter(o => o.tur === 'gol' || o.tur === 'kirmizi').map(o => ({ s: o.takim === m.ev ? 0 : 1, tip: o.tur, ad: o.oyuncu, lab: dkYaz(o.dakika, 90, o.ilkYariEk), pen: o.cins === 'penalti' })) };
 }
 /* gelen kutusu: maç raporu zaten "son maç" satırında; iki haftadan eski iletiler kendiliğinden okunur */
 const TUR = { sakatlik: 'saglik', iyilesme: 'saglik' };
@@ -297,13 +308,23 @@ export const macPuanlari = id => puanDef().get(id) || [];
 const ortP = L => Math.round(L.reduce((t, x) => t + x.v, 0) / L.length * 100) / 100, topl = (L, a) => L.reduce((t, x) => t + x[a], 0);
 export const sezonPuani = id => { const L = macPuanlari(id); return L.length ? { n: L.length, ort: ortP(L) } : null; };
 const siraP = (x, y) => y.v - x.v || y.gol - x.gol || y.asist - x.asist || (x.p.id < y.p.id ? -1 : 1);
-const adaylar = (al, enAz) => [...puanDef()].map(([id, L]) => [OYUNCU.get(id), L.filter(al)]).filter(([p, L]) => p && L.length >= enAz).map(([p, L]) => ({ p, ki: L.at(-1).ki, n: L.length, v: ortP(L), gol: topl(L, 'gol'), asist: topl(L, 'asist') })).sort(siraP);
+/* 22 Ara (denetim odalar B2): gol ve asist puanı olmayan maçtan da sayılır. Motor çok kısa oynayana puan vermez; adaylar eskiden gol/asisti yalnız puanlı
+   maçtan topluyordu ("Sezonun en iyileri" kDep: 91. dakikadaki asist düşüyordu; son: 3 gol, 10 asist eksik). Kaynak sezonSay ile aynı (maç kaydının
+   dakikası ve olayları = oyuncu sayfasındaki "Bu sezon"). n (puanlı maç), puan ortalaması ve en az maç şartı yine yalnız puanlı maçlardan */
+let ktB = { an: '' };
+function katkiDef() { const an = [lig.kurulus, lig.sezon, lig.oynananHafta].join('|'); if (ktB.an !== an) { const m = new Map();
+  lig.sonuclar.forEach(s => { const r = new Map(), al_ = id => { if (!r.has(id)) r.set(id, { h: s.hafta, dk: 0, gol: 0, asist: 0 }); return r.get(id); };
+    for (const dk of [s.evDakika, s.depDakika]) for (const id in dk || {}) if (dk[id] > 0) al_(id).dk = dk[id];
+    s.olaylar.forEach(o => { if (o.tur !== 'gol') return; if (o.oyuncuId) al_(o.oyuncuId).gol++; if (o.asistId) al_(o.asistId).asist++; });
+    r.forEach((x, id) => { if (!m.has(id)) m.set(id, []); m.get(id).push(x); }); }); ktB = { an, m }; } return ktB.m; }
+const adaylar = (al, enAz) => { const KT = katkiDef(); return [...puanDef()].map(([id, L]) => [OYUNCU.get(id), L.filter(al), KT.get(id) || []]).filter(([p, L]) => p && L.length >= enAz).map(([p, L, T]) => { const G = T.filter(al); return { p, ki: L.at(-1).ki, n: L.length, v: ortP(L), gol: topl(G, 'gol'), asist: topl(G, 'asist') }; }).sort(siraP); };
 export const haftanin11 = h => { const L = adaylar(x => x.h === h && x.dk >= 45, 1); return [['HUC', 3], ['OS', 3], ['DEF', 4], ['KL', 1]].map(([g, n]) => L.filter(x => HAT[x.p.mevki] === g).slice(0, n)); };
 export const enAzMac = () => Math.max(1, Math.ceil((Number(lig.oynananHafta) || 0) / 2));
 export const sezonEnIyi = (n = 10) => adaylar(() => true, enAzMac()).slice(0, n);
 function ayinYaz(i) { /* asıl oyunun ay sonu mektubu: oyuncu, maç puanı ortalamasıyla seçilir (en az 2 maç) */
   const ay = h => { const d = KB.haftaTarihi(lig.sezon, h); return d.getFullYear() + '-' + d.getMonth(); }, b = adaylar(x => ay(x.h) === i.kanit.ay, 2)[0]; if (!b) return i;
-  return { ...i, kanit: { ...i.kanit, oyuncuId: b.p.id }, baslik: i.baslik.replace(/: .*/, ': ' + b.p.ad), metin: `${K[b.ki].ad} · ${b.n} maç, ${b.gol} gol, ${b.asist} asist · maç puanı ortalaması ${tr2(b.v)}.` };
+  /* 22 Ara (B2 ile aynı kök): gol/asist ayın bütün maçlarından; maç sayısı puanın ortalandığı maçlardır, öyle yazılır (kDep Ağustos: 4 puanlı, 5 oynadığı maç) */
+  return { ...i, kanit: { ...i.kanit, oyuncuId: b.p.id }, baslik: i.baslik.replace(/: .*/, ': ' + b.p.ad), metin: `${K[b.ki].ad} · ${b.n} maçta puan, ${b.gol} gol, ${b.asist} asist · maç puanı ortalaması ${tr2(b.v)}.` };
 }
 const cezaHafta = id => (CE.cezaliMi(lig, id) ? Number(lig.cezaDefteri[id].kalanMac) || 0 : 0);
 /* rol sözü: durumu motorun kendi hesabından (js/soz.js); kartta yalnız süren söz etiketlenir */
@@ -659,13 +680,15 @@ export const pazar = {
   yakin(x) { const t = TM.masaTeklifi(lig, x); return t ? TM.yakinlik(lig, kur, t) : null; },
   /* en iyi 11'in taban gücü: bu oyuncu gelirse, seçilenler giderse */
   katki(p, birak = []) { const kd = benT().kadro; return tabanOnceSonra(kd, [...kd.filter(q => !birak.includes(q.id)), p]); },
-  serbestOzet(p, birak) { const b = benT().kadro.find(q => q.id === birak), bedel = this.bedel(p), satis = b ? EK.serbestSatisFiyati(b, kur.ekonomi) : 0; return { bedel, satis, once: this.kasa(), sonra: Math.round((this.kasa() - bedel + satis) * 1000) / 1000 }; },
+  serbestOzet(p, birak) { const b = benT().kadro.find(q => q.id === birak), bedel = this.bedel(p), satis = b ? EK.serbestSatisFiyati(b, kur.ekonomi) : 0; return { bedel, satis, once: this.kasa(), sonra: Math.round((this.kasa() - bedel + satis) * 1000) / 1000, sozlesme: SL.imzaSecenekleri(lig, p, kur) }; },   /* 22 Ara: imzada sözleşme süresi seçenekleri (maaş motorun kapısından) */
   pencere: () => lig.sezon + '|' + lig.oynananHafta,
   bekleyen: () => TM.bekleyen(lig, kur), acikSayi: () => Object.values(lig.pazarliklar || {}).filter(z => z.durum === 'acik' && z.tur && z.hafta === (Number(lig.oynananHafta) || 0)).length + (TM.bekleyen(lig, kur) ? 1 : 0), secenek: o => TM.iknaSecenekleri(lig, kur, o),
   ikna(x) { const r = TM.iknaDene(lig, kur, x); ligKirli = true; kaydet(); return r; },
-  ozet: () => TM.imzaOzeti(lig, kur), imzala() { const r = TM.imzala(lig, kur); if (r.tamam) kadroDegisti(); else { ligKirli = true; kaydet(); } return r; },
+  ozet: () => TM.imzaOzeti(lig, kur), imzala(bitis) { const r = TM.imzala(lig, kur, { bitis }); if (r.tamam) kadroDegisti(); else { ligKirli = true; kaydet(); } return r; },
   vazgec() { TM.vazgec(lig); ligKirli = true; kaydet(); },
-  serbestAl(id, birak) { const o = this.bul(id), g = benT().kadro.find(q => q.id === birak), r = WA.serbestAl(lig, BEN, o, birak, kur); if (r.tamam) { if (g) lig.dusen7 = [...(lig.dusen7 || []), g]; if (birak) { const k = birak + '|' + BEN; lig.rizaHafizasi = lig.rizaHafizasi || {}; lig.rizaHafizasi[k] = { ...lig.rizaHafizasi[k], reddedildim: true }; } kadroDegisti(); } return r; },
+  /* 22 Ara (sözleşme süresi P7): seçilen bitiş WA.serbestAl'dan ÖNCE denetlenir, kadroya girince yazılır (waiver.js sozlesme.js'i içe aktarmaz: döngü olurdu) */
+  serbestAl(id, birak, son) { const o = this.bul(id), g = benT().kadro.find(q => q.id === birak); if (son != null) { const sc = o && SL.imzaSecenekleri(lig, o, kur); if (!sc || !sc.secenek.some(q => q.son === Number(son))) return { tamam: false, sebep: 'Bu sözleşme bitişi sunulmadı.' }; }
+    const r = WA.serbestAl(lig, BEN, o, birak, kur); if (r.tamam && son != null) r.sozlesme = SL.imzaSozlesmesiYaz(lig, BEN, id, Number(son), kur); if (r.tamam) { if (g) lig.dusen7 = [...(lig.dusen7 || []), g]; if (birak) { const k = birak + '|' + BEN; lig.rizaHafizasi = lig.rizaHafizasi || {}; lig.rizaHafizasi[k] = { ...lig.rizaHafizasi[k], reddedildim: true }; } kadroDegisti(); } return r; },
   gecmis: () => (lig.transferler || []).filter(t => t.kimdenId === BEN || t.kimeId === BEN).slice(-10).reverse().map(t => { const s = t.tur === 'serbest', g = s || t.kimdenId === BEN; return { hafta: (Number(t.etkiHafta) || 1) - 1, sezon: t.sezon, alinan: (g ? t.gelen : t.giden) || [], verilen: (g ? t.giden : t.gelen) || [], tutar: s ? (t.alis || 0) - (t.satis || 0) : (g ? 1 : -1) * (t.nakit || 0), artirma: !!t.artirma, alis: t.alis || 0 }; }),
 };
 /* ---------- maç: bütün hafta asıl motorda lig KOPYASINDA oynanır; ekran o kaydı dakika dakika geri oynatır; bitince kopya ligin yerine geçer ---------- */
@@ -794,7 +817,7 @@ export function sonrakiHafta() { if (S.asama !== 'bitti') return; S.hafta++; S.c
 const isr = v => (v > 0 ? '+' : '−') + Math.abs(v);
 function sezonBitir() {
   const z = SZ.sezonuKapat(lig, kur), y = z.tablo.findIndex(r => r.id === BEN), b = z.tablo[y], o = z.gelir && !z.gelir.atlandi && (z.gelir.dagitim || []).find(x => x.takim === BEN), L = [];
-  L.push({ tur: 'yonetim', gonderen: 'Yönetim kurulu', onem: 1, hafta: lig.oynananHafta, baslik: `Sezonu ${y + 1}. sırada bitirdik`, metin: `${b.P} puan, ${b.G} galibiyet, ${b.B} beraberlik, ${b.M} mağlubiyet. ${BE.sezonHedefCumlesi(lig, BEN, kur)}${o ? ` Sıralama ödülü ${EK.paraYaz(o.gelir, kur.ekonomi)}${o.gider > 0 ? `, tesis ve altyapı gideri ${EK.paraYaz(o.gider, kur.ekonomi)}` : ''}; kasada ${EK.paraYaz(o.kasa, kur.ekonomi)} var.` : ''}` });
+  L.push({ tur: 'yonetim', gonderen: 'Yönetim kurulu', onem: 1, hafta: lig.oynananHafta, baslik: `Sezonu ${y + 1}. sırada bitirdik`, metin: `${b.P} puan, ${b.G} galibiyet, ${b.B} beraberlik, ${b.M} mağlubiyet. ${BE.sezonHedefCumlesi(lig, BEN, kur)}${o ? ` Sıralama ödülü ${EK.paraYaz(o.gelir, kur.ekonomi)}${o.gider > 0 ? `, tesis ve altyapı gideri ${EK.paraYaz(o.gider, kur.ekonomi)}` : ''}; kasada ${EK.paraYaz(o.kasa, kur.ekonomi)} var.` : ''}${(() => { const f = taraftarOzet(); return f && f.sezonForma > 0 ? ` Forma satışından bu sezon ${EK.paraYaz(f.sezonForma, kur.ekonomi)} geldi; taraftar ilgisi ${Math.round(f.v)}/100, ligde ${f.sira}. sırada.` : ''; })()}` });
   const g = (z.gelisim?.satirlar || []).filter(x => x.takim === BEN).map(x => ({ ...x, f: x.yeniReyting - x.eskiReyting })).filter(x => x.f), art = g.filter(x => x.f > 0).sort((p, q) => q.f - p.f), dus = g.filter(x => x.f < 0).sort((p, q) => p.f - q.f), ya = l => l.slice(0, 4).map(x => `${x.ad} ${x.eskiReyting} → ${x.yeniReyting}`).join(', ') + (l.length > 4 ? ` ve ${l.length - 4} oyuncu daha` : '');
   if (g.length) L.push({ tur: 'gelisim', gonderen: 'Teknik ekip', onem: 2, hafta: lig.oynananHafta, baslik: `Gelişim raporu: ${art.length} yükseldi, ${dus.length} düştü`, metin: [art.length && `Yükselenler: ${ya(art)}.`, dus.length && `Düşenler: ${ya(dus)}.`].filter(Boolean).join(' ') });
   GK.kutuyaEkle(lig, L);
@@ -838,3 +861,26 @@ const P = new URLSearchParams(location.search); if (P.has('sifirla')) { localSto
   if (gecti || tazelendi) kaydet(); /* gerçek kulüplere geçiş ve forma tazeleme hemen kayda yazılır */
 }
 export async function sinama() { const r = await import('./olcum/kopru-sinama.js').catch(() => null); if (r) r.kos(); }
+/* 22 Ara 2026 (kullanıcı: forma ve arma "oyunda işe yaramıyor"): taraftar ilgisi + forma satışı özeti. js/lig.js kasayiIsle her hafta
+   t.taraftar ve hareket[].forma yazar; burada yalnız okunur. Taraftar 5-100 arası endeks (kişi sayısı değil). */
+export function taraftarOzet() {
+  const t = lig.takimlar.find(x => x.id === BEN); if (!t) return null;
+  if (!Number.isFinite(Number(t.taraftar)) && EK.taraftarHazirla) EK.taraftarHazirla(lig.takimlar, kur.ekonomi);   /* eski kayıt: ilk hafta işlenmeden de görünsün (kasayiIsle de aynı değeri verirdi) */
+  if (!Number.isFinite(Number(t.taraftar))) return null;
+  const D = lig.kasaDefteri || [], bu = x => (x && (x.hareket || []).find(y => y.takim === BEN)) || {}, sz = lig.sezon || null;
+  const son = D.slice(-1)[0], once = D.slice(-2, -1)[0], sezonForma = D.filter(x => (x.sezon || null) === sz).reduce((a, x) => a + (Number(bu(x).forma) || 0), 0);
+  const sira = [...lig.takimlar].sort((a, b) => (Number(b.taraftar) || 0) - (Number(a.taraftar) || 0)).findIndex(x => x.id === BEN) + 1;
+  const ov = Number(bu(once).taraftar);
+  return { v: Number(t.taraftar), fark: Number.isFinite(ov) ? Math.round((Number(t.taraftar) - ov) * 10) / 10 : 0, sira, n: lig.takimlar.length,
+    haftaForma: Number(bu(son).forma) || 0, sezonForma: Math.round(sezonForma * 1000) / 1000 };
+}
+/* 22 Ara 2026 (kullanıcı: "başarıyla açılan armalar"): oyun içi lig şampiyonluğu sayısı; formanın göğsünde armanın üstünde yıldız olur
+   (gerçek kulüplerdeki şampiyonluk yıldızı gibi, ama yalnız BU oyunda kazanılan lig). */
+export const sampiyonluk = id => (lig.sezonArsivi || []).filter(s => s && s.sampiyon === id).length;
+/* 22 Ara 2026: en uzun galibiyet serisi (arma ödülü 'Defne' için). lig.sonuclar düz ya da hafta hafta dizi olabilir; sezon + hafta sırasıyla. */
+export function enUzunSeri(id) {
+  const L = [], gez = x => { if (Array.isArray(x)) x.forEach(gez); else if (x && typeof x === 'object' && (x.ev === id || x.dep === id) && Number.isFinite(Number(x.evGol)) && Number.isFinite(Number(x.depGol))) L.push(x); };
+  gez(lig.sonuclar || []); L.sort((a, b) => (Number(a.sezon) || 0) - (Number(b.sezon) || 0) || (Number(a.hafta) || 0) - (Number(b.hafta) || 0));
+  let en = 0, s = 0; for (const m of L) { const g = m.ev === id ? Number(m.evGol) > Number(m.depGol) : Number(m.depGol) > Number(m.evGol); s = g ? s + 1 : 0; if (s > en) en = s; }
+  return en;
+}

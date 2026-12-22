@@ -64,6 +64,11 @@ export const VARSAYILAN_EKONOMI = {
   haftalikNetHedef: 0,        // ortalama takım haftada ne kadar kâr etsin
   beraberlikVarsayimi: 0.25,  // gelir beklentisi hesabı için
   eksiKasaSiniri: -20,        // UYGULANMIYOR (24 Kas 2026): hicbir yer okumuyor; borc kademeleri gecerli (borc.js)
+  /* 22 Ara 2026 FORMA SATIŞI + TARAFTAR (kullanıcı: forma ve arma "oyunda işe yaramıyor"; seçimi: forma satışı geliri + taraftar sayısı).
+     PARA NÖTR: haftalık yayın havuzunun formaPay kadarı forma satışına ayrılır, taraftar ilgisine ve kadrodaki yıldıza göre paylaşılır;
+     yayın payları (1 - formaPay) ile çarpılır, Σ(yayın + forma) eskisiyle aynı. formaPay 0 = eski davranış. Taraftar 5-100 arası ENDEKS. */
+  formaPay: 0.15, formaUs: 1.3, formaYildizEsik: 78, formaYildizKat: 0.04,
+  taraftarYeni: 25, taraftarUst: 95, taraftarAlt: 55, taraftarG: 1.6, taraftarB: 0.4, taraftarM: -1, taraftarSira: 0.4, taraftarDonus: 0.03,
 };
 
 /**
@@ -115,7 +120,14 @@ export function piyasaMaasi(oyuncu, ek) {
    yeni kulup piyasa maasi oder. Zammi yalniz kullanici verir; yapay takim vermez. */
 export function maasZamCarpani(oyuncu) {
   /* 22 Ara SÖZLEŞME UZATMA (sozlesme.js): uzatılmış sözleşmenin maaş çarpanı imza zammının yerine geçer (tek kapı: maas()) */
-  const sz = oyuncu && oyuncu.sozlesme; if (sz && sz.yenilendi && Number(sz.carpan) > 0 && Number(sz.carpan) !== 1) return Math.min(3, Math.max(0.5, Number(sz.carpan)));
+  const sz = oyuncu && oyuncu.sozlesme, zc = imzaZammi(oyuncu);
+  /* 22 Ara İMZA SÜRESİ (sozlesme.imzaSecenekleri): imzada seçilen sürenin çarpanı × bu katılışın imza zammı. 'imza' alanı yoksa her şey eskisi gibi */
+  if (sz && sz.imza && Number(sz.carpan) > 0) return Math.min(3, Math.max(0.5, Number(sz.carpan) * zc));
+  if (sz && sz.yenilendi && Number(sz.carpan) > 0 && Number(sz.carpan) !== 1) return Math.min(3, Math.max(0.5, Number(sz.carpan)));
+  return zc;
+}
+/** İkna adımında verilen maaş zammı (yalnız bu katılışa ait; kulüp değişince düşer). Yoksa 1. */
+function imzaZammi(oyuncu) {
   const z = oyuncu && oyuncu.maasZammi;
   if (!z || !(Number(z.carpan) > 1)) return 1;
   if (Number(z.hafta) !== Number(oyuncu.katildigiHafta)) return 1;
@@ -372,3 +384,35 @@ export async function paraAraligiSinamasi() {
   } catch (e) { ok('kaynak taramasi', false, String(e)); }
   return s;
 }
+
+/* 22 Ara 2026 · TARAFTAR + FORMA SATIŞI (ayrıntı: TASARIM-FORMA-ISLEV-22ARA.md). Kayıtta taraftarı olmayan takıma ilk değer verir:
+   kullanıcının yeni kulübü taraftarYeni (FUT gibi zayıf başlangıç), rakipler kadro değeri sırasına göre taraftarUst..taraftarAlt. */
+export function taraftarHazirla(takimlar, ek) {
+  const e = ek || VARSAYILAN_EKONOMI, d = k => sayi(e[k] === undefined ? VARSAYILAN_EKONOMI[k] : e[k], VARSAYILAN_EKONOMI[k]);
+  const L = (takimlar || []).filter(t => t && !t.kullanici), sir = L.map(t => [t, kadroDegeri(t.kadro || [], e)]).sort((x, y) => y[1] - x[1]);
+  sir.forEach(([t], i) => { if (!Number.isFinite(Number(t.taraftarTaban))) t.taraftarTaban = Math.round((d('taraftarUst') - (d('taraftarUst') - d('taraftarAlt')) * (sir.length > 1 ? i / (sir.length - 1) : 0)) * 100) / 100; });
+  for (const t of takimlar || []) if (t && !Number.isFinite(Number(t.taraftar))) t.taraftar = t.kullanici ? d('taraftarYeni') : Number(t.taraftarTaban);
+}
+
+/** Bir haftalık taraftar değişimi: sonuç + sıra; rakip kendi tabanına döner. 5-100 arası. */
+export function taraftarAdim(t, sonuc, sira, n, ek) {
+  const e = ek || VARSAYILAN_EKONOMI, d = k => sayi(e[k] === undefined ? VARSAYILAN_EKONOMI[k] : e[k], VARSAYILAN_EKONOMI[k]);
+  let v = Number(t && t.taraftar); if (!Number.isFinite(v)) v = 50;
+  v += sonuc === 'G' ? d('taraftarG') : sonuc === 'B' ? d('taraftarB') : sonuc === 'M' ? d('taraftarM') : 0;
+  const k = Math.max(1, Math.round(n / 3)), s = Number(sira);
+  if (sonuc && n > 2 && Number.isFinite(s)) { if (s <= k) v += d('taraftarSira'); else if (s > n - k) v -= d('taraftarSira'); }
+  if (t && !t.kullanici && Number.isFinite(Number(t.taraftarTaban))) v += (Number(t.taraftarTaban) - v) * d('taraftarDonus');
+  return Math.round(Math.min(100, Math.max(5, v)) * 100) / 100;
+}
+
+/** Forma satışı havuzunun paylaşımı: ağırlık = taraftar^formaUs × (1 + formaYildizKat × max(0, en iyi reyting - formaYildizEsik)). Toplam = havuz. */
+export function formaPaylari(havuz, takimlar, ek) {
+  const e = ek || VARSAYILAN_EKONOMI, d = k => sayi(e[k] === undefined ? VARSAYILAN_EKONOMI[k] : e[k], VARSAYILAN_EKONOMI[k]), r = {};
+  const L = (takimlar || []).filter(t => t && t.id !== undefined); if (!L.length || !(havuz > 0)) return r;
+  const w = L.map(t => { const yil = Math.max(0, ...(t.kadro || []).map(o => Number(o && o.reyting) || 0)); return Math.pow(Math.max(5, Number(t.taraftar) || 5), d('formaUs')) * (1 + d('formaYildizKat') * Math.max(0, yil - d('formaYildizEsik'))); });
+  const W = w.reduce((x, y) => x + y, 0);
+  L.forEach((t, i) => { r[t.id] = Math.round(havuz * (W > 0 ? w[i] / W : 1 / L.length) * 1000) / 1000; });
+  return r;
+}
+/** formaPay oranı, 0-0,5 arası. */
+export function formaPayOrani(ek) { const e = ek || VARSAYILAN_EKONOMI; return Math.min(0.5, Math.max(0, sayi(e.formaPay === undefined ? VARSAYILAN_EKONOMI.formaPay : e.formaPay, 0))); }

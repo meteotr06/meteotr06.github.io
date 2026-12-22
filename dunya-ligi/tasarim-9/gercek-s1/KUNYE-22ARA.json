@@ -1,7 +1,41 @@
 {
  "tarih": "2026-12-22",
- "not": "kirp = [x, y, en, boy] kaynak oranı; kirpPx = [x0, y0, x1, y1]. İki kaynak da tasarim-8/ham/ içindeki yerel kopyadan (SHA-1 Commons API ile aynı), ağdan indirme yapılmadı. CC BY-SA: atıf zorunlu, türev aynı lisansla paylaşılır.",
+ "not": "kirp = [x, y, en, boy] kaynak oranı; kirpPx = [x0, y0, x1, y1]. İki kaynak da tasarim-8/ham/ içindeki yerel kopyadan (SHA-1 Commons API ile aynı), ağdan indirme yapılmadı. CC BY-SA: atıf zorunlu, türev aynı lisansla paylaşılır. Üçüncü kaynak (Signal Iduna Park, CC0 1.0) Commons 3840 px kopyasından: gercek-s1/aday-22ara/ (KUNYE-ADAY-22ARA.json).",
  "dosyalar": [
+  {
+   "yol": "tasarim-9/gercek-s1/gece-stadi-dortmund.webp",
+   "konu": "gece-stadi (maç girişinin saha kısmı ve gol sahnesi; 22 Ara koda bağlandı)",
+   "baslik": "Signal Iduna Park, Dortmund, Germany (Unsplash).jpg",
+   "yazar": "Marvin Ronsdorf (Unsplash: marvin_ronsdorf)",
+   "lisans": "CC0 1.0",
+   "lisansUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "lisansNot": "Unsplash üzerinde 5 Haziran 2017 öncesi yayın (Commons {{Unsplash}} şablonu, CC0 1.0 Universal). Commons sayfası 'Images from Unsplash (review needed)' gizli kategorisinde: lisans incelemesi henüz yapılmamış.",
+   "sayfa": "https://commons.wikimedia.org/wiki/File:Signal_Iduna_Park,_Dortmund,_Germany_(Unsplash).jpg",
+   "kaynakEn": 6000,
+   "kaynakBoy": 3064,
+   "kaynakSha1": "76128e217eb51222f9d9193cbda965dfa4a0b326",
+   "indirilen": "Commons 3840x1961 küçük kopyası, sha1 e0391ed2ecdebb0750b8470665f44a24dfadc16c: gercek-s1/aday-22ara/gece-stadi_Signal-Iduna-Park-Unsplash_3840.jpg (KUNYE-ADAY-22ARA.json)",
+   "cekim": "2016-09-23",
+   "kamera": "Sony ILCE-6000, 16 mm",
+   "aciklama": "Signal Iduna Park, gece, boş stat, ışıklar açık, kamera orta çizgi hizasında yüksekte",
+   "kirp": [
+    0.046094,
+    0,
+    0.907813,
+    1
+   ],
+   "kirpPx": [
+    177,
+    0,
+    3663,
+    1961
+   ],
+   "kirpNot": "kirp ve kirpPx 3840x1961 indirilen kopyanın pikselinde",
+   "degisiklik": "kırpıldı, 3486x1961 -> 1672x941 küçültüldü; üst kattaki koltuklarla yazılmış kulüp adı GERÇEK koltuk dokusuyla dolduruldu (aynı koltuk sırasından, koltuk aralığının katı kadar yatay kaydırma, ışık düzeyi eşitlendi; 22 Ara akşam, gercek-s1/aday-22ara/harf_doku.py; eski boyama+yumuşatma 3 kat karşıtlıkta harf izi bırakıyordu), balkon panoları ve levha/pano yazıları bulanıklaştırıldı (gercek-s1/aday-22ara/rotus_dortmund.py), WebP q82",
+   "olcum": "sinema.js KARE profili (projektör, çatı çizgisi, tribün, meşale/duman, çim örneği) bu kareden ölçüldü: tasarim-9/_olcum/arka-plan/dortmund-kare-olcum.json",
+   "bayt": 254354,
+   "sha1": "22b7a90ead1552edc1af4b1b8a47e559b35d2bfa"
+  },
   {
    "yol": "tasarim-9/gercek-s1/gece-stadi.webp",
    "konu": "gece-stadi",
@@ -33,7 +67,7 @@
   },
   {
    "yol": "tasarim-9/gercek-s1/mekan/stadium-desktop.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
+   "konu": "stad (maç girişi tüneli dokusu; her havada bu kare, 22 Ara akşamdan beri çiziliyor; hava kopyaları _eski/tunel-gercek-22ara/ içinde)",
    "baslik": "The Tunnel of Hope.jpg",
    "yazar": "Udit Kapoor",
    "lisans": "CC BY-SA 4.0",
@@ -44,7 +78,7 @@
    "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
    "cekim": "2013-09-15",
    "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
+   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82; 22 Ara akşam: zemindeki trafik konisi rötuşla kaldırıldı (karşı duvarın kaçış noktasına göre aynalanmış dokusu), WebP q88",
    "kirp": [
     0,
     0.077614,
@@ -57,12 +91,12 @@
     4000,
     2729
    ],
-   "bayt": 202356,
-   "sha1": "54c3ab71cd914870e2a57521e4050ecf0428cc62"
+   "bayt": 224918,
+   "sha1": "d66280e33567502cf61b55016782fe52a5247924"
   },
   {
    "yol": "tasarim-9/gercek-s1/mekan/stadium-mobile.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
+   "konu": "stad (maç girişi tüneli dokusu; her havada bu kare, 22 Ara akşamdan beri çiziliyor; hava kopyaları _eski/tunel-gercek-22ara/ içinde)",
    "baslik": "The Tunnel of Hope.jpg",
    "yazar": "Udit Kapoor",
    "lisans": "CC BY-SA 4.0",
@@ -73,7 +107,7 @@
    "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
    "cekim": "2013-09-15",
    "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
+   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82; 22 Ara akşam: zemindeki trafik konisi rötuşla kaldırıldı (karşı duvarın kaçış noktasına göre aynalanmış dokusu), WebP q88",
    "kirp": [
     0.306267,
     0,
@@ -86,301 +120,11 @@
     2591,
     2959
    ],
-   "bayt": 166638,
-   "sha1": "7dc3929a22e8eb88aca22ef062d61003ee3e2e94"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-desktop-aksam-acik.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0,
-    0.077614,
-    1,
-    0.844773
-   ],
-   "kirpPx": [
-    0,
-    230,
-    4000,
-    2729
-   ],
-   "bayt": 202356,
-   "sha1": "54c3ab71cd914870e2a57521e4050ecf0428cc62"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-mobile-aksam-acik.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0.306267,
-    0,
-    0.341466,
-    1
-   ],
-   "kirpPx": [
-    1225,
-    0,
-    2591,
-    2959
-   ],
-   "bayt": 166638,
-   "sha1": "7dc3929a22e8eb88aca22ef062d61003ee3e2e94"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-desktop-aksam-sis.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0,
-    0.077614,
-    1,
-    0.844773
-   ],
-   "kirpPx": [
-    0,
-    230,
-    4000,
-    2729
-   ],
-   "bayt": 202356,
-   "sha1": "54c3ab71cd914870e2a57521e4050ecf0428cc62"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-mobile-aksam-sis.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0.306267,
-    0,
-    0.341466,
-    1
-   ],
-   "kirpPx": [
-    1225,
-    0,
-    2591,
-    2959
-   ],
-   "bayt": 166638,
-   "sha1": "7dc3929a22e8eb88aca22ef062d61003ee3e2e94"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-desktop-aksam-yagmur.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0,
-    0.077614,
-    1,
-    0.844773
-   ],
-   "kirpPx": [
-    0,
-    230,
-    4000,
-    2729
-   ],
-   "bayt": 202356,
-   "sha1": "54c3ab71cd914870e2a57521e4050ecf0428cc62"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-mobile-aksam-yagmur.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0.306267,
-    0,
-    0.341466,
-    1
-   ],
-   "kirpPx": [
-    1225,
-    0,
-    2591,
-    2959
-   ],
-   "bayt": 166638,
-   "sha1": "7dc3929a22e8eb88aca22ef062d61003ee3e2e94"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-desktop-gece-sis.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0,
-    0.077614,
-    1,
-    0.844773
-   ],
-   "kirpPx": [
-    0,
-    230,
-    4000,
-    2729
-   ],
-   "bayt": 202356,
-   "sha1": "54c3ab71cd914870e2a57521e4050ecf0428cc62"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-mobile-gece-sis.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0.306267,
-    0,
-    0.341466,
-    1
-   ],
-   "kirpPx": [
-    1225,
-    0,
-    2591,
-    2959
-   ],
-   "bayt": 166638,
-   "sha1": "7dc3929a22e8eb88aca22ef062d61003ee3e2e94"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-desktop-gece-yagmur.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0,
-    0.077614,
-    1,
-    0.844773
-   ],
-   "kirpPx": [
-    0,
-    230,
-    4000,
-    2729
-   ],
-   "bayt": 202356,
-   "sha1": "54c3ab71cd914870e2a57521e4050ecf0428cc62"
-  },
-  {
-   "yol": "tasarim-9/gercek-s1/mekan/stadium-mobile-gece-yagmur.webp",
-   "konu": "stad (tünel dokusu; 6 hava hâli aynı kare)",
-   "baslik": "The Tunnel of Hope.jpg",
-   "yazar": "Udit Kapoor",
-   "lisans": "CC BY-SA 4.0",
-   "lisansUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-   "sayfa": "https://commons.wikimedia.org/wiki/File:The_Tunnel_of_Hope.jpg",
-   "kaynakEn": 4000,
-   "kaynakBoy": 2959,
-   "kaynakSha1": "83ede2758aa26978d3700e9f0648e3cc1fda9138",
-   "cekim": "2013-09-15",
-   "aciklama": "Emirates Stadium oyuncu tüneli, siyah-beyaz (kendi eseri)",
-   "degisiklik": "açıklıktaki marka kutusu (kaynak oranı x .38-.575, y .37-.645: Emirates/Nike yazıları, koltuk arması) güçlü bulanıklaştırılıp parlatıldı (okunmaz ışık), kırpıldı, küçültüldü, WebP q82",
-   "kirp": [
-    0.306267,
-    0,
-    0.341466,
-    1
-   ],
-   "kirpPx": [
-    1225,
-    0,
-    2591,
-    2959
-   ],
-   "bayt": 166638,
-   "sha1": "7dc3929a22e8eb88aca22ef062d61003ee3e2e94"
+   "bayt": 188390,
+   "sha1": "fa0e9d68895e670f26ab392cb4d76dfe2710e2a6"
   }
  ],
- "durum": "22 Ara: dosyalar yerinde ama KODA BAĞLI DEĞİL. Yol değişikliği denendi (golsahne.js, macgiris.js, toren.js, ortam.js, stil.css), WebGL sinemada ikisi de bozuldu ve geri alındı: tünelde duvarlar aynalanıp şerit desene döndü (CEKIM.genis/dik eski karenin açıklığına göre); gece-stadi yüksek açılı maç karesi, zemine yansıtılınca gerçek oyuncular uzuyor, sabit projektör ışıması tribüne düşüyor (CEKIM.saha + sinema.js sabitleri). Kanıt: tasarim-9/_olcum/arka-plan/karsilastir-*.jpg",
+ "durum": "22 Ara akşam: gece-stadi-dortmund.webp KODA BAĞLANDI. golsahne.js (gol sahnesi) ve macgiris.js (maç girişinin saha kısmı) bu kareyi çizer; sinema.js KARE profili (projektör merkezleri, çatı çizgisi, tribün flaş bölgesi, meşale ve duman, çim dokusu örneği) bu kareden ölçüldü, eski sabitler yalnız eski kare için VARSAYILAN profilde kaldı; künye: ekran.js FOTO['sahne-saha']. İmza ve kupa törenleri (toren.js) ile stil.css (.bitti .tv, body>.gol) hâlâ eski yapay kareyi (gercek/gece-stadi.webp) çiziyor. gece-stadi.webp (Camp Nou kırpımı) ve mekan/ tünel kareleri hâlâ KODA BAĞLI DEĞİL: Camp Nou yüksek açılı maç karesi denendi, bozuldu (oyuncular uzuyor, sabit projektör ışıması tribüne düşüyor) ve geri alındı; tünelde duvarlar aynalanıp şerit desene dönüyordu (CEKIM.genis/dik eski karenin açıklığına göre), tünel değişmedi. Kanıt: tasarim-9/_olcum/arka-plan/dortmund-karsilastir-*.jpg (bu geçiş), karsilastir-*.jpg (Camp Nou denemesi)",
  "isikMaskesi": {
   "not": "tünel karesinde marka kutusunun yerine konan ışık maskesi (yapım gereği kesin, açıklıktan ~15 px taşar)",
   "kaynakPx": [

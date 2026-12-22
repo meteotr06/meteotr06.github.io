@@ -1,5 +1,7 @@
 /* Dünya Ligi · tasarim-7 · GÖRSEL — gerçek kumaş forma (21 Ara: parça başına renk); takım kimliği forma (logolar kalktı). Kumaş, kıvrım ve saha gercek/ klasöründeki görsellerden gelir; renk, desen, ad ve numara burada basılır. */
-import { HAT, K, S, anlik, esc, lum, renkFark } from './motor.js';
+import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js';
+import { YAYIN } from './yayin.js';
+import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam } from './armaci.js';
 
 const im = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -30,8 +32,12 @@ export function formaP(fm, R) { const f = { ...FM_VARSAYILAN, ...fm }; return { 
 /* eski kayıt (renk + 12 desen no) yeni tarife: renkler takıma bağlı kalır */
 export const eskidenFm = ds => ({ ...FM_VARSAYILAN, desen: ESKI_DS[ds] || 'duz', kol: ds === 9 ? '2' : null });
 export function pKit(p) { const d = FDESEN.find(x => x[0] === p.desen) || FDESEN[0], kr = !!p.kol && gozFark(p.kol, p.govde) >= 18, ds = d[2] === 0 && kr ? 9 : d[2]; return { a: p.govde, b: d[2] === 0 ? (kr ? p.kol : p.yaka) : p.dr, ds, p }; }
+/* 22 Ara akşam (kullanıcı: "gerçek formaya benzesin, bu sezonki"): ligdeki gerçek kulüpler 2026-27 iç saha formasını parça parça giyer (forma-2627.json: gövde, desen,
+   yaka, manşet, kol, yan panel; kaynaklı). Listede olmayan kulüp eskisi gibi iki renk + desen. Bizim takım kendi tarifini giyer. */
+const FORMA_GERCEK = await fetch('forma-2627.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 export function kit(ki, kl = false) {
   if (!kl && ki === S.biz && K[ki].fm) return pKit(formaP(K[ki].fm, K[ki].renk));
+  const gf = !kl && ki !== S.biz && K[ki].kulup && FORMA_GERCEK[K[ki].kulup]; if (gf && gf.fm) return pKit(formaP(gf.fm, K[ki].renk));
   const [a, b] = K[ki].renk, ds = ki === S.biz ? K[ki].forma ?? 9 : K[ki].desen ?? KULUP_DESEN[ki % 18];
   if (!kl) return { a, b, ds }; const A = KALECI.slice().sort((x, y) => Math.min(renkFark(y, a), renkFark(y, b)) - Math.min(renkFark(x, a), renkFark(x, b)))[0]; return { a: A, b: '#15191d', ds: 0 };
 }
@@ -76,14 +82,19 @@ const katB = {}, KAT = (ar, W, H) => katB[[ar, W]] || (katB[[ar, W]] = (() => {
   const t = W === FW ? kumas[ar] : oku(TABAN, ar * FW, 0, FW, FH, W, H), p = W === FW ? parca[ar] : oku(PARCA, ar * FW, 0, FW, FH, W, H), n = W * H;
   const ss = new Float32Array(n), ek = new Float32Array(n), al = new Uint8Array(n), kl = new Uint8Array(n), yk = new Uint8Array(n), mn = new Uint8Array(n), yn = new Uint8Array(n), dx = new Float32Array(n), dy = new Float32Array(n), ix = [];
   const bw = Math.max(8, Math.round(W / 9)), bh = Math.max(8, Math.round(H * bw / W)), [bc, bg] = tuval(bw, bh); bg.imageSmoothingQuality = 'high'; bg.drawImage(TABAN, ar * FW, 0, FW, FH, 0, 0, bw, bh);
-  const [, ug] = tuval(W, H); ug.imageSmoothingQuality = 'high'; ug.drawImage(bc, 0, 0, W, H); const L = ug.getImageData(0, 0, W, H).data, r = Math.max(1, Math.round(W / 60)), KUV = 46;
+  const [, ug] = tuval(W, H); ug.imageSmoothingQuality = 'high'; ug.drawImage(bc, 0, 0, W, H); const L = ug.getImageData(0, 0, W, H).data, r = Math.max(1, Math.round(W / 60)), KUV = 12;   /* 22 Ara (K-057 desen eriyor): 46 iken kayma 34 px oluyor, desen gövdenin yüzde 2,97 pikselinde kendi üstüne katlanıyordu (ince ve yatay çizgi kopuk, ada); 12 iken iç bölgede katlanma 0, kayma en çok 9 px (_olcum-22ara/orta-k3-gorsel/olc_desen.py) */
   for (let i = 0; i < n; i++) { const j = i * 4; if (!t[j + 3]) continue; const s = t[j] / 255 * 1.15; ss[i] = Math.pow(s, 1.25); ek[i] = Math.max(0, s - .93) * 140 + 5 * (1 - s); al[i] = t[j + 3]; kl[i] = p[j]; yk[i] = p[j + 1]; mn[i] = p[j + 2]; ix.push(i);
     const x = i % W, y = (i / W) | 0, xa = Math.max(0, x - r), xb = Math.min(W - 1, x + r), ya = Math.max(0, y - r), yb = Math.min(H - 1, y + r);
     dx[i] = (L[(y * W + xb) * 4] - L[(y * W + xa) * 4]) / 255 * KUV; dy[i] = (L[(yb * W + x) * 4] - L[(ya * W + x) * 4]) / 255 * KUV; }
-  /* yan panel: koltuk altından aşağı, gövdenin iki kenarından içeri bant (her satırda ortadan dışa doğru gövde biter: saydam ya da kol) */
-  const bant = W * .052, y0 = Math.round(H * .3), y1 = Math.round(H * .34);
-  for (let y = y0; y < H; y++) { const sat = y * W, gv = x => t[(sat + x) * 4 + 3] > 40 && p[(sat + x) * 4] < 128, m = W >> 1; if (!gv(m)) continue; let a = m, b = m; while (a > 0 && gv(a - 1)) a--; while (b < W - 1 && gv(b + 1)) b++; const giris = Math.min(1, (y - y0) / Math.max(1, y1 - y0));
-    for (let x = a; x <= b; x++) { const d = Math.min(x - a, b - x); yn[sat + x] = Math.round(Math.max(0, Math.min(1, bant - d + .5)) * 255 * giris); } }
+  /* yan panel: koltuk altından aşağı, gövdenin iki kenarından içeri bant (her satırda ortadan dışa doğru gövde biter: saydam ya da kol).
+     22 Ara (K-060 yan panel): kenar tam sayı pikselle değil kaplama toplamıyla (kesirli) bulunur ve satırlar arasında yumuşatılır, iç kenar merdiven olmaz;
+     bant başı saydamlıktan belirmez (koltuk altında silik leke), genişliği sıfırdan açılır: üst uç keskin, kol dikişine eğriyle iner. Kol dikişi eskisi gibi (kol pikseline panel boyanmaz). */
+  const bant = W * .052, y0 = Math.round(H * .3), y1 = Math.round(H * .34), EL = new Float32Array(H).fill(NaN), ER = new Float32Array(H).fill(NaN), YS = Math.max(2, Math.round(H / 90)), kap = (sat, x) => (x < 0 || x >= W ? 0 : Math.min(1, t[(sat + x) * 4 + 3] / 255) * (1 - p[(sat + x) * 4] / 255));
+  for (let y = y0; y < H; y++) { const sat = y * W, gv = x => t[(sat + x) * 4 + 3] > 40 && p[(sat + x) * 4] < 128, m = W >> 1; if (!gv(m)) continue; let a = m, b = m; while (a > 0 && gv(a - 1)) a--; while (b < W - 1 && gv(b + 1)) b++;
+    let sa = 0, sb = 0; for (let k = -3; k <= 2; k++) { sa += kap(sat, a + k); sb += kap(sat, b - k); } EL[y] = a + 3 - sa; ER[y] = b - 2 + sb; }
+  for (let y = y0; y < H; y++) { if (EL[y] !== EL[y]) continue; let ua = 0, ub = 0, na = 0, nb = 0; for (let k = Math.max(y0, y - YS); k <= Math.min(H - 1, y + YS); k++) { if (EL[k] !== EL[k]) continue; if (Math.abs(EL[k] - EL[y]) <= 4) { ua += EL[k]; na++; } if (Math.abs(ER[k] - ER[y]) <= 4) { ub += ER[k]; nb++; } }
+    const ea = ua / na, eb = ub / nb, u = Math.min(1, (y - y0) / Math.max(1, y1 - y0)), w = bant * u * u * (3 - 2 * u), sat = y * W;
+    for (let x = Math.max(0, Math.floor(ea) - 2); x <= Math.min(W - 1, Math.ceil(eb) + 2); x++) { const d = Math.min(x + .5 - ea, eb - x - .5); yn[sat + x] = Math.round(Math.max(0, Math.min(1, w - d + .5)) * Math.min(1, w) * (p[(sat + x) * 4] < 128) * 255); } }
   return { ss, ek, al, kl, yk, mn, yn, dx, dy, ix: Int32Array.from(ix) }; })());
 /* desen örtüsü (0-255): kumaş koordinatında (540 x 624 ölçeğinde) hesaplanır, kıvrım kaymasıyla; kenar yumuşatma bir piksel */
 const mB = new Map();
@@ -140,13 +151,15 @@ const onbellek = new Map();
 function formaBoya(ki, kt, o) {
   const ar = o.arka ? 1 : 0, nm = ki === S.biz && !o.kl && K[ki].numara || {}, [c, g] = tuval(FW, FH); g.drawImage(govdeCiz(kt, ar), 0, 0); const [t, h] = tuval(FW, FH), [renk, kon] = baskiRengi(kt, nm.renk), tip = nm.tip || 0, iki = !tip ? null : [kt.b, kt.a, '#14171A', '#F5F7F7'].find(x => gozFark(x, renk) >= OKU && gozFark(x, kt.a) >= 20) || (lum(renk) > .4 ? '#14171A' : '#F5F7F7');
   if (ar) { if (o.ad) yaz(h, o.ad.toLocaleUpperCase(o.dil === 'en' ? 'en-US' : 'tr-TR'), FW / 2, 138, 54, renk, kon, 232, 9); if (o.no) yaz(h, String(o.no), FW / 2, o.ad ? 282 : 262, o.ad ? 226 : 268, renk, kon, 250, 0, tip, iki); }
-  else if (o.no) yaz(h, String(o.no), FW / 2, 282, 120, renk, kon, 160);   /* 21 Ara gece: göğüste arma yok (logolar kalktı) */
+  else { if (o.no) yaz(h, String(o.no), FW / 2, 282, 120, renk, kon, 160);
+    /* 22 Ara akşam (kullanıcı: "göğüste arma olsun"): sol göğüs (bakana göre sağ), yakanın altı. Kıvrım gölgesi aşağıda üstüne düşer. Gerçek logo kare (60), özgün arma 56 x 65 */
+    const a = o.armaYok ? null : gogus(ki, kt); if (a) { const w = (a.en === 1 ? 60 : 56) * (a.olcek || 1), y = 160; h.save(); h.shadowColor = 'rgba(0,0,0,.28)'; h.shadowBlur = 2; h.shadowOffsetY = 1; h.drawImage(a.im, 362 - w / 2, y - w * a.en / 2, w, w * a.en); h.restore(); const ys = yildizSay(ki, o); if (ys) yildizCiz(h, ys, 362, y - w * a.en / 2 - 11); } }
   h.globalCompositeOperation = 'source-atop'; h.globalAlpha = .9; h.drawImage(golge[ar], 0, 0); g.drawImage(t, 0, 0); return c;
 }
 /* canlı önizleme: kodlama yok, doğrudan verilen tuvale */
 export function formaTuval(cv, ki, o = {}) { const c = formaBoya(ki, o.kt || kit(ki, o.kl), o), w = o.w || FW, h = Math.round(FH * w / FW); if (cv.width !== w) { cv.width = w; cv.height = h; } const g = cv.getContext('2d'); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h); return cv; }
 export function formaUrl(ki, o = {}) {
-  const kt = o.kt || kit(ki, o.kl), ar = o.arka ? 1 : 0, w = o.w || 320, nm = ki === S.biz && K[ki].numara, an = [ki, kt.a, kt.b, kt.ds, kt.p ? JSON.stringify(kt.p) : '', ar, o.ad || '', o.no || '', w, nm ? nm.tip + (nm.renk || '') : ''].join('|'); if (onbellek.has(an)) return onbellek.get(an);
+  const kt = o.kt || kit(ki, o.kl), ar = o.arka ? 1 : 0, w = o.w || 320, nm = ki === S.biz && K[ki].numara, an = [ki, kt.a, kt.b, kt.ds, kt.p ? JSON.stringify(kt.p) : '', ar, o.ad || '', o.no || '', w, nm ? nm.tip + (nm.renk || '') : '', ar || o.armaYok ? '' : gogusAn(ki)].join('|'); if (onbellek.has(an)) return onbellek.get(an);
   const c = formaBoya(ki, kt, o);
   const oH = Math.round(FH * w / FW), [s, z] = tuval(w, oH); z.imageSmoothingQuality = 'high'; if (w < FW / 2.2) { const [u, v] = tuval(FW / 2, FH / 2); v.imageSmoothingQuality = 'high'; v.drawImage(c, 0, 0, FW / 2, FH / 2); z.drawImage(u, 0, 0, w, oH); } else z.drawImage(c, 0, 0, w, oH);
   const url = s.toDataURL('image/webp', .9); if (onbellek.size > 260) onbellek.delete(onbellek.keys().next().value); onbellek.set(an, url); return url;
@@ -168,5 +181,50 @@ export const klMi = p => HAT[p.mevki] === 'KL';
 /* ---------- KİMLİK (21 Ara gece). Kullanıcı: "logolar çöp, hepsini sil" → üçü de kalktı (çizilen armalar, gerçek kulüp logoları, oyunun logosu);
    dosyalar ham-indirme/eski-gorunus-21ara/ altında. Logo olan her yerde TAKIMIN İÇ SAHA FORMASI görünür (kullanıcı seçti). Göğüste arma yok.
    Logolar sonra yeniden ve çok sayıda yapılacak (karar: "100000 tane de olsa yenisini ekle, kusursuz"). */
-export const armaUrl = ki => formaUrl(ki, { w: 220 });
-export const arma = (ki, cls = '') => `<img class="arma kimlik ${cls}" src="${armaUrl(ki)}" alt="${esc(K[ki].ad)}" draggable="false">`;
+/* ---------- ARMA (22 Ara akşam, kullanıcı: "PC'de gerçek, telefonda yeni"; "takımları tanıtmıyor") ----------
+   Yerel oyunda kulübün GERÇEK logosu: Transfermarkt kimlikli kulüp arma-gercek/<id>.webp (793 kulüp, arşivden geri: ham-indirme/eski-gorunus-21ara/
+   logo-kaldirma-oncesi/kulup-logolari), dünya kulübü ('w-…') arma-dunya/<w- sonrası>.png. Yayında (telefon) gerçek logo YOK (telif, yayin.js; kullanıcı kararı):
+   orada özgün arma gelene kadar forma. Logosu olmayan (kendi takımımız gerçek kulüp seçmediyse, eksik dosya) yine forma.
+   Yayın paketi arma-gercek/ ve arma-dunya/ almaz (araclar/yayin-paketi-9.py YASAK). Ölçüm: _olcum-22ara/karisiklik/arma_olc.py */
+const [LOGO_TM, LOGO_W] = YAYIN ? [new Set(), new Set()] : await Promise.all([
+  fetch('arma-gercek/liste.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).then(L => new Set(L.map(String))).catch(() => new Set()),
+  fetch('arma-gercek/dunya.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).then(L => new Set(L.map(x => `${x}.png`))).catch(() => new Set())]);   /* arma-dunya/liste.json 443 KB yerine 47 KB'lık ad listesi */
+export const logoUrl = ki => {
+  if (YAYIN) return null; const id = String(K[ki]?.kulup || '');
+  if (/^\d+$/.test(id)) return LOGO_TM.has(id) ? `arma-gercek/${id}.webp` : null;
+  if (id.startsWith('w-')) { const f = `${id.slice(2)}.png`; return LOGO_W.has(f) ? `arma-dunya/${f}` : null; }
+  return null;
+};
+/* ÖZGÜN ARMA (armaci.js): kendi takımımız Takımını kur > Arma'da seçtiğini (S.takim.arma → K[biz].arma), öbür kulüpler adlarından türeyen tarifi taşır.
+   Yayında bütün kulüpler; yerelde gerçek logosu olmayanlar. Forma resmi artık kimlik değil (kullanıcı: "telefonda yeni arma"). */
+export const armaTarif = ki => { const k = K[ki]; return { ...(ki === S.biz ? tarifTam(k.arma, k) : kulupTarif(k)), renk: [...k.renk], ad: k.ad }; };
+const ozB = new Map();
+export const ozgunUrl = (ki, w = 220) => { const T = armaTarif(ki), an = JSON.stringify([T, w]); let u = ozB.get(an); if (!u) { u = armaTuval(T, w).toDataURL('image/webp', .92); if (ozB.size > 240) ozB.delete(ozB.keys().next().value); ozB.set(an, u); } return u; };
+export const armaUrl = ki => logoUrl(ki) || ozgunUrl(ki);
+export const arma = (ki, cls = '') => { const u = logoUrl(ki); return `<img class="arma kimlik ${u ? 'logo' : 'ozgun'} ${cls}" src="${u || ozgunUrl(ki)}" alt="${esc(K[ki].ad)}" draggable="false"${u ? ' decoding="async"' : ''}>`; };
+/* göğüs arması: gerçek logo resmi bir kez yüklenir (açılışta ligdeki takımlar önceden, en çok 1,2 sn beklenir); geç gelirse 'dl-arma' olayı ekranı yeniden çizdirir (app.js).
+   Yüklenemeyen logo yerine özgün arma basılır. */
+const LOGO_IM = new Map(); let logoT = 0;
+const logoYukle = u => new Promise(ok => { if (LOGO_IM.has(u)) return ok(); LOGO_IM.set(u, 1); const i = new Image(); i.decoding = 'async';
+  i.onload = () => { LOGO_IM.set(u, i); clearTimeout(logoT); logoT = setTimeout(() => dispatchEvent(new Event('dl-arma')), 80); ok(); }; i.onerror = () => { LOGO_IM.set(u, 2); ok(); }; i.src = u; });
+/* logonun boyalı piksellerinin üçte birinden çoğu formanın göğüs rengine yakınsa (ölçüm: Liverpool kırmızı kuşu kırmızı formada kayboluyordu, fark 1) logo
+   ince açık ya da koyu kontur alır, yama gibi; gerçek formalarda da aynı renkli zeminde arma çerçeveli basılır */
+const KONTUR = new Map();
+function konturlu(im, kt) {
+  const R = PAY[kt.ds] ? [kt.a, kt.b] : [kt.a], an = `${im.src}|${R.join()}`; if (KONTUR.has(an)) return KONTUR.get(an);
+  const N = 64, [, g] = tuval(N, N); g.drawImage(im, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; let top = 0, yak = 0;
+  for (let j = 0; j < d.length; j += 4) { if (d[j + 3] < 128) continue; top++; const h = '#' + [d[j], d[j + 1], d[j + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); if (Math.min(...R.map(r => gozFark(h, r))) < 45) yak++; }   /* eşik 22 → 45: 2026-27 bordo Liverpool formasında kuşun kırmızısı (#DE1A23, Lab farkı ortanca 43,6) ince çizgili logoda silik kalıyordu (göğüs farkı 1,9; ölçüm arma_gogus_olc) */
+  let son = null; if (top && yak / top > .33) { const B = 168, m = 9, [o, og] = tuval(B, B), [sl, sg] = tuval(B, B); sg.drawImage(im, m, m, B - 2 * m, B - 2 * m); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = lum(kt.a) > .45 ? '#14171A' : '#F5F7F7'; sg.fillRect(0, 0, B, B);
+    for (let i = 0; i < 16; i++) { const t = i * Math.PI / 8; og.drawImage(sl, Math.cos(t) * 5.5, Math.sin(t) * 5.5); } og.drawImage(im, m, m, B - 2 * m, B - 2 * m); son = { im: o, en: 1, olcek: B / (B - 2 * m) }; }
+  if (KONTUR.size > 80) KONTUR.delete(KONTUR.keys().next().value); KONTUR.set(an, son); return son;
+}
+function gogus(ki, kt) {
+  const u = logoUrl(ki); if (u) { const v = LOGO_IM.get(u); if (v instanceof HTMLImageElement) return (kt && konturlu(v, kt)) || { im: v, en: 1 }; if (v === undefined) logoYukle(u); if (v !== 2) return null; }
+  return { im: armaTuval(armaTarif(ki), 150), en: ARMA_H / ARMA_W };
+}
+const gogusAn = ki => { const ys = '|y' + yildizSay(ki), u = logoUrl(ki); if (!u) return JSON.stringify(armaTarif(ki)) + ys; const v = LOGO_IM.get(u); return u + (v instanceof HTMLImageElement ? '+' : v === 2 ? 'x' : '-') + ys; };
+/* ŞAMPİYONLUK YILDIZI (22 Ara): oyun içi lig şampiyonluğu başına bir altın yıldız, en çok 5; o.yildiz ölçüm içindir (formaTuval). */
+const yildizSay = (ki, o) => (o && o.yildiz != null ? o.yildiz : Math.min(5, Number(K[ki] && sampiyonluk(K[ki].id)) || 0));
+function yildizCiz(h, n, x, y) { const r = 8, ara = 20; h.save(); h.fillStyle = '#D9B24C'; h.strokeStyle = 'rgba(48,32,6,.6)'; h.lineWidth = 1.3; h.shadowColor = 'rgba(0,0,0,.3)'; h.shadowBlur = 1.5; h.shadowOffsetY = 1;
+  for (let i = 0; i < n; i++) { const cx = x + (i - (n - 1) / 2) * ara; h.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; h.lineTo(cx + Math.cos(a) * q, y + Math.sin(a) * q); } h.closePath(); h.fill(); h.stroke(); } h.restore(); }
+if (!YAYIN) await Promise.race([Promise.all(K.map((_, ki) => { const u = logoUrl(ki); return u ? logoYukle(u) : 0; })), new Promise(r => setTimeout(r, 1200))]).catch(() => 0);

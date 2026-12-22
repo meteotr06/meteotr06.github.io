@@ -5,15 +5,21 @@
    Alan: oyuncu.sozlesme = { son: <son sezonun başlangıç yılı>, carpan: <maaş çarpanı>, yenilendi?: <sezon adı> }.
    Örnek: 2026-27 sezonunda son 2027 → 2027-28 son sezonu, ekranda "2028 yazına kadar".
    KARAR (kaynaksız, işaretli): yaşa göre ilk süre bantları, istek çarpanları, uyarı haftası. Gerçek dünyada sözleşmeler çoğunlukla 1-5 yıl. */
-import { uretec, tohumla } from './simulasyon.js?v=1797931339';
-import { piyasaMaasi } from './ekonomi.js?v=1797931339';
-import { karakter } from './kisilik.js?v=1797931339';
-import { oyuncuBirak } from './waiver.js?v=1797931339';
-import { oynayabilirler } from './ceza.js?v=1797931339';
+import { uretec, tohumla } from './simulasyon.js?v=1797966499';
+import { piyasaMaasi, maas, maasZamCarpani } from './ekonomi.js?v=1797966499';
+import { karakter } from './kisilik.js?v=1797966499';
+import { oyuncuBirak } from './waiver.js?v=1797966499';
+import { oynayabilirler } from './ceza.js?v=1797966499';
 
 export const VARSAYILAN_SOZLESME = {
   acik: true,
-  ilkSure: [[21, 3, 5], [29, 2, 4], [32, 1, 2], [200, 1, 1]],   // KARAR: [yaş üst sınırı, en az, en çok sezon] (bu sezon dahil)
+  /* 22 Ara (E3, ARASTIRMA-22ARA/sozlesme-suresi-imza.md): 17 ve altı bandı eklendi. 18 yaşından küçük en çok 3 yıl GERÇEK KURAL (FIFA RSTP 18.2) [2K];
+     önceden 16-17 yaşındakilere 40'ta 28 kez 4-5 sezon yazılıyordu (ölçüldü). En az 2 KARAR. */
+  ilkSure: [[17, 2, 3], [21, 3, 5], [29, 2, 4], [32, 1, 2], [200, 1, 1]],   // KARAR: [yaş üst sınırı, en az, en çok sezon] (bu sezon dahil)
+  /* İMZADA SÜRE SEÇİMİ (22 Ara). imzaTavan: [yaş üst sınırı, en çok sezon] (bu sezon dahil); 17- 3 ve 18-29 5 GERÇEK KURAL [2K], 30-32 2 ve 33+ 1 KARAR (uzatmayla aynı).
+     imzaSureKat: oyuncunun istediği bitişten her sezon fark maaşı bu oranda değiştirir; yön gerçek [2K], büyüklük KARAR (uzunSure ile aynı). */
+  imzaTavan: [[17, 3], [29, 5], [32, 2], [200, 1]],
+  imzaSureKat: 0.04,
   yenilemeSure: [1, 2, 3],                                       // sunulan uzatma seçenekleri (sezon)
   uyariHafta: 12,                                                // KARAR: son sezonun son 12 haftasında gündemde
   istek: { taban: 1.05, hirsYuksek: 0.15, sadakatYuksek: -0.08, yasli: -0.15, uzunSure: 0.04, moralEsik: 30 },   // KARAR
@@ -38,6 +44,35 @@ export function sozlesmeAl(lig, oyuncu, kurallar) {
   const yil = sezonYili(lig); if (yil === null || !oyuncu) return null;
   const s = oyuncu.sozlesme || ilkSozlesme(oyuncu, yil, kurallar, sayi(lig.oynananHafta, 0) > 0);
   return { son: s.son, carpan: sayi(s.carpan, 1), yenilendi: s.yenilendi || null, kalan: s.son - yil, bitisYazi: (s.son + 1) + ' yazına kadar' };
+}
+/** İMZA SÜRESİ (22 Ara, ARASTIRMA-22ARA/sozlesme-suresi-imza.md 3a-3d): imza adımında seçilebilecek bitişler.
+    En erken: sezon öncesi bu sezonun sonu, sezon içinde gelecek sezonun sonu (KARAR; bugünkü kural: yeni gelen aynı yaz gitmez). En geç: yıl + yaş tavanı − 1.
+    istenen = tembel ilk sözleşmenin bitişi (aralığa kırpılır) ve çarpanı tam 1: dokunulmazsa bugünkü sonuç birebir.
+    Çarpan = 1 + imzaSureKat × (seçilen − istenen), 0,5-3. maas: ekonomi.maas KAPISINDAN, ikna adımında anlaşılan zam dahil (imzadan sonra ödenecek sayının aynısı).
+    @returns {{istenen:number, enErken:number, enGec:number, tavan:number, not:string|null, secenek:{son:number, carpan:number, maas:number, bitisYazi:string}[]}|null} */
+export function imzaSecenekleri(lig, oyuncu, kurallar, { zam = 0 } = {}) {
+  const yil = sezonYili(lig); if (yil === null || !oyuncu || !sozlesmeAcikMi(kurallar)) return null;
+  const a = sozlesmeAyar(kurallar), yas = sayi(oyuncu.yas, 25), orta = sayi(lig.oynananHafta, 0) > 0, T = a.imzaTavan || VARSAYILAN_SOZLESME.imzaTavan;
+  const tv = (T.find(x => yas <= x[0]) || T[T.length - 1])[1], enErken = orta ? yil + 1 : yil, enGec = Math.max(enErken, yil + tv - 1);
+  const istenen = Math.min(enGec, Math.max(enErken, ilkSozlesme(oyuncu, yil, kurallar, orta).son)), kat = sayi(a.imzaSureKat, 0.04), e = (kurallar && kurallar.ekonomi) || {};
+  const zc = Number(zam) > 0 ? Math.round((1 + Number(zam)) * 100) / 100 : 0, imza = lig.sezon || String(yil), secenek = [];
+  for (let son = enErken; son <= enGec; son++) {
+    const carpan = Math.round(Math.min(3, Math.max(0.5, 1 + kat * (son - istenen))) * 100) / 100;
+    /* önizleme: aynı maas() kapısı; katılış işareti imzadan sonrakiyle aynı ilişkide (zam bu katılışa ait) */
+    const hayali = Object.assign({}, oyuncu, { sozlesme: { son, carpan, imza }, katildigiHafta: -1, katildigiSezon: '__imza__', maasZammi: zc ? { carpan: zc, hafta: -1, sezon: '__imza__' } : null });
+    secenek.push({ son, carpan, maas: maas(hayali, e), bitisYazi: (son + 1) + ' yazına kadar' });
+  }
+  const not = yas <= 17 ? 'On sekiz yaşından küçük oyuncu en çok 3 sezon imzalar.' : tv === 1 ? `${yas} yaşında yalnız tek sezon imzalar.` : tv < 5 ? `${yas} yaşında en çok ${tv} sezon imzalar.` : null;
+  return { istenen, enErken, enGec, tavan: tv, not, secenek };
+}
+/** İmzada seçilen bitişi yazar: yalnız insan takımına, yalnız imzaSecenekleri'nin sunduğu bitişle. 'yenilendi' YAZILMAZ (o alan bu sezon uzatmayı kapatır). */
+export function imzaSozlesmesiYaz(lig, takimId, oyuncuId, son, kurallar) {
+  const t = (lig.takimlar || []).find(x => x.id === takimId), o = t && (t.kadro || []).find(x => x.id === oyuncuId);
+  if (!o) return { tamam: false, sebep: 'Oyuncu kadroda değil.' }; if (!insanMi(t)) return { tamam: false, sebep: 'Yapay takımlarda sözleşme tutulmaz.' };
+  const s = imzaSecenekleri(lig, o, kurallar); if (!s) return { tamam: false, sebep: 'Sözleşme kuralı kapalı ya da sezon bilinmiyor.' };
+  const x = s.secenek.find(q => q.son === Number(son)); if (!x) return { tamam: false, sebep: 'Bu bitiş sunulmadı.' };
+  o.sozlesme = { son: x.son, carpan: x.carpan, imza: lig.sezon || String(sezonYili(lig)) };
+  return { tamam: true, son: x.son, carpan: x.carpan, bitisYazi: x.bitisYazi };
 }
 /** Kullanıcının (ve çevrimiçinde insan yönetimli) takımlarının oyuncularına sözleşme yazar. Bot takımlara yazmaz. */
 export function sozlesmeHazirla(lig, kurallar) {
@@ -88,7 +123,8 @@ export function sozlesmeSezonu(lig, kurallar) {
       const ilk = sayi(((kurallar || {}).kadro || {}).ilkOnbir, 11), oyn = oynayabilirler(lig, (t.kadro || []).filter(x => x && x.id !== o.id)).length;
       const b = oyn < ilk ? { tamam: false, sebep: `Cezası yeni sezona geçen oyuncular sayılınca ilk 11 çıkmaz (sahaya çıkabilecek ${oyn} kişi kalırdı).` } : oyuncuBirak(lig, t.id, o.id, kurallar);
       if (b.tamam) sonuc.ayrilan.push({ takim: t.id, id: o.id, ad: o.ad, mevki: o.mevki, yas: o.yas, reyting: o.reyting });
-      else { o.sozlesme = { son: yil, carpan: sayi(o.sozlesme.carpan, 1), yenilendi: lig.sezon || null, zorunlu: true }; sonuc.uzayan.push({ takim: t.id, id: o.id, ad: o.ad, sebep: b.sebep }); }
+      /* 22 Ara (P6): imzada seçilmiş sözleşme (imza alanı) taşınır; yoksa zorunlu uzatmada imza zammı düşerdi (maasZamCarpani imza dalı) */
+      else { o.sozlesme = Object.assign({ son: yil, carpan: sayi(o.sozlesme.carpan, 1), yenilendi: lig.sezon || null, zorunlu: true }, o.sozlesme.imza ? { imza: o.sozlesme.imza } : {}); sonuc.uzayan.push({ takim: t.id, id: o.id, ad: o.ad, sebep: b.sebep }); }
     }
   }
   return sonuc;
@@ -136,6 +172,30 @@ export function sozlesmeSinamasi() {
     const L = { sezon: '2030-31', oynananHafta: 0, takimlar: [{ id: 'ben', kadro: kd }], cezaDefteri: { k12: { kalanMac: 2 }, k11: { kalanMac: 1 } } };
     const KK = { ekonomi: {}, kadro: { ilkOnbir: 11, enAz: 11 } }, r = sozlesmeSezonu(L, KK), kal = L.takimlar[0].kadro, oyn = kal.filter(o => !(L.cezaDefteri[o.id] && L.cezaDefteri[o.id].kalanMac > 0)).length;
     t('S2: 13 kişi, 2 cezalı, hepsinin sözleşmesi bitti → sahaya çıkabilecek en az 11 kalır', oyn >= 11 && r.uzayan.some(x => /Cezası yeni sezona/.test(x.sebep)), JSON.stringify({ kalan: kal.length, oyn, ayrilan: r.ayrilan.length, uzayan: r.uzayan.map(x => x.id + ':' + x.sebep.slice(0, 30)) }));
+  }
+  { /* 22 Ara İMZA SÜRESİ (ARASTIRMA-22ARA/sozlesme-suresi-imza.md 4c T1-T5, T10-T12) */
+    const bas = { sezon: '2030-31', oynananHafta: 0, takimlar: [] }, ort = { sezon: '2030-31', oynananHafta: 5, takimlar: [] }, sonlar = (L, yas) => imzaSecenekleri(L, oy('s' + yas, yas), K).secenek.map(x => x.son).join();
+    const genc17 = [16, 17].flatMap(y => Array.from({ length: 40 }, (_, i) => ilkSozlesme(oy('c' + y + i, y), 2030, K).son - 2030 + 1));
+    t('T5: 16-17 yaş tembel sözleşme 2-3 sezon (18 altı en çok 3 yıl, gerçek kural)', genc17.every(n => n >= 2 && n <= 3) && new Set(genc17).size === 2, genc17.join(''));
+    t('T1: sezon öncesi seçenekler: 17 → 3, 25 → 5, 31 → 2, 34 → 1', sonlar(bas, 17) === '2030,2031,2032' && sonlar(bas, 25) === '2030,2031,2032,2033,2034' && sonlar(bas, 31) === '2030,2031' && sonlar(bas, 34) === '2030', [17, 25, 31, 34].map(y => sonlar(bas, y)).join(' | '));
+    t('T2: sezon içi en erken gelecek sezon; 31 ve 34 yaşta tek seçenek', sonlar(ort, 17) === '2031,2032' && sonlar(ort, 25) === '2031,2032,2033,2034' && sonlar(ort, 31) === '2031' && sonlar(ort, 34) === '2031', [17, 25, 31, 34].map(y => sonlar(ort, y)).join(' | '));
+    const t3 = [19, 25, 31, 34].flatMap(y => Array.from({ length: 40 }, (_, i) => { const o = oy('t' + y + i, y), s = imzaSecenekleri(bas, o, K); return s.istenen === ilkSozlesme(o, 2030, K).son && s.secenek.find(x => x.son === s.istenen).carpan === 1; }));
+    t('T3: istenen bitiş = tembel sözleşme ve çarpanı tam 1 (160 oyuncu)', t3.every(Boolean), t3.filter(x => !x).length + ' tutmayan');
+    const s25 = imzaSecenekleri(bas, oy('g7', 25), K), adim = s25.secenek.every((x, i, L) => !i || Math.abs(x.carpan - L[i - 1].carpan - 0.04) < 1e-9);
+    t('T4a: çarpan her sezon +0,04, 0,5-3 arası', adim && s25.secenek.every(x => x.carpan >= 0.5 && x.carpan <= 3), s25.secenek.map(x => x.carpan).join());
+    const L4 = { sezon: '2030-31', oynananHafta: 0, takimlar: [{ id: 'ben', kadro: [Object.assign(oy('m1', 25), { katildigiHafta: 7, katildigiSezon: '2030-31', maasZammi: { carpan: 1.25, hafta: 7, sezon: '2030-31' } }), oy('m2', 25)] }, { id: 'bot', kadro: [oy('m3', 25)] }] };
+    const [M1, M2] = L4.takimlar[0].kadro, p1 = imzaSecenekleri(L4, M1, K, { zam: 0.25 }), p2 = imzaSecenekleri(L4, M2, K), u1 = p1.secenek[p1.secenek.length - 1], u2 = p2.secenek[0];
+    const y1 = imzaSozlesmesiYaz(L4, 'ben', 'm1', u1.son, K), y2 = imzaSozlesmesiYaz(L4, 'ben', 'm2', u2.son, K);
+    t('T4b: önizleme maaşı = imzadan sonra ekonomi.maas (zamlı en uzun, zamsız en kısa)', y1.tamam && y2.tamam && maas(M1, K.ekonomi) === u1.maas && maas(M2, K.ekonomi) === u2.maas, [maas(M1, K.ekonomi), u1.maas, maas(M2, K.ekonomi), u2.maas].join(' / '));
+    t('T6a: imza yazımı: son seçilen, imza bu sezon, yenilendi YOK', M1.sozlesme.son === u1.son && M1.sozlesme.imza === '2030-31' && !M1.sozlesme.yenilendi, JSON.stringify(M1.sozlesme));
+    t('T8a: sunulmayan bitiş ve yapay takım reddedilir', imzaSozlesmesiYaz(L4, 'ben', 'm2', 2045, K).tamam === false && imzaSozlesmesiYaz(L4, 'bot', 'm3', 2030, K).tamam === false && !L4.takimlar[1].kadro[0].sozlesme);
+    t('T11: en kısa imzadan sonra aynı sezon uzatma kapanmaz', uzatmaIstegi(L4, M2, K, { moral: 60 }).olur === true);
+    const Z = Array.from({ length: 11 }, (_, i) => Object.assign(oy('z' + i, 25), { mevki: i ? 'OS' : 'KL', sozlesme: { son: 2029, carpan: 1 } })); Object.assign(Z[3], { sozlesme: { son: 2029, carpan: 1.08, imza: '2029-30' }, katildigiHafta: 4, katildigiSezon: '2029-30', maasZammi: { carpan: 1.25, hafta: 4, sezon: '2029-30' } });
+    const LZ = { sezon: '2030-31', oynananHafta: 0, takimlar: [{ id: 'ben', kadro: Z }] }; sozlesmeSezonu(LZ, { ekonomi: {}, kadro: { ilkOnbir: 11, enAz: 11 } });
+    t('T12: zorunlu uzatmada imza çarpanı × zam korunur (1,08 × 1,25)', Z[3].sozlesme.zorunlu && Z[3].sozlesme.imza === '2029-30' && Math.abs(maasZamCarpani(Z[3]) - 1.35) < 1e-9, JSON.stringify(Z[3].sozlesme) + ' ' + maasZamCarpani(Z[3]));
+    const eski = o => { const sz = o.sozlesme; if (sz && sz.yenilendi && Number(sz.carpan) > 0 && Number(sz.carpan) !== 1) return Math.min(3, Math.max(0.5, Number(sz.carpan))); const z = o.maasZammi; if (!z || !(Number(z.carpan) > 1)) return 1; if (Number(z.hafta) !== Number(o.katildigiHafta)) return 1; if ((z.sezon || null) !== (o.katildigiSezon || null)) return 1; return Math.min(3, Number(z.carpan)); };
+    const ornek = [{ sozlesme: { son: 2031, carpan: 1.09, yenilendi: '2029-30' } }, { sozlesme: { son: 2030, carpan: 1, yenilendi: '2030-31', zorunlu: true }, katildigiHafta: 2, maasZammi: { carpan: 1.2, hafta: 2, sezon: null } }, { katildigiHafta: 3, katildigiSezon: 'x', maasZammi: { carpan: 1.5, hafta: 3, sezon: 'x' } }, { katildigiHafta: 3, maasZammi: { carpan: 1.5, hafta: 9 } }, {}];
+    t('T10: imza alanı olmayan sözleşmede maaş çarpanı eskisiyle aynı (5 örnek)', ornek.every(o => maasZamCarpani(o) === eski(o)), ornek.map(o => maasZamCarpani(o) + '/' + eski(o)).join(' '));
   }
   t('kapalı kural: hazırlık ve sezon işi boş', sozlesmeHazirla(lig, { sozlesme: { acik: false } }) === 0 && sozlesmeSezonu(lig, { sozlesme: { acik: false } }).ayrilan.length === 0);
   return s;

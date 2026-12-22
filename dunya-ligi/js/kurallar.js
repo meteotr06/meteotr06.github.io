@@ -2,13 +2,13 @@
 // Hicbir kural koda gomulu degildir; hepsi burada ve arayuzden degistirilir.
 // Degisiklikler localStorage'a yazilir, disari JSON olarak verilebilir.
 
-import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=1797931339';
-import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=1797931339';
-import { VARSAYILAN_GELISIM } from './gelisim.js?v=1797931339';
-import { VARSAYILAN_UYUM } from './uyum.js?v=1797931339';
-import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797931339';
-import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=1797931339';
-import { veriTemizle } from './guvenli-veri.js?v=1797931339';
+import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=1797966499';
+import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=1797966499';
+import { VARSAYILAN_GELISIM } from './gelisim.js?v=1797966499';
+import { VARSAYILAN_UYUM } from './uyum.js?v=1797966499';
+import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=1797966499';
+import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=1797966499';
+import { veriTemizle } from './guvenli-veri.js?v=1797966499';
 
 export const VARSAYILAN_KURALLAR = {
   surum: 1,
@@ -107,6 +107,9 @@ export const VARSAYILAN_KURALLAR = {
     orantiliCarpan: 4,       // havuz = takım × kadro × bu kat (en iyi oyuncular)
     enIyiN: 600,
     reytingEnAz: 78,
+    /* K-052 (kullanıcı 21 Ara: 'Yalnız yaşı bilinenler'): yaşı lig dağılımından ÇEKİLMİŞ (doğum tarihi bilinmeyen) 26.663 oyuncu dünyaya girmez.
+       Süzgeç tasarim-9/motor-asil.js havuzAl'da; kayıtlı kadrolardakiler kayıtla kalır. Ölçüm: _olcum-22ara/k052-yasi-bilinen/ */
+    yasiTahminiOyuncular: false,
   },
 
   draft: {
@@ -192,6 +195,11 @@ export const VARSAYILAN_KURALLAR = {
     // 1 = duz ortalama (yildiz erir) · kucuk = yildiz her sey.
     // 0,62 olculerek secildi; bkz. belge/FARK-VE-KARAR.md 4.1
     yildizAgirligi: 0.62,
+    /* 22 Ara (Opus, YUKSEK dogrulamasi): mac onu olasilik kati. Kayittaki guc beklentisi (lambda) motorun urettigi golden ~%9 dusuk; Poisson(lambda)
+       favoriyi kucuk, beraberligi buyuk gosteriyordu. Olcum 1: uretilen gol / gosterilen lambda 1,100 (18.720 mac, kayit basina 1,086-1,129).
+       Olcum 2 (bagimsiz, 22.104 mac): 1,10 ile kalibrasyon hatasi (ECE) 0,0118 -> 0,0070; beraberlik 0,247 -> 0,232, gerceklesen 0,233.
+       YALNIZ gosterim ve beklenen puan (gelenkutusu.macBeklentisi, haber-kapisi, muze, rakiplik); mac uretimi DEGISMEZ. Motor degisirse yeniden olculur. */
+    beklentiKati: 1.10,
     motor: 2,   // 1 klasik · 2 oyuncu oyuncu (motor2.js). K-DL17 (kullanici, 28 Kas 2026): varsayilan 2; kayitli 1 bir kez 2'ye tasinir (asagida GOC)
     macDakika: 90,
     /* 1,35 -> 1,17 (13 Kas 2026, KULLANICI KARARI).
@@ -472,7 +480,7 @@ export const KURAL_BILGI = {
   'uyum.otoDizilis': { ad: "Varsayılan diziliş", tur: "secim", secenekler: [["442", "4-4-2"], ["433", "4-3-3"], ["4231", "4-2-3-1"], ["352", "3-5-2"], ["532", "5-3-2"], ["343", "3-4-3"]], aciklama: "Dizilişi belirsiz ilk on bir bu dizilişe oturtulur. Otomatik diziliş seçimi açıksa en uygun diziliş denenir, bu değer yalnız yedek kalır." },   // js/uyum.js:498
   'uyum.otoDizilisSec': { ad: "Otomatik diziliş seçimi", tur: "evetHayir", aciklama: "Açıkken dizilişi belli olmayan ilk on bir için bütün dizilişler denenir, en yüksek toplam uyum seçilir. Kapalıyken hep varsayılan diziliş kullanılır." },   // js/uyum.js:514
   'kondisyon.etkilenenOzellikler': { ad: "Kondisyondan etkilenen özellikler", tur: "liste", aciklama: "Yorgunluk çarpanıyla çarpılan özellikler (virgülle yaz). Alan eklersen yorgun oyuncu o alanda da zayıflar. Reyting ve değer bilerek yok (maaş bozulmasın)." },   // js/kondisyon.js:1051
-  'kondisyon.antrenmanOrani': { ad: "Yedek sakatlık oranı", tur: "sayi", adim: 0.1, enAz: 0, enCok: 1, aciklama: "Maça çıkmayan oyuncunun haftalık sakatlanma olasılığı, oynayanınkinin bu katıdır. 0 = yedek sakatlanmaz. Büyütürsen yedekler de antrenmanda sakatlanır." },   // js/kondisyon.js:953
+  'kondisyon.antrenmanOrani': { ad: "Yedek sakatlık oranı", tur: "sayi", adim: 0.1, enAz: 0, enCok: 1, aciklama: "Antrenman sakatlığı açıkken yedek her maç haftası onunla sakatlanabilir. Bu ayar yalnız takımın maçı olmayan haftada (ya da o kural 0 iken) maça çıkmayana ek risk verir: maça çıkanınkinin bu katı." },   /* 22 Ara (wf3 denetim antrenman-sakatligi b3): eski metin "0 = yedek sakatlanmaz, buyutursen yedekler de sakatlanir" diyordu; yedek 4b ile zaten sakatlaniyor, cift zar kondisyon.js te kapandi. OLCULDU 22 Ara (motor 2, kondisyon.js cift zar duzeltmesinden sonra): 18 kulupluk kayitli ligde 0,5 ile 8 sezon birebir ayni; 7 kulupluk ligde macsiz takimin oyuncusu 0 ile hic, 0,5 ile haftada 0,018 (92 / 5.040); 4b 0 iken yedek 0 ile hic, 0,5 ile haftada 0,025 (217 / 8.657). Olcum notu kisa metni olmayan kuralda aciklamaya YAZILMAZ: Rehber metni suzgecsiz gosterir. yedek.py, sezon.py */   // js/kondisyon.js:953
   'kondisyon.antrenmanSakatlikOrani': { ad: "Antrenman sakatlığı", tur: "sayi", adim: 0.001, enAz: 0, enCok: 0.05, aciklama: "Her oyuncunun bir haftalık antrenmanda sakatlanma olasılığı (maçta oynayan da, yedek de antrenman yapar). 0,0168 gerçek elit futboldan: 1000 antrenman saatinde 3,4 sakatlık, haftada yaklaşık 5 saat. 3 gün ve altı süren hafif sakatlık maç kaçırtmaz, sayılmaz. Gerçekte sakatlıkların %43 ü antrenmanda olur. 0 = antrenmanda kimse sakatlanmaz. Bütün takımlara aynı kural." },   // js/kondisyon.js antrenmanSakatlikOrani
   'kondisyon.antrenmanSureKat': { ad: "Antrenman sakatlığı süre katı", tur: "sayi", adim: 0.05, enAz: 0.1, enCok: 2, aciklama: "Antrenman sakatlığının süresi, maç sakatlığı süresinin bu katıdır. Gerçekte 0,85 (antrenmanda ortalama 18, maçta 21 gün kayıp)." },   // js/kondisyon.js antrenmanSureKat
   'kondisyon.sureDagilimi': { ad: "Sakatlık süresi bantları", aciklama: "Sakatlığın kaç hafta süreceğini belirleyen bantlar (ad, pay, en az, en çok hafta). Payı büyük banda kaydırırsan o süre sık çıkar. Ekranda salt okunur." },   // js/kondisyon.js:685
@@ -526,8 +534,8 @@ export const KURAL_BILGI = {
     aciklama: 'Eşiğin üstündeki oyuncu bu oranda kazanır. ÖLÇÜLMEDİ.' },
   'antrenman.mevkiAdim': { ad: 'Mevki öğrenme adımı', tur: 'sayi',
     adim: 0.02, enAz: 0, enCok: 1, olculdu: false,
-    aciklama: 'Her seans bu kadar ilerler. 0,12 ile tam öğrenme ~9 seans '
-      + 'sürer. Tam öğrenmede mevki cezası SIFIRLANIR. ÖLÇÜLMEDİ.' },
+    aciklama: 'Her seans bu kadar ilerler. 0,12 ile öğrenme 5 seansta tavana (Mevki öğrenme tavanı, 0,5) varır; '
+      + 'ceza yarıya iner ve tamamen kalkmaz (komşu mevkide ×0,90 → ×0,95).' },   /* 22 Ara (avci kural b1, YUKSEK): eski metin "0,12 ile ~9 seans, tam ogrenmede ceza SIFIRLANIR" diyordu; ilerleme mevkiEnCok 0,5 te kesilir (antrenman.js 568). OLCULDU 22 Ara (motor kosturuldu: kayitli lig kopyasi, her hafta mevki seansi + haftaOynat, 9 hafta): ilerleme 0,12 / 0,24 / 0,36 / 0,48 / 0,50 sonra sabit; katsayi komsu 0,90 -> 0,95, uzak 0,78 -> 0,89, kaleciden sahaya 0,55 -> 0,775 (mevki.py) */
   'antrenman.mevkiEnCok': { ad: 'Mevki öğrenme tavanı', tur: 'sayi',
     adim: 0.05, enAz: 0, enCok: 1, olculdu: false,
     aciklama: 'KULLANICI KARARI: 0,5 — ceza EN FAZLA YARIYA iner, '
@@ -570,7 +578,7 @@ export const KURAL_BILGI = {
   'kondisyon.yasliEsik': { ad: 'Yaşlı eşiği', tur: 'sayi', enAz: 16, enCok: 45,
     aciklama: 'ÖLÇÜLMEDİ — tasarım seçimi.' },
   'kondisyon.yasliEkDusus': { ad: 'Yaşlıya ek düşüş', tur: 'sayi', enAz: 0, enCok: 50,
-    aciklama: 'ÖLÇÜLMEDİ.' },
+    aciklama: 'Yaşlı eşiğindeki ve üstündeki oyuncu her maçta bu kadar fazla yorulur; yaş büyüdükçe artmaz. ÖLÇÜLDÜ 22 Ara 2026 (Oyuncu oyuncu, iki kayıtlı lig kopyası, 8 sezonluk koşular): her hafta 90 dakika oynayanın haftalık net değişimi 30 yaş ve altında −2, 31 yaş ve üstünde görülen her yaşta (41 dahil) −5 (en sık değer, oyuncu-haftaların yüzde 95 ve üstü); ek düşüş yaştan bağımsız, sabit.' },   /* 22 Ara (avci kural b6): kisa metin "esigi gecen her yil icin" diyordu; kondisyon.js 960 yasliEsik ve ustune sabit ekler (sezon.py yas tablosu) */
   'kondisyon.gencEsik': { ad: 'Genç eşiği', tur: 'sayi', enAz: 16, enCok: 45,
     aciklama: 'ÖLÇÜLMEDİ.' },
   'kondisyon.gencEkDinlenme': { ad: 'Gence ek dinlenme', tur: 'sayi', enAz: 0, enCok: 50,
@@ -605,8 +613,10 @@ export const KURAL_BILGI = {
     aciklama: 'Sakat oyuncu haftada normalin bu kadarını toparlar. '
       + 'ÖLÇÜLDÜ: 0,5 ile 50 kondisyon bir haftada 62,5 oluyor '
       + '(normal artış 25, yarısı 12,5).' },
+  'kondisyon.hastalikDonusKondisyonu': { ad: 'Hastalıktan dönüş kondisyonu', tur: 'sayi', enAz: 0, enCok: 100,
+    aciklama: 'TAVAN: hastalıktan iyileşen oyuncu EN ÇOK bu kondisyonla döner, daha düşükse o değerle. Sakatlıktan dönüş ayrı ayardır. TAHMİN: ölçülmedi.' },
   'kondisyon.donusKondisyonu': { ad: 'Dönüş kondisyonu', tur: 'sayi', enAz: 0, enCok: 100,
-    aciklama: 'TAVAN: iyileşen oyuncu EN ÇOK bu kondisyonla döner, '
+    aciklama: 'TAVAN: sakatlıktan iyileşen oyuncu EN ÇOK bu kondisyonla döner, '
       + 'daha düşükse o değerle. ÖLÇÜLDÜ 13 Kas 2026: gerçekleşen '
       + 'ortalama 56,1.' },
   'kondisyon.otomatikRotasyon': { ad: 'Otomatik rotasyon', tur: 'evetHayir',
@@ -616,7 +626,7 @@ export const KURAL_BILGI = {
   'kondisyon.dinlendirmeFarkTavani': { ad: 'Dinlendirme reyting farkı', tur: 'sayi', enAz: 0, enCok: 50,
     aciklama: '0 = sınır yok. >0 ise yedek, dinlendirilecek oyuncudan en çok bu kadar düşük olabilir.' },
   'kondisyon.tabanNormalize': { ad: 'Taban normalize', tur: 'evetHayir',
-    aciklama: 'Açıkken ekranda yazan sakatlık oranı ile oyunun teslim ettiği oran EŞİT olur. Kapatırsan toptan yorgunluk toplamı büyütür.' },
+    aciklama: 'Açıkken yorgunluk, yaş ve yatkınlık riski haftanın ortalamasına bölünür: maçtaki sakatlanmalar Sakatlık oranına yakın kalır, maç kaçırtanlar altıda bir az. Kapatırsan sakatlık beşte bir kadar artar.' },   /* 22 Ara Opus (YUKSEK dogrulayicisi, bugunku motor, 14:31 surumunden SONRA, esli 4 kosu 0h x2 + 4h + 5h, her biri 4.320-4.896 takim-mac): acikken mac kaciran 0,343/0,334/0,342/0,334 = orandan yuzde 14-16 az (altida bir); kapaliyken butun sakatlanma +13/+19/+19/+22, mac kaciran +13/+18/+18/+23 (beste bir kadar). Asagidaki ilk olcum eski hastalik.js ile. (avci kural b7): eski metin "ekrandaki oran ile teslim edilen ESIT olur" diyordu; esitlik yalniz oyunda kalinan hafif darbeler de sayilinca tutuyor. OLCULDU 22 Ara (motor 2, iki kayitli lig kopyasi, her biri 8 sezon, esli, kondisyon.js 22 Ara surumu): sakatlikOrani 0,40 iken takim-mac basina butun sakatlanma 0,375 ve 0,391, mac kaciran 0,318 ve 0,331; kapaliyken 0,474 ve 0,484 ve 0,401 ve 0,416 (yuzde 24 ile 27 fazla). sezon.py */
 
   'kadro.enCokKaleci': { ad: 'En çok kaleci', tur: 'sayi', enAz: 1, enCok: 5 },
   'kadro.enCokAyniKulupten': { ad: 'Aynı kulüpten en çok', tur: 'sayi', enAz: 0,
@@ -684,6 +694,30 @@ export const KURAL_BILGI = {
     aciklama: 'Ligin geçmiş şampiyonluklarına göre dağılan pay (Süper Lig 0,11). Henüz şampiyon yoksa eşit dağılır.' },
   'ekonomi.yayinZirvePay': { ad: 'Yayın: zirve payı', tur: 'sayi', adim: 0.01, enAz: 0, enCok: 1,
     aciklama: 'Güncel sırada ilk üçte bire eşit dağılan pay (Süper Lig ilk altı takım, 0,06).' },
+  'ekonomi.formaPay': { ad: 'Forma satışı payı', tur: 'sayi', adim: 0.01, enAz: 0, enCok: 0.5,
+    aciklama: 'Haftalık yayın havuzunun forma satışına ayrılan kısmı. Taraftar ilgisi ve yıldız oyuncuya göre paylaşılır; toplam para değişmez. 0 = forma satışı yok.' },
+  'ekonomi.formaUs': { ad: 'Forma satışı: taraftar üssü', tur: 'sayi', adim: 0.1, enAz: 0, enCok: 3,
+    aciklama: 'Taraftar ilgisinin satışa etkisi. 1 doğrusal, 1’den büyükse kalabalık taraftarlı kulüp daha çok satar.' },
+  'ekonomi.formaYildizEsik': { ad: 'Forma satışı: yıldız eşiği', tur: 'sayi', adim: 1, enAz: 40, enCok: 99,
+    aciklama: 'Bu güçten yüksek oyuncusu olan kulübün forması daha çok satar.' },
+  'ekonomi.formaYildizKat': { ad: 'Forma satışı: yıldız etkisi', tur: 'sayi', adim: 0.01, enAz: 0, enCok: 0.2,
+    aciklama: 'Eşiğin üstündeki her güç puanı için satış artışı (0,04 = puan başına %4).' },
+  'ekonomi.taraftarYeni': { ad: 'Taraftar: yeni kulüp', tur: 'sayi', adim: 1, enAz: 5, enCok: 100,
+    aciklama: 'Kurduğun yeni kulübün başlangıç taraftar ilgisi (5-100).' },
+  'ekonomi.taraftarUst': { ad: 'Taraftar: en büyük rakip', tur: 'sayi', adim: 1, enAz: 5, enCok: 100,
+    aciklama: 'Kadrosu en değerli rakibin başlangıç taraftar ilgisi.' },
+  'ekonomi.taraftarAlt': { ad: 'Taraftar: en küçük rakip', tur: 'sayi', adim: 1, enAz: 5, enCok: 100,
+    aciklama: 'Kadrosu en zayıf rakibin başlangıç taraftar ilgisi.' },
+  'ekonomi.taraftarG': { ad: 'Taraftar: galibiyet', tur: 'sayi', adim: 0.1, enAz: -10, enCok: 10,
+    aciklama: 'Galibiyet haftasında taraftar ilgisinin değişimi.' },
+  'ekonomi.taraftarB': { ad: 'Taraftar: beraberlik', tur: 'sayi', adim: 0.1, enAz: -10, enCok: 10,
+    aciklama: 'Beraberlik haftasında taraftar ilgisinin değişimi.' },
+  'ekonomi.taraftarM': { ad: 'Taraftar: mağlubiyet', tur: 'sayi', adim: 0.1, enAz: -10, enCok: 10,
+    aciklama: 'Mağlubiyet haftasında taraftar ilgisinin değişimi.' },
+  'ekonomi.taraftarSira': { ad: 'Taraftar: sıralama etkisi', tur: 'sayi', adim: 0.1, enAz: 0, enCok: 5,
+    aciklama: 'İlk üçte birdeyken eklenen, son üçte birdeyken düşen haftalık ilgi.' },
+  'ekonomi.taraftarDonus': { ad: 'Taraftar: rakip dönüşü', tur: 'sayi', adim: 0.01, enAz: 0, enCok: 1,
+    aciklama: 'Rakip kulübün taraftarının her hafta kendi tabanına dönme oranı.' },
   'ekonomi.haftalikNetHedef': { ad: 'Haftalık net hedef', tur: 'sayi', adim: 0.1,
     aciklama: 'Yayın ve maç gelirinden maaş çıkınca ortalama takıma haftada kalan para. Sıralama ve ödül parası buna dahil değil.' },
   'ekonomi.beraberlikVarsayimi': { ad: 'Beraberlik varsayımı', tur: 'sayi', adim: 0.05,
@@ -700,6 +734,7 @@ export const KURAL_BILGI = {
   'havuz.orantiliCarpan': { ad: 'Orantılı kat', tur: 'sayi' },
   'havuz.enIyiN': { ad: 'En iyi kaç oyuncu', tur: 'sayi' },
   'havuz.reytingEnAz': { ad: 'En düşük reyting', tur: 'sayi', enAz: 40, enCok: 94 },
+  'havuz.yasiTahminiOyuncular': { gizli: true, ad: 'Doğum tarihi bilinmeyen oyuncular', tur: 'evetHayir', aciklama: 'Kapalıyken yalnız doğum tarihi bilinen oyuncular dünyaya girer: yeni takımlar, rakip kadroları ve pazar. Kayıtlı kadrolardaki oyuncular olduğu gibi kalır.' },
 
   'draft.acik': { ad: 'Draft açık', tur: 'evetHayir' },
   'draft.butceKullan': { ad: 'Draftta bütçe uygulansın', tur: 'evetHayir',
@@ -775,7 +810,7 @@ export const KURAL_BILGI = {
   'borc.kademe3Hafta': { ad: 'Zorunlu satış eşiği (haftalık gider)', tur: 'sayi', adim: 1, aciklama: 'Eksi bakiye bu kadar haftalık gideri aşınca düzeltme süresi başlar.' },
   'borc.sureHafta': { ad: 'Düzeltme süresi (hafta)', tur: 'sayi', adim: 1, aciklama: 'Bu sürede kasa düzelmezse en pahalı oyuncun zorunlu satılır.' },
   'borc.zorlaSatisCarpani': { ad: 'Zorunlu satış fiyatı (değer katı)', tur: 'sayi', adim: 0.05, aciklama: 'Zorunlu satışta oyuncu değerinin bu katına satılır (0,70 = yüzde 70). 24 Kasım 2026 öncesinde bu ayar okunmuyordu.' },
-  'simulasyon.kartDeplasman': { ad: 'Deplasman takımı daha çok kart görür', tur: 'sayi', adim: 0.02, enAz: 0, enCok: 1, aciklama: 'Sıfırda iki takım eşit kart görür. 0,12 ile sarıların yüzde 52 kadarı deplasman takımına çıkar (gerçek liglerde yüzde 53).' },
+  'simulasyon.kartDeplasman': { ad: 'Deplasman takımı daha çok kart görür', tur: 'sayi', adim: 0.02, enAz: 0, enCok: 1, aciklama: 'Yalnız Klasik motorda: sıfırda iki takım aşağı yukarı eşit kart görür. 0,12 ile sarıların yüzde 52 kadarı deplasman takımına çıkar (gerçek liglerde yüzde 53). Oyuncu oyuncu motoru (varsayılan) bu ayarı okumaz; orada deplasman payı sabittir, yüzde 52-53. ÖLÇÜLDÜ 22 Ara 2026 (Klasik, iki kayıtlı lig kopyası, eşli 3.456 maç): 0 ile pay 0,485 ve 0,500, 0,12 ile 0,511 ve 0,528; Oyuncu oyuncu 0,527 ve 0,525 (ayar 0 ya da 0,5 iken 54 maç birebir aynı).' },   /* 22 Ara (avci kural b3): motor 2 bu ayari okumuyor (motor2.js deplasmanKart 1,06 sabit, kopru gecirmez); kablo.py, klasik.py, sezon.py */
   'simulasyon.kartSkor': { ad: 'Geride kalan daha çok kart görür', tur: 'sayi', adim: 0.01, enAz: 0, enCok: 1, aciklama: 'Her gol farkı kartın geride kalan takıma çıkma olasılığını bu kadar artırır. Sıfırda skor kartı etkilemez.' },
   'simulasyon.kirmiziSkor': { ad: 'Kırmızı kart: geride kalma etkisi', tur: 'sayi', adim: 0.02, enAz: 0, enCok: 1, aciklama: 'Geride olan takımda kartın kırmızıya dönme olasılığı her gol için bu kadar artar. Kırmızı gören takım maçların yüzde 23 kadarını kazanır (Gerçekçi lig; gerçek liglerde yüzde 24).' },
   'simulasyon.kirmiziDeplasman': { ad: 'Kırmızı kart: deplasman etkisi', tur: 'sayi', adim: 0.02, enAz: 0, enCok: 1, aciklama: 'Deplasman takımında kartın kırmızıya dönme olasılığı bu kadar artar. Gerçek liglerde tek kırmızılı maçların yüzde 58 kadarında kartı deplasman takımı görür.' },
@@ -845,6 +880,7 @@ export const KURAL_BILGI = {
       + 'davranışı bu ayardan kontrol edilmiyor. ÖLÇÜLDÜ 12 Kas 2026: bu '
       + 'anahtarı hiçbir canlı modül okumuyor; tek cihazda teklifi motorun '
       + 'değerlendirmesi kabul ya da reddediyor.' },
+  'simulasyon.beklentiKati': { gizli: true, ad: 'Maç önü olasılık katı', tur: 'sayi', adim: 0.01, enAz: 0.5, enCok: 2, aciklama: 'Maç öncesi kazanma, beraberlik ve yenilgi yüzdesi gol beklentisinin bu katıyla hesaplanır. Maçı değiştirmez; yüzdeyi motorun ürettiği gollere uydurur. Ölçülerek 1,10 seçildi.' },
   'simulasyon.yildizAgirligi': { ad: 'Yıldız ağırlığı', tur: 'sayi', adim: 0.02,
     enAz: 0.2, enCok: 1,
     aciklama: '1 = düz ortalama (yıldız erir) · küçük = en iyi oyuncu daha çok sayar' },
@@ -853,13 +889,13 @@ export const KURAL_BILGI = {
     aciklama: 'Takım başına maç başına beklenen gol. ÖLÇÜLDÜ 14 Kasım 2026 (1.232 maç, eşleştirilmiş tohum). Motorun ölçek-bağımsız olduğu ayrıca doğrulandı: eşit güçte takımlar reyting 50 ile 90 arasında hep aynı gol sayısını veriyor, yani bu kural kadro gücüne göre kaymıyor. Uzatma dakikaları oyuna girdikten SONRA yeniden tarandı, çünkü uzatma etkin süreyi yüzde 3,3 uzatıyor ve o dakikalar zaman eğiminin en yüksek olduğu yer. 24 Kasım 2026 gerçeklik karnesi (50.034 oyuncu havuzu, 1.960 maç): 1,19 ile ev avantajı 0,26 birlikte maç başına 2,87 gol veriyor (hedef 2,75-2,95). UYARI: tohum aileleri arasında gol ortalaması artı eksi 0,13 oynuyor, yani bu değeri daha ince ayarlamak gürültüye uymak olur.' },
   'simulasyon.firsatEsigi': { ad: 'Kaçan fırsat eşiği', tur: 'sayi', adim: 0.01,
     enAz: 0.25, enCok: 0.45,
-    aciklama: 'Gole dönmeyen bir şut, bu değerin üstünde bir gol '
+    aciklama: 'Yalnız Klasik motorda: gole dönmeyen bir şut, bu değerin üstünde bir gol '
       + 'ihtimaline sahipse maç anlatımına "kaçan fırsat" diye yazılır. '
-      + 'Skoru DEĞİŞTİRMEZ, sadece anlatımı zenginleştirir. ÖLÇÜLDÜ '
-      + '(14 Kasım 2026, 560 maç): 0,30 → 4,04 · 0,32 → 2,62 · '
-      + '0,33 → 1,90 · 0,36 → 0,27 · 0,40 → hiç. Motorun çevirim '
-      + 'değeri 0,39 üzerine çıkmadığı için 0,40 ve üstü sessizce SIFIR '
-      + 'fırsat üretir. Yükseltirken bunu unutma.' },
+      + 'Skoru DEĞİŞTİRMEZ, sadece anlatımı zenginleştirir. Oyuncu oyuncu motoru (varsayılan) '
+      + 'bu ayarı okumaz; orada eşik sabittir ve maçta 1,1 kadar fırsat yazılır. ÖLÇÜLDÜ 22 Ara 2026 '
+      + '(Klasik, iki kayıtlı lig kopyası, eşli 3.456 maç, maç başına fırsat): 0,30 → 4,0 · 0,32 → 2,8 · '
+      + '0,33 → 2,1 · 0,36 → 0,55 · 0,40 → 0,05 · 0,45 → 0,02, yani 14 Kasım notundaki “0,40 ve üstü sıfır” '
+      + 'artık tutmuyor; Oyuncu oyuncu maçta 1,13 ve 1,12, ayar 0,25 ya da 0,40 iken 54 maç birebir aynı.' },   /* 22 Ara (avci kural b4): motor 2 esigi sabit tutuyor (motor2-kopru.js e.xg >= .22), ayari okumuyor; eski egri ve "0,40 ve ustu SIFIR" bayatti (klasik.py, kablo.py, sezon.py) */
   'simulasyon.golZamanEgimi': { ad: 'Gol zamanı eğimi', tur: 'sayi', adim: 0.02,
     enAz: 0, enCok: 0.6,
     aciklama: '0 = goller 90 dakikaya DÜZ dağılır. Büyüdükçe goller '
@@ -938,13 +974,13 @@ export const KURAL_BILGI = {
   'simulasyon.kaleciEtkisi': { ad: 'Kaleci etkisi', tur: 'sayi',
     aciklama: 'Büyük sayı = kalecinin etkisi az' },
   'simulasyon.kartMizacEtkisi': { ad: 'Kart: mizacın payı', tur: 'sayi', adim: 0.05, enAz: 0, enCok: 0.5, olculdu: false,
-    aciklama: 'Mizacı yüksek (çabuk parlayan) oyuncu kartı daha sık görür. Maçtaki kart sayısı değişmez, yalnız kartın kime gittiği. 0 iken mizaç karta etki etmez.' },
+    aciklama: 'Yalnız Klasik motorda: mizacı yüksek (çabuk parlayan) oyuncu kartı daha sık görür; kart sayısı değişmez, yalnız kartın kime gittiği. 0 iken mizacın etkisi yok. Oyuncu oyuncu motoru bu ayarı okumaz.' },   /* 22 Ara (avci kural b5): motor 2 mizaci kart dagitiminda kullanmiyor, kopru gecirmez; metin bunu soylemiyordu. OLCULDU 22 Ara (Klasik, iki kayitli lig kopyasi, esli 3.456 mac): kart gorenin ortalama mizaci 0 ile 9,47 ve 9,31, 0,2 ile 9,68 ve 9,60, 0,5 ile 10,13 ve 10,00; mac basina kart 4,28 ile 4,38 arasinda kaldi; motor 2 de 0 ve 0,5 iken 54 mac birebir ayni (klasik.py, kablo.py) */
   'simulasyon.kartMevkiAgirligi.KL': { ad: 'Kart ağırlığı — kaleci', tur: 'sayi', adim: 0.1 },
   'simulasyon.kartMevkiAgirligi.DEF': { ad: 'Kart ağırlığı — defans', tur: 'sayi', adim: 0.1 },
   'simulasyon.kartMevkiAgirligi.OS': { ad: 'Kart ağırlığı — orta saha', tur: 'sayi', adim: 0.1 },
   'simulasyon.kartMevkiAgirligi.FOR': { ad: 'Kart ağırlığı — forvet', tur: 'sayi', adim: 0.1 },
-  'simulasyon.uzatmaEnAz': { ad: 'Uzatma en az (dakika)', tur: 'sayi', adim: 1, enAz: 0, enCok: 15, aciklama: 'Uzatma en az bu kadar dakika sürer. Gerçek liglerde ikinci yarı uzatması 5 ile 8 dakika arasıdır.' },
-  'simulasyon.uzatmaEnCok': { ad: 'Uzatma en çok (dakika)', tur: 'sayi', adim: 1, enAz: 0, enCok: 20, aciklama: 'Uzatma en çok bu kadar dakika sürer. Toplam gol ve kart değişmez; yalnız daha geç dakikalara yayılır.' },
+  'simulasyon.uzatmaEnAz': { ad: 'Uzatma en az (dakika)', tur: 'sayi', adim: 1, enAz: 0, enCok: 15, aciklama: 'Yalnız Klasik motorda: uzatma en az bu kadar dakika sürer. Gerçek liglerde ikinci yarı uzatması 5 ile 8 dakika arasıdır. Oyuncu oyuncu motoru (varsayılan) bu ayarı okumaz: uzatmayı o yarıdaki gol, kart, sakatlık ve oyuncu değişikliğinden hesaplar (ikinci yarı 2 ile 12, ilk yarı 1 ile 12 dakika). ÖLÇÜLDÜ 22 Ara 2026 (Oyuncu oyuncu, iki kayıtlı lig kopyası, her biri 8 sezon): ikinci yarı ortalama 5,72 ve 5,69, ilk yarı 3,12 ve 3,06 dakika; ayar 6-6 ya da 0-15 iken 54 maçın hiçbiri değişmedi; Klasik motorda 6-6 ile hep 6, 0-15 ile 0 ile 15 arası çekildi.' },   /* 22 Ara (avci kural b2, YUKSEK): motor 2 bu iki ayari okumuyor (motor2-kopru.js gecirmez, motor2.js uzatmayi olaylardan hesaplar); kablo.py, sezon.py, klasik.py */
+  'simulasyon.uzatmaEnCok': { ad: 'Uzatma en çok (dakika)', tur: 'sayi', adim: 1, enAz: 0, enCok: 20, aciklama: 'Yalnız Klasik motorda: uzatma en çok bu kadar dakika sürer. Toplam gol ve kart değişmez; yalnız daha geç dakikalara yayılır. Oyuncu oyuncu motoru (varsayılan) bu ayarı okumaz, uzatmayı maçtaki olaylardan hesaplar. ÖLÇÜLDÜ 22 Ara 2026 (Klasik, iki kayıtlı lig kopyası, eşli 3.456 maç, 3-9 yerine 0-15): gol 2,72 → 2,73 ve 2,68 → 2,68, kart 4,36 → 4,37 ve 4,29 → 4,31, uzatmadaki gol payı yüzde 6,0 → 8,1 ve 7,0 → 8,7.' },   /* 22 Ara (avci kural b2, YUKSEK): motor 2 bu ayari okumuyor; metin artik yalniz Klasik der (klasik.py, kablo.py) */
   'simulasyon.uzatma': { ad: 'Uzatma dakikaları', tur: 'evetHayir',
     aciklama: 'ARTIK UYGULANIYOR (14 Kasım 2026). 12 Kasımda bu kural '
       + 'doğru şekilde "uygulanmıyor" diye işaretliydi: maç süresi yalnız '
@@ -970,23 +1006,24 @@ export const KURAL_BILGI = {
 /* EKRANDA GORUNEN KISA ACIKLAMA (25 Kas 2026, kullanici "arayuz sade olsun"): ekran metni suzgecinden sonra bile 18 aciklama 200 harften uzundu (en uzunu 636) ve
    25 tanesinde olcum notu, tarih, gelistirici dili vardi. `aciklama` KAYITTA KALIR (kanit rozeti ondan okunur); ekran ve rehber `kisa` varsa onu gosterir. */
 export const KURAL_KISA = {
-  'simulasyon.golOrani': 'Takım başına maçta beklenen gol. 1,11 ile maç başına toplam yaklaşık 2,9 gol olur (Gerçekçi lig; Eşit ligde güç farkı küçük olduğu için yaklaşık 2,7); gerçek ligler 2,75 ile 2,95 arası.',   /* K-DL17 28 Kas olculdu MOTOR-2, 2.240'ar mac: Gercekci 2,888 / Esit 2,684 */   /* 28 Kas olculdu, motor-1, 2.240'ar mac: 1,19 iken Esit 2,874 / Gercekci 3,018; 1,11 iken (G-298, kullanici karari) Esit 2,746 / Gercekci 2,795 */
+  'havuz.yasiTahminiOyuncular': 'Kapalıyken yaşı tahmin edilen oyuncular yeni dünyaya ve pazara gelmez; kayıtlı kadrolar değişmez.',
+  'simulasyon.golOrani': 'Takım başına maçta beklenen gol. 1,11 ile maç başına toplam yaklaşık 3,0 gol olur (Gerçekçi lig; Eşit ligde güç farkı küçük olduğu için yaklaşık 2,8); gerçek ligler 2,75 ile 2,95 arası.',   /* 22 Ara (avci kural b8): karne duzeni 8 kulup, motor 2, 1,11; her biri 80 sezon, iki tohum seti ve kontrol: Gercekci 2,978 / 2,970 / 2,973, Esit 2,809 / 2,783 / 2,810; eski uygulamanin havuz dilimiyle 60 sezon 2,989 / 2,818 (ligkur.py) */   /* K-DL17 28 Kas olculdu MOTOR-2, 2.240'ar mac: Gercekci 2,888 / Esit 2,684 */   /* 28 Kas olculdu, motor-1, 2.240'ar mac: 1,19 iken Esit 2,874 / Gercekci 3,018; 1,11 iken (G-298, kullanici karari) Esit 2,746 / Gercekci 2,795 */
   'simulasyon.sakatlikOrani': 'Sakatlık sıklığı. 0,40 ile ölçülen: maçta takım başına 0,35 (üç maçta bir), antrenmanda haftada 0,22; ortalama 4 hafta.',
   'fikstur.evSahibiAvantaji': 'Ev sahibinin güç payı. 0,26 ile ev sahibi maçların yüzde 46 kadarını kazanır (Gerçekçi lig); Premier Ligde tüm zamanlar yüzde 46, son üç sezon yüzde 43.',   /* 29 Kas olculdu MOTOR-2 Gercekci 2 x 2.240 mac: 0,455 / 0,474; 0,18 -> 0,444, 0,12 -> 0,422 (gol 2,87 -> 2,68 duser) */   /* 28 Kas olculdu, motor-1: gol orani 1,19 iken 0,457 / 0,468; 1,11 iken Gercekci 0,455, Esit 0,445 (2.240'ar mac) */
   'antrenman.gelisimYasEsigi': 'Bu yaştan sonra antrenman kazancı düşer. Her oyuncunun kendi eşiği vardır; ayar hepsini aynı miktarda kaydırır.',
   'simulasyon.kartZamanEgimi': 'Kartların maç sonuna doğru yoğunlaşması. 0 ise kartlar bütün dakikalara eşit dağılır; kart sayısı değişmez.',
   'simulasyon.uzatma': 'Açıkken her maça uzatma dakikaları eklenir. Kapalıyken maç tam 90 dakika sürer.',
-  'simulasyon.uzatmaEnAz': 'Uzatma en az bu kadar dakika sürer.',
-  'simulasyon.uzatmaEnCok': 'Uzatma en çok bu kadar dakika sürer. Toplam gol değişmez, gollerin yeri değişir.',
+  'simulasyon.uzatmaEnAz': 'Yalnız Klasik motorda: uzatma en az bu kadar dakika sürer. Oyuncu oyuncu motoru (varsayılan) bu ayarı okumaz; uzatmayı maçtaki olaylardan hesaplar, ikinci yarıda ortalama 5,7 dakika.',   /* 22 Ara (avci kural b2, YUKSEK): motor 2 okumuyor; sezon.py ikinci yari ortalama 5,72 ve 5,69 */
+  'simulasyon.uzatmaEnCok': 'Yalnız Klasik motorda: uzatma en çok bu kadar dakika sürer; toplam gol değişmez, gollerin yeri değişir. Oyuncu oyuncu motoru (varsayılan) bu ayarı okumaz.',   /* 22 Ara (avci kural b2, YUKSEK): motor 2 okumuyor (kablo.py 0/60 satir fark) */
   'tavir.rahatYorgunlukAzaltma': 'Rahat oynanan maçta yorgun oyuncular en çok bu oranda az yorulur. Kondisyonu 95 ve üstü olana faydası yok, 65 ve altında tam.',
   'simulasyon.golZamanEgimi': 'Gollerin maç sonuna doğru yoğunlaşması. 0 ise goller eşit dağılır; toplam gol değişmez.',
   'simulasyon.motor': 'Klasik: yalnız gol, kart ve net fırsat üretir. Oyuncu oyuncu: her pas, şut, faul, değişiklik ve sakatlık ayrı olaydır. Takımların gücü ikisinde de aynı hesaplanır.',
-  'simulasyon.kartDeplasman': 'Sıfırda iki takım eşit kart görür; 0,12 ile sarıların yüzde 52 kadarı deplasman takımına çıkar.',   /* motor-2 olculdu 0,524 / 0,526 */   /* 28 Kas olculdu, motor-1: 8.270 sari, 0,542 (SH 0,006); gercek hedef 0,53 */
+  'simulasyon.kartDeplasman': 'Yalnız Klasik motorda: 0 iken kartlar iki takıma aşağı yukarı eşit dağılır, 0,12 ile sarıların yüzde 52 kadarı deplasmana çıkar. Oyuncu oyuncu motoru bu ayarı okumaz; orada pay sabit, yüzde 52-53.',   /* 22 Ara (avci kural b3): Klasik 0 -> 0,485 / 0,500, 0,12 -> 0,511 / 0,528; motor 2 0,527 ve 0,525 (klasik.py, sezon.py) */   /* motor-2 olculdu 0,524 / 0,526 */   /* 28 Kas olculdu, motor-1: 8.270 sari, 0,542 (SH 0,006); gercek hedef 0,53 */
   'simulasyon.kartSkor': 'Her gol farkı, kartın geride kalan takıma çıkma olasılığını bu kadar artırır.',
   'simulasyon.kirmiziSkor': 'Geride olan takımda kart her gol için bu kadar daha kolay kırmızıya döner.',
   'simulasyon.kirmiziDeplasman': 'Deplasman takımında kart bu kadar daha kolay kırmızıya döner.',
   'simulasyon.kirmiziGolKati': 'Kırmızı kart gören takımın kalan dakikalardaki gol olasılığı bu katla çarpılır (0,65 = yüzde 35 az).',
-  'simulasyon.firsatEsigi': 'Gol olasılığı bu değeri aşan ama gol olmayan şut, anlatıma kaçan fırsat diye yazılır. Skoru değiştirmez. Çok yükseltirsen hiç fırsat yazılmaz.',
+  'simulasyon.firsatEsigi': 'Yalnız Klasik motorda: gol olasılığı bu değeri aşan ama gole dönmeyen şut anlatıma kaçan fırsat diye yazılır; skoru değiştirmez. Oyuncu oyuncu motorunda eşik sabittir: maçta 1,1 kadar fırsat.',   /* 22 Ara (avci kural b4): motor 2 maçta 1,13 ve 1,12 (sezon.py) */
   'simulasyon.kirmiziRakipGolKati': 'Rakibi kırmızı gören takımın kalan dakikalardaki gol olasılığı bu katla çarpılır (1,5 = yüzde 50 fazla).',
   'simulasyon.eksikOyuncuUssu': 'Maça eksik çıkan takım ne kadar zayıflar: 0 ceza yok, 1 oyuncu oranınca (10 kişi yaklaşık yüzde 9), 2 sert.',
   'kondisyon.etkiTaban': 'Yorgunluğun güce etkisi. Küçülttükçe yorgun oyuncu daha çok zayıflar; varsayılanla en yorgun oyuncu gücünün yüzde 91 kadarını kullanır.',
@@ -1013,10 +1050,11 @@ export const KURAL_KISA = {
   'transfer.enCokTransfer': 'Bu ayar kullanılmıyor: sezon başına transfer sayısı sınırsızdır.',
   'simulasyon.formEtkisi': 'Bu ayar kullanılmıyor. Formun etkisi moral ayarlarındadır.',
   'kondisyon.sakatlikKondisyonu': 'Sakatlanan oyuncunun kondisyonu en çok bu olur; zaten düşükse olduğu yerde kalır.',
-  'kondisyon.donusKondisyonu': 'İyileşen oyuncu en çok bu kondisyonla döner.',
+  'kondisyon.donusKondisyonu': 'Sakatlıktan iyileşen oyuncu en çok bu kondisyonla döner.',
+  'kondisyon.hastalikDonusKondisyonu': 'Hastalıktan iyileşen oyuncu en çok bu kondisyonla döner. Tahmin.',
   'kondisyon.sakatDinlenmeOrani': 'Sakat oyuncu haftada normalin bu kadarını toparlar (0,5 = yarısı).',
   'kondisyon.yasliEsik': 'Bu yaştan sonra oyuncu maçta daha çok yorulur.',
-  'kondisyon.yasliEkDusus': 'Yaşlı eşiğini geçen her yıl için ek yorulma.',
+  'kondisyon.yasliEkDusus': 'Yaşlı eşiğindeki ve üstündeki oyuncu her maçta bu kadar fazla yorulur; yaşla artmaz (varsayılanla her hafta 90 dakika oynayan eşiğin altında haftada net 2, eşikte ve üstünde net 5 düşer).',   /* 22 Ara (avci kural b6): eski metin "esigi gecen her yil icin" diyordu; ek yorgunluk sabit (sezon.py yas tablosu: 30 ve alti -2, 31-41 -5) */
   'kondisyon.gencEsik': 'Bu yaşın altındaki oyuncu daha çabuk dinlenir.',
   'kondisyon.gencEkDinlenme': 'Genç eşiğinin altındaki oyuncunun haftalık ek dinlenmesi.',
   'kondisyon.nuksKat': 'Sakatlıktan yeni dönen oyuncunun sakatlanma riski bu katla çarpılır.',

@@ -3,8 +3,8 @@
    hazirlik  : bu macta herkesin gucu x(1+HAZIR_GUC); bedeli kadronun kondisyonu -HAZIR_KOND.
    dinlenme  : kadronun kondisyonu +DIN_KOND (tavan 100).
    Kondisyon etkisi SECILINCE islenir, vazgecince GERCEKTE islenen kadar geri alinir. Kayit lig.haftaPlani = { sezon, hafta, sec, fark:{id:n}, gecmis:[] }. SAF. */
-import { seansYaz, seansSil, antrenmanAyari } from './antrenman.js?v=1797931339';
-import { kondisyonDefteriHazirla, kondisyonAl } from './kondisyon.js?v=1797931339';
+import { seansYaz, seansSil, antrenmanAyari } from './antrenman.js?v=1797966499';
+import { kondisyonDefteriHazirla, kondisyonAl } from './kondisyon.js?v=1797966499';
 
 export const PLAN = { HAZIR_GUC: 0.03, HAZIR_KOND: 3, DIN_KOND: 6 };
 export const SECENEK = ['gelisim', 'hazirlik', 'dinlenme'], OZELLIK = { hiz: 'Hız', hucum: 'Hücum', orta: 'Orta saha', defans: 'Savunma', kaleci: 'Kalecilik' };

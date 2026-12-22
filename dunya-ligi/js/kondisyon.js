@@ -46,12 +46,12 @@
 // degiliz: 15 kisilik kadroda 0,6/mac kadroyu bitirir, projenin kendi
 // notu da "0,15-0,20 tarafinda kalin" diyor (belge/OYUN-SISTEMLERI.md:552).
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797931339';
-import { keskinlikCarpani } from './keskinlik.js?v=1797931339';
-import { cezaliMi } from './ceza.js?v=1797931339';
-import { tdSakatlikKati, tdToparlanmaEki, tdYargiHatasi } from './teknikdirektor.js?v=1797931339';
-import { tavirAyari, yorgunlukPayi, tavirSecimi, tavirAcikMi } from './tavir.js?v=1797931339';
-import { ilkOnbir, takimGucu, uretec, tohumla } from './simulasyon.js?v=1797931339';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=1797966499';
+import { keskinlikCarpani } from './keskinlik.js?v=1797966499';
+import { cezaliMi } from './ceza.js?v=1797966499';
+import { tdSakatlikKati, tdToparlanmaEki, tdYargiHatasi } from './teknikdirektor.js?v=1797966499';
+import { tavirAyari, yorgunlukPayi, tavirSecimi, tavirAcikMi } from './tavir.js?v=1797966499';
+import { ilkOnbir, takimGucu, uretec, tohumla } from './simulasyon.js?v=1797966499';
 
 /**
  * kurallar.js icindeki VARSAYILAN_KURALLAR'a `kondisyon:` anahtari olarak
@@ -152,6 +152,9 @@ export const VARSAYILAN_KONDISYON = {
   sakatlikKondisyonu: 50,  // sakatlanan oyuncunun kondisyon TAVANI — ÖLÇÜLDÜ (ort. 41,2)
   sakatDinlenmeOrani: 0.5, // sakat haftada normalin yarisi toparlar — ÖLÇÜLDÜ (50 -> 62,5)
   donusKondisyonu: 60,     // iyilesen oyuncunun kondisyon TAVANI — ÖLÇÜLDÜ (ort. 56,1)
+  /* K-024 (22 Ara, Opus): hastaliktan donus AYRI tavan. Hastalik sakatlik degildir (nuks ve bolge zaten acilmiyor); 60 tavani hastaliktan
+     donenlerin 88/90'inda kondisyonu tam 60'a kesiyordu (~35 puan kayip, YUKSEK dogrulayicisi). 75 TAHMIN: kaynakli olcum yok. */
+  hastalikDonusKondisyonu: 75,   // hastaliktan iyilesen oyuncunun kondisyon TAVANI — TAHMİN
 
   // --- ROTASYON ---
   // ÖLÇÜLDÜ: simulasyon.js/ilkOnbir() kondisyonu GORMUYOR — kendi icinde
@@ -894,6 +897,10 @@ export function kondisyonHaftasiniIsle(lig, kurallar, haftaSonuclari, macOncesi)
   tumOyuncular.sort((x, y) => kimlikSirasi(x.o.id, y.o.id));
 
   const iyilesenler = [];
+  /* 22 Ara (B3, donus haftasi): 2. adimda iyilesen oyuncu (kalanHafta 0) ayni hafta 4. adimin eski yolunda ya da 4b antrenman
+     cekilisinde yeniden sakatlanabiliyor; iki celisen ileti cikiyordu ('X iyilesti · kondisyon 60' + 'X sakatlandi · N hafta yok',
+     gercek kondisyon 50). Yeniden sakatlanan iyilesme listesinden cikar, sakatlik kaydi donusHaftasi ile isaretlenir. Zar ve olasilik ayni. */
+  const iyilesmeyiGeriAl = id => { const i = iyilesenler.findIndex(x => x.id === id); if (i < 0) return false; iyilesenler.splice(i, 1); return true; };
   // Bu hafta SAGLAM baslayip nuks sayaci tasiyan oyuncular; sayaclari
   // sakatlik cekilisinden SONRA azaltilir (asagidaki 5. adim).
   const nuksluBaslayan = [];
@@ -936,14 +943,15 @@ export function kondisyonHaftasiniIsle(lig, kurallar, haftaSonuclari, macOncesi)
         + sayi(a.dinlenmeArtisi, 0) * sayi(a.sakatDinlenmeOrani, 0), a);
       if (k.kalanHafta === 0) {
         // Iyilesen oyuncu TAM FIT donmez ve bir sure nuks riski tasir.
-        k.kondisyon = kirp(Math.min(k.kondisyon, sayi(a.donusKondisyonu, 60)), a);
+        /* K-024: hastaliktan donen AYRI tavanla (hastalikDonusKondisyonu); sakatliktan donen donusKondisyonu ile */
+        k.kondisyon = kirp(Math.min(k.kondisyon, k.bant === 'hastalık' ? sayi(a.hastalikDonusKondisyonu, sayi(a.donusKondisyonu, 60)) : sayi(a.donusKondisyonu, 60)), a);
         /* 22 Ara: hastalik sakatlik degildir — nuks ve bolge riski acilmaz (hastalik.js) */
         if (k.bant !== 'hastalık') { k.nuksKalan = Math.max(0, Math.round(sayi(a.nuksHaftasi, 0)));
         if (k.bolge) k.bolgeKalan = 8; }
         iyilesenler.push({ id: o.id, ad: o.ad, takim: takim.id,
           kondisyon: Math.round(k.kondisyon), sure: Number.isInteger(k.toplamHafta) && k.toplamHafta > 0 ? k.toplamHafta : undefined });   // 26 Kas: gelen kutusu 'N hafta sonra' (motor etkisi 0)
       }
-      continue;   // sakat oyuncu ne oynadi ne dinlendi; yeni sakatlik da cekilmez
+      continue;   /* sakat oyuncu ne oynadi ne dinlendi. 22 Ara (B3): hala sakat olan (kalanHafta > 0) 4. adimda cekilmez; bu hafta iyilesen (0) antrenman cekilisine girer, yeniden sakatlanirsa iyilesmeyiGeriAl */
     }
 
     // NUKS SAYACI BURADA AZALTILMIYOR — bilerek. Eskiden tam burada
@@ -982,6 +990,8 @@ export function kondisyonHaftasiniIsle(lig, kurallar, haftaSonuclari, macOncesi)
   // oyuncu basina tohum kullaniyordu; ayni kalip.
   const yeniSakatlar = [];
   const antrenman = Math.max(0, sayi(a.antrenmanOrani, 0));
+  /* 22 Ara (gizli cift zar): 4b antrenman sakatligi orani 4. adimdan ONCE tanimli; eski yedek yolu da okur (asagida). Formulun aciklamasi 4b basinda. */
+  const antOran = Math.max(0, sayi(a.antrenmanSakatlikOrani, 0)) * sakatlikTabani(kurallar) / 0.40;
 
   // NORMALIZE CARPANI (yalnizca kondisyon.tabanNormalize acikken isler):
   // o hafta sahaya cikanlarin GERCEK ortalama carpani. Haftanin butun
@@ -996,7 +1006,11 @@ export function kondisyonHaftasiniIsle(lig, kurallar, haftaSonuclari, macOncesi)
     if (!k || k.kalanHafta > 0) continue;        // zaten sakat
     const sahada = oynayan.has(String(o.id));
     const macOynadi = sahada && macaCikanTakim.has(takim.id);
-    if (!macOynadi && antrenman <= 0) continue;  // antrenman kapali: yedek sakatlanmaz
+    /* 22 Ara (gizli cift zar; eski yorum: antrenman kapali, yedek sakatlanmaz): antrenmanOrani > 0 iken yedek bu ESKI yoldan VE 4b den iki ayri zar
+       aliyordu, ikisi de antrenmanda sakatlandi yaziyor (antrenmanOrani 1, 12 sezon olcumu: yedek haftada 844/13718 = %6,2, oynayan 1282/93812 = %1,4;
+       sonra yedek 212/13901 = %1,5 · _olcum-22ara/kondisyon/olc_kondisyon.py). 4b o oyuncuyu kapsiyorsa
+       (takimi o hafta maca cikti, oran > 0) eski yol zar atmaz; yalniz o hafta maci olmayan takimda isler. antrenmanOrani 0 (varsayilan): degisiklik yok. */
+    if (!macOynadi && (antrenman <= 0 || (antOran > 0 && macaCikanTakim.has(takim.id)))) continue;
     if (macOynadi && m2Takim.has(takim.id)) {
       const x = m2Sakat[o.id], sr = x ? sakatlikHaftasi(x, kurallar) : null; if (!sr || !sr.hafta) continue;
       /* K-DL17 (28 Kas 2026): motor-2 varsayilan olunca sakatlik kaydinda dokum YOKTU (TD ve antrenman katinin kullanildigi gorunmuyordu;
@@ -1033,11 +1047,15 @@ export function kondisyonHaftasiniIsle(lig, kurallar, haftaSonuclari, macOncesi)
       k.bant = sure.bant;
       k.sakatlikSayisi = (k.sakatlikSayisi || 0) + 1;
       k.kondisyon = kirp(Math.min(k.kondisyon, sayi(a.sakatlikKondisyonu, 50)), a);
+      /* 22 Ara (bayat nuks penceresi): bu yolun sakatligi bolge yazmaz. Eski mac bolgesi kalirsa donuste (2. adim) 8 haftalik pencere
+         ESKI bolgeyle yeniden aciliyor, motor-2 orada 'nuks' sayip gunu x1,2 yapiyordu. Motor-2 yolu gibi: son sakatligin bolgesi (burada yok). */
+      k.bolge = null; k.bolgeCins = null; k.bolgeKalan = 0;
+      const donus = iyilesmeyiGeriAl(o.id);
       yeniSakatlar.push({
         id: o.id, ad: o.ad, mevki: o.mevki, takim: takim.id,
         hafta: k.kalanHafta, bant: sure.bant,
         sebep: macOynadi ? 'maçta sakatlandı' : 'antrenmanda sakatlandı',
-        olasilik: dokum.p, dokum,
+        olasilik: dokum.p, dokum, donusHaftasi: donus || undefined,
       });
     }
   }
@@ -1046,7 +1064,7 @@ export function kondisyonHaftasiniIsle(lig, kurallar, haftaSonuclari, macOncesi)
   // Macta sakatlanan zaten sakat (kalanHafta > 0) ve atlanir. Tohum ayri: mac cekilisinin sonucu bit ayni kalir.
   /* Sakatlik orani ayari (simulasyon.sakatlikOrani) BUTUN sakatliklari olcekler: 0 yazan kimseyi sakatlamasin, 2 kat yazan iki kat gorsun.
      0,0143 varsayilan taban 0,40 ile olculdu (kurallar.js VARSAYILAN_KURALLAR.simulasyon.sakatlikOrani). */
-  const antOran = Math.max(0, sayi(a.antrenmanSakatlikOrani, 0)) * sakatlikTabani(kurallar) / 0.40;
+  /* 22 Ara: antOran tanimi 4. adimdan once (yukarida); deger ve formul ayni. */
   if (antOran > 0) {
     const antKat = Math.max(0, sayi(a.antrenmanSureKat, 0.85));
     const ant = (kurallar && kurallar.antrenman) || {}, onl = ant.onleme, tdK = new Map();
@@ -1066,8 +1084,10 @@ export function kondisyonHaftasiniIsle(lig, kurallar, haftaSonuclari, macOncesi)
       k.kalanHafta = nuksSuresi(sure.hafta, k.nuksKalan, a, rast);
       k.toplamHafta = k.kalanHafta; k.bant = sure.bant; k.sakatlikSayisi = (k.sakatlikSayisi || 0) + 1;
       k.kondisyon = kirp(Math.min(k.kondisyon, sayi(a.sakatlikKondisyonu, 50)), a);
+      k.bolge = null; k.bolgeCins = null; k.bolgeKalan = 0;   /* 22 Ara (bayat nuks penceresi): antrenman sakatligi bolgesiz; eski bolgenin penceresi donuste acilmaz */
+      const donus = iyilesmeyiGeriAl(o.id);   /* 22 Ara (B3): ayni hafta iyilesen yeniden sakatlandi -> tek ileti */
       yeniSakatlar.push({ id: o.id, ad: o.ad, mevki: o.mevki, takim: takim.id, hafta: k.kalanHafta, bant: sure.bant,
-        sebep: 'antrenmanda sakatlandı', antrenman: true, gun, olasilik: yuvarla(p) });
+        sebep: 'antrenmanda sakatlandı', antrenman: true, gun, olasilik: yuvarla(p), donusHaftasi: donus || undefined });
     }
   }
 
@@ -1752,7 +1772,7 @@ export function sezonuSifirla(lig, kurallar) {
 
 /**
  * BAGIMSIZ SINAMA (K-22). Tarayici konsolunda kosturulur:
- *   import('./js/kondisyon.js?v=1797931339').then(m => console.table(m.kondisyonSinamasi().satirlar))
+ *   import('./js/kondisyon.js?v=1797966499').then(m => console.table(m.kondisyonSinamasi().satirlar))
  *
  * DONUS: { tumu, gecti, basarisiz, satirlar } — js/gelisim.js gelisimiSina
  * ile AYNI bicim. Her satir { ad, beklenen, gercek, gecti, not }.
@@ -2360,6 +2380,8 @@ export function kondisyonSinamasi() {
   ligH.takimlar[0].kadro[5].yas = 30;  kd('T0-05', 50);    // yedek, orta yas
   kd('T0-06', 50, { kalanHafta: 2 });                      // yedek, sakat
   kd('T0-10', 50, { kalanHafta: 1 });                      // yedek, sakat, bu hafta iyilesir
+  kd('T1-01', 90, { kalanHafta: 1, bant: 'hastalık' });   // K-024: hasta, bu hafta iyilesir
+  kd('T1-05', 90, { kalanHafta: 1 });                      // K-024 karsilastirma: ayni kondisyonda sakat, bu hafta iyilesir
   haftaIsleYardimci(ligH, K0, 1);
   const dh = ligH.kondisyonDefteri.oyuncu;
   bak('hafta · 25 yasinda oynayan: 100 -> 98 (K-DL18)', 98, dh['T0-13'].kondisyon, 'macDususu 12 - oynayanToparlanma 10 = net 2 (K-DL18, eski kural 100 -> 88).');
@@ -2372,6 +2394,9 @@ export function kondisyonSinamasi() {
   bak('hafta · iyilesen donus kondisyonu 60 ile doner', 60, dh['T0-10'].kondisyon,
     'min(50+12,5=62,5 ; donusKondisyonu 60) = 60.');
   bak('hafta · iyilesen nuks penceresi 3 hafta', 3, dh['T0-10'].nuksKalan, 'VARSAYILAN nuksHaftasi 3.');
+  bak('hafta · hastaliktan iyilesen 75 ile doner (K-024)', 75, dh['T1-01'].kondisyon, 'min(90+12,5 -> 100 ; hastalikDonusKondisyonu 75) = 75.');
+  bak('hafta · ayni kondisyonda sakatliktan iyilesen 60 ile doner', 60, dh['T1-05'].kondisyon, 'min(100 ; donusKondisyonu 60) = 60.');
+  bak('hafta · hastaliktan iyilesende nuks penceresi acilmaz', 0, dh['T1-01'].nuksKalan, 'hastalik sakatlik degil (22 Ara).');
   bak('hafta · sakatlik orani 0 iken kimse sakatlanmaz', 0, sakatlikSayaci(ligH).sakatlikSayisi,
     'p = 0 -> rast() < 0 hicbir zaman dogru degil.');
   bak('hafta · ayni hafta ikinci kez islenmez (kondisyon iki kat yorulmaz)', 98,

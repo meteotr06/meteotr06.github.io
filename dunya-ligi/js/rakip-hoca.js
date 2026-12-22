@@ -15,9 +15,9 @@
      gucunu degistirirdi. Kayit yalniz lig.hocaDefteri[takimId] = [{ad, basla, cikis, son}].
    Motor etkisi 0: zar cekmez (ad tohumlu, kendi tohumu), skor bit ayni (olculur).
    ══════════════════════════════════════════════════════════════════ */
-import { alinanPuan, beklenenPuan } from './beklenti.js?v=1797931339';
-import { hocaAdiUret, HOCA_AD_PARCALARI, GERCEK_KISI } from './teknikdirektor.js?v=1797931339';
-import { haberKapisi } from './haber-kapisi.js?v=1797931339';
+import { alinanPuan, beklenenPuan } from './beklenti.js?v=1797966499';
+import { hocaAdiUret, HOCA_AD_PARCALARI, GERCEK_KISI } from './teknikdirektor.js?v=1797966499';
+import { haberKapisi } from './haber-kapisi.js?v=1797966499';
 
 export const HOCA_AYAR = { acik: true, esik: -1.0, ustUste: 2, pencere: 6, enAz: 4, sezonEsik: -0.2, sezonEnAz: 8 };
 /* SEZON BOYU HAYAL KIRIKLIGI (26 Kas 2026, G-268): gercekte (van Ours 2025, 5 lig, 264 degisim) degisimlerin %15,5'i son 3 mac

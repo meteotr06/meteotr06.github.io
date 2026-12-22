@@ -80,7 +80,7 @@ function karsi(n) {
       <div class="m1-kiyas">
         ${kyas('Takım gücü <small>ilk 11</small>', B.ge, B.gd, gy(B.ge, ze), gy(B.gd, zd), n)}
         ${kyas('Puan', te.p, td.p, te.p, td.p, n)}${kyas('Galibiyet', te.g, td.g, te.g, td.g, n)}${kyas('Atılan gol', te.a, td.a, te.a, td.a, n)}${kyas('Yenilen gol', te.y, td.y, te.y, td.y, n)}
-        ${kyas('Motorun beklediği gol', B.lev, B.ldep, yak(tr1(B.lev), ze || zd, 'beklenen gol'), yak(tr1(B.ldep), ze || zd, 'beklenen gol'), n)}
+        ${kyas('Beklenen gol', B.lev, B.ldep, yak(tr1(B.lev), ze || zd, 'beklenen gol'), yak(tr1(B.ldep), ze || zd, 'beklenen gol'), n)}
         <div class="m1-form"><span>${formHtml(te.form)}</span><small>Son 5 maç · en yeni sağda</small><span>${formHtml(td.form)}</span></div>
       </div>${taraf(n.dep, n, 'dep')}</div></div>
     ${plan(n)}${o && o.hava !== 'acik' ? `<p class="s1-dipnot">${o.hava === 'sis' ? 'Sis' : 'Yağmur'} yalnız görüntüde; oyunu ve oyuncuları etkilemez.</p>` : ''}${ze || zd ? '<p class="s1-dipnot"><span>≈ işareti: ilk 11’de gücü tahmini oyuncu var; takım gücü ve ondan hesaplanan beklenen gol de yaklaşıktır.</span></p>' : ''}</section>`;
@@ -176,7 +176,8 @@ function yildizKart(c) {
   const y = c.puan.slice().sort((a, b) => b.v - a.v)[0]; if (!y) return ''; const p = oyn(y), ic = `${p.ayrildi ? '' : sirt(p, 300)}<span class="m1-y-m"><small>Maçın oyuncusu</small><b class="${adBoy(p.ad)}" lang="${dil(p)}">${esc(p.ad)}</b><em>${[y.gol && `${y.gol} gol`, y.asist && `${y.asist} asist`, esc(K[p.ki]?.ad || '')].filter(Boolean).join(' · ')}</em></span><strong>${tr1(y.v)}<small>maç puanı</small></strong>`;
   return `<section class="s1-panel m1-yildiz">${p.ayrildi ? `<div class="m1-y">${ic}</div>` : `<button class="m1-y" data-e="oyuncu:${p.id}">${ic}</button>`}</section>`;
 }
-const puanlar = c => [S.biz, c.ev === S.biz ? c.dep : c.ev].map(ki => `<h2>${ki === S.biz ? 'Oyuncu puanları' : esc(K[ki].ad)}</h2><ul class="m1-pn">${c.puan.filter(x => x.ki === ki).sort((a, b) => b.v - a.v).map(x => { const p = oyn(x), ic = `${foto(p, 's1-yuz')}<span><b lang="${dil(p)}">${esc(p.ad)}</b><small>${mvAd(p.mevki)}${x.gol ? ` · ${x.gol} gol` : ''}${x.asist ? ` · ${x.asist} asist` : ''}${p.ayrildi ? ' · kulüpten ayrıldı' : ''}</small></span>${puanR(x.v)}`; return `<li>${p.ayrildi ? `<div>${ic}</div>` : `<button data-e="oyuncu:${p.id}">${ic}</button>`}</li>`; }).join('')}</ul>`).join('');
+/* 22 Ara (K-034): rakibin adı m1-pn-tk sınıfıyla büyük harfe çevrilmez (s1-mac.css); yoksa PARİS SAİNT-GERMAİN */
+const puanlar = c => [S.biz, c.ev === S.biz ? c.dep : c.ev].map(ki => `<h2${ki === S.biz ? '' : ' class="m1-pn-tk"'}>${ki === S.biz ? 'Oyuncu puanları' : esc(K[ki].ad)}</h2><ul class="m1-pn">${c.puan.filter(x => x.ki === ki).sort((a, b) => b.v - a.v).map(x => { const p = oyn(x), ic = `${foto(p, 's1-yuz')}<span><b lang="${dil(p)}">${esc(p.ad)}</b><small>${mvAd(p.mevki)}${x.gol ? ` · ${x.gol} gol` : ''}${x.asist ? ` · ${x.asist} asist` : ''}${p.ayrildi ? ' · kulüpten ayrıldı' : ''}</small></span>${puanR(x.v)}`; return `<li>${p.ayrildi ? `<div>${ic}</div>` : `<button data-e="oyuncu:${p.id}">${ic}</button>`}</li>`; }).join('')}</ul>`).join('');
 /* maç sonu hükmü: iki takımın pozisyonlarının gol beklentisi ile skor kıyaslanır. 0,30'dan küçük fark denge sayılır */
 export function hukum(c) {
   const r = istatAn(c, c.dak.length - 1); if (!r.xg) return ''; const b = c.ev === S.biz ? 0 : 1, f = Math.round((r.xg[b] - r.xg[1 - b]) * 100) / 100, s = Math.sign(c.skor[b] - c.skor[1 - b]), y = f >= .3 ? 1 : f <= -.3 ? -1 : 0;
@@ -201,7 +202,7 @@ function canli() {
   const c = S.canli, [re, rd] = macRenk(c.ev, c.dep), kip = KIPLER(c).some(([k]) => k === ui.macKip) ? ui.macKip : 'akis'; /* seçili bölüm bu halde yoksa akış: puanlar yalnız maç sonunda, harita yalnız haritaVar(c) iken */
   if (c.bitti) return macSonu(c, kip);
   return `<div class="oda mac canli m1-canli" data-kip="${kip}" style="--re:${re};--rd:${rd}">
-    <section class="tv${ikiB() ? ' iki' : ''}"><canvas id="tv" role="img" aria-label="${ikiB() ? 'Üstten 2B saha' : 'Maç yayını'}"></canvas><canvas id="radar" aria-hidden="true"></canvas><b class="soz" id="soz"></b><button class="gor-d" data-e="gorunum" aria-label="Görünümü değiştir: şu an ${ikiB() ? '2B saha' : 'yayın'}">${ikiB() ? 'Yayın' : '2B saha'}</button>${bant(c)}</section>
+    <section class="tv${ikiB() ? ' iki' : ''}"><canvas id="tv" role="img" aria-label="${ikiB() ? 'Üstten 2B saha' : 'Maç yayını'}"></canvas><canvas id="radar" aria-hidden="true"></canvas><b class="soz" id="soz"></b><div class="gor-s" role="group" aria-label="Maç görünüşü"><button data-e="gorunum:2b" aria-pressed="${ikiB()}">2B saha</button><button data-e="gorunum:yayin" aria-pressed="${!ikiB()}">TV yayını</button></div>${bant(c)}</section>
     <section class="pano ms">${M.oburMaclar ? '<button class="obr" id="obr" data-e="obur"></button>' : ''}
       <p class="spk" id="spk" aria-live="polite"></p>${momHtml(c)}
       <div class="mom-alt"><p id="momB"></p><div class="ikili hiz" role="group" aria-label="Hız">${[1, 2, 4].map(h => `<button data-e="hiz:${h}" aria-pressed="${(c.hiz || 1) === h}" aria-label="${h} kat hız">${h}×</button>`).join('')}</div></div></section>${seritKur()}
@@ -215,7 +216,7 @@ const POP = { gol: 'Gol!', kurtaris: 'Kurtarış', direk: 'Direk!', korner: 'Kor
 const perdeler = new Set(); E.macMesgul = () => perdeler.size > 0; /* saati durduran işler: her iş kendi kaydını açar, kendi kapatır */ const acikSayfa = () => ['#sayfa', '#karar'].some(q => $(q)?.classList.contains('acik'));
 E.macPerde = () => { const is = {}; perdeler.add(is); return () => perdeler.delete(is); };
 Object.defineProperty(UI, 'perde', { get: () => perdeler.size > 0 || ui.oda !== 'mac' || document.hidden || acikSayfa() });
-let sonT = -9, sahne = null; E.macDakika = () => sonT;
+let sonT = -9, sahne = null, ysSantra = null; E.macDakika = () => sonT;   /* ysSantra: devre arası düdüğü çalan maç; sonraki dakika ikinci yarı santrayla başlar */
 function sozYaz(m, o) { const z = $('#soz'); if (!z) return; z.textContent = m; z.className = 'soz' + (o?.tip === 'kirmizi' ? ' krm' : o?.tip === 'sari' ? ' sr' : ''); if ((o?.tip === 'kirmizi' || o?.tip === 'sakat') && o.ad) z.insertAdjacentHTML('beforeend', `<small>${esc(o.ad)}</small>`); canlandir(z, [{ opacity: 0, transform: 'translate(-50%,8px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: .18 }, { opacity: 1, transform: 'translate(-50%,0)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-6px)' }], { duration: o?.tip === 'kirmizi' ? 2600 : 1250, fill: 'none' }); if (az()) { z.style.opacity = 1; setTimeout(() => { z.style.opacity = ''; }, 900); } }
 /* sahnede oynanacak pozisyon: gol ve penaltı her zaman; gerisi maçın önemine ve hıza göre. Eşik = pozisyonun gol ihtimali */
 const ESIK = [{ direk: 0, kurtaris: .3, disari: .3 }, { direk: 0, kurtaris: .12, disari: .16 }, { direk: 0, kurtaris: .05, disari: .07 }];
@@ -257,7 +258,8 @@ window.addEventListener('resize', () => obrSigdir($('#obr')));
 const golcu = (x, s) => { const o = new Map(); x.gol.filter(q => q.s === s).forEach(q => { const k = q.ad + (q.kk ? '|k' : ''); o.set(k, [...(o.get(k) || []), kesme(q.yazi)]); }); return `<small>${[...o].map(([k, d]) => `${esc(kisaAd(k.split('|')[0]))} ${d.join(', ')}${k.endsWith('|k') ? ' (kendi kalesine)' : ''}`).join('<br>')}</small>`; };
 EY.obur = () => {
   const c = S.canli; if (!c || c.bitti) return; const g = gizli(), L = M.oburMaclar(sonT), R = M.canliSira(sonT) /* ekrana çizilen dakika: pozisyon oynarken gol önceden belli olmaz */, dg = `<button class="hap ince" data-e="oburgizle">${g ? 'Skorları göster' : 'Skorları gizle'}</button>`;
-  sayfaAc(`<button class="kapat" data-e="kapat" aria-label="Kapat">${IK.kapat}</button><div class="sy-ic obr-p"><h2>Öbür maçlar</h2><p class="dip">${g ? 'Skorlar maçın bitince açılır.' : 'Bu pencere açıkken maçın bekler.'}</p>${g ? '' : `<div class="obr-m">${L.map(x => `<div><span>${esc(K[x.ev].ad)}${minik(x.ev)}</span><b>${x.skor[0]} – ${x.skor[1]}</b><span>${minik(x.dep)}${esc(K[x.dep].ad)}</span>${x.gol.length ? golcu(x, 0) + golcu(x, 1) : ''}</div>`).join('')}</div>${R ? `<h3>Anlık puan durumu</h3><ol class="obr-t">${R.L.map((x, i) => `<li class="${x.ki === S.biz ? 'biz' : ''}"><i>${i + 1}</i>${minik(x.ki)}<b>${esc(K[x.ki].ad)}</b><em>${x.av > 0 ? '+' : x.av < 0 ? '−' : ''}${Math.abs(x.av)}</em><strong>${x.p}</strong></li>`).join('')}</ol>` : ''}`}${dg}</div>`, 'obur');
+  /* 22 Ara (K-035): maç saatinde (UI.duvar) maç bu pencere açıkken de sürüyor (ölçüm: 25 sn’de 3 dakika), pencere ise açıldığı dakikada kalıyor; “bekler” yalnız olağan maçta doğru */
+  sayfaAc(`<button class="kapat" data-e="kapat" aria-label="Kapat">${IK.kapat}</button><div class="sy-ic obr-p"><h2>Öbür maçlar</h2><p class="dip">${g ? 'Skorlar maçın bitince açılır.' : UI.duvar?.() ? 'Maç gerçek saatle oynanıyor: bu pencere açıkken de sürer, skorlar açtığın dakikada kalır.' : 'Bu pencere açıkken maçın bekler.'}</p>${g ? '' : `<div class="obr-m">${L.map(x => `<div><span>${esc(K[x.ev].ad)}${minik(x.ev)}</span><b>${x.skor[0]} – ${x.skor[1]}</b><span>${minik(x.dep)}${esc(K[x.dep].ad)}</span>${x.gol.length ? golcu(x, 0) + golcu(x, 1) : ''}</div>`).join('')}</div>${R ? `<h3>Anlık puan durumu</h3><ol class="obr-t">${R.L.map((x, i) => `<li class="${x.ki === S.biz ? 'biz' : ''}"><i>${i + 1}</i>${minik(x.ki)}<b>${esc(K[x.ki].ad)}</b><em>${x.av > 0 ? '+' : x.av < 0 ? '−' : ''}${Math.abs(x.av)}</em><strong>${x.p}</strong></li>`).join('')}</ol>` : ''}`}${dg}</div>`, 'obur');
 };
 EY.oburgizle = () => { S.skorGizli = !S.skorGizli; kaydet(); oburSon = ''; sayfaKapat(); oburYaz(true); };
 function cizAn(yeni, tam) {
@@ -276,6 +278,8 @@ function cizAn(yeni, tam) {
 E.kararSonrasi = () => { const c = S.canli, m = $('#mom'); if (!m || !c) return; if (m.children.length !== c.dak.length) m.innerHTML = c.dak.map((_, t) => `<i data-t="${t}"><u></u></i>`).join(''); cizAn(null, true); };
 E.macAdim = yeni => {
   const c = S.canli; E.seritTazele?.(yeni);
+  /* 22 Ara (Opus): ikinci yarı da santrayla başlar (deplasman yapar); önceden oyuncular devre düdüğündeki yerlerinden sürüyordu (santra_olc.py: 5/22 rakip yarıda) */
+  if (ysSantra && ysSantra === c) { ysSantra = null; sahne?.santra(1); } if (yeni.some(o => o.tip === 'devre')) ysSantra = c;
   if (yeni.some(o => o.tip === 'basla')) duduk(1); if (yeni.some(o => o.tip === 'devre')) duduk(2); if (yeni.some(o => o.tip === 'bitis')) { duduk(3); titre([30, 60, 30, 60, 90]); }
   if (ui.oda !== 'mac') { if (yeni.some(o => o.tip === 'gol')) E.ust(); return; }
   yeni.forEach(o => { if (o.tip === 'degisiklik') sahne?.gir(o.s, o.ad, o.cikan); if (o.tip === 'kirmizi') sahne?.at(o.s, o.ad); });
@@ -294,7 +298,9 @@ E.macAdim = yeni => {
 };
 /* görünüm (16 Ara kararı: "üstten 2B canlı saha, FM gibi"): varsayılan 2B saha; yayın kamerası düğmeyle seçilir, seçim kayıtta kalır */
 const ikiB = () => (S.gorunum || '2b') === '2b';
-EY.gorunum = () => { S.gorunum = ikiB() ? 'yayin' : '2b'; kaydet(); E.ciz(); };
+/* 22 Ara akşam (kullanıcı, iki görünüş yan yana gösterilince: "ikisi de olsun, seçenek sun"): tek "Yayın" düğmesi yerine iki seçenekli anahtar, seçili olan belli.
+   "gorunum:2b" / "gorunum:yayin" seçer; argümansız (eski ölçüm araçları) eskisi gibi değiştirir. Varsayılan 2B (16 Ara) değişmedi. */
+EY.gorunum = k => { const y = k === '2b' || k === 'yayin' ? k : ikiB() ? 'yayin' : '2b'; if (y === (S.gorunum || '2b')) return; S.gorunum = y; kaydet(); E.ciz(); };
 /* maç süresi: 90 dakika seçilen gerçek sürede oynanır (kullanıcı 16 Ara: 3/5/10/90, varsayılan 5) */
 export const sureSec = () => (!M.macSure ? '' : `<div class="ms-sure"><span>Maç süresi</span><div class="ikili" role="group" aria-label="Maç süresi">${M.MAC_SURE.map(d => `<button data-e="macsure:${d}" aria-pressed="${M.macSure() === d}" aria-label="${d} dakika">${d} dk</button>`).join('')}</div></div>`);
 EY.macsure = d => { S.macSure = +d; kaydet(); $$('.ms-sure button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === 'macsure:' + d)); if (S.canli && !S.canli.bitti) basla(); };

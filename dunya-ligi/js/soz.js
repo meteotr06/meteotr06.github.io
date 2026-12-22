@@ -11,8 +11,8 @@
 // hicbir sayac biriktirilmez (moral.js ile ayni ilke). Sezon degisince soz biter.
 // Esikler TAHMIN (OLCULMEDI); kurallar.transfer.rolSozu ile ezilir.
 
-import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=1797931339';
-import { maas, piyasaMaasi, haftalikMaas, haftalikPiyasaMaasi, nakitDenetle, VARSAYILAN_EKONOMI } from './ekonomi.js?v=1797931339';
+import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=1797966499';
+import { maas, piyasaMaasi, haftalikMaas, haftalikPiyasaMaasi, nakitDenetle, VARSAYILAN_EKONOMI } from './ekonomi.js?v=1797966499';
 
 export const VARSAYILAN_SOZ = {
   acik: true,

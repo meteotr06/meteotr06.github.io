@@ -304,6 +304,10 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
   .k9-saha-p .s1-panel-bas, .k9-liste-p .s1-panel-bas { margin-bottom: 10px; }
   .k9-yd { display: block; margin-top: 14px; }
   .k9-sec { position: fixed; left: 12px; right: 12px; bottom: calc(var(--rih) + var(--s1-devam-bos) + 8px); z-index: 40; }
+  /* 22 Ara telefon avı B1 (kök sebep, ölçüldü): .s1-panel'deki backdrop-filter, içindeki position:fixed seçim kartını EKRANA değil PANELE bağlıyordu (Chromium: backdrop-filter fixed için kapsayıcı blok kurar);
+     kart panelin altından 128 px yukarıda, yedeklerin ilk satırının üstünde duruyordu (390x844 4/7, 360x780 6/7 yedeğe dokunulamıyordu). Telefonda saha panelinde bulanıklık kapalı, zemin biraz daha koyu */
+  .k9-saha-p { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(6, 10, 22, .9); }
+  .oda-kadro.seciyor { padding-bottom: var(--k9-sec-h, 120px); } /* seçim açıkken sayfa sonunda kart boyu kadar kaydırma payı (kadro.js sec() ölçer) */
   .k9-sir { display: inline-flex; }
   .k9-ip2, .k9-ip-ek { display: none; } /* telefonda kısa ipucu ("Oyuncuya dokun"): başlıkla aynı satırda, saha ilk ekrana sığar; sonraki adımı seçim çubuğu söyler */
   .oda-kadro .k9-ul { display: none; }
@@ -311,6 +315,12 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 @media (max-width: 380px) {
   .k9-kip .s1-sekme, .k9-eniyi { padding: 0 9px; }
   .k9-bilgi .s1-sekme { font-size: 15px; letter-spacing: .03em; }
+}
+/* 22 Ara (K2, uzun adlar): 375 px’ten dar telefonda saha adı 14 px (1280x800 masaüstündeki gibi; yazı alt sınırı 14 px). Kadro ve taktik sahası.
+   Ölçüm, en uzun 11 adla, kadro.js adCoz tam aramasıyla: 360x740’ta 15 px’te kadro 1/66, “top rakipte” 15/66 düzende ad ada ya da yüze biniyordu
+   (tam arama da binmesiz düzen bulamıyor); 14 px’te 0/66. 375x812 ve 390x844 15 px’te zaten 0/66 */
+@media (max-width: 374px) {
+  .k9-saha .k9-ad { font-size: 14px; }
 }
 
 /* 22 Ara (Opus): sözleşme satırı süreye göre renk alır; .serh tek başına kırmızı uyarıdır. Uzun sözleşme nötr, gelecek sezon biten sarı, bu sezon biten kırmızı. */
@@ -326,6 +336,22 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 #sayfa .k9-gd > h3 small { margin-left: 4px; font: 700 16px/1.1 var(--s1-baslik); letter-spacing: .06em; color: var(--s1-yazi3); }
 .k9-gd-kars { display: flex; justify-content: flex-end; margin-top: 10px; }
 .k9-gd-kars .s1-dugme svg { width: 18px; height: 18px; }
+/* 22 Ara akşam (Opus, kullanıcı telefondan: "karışıklığı gider"): oyuncu kartı sadeleşti. Güce etkisi tek satır (taban ve sonuç kartın başında
+   zaten yazıyor, yuvarlama payı yok); birincil eylem ile Karşılaştır tek satır; fotoğrafı olmayan oyuncuda baş harf silüeti kartta basılmaz
+   (büyük forma zaten var); gerçek verisi olmayan oyuncuda "Gerçek dünyada" bölümü boş kalır ve görünmez. Ölçüm: _olcum-22ara/karisiklik/kart_olc.py */
+#sayfa .k9-etki { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 22px; margin: 12px 0 4px; padding: 10px 0 12px; border-block: 1px solid var(--s1-cizgi); }
+#sayfa .k9-etki-b { flex: 0 0 100%; font-size: 14px; line-height: 1.2; color: var(--s1-yazi3); }
+#sayfa .k9-etki > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#sayfa .k9-etki b { font: 800 23px/1 var(--s1-baslik); font-variant-numeric: tabular-nums; }
+#sayfa .k9-etki b.iyi { color: #9ff0bd; }
+#sayfa .k9-etki b.kotu { color: #ffb3b6; }
+#sayfa .k9-etki small { font-size: 14px; line-height: 1.2; color: var(--s1-yazi2); }
+#sayfa .k9-eylem { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 12px; }
+#sayfa .k9-eylem .hap.genis { flex: 1 1 150px; width: auto; }
+#sayfa .k9-eylem .s1-dugme { flex: 0 0 auto; }
+#sayfa .k9-eylem .s1-dugme svg { width: 18px; height: 18px; }
+#sayfa .dos-ad > .dos-foto.siluet { display: none; }
+#sayfa .k9-gd:empty { display: none; }
 .k9-gd-bek { min-height: 44px; margin: 0; }
 .k9-gd-yok { margin: 0; padding: 11px 13px; border-radius: 11px; background: rgba(255, 255, 255, .05); font-size: 15px; line-height: 1.4; color: var(--s1-yazi2); }
 .k9-gd-yok b { color: var(--s1-yazi); }

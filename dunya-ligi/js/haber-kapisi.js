@@ -14,6 +14,8 @@
    Bu dosya uretici modulleri IMPORT ETMEZ: ikinci yol ayni kodu kosarsa
    denetim olmaz. Olasilik hesabi da kendi (ayri kesme sinirli) Poisson'u.
    ══════════════════════════════════════════════════════════════════ */
+/* 22 Ara: kural kaynagi (uretici degil). Gosterilen olasiligin lambda katsayisi (simulasyon.beklentiKati) buradan KENDI okunur. */
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797966499';
 
 export const KALIPLAR = ['mac', 'sakatlik', 'iyilesme', 'ceza', 'kasa', 'odul', 'borc', 'olay',
   'skor', 'surpriz', 'hattrick', 'sonDakika', 'kart', 'transfer', 'lider', 'hoca'];
@@ -70,10 +72,12 @@ function takimAd(lig, id) {
 /** Bos ya da yazi; baska bir sey (sayi, nesne) bozuk kayittir. */
 function secmeli(x, adlar) { if (bos(x)) return true; if (!yazi(x)) return false; adlar.push(x); return true; }
 
-/* Kendi Poisson'u: 0..40 gol (uretici 0..30; fark 1e-12 altinda). Esit gucte (fark < 1e-9) taraf favori sayilir. */
+/* Kendi Poisson'u: 0..40 gol (uretici 0..30; fark 1e-12 altinda). Esit gucte (fark < 1e-9) taraf favori sayilir.
+   22 Ara (kalibrasyon): lambda x kurallar.simulasyon.beklentiKati (kural yoksa 1); uretici gelenkutusu.macBeklentisi ile ayni kural, ayri okuma. */
+const beklentiKatsayisi = () => { const k = Number(((VARSAYILAN_KURALLAR || {}).simulasyon || {}).beklentiKati); return Number.isFinite(k) && k > 0 ? k : 1; };
 function kazanmaIhtimali(e, q, evde) {
   const p = l => { const o = []; let v = Math.exp(-l); for (let k = 0; k <= 40; k++) { o.push(v); v = v * l / (k + 1); } return o; };
-  const a = p(e), b = p(q); let ev = 0, ber = 0, dep = 0;
+  const c = beklentiKatsayisi(), a = p(e * c), b = p(q * c); let ev = 0, ber = 0, dep = 0;
   a.forEach((x, i) => b.forEach((z, j) => { if (i > j) ev += x * z; else if (i < j) dep += x * z; else ber += x * z; }));
   const top = ev + ber + dep, kaz = (evde ? ev : dep) / top, kay = (evde ? dep : ev) / top;
   return { kaz, ber: ber / top, kay };

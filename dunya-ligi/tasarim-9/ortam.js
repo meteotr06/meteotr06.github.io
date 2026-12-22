@@ -41,11 +41,13 @@ function yagis() {
 
 /* yayın kamerası: zemin görselinin o maça göre boyanmış hâli (bir kez hazırlanır) ve oyuncuların üstüne inen pus/yağmur */
 let hz = { an: '', c: null };
-export function yayinZemin(resim, o, kim = '') {
-  if (!o || (o.an === 'gece' && o.hava === 'acik') || !(resim.naturalWidth || resim.width)) return resim; const an = o.an + o.hava + kim; if (hz.an === an) return hz.c;
-  const W = resim.naturalWidth || resim.width, H = resim.naturalHeight || resim.height, c = document.createElement('canvas'), g = c.getContext('2d'), tr = H * .2; c.width = W; c.height = H; g.drawImage(resim, 0, 0); const dolgu = (kip, y0, y1, a, b) => { g.globalCompositeOperation = kip; const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, a); l.addColorStop(1, b); g.fillStyle = l; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; };
-  if (o.an === 'aksam') { dolgu('screen', 0, tr * 1.6, o.hava === 'acik' ? 'rgb(74,62,86)' : 'rgb(52,60,72)', 'rgba(20,20,30,0)'); dolgu('soft-light', tr, H, o.hava === 'acik' ? 'rgba(255,190,140,.3)' : 'rgba(150,170,200,.25)', 'rgba(255,200,150,.08)'); }
-  if (o.hava === 'yagmur') { dolgu('multiply', tr, H, 'rgb(196,208,218)', 'rgb(214,222,228)'); if ('filter' in g) { g.save(); g.beginPath(); g.rect(0, tr, W, H - tr); g.clip(); g.globalAlpha = .2; g.globalCompositeOperation = 'screen'; g.filter = 'blur(16px)'; g.translate(0, tr * 2); g.scale(1, -1); g.drawImage(resim, 0, 0, W, tr, 0, -tr * 2.2, W, tr * 3.2); g.restore(); } }
+/* 22 Ara (Opus): gok = karenin üstündeki gökyüzü payı (eski yapay karede 0,2). Gerçek yayın karesinde gök yok, en üst tribün: akşamın mor 'screen' bandı
+   tribünü sütlü-morumsu yapıyordu (doğrulayıcı); gok 0 iken o bant ve yağmurdaki gök yansıması çizilmez, akşam sıcaklığı bütün kareye iner */
+export function yayinZemin(resim, o, kim = '', gok = .2) {
+  if (!o || (o.an === 'gece' && o.hava === 'acik') || !(resim.naturalWidth || resim.width)) return resim; const an = o.an + o.hava + kim + '|' + gok; if (hz.an === an) return hz.c;
+  const W = resim.naturalWidth || resim.width, H = resim.naturalHeight || resim.height, c = document.createElement('canvas'), g = c.getContext('2d'), tr = H * Math.max(0, Number(gok) || 0); c.width = W; c.height = H; g.drawImage(resim, 0, 0); const dolgu = (kip, y0, y1, a, b) => { g.globalCompositeOperation = kip; const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, a); l.addColorStop(1, b); g.fillStyle = l; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; };
+  if (o.an === 'aksam') { if (tr > 0) dolgu('screen', 0, tr * 1.6, o.hava === 'acik' ? 'rgb(74,62,86)' : 'rgb(52,60,72)', 'rgba(20,20,30,0)'); dolgu('soft-light', tr, H, o.hava === 'acik' ? 'rgba(255,190,140,.3)' : 'rgba(150,170,200,.25)', 'rgba(255,200,150,.08)'); }
+  if (o.hava === 'yagmur') { dolgu('multiply', tr, H, 'rgb(196,208,218)', 'rgb(214,222,228)'); if (tr > 0 && 'filter' in g) { g.save(); g.beginPath(); g.rect(0, tr, W, H - tr); g.clip(); g.globalAlpha = .2; g.globalCompositeOperation = 'screen'; g.filter = 'blur(16px)'; g.translate(0, tr * 2); g.scale(1, -1); g.drawImage(resim, 0, 0, W, tr, 0, -tr * 2.2, W, tr * 3.2); g.restore(); } }
   hz = { an, c }; return c;
 }
 let ud = null, pus = { an: '' };

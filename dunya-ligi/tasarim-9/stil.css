@@ -652,3 +652,9 @@ img[data-e][role=button]{cursor:pointer}img[data-e][role=button]:focus-visible{o
 .szl-u{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 4px}.szl-u .hap{display:grid;gap:2px;min-height:48px;text-align:center}.szl-u .hap small{opacity:.8;font-size:calc(14px*var(--yo,1))}
 /* 22 Ara OYUNCU TARZI: kartta tek satır rozet; başka yerde oynarken sönük */
 .serh.tarz b{color:var(--vurgu,#e9c46a)}.serh.tarz.sonuk{opacity:.6}.serh.tarz small{opacity:.7;margin-left:4px}
+/* 22 Ara TAKTİK TAHTASI AD ETİKETİ: ad tek satırdır, kelime ortasından bölünmez; sığmayan ad üç noktayla kısalır (tam ad: oyuncuya dokununca kartta, ekran okuyucu jetonun adını okur). Kadro sahası aynı kalır.
+   kadro.js adCoz’un "iki/üç satır" adayları (.sar + satır içi max-width) burada tek satırda daralan ad olur; adCoz boyu ölçerek seçer. Daralan ad en az 3.8em (beş-altı harf ve üç nokta), yan boşluğu 3 px;
+   360 px’ten dar telefonda en az tahta eninin %17’si (tahta = ekran − 34 px; 320x568’de 3.8em ile beşli hatta "top rakipte" iki komşu ad 2 px biniyordu, gerçek adlarla da).
+   --t9-ak: binme kalınca taktik.js adSigdir’in uzun adlara koyduğu sınır. Seçici, sonra yüklenen s1-kadro.css’teki .k9-j.sar .k9-ad kuralından güçlüdür */
+.oda-taktik .t9-dkl .k9-j .k9-ad{overflow:hidden;text-overflow:ellipsis;max-width:var(--t9-ak,none)}
+.oda-taktik .t9-dkl .k9-j.sar .k9-ad{white-space:nowrap;overflow-wrap:normal;min-width:min(3.8em,calc((100vw - 34px)*.17));padding-left:3px;padding-right:3px}

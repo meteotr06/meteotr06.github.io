@@ -217,7 +217,8 @@ span.tp-portre { width: 126px; height: 150px; display: grid; place-items: center
   .oda-pazar .tp-suz { display: block; flex: none; }
   .oda-pazar:not(.suz-acik) .tp-c { display: none; }
   .oda-pazar .tp-sira { margin-left: 0; width: 100%; }
-  .oda-pazar .tp-sira .ikili { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  /* 22 Ara (K-032): sütun yazıdan dar olamaz; yer yetince dört eşit, yetmezse yalnız uzun yazılı (DEĞER) genişler. minmax(0,1fr) ile 360 px’te yazı düğmeden 1,4 px taşıyordu */
+  .oda-pazar .tp-sira .ikili { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); }
   /* yazı düğmenin ortasında (22 Ara: stil.css button{text-align:inherit} yüzünden sola yaslanıyordu, kayma 13,3 px’e kadar) */
   .oda-pazar .tp-sira .ikili button { padding: 0 2px; letter-spacing: .02em; text-align: center; justify-content: center; }
   .oda-pazar .tp-c .tp-et { flex-basis: 100%; margin-top: 2px; }
@@ -243,7 +244,9 @@ span.tp-portre { width: 126px; height: 150px; display: grid; place-items: center
   .oda-pazar .tp-art { gap: 10px; padding: 8px 10px; }
   .oda-pazar .tp-art .s1-dugme { padding: 6px 14px; }
 }
-@media (max-width: 359px) { .oda-pazar .tp-kaynak button { font-size: 15px; padding: 0 5px; letter-spacing: 0; } }
+@media (max-width: 359px) { .oda-pazar .tp-kaynak button { font-size: 15px; padding: 0 5px; letter-spacing: 0; }
+  /* 22 Ara (K-032): 320–359 px’te dört sıralama yazısı 17 px ile satıra sığmaz; kaynak düğmeleri gibi 15 px */
+  .oda-pazar .tp-sira .ikili button { font-size: 15px; letter-spacing: 0; } }
 
 /* giriş: ilk 10 satır sırayla belirir (az hareket isteyen görmez) */
 @keyframes tp-gel { from { opacity: 0; transform: translateY(6px); } }
@@ -265,7 +268,8 @@ html.az-hareket .oda-pazar .tp-s, html.az-hareket .oda-pazar.giris > * { animati
 .tp-gec li > em { font-style: normal; font-weight: 700; color: var(--s1-sari); white-space: nowrap; }
 .tp-gec li > small { grid-column: 2 / -1; color: var(--s1-yazi3); font-size: 14px; }
 /* görüşme masası: maaş düğmeleri 42 px idi (stil.css) */
-#sayfa .ms-m button { min-height: 44px; }
+#sayfa .ms-m { display: flex; width: 100%; box-sizing: border-box; } /* 22 Ara: .ikili (s1-ortak, stil.css sonra yüklenir) inline-flex ve 16 px dolgu veriyordu; 5 düğmede grup kutusundan 21 px (390) / 51 px (360) taşıyordu */
+#sayfa .ms-m button { min-height: 44px; flex: 1 1 0; min-width: 0; padding: 0 4px; }
 /* masa ve artırma satırları: mevki artık tam adıyla yazılıyor ("Sol bek", "Ofansif orta saha"): satır kesilmez, alta geçer (bedel sayısı yarım kalmasın) */
 #sayfa.masa .ms-o small, #sayfa.ar-say .ms-o small, #sayfa.masa .ms-o b, #sayfa.ar-say .ms-o b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
 /* masa başlığı: ad iki satıra inince alt satıra binmesin */
@@ -273,3 +277,10 @@ html.az-hareket .oda-pazar .tp-s, html.az-hareket .oda-pazar.giris > * { animati
 #sayfa.masa .ms-bas p { margin-top: 4px; }
 /* imza töreni zemini: odanın künyeli gerçek fotoğrafı */
 #sayfa.geldi .tp-gld-zemin { background: var(--s1-foto, none) 50% 50% / cover no-repeat, var(--s1-zemin); filter: brightness(.8); }
+
+/* 22 Ara akşam (Opus, kullanıcı: "çok karışık"): telefonda satırda tek fiyat. Gerçek değer (€) yalnız "Değer" sıralamasında görünür (pazar.js .sir-deger) */
+@media (max-width: 999px) {
+  .oda-pazar .tp-ls:not(.sir-deger) .tp-s { grid-template-areas: "y a g b"; }
+  .oda-pazar .tp-ls:not(.sir-deger) .tp-s .tp-d { display: none; }
+  .oda-pazar .tp-ls:not(.sir-deger) .tp-s .tp-b { align-self: center; }
+}
