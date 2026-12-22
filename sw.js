@@ -38,7 +38,7 @@ const tazeAl = async (k, u) => {
      · damga TEK yerden türetilir
    ================================================================== */
 
-const SURUM = 'portal-v14';
+const SURUM = 'portal-v15';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -73,7 +73,7 @@ const ALT_UYGULAMALAR = [
     /* 22.12.2026: ikisi listede yoktu. /dunya-ligi/ kok sayfasi kendi iscisinin
        kapsami (/dunya-ligi/tasarim-9/) DISINDA kaldigi icin her ziyarette bu isci
        onu '/index.html' anahtarina yazip portalin cevrimdisi sayfasini ezecekti. */
-    '/repertuar/', '/dunya-ligi/'
+    '/repertuar/', '/dunya-ligi/', '/kelime-avi/'
 ];
 
 /* PORTALIN ODUNC ALDIGI VARLIKLAR.
