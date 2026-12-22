@@ -1,0 +1,275 @@
+/* Dünya Ligi · tasarim-9 · Seçenek 1 "Yayın Gecesi" · TRANSFER ODASI — yalnız bu odanın ajanı yazar. s1-ortak.css’ten SONRA yüklenir; ortak sınıflar ve kurallar: _kurulum/KABUK.md */
+/* Oda kökü: .oda-pazar (eski .pazar sınıfı YOK: stil.css/salon.css’teki eski .pazar kuralları bu odaya değmez). Önek: tp-
+   Masaüstü (≥ 1000 px): tek ekran, kaydırma yok; liste ve kart kendi içinde kayar. Telefon: liste sayfada akar, kart alttan açılan sayfada.
+   Not (22 Ara): açılan sayfalar (#sayfa.masa / .tp-sayfa / .tp-gecmis / .geldi / .ar-say) başka odadan da açılabilir; o yüzden oda adıyla değil sayfa sınıfıyla seçilir. */
+
+/* ================= ARKA PLAN: gece tribünü (tribun-1, Allianz Arena, Kamu malı) biraz daha karanlık: liste okunsun ================= */
+html[data-oda=pazar]:not(.giris-acik) .s1-ar[data-ar=pazar] { filter: brightness(.42) saturate(.65); background-position: 50% 55%; }
+
+/* ================= ODA ================= */
+html[data-oda=pazar] .oda-pazar { padding-top: calc(var(--ust) + 12px); }
+.oda-pazar button { font-family: inherit; }
+.oda-pazar .tp-bas { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 12px; }
+.oda-pazar .tp-bant { margin: 0; min-width: 0; }
+.oda-pazar .tp-bant > p { flex-wrap: wrap; column-gap: 8px; row-gap: 0; line-height: 1.25; min-width: 0; }
+.oda-pazar .tp-bant > p.acik b { color: var(--s1-iyi); }
+.oda-pazar .tp-bant > p.kapali b { color: var(--s1-sari); }
+.oda-pazar .tp-bant > p > b + span::before { content: "· "; color: var(--s1-yazi3); }
+.oda-pazar .tp-kaynak button { display: inline-flex; align-items: center; gap: 6px; }
+.oda-pazar .tp-n, .oda-pazar .tp-c i { font: 800 14px/1 var(--s1-govde); font-style: normal; letter-spacing: 0; padding: 4px 7px; border-radius: 10px; background: rgba(255, 255, 255, .12); color: var(--s1-yazi); }
+.oda-pazar [aria-pressed=true] .tp-n, .oda-pazar .tp-c [aria-pressed=true] i { background: rgba(10, 15, 28, .18); color: var(--s1-sari-yazi); }
+.oda-pazar .tp-kasa { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.oda-pazar .tp-kasa-s { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 6px 12px; min-height: 44px; border-radius: var(--s1-r2); background: rgba(5, 9, 22, .88); border: 1px solid var(--s1-cizgi); }
+.oda-pazar .tp-kasa-s span { font: 800 15px/1 var(--s1-baslik); letter-spacing: .1em; text-transform: uppercase; color: var(--s1-yazi3); }
+.oda-pazar .tp-kasa-s b { font: 800 24px/1 var(--s1-baslik); letter-spacing: .02em; color: var(--s1-yazi); }
+.oda-pazar .tp-kasa-s:first-child b { color: var(--s1-sari); }
+.oda-pazar .tp-kasa .s1-dugme { flex: 1 1 auto; padding: 6px 12px; }
+.oda-pazar .tp-kasa .s1-dugme .tp-n { margin-left: 2px; }
+/* tahmin işareti (≈): ortak kural .82em veriyordu, 14 px’lik satırda 11,5 px kalıyordu */
+.oda-pazar .s1-yak > i, #sayfa.masa .s1-yak > i, #sayfa.tp-sayfa .s1-yak > i, #sayfa.ar-say .s1-yak > i, #sayfa.tp-gecmis .s1-yak > i { font-size: max(14px, .82em); }
+
+/* karar satırları ve açık artırma şeridi */
+.oda-pazar .tp-karar:empty { display: none; }
+.oda-pazar .tp-karar { margin-bottom: 10px; }
+.oda-pazar .tp-art { display: flex; align-items: center; gap: 14px; padding: 10px 14px; margin-bottom: 10px; border-left: 4px solid var(--s1-sari); }
+.oda-pazar .tp-art-y { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.oda-pazar .tp-art-y b { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.oda-pazar .tp-art-e { font: 800 16px/1 var(--s1-baslik); letter-spacing: .1em; text-transform: uppercase; color: var(--s1-sari); margin-right: 4px; }
+.oda-pazar .tp-art-y small { color: var(--s1-yazi2); font-size: 14px; line-height: 1.35; }
+.oda-pazar .tp-art .s1-dugme { flex: none; }
+
+/* piyasa paneli */
+.oda-pazar .tp-liste { padding: 14px 16px 10px; display: flex; flex-direction: column; }
+.oda-pazar .tp-sa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.oda-pazar .tp-q { flex: 1 1 200px; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-radius: var(--s1-r2); background: rgba(5, 9, 22, .88); border: 1px solid var(--s1-cizgi); cursor: text; }
+.oda-pazar .tp-q:focus-within { border-color: var(--s1-sari); box-shadow: 0 0 0 2px rgba(242, 193, 78, .35); }
+.oda-pazar .tp-q svg { width: 20px; height: 20px; flex: none; color: var(--s1-yazi3); }
+.oda-pazar .tp-q input { flex: 1; min-width: 0; min-height: 44px; border: 0; outline: 0; background: none; color: var(--s1-yazi); font: 500 16px/1.2 var(--s1-govde); }
+.oda-pazar .tp-q input::placeholder { color: var(--s1-yazi3); opacity: 1; }
+.oda-pazar .tp-say { margin: 0; font-size: 15px; line-height: 1.3; color: var(--s1-yazi2); flex: 0 1 auto; min-width: 0; }
+.oda-pazar .tp-suz { display: none; }
+.oda-pazar .tp-suz .s1-dugme { gap: 8px; }
+.oda-pazar .tp-say b { font: 800 22px/1 var(--s1-baslik); color: var(--s1-yazi); margin-right: 2px; }
+.oda-pazar .tp-say:empty { display: none; }
+.oda-pazar .tp-sira { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.oda-pazar .tp-sira:empty { display: none; }
+.oda-pazar .tp-et { font: 800 14px/1 var(--s1-baslik); letter-spacing: .12em; text-transform: uppercase; color: var(--s1-yazi3); margin-right: 2px; }
+.oda-pazar .tp-sira .ikili button { padding: 0 13px; }
+.oda-pazar .tp-c { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.oda-pazar .tp-c:empty { display: none; }
+.oda-pazar .tp-c button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(5, 9, 22, .6); color: var(--s1-yazi2); font: 700 15px/1 var(--s1-govde); transition: background .2s, border-color .2s, color .2s; }
+.oda-pazar .tp-c button:hover { color: var(--s1-yazi); border-color: rgba(242, 193, 78, .55); }
+.oda-pazar .tp-c [aria-pressed=true] { background: var(--s1-sari); border-color: var(--s1-sari); color: var(--s1-sari-yazi); }
+.oda-pazar .tp-c .tp-yet { margin-left: 6px; }
+.oda-pazar .tp-l { margin-top: 10px; }
+.oda-pazar .tp-dip { margin-top: 8px; gap: 2px 16px; }
+
+/* liste satırı: foto | ad | kulüp | yaş | güç | değer | bedel */
+.oda-pazar .tp-th, .oda-pazar .tp-s { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 170px) 44px 52px 92px 96px; gap: 12px; align-items: center; }
+.oda-pazar .tp-th { padding: 4px 12px 8px; font: 800 14px/1 var(--s1-baslik); letter-spacing: .12em; text-transform: uppercase; color: var(--s1-yazi3); border-bottom: 1px solid var(--s1-cizgi); }
+.oda-pazar .tp-th .tp-yas, .oda-pazar .tp-th .tp-g, .oda-pazar .tp-th .tp-d, .oda-pazar .tp-th .tp-b { text-align: right; }
+.oda-pazar .tp-th .tp-bd { display: none; }
+.oda-pazar .tp-ls { display: grid; gap: 2px; padding-top: 4px; }
+.oda-pazar .tp-s { width: 100%; min-height: 58px; padding: 6px 12px; border-radius: var(--s1-r2); border: 1px solid transparent; background: none; color: var(--s1-yazi); text-align: left; cursor: pointer;
+  transition: background .18s, border-color .18s; }
+.oda-pazar .tp-s:nth-child(even) { background: var(--s1-satir); }
+.oda-pazar .tp-s:hover { background: rgba(255, 255, 255, .07); }
+.oda-pazar .tp-s.sec { border-color: var(--s1-sari); background: var(--s1-sari-ince); }
+.oda-pazar .tp-ad { min-width: 0; display: grid; gap: 3px; }
+.oda-pazar .tp-ad b { display: block; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oda-pazar .tp-ad small { font-size: 14px; color: var(--s1-yazi2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.oda-pazar .tp-tk { display: inline-block; width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; color: var(--s1-sari); }
+.oda-pazar .tp-tk svg { width: 16px; height: 16px; fill: currentColor; }
+.oda-pazar .tp-t { display: none; }
+.oda-pazar .tp-kl { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 15px; color: var(--s1-yazi2); }
+/* kulüp adı kesilmez, gerekirse iki satıra iner (22 Ara: "Paris Saint-Germain" 141 px, sütun 138 px; üç noktayla kesiliyordu, tam ad hiçbir yerde yoktu) */
+.oda-pazar .tp-kl > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.2; }
+.oda-pazar .tp-s .tp-yas { text-align: right; font-size: 16px; color: var(--s1-yazi2); }
+.oda-pazar .tp-s .tp-g { text-align: right; font: 800 26px/1 var(--s1-baslik); color: var(--s1-yazi); }
+.oda-pazar .tp-s .tp-d { text-align: right; font-size: 15px; color: var(--s1-yazi2); white-space: nowrap; }
+.oda-pazar .tp-s .tp-b { text-align: right; font: 700 16px/1.2 var(--s1-govde); font-style: normal; color: var(--s1-sari); white-space: nowrap; }
+.oda-pazar .tp-daha { display: flex; width: 100%; margin: 10px 0 4px; }
+.oda-pazar .tp-bos { margin: 18px 4px; color: var(--s1-yazi2); font-size: 15px; line-height: 1.45; }
+.oda-pazar .tp-yok { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--s1-cizgi2); }
+.oda-pazar .tp-yok > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.oda-pazar .tp-yok small { font-size: 14px; color: var(--s1-yazi3); }
+/* söylentiler ve takip: arama ve mevki/yaş süzgeci bu kaynakta yok (sıralama takipte kalır) */
+.oda-pazar[data-kaynak=soy] .tp-q, .oda-pazar[data-kaynak=soy] .tp-c,
+.oda-pazar[data-kaynak=takip] .tp-q, .oda-pazar[data-kaynak=takip] .tp-c { display: none; }
+.oda-pazar .tp-l .syl { padding-left: 8px; padding-right: 8px; }
+
+/* ================= SEÇİLİ OYUNCU KARTI ================= */
+.tp-k { position: relative; }
+.tp-k-bos { padding: 22px 20px; display: grid; gap: 10px; }
+.tp-k-foto { position: relative; height: 172px; overflow: hidden; border-radius: var(--s1-r3) var(--s1-r3) 0 0;
+  background: linear-gradient(125deg, var(--r1) 0 54%, var(--r2) 54% 100%); }
+.tp-k-foto::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 9, 22, .45), rgba(5, 9, 22, .2) 45%, rgba(13, 21, 46, .96)); }
+.tp-k-foto::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; z-index: 2; background: linear-gradient(90deg, var(--r1) 0 50%, var(--r2) 50% 100%); }
+.tp-portre { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 96%; width: auto; max-width: 70%; object-fit: contain; object-position: 50% 100%; z-index: 1; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); }
+img.tp-portre.uzak { height: 150px; width: 126px; object-fit: cover; object-position: 50% 12%; border-radius: var(--s1-r2) var(--s1-r2) 0 0; }
+span.tp-portre { width: 126px; height: 150px; display: grid; place-items: center; font: 800 44px/1 var(--s1-baslik); color: var(--s1-yazi2); border-radius: var(--s1-r2) var(--s1-r2) 0 0; }
+.tp-k-ic { padding: 14px 20px 18px; }
+.tp-k-ust { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; color: var(--s1-yazi2); }
+.tp-k-ust span { min-width: 0; }
+.tp-k h2 { font: 800 34px/1.02 var(--s1-baslik); letter-spacing: .03em; text-transform: uppercase; margin: 6px 0 12px; overflow-wrap: anywhere; }
+.tp-k h2.uz { font-size: 29px; } .tp-k h2.uz2 { font-size: 25px; }
+.tp-k-oz { display: grid; grid-template-columns: 98px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 0; }
+.tp-k-oz > div { min-width: 0; padding: 8px 10px; border-radius: var(--s1-r2); background: rgba(255, 255, 255, .05); border: 1px solid var(--s1-cizgi2); }
+.tp-k-oz dt { font: 800 14px/1.1 var(--s1-baslik); letter-spacing: .1em; text-transform: uppercase; color: var(--s1-yazi3); }
+.tp-k-oz dd { margin: 4px 0 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
+.tp-k-oz .tp-k-guc { grid-row: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--s1-sari); border-color: var(--s1-sari); color: var(--s1-sari-yazi); }
+.tp-k-oz .tp-k-guc dt { color: var(--s1-sari-yazi); }
+.tp-k-oz .tp-k-guc dd { font: 800 52px/1 var(--s1-baslik); margin-top: 6px; }
+.tp-k-oz .tp-k-guc .s1-yak > i { color: var(--s1-sari-yazi); }
+.tp-k-ay { margin-top: 16px; }
+.tp-k-ay h3, .tp-k-ic > h3 { margin: 0 0 6px; font-size: 17px; }
+.tp-k-ic > h3 { margin-top: 18px; }
+.tp-k-ay ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tp-k-ay li > button, .tp-k-ay li > div { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 54px; padding: 4px 10px;
+  border-radius: var(--s1-r2); border: 1px solid transparent; background: none; color: var(--s1-yazi); text-align: left; }
+.tp-k-ay li > button:hover { background: rgba(255, 255, 255, .07); }
+.tp-k-ay li span { min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.tp-k-ay li small { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; color: var(--s1-yazi3); }
+.tp-k-ay li b { font: 800 24px/1 var(--s1-baslik); }
+.tp-k-ay li.aday > div { border: 1px dashed var(--s1-sari); background: var(--s1-sari-ince); }
+.tp-k-ay li.aday small { color: var(--s1-sari); }
+.tp-k-ay .dip { margin: 6px 0 0; }
+.tp-k-katki { margin: 8px 0 0; font-size: 15px; color: var(--s1-yazi2); line-height: 1.4; }
+.tp-k-katki b { color: var(--s1-yazi); white-space: nowrap; }
+.tp-k-katki b.iyi { color: var(--s1-iyi); }
+.tp-k-e { display: grid; gap: 10px; margin-top: 14px; }
+.tp-k-ana { width: 100%; }
+.tp-k-ik { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-k-ik .s1-dugme { flex: 1 1 auto; padding: 6px 12px; }
+.tp-k-ik svg { width: 18px; height: 18px; }
+.tp-k-ik [aria-pressed=true] svg { fill: var(--s1-sari); color: var(--s1-sari); }
+.tp-k-bar { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tp-k-bar li { display: grid; grid-template-columns: 92px minmax(0, 1fr) 34px; gap: 10px; align-items: center; font-size: 15px; color: var(--s1-yazi2); }
+.tp-k-bar i { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.tp-k-bar u { display: block; height: 100%; border-radius: 4px; background: var(--s1-yazi2); }
+.tp-k-bar li.en u { background: var(--s1-sari); }
+.tp-k-bar b { text-align: right; font: 800 19px/1 var(--s1-baslik); color: var(--s1-yazi); }
+.tp-k-ic > .dip { margin: 10px 0 0; }
+
+/* ================= MASAÜSTÜ: tek ekran (bant + liste + kart), kaydırma yok ================= */
+@media (min-width: 1000px) {
+  html[data-oda=pazar] .oda-pazar { display: flex; flex-direction: column; height: calc(100svh - 44px); min-height: 620px; padding-top: calc(var(--ust) + 14px); }
+  .oda-pazar .tp-bas { flex: none; }
+  .oda-pazar .tp-izgara { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(380px, 31vw, 460px); gap: 18px; }
+  .oda-pazar .tp-sol, .oda-pazar .tp-sag { min-height: 0; display: flex; flex-direction: column; }
+  .oda-pazar .tp-sag .tp-kasa { flex: none; }
+  .oda-pazar .tp-sag .tp-kart { flex: 1; }
+  .oda-pazar .tp-karar, .oda-pazar #pzArt { flex: none; }
+  .oda-pazar .tp-liste { flex: 1; min-height: 0; }
+  /* position: relative şart: satırlardaki ≈ “yaklaşık” gizli yazısı (.s1-gizli, position:absolute) kaydırma kutusundan kaçıp belgeyi uzatıyordu (ölçüldü: 900 → 2438 px) */
+  .oda-pazar .tp-l { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -8px; padding-right: 8px; scrollbar-gutter: stable; }
+  .oda-pazar .tp-th { position: sticky; top: 0; z-index: 2; background: rgb(9, 14, 31); }
+  .oda-pazar .tp-kart { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0; scrollbar-gutter: stable; }
+  .oda-pazar .tp-dip { flex: none; }
+  /* İLK BAKIŞ (22 Ara düzeltme): 1440x900’de listede 6 tam satır, kartta "Kadronda aynı mevki" 4 satırın 1’i görünüyordu.
+     Boşluklar sıkıldı; dokunma hedefleri 44 px’in altına inmez, yazı 14 px’in altına inmez */
+  .oda-pazar .tp-bas { margin-bottom: 10px; }
+  .oda-pazar .tp-art { padding: 6px 12px; margin-bottom: 8px; }
+  .oda-pazar .tp-art-y { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; row-gap: 0; }
+  .oda-pazar .tp-liste { padding: 10px 14px 8px; }
+  .oda-pazar .tp-c { margin-top: 6px; }
+  .oda-pazar .tp-l { margin-top: 6px; }
+  .oda-pazar .tp-s { min-height: 52px; padding: 4px 12px; }
+  .oda-pazar .tp-dip { margin-top: 6px; }
+  .oda-pazar .tp-k-foto { height: 128px; }
+  .oda-pazar .tp-k-ic { padding: 10px 16px 16px; }
+  .oda-pazar .tp-k h2 { margin: 4px 0 8px; }
+  .oda-pazar .tp-k-e { margin-top: 10px; gap: 8px; }
+  .oda-pazar .tp-k-ik { gap: 6px; }
+  .oda-pazar .tp-k-ik .s1-dugme { padding: 6px 8px; gap: 5px; font-size: 15px; letter-spacing: .02em; }
+  .oda-pazar .tp-k-ay { margin-top: 12px; }
+  .oda-pazar .tp-k-ay li > button, .oda-pazar .tp-k-ay li > div { min-height: 48px; padding: 2px 10px; }
+}
+/* 1000–1299: kulüp ve yaş sütunu ad satırının altına iner */
+@media (min-width: 1000px) and (max-width: 1299px) {
+  .oda-pazar .tp-th, .oda-pazar .tp-s { grid-template-columns: 44px minmax(0, 1fr) 52px 86px 92px; }
+  .oda-pazar .tp-th .tp-kl, .oda-pazar .tp-th .tp-yas, .oda-pazar .tp-s .tp-kl, .oda-pazar .tp-s .tp-yas, .oda-pazar .tp-s .tp-m { display: none; }
+  /* kulüp adı bu satırda: kesilmez, alta geçer */
+  .oda-pazar .tp-s .tp-t { display: block; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+}
+
+/* ================= TELEFON VE TABLET (< 1000 px): liste sayfada akar, kart alttan açılır ================= */
+@media (max-width: 999px) {
+  .oda-pazar .tp-kart { display: none; }
+  .oda-pazar .tp-izgara, .oda-pazar .tp-sol { display: flex; flex-direction: column; }
+  .oda-pazar .tp-sag { order: -1; }
+  /* açık artırma listenin ÜSTÜNDE ve dar (22 Ara düzeltme: en alttaydı, y 3947 / belge 4234; ilk ekranda artırma olduğu anlaşılmıyordu) */
+  .oda-pazar .tp-karar { order: 1; } .oda-pazar #pzArt { order: 2; } .oda-pazar .tp-liste { order: 3; }
+  .oda-pazar .tp-bas { gap: 10px; margin-bottom: 10px; }
+  .oda-pazar .tp-bant { width: 100%; }
+  .oda-pazar .tp-bant > :first-child { font-size: 26px; padding: 0 22px 0 16px; }
+  .oda-pazar .tp-bant > p { font-size: 15px; padding: 6px 16px 6px 22px; flex: 1; }
+  .oda-pazar #pzKy { width: 100%; }
+  .oda-pazar .tp-kaynak { display: flex; width: 100%; gap: 2px; }
+  .oda-pazar .tp-kaynak button { flex: 1 1 auto; min-width: 0; justify-content: center; gap: 4px; padding: 0 5px; font-size: 16px; letter-spacing: .02em; }
+  .oda-pazar .tp-kaynak .tp-n { padding: 3px 5px; }
+  .oda-pazar .tp-kasa .s1-dugme { flex: 1 1 100%; }
+  .oda-pazar .tp-liste { padding: 12px 10px 10px; }
+  .oda-pazar .tp-sa { gap: 8px 10px; }
+  .oda-pazar .tp-q { flex-basis: 100%; }
+  .oda-pazar .tp-say { flex: 1; min-width: 0; white-space: normal; }
+  .oda-pazar .tp-suz { display: block; flex: none; }
+  .oda-pazar:not(.suz-acik) .tp-c { display: none; }
+  .oda-pazar .tp-sira { margin-left: 0; width: 100%; }
+  .oda-pazar .tp-sira .ikili { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  /* yazı düğmenin ortasında (22 Ara: stil.css button{text-align:inherit} yüzünden sola yaslanıyordu, kayma 13,3 px’e kadar) */
+  .oda-pazar .tp-sira .ikili button { padding: 0 2px; letter-spacing: .02em; text-align: center; justify-content: center; }
+  .oda-pazar .tp-c .tp-et { flex-basis: 100%; margin-top: 2px; }
+  .oda-pazar .tp-c { margin-top: 8px; }
+  .oda-pazar .tp-c button { padding: 0 12px; }
+  .oda-pazar .tp-c .tp-yet { margin-left: 0; }
+  .oda-pazar .tp-th, .oda-pazar .tp-s { grid-template-columns: 44px minmax(0, 1fr) 40px 88px; grid-template-areas: "y a g b" "y a g d"; gap: 2px 10px; }
+  .oda-pazar .tp-th { grid-template-areas: "y a g b"; padding: 4px 8px 8px; }
+  .oda-pazar .tp-th > :first-child { grid-area: y; } .oda-pazar .tp-th > :nth-child(2) { grid-area: a; }
+  .oda-pazar .tp-th .tp-g { grid-area: g; } .oda-pazar .tp-th .tp-bd { display: block; grid-area: b; text-align: right; }
+  .oda-pazar .tp-th .tp-kl, .oda-pazar .tp-th .tp-yas, .oda-pazar .tp-th .tp-d, .oda-pazar .tp-th .tp-b { display: none; }
+  .oda-pazar .tp-s { min-height: 68px; padding: 6px 8px; }
+  .oda-pazar .tp-s > :first-child { grid-area: y; }
+  .oda-pazar .tp-s .tp-ad { grid-area: a; }
+  .oda-pazar .tp-s .tp-g { grid-area: g; font-size: 25px; }
+  .oda-pazar .tp-s .tp-b { grid-area: b; align-self: end; }
+  .oda-pazar .tp-s .tp-d { grid-area: d; align-self: start; font-size: 14px; }
+  .oda-pazar .tp-s .tp-kl, .oda-pazar .tp-s .tp-yas, .oda-pazar .tp-s .tp-m { display: none; }
+  .oda-pazar .tp-s .tp-t { display: block; }
+  /* telefonda ad ve "mevki · yaş · kulüp" satırı kısaltılmaz, alta geçer (kulüp adı görünsün) */
+  .oda-pazar .tp-s .tp-ad b, .oda-pazar .tp-s .tp-t { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .oda-pazar .tp-dip { flex-direction: column; align-items: flex-start; }
+  .oda-pazar .tp-art { gap: 10px; padding: 8px 10px; }
+  .oda-pazar .tp-art .s1-dugme { padding: 6px 14px; }
+}
+@media (max-width: 359px) { .oda-pazar .tp-kaynak button { font-size: 15px; padding: 0 5px; letter-spacing: 0; } }
+
+/* giriş: ilk 10 satır sırayla belirir (az hareket isteyen görmez) */
+@keyframes tp-gel { from { opacity: 0; transform: translateY(6px); } }
+.oda-pazar.giris .tp-s[style] { animation: tp-gel .3s cubic-bezier(.05, .7, .1, 1) backwards; animation-delay: calc(120ms + var(--i, 0) * 28ms); }
+html.az-hareket .oda-pazar .tp-s, html.az-hareket .oda-pazar.giris > * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .oda-pazar .tp-s, .oda-pazar.giris > * { animation: none !important; } }
+
+/* ================= AÇILAN SAYFALAR (oda dışından da açılır) ================= */
+/* kart: telefonda alttan */
+#sayfa.tp-sayfa { padding: 0; }
+#sayfa.tp-sayfa > .kapat { position: sticky; top: 10px; margin: 10px 10px -54px auto; display: grid; place-items: center; z-index: 5; }
+#sayfa.tp-sayfa .tp-k-foto { border-radius: 18px 18px 0 0; }
+#sayfa.tp-sayfa .tp-k-ic { padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+/* geçmiş */
+.tp-gec { list-style: none; margin: 6px 0 0; padding: 0; }
+.tp-gec li { display: grid; grid-template-columns: 82px minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--s1-cizgi2); font-size: 15px; }
+.tp-gec li > span { color: var(--s1-yazi3); font-size: 14px; }
+.tp-gec li > b { font-weight: 600; overflow-wrap: anywhere; }
+.tp-gec li > em { font-style: normal; font-weight: 700; color: var(--s1-sari); white-space: nowrap; }
+.tp-gec li > small { grid-column: 2 / -1; color: var(--s1-yazi3); font-size: 14px; }
+/* görüşme masası: maaş düğmeleri 42 px idi (stil.css) */
+#sayfa .ms-m button { min-height: 44px; }
+/* masa ve artırma satırları: mevki artık tam adıyla yazılıyor ("Sol bek", "Ofansif orta saha"): satır kesilmez, alta geçer (bedel sayısı yarım kalmasın) */
+#sayfa.masa .ms-o small, #sayfa.ar-say .ms-o small, #sayfa.masa .ms-o b, #sayfa.ar-say .ms-o b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
+/* masa başlığı: ad iki satıra inince alt satıra binmesin */
+#sayfa.masa .ms-bas h2, #sayfa.ar-say .ar-b b { line-height: 1.16; }
+#sayfa.masa .ms-bas p { margin-top: 4px; }
+/* imza töreni zemini: odanın künyeli gerçek fotoğrafı */
+#sayfa.geldi .tp-gld-zemin { background: var(--s1-foto, none) 50% 50% / cover no-repeat, var(--s1-zemin); filter: brightness(.8); }

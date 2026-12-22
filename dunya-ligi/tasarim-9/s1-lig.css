@@ -1,0 +1,250 @@
+/* Dünya Ligi · tasarim-9 · Seçenek 1 "Yayın Gecesi" · LİG ODASI — yalnız bu odanın ajanı yazar. s1-ortak.css’ten SONRA yüklenir; ortak sınıflar ve kurallar: _kurulum/KABUK.md
+   Kapsam: html[data-oda=lig] .oda-lig (oda) ve #sayfa.lg-takim-s (takım sayfası; Maç odasından da açılır). Eski tasarim-7 sınıfları (.lig .vitrin .puan .fk …) kullanılmaz.
+   Ana odak: tam puan durumu. Satırlar 44 px (dokunma hedefi): 18 satır 792 px eder, 900 px ekranda tablo biraz kaydırılır (kural çatışması: 44 px önce gelir).
+   Arka plan: kabuğun lig katmanı (foto-s1/stad-gece-1, Camp Nou gece; skorbord ve reklam kadraj dışında) — değiştirilmedi. */
+
+/* ================= ODA ÇERÇEVESİ ================= */
+html[data-oda=lig] .oda-lig { padding: calc(var(--ust) + 12px) 12px 0; max-width: 1480px; margin: 0 auto; }
+@media (min-width: 1000px) { html[data-oda=lig] .oda-lig { padding: calc(var(--ust) + 18px) 30px 0; } }
+.oda-lig [hidden] { display: none !important; }
+
+/* başlık satırı: yayın bandı (LİG | sezon · oynanan hafta · takım sayısı) + görünüm sekmeleri */
+.oda-lig .lg-ust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 14px; }
+.oda-lig .lg-bant { margin: 0; min-width: 0; flex: 0 1 auto; }
+.oda-lig .lg-bant p { font-size: 16px; line-height: 1.3; }
+.oda-lig .lg-gor { flex: none; }
+.oda-lig .lg-gor .s1-sekme { padding: 0 18px; }
+@media (max-width: 999px) {
+  .oda-lig .lg-ust { gap: 10px; margin-bottom: 10px; }
+  .oda-lig .lg-gor { display: flex; width: 100%; }
+  .oda-lig .lg-gor .s1-sekme { flex: 1 1 auto; padding: 0 8px; font-size: 16px; }
+}
+@media (max-width: 599px) {
+  .oda-lig .lg-bant > :first-child { font-size: 26px; padding: 4px 26px 4px 14px; }
+  .oda-lig .lg-bant p { font-size: 15px; padding: 6px 22px 6px 22px; }
+  .oda-lig .lg-genis { display: none; }
+}
+/* tahmin işareti: ortak .s1-yak > i yazının .82’si; 14 px’lik satırda 11,5 px’e iniyordu. Bu odada ve takım sayfasında en az 14 px */
+.oda-lig .s1-yak > i, .lg-takim-s .s1-yak > i { font-size: max(14px, .82em); }
+
+/* ana panel */
+.oda-lig .lg-pn { padding: 14px 18px 16px; }
+@media (max-width: 599px) { .oda-lig .lg-pn { padding: 10px 8px 12px; border-radius: var(--s1-r2); } }
+
+/* bakış (Puan · Form · Zorluk · Seyir) ve maçlar (Tüm · İç · Dış) */
+.oda-lig .lg-arac { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 10px; }
+.oda-lig .lg-bakis .s1-sekme { padding: 0 18px; }
+.oda-lig .lg-kapsam { display: inline-flex; gap: 6px; }
+.oda-lig .lg-kapsam button { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--s1-cizgi); background: rgba(255, 255, 255, .04); color: var(--s1-yazi2);
+  font: 700 15px/1 var(--s1-govde); white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, color .2s; }
+.oda-lig .lg-kapsam button:hover { color: var(--s1-yazi); border-color: rgba(242, 193, 78, .5); }
+.oda-lig .lg-kapsam [aria-pressed=true] { background: var(--s1-sari-ince); border-color: var(--s1-sari); color: var(--s1-yazi); }
+@media (max-width: 599px) {
+  .oda-lig .lg-arac { gap: 8px; }
+  .oda-lig .lg-arac > * { display: flex; width: 100%; }
+  .oda-lig .lg-bakis .s1-sekme, .oda-lig .lg-kapsam button { flex: 1 1 0; padding: 0 6px; }
+  .oda-lig .lg-kapsam button { font-size: 14px; }
+}
+
+/* ================= PUAN TABLOSU ================= */
+.oda-lig .lg-tablo-kap { min-width: 0; }
+.oda-lig .lg-t { width: 100%; border-collapse: collapse; font-size: 16px; }
+.oda-lig .lg-t th { padding: 6px 8px 8px; font: 700 15px/1.1 var(--s1-baslik); letter-spacing: .06em; color: var(--s1-yazi3); text-transform: uppercase; text-align: right;
+  white-space: nowrap; vertical-align: bottom; }
+.oda-lig .lg-t th.sl, .oda-lig .lg-t th.fr, .oda-lig .lg-t th.r3, .oda-lig .lg-t th.cz { text-align: left; }
+.oda-lig .lg-t th.sr { text-align: center; }
+.oda-lig .lg-t .uz { display: none; }
+@media (min-width: 1280px) { .oda-lig .lg-t .uz { display: inline; } .oda-lig .lg-t .kz { display: none; } }
+.oda-lig .lg-t td { height: 44px; padding: 0 8px; text-align: right; border-top: 1px solid var(--s1-cizgi2); white-space: nowrap; }
+.oda-lig .lg-t td.sl { width: 100%; text-align: left; white-space: normal; }
+.oda-lig .lg-t tbody tr { cursor: pointer; }
+.oda-lig .lg-t td.sr { width: 52px; text-align: center; font: 800 19px/1 var(--s1-baslik); color: var(--s1-yazi2); }
+.oda-lig .lg-t tr.s1-biz td.sr { color: var(--s1-yazi); }
+.oda-lig .lg-t td.p { font: 800 22px/1 var(--s1-baslik); color: var(--s1-yazi); }
+.oda-lig .lg-t td.av { color: var(--s1-yazi2); }
+.oda-lig .lg-t td.fr, .oda-lig .lg-t th.fr { text-align: left; padding-left: 20px; }
+/* sıra değişimi: küçük ok (yeşil yukarı, kırmızı aşağı). Eski stil.css’teki ".sr i" kuralı (mutlak konum) span’e değmez; yine de konum ve kenarlar sıfırlanır */
+.oda-lig .lg-ok { position: static; display: inline-block; width: 0; height: 0; margin: 0 0 0 4px; vertical-align: middle; border: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+.oda-lig .lg-ok.yuk { border-bottom: 7px solid var(--s1-iyi); }
+.oda-lig .lg-ok.dus { border-top: 7px solid var(--s1-kotu); }
+/* takım hücresi: forma (takım kimliği) + ad + "Siz" rozeti (metinden ayrı, boşluklu) */
+.oda-lig .lg-tk { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 4px; width: 100%; min-height: 44px; padding: 4px 0;
+  text-align: left; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; }
+.oda-lig .lg-tk .s1-forma-k { width: 28px; height: 32px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .55)); }
+.oda-lig .lg-ad { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; font-size: 16px; line-height: 1.2; }
+.oda-lig .lg-ad b { font-weight: inherit; overflow-wrap: anywhere; }
+.oda-lig tr.s1-biz .lg-ad, .oda-lig .s1-biz .lg-ad { font-weight: 800; }
+.oda-lig .lg-siz { padding: 1px 7px; }
+.oda-lig .lg-t .lg-alt { display: none; }
+.oda-lig .lg-dar { display: none; }
+/* harf başlıkların açıklaması (dipnot): yalnız başlıklar harfken (1280 px altı); telefonda gizli sütunlarınki de gizli */
+.oda-lig .lg-harf { display: none; }
+@media (max-width: 1279px) { .oda-lig .lg-harf { display: inline; } }
+/* dar ekran: son 5 takım adının altına iner; 700 px altında G B M A Y sütunları takım sayfasına bırakılır (Seçenek 1 telefon düzeni) */
+@media (max-width: 999px) {
+  .oda-lig .lg-t .fr { display: none; }
+  .oda-lig .lg-t .lg-alt { display: block; grid-column: 2; }
+  .oda-lig .lg-t .lg-alt .form { gap: 4px; }
+  .oda-lig .lg-t .lg-alt .form i { width: 22px; height: 22px; font-size: 14px; }
+  .oda-lig .lg-t td.sl .lg-tk { padding: 7px 0; }
+}
+@media (max-width: 699px) {
+  .oda-lig .lg-t .lg-gz, .oda-lig .lg-harf .lg-gz { display: none; }
+  .oda-lig .lg-dar { display: inline; }
+  .oda-lig .lg-t th, .oda-lig .lg-t td { padding-left: 5px; padding-right: 5px; }
+  .oda-lig .lg-t td.sr { width: 34px; font-size: 18px; }
+  .oda-lig .lg-t .lg-ok { display: block; margin: 3px auto 0; }
+  .oda-lig .lg-tk { grid-template-columns: 24px minmax(0, 1fr); column-gap: 8px; }
+  .oda-lig .lg-tk .s1-forma-k { width: 24px; height: 28px; }
+  .oda-lig .lg-ad { font-size: 15px; }
+}
+/* zorluk: sıradaki üç rakibin forması + iç/dış */
+.oda-lig .lg-t td.r3 { text-align: left; }
+.oda-lig .lg-rk { display: inline-grid; justify-items: center; width: 46px; gap: 2px; vertical-align: middle; padding: 2px 0; }
+.oda-lig .lg-rk .s1-forma-k { width: 24px; height: 28px; }
+.oda-lig .lg-rk small { font-size: 14px; line-height: 1; color: var(--s1-yazi2); }
+@media (max-width: 599px) { .oda-lig .lg-rk { width: 38px; } }
+/* seyir: bizim büyük çizgi + takım başına küçük çizgi */
+.oda-lig .lg-sy { margin: 2px 0 14px; }
+.oda-lig .lg-sy figcaption { font-size: 15px; color: var(--s1-yazi2); margin-bottom: 6px; }
+.oda-lig .lg-sy figcaption b { color: var(--s1-yazi); font-size: 16px; }
+.oda-lig .lg-sy svg { display: block; max-width: 100%; height: auto; }
+.oda-lig .lg-sy line { stroke: rgba(255, 255, 255, .12); stroke-width: 1; }
+.oda-lig .lg-sy text { fill: var(--s1-yazi3); font: 700 14px var(--s1-govde); }
+.oda-lig .lg-sy polyline { fill: none; stroke: var(--s1-sari); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.oda-lig .lg-sy circle { fill: var(--s1-sari); }
+.oda-lig .lg-t td.cz { text-align: left; }
+.oda-lig .lg-t td.cz svg { display: block; width: 96px; height: 30px; }
+.oda-lig .lg-t td.cz polyline { fill: none; stroke: #9fb0c8; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.oda-lig .lg-t td.cz circle { fill: #e6ebf3; }
+.oda-lig .lg-t tr.s1-biz td.cz polyline { stroke: var(--s1-kulup); }
+.oda-lig .lg-t td.ar { color: var(--s1-yazi2); }
+/* boş durum */
+.oda-lig .lg-bos { margin: 0; padding: 32px 8px; text-align: center; color: var(--s1-yazi2); display: grid; gap: 6px; justify-items: center; }
+.oda-lig .lg-bos b { font: 800 24px/1.1 var(--s1-baslik); color: var(--s1-yazi); text-transform: uppercase; letter-spacing: .04em; }
+.oda-lig .lg-dip { margin-top: 10px; }
+
+/* ================= FİKSTÜR ================= */
+.oda-lig .lg-hf { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 12px; max-width: 860px; margin: 0 auto 10px; }
+.oda-lig .lg-okbos { width: 44px; height: 44px; }
+.oda-lig .lg-hf-ad { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.oda-lig .lg-hf-ad h2 { margin: 0; font: 800 30px/1 var(--s1-baslik); letter-spacing: .04em; }
+.oda-lig .lg-hf-ad > span { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 15px; color: var(--s1-yazi2); }
+.oda-lig .lg-fk-l { list-style: none; margin: 0 auto; padding: 0; max-width: 860px; }
+.oda-lig .lg-mac { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 58px; padding: 3px 10px; border-top: 1px solid var(--s1-cizgi2); }
+.oda-lig .lg-mac.s1-biz { background: color-mix(in srgb, var(--s1-kulup) 13%, transparent); box-shadow: inset 4px 0 0 var(--s1-kulup); border-radius: var(--s1-r1); }
+.oda-lig .lg-mac button { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; color: var(--s1-yazi);
+  font: 600 16px/1.2 var(--s1-govde); cursor: pointer; }
+.oda-lig .lg-mac button:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(242, 193, 78, .7); }
+.oda-lig .lg-mac .ev { justify-content: flex-end; text-align: right; }
+.oda-lig .lg-mac button > span { min-width: 0; overflow-wrap: anywhere; }
+.oda-lig .lg-mac .s1-forma-k { width: 28px; height: 32px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .55)); }
+.oda-lig .lg-mac.s1-biz button { font-weight: 800; }
+.oda-lig .lg-skor { justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 80px; height: 40px; padding: 0 12px;
+  border-radius: var(--s1-r1); background: #f2f4f9; color: var(--s1-koyu); font: 800 26px/1 var(--s1-baslik); box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.oda-lig .lg-skor i { font-style: normal; color: #5b6478; font-size: 20px; }
+.oda-lig .lg-skor.yok { background: rgba(255, 255, 255, .06); color: var(--s1-yazi3); box-shadow: none; }
+@media (max-width: 599px) {
+  .oda-lig .lg-hf { gap: 8px; }
+  .oda-lig .lg-mac { grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1fr); gap: 6px; padding: 3px 4px; }
+  .oda-lig .lg-mac button { gap: 6px; font-size: 15px; }
+  .oda-lig .lg-mac .s1-forma-k { width: 24px; height: 28px; flex: none; }
+  .oda-lig .lg-skor { min-width: 58px; height: 36px; padding: 0 6px; font-size: 22px; gap: 4px; }
+  .oda-lig .lg-skor i { font-size: 17px; }
+}
+
+/* ================= OYUNCULAR ================= */
+.oda-lig .lg-oy2 { display: grid; gap: 24px; }
+@media (min-width: 1000px) { .oda-lig .lg-oy2 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start; } }
+.oda-lig .lg-oy2 .s1-panel-bas { margin-bottom: 8px; }
+.oda-lig .lg-h11 { display: grid; gap: 8px; padding: 12px 6px; border-radius: var(--s1-r2); background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); border: 1px solid var(--s1-cizgi2); }
+.oda-lig .lg-h11 > div { display: flex; justify-content: space-evenly; gap: 6px; }
+.oda-lig .lg-h11 button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 25%; max-width: 124px; min-height: 44px; padding: 4px 2px; border: 0; border-radius: var(--s1-r2);
+  background: none; color: var(--s1-yazi); cursor: pointer; transition: background .2s; }
+.oda-lig .lg-h11 button:hover { background: rgba(255, 255, 255, .06); }
+.oda-lig .lg-h11 .forma { width: 54px; height: auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .6)); }
+.oda-lig .lg-h11 b { max-width: 100%; font: 700 15px/1.15 var(--s1-govde); text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+.oda-lig .pu { min-width: 44px; height: 26px; padding: 0 6px; border-radius: var(--s1-r1); font: 800 17px/1 var(--s1-baslik); font-style: normal; }
+.oda-lig .lg-ei-not { margin: 0 0 10px; }
+.oda-lig .lg-ei { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.oda-lig .lg-ei button { display: grid; grid-template-columns: 26px 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 7px 12px;
+  border-radius: var(--s1-r2); border: 1px solid transparent; background: var(--s1-satir); color: var(--s1-yazi); text-align: left; cursor: pointer; transition: background .2s, border-color .2s; }
+.oda-lig .lg-ei button:hover { background: rgba(255, 255, 255, .07); border-color: rgba(242, 193, 78, .45); }
+.oda-lig .lg-ei button.s1-biz { background: color-mix(in srgb, var(--s1-kulup) 14%, transparent); box-shadow: inset 4px 0 0 var(--s1-kulup); }
+.oda-lig .lg-ei .no { font: 800 20px/1 var(--s1-baslik); font-style: normal; color: var(--s1-yazi2); text-align: center; }
+.oda-lig .lg-ei-ad { min-width: 0; display: grid; gap: 2px; }
+.oda-lig .lg-ei-ad b { font-weight: 700; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.oda-lig .lg-ei-ad small { font-size: 14px; line-height: 1.3; color: var(--s1-yazi2); }
+@media (max-width: 599px) {
+  .oda-lig .lg-h11 { padding: 12px 2px; }
+  .oda-lig .lg-h11 > div { gap: 2px; }
+  .oda-lig .lg-h11 .forma { width: 50px; }
+  .oda-lig .lg-ei button { grid-template-columns: 22px 44px minmax(0, 1fr) auto; gap: 10px; padding: 7px 8px; }
+}
+
+/* ================= KUPA ================= */
+.oda-lig .lg-kp-not { margin: 0 0 14px; }
+.oda-lig .lg-kp { display: grid; gap: 18px; }
+@media (min-width: 1000px) { .oda-lig .lg-kp { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; } }
+.oda-lig .lg-kp-tur { display: grid; gap: 10px; align-content: space-around; min-width: 0; }
+.oda-lig .lg-kp-tur h3 { margin: 0; font: 800 18px/1.1 var(--s1-baslik); letter-spacing: .08em; text-transform: uppercase; color: var(--s1-yazi2); }
+.oda-lig .lg-kp-mac { display: grid; gap: 2px; padding: 6px 10px; border-radius: var(--s1-r2); background: var(--s1-satir); border: 1px solid var(--s1-cizgi2); }
+.oda-lig .lg-kp-mac button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: var(--s1-yazi); font: 600 16px/1.2 var(--s1-govde);
+  text-align: left; cursor: pointer; }
+.oda-lig .lg-kp-mac button > span { min-width: 0; overflow-wrap: anywhere; }
+.oda-lig .lg-kp-mac button.lg-ele { color: var(--s1-yazi3); } /* eski stil.css’te genel .gec (44 px yuvarlak) var: sınıf adları lg- önekli */
+.oda-lig .lg-kp-mac button.lg-gec { font-weight: 800; }
+.oda-lig .lg-kp-mac .s1-forma-k { width: 24px; height: 28px; }
+.oda-lig .lg-kp-mac em { display: flex; align-items: baseline; gap: 8px; padding-left: 32px; font: 800 20px/1.1 var(--s1-baslik); font-style: normal; color: var(--s1-sari); }
+.oda-lig .lg-kp-mac em small { font: 600 14px/1.2 var(--s1-govde); color: var(--s1-yazi2); }
+.oda-lig .lg-kp-sm button { display: grid; justify-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 12px; border: 1px solid var(--s1-sari); border-radius: var(--s1-r3);
+  background: var(--s1-sari-ince); color: var(--s1-yazi); cursor: pointer; }
+/* şampiyon adı olduğu gibi: Türkçe dilde büyük harf yabancı adı bozuyordu (RB LEİPZİG, MANCHESTER CİTY); takım sayfasındaki düzeltmenin (aşağıda #sayfa h2) aynısı */
+.oda-lig .lg-kp-sm b { font: 800 24px/1.1 var(--s1-baslik); letter-spacing: .03em; text-transform: none; text-align: center; }
+
+/* ================= GİRİŞ HAREKETİ ================= */
+/* Not: sarmalayıcı .lg-pd adını taşır; eski salon.css’teki .lg-puan kuralları (sonda animation:none !important) giriş hareketini öldürüyordu */
+.oda-lig .lg-t tbody tr[data-e] { cursor: pointer; transition: background-color .15s; }
+@media (hover: hover) { .oda-lig .lg-t tbody tr[data-e]:hover { background-color: rgba(255, 255, 255, .05); } }
+.oda-lig .lg-t tbody tr[data-e]:active { background-color: rgba(255, 255, 255, .09); }
+.oda-lig.giris .lg-t tbody tr { animation: lg9-sat .32s cubic-bezier(.05, .7, .1, 1) backwards; animation-delay: calc(80ms + var(--i, 0) * 16ms); }
+@keyframes lg9-sat { from { opacity: 0; transform: translateY(10px); } }
+html.az-hareket .oda-lig .lg-t tbody tr { animation: none; }
+@media (prefers-reduced-motion: reduce) { .oda-lig .lg-t tbody tr { animation: none; } }
+
+/* ================= TAKIM SAYFASI (#sayfa.lg-takim-s; tablo, fikstür, kupa ve Maç odasından açılır) ================= */
+.lg-takim-s .lgt-bas { position: relative; padding: 26px 20px 16px; border-bottom: 5px solid transparent;
+  background: radial-gradient(55% 70% at 26% 72%, color-mix(in srgb, var(--t1) 34%, transparent), transparent 72%) padding-box, linear-gradient(170deg, #17264d 0%, #0a1129 72%) padding-box,
+    linear-gradient(90deg, var(--t1) 0 50%, var(--t2) 50% 100%) border-box; }
+.lg-takim-s .lgt-formalar { display: flex; align-items: flex-end; gap: 22px; padding-right: 52px; }
+.lg-takim-s .lgt-formalar figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+.lg-takim-s .lgt-ic { width: 150px; height: auto; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .6)); }
+.lg-takim-s .lgt-dep { width: 96px; height: auto; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .55)); }
+.lg-takim-s figcaption { font-size: 14px; color: var(--s1-yazi2); }
+.lg-takim-s .lgt-ad { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#sayfa.lg-takim-s .lgt-ad h2 { margin: 0; overflow-wrap: anywhere; text-transform: none; } /* yabancı kulüp adı Türkçe büyük harfe çevrilmesin (MADRİD, PARİS); ortak #sayfa h2 kuralını yenmek için kimlikli seçici */
+.lg-takim-s .lgt-ad p { flex-basis: 100%; margin: 0; font-size: 16px; color: var(--s1-yazi2); }
+.lg-takim-s .lgt-sayi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 20px 0; }
+.lg-takim-s .lgt-sayi div { min-width: 0; padding: 8px 10px; border-radius: var(--s1-r2); background: var(--s1-satir); border: 1px solid var(--s1-cizgi2); }
+.lg-takim-s .lgt-sayi dt { font-size: 14px; line-height: 1.25; color: var(--s1-yazi2); white-space: nowrap; }
+.lg-takim-s .lgt-sayi dd { margin: 4px 0 0; font: 800 26px/1 var(--s1-baslik); }
+.lg-takim-s .lgt-sayi .p { background: var(--s1-sari-ince); border-color: var(--s1-sari); }
+.lg-takim-s .lgt-form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 12px 20px 0; font-size: 15px; color: var(--s1-yazi2); }
+.lg-takim-s .lgt-form small { font-size: 14px; color: var(--s1-yazi3); }
+.lg-takim-s .lgt-n { display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-left: 6px; padding: 0 7px; border-radius: 13px; background: rgba(255, 255, 255, .12);
+  color: var(--s1-yazi); font: 800 16px/1 var(--s1-baslik); vertical-align: 2px; }
+.lg-takim-s .lgt-oy { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lg-takim-s .lgt-oy button { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 12px;
+  border-radius: var(--s1-r2); border: 1px solid transparent; background: var(--s1-satir); color: var(--s1-yazi); text-align: left; cursor: pointer; transition: background .2s, border-color .2s; }
+.lg-takim-s .lgt-oy button:hover { background: rgba(255, 255, 255, .07); border-color: rgba(242, 193, 78, .45); }
+.lg-takim-s .lgt-oy span { min-width: 0; }
+.lg-takim-s .lgt-oy b { display: block; font-weight: 700; font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; }
+.lg-takim-s .lgt-oy small { display: block; font-size: 14px; line-height: 1.3; color: var(--s1-yazi2); }
+.lg-takim-s .lgt-oy strong { font: 800 24px/1 var(--s1-baslik); }
+@media (max-width: 420px) {
+  .lg-takim-s .lgt-ic { width: 124px; } .lg-takim-s .lgt-dep { width: 80px; }
+  .lg-takim-s .lgt-sayi { gap: 6px; margin: 14px 12px 0; }
+  .lg-takim-s .lgt-sayi div { padding: 7px 4px 7px 6px; }
+  .lg-takim-s .lgt-sayi dd { font-size: 23px; }
+  .lg-takim-s .lgt-form { margin: 12px 14px 0; }
+}
