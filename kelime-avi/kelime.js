@@ -29,6 +29,7 @@ function turKur(n,tohum){ const g=havuzNo(n), T=TURKEL[g];
   if(g===1)SAHNELER.forEach((s,i)=>{Object.assign(s,KEL.get(ILK[i].kelime),{kelime:ILK[i].kelime,balon:ILK[i].balon,sez:ILK[i].sez,yazili:false,ek:ILK[i].ek.map(e=>({...e,...KEL.get(e.k)}))})});
   else { const r=tohumla(tohum), t=HAVUZ[g-2], ana=karistir(t.ana,r), ek=karistir(T.map(w=>w.k).filter(k=>!ana.includes(k)),r), yer=SAHNELER.flatMap((s,i)=>ILK[i].ek.map(e=>e.tip));
     ek.forEach((k,i)=>{if(k.length>8&&DAR.has(yer[i])){const j=ek.findIndex((q,z)=>q.length<=8&&!DAR.has(yer[z]));if(j>=0)[ek[i],ek[j]]=[ek[j],ek[i]]}});
+    { const i=yer.indexOf("tabela"),j=fiil(ek[i])?ek.findIndex((q,z)=>!fiil(q)&&z!==i&&!DAR.has(yer[z])):-1; if(j>=0)[ek[i],ek[j]]=[ek[j],ek[i]] }          // sokak adi fiil olmasin (ULESMEK SOKAGI)
     let z=0; SAHNELER.forEach((s,i)=>{const w=KEL.get(ana[i]);Object.assign(s,w,{kelime:w.k,balon:[`${adiyla(w.k)} ${miEki(w.k)}?`,"Mektupta da vardı. Ne demek?"],sez:[basBuyuk(w.bugun),basBuyuk(w.yanlis[Math.floor(r()*w.yanlis.length)])],yazili:true,ek:ILK[i].ek.map(e=>{const q=KEL.get(ek[z++]);return{id:e.id,tip:e.tip,x:e.x,y:e.y,h:e.h,renk:e.renk,aci:e.aci,dip:e.dip,kes:e.kes,isiksiz:e.isiksiz,koyu:e.koyu,...q}})})}) }
   for(const s of SAHNELER){s.yuk=null;s.hzr=false;s.anaE=null;s.kelimeT=null} }
 
