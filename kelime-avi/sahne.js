@@ -130,13 +130,13 @@ const OBJ={
   {x:1780,y:760,r:150,uz:1,yap(){for(let i=0;i<3;i++)ton(1175,i*.24,.13,.05,"square");return"Kapılar kapanıyor."}},
   {x:2013,y:1020,r:90,yap(){ton(420,0,.12,.10,"triangle",300);hisir(0,.10,.2,900,1);return"Çöpünü buraya at."}}],
  okul:[
-  {x:2463,y:195,r:76,alta:1,yap(){for(let i=0;i<18;i++)ton(i%2?1318:1046,i*.065,.09,.07,"triangle");return"Zil çaldı!"}},
+  {x:2463,y:195,r:76,alta:1,yap(){can("zil",.10,[[1180,.30,.5],[2790,.22,1],[4310,.12,.6],[5900,.07,.3]],21,1.2,2.1);return"Zil çaldı!"}},
   {x:TOP[0],y:TOP[1],r:58,sure:1.9,top:1,yap(){for(const[b,g]of[[.62,.42],[1.08,.3],[1.42,.2],[1.68,.12]])ton(120,b,.12,g,"sine",58)}},
   {x:2467,y:800,r:150,yap(){tikla();return"Şu an ders var."}},
   {x:944,y:181,r:80,yap:lamba("okul",0)},{x:2158,y:181,r:80,yap:lamba("okul",1)},
   {x:2048,y:530,r:60,yap(){hisir(0,.5,.05,700,1);return"Dünya burada, kelimeler nerede?"}}],
  sokak:[
-  {x:1720,y:1010,r:190,yap(){for(let i=0;i<9;i++)ton(2349+i%2*280,i*.055,.3,.05);return"Zırr zırr!"}},
+  {x:1720,y:1010,r:190,yap(){can("bisiklet",.26,[[2080,.85,.8],[2115,.8,.5],[5420,.4,.5],[8900,.15,.2]],17,.42,1.9);return"Zırr zırr!"}},
   {x:2660,y:790,r:140,yap(){tikla();return"Kimse açmadı."}},
   {x:2200,y:170,r:230,sure:5,yaprak:1,yap(){hisir(0,.6,.10,3200,.8)}},
   {x:2190,y:530,r:170,yap(){ton(300,0,.1,.1,"triangle",240);hisir(0,.08,.2,1200,1);return"Pencere kapalı."}}],
@@ -153,13 +153,13 @@ const SOZ={"PAYİDAR":"Dostluğumuz payidar olsun, hiç bitmesin.","MÜSPET":"So
 let sozSon=""; const insan=bos=>()=>{ ses("pop",.6); const L=karistir(BULUNANLAR().filter(w=>w.k!==sozSon&&(SOZ[w.k]||w.cumle.length<90))); if(!L.length)return bos; sozSon=L[0].k; return SOZ[sozSon]||L[0].cumle.replace(/<\/?b>/g,"") };
 const pat=(m,f=900)=>()=>{hisir(0,.12,.14,f,1);return m}, tak=(m,f=300)=>()=>{ton(f,0,.1,.14,"triangle",f*.7);hisir(0,.05,.1,f*4,2);return m};
 OBJ.metro.push(...[[1335,790,40,105],[1425,780,40,95],[1520,790,45,110],[1588,820,42,140]].map(([x,y,w,h])=>({x,y,w,h,uz:1,yap:insan("Metro birazdan kalkıyor.")})),{x:105,y:580,w:120,h:185,yap:tak("Üç hat burada buluşuyor.",500)},{x:2510,y:950,w:260,h:70,yap:tak("Biraz oturup dinlen.",240)},{x:1680,y:180,w:210,h:50,yap:tak("Merdivenler ileride.",620)});
-OBJ.okul.push(...[[393,795,34,105],[465,810,34,115],[568,805,36,120],[668,820,40,135]].map(([x,y,w,h])=>({x,y,w,h,uz:1,yap:insan("Teneffüs ne çabuk bitti!")})),{x:752,y:1075,r:80,yap(){hisir(0,.10,.2,900,1);return"Çöpünü buraya at."}},{x:912,y:880,w:28,h:85,yap:tak("Yalnız yangında kullanılır.",420)},{x:715,y:127,w:70,h:32,yap:tak("Acil çıkış solda.",700)},{x:2245,y:880,r:110,yap:pat("Yeni sulanmış.",2600)},{x:1960,y:940,w:60,h:80,yap:pat("Sahibi birazdan gelir.",1400)},{x:1540,y:860,w:600,h:245,yap(){ton(210,0,.16,.12,"square",150);hisir(0,.09,.22,1900,2);return"Dolap kilitli."}});
+OBJ.okul.push(...[[393,795,34,105],[465,810,34,115],[568,805,36,120],[668,820,40,135]].map(([x,y,w,h])=>({x,y,w,h,uz:1,yap:insan("Teneffüs ne çabuk bitti!")})),{x:752,y:1075,r:80,yap(){hisir(0,.10,.2,900,1);return"Çöpünü buraya at."}},{x:912,y:880,w:28,h:85,yap:tak("Yalnız yangında kullanılır.",420)},{x:715,y:127,w:70,h:32,yap:tak("Acil çıkış solda.",700)},{x:2245,y:880,r:110,yap:pat("Yeni sulanmış.",2600)},{x:1960,y:940,w:60,h:80,yap:pat("Sahibi birazdan gelir.",1400)},{x:1540,y:860,w:600,h:245,yap(){hisir(0,.035,.30,1500,1);vur([[196,.19,.8],[418,.15,1],[893,.10,.7],[1620,.07,.5],[2740,.045,.35]],.34);vur([[418,.10,.6],[1240,.06,.4]],.17,.085);return"Dolap kilitli."}});
 OBJ.sokak.push(...[[470,805,34,115],[560,810,34,120],[653,815,38,150]].map(([x,y,w,h])=>({x,y,w,h,uz:1,yap:insan("Ne güzel sokak, değil mi?")})),{x:780,y:300,r:85,yap:tak("Akşam olunca yanar.",520)},{x:2160,y:1000,r:62,yap:pat("Lavanta kokuyor.",3000)},{x:1000,y:1090,r:80,yap:pat("Çiçekler yeni açmış.",3000)},{x:1875,y:450,w:24,h:400,yap(){ton(520,0,.5,.12,"triangle",500);return"Yağmur borusu, içi boş."}});
 OBJ.otobus.push({x:1510,y:678,r:50,yap:tak("Cam çekici. Yalnız acil durumda kullanılır.",420)},{x:530,y:830,w:260,h:290,yap(){hisir(0,.35,.12,500,.8);return"Kapı durakta açılır."}},{x:1325,y:930,w:400,h:130,yap:pat("Koltuklar yumuşak.",700)});
 OBJ.ev.push({x:801,y:801,r:42,yap(){const a=["ev:0","ev:1","ev:2"],ac=a.every(k=>kapali.has(k));a.forEach(k=>ac?kapali.delete(k):kapali.add(k));hisir(0,.025,.3,2400,1)}},{x:1340,y:450,w:80,h:38,yap:pat("İçinde eski mektuplar var.",2400)},{x:900,y:860,r:130,yap:pat("Yaprakları tertemiz.",2600)},{x:950,y:490,w:82,h:104,yap:tak("Dağların ardında güneş doğuyor.",380)},{x:2490,y:940,r:70,yap:pat("Yumuşacık!",500)},{x:2085,y:935,r:62,yap:pat("Yumuşacık!",500)},{x:2280,y:540,w:165,h:220,yap:tak("Karşı evlerin ışıkları yanmış.",600)},{x:1540,y:1060,w:280,h:110,yap:tak("Dolabın kapağı sıkışmış.",190)});
 const uzKay=s=>-D.kx*PXM*(1-(UZK[s.ad]??.15));          // uzak katman yavas kayar: uz isaretli parcalarin yeri buna gore
 function objBul(xm,Y){ const s=SAHNELER[D.s],px=1410+xm*PXM,uz=uzKay(s); let en=null,ed=1; for(const o of OBJ[s.ad]||[]){const X=px+(o.uz?uz:0)-o.x,q=o.w?Math.max(Math.abs(X)/o.w,Math.abs(Y-o.y)/o.h):Math.hypot(X,Y-o.y)/o.r;if(q<ed){ed=q;en=o}} return en }
-function objDokun(o){ const X=(o.x-1410-(o.uz?uzKay(SAHNELER[D.s]):0))/PXM,Y=(AYAK-o.y)/PXM,q=Math.min(.42,(o.r||o.h)/PXM*.8),m=o.yap(); o.t=D.T; if(m){etiketKoy(X,Y+q,m,m.length>40?3.6:2.4,null,Y-q);D.et.alta=o.alta} }
+function objDokun(o){ const X=(o.x-1410-(o.uz?uzKay(SAHNELER[D.s]):0))/PXM,Y=(AYAK-o.y)/PXM,q=Math.min(.42,(o.r||o.h)/PXM*.8),m=yerden(X,()=>o.yap()); o.t=D.T; if(m){etiketKoy(X,Y+q,m,m.length>40?3.6:2.4,null,Y-q);D.et.alta=o.alta} }
 const etiketKoy=(bx,by,m,sure=2.4,kim,alt)=>{D.et={x:bx,y:by,m,t:D.T,sure,kim,alt}};
 function tepkiCiz(s,Q,t){ for(const o of OBJ[s.ad]||[]){ if(o.t==null||t-o.t>(o.sure||0))continue; const q=t-o.t,X=Q(o.x);
     if(o.top){ const[tx,ty,r]=TOP,g=s.yakin.width/2820,yk=q<.62?1-((q-.31)/.31)**2:q<1.08?.55*(1-((q-.85)/.23)**2):q<1.42?.28*(1-((q-1.25)/.17)**2):q<1.68?.12*(1-((q-1.55)/.13)**2):0; x.drawImage(s.yakin,(tx+62)*g,(ty-r-3)*g,(2*r+6)*g,(2*r+2)*g,X-r-3,ty-r-3,2*r+6,2*r+2); x.save(); x.translate(X,ty-170*Math.max(0,yk)); x.rotate(2*Math.PI*yum(q/1.75)); x.beginPath(); x.arc(0,0,r-2,0,7); x.clip(); x.drawImage(s.yakin,(tx-r)*g,(ty-r)*g,2*r*g,2*r*g,-r,-r,2*r,2*r); x.restore() }          // top sekiyor
