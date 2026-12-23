@@ -108,7 +108,7 @@
 <meta property="og:site_name" content="meteotr06 uygulamaları" />
 <meta property="og:locale" content="tr_TR" />
 <meta property="og:title" content="Ücretsiz Türkçe Uygulamalar — Hava Durumu, Hesap Araçları, Kur ve Altın" />
-<meta property="og:description" content="Sekiz ücretsiz uygulama, tek adreste. Kurulum yok, kayıt yok. Telefonda ve bilgisayarda çalışır." />
+<meta property="og:description" content="Dokuz ücretsiz uygulama, tek adreste. Kurulum yok, kayıt yok. Telefonda ve bilgisayarda çalışır." />
 <meta property="og:url" content="https://meteotr06.github.io/" />
 <meta property="og:image" content="https://meteotr06.github.io/onizleme.png" />
 <meta property="og:image:width" content="1200" />
@@ -123,6 +123,11 @@
   body { padding: 22px 16px 40px; }
   main { max-width: 900px; margin: 0 auto; }
   .vitrin-basi { margin-bottom: 22px; }
+  /* 23.12.2026: site iki bolum -- uygulamalar (/) ve oyunlar (/oyunlar/). */
+  .iki-bolum { display: flex; gap: 26px; margin: 0 0 24px; border-bottom: 1px solid var(--cizgi, #8885); }
+  main .iki-bolum a:not(.arac-kart):not(.birincil):not(.ikincil) { display: flex; align-items: center; min-height: 48px; margin-bottom: -1px;
+      color: var(--yazi2); text-decoration: none; border-bottom: 2px solid transparent; }
+  main .iki-bolum a:not(.arac-kart):not(.birincil):not(.ikincil)[aria-current] { color: var(--yazi); border-color: var(--vurgu); font-weight: 600; }
   /* Kurulum dugmesi: dokunma alani iki boyutta da 44px. */
   .vitrin-kur { margin: 14px 0 0; display: flex; gap: 10px;
                 align-items: center; flex-wrap: wrap; }
@@ -344,9 +349,11 @@ footer a, .alt-bilgi a, .site-alt a {
         </div>
     </div>
 
+    <nav class="iki-bolum" aria-label="Bölümler"><a href="/" aria-current="page">Uygulamalar</a><a href="/oyunlar/">Oyunlar</a></nav>
+
     <div class="vitrin-basi">
         <h1>Ücretsiz Türkçe uygulamalar</h1>
-        <p class="ozet">Sekiz uygulama, tek adreste. Kurulum yok, üyelik yok, ücretsiz.
+        <p class="ozet">Dokuz uygulama, tek adreste. Kurulum yok, üyelik yok, ücretsiz.
         Telefonda da bilgisayarda da açılır.</p>
         <!-- GORUNUR KURULUM DUGMESI — kullanicinin istegi (03.09.2026):
              "onu da ayri butonlardan linklerden acilsin".
@@ -408,16 +415,6 @@ footer a, .alt-bilgi a, .site-alt a {
             <b>Göz Molası</b>
             <span>Ekran başında göz yorgunluğuna karşı 20-20-20 hatırlatıcısı</span>
             <span class="rozet">Bilgisayar ve web</span>
-        </a>
-        <a class="arac-kart uyg-kart" href="/dunya-ligi/tasarim-9/index.html" data-uyg="yesil" data-harf="D">
-            <b>Dünya Ligi</b>
-            <span>Kendi takımını kur, gerçek kulüplere karşı ligde oyna: kadro, taktik, transfer</span>
-            <span class="rozet">Futbol menajerlik oyunu</span>
-        </a>
-        <a class="arac-kart uyg-kart" href="/kelime-avi/" data-uyg="amber" data-harf="K">
-            <b>Kelime Avı</b>
-            <span>Metroda, okulda, sokakta, otobüste ve evde gez; unutulan kelimeleri bul, anlamlarını öğren</span>
-            <span class="rozet">Yapan: Babaoğlan</span>
         </a>
     </div>
 
