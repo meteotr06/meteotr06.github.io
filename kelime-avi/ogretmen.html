@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a09"><title>Kelime Avı: Öğretmenler için</title><meta name="description" content="Kelime Avı ile sınıfta kelime çalışması ve yazdırılacak çalışma kâğıdı."><link rel="icon" href="simge.png"><style>
-@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff?s=bd74ca73) format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff?s=bd74ca73) format("woff");font-weight:700;font-display:swap}
-@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff?s=bd74ca73) format("woff");font-style:italic;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff?s=16a92aa6) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff?s=16a92aa6) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff?s=16a92aa6) format("woff");font-style:italic;font-display:swap}
 :root{--koyu:#0b0a09;--krem:#ece4d2;--soluk:#b3a992;--cizgi:rgba(236,228,210,.28)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b0a09;color:var(--krem);font:20px/1.5 "Kelime Serif",Georgia,"Times New Roman",serif}
@@ -36,7 +36,7 @@ summary{cursor:pointer;padding:10px 0}small,.kucuk{font-size:18px;color:var(--so
 <p>Bir mektup seçin. Kâğıtta o mektuptan 8 kelime olur. İkinci sayfa cevaplardır.</p>
 <div class="sec"><select id="tur" aria-label="Mektup"></select><button class="ince" id="yeni">Başka kelimeler</button><button id="yazdir">Yazdır</button></div>
 <div class="kagit" id="k1"></div><div class="kagit" id="k2"></div>
-</main><script src="veri.js?s=994c45cf"></script><script src="ekler.js?s=994c45cf"></script><script src="havuz.js?s=994c45cf"></script><script>
+</main><script src="veri.js?s=60a59f49"></script><script src="ekler.js?s=60a59f49"></script><script src="havuz.js?s=60a59f49"></script><script>
 const T=[SAHNELER.flatMap(s=>[{k:s.kelime,b:s.bugun,a:s.anlam,c:s.cumle},...EKLER[s.ad].map(e=>({k:e.k,b:e.bugun,a:e.anlam,c:e.cumle}))]),...HAVUZ.map(t=>t.kelime)], $=q=>document.querySelector(q);
 const kar=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}, bos=w=>(/<b>(.*?)<\/b>/.exec(w.c)?.[1]||"").toLocaleUpperCase("tr")===w.k;
 $("#tur").innerHTML=T.map((_,i)=>`<option value="${i}">${i+1}. mektup</option>`).join("");

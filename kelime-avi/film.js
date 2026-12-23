@@ -77,12 +77,12 @@ function kesCiz(){ const o=kesDurus(); if(D.faz==="kes"){sahneCiz(D.s,o,D.kx); c
 
 // ---------- yoldan gecen arkadas: dokununca durur, bir ipucu verir
 const N={v:null,gor:0,bx:-9,yon:1,son:-9}, NEREDE={afis:"afişe",bilet:"yerdeki bilete",cikartma:"çıkartmaya",not:"not kâğıdına",kagit:"asılı kâğıda",kart:"karta",tabela:"tabelaya",kitap:"kitaba",levha:"levhaya",plak:"plağa"}, NEREDE2={metro:"gazeteye",okul:"tahtaya",sokak:"duvar yazısına",otobus:"büyük afişe",ev:"raftaki kitaba"};
-function arkadasAdim(dt){ if(!N.gor){ if(!N.v||SAHNELER[D.s].ad==="ev"||D.T-N.son<20)return; if(N.haz!==2||!ACIK(N.v.og.yuru)){if(N.haz!==1){N.haz=1;planAc(N.v,[],["yuru","bekle_karsi","kalk_karsi","don"]).then(()=>{N.haz=2},()=>{N.haz=0})}return} const y=Math.random()<.5?1:-1; Object.assign(N,{gor:1,bx:-4.35*y,yon:y,hx:4.35*y,sec:null,yur:null,konus:null,son:D.T,bk:null}); return }
+function arkadasAdim(dt){ if(!N.gor){ if(!N.v||SAHNELER[D.s].ad==="ev"||D.T-N.son<25||!(D.T-D.dokT>22||N.geldi!==D.s&&D.T-D.girT>30&&arkSoru()))return; if(N.haz!==2||!ACIK(N.v.og.yuru)){if(N.haz!==1){N.haz=1;planAc(N.v,[],["yuru","bekle_karsi","kalk_karsi","don"]).then(()=>{N.haz=2},()=>{N.haz=0})}return} const y=Math.random()<.5?1:-1; Object.assign(N,{gor:1,bx:-4.35*y,yon:y,gy:y,hx:4.35*y,sec:null,yur:null,konus:null,son:D.T,bk:null}); N.geldi=D.s; return }
   const u=(D.bx-N.bx)*N.yon; if(N.konus==null&&!N.sordu&&D.faz==="kes"&&!D.yur&&u>.8&&u<1.8&&Math.abs(D.bx)<2.4&&(N.soru=arkSoru())){N.sordu=1;N.konus=-1;N.hx=D.bx-.75*N.yon;if((N.bx-D.bx)*D.yon<0){D.sec=null;D.hx=D.bx-.1*D.yon}}
   const r=yAdim(N,dt,.38); if(N.yur&&N.yur.q!==N.planQ){N.planQ=N.yur.q;planAc(N.v,N.yur.q,["yuru"])} if(N.soru&&N.konus===-1&&r===2){N.konus=D.T+10;N.soru={...soruYap(N.soru),c:-1};etiketKoy(0,1.86,`Hatırladın mı? “${adiyla(N.soru.w.k)}” ne demekti?`,13,N);sorCiz()}
-  else if(N.soru&&N.konus>0&&(D.T-N.konus>3||N.soru.c<0&&Math.abs(N.bx-D.bx)>1.6)){N.soru=null;sorCiz();D.et=null;N.konus=null;N.hx=4.35*N.yon}
+  else if(N.soru&&N.konus>0&&(D.T-N.konus>3||N.soru.c<0&&Math.abs(N.bx-D.bx)>1.6)){N.soru=null;sorCiz();D.et=null;N.konus=null;N.hx=-4.35*(N.gy??N.yon)}
   else if(!N.soru&&N.konus===-1&&r===2){N.konus=D.T;const k=KALAN().sort((a,b)=>Math.abs(a.x-N.bx)-Math.abs(b.x-N.bx))[0]; etiketKoy(0,1.86,k?`Şu ${NEREDE[k.tip]||NEREDE2[SAHNELER[D.s].ad]} baktın mı?`:"Burada başka kelime yok.",3.4,N); if(k)ipucu(k)}
-  else if(!N.soru&&N.konus>0&&D.T-N.konus>3.2){N.konus=null;N.hx=4.35*N.yon} else if(N.konus==null&&r===2){N.gor=0;N.son=D.T;levhaKal(N.v,SAHNELER[D.s].ad==="okul"?["yuru"]:[]);N.haz=0} }
+  else if(!N.soru&&N.konus>0&&D.T-N.konus>3.2){N.konus=null;N.hx=-4.35*(N.gy??N.yon)} else if(N.konus==null&&r===2){N.gor=0;N.son=D.T;levhaKal(N.v,SAHNELER[D.s].ad==="okul"?["yuru"]:[]);N.haz=0} }
 const arkSoru=()=>{const bu=new Set(BUTUR().map(w=>w.k)),L=BULUNANLAR().filter(w=>{const q=D.ogr[w.k];return q&&(VAKTI(q)||q.b===0&&!bu.has(w.k))});return L.length?L[Math.floor(Math.random()*L.length)]:null};          // tekrar gunu gelmis ya da onceki mektupta bilinmemis kelime
 function sorCiz(){const q=N.soru,ac=q?.sik,e=$("#kesSor");e.hidden=!ac;if(ac)e.innerHTML=q.sik.map((a,i)=>`<button data-ark="${i}" class="${q.c>=0?(a===q.dog?"d":"y"):""}">${a}</button>`).join("")}
 function arkCevap(i){const q=N.soru;if(!q?.sik||q.c>=0)return;q.c=i;const ok=q.sik[i]===q.dog;ogrYaz(q.w.k,ok);ses(ok?"dogru":"yanlis");N.konus=D.T;D.dokT=D.T;etiketKoy(0,1.86,ok?`Evet. ${q.dog}.`:`${adiyla(q.w.k)}: ${q.dog}.`,3,N);sorCiz()}
@@ -177,8 +177,8 @@ function yolCiz(){ const dk=donAdim(),eskiMi=j=>dk>=0&&j>=dk,say=dk>=0?Math.roun
   kisiBas(g,S,fr,OX+mx*z,OY+AYAK*z,ol) }
 
 // ---------- karakter secme: dort ogrenci kendi karesinde yurur
-const kucukAl=S=>{if(!S.yol){S.yol=1;GOM(S.dosya).then(im=>{S.im=[im]},()=>{S.yol=0})}return S};
-const KSEC=[["erkek",true],["erkek",false],["kiz",true],["kiz",false]].filter(([k,c])=>OYUNCU[k+(c?"_canta":"")]), KSECO=i=>OYUNCU[KSEC[i][0]+(KSEC[i][1]?"_canta":"")].kucuk;
+const kucukAl=S=>{if(!S.yol){S.yol=1;GOM(S.dosya).then(im=>{S.im=[im]},()=>{setTimeout(()=>S.yol=0,4000)})}return S};
+const KSEC=[["erkek",true],["erkek",false],["kiz",true],["kiz",false]].filter(([k,c])=>OYUNCU[k+(c?"_canta":"")]), KSECO=i=>{const o=OYUNCU[KSEC[i][0]+(KSEC[i][1]?"_canta":"")];return o.secim||o.kucuk};
 function kisiCizEkran(){ const L=$("#kisiL"); if(!L.children.length){L.innerHTML=KSEC.map(([k,c],i)=>`<button class="ks" data-kisi="${i}"><canvas></canvas><span><b>${k==="kiz"?"Kız":"Erkek"}</b> <i>${c?"çantalı":"çantasız"}</i></span></button>`).join("")}
   const sk=D.kisi||"erkek"; [...L.children].forEach((e,i)=>{ const S=KSECO(i),sec=KSEC[i][0]===sk&&KSEC[i][1]===D.canta,T=OYUNCU[KSEC[i][0]+(KSEC[i][1]?"_canta":"")].tek||S; kucukAl(T); if(sec)kucukAl(S); if(String(sec)!==e.getAttribute("aria-pressed")){e.classList.toggle("sec",sec);e.setAttribute("aria-pressed",sec)}
     const t=e.firstChild,w=t.clientWidth,h=t.clientHeight,q=Math.min(3,(devicePixelRatio||1)*MK); if(!w)return; if(t.width!==Math.round(w*q)||t.height!==Math.round(h*q)){t.width=Math.round(w*q);t.height=Math.round(h*q)} const g=t.getContext("2d"); g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,w,h); const Z=sec&&!AZ&&S.im?S:T;if(Z.im)kisiBas(g,{...Z,dosya:[1]},Math.floor(D.T*30)%Z.n,w/2,h-8,(h-14)/Z.ay) }) }

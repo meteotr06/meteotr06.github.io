@@ -4,13 +4,13 @@
 <meta name="theme-color" content="#0b0a09"><title>Kelime Avı</title>
 <meta name="description" content="Az kullanılan ve unutulan kelimeleri bul. Metroda, okulda, sokakta, otobüste ve evde.">
 <meta property="og:title" content="Kelime Avı"><meta property="og:description" content="Az kullanılan ve unutulan kelimeleri bul.">
-<meta property="og:type" content="website"><meta property="og:image" content="https://meteotr06.github.io/kelime-avi/onizleme.jpg">
-<link rel="preload" href="varlik/yazi_kalin.woff?s=bd74ca73" as="font" type="font/woff" crossorigin><link rel="preload" href="varlik/yazi_duz.woff?s=bd74ca73" as="font" type="font/woff" crossorigin>
+<meta property="og:type" content="website"><meta property="og:image" content="onizleme.jpg">
+<link rel="preload" href="varlik/yazi_kalin.woff?s=16a92aa6" as="font" type="font/woff" crossorigin><link rel="preload" href="varlik/yazi_duz.woff?s=16a92aa6" as="font" type="font/woff" crossorigin>
 <link rel="icon" href="simge.png"><link rel="apple-touch-icon" href="simge.png"><link rel="manifest" href="uygulama.webmanifest"><meta name="apple-mobile-web-app-title" content="Kelime Avı">
 <style>
-@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff?s=bd74ca73) format("woff");font-weight:700;font-display:swap}
-@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff?s=bd74ca73) format("woff");font-weight:400;font-display:swap}
-@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff?s=bd74ca73) format("woff");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff?s=16a92aa6) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff?s=16a92aa6) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff?s=16a92aa6) format("woff");font-weight:400;font-style:italic;font-display:swap}
 :root{--zemin:#0b0a09;--krem:#ece4d2;--soluk:#b8af9d;--cizgi:rgba(236,228,210,.22);--pirinc:#c9ab74;--kan:#8c2f26;--murekkep:#2a2018;--kahve:#6f4f27;--kenar:22px;--altb:64px;--serif:"Kelime Serif",Georgia,"Noto Serif",serif;--duz:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -59,7 +59,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 #kesAlt #kesSor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#kesSor button{padding:6px 6px 8px;line-height:1.15}#kesSor .d{background:#2f5d3a}#kesSor .y{opacity:.5}
 #kesAlt,#kesYazi,#sol,#sag,#geri,#sesS{animation:gel .22s ease-out}
 /* kelime bilgisi: eski sozluk sayfasi */
-#panel,#mkYazi{background:#e6dcc4 url(varlik/kagit.webp?s=bd74ca73) 0 0/340px;color:var(--murekkep)}
+#panel,#mkYazi{background:#e6dcc4 url(varlik/kagit.webp?s=16a92aa6) 0 0/340px;color:var(--murekkep)}
 #panel{position:absolute;left:0;right:0;bottom:0;max-height:72%;display:flex;flex-direction:column;gap:10px;padding:20px 22px 20px;box-shadow:inset 0 0 70px rgba(96,64,26,.30),0 -8px 30px rgba(0,0,0,.5);will-change:transform}
 .pust{display:flex;align-items:center;gap:12px}.pust>div{flex:1;min-width:0}
 canvas.tb{display:block;height:44px;max-width:100%;object-fit:contain;object-position:left center;color:var(--murekkep)}
@@ -170,7 +170,7 @@ canvas.tb{display:block;height:44px;max-width:100%;object-fit:contain;object-pos
 .genis #kesAlt{right:auto;width:430px;padding:0 0 22px 22px}.genis #sol,.genis #sag{bottom:22px;left:auto}.genis #sol{right:84px}.genis #sag{right:22px}
 .genis #kesYazi{position:fixed;left:50%;top:22px;bottom:auto;margin:0;transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 170px));font-size:20px}
 .genis #balon{bottom:34px;padding:22px 28px 26px}
-.genis #kisiL{grid-template:1fr/repeat(4,1fr);gap:20px}.genis #kisiD{width:320px;margin:0 auto}
+.genis #kisiL{grid-template:1fr/repeat(4,1fr);gap:20px}.genis .ks canvas{width:100%;max-width:none}.genis #kisiD{width:320px;margin:0 auto}
 .orta .dur .res{aspect-ratio:1.5}.orta #yolEkran .bas h1{font-size:42px}
 /* ---- alcak ekranlar */
 .basik .sayfa{padding-top:14px;gap:10px}.basik #yolEkran .bas h1{font-size:28px}.basik .kim{margin-top:7px}.basik #hAd{font-size:32px}.basik #hAlt{gap:10px}.basik .dur .res{aspect-ratio:1.3}
@@ -224,5 +224,5 @@ canvas.tb{display:block;height:44px;max-width:100%;object-fit:contain;object-pos
   <button data-ekran="hatirla"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.300h-4.300"/></svg>Tekrar<u hidden></u></button>
   <button data-ekran="kisi"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>Karakter</button></nav>
 </div></div>
-<script src="veri.js?s=994c45cf"></script><script src="ekler.js?s=994c45cf"></script><script src="sozluk.js?s=994c45cf"></script><script src="havuz.js?s=994c45cf"></script><script src="eser.js?s=994c45cf"></script><script src="tur.js?s=994c45cf"></script><script src="oyuncu.js?s=994c45cf"></script><script src="varlik/varlik.js?s=994c45cf"></script><script src="kelime.js?s=994c45cf"></script><script src="yuru.js?s=994c45cf"></script><script src="ses.js?s=994c45cf"></script><script src="kisi_gl.js?s=994c45cf"></script><script src="sahne.js?s=994c45cf"></script><script src="saka.js?s=994c45cf"></script><script src="film.js?s=994c45cf"></script>
+<script src="veri.js?s=60a59f49"></script><script src="ekler.js?s=60a59f49"></script><script src="sozluk.js?s=60a59f49"></script><script src="havuz.js?s=60a59f49"></script><script src="eser.js?s=60a59f49"></script><script src="tur.js?s=60a59f49"></script><script src="oyuncu.js?s=60a59f49"></script><script src="varlik/varlik.js?s=60a59f49"></script><script src="kelime.js?s=60a59f49"></script><script src="yuru.js?s=60a59f49"></script><script src="ses.js?s=60a59f49"></script><script src="kisi_gl.js?s=60a59f49"></script><script src="sahne.js?s=60a59f49"></script><script src="yolcu.js?s=60a59f49"></script><script src="film.js?s=60a59f49"></script>
 </body></html>
