@@ -32,7 +32,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}small,.kucuk{font-size:16px
 <p>Bir mektup seçin. Kâğıtta o mektuptan 8 kelime olur. İkinci sayfa cevaplardır.</p>
 <div class="sec"><select id="tur" aria-label="Mektup"></select><button class="ince" id="yeni">Başka kelimeler</button><button id="yazdir">Yazdır</button></div>
 <div class="kagit" id="k1"></div><div class="kagit" id="k2"></div>
-</main><script src="veri.js?s=b0607b7e"></script><script src="ekler.js?s=b0607b7e"></script><script src="havuz.js?s=b0607b7e"></script><script>
+</main><script src="veri.js?s=a10d4d6a"></script><script src="ekler.js?s=a10d4d6a"></script><script src="havuz.js?s=a10d4d6a"></script><script>
 const T=[SAHNELER.flatMap(s=>[{k:s.kelime,b:s.bugun,a:s.anlam,c:s.cumle},...EKLER[s.ad].map(e=>({k:e.k,b:e.bugun,a:e.anlam,c:e.cumle}))]),...HAVUZ.map(t=>t.kelime)], $=q=>document.querySelector(q);
 const kar=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}, bos=w=>(/<b>(.*?)<\/b>/.exec(w.c)?.[1]||"").toLocaleUpperCase("tr")===w.k;
 $("#tur").innerHTML=T.map((_,i)=>`<option value="${i}">${i+1}. mektup</option>`).join("");
