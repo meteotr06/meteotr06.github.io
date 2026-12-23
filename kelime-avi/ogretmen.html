@@ -26,13 +26,16 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}small,.kucuk{font-size:16px
 <li><b>Birlikte arama.</b> Metroya girin. Eşyaların üstündeki kelimelere sırayla bir öğrenci dokunsun. Seçenekler çıkınca önce herkes yanındakiyle konuşsun, sonra el kaldırsın.</li>
 <li><b>Kapanış.</b> Aşağıdaki çalışma kâğıdını dağıtın. Son sorudaki cümleleri isteyenler okusun.</li></ol>
 <p class="kucuk">Bir yer yaklaşık 8–10 dakika sürer. Bu süre tahmindir, sınıfa göre değişir.</p>
+<h2>Korku sahneleri</h2>
+<p>Oyunda birkaç kısa korku sahnesi var: ışıklar söner, dolaptan örümcek çıkar. Sınıfta istemezseniz oyunu <a href="./?korku=0">korkusuz bağlantıdan</a> açın. Karakter sayfasındaki düğmeden de açılıp kapanır.</p>
 <h2>Derse katkısı</h2>
 <p>Kelimeyi bağlamdan tahmin etme, sözlüğe bakma ve dilin değişmesini konuşma çalışmalarını destekler. Her kelimede anlam, örnek cümle ve nerede kullanıldığı yazar.</p>
+<p>Konusu, Millî Eğitim Bakanlığının 2026-2027 Dilimizin Zenginlikleri Projesi Uygulama Kılavuzu’ndaki iki lise etkinliğiyle örtüşür: 3.2 Dijital Kelime Avı ve 3.3 unutulmaya yüz tutmuş kelimeler. Oyun Bakanlığın ürünü değildir.</p>
 <h2>Çalışma kâğıdı</h2>
 <p>Bir mektup seçin. Kâğıtta o mektuptan 8 kelime olur. İkinci sayfa cevaplardır.</p>
 <div class="sec"><select id="tur" aria-label="Mektup"></select><button class="ince" id="yeni">Başka kelimeler</button><button id="yazdir">Yazdır</button></div>
 <div class="kagit" id="k1"></div><div class="kagit" id="k2"></div>
-</main><script src="veri.js?s=d39ce022"></script><script src="ekler.js?s=d39ce022"></script><script src="havuz.js?s=d39ce022"></script><script>
+</main><script src="veri.js?s=56bc8479"></script><script src="ekler.js?s=56bc8479"></script><script src="havuz.js?s=56bc8479"></script><script>
 const T=[SAHNELER.flatMap(s=>[{k:s.kelime,b:s.bugun,a:s.anlam,c:s.cumle},...EKLER[s.ad].map(e=>({k:e.k,b:e.bugun,a:e.anlam,c:e.cumle}))]),...HAVUZ.map(t=>t.kelime)], $=q=>document.querySelector(q);
 const kar=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}, bos=w=>(/<b>(.*?)<\/b>/.exec(w.c)?.[1]||"").toLocaleUpperCase("tr")===w.k;
 $("#tur").innerHTML=T.map((_,i)=>`<option value="${i}">${i+1}. mektup</option>`).join("");
