@@ -23,9 +23,10 @@ function yBasla(K){ const V=K.v,h=K.hx,e=K.sec,y=K.yur; if(!y){K.yur={q:ySon(V,y
   let x=K.bx; for(let j=Math.max(0,y.i);j<y.q.length;j++){ if(j>y.i)x+=y.q[j].y*y.q[j].d; const d=yDurum(y.q[j]),L=d&&yPlan(V,d,x,yTers(y.q[j]),h,e); if(L){const L2=ySon(V,L,x,yTers(y.q[j]),e);y.q=[...y.q.slice(0,j+1).map((q,n)=>n>y.i?{...q,s:1}:q),...L2];break} } y.h=h; y.e=e }          // yeni hedef: adimi bozmadan, ilk uygun kareden sonra
 const yBas=(K,k,g)=>{const p=K.bk;K.bk=k;if(p&&p[0]===k[0]&&p[1]===k[1])return;const a=p&&p[0]===k[0]&&p[1]<k[1]?p[1]+1:k[1];if((K.v.basis[k[0]]||[]).some(q=>q>=a&&q<=k[1]))ses("adim",g)};          // ses, ayagin yere degdigi karede
 // kisiyi dt kadar yurut. donen: 0 yuruyor/duruyor, 1 durmak uzere, 2 bitti
-function yAdim(K,dt,g=.5){ if(K.hx!=null&&(!K.yur||K.yur.h!==K.hx||K.yur.e!==K.sec))yBasla(K); const y=K.yur; if(!y)return 0; let bitti=false; const a=dt*60*TEMPO; y.t+=a>.78?Math.max(1,Math.round(a)):a;
+let gezT=-9; const gezHaz=V=>{ if(GEZI.every(a=>a==="yuruB"||a==="anla_karsi"||!V.seri[a]||V.og[a]?.im[0]))return true; if(D.T-gezT>4){gezT=D.T;V.al(GEZI).catch(()=>{})} return false };          // kareler inmeden yeni yola cikilmaz: baslamis yuruyus surer, hedef bekler
+function yAdim(K,dt,g=.5){ if(K.hx!=null&&(!K.yur||K.yur.h!==K.hx||K.yur.e!==K.sec)&&(K!==D||gezHaz(K.v)))yBasla(K); const y=K.yur; if(!y)return 0; let bitti=false; const a=dt*60*TEMPO; y.t+=a>.78?Math.max(1,Math.round(a)):a;
   while(y.t>=1){ y.t-=1; if(--y.kal>0)continue; const son=y.q[y.i]; y.i++; if(y.i>=y.q.length){if(son)K.yon=yTers(son);bitti=true;break} const q=y.q[y.i]; K.yon=q.y; K.bx+=q.y*q.d; y.kal=q.s; y.k=[q.a,q.k]; if(g)yBas(K,y.k,g) }
-  const q=y.q[y.i], dur=q&&q.a.startsWith("dur")&&q.k>=44&&y.q.length-y.i<24; if(bitti){K.hx=null;K.yur=null;K.bosT=D.T} return bitti?2:dur?1:0 }
+  const q=y.q[y.i], dur=q&&q.a.startsWith("dur")&&q.k>=44&&y.q.length-y.i<24; const bek=K.hx!=null&&(y.h!==K.hx||y.e!==K.sec); if(bitti){if(!bek)K.hx=null;K.yur=null;K.bosT=D.T} return bek?0:bitti?2:dur?1:0 }
 const yPay=K=>{const y=K.yur,a=y?.q[y.i],b=y?.q[y.i+1];return a&&b?b.y*b.d*kis((a.s-y.kal+y.t)/a.s):0};          // iki hareket karesi arasindaki pay: hizli ekranda govde akar
 const yDurus=K=>K.yur?.k?K.yur.k:["bekle_karsi",Math.floor(Math.max(0,D.T-(K.bosT||0))*15)%K.v.seri.bekle_karsi.n];
 // yere giris: ekran disindan yuruyup DURX noktasinda kelimeye bakar
