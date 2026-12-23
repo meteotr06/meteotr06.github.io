@@ -178,7 +178,7 @@ function kisiCizEkran(){ const L=$("#kisiL"); if(!L.children.length){L.innerHTML
 function kisiSec(i){ const[k,c]=KSEC[i]; ses("tik"); D.kisi=k;D.canta=c;D.kisiYeni=1; const V=oyuncu(KISI_AD()); kaydet(); D.kisiDeg=1; if(D.v!==V){D.v=V;N.v=null;D.hz=-1;arkaNo++} }          // resimler ekrandan cikinca iner: denenen her ogrenci inmesin
 
 // ---------- cizim ve arayuz
-function ciz(){ if(SAHNEDE.has(D.faz)){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,c.width,c.height); const ol=c.height/VH; x.setTransform(ol,0,0,ol,c.width/2-540*ol,-Y0*ol); const f=D.faz,t=D.t;
+function ciz(){ skAdim(); if(SAHNEDE.has(D.faz)){ x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,c.width,c.height); const ol=c.height/VH; x.setTransform(ol,0,0,ol,c.width/2-540*ol,-Y0*ol); const f=D.faz,t=D.t;
     if(f==="kes"||f==="yakin")kesCiz(); else if(f==="plan")planCiz(SAHNELER[D.s],t); else {const o=hareket();yBas(D,o.k,.5);sahneCiz(D.s,o,GENIS&&f==="panel"?ara(kamera(DURX),KX,yum(t/.7)):undefined); if(f==="panel"&&KUCUKYAZI(SAHNELER[D.s])){const q=yum((t-.1)/.6);if(q>0){x.globalAlpha=q;planKart(SAHNELER[D.s],t);x.globalAlpha=1;D.kartP={s:D.s,T:D.T,t}}}} }          // genis ekranda bilgi saga gelince sahne kelimeyi acikta birakir
   arayuz() }
 const EKRAN={yolEkran:"yol",sozluk:"sozluk",hatirla:"hatirla",kisi:"kisi",mektup:"mektup"}; let panSon="",fazSon="",kesSon="";
