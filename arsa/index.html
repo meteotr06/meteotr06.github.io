@@ -95,7 +95,7 @@
 <meta name="twitter:title" content="Arsa Rehberi — arsa almadan önce kontrol edin" />
 <meta name="twitter:description" content="Tapuda arsa mı arazi mi, ne yapılabilir, kaça mal olur? Resmî cetvele dayalı taban değer." />
 <meta name="twitter:image" content="https://meteotr06.github.io/arsa/onizleme/paylasim-karti.png" />
-<link rel="stylesheet" href="stil.css?v=151" />
+<link rel="stylesheet" href="stil.css?v=162" />
 </head>
 <body>
 
@@ -184,18 +184,39 @@
                  ve sinir sekli geliyor. Istek yalniz DUGMEYE BASINCA
                  gidiyor; otomatik tarama, dongu, toplu cekme YOK. -->
             <details class="parsel-kutu" id="parselKutu">
-                <summary>Arsamı haritada bul — ilçe ve mahalle seçerek</summary>
+                <summary>Arsamı haritada bul, ölçüp kaydet</summary>
                 <div class="parsel-govde">
+                    <!-- ARSANIN BASINDA DURAN INSAN (olcut, 07.09.2026):
+                         "elinde telefonla arsasinin basinda duran biri, HIC
+                          YAZI YAZMADAN arsasini kaydedebiliyor mu?"
+                         Cevap HAYIRDI: haritaya ulasmak icin uc acilir liste
+                         ve bir dugme gerekiyordu, ustelik harita MAHALLE
+                         MERKEZINDE aciliyordu -- insanin durdugu yerde degil.
+                         Tarlada, gunes altinda, tek elle telefon tutan biri
+                         icin bu gercek bir engel. Asagidaki dugme o yolu
+                         tamamen atlar; listeler duruyor, cunku evde oturup
+                         bakan kisi icin de dogru yol onlar. -->
+                    <p class="alt-not">
+                        <b>Arsanızın başında mısınız?</b> Tek dokunuşla harita
+                        bulunduğunuz yerde açılır; köşeleri yürüyerek
+                        işaretleyip kaydedebilirsiniz. Hiçbir şey yazmanız
+                        gerekmez.
+                    </p>
+                    <button type="button" id="pBurada" class="birincil">
+                        Buradayım — haritayı burada aç
+                    </button>
+                    <p id="pBuradaDurum" class="alt-not" role="status" aria-live="polite"></p>
+
                     <!-- HERKES YAPABILMELI (kullanicinin sarti, 30.08.2026):
                          "hic bilmeyen birinin bile anlayip yapabilecegi bir
                           sistem olmali; okumayi bilen herkes yapabilmeli".
                          "Ada" ve "parsel" kelimeleri bilmeyen icin hicbir sey
                          ifade etmiyor. NEREDE YAZDIGINI soyluyoruz. -->
                     <p class="alt-not">
-                        <b>İlinizi, ilçenizi ve mahallenizi seçin</b> —
-                        arsanızın bulunduğu yeri <b>uydu görüntüsünde</b>
-                        gösterelim. Türkiye’nin <b>43.265 mahalle ve köyü</b>
-                        listede var.
+                        Uzaktan bakıyorsanız: <b>ilinizi, ilçenizi ve
+                        mahallenizi seçin</b> — arsanızın bulunduğu yeri
+                        <b>uydu görüntüsünde</b> gösterelim. Türkiye’nin
+                        <b>43.265 mahalle ve köyü</b> listede var.
                     </p>
                     <div class="ikili">
                         <label class="alan" for="pIl">
@@ -585,14 +606,14 @@
     <p class="kucuk"><a href="gizlilik.html" style="color:var(--vurgu)">Gizlilik politikası</a> — parsel bilgileriniz ve defteriniz cihazınızda kalır; yalnızca haritayı açtığınızda seçtiğiniz yerin adı harita servisine gider.</p>
 </footer>
 
-<script src="degisiklikler.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('degisiklikler.js')"></script>
-<script src="cekirdek.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('cekirdek.js')"></script>
-<script src="mevzuat.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('mevzuat.js')"></script>
-<script src="rayic.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('rayic.js')"></script>
-<script src="parsel.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('parsel.js')"></script>
-    <script src="arayuz.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('arayuz.js')"></script>
-<script src="kurulum.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('kurulum.js')"></script>
-<script src="guncelle.js?v=151" onerror="(window.__betikHata=window.__betikHata||[]).push('guncelle.js')"></script>
+<script src="degisiklikler.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('degisiklikler.js')"></script>
+<script src="cekirdek.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('cekirdek.js')"></script>
+<script src="mevzuat.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('mevzuat.js')"></script>
+<script src="rayic.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('rayic.js')"></script>
+<script src="parsel.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('parsel.js')"></script>
+    <script src="arayuz.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('arayuz.js')"></script>
+<script src="kurulum.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('kurulum.js')"></script>
+<script src="guncelle.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('guncelle.js')"></script>
 <script>
 /* KURULUM DAVETI. Ortak modul: HESAP MAKINESI\ortak\kurulum.js
    Anahtar UYGULAMAYA OZEL -- ortak anahtar kullanilsaydi bir uygulamada

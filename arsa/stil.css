@@ -1032,3 +1032,83 @@ input.gecersiz, select.gecersiz {
 }
 .renk-nokta[aria-pressed="true"] { border-color: var(--vurgu); font-weight: 600; }
 .renk-nokta:focus-visible { outline: 3px solid var(--vurgu); outline-offset: 2px; }
+
+/* ==================== HARİTADA ÖLÇME ====================
+   Arsa bakan birinin haritadan istediği ilk şey "bu parça kaç
+   metrekare". Düğmeler haritanın ALTINDA duruyor, üstünde değil:
+   harita üzerindeki denetim, ölçerken tam da dokunmak istediğin
+   yeri kapatıyor. */
+.harita-olcum {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 6px;
+}
+.harita-olcum button {
+    font: inherit;
+    font-size: .92rem;
+    padding: 9px 14px;
+    min-height: 44px;          /* parmakla basılabilir olmalı */
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--kart-ust, #1d2026);
+    color: var(--yazi, #e9e6e1);
+    border: 1px solid var(--cizgi, #333a44);
+}
+.harita-olcum button:hover { border-color: var(--vurgu, #e8934a); }
+.harita-olcum button:focus-visible {
+    outline: 2px solid var(--vurgu, #e8934a);
+    outline-offset: 2px;
+}
+.harita-olcum-sonuc {
+    margin: 0 0 8px;
+    font-size: .95rem;
+    line-height: 1.5;
+    min-height: 1.5em;         /* sayı gelince sayfa zıplamasın */
+    color: var(--yazi, #e9e6e1);
+    font-variant-numeric: tabular-nums;
+}
+/* Devre dışı düğme GÖRÜNSÜN. Sadece `disabled` koyup görüntüyü aynı
+   bırakmak, kullanıcıya "bastım, hiçbir şey olmadı" dedirtir — bozuk
+   uygulama izlenimi tam olarak böyle doğuyor. */
+.harita-olcum button[disabled] {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.harita-kayitlar {
+    margin: 4px 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.harita-kayit-satir {
+    display: flex;
+    flex-wrap: wrap;           /* dar ekranda düğmeler alta insin */
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--cizgi, #333a44);
+    border-radius: 8px;
+    background: var(--kart-ust, #1d2026);
+}
+.harita-kayit-satir > span {
+    flex: 1 1 auto;
+    min-width: 0;              /* 1fr yerine: uzun ad öteki ögeyi ezmesin */
+    overflow-wrap: anywhere;   /* boşluksuz uzun ad taşırmasın */
+}
+.harita-kayit-satir button {
+    font: inherit;
+    font-size: .9rem;
+    padding: 8px 12px;
+    min-height: 44px;          /* parmakla basılabilir olmalı */
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--kart, #16181d);
+    color: var(--yazi, #e9e6e1);
+    border: 1px solid var(--cizgi, #333a44);
+}
+.harita-kayit-satir button:hover { border-color: var(--vurgu, #e8934a); }
+.harita-kayit-satir button:focus-visible {
+    outline: 2px solid var(--vurgu, #e8934a);
+    outline-offset: 2px;
+}

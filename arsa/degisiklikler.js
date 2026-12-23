@@ -26,6 +26,87 @@
  */
 var DEGISIKLIKLER = [
     {
+        surum: 159,
+        tarih: '8 Eylül 2026',
+        hesapDuzeltmesi: false,
+        baslik: 'Arsanızın başındayken: köşeleri yürüyerek işaretleyin, kaydedin',
+        maddeler: [
+            'Haritaya ulaşmak için önce il, ilçe ve mahalle seçmeniz ' +
+            'gerekiyordu — ve harita mahallenin ortasında açılıyordu, ' +
+            'sizin durduğunuz yerde değil. Artık <b>“Buradayım”</b> ' +
+            'düğmesi haritayı doğrudan bulunduğunuz yerde açıyor.',
+
+            'Arsanın çevresini <b>yürüyerek</b> işaretleyebilirsiniz: her ' +
+            'köşede “Buradayım — köşe ekle” deyin. Sonra “Bu ölçümü ' +
+            'kaydet” — <b>hiçbir şey yazmanız gerekmiyor</b>, alanı da ' +
+            'siz girmiyorsunuz.',
+
+            'Kaydettiğiniz arsalar aynı haritada birlikte görünüyor; ' +
+            'birini seçip yakınlaştırabilir ya da silebilirsiniz (silmeden ' +
+            'önce onay istenir).',
+
+            'Telefonun konumu şaşabilir, bu yüzden <b>ne kadar ' +
+            'şaşabileceğini de yazıyoruz</b>: işaretin çevresindeki mavi ' +
+            'çember ve “alan en fazla ±… oynayabilir” satırı. Yürüyerek ' +
+            'ölçülen küçük bir arsada bu pay büyük olabilir — tapu ölçüsü ' +
+            'yerine geçmez.',
+
+            'Köşeleri yanlış sırayla (çapraz) işaretlerseniz alan artık ' +
+            'hiç hesaplanmıyor ve sebebi yazılıyor; öyle bir ölçüm ' +
+            'kaydedilmiyor da. Eskiden sessizce küçük bir sayı çıkıyordu.',
+
+            'Haritada işaret hiç görünmüyordu (eksik bir görsel dosya ' +
+            'yüzünden); artık görünüyor. Ayrıca harita döşemeleri ' +
+            'internet ister — hesaplarınız ve defteriniz çevrimdışı ' +
+            'çalışır, harita çalışmaz. Bu artık haritanın altında yazıyor.'
+        ]
+    },
+    {
+        surum: 153,
+        tarih: '7 Eylül 2026',
+        hesapDuzeltmesi: true,
+        baslik: 'DÜZELTME: haritadan ölçülen alan binde bir buçuk fazla çıkıyordu',
+        maddeler: [
+            'Alan hesabı dünyayı düzgün bir küre sayıyordu. Dünya kutuplardan ' +
+            'basık olduğu için bu, Türkiye enlemlerinde alanı yaklaşık ' +
+            'binde bir buçuk BÜYÜK gösteriyordu: 10 dönümlük bir arsa ' +
+            '10.014 m² görünüyordu. Uyarı çıkmıyordu, çünkü sayı makul ' +
+            'görünüyordu — en tehlikeli hata bu.',
+
+            'Hesap, dünyanın gerçek biçimine göre yeniden yazıldı ve iki ' +
+            'ayrı bağımsız yöntemle karşılaştırıldı; artık aradaki fark ' +
+            'yüz binde birin altında. Mesafe ölçümü de aynı sebeple ' +
+            'yönüne göre binde iki şaşıyordu, o da düzeltildi. ' +
+            'DAHA ÖNCE HARİTADAN ÖLÇTÜYSENİZ ölçümü bir kez daha alın.',
+
+            'Köşeleri yanlış sırayla işaretlerseniz (çapraz) alan sessizce ' +
+            'küçük çıkıyordu; artık uygulama bunu görüp uyarıyor.'
+        ]
+    },
+    {
+        surum: 152,
+        tarih: '7 Eylül 2026',
+        hesapDuzeltmesi: false,
+        baslik: 'Haritada alan ve uzaklık ölçme',
+        maddeler: [
+            'Harita şimdiye kadar yalnızca mahallenin yerini ' +
+            'gösteriyordu. Artık köşeleri işaretleyerek bir parçanın ' +
+            'kaç metrekare olduğunu ve iki nokta arasındaki uzaklığı ' +
+            'ölçebiliyorsunuz.',
+
+            'Alan, dünyanın eğriliği hesaba katılarak bulunuyor: ' +
+            'enlem-boylam derecelerini düz bir kâğıt gibi hesaplamak ' +
+            'ekranda makul görünen yanlış bir sayı üretirdi. Formül, ' +
+            'yazılmadan önce kenar uzunluğu bilinen karelerle sınandı; ' +
+            'en büyük sapma binde birin altında kaldı.',
+
+            'Bu ölçü SİZİN işaretlediğiniz köşelere göre çıkar, resmî ' +
+            'parsel sınırı değildir — uyarı ölçünün altında da yazıyor. ' +
+            'Tapu ve kadastro ölçüsü için TKGM/Parsel Sorgu kaydı ' +
+            'esastır.'
+        ]
+    },
+    {
         surum: 133,
         tarih: '30 Ağustos 2026',
         hesapDuzeltmesi: false,

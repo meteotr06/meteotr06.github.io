@@ -77,7 +77,7 @@ UYGULAMALAR = [
     # En sinsi nöbetçi, susan nöbetçidir: sessizliği "temiz" diye
     # okunur. Bir listeye dayanan her ölçüm, listenin kendisi de
     # ölçülmediği sürece eksiktir (K-75, K-83).
-    ("RoastMate",         r"D:\Projeler\12 Kahve Kavurma",  "kahve",        "/kahve/"),
+    ("Kavurga",           r"D:\Projeler\12 Kahve Kavurma",  "kahve",        "/kahve/"),
 ]
 
 # Yayına henüz çıkmamış olabilecekler: 404 dönerse HATA değil, "henüz yok"

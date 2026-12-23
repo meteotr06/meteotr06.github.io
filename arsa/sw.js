@@ -11,7 +11,7 @@
 //
 // SÜRÜM HER YAYINDA ARTMALI. Artmazsa kullanıcı eski sürümde kalır.
 
-const SURUM = "arsa-v151";
+const SURUM = "arsa-v162";
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -83,11 +83,36 @@ const CEKIRDEK = [
     "./neler-degisti.html"
 ];
 
+/* ÖN ÖNBELLEK `cache.add` İLE DOLDURULMUYOR — SEBEBİ ÖLÇÜLDÜ.
+
+   `cache.add(u)` içeride sıradan bir `fetch` yapar, yani TARAYICININ
+   HTTP ÖNBELLEĞİNİ kullanır. Sonuç: yeni damgayla kurulan YEPYENİ bir
+   servis işçisi, dosyanın ESKİ sürümünü kendi önbelleğine gömebilir.
+
+   Listedeki her adres damgalı değil — `./`, `./index.html`,
+   `./manifest.json`, `./gizlilik.html`, `./neler-degisti.html` ve
+   ikonlar damgasız. En tehlikelisi `index.html`: bayat bir index,
+   betikleri ESKİ `?v=` adresleriyle ister; yani sürüm artmış olsa bile
+   kullanıcı eski kodu almaya devam eder. `damga_denetle.py` bunu
+   göremez — o kaynağın kendi içinde tutarlı olup olmadığına bakar,
+   servis işçisinin neyi gömdüğüne değil.
+
+   08.09.2026'da ölçüm sırasında iki kez başımıza geldi: düzeltilmiş
+   `arayuz.js` yerine eskisi geldi ve düzeltme "çalışmıyor" göründü.
+   (Kök sebebi 13 Repertuar oturumu aynı gün beş kez yaşayıp buldu.)
+
+   `{cache: "reload"}` HTTP önbelleğini atlar, ağdan çeker.
+   `c.ok` denetimi ŞART: `cache.add` 404'te kendisi reddederdi, elle
+   `put` edersek 404 gövdesini önbelleğe gömeriz -- yani çevrimdışı
+   açılışta "dosya var" ama içi hata sayfası olur. */
 self.addEventListener("install", (olay) => {
     olay.waitUntil(
         caches.open(SURUM)
             // Tek bir dosya inmezse kurulum tamamen çökmesin diye tek tek ekle
-            .then(k => Promise.all(CEKIRDEK.map(u => k.add(u).catch(() => null))))
+            .then(k => Promise.all(CEKIRDEK.map(u =>
+                fetch(new Request(u, { cache: "reload" }))
+                    .then(c => (c && c.ok) ? k.put(u, c) : null)
+                    .catch(() => null))))
             .then(() => self.skipWaiting())
     );
 });

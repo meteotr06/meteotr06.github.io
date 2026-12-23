@@ -1547,6 +1547,301 @@ function deger_analizi(emsal, hedef) {
 /* ---------------------------------------------------------------------
    9. DISA ACILAN ARAYUZ
    ------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------
+   N. HARITA GEOMETRISI — alan, mesafe, cevre
+
+   NIYE CEKIRDEKTE: ekran yok, DOM yok, Leaflet yok. Duz {lat, lng}
+   nesneleriyle calisir. Onceden `arayuz.js` icindeydi ve SUPURME
+   SINAMASI ONA HIC ULASAMIYORDU (sinama yalnizca cekirdek + mevzuat
+   yukluyor). Bu uygulamanin en pahali iki sayisi, sinamanin goremedigi
+   yerde duruyordu.
+
+   DUZ ALAN YANLIS -- AMA KURESEL ALAN DA YETMEDI.
+
+   Ilk surum kuresel fazlalik formulunu kullaniyordu (R = 6.378.137,
+   WGS84 ekvator yaricapi) ve "bilinen kenarli karelerle dogrulandi, en
+   buyuk sapma %0,007" diye kaydedilmisti. O DOGRULAMA KENDI KENDINI
+   OLCUYORDU: sinama kareleri de ayni kuresel varsayimla lat/lng'ye
+   ceviriliyordu, yani formul kendi varsayimiyla sinaniyordu. Sebep
+   degistiginde degismeyen bir olcut yanlistir (madde 366).
+
+   BAGIMSIZ IKI YOLLA OLCULDU (07.09.2026) -- ikisinin de kuresel
+   fazlalikla ORTAK VARSAYIMI YOK:
+     1) WGS84'un o enlemdeki EGRILIK YARICAPLARIYLA kurulan kareler,
+     2) enlem-boylam dikdortgeni icin elipsoit alaninin KAPALI FORMULU.
+   Ikisi bes hanede ayni cikti ve eski formulun SISTEMATIK, enleme bagli
+   bir sapmasi oldugunu gosterdi:
+
+       ekvator  +%0,674      37N  +%0,186
+       39N      +%0,141      41N  +%0,095      60N  -%0,334
+
+   Turkiye'de bu, alani binde bir bucuk SISIRMEK demek: 10 donumluk bir
+   arsa ekranda 10.014 m2 gorunuyordu. Cokme yok, uyari yok -- tam
+   olarak en pahali hata sinifi (K-22). Insan bu sayiya bakip fiyat
+   veriyor; olmayan 14 m2 ucretsiz degildir.
+
+   SIMDIKI YOL: YEREL DUZLEM (ENU). Poligonun ortasindaki enlemde
+   WGS84'un iki egrilik yaricapi (M kuzey-guney, N dogu-bati) alinip
+   noktalar metreye tasiniyor, sonra duz cokgen alani (shoelace).
+   Kapali formule gore sapmasi olculdu:
+       5,5 km'ye kadar %0,00000 · 22 km %0,00005 · 111 km %0,0013
+
+   MESAFE DE AYNI SINIFTAYDI. Leaflet'in `distanceTo`su 6.371 km'lik duz
+   kure kullanir; Vincenty jeodezigine gore 39N'de sapmasi YONE BAGLI:
+   kuzey-guney +%0,162, dogu-bati -%0,244. Ayni yerel duzlem mesafede de
+   kullaniliyor (100 km'de bile sapma %0,001).
+
+   BILINEN SINIRLAR -- hata degil, durust sinir:
+     · Yerel duzlem cok buyuk poligonda bozulur (yukaridaki olcum
+       sinirdir). Parsel olcusunde soz konusu degil.
+     · Kendini kesen (dugumlu) cokgende shoelace, kesisen parcalari
+       birbirinden CIKARIR. Cizim sirasi yanlissa sonuc kucuk cikar.
+       Bunu `alan_kendini_kesiyor` bildiriyor; ekran uyarmali.
+   ------------------------------------------------------------------- */
+var WGS_A = 6378137;                    /* buyuk yariteksen (m) */
+var WGS_E2 = 6.69437999014e-3;          /* birinci disyilik karesi */
+
+/* Bir enlemdeki iki egrilik yaricapi. Ekvatorda M (6.335 km) ile
+   a (6.378 km) arasinda %0,7 fark var -- eski formulun ekvatordaki
+   sapmasi tam olarak buydu. */
+function egrilik_yaricaplari(enlem) {
+  var s = Math.sin(enlem * Math.PI / 180);
+  var w = 1 - WGS_E2 * s * s;
+  return { M: WGS_A * (1 - WGS_E2) / Math.pow(w, 1.5),
+           N: WGS_A / Math.sqrt(w) };
+}
+
+/* Boylam farkini [-180, 180] araligina cek. 180. boylamin iki yanindaki
+   iki nokta arasinda ham fark 359 derece cikar ve hem alan hem mesafe
+   sacma buyuklukte olur. Turkiye'de gerekmiyor; gerekmedigi icin
+   yazilmayan koruma, gerektigi gun yoktur. */
+function boylam_farki(a, b) {
+  var d = a - b;
+  while (d > 180) { d -= 360; }
+  while (d < -180) { d += 360; }
+  return d;
+}
+
+function nokta_gecerli(p) {
+  return !!p && typeof p.lat === 'number' && typeof p.lng === 'number' &&
+         isFinite(p.lat) && isFinite(p.lng) &&
+         p.lat >= -90 && p.lat <= 90 && p.lng >= -180 && p.lng <= 180;
+}
+
+/* Noktalari, poligonun ortasina teget yerel duzleme (metre) tasi.
+   Gecersiz nokta gelirse null doner -- UYDURMA SAYI URETMEZ. */
+function yerel_duzlem(noktalar) {
+  if (!noktalar || !noktalar.length) return null;
+  var n = noktalar.length, i, la0 = 0, lo0 = 0, xy = [];
+  for (i = 0; i < n; i++) {
+    if (!nokta_gecerli(noktalar[i])) return null;
+    la0 += noktalar[i].lat;
+    lo0 += boylam_farki(noktalar[i].lng, noktalar[0].lng);
+  }
+  la0 /= n;
+  lo0 = noktalar[0].lng + lo0 / n;
+  var r = egrilik_yaricaplari(la0);
+  var kos = Math.cos(la0 * Math.PI / 180);
+  for (i = 0; i < n; i++) {
+    xy.push([boylam_farki(noktalar[i].lng, lo0) * Math.PI / 180 * r.N * kos,
+             (noktalar[i].lat - la0) * Math.PI / 180 * r.M]);
+  }
+  return xy;
+}
+
+function parsel_alani(noktalar) {
+  if (!noktalar || noktalar.length < 3) return null;
+  var xy = yerel_duzlem(noktalar);
+  if (!xy) return null;
+  var n = xy.length, i, t = 0, a, b;
+  for (i = 0; i < n; i++) {
+    a = xy[i]; b = xy[(i + 1) % n];
+    t += a[0] * b[1] - b[0] * a[1];
+  }
+  return Math.abs(t) / 2;
+}
+
+function nokta_mesafesi(p1, p2) {
+  var xy = yerel_duzlem([p1, p2]);
+  if (!xy) return null;
+  return Math.sqrt(Math.pow(xy[1][0] - xy[0][0], 2) +
+                   Math.pow(xy[1][1] - xy[0][1], 2));
+}
+
+function parsel_cevresi(noktalar, kapali) {
+  if (!noktalar || noktalar.length < 2) return null;
+  var t = 0, i, d;
+  for (i = 0; i + 1 < noktalar.length; i++) {
+    d = nokta_mesafesi(noktalar[i], noktalar[i + 1]);
+    if (d === null) return null;
+    t += d;
+  }
+  if (kapali && noktalar.length > 2) {
+    d = nokta_mesafesi(noktalar[noktalar.length - 1], noktalar[0]);
+    if (d === null) return null;
+    t += d;
+  }
+  return t;
+}
+
+/* KENDINI KESEN COKGEN SESSIZCE KUCUK ALAN VERIR.
+   Kullanici koseleri sirayla degil de capraz isaretlerse (haritada cok
+   kolay), shoelace kesisen parcalari birbirinden cikarir: 10 donumluk
+   bir arsa 2 donum gorunebilir. Cokme yok, uyari yok -- ekranda makul
+   gorunen yanlis sayi. Bunu SOYLEMEK gerekiyor; sessizce duzeltmek
+   degil, cunku dogru sira ancak kullanicinin kendisinin bildigi bir
+   sey. */
+function alan_kendini_kesiyor(noktalar) {
+  var xy = yerel_duzlem(noktalar);
+  if (!xy || xy.length < 4) return false;
+  var n = xy.length, i, j;
+  for (i = 0; i < n; i++) {
+    for (j = i + 1; j < n; j++) {
+      /* Komsu kenarlar zaten ortak uctan degiyor, atla. */
+      if (j === i || (j + 1) % n === i || (i + 1) % n === j) continue;
+      if (kesisiyor(xy[i], xy[(i + 1) % n], xy[j], xy[(j + 1) % n])) return true;
+    }
+  }
+  return false;
+}
+
+function yon(a, b, c) {
+  var d = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  return d > 1e-9 ? 1 : (d < -1e-9 ? -1 : 0);
+}
+
+function kesisiyor(p1, p2, p3, p4) {
+  return yon(p1, p2, p3) * yon(p1, p2, p4) < 0 &&
+         yon(p3, p4, p1) * yon(p3, p4, p2) < 0;
+}
+
+/* ---------------------------------------------------------------------
+   N+1. DEFTER KAYDI — gecerlilik kapisi ve haritadan kayit uretimi
+
+   NIYE CEKIRDEKTE: ikisi de saf. Ekran yok, depo yok, tarih bicimi bile
+   disaridan geliyor. Onceden `arayuz.js` icindeydiler ve supurme
+   sinamasi ikisini de GOREMIYORDU -- oysa biri kullanicinin kaydinin
+   okunabilir sayilip sayilmayacagina, oteki de o kaydin nasil
+   uretildigine karar veriyor.
+
+   BIR KAYIT OKUNABILIR MI?
+   Olculdu (29.08.2026): depodaki kayitlar bozuldugunda uygulama
+   COKMUYOR ama ekrana INANDIRICI SACMALIK yaziyordu:
+       alan: 'cok'     -> "Alan -"            (sessizce yutuldu)
+       alan: -500      -> "Alan -500 m2"
+       birim: -1000    -> "-1.000 TL/m2 (+-%-40)"
+       alan: 1e15      -> "1.000.000.000.000.000 m2"
+       tarih: null     -> "01.01.1970"        <- en tehlikelisi
+       tarih: 'bozuk'  -> "Invalid Date"
+   "01.01.1970" ve negatif tutarlar UYDURULMUS ama GERCEKCI gorunur;
+   kullanici bunlari kendi kaydi sanir. Bozuk degeri KIRPMA -- kirpilmis
+   deger inandirici bir yalan olur. Burada da kirpmiyoruz: kaydin
+   okunamadigini SOYLUYORUZ. Silmiyoruz da; silmek kullanicinin verisini
+   yok saymaktir, karar onun.
+   ------------------------------------------------------------------- */
+function defter_kayit_saglam(k) {
+  if (!k || typeof k !== 'object') return false;
+  var a = k.girdi && k.girdi.alan;
+  if (!(typeof a === 'number' && isFinite(a) && a > 0 && a < 1e9)) return false;
+  if (!(typeof k.ad === 'string' && k.ad.trim())) return false;
+  var t = Date.parse(k.tarih);
+  if (!isFinite(t)) return false;
+  if (k.ozet) {
+    var s = [k.ozet.birim, k.ozet.toplam, k.ozet.bant];
+    for (var i = 0; i < s.length; i++) {
+      var v = s[i];
+      if (v === null || v === undefined) continue;
+      if (!(typeof v === 'number' && isFinite(v) && v >= 0)) return false;
+    }
+  }
+  if (k.risk) {
+    var rs = [k.risk.kritik, k.risk.uyari];
+    for (var j = 0; j < rs.length; j++) {
+      var w = rs[j];
+      if (w === null || w === undefined) continue;
+      if (!(typeof w === 'number' && isFinite(w) && w >= 0)) return false;
+    }
+  }
+  return true;
+}
+
+/* Bir kaydin koseleri HARITADA CIZILEBILIR mi?
+   Cizilemiyorsa kayit SILINMEZ -- sadece haritada gosterilmez. Bozuk
+   veriyi atmak, kullanicinin arazide yuruyerek harcadigi emegi atmaktir. */
+function kayit_koseleri_saglam(k) {
+  if (!k || !k.koseler || k.koseler.length < 3) return false;
+  for (var i = 0; i < k.koseler.length; i++) {
+    if (!nokta_gecerli(k.koseler[i])) return false;
+  }
+  return parsel_alani(k.koseler) !== null;
+}
+
+/* HARITADAN KAYIT — hic yazi yazdirmadan.
+
+   Defterin kendi ekleme yolu once alanin ELLE girilmesini, sonra bir ad
+   YAZILMASINI istiyor. Arsanin basinda, gunes altinda, tek eliyle
+   telefon tutan biri icin ikisi de engel -- ve uygulama tam o kisi icin
+   yapiliyor. Olcum zaten alani veriyor; ad kendiliginden konuyor,
+   kullanici isterse defterde degistirir.
+
+   TARIH ETIKETI DISARIDAN GELIYOR (`etiket`), cunku bicimlendirme
+   ekranin isi ve boylece bu fonksiyon sinanabilir kaliyor.
+
+   URETTIGI KAYIT `defter_kayit_saglam`I GECMEK ZORUNDA. Gecmezse
+   kullanicinin arazide yuruyerek olctugu parsel, defterde "okunamayan
+   kayit" olarak gorunur -- calisan ama sessizce ise yaramayan bir
+   kaydetme dugmesi. Sinama tam bunu olcuyor. */
+function harita_kaydi_olustur(koseler, dogruluk, tarih_iso, etiket, kimlik) {
+  if (!koseler || koseler.length < 3) {
+    return { hata: 'Kaydetmek için en az üç köşe gerekiyor.' };
+  }
+  var duz = [], i;
+  for (i = 0; i < koseler.length; i++) {
+    if (!nokta_gecerli(koseler[i])) {
+      return { hata: 'Köşelerden biri okunamadı; kayıt yapılmadı.' };
+    }
+    /* DUZ NESNEYE KOPYALA. Leaflet'in LatLng'ini oldugu gibi yazmak,
+       geri okundugunda `distanceTo` gibi metotlari OLMAYAN ama LatLng'e
+       BENZEYEN bir nesne verir -- sessiz cokme kaynagi. */
+    duz.push({ lat: koseler[i].lat, lng: koseler[i].lng });
+  }
+  /* KENDINI KESEN COKGEN KAYDEDILMEZ.
+     Ilk surum kaydediyor, yalnizca `olcum.kesisiyor` diye ISARETLIYORDU.
+     Bu yetmez: uyari haritada kaliyor, DEFTERDE kalmiyor. Kullanici bir
+     hafta sonra defterini acinca yanlis metrekareyi hicbir uyari
+     olmadan gorur -- ekranda makul gorunen yanlis sayinin en sinsi hali,
+     cunku artik hatirlanacak bir baglami da yok. Kaydi reddetmek,
+     kullanicinin verisini yok saymak degil; henuz OLCULEMEMIS bir seyi
+     olculmus gibi yazmayi reddetmek. Sirayi duzeltip yeniden kaydeder. */
+  if (alan_kendini_kesiyor(duz)) {
+    return { hata: 'Köşeler birbirini kesiyor, alan hesaplanamadı; ' +
+                   'kayıt yapılmadı. Köşeleri arsanın çevresini takip ' +
+                   'edecek sırayla işaretleyip yeniden deneyin.' };
+  }
+  var alan = parsel_alani(duz);
+  if (alan === null || !(alan > 0) || !(alan < 1e9)) {
+    return { hata: 'Alan ölçülemedi; kayıt yapılmadı.' };
+  }
+  if (!isFinite(Date.parse(tarih_iso))) {
+    return { hata: 'Kayıt tarihi okunamadı.' };
+  }
+  var kayit = {
+    kimlik: kimlik,
+    ad: 'Haritadan ölçülen — ' + etiket,
+    girdi: { alan: alan },
+    koseler: duz,
+    olcum: { kaynak: 'harita',
+             dogruluk: (typeof dogruluk === 'number' && isFinite(dogruluk) &&
+                        dogruluk > 0) ? dogruluk : null,
+             kesisiyor: alan_kendini_kesiyor(duz) },
+    tarih: tarih_iso
+  };
+  var r = risk_tara(kayit.girdi);
+  kayit.risk = { kritik: r.kritik_sayisi, uyari: r.uyari_sayisi,
+                 vasif: r.vasif.sonuc };
+  return { kayit: kayit };
+}
+
 var API = {
   SURUM: SURUM,
   KAYNAK: KAYNAK,
@@ -1593,7 +1888,23 @@ var API = {
   nominal_gecerli_mi: nominal_gecerli_mi,
 
   /* Iki yontemi yan yana kosan birlesik analiz */
-  deger_analizi: deger_analizi
+  deger_analizi: deger_analizi,
+
+  /* Harita geometrisi — sinama bunlara ULASABILMELI (bkz. bolum N) */
+  WGS_A: WGS_A,
+  WGS_E2: WGS_E2,
+  egrilik_yaricaplari: egrilik_yaricaplari,
+  boylam_farki: boylam_farki,
+  nokta_gecerli: nokta_gecerli,
+  parsel_alani: parsel_alani,
+  nokta_mesafesi: nokta_mesafesi,
+  parsel_cevresi: parsel_cevresi,
+  alan_kendini_kesiyor: alan_kendini_kesiyor,
+
+  /* Defter kaydi — gecerlilik kapisi ve haritadan uretim (bolum N+1) */
+  defter_kayit_saglam: defter_kayit_saglam,
+  kayit_koseleri_saglam: kayit_koseleri_saglam,
+  harita_kaydi_olustur: harita_kaydi_olustur
 };
 
 kok.Cekirdek = API;

@@ -1648,45 +1648,104 @@ function defter_ekle() {
     sekme_ac('sDefter');
 }
 
-/* BIR KAYIT OKUNABILIR MI?
-   Olculdu (29.08.2026): depodaki kayitlar bozuldugunda uygulama
-   COKMUYOR ama ekrana INANDIRICI SACMALIK yaziyordu:
-       alan: 'çok'     -> "Alan —"           (sessizce yutuldu)
-       alan: -500      -> "Alan -500 m²"
-       birim: -1000    -> "-1.000 TL/m² (±%-40)"
-       alan: 1e15      -> "1.000.000.000.000.000 m²"
-       tarih: null     -> "01.01.1970"        <- en tehlikelisi
-       tarih: 'bozuk'  -> "Invalid Date"
-   "01.01.1970" ve negatif tutarlar UYDURULMUS ama GERCEKCI gorunur;
-   kullanici bunlari kendi kaydi sanir. 05'in ayni gun buldugu ders:
-   bozuk degeri KIRPMA -- kirpilmis deger inandirici bir yalan olur.
-   Burada da kirpmiyoruz: kaydin okunamadigini SOYLUYORUZ. Silmiyoruz
-   da; silmek kullanicinin verisini yok saymaktir, karar onun. */
-function defter_kayit_saglam(k) {
-    if (!k || typeof k !== 'object') return false;
-    var a = k.girdi && k.girdi.alan;
-    if (!(typeof a === 'number' && isFinite(a) && a > 0 && a < 1e9)) return false;
-    if (!(typeof k.ad === 'string' && k.ad.trim())) return false;
-    var t = Date.parse(k.tarih);
-    if (!isFinite(t)) return false;
-    if (k.ozet) {
-        var s = [k.ozet.birim, k.ozet.toplam, k.ozet.bant];
-        for (var i = 0; i < s.length; i++) {
-            var v = s[i];
-            if (v === null || v === undefined) continue;
-            if (!(typeof v === 'number' && isFinite(v) && v >= 0)) return false;
+/* ---------------------------------------------------------------------
+   HARITADAN DEFTERE — hiç yazı yazmadan kayıt
+
+   Defterin kendi ekleme yolu önce alanın ELLE girilmesini, sonra
+   `prompt` ile bir ad yazılmasını istiyor. Arsanın başında, güneş
+   altında, tek eliyle telefon tutan biri için ikisi de engel — ve bu
+   uygulamanın tam olarak o kişi için yapıldığı söyleniyor. Ölçüm zaten
+   alanı veriyor; ad kendiliğinden konuyor, kullanıcı isterse defterde
+   değiştirir.
+
+   TEK KAPI: köşeler deftere yalnızca buradan girer. Kaydı çekirdek
+   üretir (`C.harita_kaydi_olustur`), geçerliliğini yine çekirdeğin
+   kapısı ölçer (`C.defter_kayit_saglam`), burası sadece depoya yazar.
+   Muhasebe'de bugün ölçülen ders: iki ayrı giriş kapısı olan veri, er
+   geç birinden süzülmeden girer.
+   ------------------------------------------------------------------- */
+
+window.defter_haritadan_ekle = function (noktalar, dogruluk) {
+    var t = new Date();
+    var etiket = t.toLocaleDateString('tr-TR') + ' ' +
+                 t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    var kimlik = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+    /* KAYDI CEKIRDEK URETIYOR, BURASI YALNIZCA DEPOLUYOR. Boylece
+       uretimin dogrulugu (alan, kimlik, gecerlilik) tarayici acmadan
+       sinanabiliyor; eskiden bu kod arayuzun icindeydi ve supurme
+       sinamasi ona hic ulasamiyordu. */
+    var sonuc = C.harita_kaydi_olustur(noktalar || [], dogruluk,
+                                       t.toISOString(), etiket, kimlik);
+    if (sonuc.hata) { return { tamam: false, mesaj: sonuc.hata }; }
+
+    /* KENDI URETTIGIMIZ KAYDI DA KAPIDA DENETLIYORUZ.
+       Uretecin dondurdugu sey bir gun defterin kabul etmedigi bicime
+       kayarsa, kullanicinin arazide yuruyerek olctugu parsel defterde
+       "okunamayan kayit" olarak gorunur -- calisan ama sessizce ise
+       yaramayan bir dugme. Kaydetmeden once soruyoruz. */
+    if (!C.defter_kayit_saglam(sonuc.kayit)) {
+        return { tamam: false,
+                 mesaj: 'Kayıt oluşturuldu ama defter biçimine uymuyor; ' +
+                        'kaydedilmedi. Lütfen bunu bildirin.' };
+    }
+
+    var liste = defter_oku();
+    liste.unshift(sonuc.kayit);
+    defter_yaz(liste);
+    defter_ciz();
+    return { tamam: true, ad: sonuc.kayit.ad, alan: sonuc.kayit.girdi.alan,
+             kimlik: kimlik };
+};
+
+/* Haritada gösterilebilecek kayıtlar. Süzgeçten geçemeyen kayıt
+   DEPODA KALIR; burada yalnızca çizilmez. */
+window.defter_koseli_kayitlar = function () {
+    var c = [], liste = defter_oku(), i;
+    for (i = 0; i < liste.length; i++) {
+        if (C.kayit_koseleri_saglam(liste[i])) { c.push(liste[i]); }
+    }
+    return c;
+};
+
+/* Kimliğe göre sil. Dizine göre silmek, başka bir sekme araya kayıt
+   eklediğinde BAŞKA kaydı siler — bu hata 29.08.2026'da ölçüldü. */
+window.defter_sil_kimlikle = function (kimlik) {
+    if (!kimlik) return false;
+    var l = defter_oku(), i;
+    for (i = 0; i < l.length; i++) {
+        if (l[i] && l[i].kimlik === kimlik) {
+            l.splice(i, 1);
+            defter_yaz(l);
+            defter_ciz();
+            return true;
         }
     }
-    if (k.risk) {
-        var rs = [k.risk.kritik, k.risk.uyari];
-        for (var j = 0; j < rs.length; j++) {
-            var w = rs[j];
-            if (w === null || w === undefined) continue;
-            if (!(typeof w === 'number' && isFinite(w) && w >= 0)) return false;
-        }
-    }
-    return true;
+    return false;                 /* bulamadiysak HICBIR SEY silmeyiz */
+};
+
+/* Metni HTML'e gömerken kaçır. Kullanıcının verdiği ad şu an
+   kendiliğinden konuyor ama defterde DEĞİŞTİRİLEBİLİR; içinde `<` olan
+   bir ad, harita balonunda çalışan biçimlendirmeye dönüşürdü. */
+/* NIYE REGEX DEGIL de split/join: `.replace(/"/g, ...)` yazmistim ve
+   yazim nobetcisi 18 YALAN BULGU uretti. Sebep: `metin_yuruyucu.py`
+   duzenli ifadeyi tanimiyor, icindeki cift tirnagi DIZGI BASI saniyor
+   ve oradan sonraki butun kodu tek bir dev "metin" olarak topluyor.
+   Aracin koru; ayni tuzak baska dosyada yine kurulabilir, o yuzden
+   `yazim_sinama.py` icine "dizgi icinde satir sonu varsa yuruyucu
+   kaymistir" denetimi eklendi. Buradaki yazim ise tuzagi hic kurmuyor. */
+function metniKacir(s) {
+    return String(s === null || s === undefined ? '' : s)
+        .split('&').join('&amp;')
+        .split('<').join('&lt;')
+        .split('>').join('&gt;')
+        .split('"').join('&quot;');
 }
+window.metniKacir = metniKacir;
+
+/* KAYIT GECERLILIK KAPISI ARTIK CEKIRDEKTE (cekirdek.js, bolum N+1).
+   Sebebi ve olcumleri orada; burada yalnizca ad kisayolu duruyor. */
+function defter_kayit_saglam(k) { return C.defter_kayit_saglam(k); }
 
 function defter_ciz() {
     var kap = $('defterListe');
@@ -2287,6 +2346,51 @@ function gorulen_yaz(s) {
    GERI YUKLERKEN TARIH DE YAZILIYOR. Sessizce geri gelen uc gunluk
    bir form, kullaniciya BUGUNKU parseli hesapladigini dusundurur --
    bu, silmekten daha kotudur. */
+/* ---- İKİ SEKME: TASLAK SEKMENİNDİR (24.11.2026) ------------------
+   Ölçüldü (iki gerçek sekme): 1. sekmede 1111, 2. sekmede 2222 yazıldı;
+   1. sekme yenilenince 2222 geldi ve "yarım kalan parseliniz geri
+   yüklendi" diye kullanıcının KENDİ girdisi gibi gösterildi. Çökme yok,
+   uyarı yok, metrekare yanlış.
+
+   Sebep: taslak tek anahtardaydı, son yazan sekme ötekinin taslağını
+   da değiştiriyordu.
+
+   Şimdi: sekmenin kendi taslağı sekme deposundadır (sessionStorage;
+   yenilemede durur, öteki sekme göremez). Kalıcı anahtar yalnız
+   KAPATIP AÇMA içindir: yeni sekme oradan devralır. `s` alanı kalıcı
+   taslağın hangi sekmeye ait olduğunu söyler; bir sekme yalnız KENDİ
+   yazdığını siler. Boş kayıt da kayıttır: temizlenen ya da boş açılan
+   form, yenilenince ötekinin taslağıyla dolmaz.
+
+   Sekme deposu kapalıysa eski davranış sürer. */
+var SEKME_TASLAK = TASLAK_ANAHTAR + '-sekme';
+var sekmeKimligi = null;
+
+function sekme_taslagi_oku() {
+    try {
+        var k = JSON.parse(sessionStorage.getItem(SEKME_TASLAK) || 'null');
+        return k && k.v && k.s ? k : null;
+    } catch (e) { return null; }
+}
+
+function sekme_taslagi_yaz(kayit) {
+    try { sessionStorage.setItem(SEKME_TASLAK, JSON.stringify(kayit)); } catch (e) {}
+}
+
+function kalici_taslak_oku() {
+    try {
+        var k = JSON.parse(localStorage.getItem(TASLAK_ANAHTAR) || 'null');
+        return k && k.v ? k : null;
+    } catch (e) { return null; }
+}
+
+/* Kalıcı taslağı yalnız bu sekmeninse sil. */
+function kalici_taslak_birak() {
+    var k = kalici_taslak_oku();
+    if (k && k.s && k.s !== sekmeKimligi) return;
+    localStorage.removeItem(TASLAK_ANAHTAR);
+}
+
 function taslak_alanlari() {
     return Array.prototype.slice.call(
         document.querySelectorAll('#sParsel input[id], #sParsel select[id]'));
@@ -2299,8 +2403,10 @@ function taslak_kaydet() {
             if (e.type === 'checkbox') { if (e.checked) v[e.id] = true; }
             else if (e.value !== '') v[e.id] = e.value;
         });
-        if (!Object.keys(v).length) { localStorage.removeItem(TASLAK_ANAHTAR); return; }
-        localStorage.setItem(TASLAK_ANAHTAR, JSON.stringify({ t: Date.now(), v: v }));
+        var kayit = { s: sekmeKimligi, t: Date.now(), v: v };
+        sekme_taslagi_yaz(kayit);
+        if (!Object.keys(v).length) { kalici_taslak_birak(); return; }
+        localStorage.setItem(TASLAK_ANAHTAR, JSON.stringify(kayit));
         taslakHatasi = 0;
     } catch (e) {
         /* SESSİZ KALMASIN.
@@ -2331,7 +2437,8 @@ var taslakHatasi = 0;
 var taslakUyarisiVerildi = false;
 
 function taslak_sil() {
-    try { localStorage.removeItem(TASLAK_ANAHTAR); } catch (e) {}
+    try { kalici_taslak_birak(); } catch (e) {}
+    sekme_taslagi_yaz({ s: sekmeKimligi, t: Date.now(), v: {} });
     taslak_alanlari().forEach(function (e) {
         if (e.type === 'checkbox') e.checked = false; else e.value = '';
     });
@@ -2341,10 +2448,19 @@ function taslak_sil() {
 }
 
 function taslak_yukle() {
-    var kayit;
-    try { kayit = JSON.parse(localStorage.getItem(TASLAK_ANAHTAR) || 'null'); }
-    catch (e) { return; }
-    if (!kayit || !kayit.v) return;
+    var kayit = sekme_taslagi_oku();
+    if (kayit) {
+        sekmeKimligi = kayit.s;               // bu sekmenin yenilenmesi
+    } else {
+        sekmeKimligi = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        kayit = kalici_taslak_oku();          // yeni sekme: son taslağı devral
+        if (kayit) {
+            kayit = { s: sekmeKimligi, t: kayit.t, v: kayit.v };
+            try { localStorage.setItem(TASLAK_ANAHTAR, JSON.stringify(kayit)); } catch (e) {}
+        }
+        sekme_taslagi_yaz(kayit || { s: sekmeKimligi, t: Date.now(), v: {} });
+    }
+    if (!kayit) return;
     var n = 0;
     Object.keys(kayit.v).forEach(function (id) {
         var e = document.getElementById(id);
@@ -2563,15 +2679,55 @@ if (typeof window !== 'undefined') {
         });
     });
 
-    function goster(il, ilce, yer, konum) {
+    /* ---------------------------------------------------------------
+       BURADAYIM — acilir listeleri tamamen atlayan yol.
+
+       Bu dugme, "arsanin basinda duran insan" olcutunun kalbi. Uc secim
+       yapmadan, hicbir sey yazmadan haritayi ACIP kisinin durdugu yere
+       getiriyor; koseler oradan yuruyerek isaretlenip kaydedilebiliyor.
+
+       DIS SERVISE GITMIYOR. Mahalle secimi Nominatim'e soruyor (ad ->
+       koordinat); burada koordinat zaten telefonda, cevrilecek bir sey
+       yok. Yani bu yol internet gerektiren TEK seyi harita karolarina
+       indiriyor.
+       --------------------------------------------------------------- */
+    var bBurada = document.getElementById('pBurada');
+    var bDurum = document.getElementById('pBuradaDurum');
+    if (bBurada && bDurum) {
+        bBurada.addEventListener('click', function () {
+            var yardim = window.KonumYardim;
+            var engel = yardim ? yardim.destek() : 'Konum özelliği kullanılamıyor.';
+            if (engel) { bDurum.textContent = engel; return; }
+            bBurada.disabled = true;
+            bDurum.textContent = 'Konumunuz alınıyor…';
+            navigator.geolocation.getCurrentPosition(function (p) {
+                bBurada.disabled = false;
+                var d = (p.coords && typeof p.coords.accuracy === 'number' &&
+                         isFinite(p.coords.accuracy)) ? p.coords.accuracy : null;
+                bDurum.textContent = d
+                    ? ('Konum bulundu (±' + Math.round(d) + ' m). Harita aşağıda.')
+                    : 'Konum bulundu. Harita aşağıda.';
+                goster(null, null, 'Bulunduğunuz yer',
+                       { enlem: p.coords.latitude, boylam: p.coords.longitude },
+                       { tur: 'konum', dogruluk: d });
+            }, function (h) {
+                bBurada.disabled = false;
+                bDurum.textContent = yardim ? yardim.hata(h) : 'Konum alınamadı.';
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        });
+    }
+
+    function goster(il, ilce, yer, konum, secenek) {
         sonuc.innerHTML = '';
         var k = el('div', 'parsel-sonuc');
-        k.appendChild(el('h4', null, yer + ' — ' + ilce + ' / ' + il));
+        k.appendChild(el('h4', null, (il && ilce)
+            ? (yer + ' — ' + ilce + ' / ' + il)
+            : yer));
 
         if (konum && typeof yerHaritasi === 'function') {
             var hKap = el('div', 'parsel-harita-kap');
             k.appendChild(hKap);
-            yerHaritasi(hKap, konum, yer);
+            yerHaritasi(hKap, konum, yer, secenek);
         } else {
             k.appendChild(el('p', 'uyari-satir',
                 'Bu mahalle haritada bulunamadı. Aşağıdaki bağlantıdan ' +
@@ -2579,11 +2735,19 @@ if (typeof window !== 'undefined') {
         }
 
         /* RAYIC — verimiz varsa buradan da erisilsin. Kullanicinin
-           "kendi yerini, fiyatini ve bilgilerini ogrenebilmeli" sarti. */
-        k.appendChild(el('p', 'alt-not',
-            'Bu mahallenin metrekare değeri için aşağıdaki ' +
-            '"Resmî taban değer" bölümünü açın; verimiz varsa oradan ' +
-            'seçebilirsiniz.'));
+           "kendi yerini, fiyatini ve bilgilerini ogrenebilmeli" sarti.
+
+           "BU MAHALLENIN" DEMEK ICIN MAHALLEYI BILMEK GEREKIR. Konumla
+           acilan haritada hangi mahallede oldugumuzu BILMIYORUZ (elimizde
+           koordinat var, mahalle adi yok). Bilmedigimiz seyi biliyormus
+           gibi yazmak, bu projede kovaladigimiz hatanin kucuk hali. */
+        k.appendChild(el('p', 'alt-not', (il && ilce)
+            ? 'Bu mahallenin metrekare değeri için aşağıdaki ' +
+              '"Resmî taban değer" bölümünü açın; verimiz varsa oradan ' +
+              'seçebilirsiniz.'
+            : 'Metrekare değeri için aşağıdaki "Resmî taban değer" ' +
+              'bölümünü açıp ilinizi ve ilçenizi seçin — konumdan mahalle ' +
+              'adını çıkaramıyoruz.'));
 
         var a = document.createElement('a');
         a.href = Yer.tkgm_adresi();
@@ -2612,6 +2776,28 @@ if (typeof window !== 'undefined') {
    çalışıyor, döşemeler internet ister. İnternet yoksa uygulama bozulmaz.
    ===================================================================== */
 (function () {
+    /* CEKIRDEK BU KAPSAMDA AYRICA ALINIYOR.
+       Bu dosya UC AYRI kapali kapsamdan olusuyor: ana govde (12-2510),
+       parsel bolumu ve harita. `var C = window.Cekirdek` ana govdenin
+       ICINDE; buradan gorunmez.
+
+       OLCULDU (08.09.2026, tarayicida): alan/mesafe hesabi cekirdege
+       tasindiktan sonra bu kapsamda `C is not defined` atiyordu. Sonuc:
+       ilk koseden sonra ekran DONUYORDU -- "Bir kose isaretlendi" yazip
+       orada kaliyor, ama "Bu olcumu kaydet" dugmesi ACILIYORDU. Yani
+       harita tamamen kirikti ve HICBIR uyari cikmiyordu.
+
+       Tarayicisiz kosucu bunu GOREMEZ: o cekirdegi dogrudan yukluyor,
+       arayuzun kapsam zincirini hic kurmuyor. "Sayilar 69/69 gecti"
+       demek, "ekranda calisiyor" demek degildir. K-95'in tam olarak
+       neden var oldugu bu. */
+    var C = window.Cekirdek;
+
+    /* Ayni sebeple: bu da ana govdede tanimli. Ciplak adla yazmak
+       tesadufen calisiyordu (kuresel nesneye de konuyor), ama ustu
+       kapali bagimlilik bir gun sessizce kopar. */
+    var metniKacir = window.metniKacir;
+
     var hazir = false, bekleyen = null;
 
     function leafletYukle() {
@@ -2630,7 +2816,438 @@ if (typeof window !== 'undefined') {
         return bekleyen;
     }
 
-    window.yerHaritasi = function (kap, konum, ad) {
+    /* ---------------------------------------------------------------
+       ALAN VE MESAFE OLCME
+
+       Arsa bakan birinin haritadan istedigi ilk sey: "bu parca kac
+       metrekare" ve "yola ne kadar uzak". Ikisi de dis servise gerek
+       olmadan verilebiliyor -- Leaflet zaten yuklu.
+
+       ALAN VE MESAFE CEKIRDEKTE (cekirdek.js, bolum N).
+
+       Onceden burada, arayuzun icindeydi -- ve SUPURME SINAMASI ONA HIC
+       ULASAMIYORDU: sinama yalnizca cekirdek + mevzuat yukluyor. Bu
+       uygulamanin en pahali iki sayisi, sinamanin goremedigi yerde
+       duruyordu. Formulun kendisi de 07.09.2026'da degisti (kuresel
+       fazlalik -> yerel duzlem); gerekcesi ve olcumleri cekirdekte.
+       --------------------------------------------------------------- */
+    /* `|| 0` YOK: cekirdek olcemedigi noktada `null` doner ve o null
+       ekrana "olculemedi" diye cikar. `|| 0` yazsaydik ekranda "0 m2"
+       gorunurdu -- uydurma ama inandirici bir sayi, yani bu projede
+       aradigimiz hatanin ta kendisi. */
+    function elipsoitAlan(noktalar) { return C.parsel_alani(noktalar); }
+    function mesafe(p1, p2) { return C.nokta_mesafesi(p1, p2); }
+    function cevre(noktalar, kapali) { return C.parsel_cevresi(noktalar, kapali); }
+
+    function sayiYaz(x, basamak) {
+        return x.toLocaleString('tr-TR', { minimumFractionDigits: basamak,
+                                           maximumFractionDigits: basamak });
+    }
+
+    /* ---------------------------------------------------------------
+       KONUM — "buradayım"
+
+       Arsanin basinda duran biri icin en dogal yol, koseleri YURUYEREK
+       isaretlemek. Uc sey acikca yazilmali, yoksa uygulama "bozuk"
+       gorunur ya da daha kotusu, yanlis sayiyi dogru sanir:
+
+       1) IZIN REDDEDILIRSE NE OLDUGU. Sessiz kalan bir dugme, calismayan
+          bir dugmeden ayirt edilemez.
+       2) KONUMUN DOGRULUGU. Telefon GPS'i acik havada +-5..15 m verir.
+          10 m hatayla isaretlenen bir kose, 10 m yanlis yerdedir; kucuk
+          bir parselde bu alanin dortte birini oynatir. Sayiyi yazip
+          belirsizligini yazmamak, bu projede aradigimiz hatanin ta
+          kendisidir.
+       3) GUVENLI BAGLAM SARTI. Tarayicilar konumu yalnizca https ya da
+          localhost'ta verir. file:// ile acilmis bir kopyada dugme
+          "hicbir sey yapmiyor" gorunur; bunu da soylemek gerekiyor.
+       --------------------------------------------------------------- */
+    function konumDestegi() {
+        if (!navigator.geolocation) {
+            return 'Bu tarayıcı konum özelliğini desteklemiyor.';
+        }
+        /* isSecureContext yoksa (cok eski tarayici) protokole bakiyoruz. */
+        var guvenli = (typeof window.isSecureContext === 'boolean')
+            ? window.isSecureContext
+            : (location.protocol === 'https:' || location.hostname === 'localhost');
+        if (!guvenli) {
+            return 'Konum yalnızca güvenli bağlantıda (https) çalışır. ' +
+                   'Uygulamayı adres çubuğundan açtıysanız köşeleri ' +
+                   'haritaya dokunarak işaretleyebilirsiniz.';
+        }
+        return null;
+    }
+
+    function konumHatasi(h) {
+        if (!h) { return 'Konum alınamadı.'; }
+        if (h.code === 1) {
+            return 'Konum izni verilmedi. Tarayıcının adres çubuğundaki ' +
+                   'kilit simgesinden izin verebilir ya da köşeleri ' +
+                   'haritaya dokunarak işaretleyebilirsiniz.';
+        }
+        if (h.code === 2) {
+            return 'Konum alınamadı (uydu sinyali yok). Açık alana çıkıp ' +
+                   'yeniden deneyin.';
+        }
+        if (h.code === 3) {
+            return 'Konum zaman aşımına uğradı. Yeniden deneyin.';
+        }
+        return 'Konum alınamadı.';
+    }
+
+    /* Acilir listeleri atlayan "Buradayim" dugmesi de ayni iki yardimciyi
+       kullansin; iki ayri konum hata metni, gunun birinde ayrisir. */
+    window.KonumYardim = { destek: konumDestegi, hata: konumHatasi };
+
+    /* ALAN BELIRSIZLIGI — kosedeki konum hatasi alana nasil yansir?
+
+       Sinir COKGENIN TAMAMI d kadar kayarsa alan yaklasik CEVRE x d
+       kadar degisir. Telefon GPS hatasi kisa surede birbirine BAGLIDIR
+       (ayni uydular, ayni yansima), yani "hepsi ayni yone kaydi" hali
+       gercekci -- o yuzden ust sinir olarak bunu veriyoruz.
+
+       Ornek: 100 x 100 m arsa (10 donum), +-10 m dogruluk ->
+       400 m cevre x 10 m = 4.000 m2, yani %40. Bu sayiyi gormeyen biri
+       yuruyerek olctugu arsayi tapudaki olcuyle karistirabilir. */
+    function alanBelirsizligi(noktalar, dogruluk) {
+        if (!dogruluk || !(dogruluk > 0)) { return null; }
+        var cev = cevre(noktalar, true);
+        if (cev === null) { return null; }
+        return cev * dogruluk;
+    }
+
+    function olcumAraciKur(harita, kap) {
+        var noktalar = [], isaretler = [], cokgen = null, cizgi = null;
+        var kipte = false;
+        var dogruluklar = [];        /* kose basina konum hatasi (m), yoksa 0 */
+        var kaydedildi = false;      /* ayni cizim iki kez kaydedilmesin */
+        var kayitKatmani = [];       /* haritadaki KAYITLI parsel cizimleri */
+
+        var cubuk = document.createElement('div');
+        cubuk.className = 'harita-olcum';
+
+        function dugme(metin, isle) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = metin;
+            b.addEventListener('click', isle);
+            cubuk.appendChild(b);
+            return b;
+        }
+
+        var sonucKutu = document.createElement('p');
+        sonucKutu.className = 'harita-olcum-sonuc';
+        sonucKutu.setAttribute('role', 'status');
+        sonucKutu.setAttribute('aria-live', 'polite');
+
+        var durumKutu = document.createElement('p');
+        durumKutu.className = 'alt-not';
+        durumKutu.setAttribute('role', 'status');
+        durumKutu.setAttribute('aria-live', 'polite');
+
+        var listeKutu = document.createElement('div');
+        listeKutu.className = 'harita-kayitlar';
+        listeKutu.hidden = true;
+
+        function durum(metin) { durumKutu.textContent = metin || ''; }
+
+        var basla = dugme('Alan ölç', function () {
+            kipte = !kipte;
+            basla.textContent = kipte ? 'Ölçmeyi bitir' : 'Alan ölç';
+            harita.getContainer().style.cursor = kipte ? 'crosshair' : '';
+            dugmeleriTazele();
+            yaz();
+        });
+
+        var burada = dugme('Buradayım — köşe ekle', function () {
+            var engel = konumDestegi();
+            if (engel) { durum(engel); return; }
+            burada.disabled = true;
+            durum('Konum alınıyor…');
+            navigator.geolocation.getCurrentPosition(function (k) {
+                burada.disabled = false;
+                if (!kipte) {
+                    kipte = true;
+                    basla.textContent = 'Ölçmeyi bitir';
+                    harita.getContainer().style.cursor = 'crosshair';
+                }
+                var d = (k.coords && typeof k.coords.accuracy === 'number' &&
+                         isFinite(k.coords.accuracy)) ? k.coords.accuracy : 0;
+                koseEkle(L.latLng(k.coords.latitude, k.coords.longitude), d);
+                harita.setView([k.coords.latitude, k.coords.longitude],
+                               Math.max(harita.getZoom(), 18));
+                durum(d ? ('Köşe eklendi. Konum doğruluğu ±' + sayiYaz(d, 0) + ' m.')
+                        : 'Köşe eklendi.');
+            }, function (h) {
+                burada.disabled = false;
+                durum(konumHatasi(h));
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        });
+
+        var geri = dugme('Son noktayı sil', function () {
+            if (!noktalar.length) { return; }
+            kaydedildi = false;
+            noktalar.pop();
+            dogruluklar.pop();
+            harita.removeLayer(isaretler.pop());
+            ciz();
+        });
+
+        var temizle = dugme('Temizle', function () {
+            kaydedildi = false;
+            noktalar.length = 0;
+            dogruluklar.length = 0;
+            isaretler.forEach(function (m) { harita.removeLayer(m); });
+            isaretler.length = 0;
+            ciz();
+        });
+
+        /* KAYDET — HIC YAZI YAZMADAN.
+           Defterin kendi ekleme yolu once alanin ELLE girilmesini, sonra
+           `prompt` ile bir ad yazilmasini istiyor. Arsanin basinda,
+           gunes altinda, tek eliyle telefon tutan biri icin ikisi de
+           engel. Ad kendiliginden veriliyor; kullanici isterse defterde
+           degistirir. */
+        var kaydet = dugme('Bu ölçümü kaydet', function () {
+            if (noktalar.length < 3) {
+                durum('Kaydetmek için en az üç köşe işaretleyin.');
+                return;
+            }
+            /* SEBEBI CEKIRDEK SOYLESIN. Burada ikinci bir denetim
+               yazmistim ("alan 0 ise en az uc kose isaretleyin") ve
+               kesisen cokgende YANLIS SEBEBI gosteriyordu: kose sayisi
+               dorttu, sorun siraydi. Iki yerde iki gerekce, biri
+               yanlis. */
+            var sonuc = window.defter_haritadan_ekle(noktalar, enBuyukDogruluk());
+            if (!sonuc.tamam) { durum(sonuc.mesaj); return; }
+            kaydedildi = true;
+            durum('“' + sonuc.ad + '” deftere kaydedildi. Defter sekmesinde ' +
+                  'fiyat girip değer hesabı yaptırabilirsiniz.');
+            kayitlariCiz();
+            listeyiTazele();
+            dugmeleriTazele();
+        });
+
+        var kayitDugmesi = dugme('Kayıtlı arsalarım', function () {
+            listeKutu.hidden = !listeKutu.hidden;
+            kayitDugmesi.setAttribute('aria-expanded', String(!listeKutu.hidden));
+            if (!listeKutu.hidden) { listeyiTazele(); }
+        });
+        kayitDugmesi.setAttribute('aria-expanded', 'false');
+
+        function enBuyukDogruluk() {
+            var d = 0, i;
+            for (i = 0; i < dogruluklar.length; i++) {
+                if (dogruluklar[i] > d) { d = dogruluklar[i]; }
+            }
+            return d;
+        }
+
+        function dugmeleriTazele() {
+            var var3 = noktalar.length >= 3;
+            /* AYNI CIZIM IKI KEZ KAYDEDILMESIN. Dugme kaydettikten sonra
+               ayni sekilde basilabilir kalirsa, telefonda yanlislikla
+               ikinci kez dokunan biri defterinde ayni arsayi IKI KEZ
+               bulur ve hangisinin dogru oldugunu bilemez. Cizim
+               degisince (kose eklendi/silindi) yeniden aciliyor. */
+            kaydet.disabled = !var3 || kaydedildi;
+            kaydet.textContent = kaydedildi ? 'Kaydedildi ✓' : 'Bu ölçümü kaydet';
+            geri.disabled = !noktalar.length;
+            temizle.disabled = !noktalar.length;
+            kayitDugmesi.textContent = 'Kayıtlı arsalarım' +
+                (kayitSayisi ? ' (' + kayitSayisi + ')' : '');
+        }
+
+        /* Dugme etiketindeki sayi, defteri her cizimde okumamak icin
+           burada tutuluyor; `kayitlariCiz` tazeliyor. */
+        var kayitSayisi = 0;
+
+        function koseEkle(latlng, dogruluk) {
+            kaydedildi = false;
+            noktalar.push(latlng);
+            dogruluklar.push(dogruluk || 0);
+            var m = L.circleMarker(latlng,
+                { radius: 5, color: '#f0a', fillColor: '#f0a', fillOpacity: 1 })
+                .addTo(harita);
+            isaretler.push(m);
+            ciz();
+        }
+
+        function ciz() {
+            if (cokgen) { harita.removeLayer(cokgen); cokgen = null; }
+            if (cizgi) { harita.removeLayer(cizgi); cizgi = null; }
+            if (noktalar.length === 2) {
+                cizgi = L.polyline(noktalar, { color: '#f0a', weight: 3 }).addTo(harita);
+            } else if (noktalar.length > 2) {
+                cokgen = L.polygon(noktalar, { color: '#f0a', weight: 3,
+                                               fillOpacity: 0.18 }).addTo(harita);
+            }
+            dugmeleriTazele();
+            yaz();
+        }
+
+        function yaz() {
+            var n = noktalar.length;
+            if (!n) {
+                sonucKutu.textContent = kipte
+                    ? 'Arsanızın köşelerine sırayla dokunun ya da her köşede ' +
+                      '“Buradayım” deyin. İki nokta mesafe, üç ve fazlası alan verir.'
+                    : '';
+                return;
+            }
+            if (n === 1) {
+                sonucKutu.textContent = 'Bir köşe işaretlendi. Devam edin.';
+                return;
+            }
+            if (n === 2) {
+                var d = mesafe(noktalar[0], noktalar[1]);
+                sonucKutu.textContent = (d === null)
+                    ? 'Mesafe ölçülemedi.'
+                    : ('Mesafe: ' + sayiYaz(d, 1) + ' m');
+                return;
+            }
+            var alan = elipsoitAlan(noktalar);
+            var cev = cevre(noktalar, true);
+            if (alan === null || cev === null) {
+                sonucKutu.textContent = 'Alan ölçülemedi.';
+                return;
+            }
+            /* KENDINI KESEN COKGENDE SAYIYI HIC YAZMIYORUZ.
+               Koseler capraz isaretlenince kelebek sekli cikar ve alan
+               iki kanadin FARKI olur -- 10 donum 2 donum, tam kare
+               kelebekte de 0 gorunur. Ilk halde uyarinin YANINDA
+               "Alan: 0 m2" yaziyordu; olculdu (08.09.2026, tarayicida).
+               Uyariyi okumayan biri o sifiri kendi olcusu sanar. Yanlis
+               oldugunu bildigimiz bir sayiyi ekranda tutmanin savunmasi
+               yok: sayinin yerine sebebi yaziyoruz.
+               Sessizce DUZELTMIYORUZ da -- dogru sirayi ancak kullanici
+               bilir; bizim isimiz sirasinin bozuk oldugunu soylemek. */
+            if (C.alan_kendini_kesiyor(noktalar)) {
+                sonucKutu.textContent =
+                    '⚠ Kenarlar birbirini kesiyor, bu yüzden alan ' +
+                    'HESAPLANMADI. Köşeleri arsanın çevresini takip edecek ' +
+                    'SIRAYLA işaretleyin. (Çevre: ' + sayiYaz(cev, 0) +
+                    ' m · ' + n + ' köşe)';
+                return;
+            }
+
+            var metin = 'Alan: ' + sayiYaz(alan, 0) + ' m² (' +
+                sayiYaz(alan / 1000, 2) + ' dönüm) · Çevre: ' +
+                sayiYaz(cev, 0) + ' m · ' + n + ' köşe';
+
+            var bel = alanBelirsizligi(noktalar, enBuyukDogruluk());
+            if (bel !== null && alan > 0) {
+                metin += ' — Konumla işaretlenen köşelerde alan en fazla ±' +
+                    sayiYaz(bel, 0) + ' m² (±%' + sayiYaz(bel / alan * 100, 0) +
+                    ') oynayabilir.';
+            }
+            sonucKutu.textContent = metin;
+        }
+
+        /* KAYITLI PARSELLERI AYNI HARITADA GOSTER.
+           Birden fazla arsaya bakan biri onlari yan yana gormek ister;
+           zaten defterin varlik sebebi bu. Cizim rengi olcum renginden
+           AYRI: kullanici hangisinin su an cizdigi, hangisinin kayitli
+           oldugunu karistirmamali. */
+        function kayitlariCiz() {
+            kayitKatmani.forEach(function (k) { harita.removeLayer(k); });
+            kayitKatmani.length = 0;
+            var kayitlar = window.defter_koseli_kayitlar();
+            kayitSayisi = kayitlar.length;
+            kayitlar.forEach(function (k) {
+                var p = L.polygon(k.koseler.map(function (n) {
+                    return [n.lat, n.lng];
+                }), { color: '#4da3ff', weight: 2, fillOpacity: 0.10 }).addTo(harita);
+                var a = C.parsel_alani(k.koseler);
+                p.bindPopup('<b>' + metniKacir(k.ad) + '</b><br>' +
+                    (a === null ? 'Alan okunamadı' : sayiYaz(a, 0) + ' m²'));
+                kayitKatmani.push(p);
+            });
+        }
+
+        function listeyiTazele() {
+            listeKutu.innerHTML = '';
+            var kayitlar = window.defter_koseli_kayitlar();
+            if (!kayitlar.length) {
+                var b = document.createElement('p');
+                b.className = 'alt-not';
+                b.textContent = 'Henüz haritada ölçülmüş arsanız yok. ' +
+                    'Köşeleri işaretleyip “Bu ölçümü kaydet” deyin.';
+                listeKutu.appendChild(b);
+                return;
+            }
+            kayitlar.forEach(function (k) {
+                var satir = document.createElement('div');
+                satir.className = 'harita-kayit-satir';
+                var a = C.parsel_alani(k.koseler);
+                var ad = document.createElement('span');
+                ad.textContent = k.ad + ' — ' +
+                    (a === null ? 'alan okunamadı' : sayiYaz(a, 0) + ' m²');
+                satir.appendChild(ad);
+
+                var goster = document.createElement('button');
+                goster.type = 'button';
+                goster.textContent = 'Haritada göster';
+                goster.addEventListener('click', function () {
+                    var p = L.polygon(k.koseler.map(function (n) {
+                        return [n.lat, n.lng];
+                    }));
+                    harita.fitBounds(p.getBounds(), { padding: [30, 30] });
+                });
+                satir.appendChild(goster);
+
+                var sil = document.createElement('button');
+                sil.type = 'button';
+                sil.textContent = 'Sil';
+                /* ONAYSIZ SILME YOK. Silinen bir olcum geri gelmez ve
+                   kullanicinin arazide yuruyerek harcadigi emektir. */
+                sil.addEventListener('click', function () {
+                    if (!window.confirm('“' + k.ad + '” kaydı silinsin mi? ' +
+                            'Bu işlem geri alınamaz.')) { return; }
+                    window.defter_sil_kimlikle(k.kimlik);
+                    kayitlariCiz();
+                    listeyiTazele();
+                    /* SAYI DA TAZELENSIN. Olculdu (08.09.2026): silme
+                       calisiyordu ama dugme "Kayitli arsalarim (1)"
+                       yaziyordu -- kayit gitmis, sayi durmus. Kullanici
+                       silinmedi sanar ve bir daha basar. */
+                    dugmeleriTazele();
+                    durum('“' + k.ad + '” silindi.');
+                });
+                satir.appendChild(sil);
+                listeKutu.appendChild(satir);
+            });
+        }
+
+        kap.appendChild(cubuk);
+        kap.appendChild(sonucKutu);
+        kap.appendChild(durumKutu);
+        kap.appendChild(listeKutu);
+        /* SIRA ONEMLI: once kayitlar cizilsin (sayiyi o buluyor), sonra
+           dugmeler tazelensin -- tersi olursa "Kayitli arsalarim" etiketi
+           acilista sayiyi HIC gostermez ve kullanici kaydi yok sanir. */
+        kayitlariCiz();
+        dugmeleriTazele();
+
+        harita.on('click', function (o) {
+            if (!kipte) { return; }
+            koseEkle(o.latlng, 0);
+        });
+
+        /* DURUSTLUK NOTU: olculen sey kullanicinin KENDI isaretledigi
+           koselerdir. Bunu yazmazsak insanlar tapu olcusu sanabilir --
+           arsa alan biri icin pahali bir yanlis anlama olurdu. */
+        var uyari = document.createElement('p');
+        uyari.className = 'alt-not';
+        uyari.textContent = 'Bu ölçü, haritada SİZİN işaretlediğiniz köşelere ' +
+            'göre hesaplanır — resmî parsel sınırı değildir. Tapu ve kadastro ' +
+            'ölçüsü için TKGM/Parsel Sorgu kaydı esastır.';
+        kap.appendChild(uyari);
+    }
+
+    window.yerHaritasi = function (kap, konum, ad, secenek) {
+        secenek = secenek || {};
+        var konumdan = secenek.tur === 'konum';
         kap.innerHTML = '';
         var n = document.createElement('p');
         n.className = 'alt-not';
@@ -2643,31 +3260,85 @@ if (typeof window !== 'undefined') {
             kutu.className = 'parsel-harita';
             kap.appendChild(kutu);
 
-            var harita = L.map(kutu).setView([konum.enlem, konum.boylam], 15);
+            /* KONUMDAN ACILDIYSA DAHA YAKIN BASLA. Mahalle merkezinde 15
+               dogru olcek (once mahalleyi gor, sonra arsani bul); ama
+               arsasinin basinda duran biri icin 15, kendi tarlasini
+               goremeyecegi kadar uzaktir. */
+            var harita = L.map(kutu).setView([konum.enlem, konum.boylam],
+                                             konumdan ? 18 : 15);
 
+            /* KARO SAGLAYICI — atif ve kullanim kosullari.
+               Ayrintili degerlendirme: KARO-TELIFI.md.
+
+               OSM'in kendi kullanim kurali iki seyi ACIKCA soyluyor ve
+               ikisi de burada YANLISTI:
+                 1) adres TAM olarak `https://tile.openstreetmap.org/...`
+                    olmali; "baska alt alan adlari engellenebilir".
+                    Kodda `{s}.tile...` (a/b/c) yaziyordu.
+                 2) atif, openstreetmap.org'a BAGLANTILI olmali ve
+                    gizlenemez. Kodda duz metindi, baglanti yoktu.
+               Ikisi de engellenmeye acik hallerdi; harita bir gun sessizce
+               gri kutuya donebilirdi. */
             var uydu = L.tileLayer(
                 'https://server.arcgisonline.com/ArcGIS/rest/services/' +
                 'World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                { maxZoom: 19, attribution: 'Uydu görüntüsü: Esri' });
+                { maxZoom: 19,
+                  attribution: 'Uydu görüntüsü: Esri, Maxar, Earthstar ' +
+                               'Geographics ve GIS kullanıcı topluluğu' });
             var sokak = L.tileLayer(
-                'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                { maxZoom: 19, subdomains: ['a', 'b', 'c'],
-                  attribution: '© OpenStreetMap katkıcıları' });
+                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                { maxZoom: 19,
+                  attribution: '© <a href="https://www.openstreetmap.org/copyright" ' +
+                               'target="_blank" rel="noopener">OpenStreetMap</a> ' +
+                               'katkıcıları' });
 
             uydu.addTo(harita);
             L.control.layers({ 'Uydu': uydu, 'Sokak haritası': sokak },
                              null, { collapsed: false }).addTo(harita);
-            L.marker([konum.enlem, konum.boylam]).addTo(harita)
-                .bindPopup('<b>' + (ad || '') + '</b><br>Mahalle merkezi');
+            /* ISARET NEDEN `circleMarker`?
+               OLCULDU (08.09.2026, tarayicida ag kaydi): `L.marker`
+               varsayilan olarak `leaflet/images/marker-icon.png` ve
+               `marker-shadow.png` istiyor -- ve bu depoda `leaflet/`
+               icinde YALNIZCA leaflet.css ve leaflet.js var. Ikisi de
+               404 donuyordu, yani haritadaki isaret HIC CIZILMIYORDU.
+               Ustelik alt notta "isaret mahallenin merkezini gosterir"
+               yaziyordu: ekran, olmayan bir seyi anlatiyordu.
+
+               Cozum dosya indirmek degil. `circleMarker` SVG ile
+               ciziliyor: dis dosya istemez, cevrimdisi calisir (PWA'da
+               onemli), ve koselerde zaten ayni bicimi kullaniyoruz. */
+            L.circleMarker([konum.enlem, konum.boylam],
+                { radius: 8, weight: 3, color: '#fff', fillColor: '#e8934a',
+                  fillOpacity: 1 }).addTo(harita)
+                .bindPopup('<b>' + metniKacir(ad || '') + '</b><br>' +
+                    (konumdan ? 'Telefonunuzun bulduğu konum' : 'Mahalle merkezi'));
+
+            /* DOGRULUK CEMBERI: "buradayim" bir NOKTA degil, bir DAIREDIR.
+               Telefon +-8 m diyorsa isaretin gosterdigi yer 8 m yanlis
+               olabilir; cemberi cizmemek, olmayan bir kesinlik vaat eder. */
+            if (konumdan && secenek.dogruluk > 0) {
+                L.circle([konum.enlem, konum.boylam],
+                    { radius: secenek.dogruluk, color: '#4da3ff', weight: 1,
+                      fillOpacity: 0.08 }).addTo(harita)
+                    .bindPopup('Konum doğruluğu: ±' +
+                               Math.round(secenek.dogruluk) + ' m');
+            }
+
+            olcumAraciKur(harita, kap);
 
             setTimeout(function () { harita.invalidateSize(); }, 200);
 
             var g = document.createElement('p');
             g.className = 'alt-not';
-            g.textContent = 'İşaret mahallenin MERKEZİNİ gösterir, arsanızı ' +
-                'değil — haritayı yakınlaştırıp kendi arsanızı bulabilirsiniz. ' +
+            g.textContent = (konumdan
+                ? 'İşaret telefonunuzun bulduğu konumu gösterir; mavi çember ' +
+                  'o konumun ne kadar şaşabileceğidir. '
+                : 'İşaret mahallenin MERKEZİNİ gösterir, arsanızı değil — ' +
+                  'haritayı yakınlaştırıp kendi arsanızı bulabilirsiniz. ') +
                 'Harita döşemeleri OpenStreetMap ve Esri sunucularından gelir; ' +
-                'bu istekler baktığınız konumu o sunuculara bildirir.';
+                'bu istekler baktığınız konumu o sunuculara bildirir. ' +
+                'Döşemeler internet ister: hesaplar ve defteriniz çevrimdışı ' +
+                'çalışır, harita çalışmaz.';
             kap.appendChild(g);
         }).catch(function () {
             kap.innerHTML = '';
