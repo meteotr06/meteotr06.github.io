@@ -72,7 +72,7 @@ function kayitDuzelt(k){ if(!k||typeof k!=="object")return{}; const y=q=>k.v===5
   if(k.ogr&&typeof k.ogr==="object")for(const a in k.ogr){const q=k.ogr[a],w=y(a);if(kelimeMi(w)&&q&&Number.isFinite(q.g)&&q.b>=0&&q.b<=5)o.ogr[w]={i:q.i?1:0,b:q.b|0,g:q.g}}
   o.yeri={}; if(Array.isArray(k.yr)&&Array.isArray(k.bul))k.bul.forEach((w,i)=>{const y=k.yr[i];if(Number.isInteger(y)&&y>=0&&y<SAHNELER.length)o.yeri[w]=y}); o.bul=o.bul.filter(w=>!MEKTUPTA.has(w)); return o }
 function kayitOku(){ for(const a of [KAYIT,KAYIT+"-yedek"]){let h=null;try{h=localStorage.getItem(a);if(!h)continue;const k=JSON.parse(h);if(k&&typeof k==="object")return kayitDuzelt(k)}catch(e){try{if(h)localStorage.setItem(KAYIT+"-bozuk",h)}catch(_){}}} return kayitDuzelt({}) }          // bozuksa bir onceki kullanilir
-function kayitYaz(k){ try{const y=JSON.stringify(k),o=localStorage.getItem(KAYIT);if(o&&o!==y)localStorage.setItem(KAYIT+"-yedek",o);localStorage.setItem(KAYIT,y)}catch(e){} }
+function kayitYaz(k){ try{const y=JSON.stringify(k),o=localStorage.getItem(KAYIT);if(o&&o!==y)localStorage.setItem(KAYIT+"-yedek",o);localStorage.setItem(KAYIT,y);return true}catch(e){return false} }
 
 // ---------- harfler: windows yazi tipinden cekilmis kaliplar (tur.js). Yazi once saydam tuvale beyaz basilir, sonra boyanir.
 const HARF={im:{},sira:Object.fromEntries([...TURV.harfler].map((h,i)=>[h,i]))};
@@ -86,6 +86,8 @@ const YUZEY={metro:["gazete",1760/340,1],okul:["tebesir",2180/470,0],sokak:["boy
 function yereYaz(s,im,hangi,ofs=[0,0]){ const[st,oran,koyu]=YUZEY[s.ad],[mur,zem]=TURV.murek[s.ad][hangi],k=document.createElement("canvas"),g=k.getContext("2d"); k.width=im.width;k.height=im.height;g.drawImage(im,0,0); yuzeyeYaz(g,st,buyukAd(s),TURV.kose[s.ad][hangi].map(p=>[p[0]-ofs[0],p[1]-ofs[1]]),oran,koyu?mur.map((v,i)=>Math.min(255,Math.round(255*v/Math.max(1,zem[i])))):mur,koyu); return k }
 function satirla(g,t,en){ const L=[]; let s=""; for(const w of t.split(" ")){const y=s?s+" "+w:w;if(g.measureText(y).width>en&&s){L.push(s);s=w}else s=y} L.push(s); return L }
 const SATYAZI={serif:'%px Georgia,"Noto Serif",serif',italik:'italic %px Georgia,"Noto Serif",serif',el:'italic %px "Segoe Print","Bradley Hand",cursive'};
+// yazinin esya resmindeki yeri ve buyuklugu (resim pikseli): ilk turun yazilari resme onceden basilidir, yer ayni kutudur
+const yaziYeri=e=>{const b=TURV.esya[e.id];if(!b)return null;if(e.yz?.k!==e.k){const[,y,w,h]=b.kutu,d=dizgi(b.stil,e.k),o=Math.min(w/d.en,h/d.boy);e.yz={k:e.k,en:d.en*o,cap:TURV.harf[b.stil].k[HARF.sira.E][3]*o,y:y+h/2,h:d.boy*o}}return e.yz};
 function esyayaYaz(e){ const b=TURV.esya[e.id],k=document.createElement("canvas"),g=k.getContext("2d"),[x,y,w,h]=b.kutu; k.width=e.bos.width;k.height=e.bos.height;g.drawImage(e.bos,0,0); yuzeyeYaz(g,b.stil,e.k,[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],w/h,b.renk,b.carp);
   if(b.sat){ const[sx,sy,sw,sh,r,tip,hiza,bas]=b.sat,t=e.cumle.replace(/<\/?b>/g,""); let p=bas,L; do{g.font=SATYAZI[tip].replace("%",p.toFixed(1));L=satirla(g,t,sw);p*=.94}while(L.length*p*1.34>sh&&p>9); g.fillStyle=`rgb(${r})`;g.textBaseline="top";g.textAlign=hiza==="orta"?"center":"left"; L.forEach((q,i)=>g.fillText(q,hiza==="orta"?sx+sw/2:sx,sy+i*p*1.38)) }          // kagittaki kucuk yazi: ornek cumle
   return k }
