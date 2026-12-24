@@ -16,7 +16,7 @@ const EKLER={
     104,
     128
    ],
-   "kullanim": "“Müspet ilim”, deneye dayanan bilim demektir; Atatürk Onuncu Yıl Nutku’nda söyler. Karşıtı: menfi.",
+   "kullanim": "“Müspet ilim”, deneye dayanan bilim demektir; Atatürk bu sözü Onuncu Yıl Nutku’nda söyler. Karşıtı: menfi.",
    "yanlis": [
     "geçersiz",
     "eksik",
@@ -28,7 +28,7 @@ const EKLER={
    "k": "MÜNFERİT",
    "bugun": "tek, ayrı",
    "anlam": "Öbürlerinden ayrı, tek başına olan.",
-   "cumle": "Bu <b>münferit</b> bir olay, sık yaşanmıyor.",
+   "cumle": "Bu, <b>münferit</b> bir olay; sık yaşanmıyor.",
    "tip": "bilet",
    "x": -1.3,
    "y": 0.02,
@@ -55,7 +55,7 @@ const EKLER={
     84,
     40
    ],
-   "kullanim": "En çok “intiba bırakmak” diye kullanılır. Arapçadan gelir; kökünde “iz bırakma” anlamı vardır.",
+   "kullanim": "“İntiba bırakmak”, izlenim bırakmak demektir. Arapçadan gelir; kökünde “basmak, mühürlemek” anlamı vardır.",
    "yanlis": [
     "gürültü",
     "korku",
@@ -67,7 +67,7 @@ const EKLER={
    "k": "BAŞAT",
    "bugun": "baskın",
    "anlam": "Benzerleri arasında en güçlü olan, en çok göze çarpan.",
-   "cumle": "Tabloda üç renk var, <b>başat</b> olan kırmızı: göze ilk o çarpıyor.",
+   "cumle": "Tabloda üç renk var, <b>başat</b> olan kırmızı: Göze ilk o çarpıyor.",
    "tip": "cikartma",
    "x": -2.72,
    "y": 1.3,
@@ -77,7 +77,7 @@ const EKLER={
     58,
     52
    ],
-   "kullanim": "Bir grupta en baskın olan için söylenir. “Başat görüş” diye de geçer.",
+   "kullanim": "Bir grupta en baskın olan için söylenir. “Başat rol” diye de geçer.",
    "yanlis": [
     "soluk",
     "eksik",
@@ -130,12 +130,12 @@ const EKLER={
    "k": "MUHAYYİLE",
    "bugun": "hayal gücü",
    "anlam": "Görmediğimiz şeyleri zihnimizde canlandırma gücü.",
-   "cumle": "Çocuğun <b>muhayyilesi</b> çok geniş, her gün yeni bir masal uyduruyor.",
+   "cumle": "Roman okurken <b>muhayyilem</b> çalışmaya başlar, sahneleri görür gibi olurum.",
    "tip": "kagit",
    "x": 2.11,
    "y": 1.75,
    "h": 0.34,
-   "kullanim": "“Hayal” ile aynı kökten gelir. “Muhayyilesi geniş” diye kullanılır.",
+   "kullanim": "“Hayal” ile aynı kökten gelir. “Muhayyilesi çalışmaya başladı”, hayal gücü harekete geçti demektir.",
    "yanlis": [
     "kelime bilgisi",
     "arkadaş çevresi",
@@ -157,7 +157,7 @@ const EKLER={
     120,
     40
    ],
-   "kullanim": "“Bir konuya vâkıf olmak” diye kullanılır. Şapkasız “vakıf” başka kelimedir: yardım kuruluşu.",
+   "kullanim": "“Bir konuya vâkıf olmak” diye kullanılır. Düzeltme işareti olmayan “vakıf” başka bir kelimedir: yardım kuruluşu.",
    "yanlis": [
     "yabancı",
     "ilgisiz",
@@ -181,7 +181,7 @@ const EKLER={
     52
    ],
    "aci": 0.1,
-   "kullanim": "Tarih kitaplarında geçer. Bugün “sömürge” deriz.",
+   "kullanim": "Tarih kitaplarında geçer. Bugün buna “sömürge” deriz.",
    "yanlis": [
     "tarafsız",
     "zengin",
@@ -297,7 +297,7 @@ const EKLER={
    "anlam": "Geçim derdi olmadan, bolluk içinde yaşama.",
    "cumle": "Herkes iş bulunca köy <b>gönence</b> kavuştu.",
    "tip": "cikartma",
-   "x": -0.03,
+   "x": -0.36,
    "y": 1.37,
    "h": 0.2,
    "renk": [
@@ -306,7 +306,7 @@ const EKLER={
     72
    ],
    "isiksiz": 1,
-   "kullanim": "“Refah” yerine kullanılan Türkçe kelimedir. “Gönence kavuşmak” diye söylenir.",
+   "kullanim": "“Refah” yerine kullanılan Türkçe kelimedir: “Yurtta istediğimiz gönenci sağlamak için çok çalışmalıyız.”",
    "yanlis": [
     "ün",
     "özgürlük",
@@ -323,7 +323,7 @@ const EKLER={
    "x": 1.14,
    "y": 0.72,
    "h": 0.28,
-   "kullanim": "Bugün yalnız bazı yörelerde söylenir. Eski Türkçe metinlerde çok geçer.",
+   "kullanim": "Bugün yalnız bazı yörelerde söylenir. Fuzûlî gibi eski şairler onu “kırılmak” anlamında kullanır.",
    "yanlis": [
     "uzamak",
     "yeşermek",
@@ -338,9 +338,9 @@ const EKLER={
    "cumle": "<b>Esrik</b> adam sağa sola çarparak yürüyordu.",
    "tip": "bilet",
    "x": 1.0,
-   "y": 0,
-   "h": 0.19,
-   "kullanim": "Eski şiirde çoğu zaman mecazdır: aşktan ya da sevinçten kendinden geçen kişi.",
+   "y": -0.11,
+   "h": 0.16,
+   "kullanim": "Eski şiirde mecaz da olur: Yunus Emre’nin “Yine esridi Yûnus” sözü, coşup kendinden geçmeyi anlatır.",
    "yanlis": [
     "dikkatli",
     "çevik",
@@ -375,7 +375,7 @@ const EKLER={
    "id": "san",
    "k": "SANRI",
    "bugun": "halüsinasyon",
-   "anlam": "Uyanıkken, gerçekte olmayan bir şeyi görmek ya da duymak.",
+   "anlam": "Uyanıkken gerçekte olmayan bir şeyi görme ya da duyma.",
    "cumle": "Ateşi çıkınca <b>sanrı</b> gördü, odada olmayan biriyle konuştu.",
    "tip": "plak",
    "x": 1.6,
@@ -444,7 +444,7 @@ const EKLER={
     44
    ],
    "aci": 0.14,
-   "kullanim": "Yunus Emre’nin “Dertli Dolap” şiirinden. Bugün yalnız eski şiirlerde geçer.",
+   "kullanim": "Yunus Emre’ye atfedilen “Dertli Dolap” şiirinde geçer. Bugün yalnız eski şiirlerde kalmıştır.",
    "yanlis": [
     "ırmak",
     "komşu",
