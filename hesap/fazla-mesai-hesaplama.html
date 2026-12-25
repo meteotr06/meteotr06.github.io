@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Fazla Mesai Ücreti Hesaplama — Saat Ücreti ve 1,5 Kat" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/fazla-mesai-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -117,7 +117,8 @@
 
         <h2>Yıllık sınır var mı?</h2>
         <p>Fazla çalışma yılda <b>270 saati</b> aşamaz. Ayrıca fazla çalışma için işçinin yazılı
-        onayı gerekir. Onay her yıl yenilenir.</p>
+        onayı gerekir. Onay, sözleşme yapılırken ya da ihtiyaç doğduğunda alınır; her yıl
+        yenilenmesi gerekmez. İşçi 30 gün önceden yazılı bildirerek onayını geri alabilir.</p>
 
         <h2>Ücret yerine izin istenebilir mi?</h2>
         <p>Evet. İşçi isterse fazla çalıştığı her saat için <b>1 saat 30 dakika</b> serbest zaman
@@ -125,8 +126,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("fazla-mesai-hesaplama.html");
 gizlilikBaglantisi();
@@ -152,6 +153,9 @@ function hesapla() {
         ${satir("Gelir vergisi (%" + sayi(dilim, 0) + ")", "−" + para(m.gelirVergisi))}
         ${satir("Damga vergisi", "−" + para(m.damga))}
         ${satir("Net", para(m.net), "buyuk")}
+        ${m.tavanBagladi ? `<p class="varsayim"><b>SGK tavanı uygulandı.</b> Aylık kazancın
+            ${para(PARAMETRE.sgkTavan)} tutarını geçen kısmından prim kesilmez (5510 sayılı
+            Kanun md.82). Fazla mesainizin <b>${para(m.primMatrahi)}</b> kadarı prime giriyor.</p>` : ""}
     </div>`;
 
     const d = dokumKur("Saat ücreti nasıl bulundu?");
@@ -160,7 +164,14 @@ function hesapla() {
         d.ekle(k.ad + " için saat ücreti " + sayi(k.carpan, 2) + " ile çarpılır.",
                `${sayi(m.saatUcreti)} × ${sayi(k.carpan, 2)} × ${sayi(k.saat, 1)} saat`, para(k.tutar));
     });
-    d.ekle("Kesintiler düşülür (SGK, işsizlik, gelir vergisi, damga).",
+    if (m.tavanBagladi)
+        d.ekle("Prime giren kısım: SGK tavanından aylık brüt düşülür, sıfırın altına inmez.",
+               `${sayi(PARAMETRE.sgkTavan)} − ${sayi(brut)}`, para(m.primMatrahi));
+    d.ekle("SGK ve işsizlik primi kesilir.", `${sayi(m.primMatrahi)} × %15`, "−" + para(m.sgk));
+    d.ekle("Gelir vergisi, primler düşüldükten sonra kalan tutardan kesilir.",
+           `(${sayi(m.brut)} − ${sayi(m.sgk)}) × %${sayi(dilim, 0)}`, "−" + para(m.gelirVergisi));
+    d.ekle("Damga vergisi kesilir (binde 7,59).", `${sayi(m.brut)} × 0,00759`, "−" + para(m.damga));
+    d.ekle("Net fazla mesai ücreti.",
            `${sayi(m.brut)} − ${sayi(m.sgk + m.gelirVergisi + m.damga)}`, para(m.net));
     document.getElementById("dokum").innerHTML = d.html();
     baglantiyaYaz(ALANLAR);

@@ -64,13 +64,13 @@
 <meta property="og:image:alt" content="Elektrikli Araç Şarj Maliyeti — 100 km Kaç Lira?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/elektrikli-arac-sarj-maliyeti.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
 <main>
     <h1>Elektrikli Araç Şarj Maliyeti</h1>
-    <p class="ozet">Elektrikli araçta <b>nerede şarj ettiğiniz</b> maliyeti 4 katına kadar değiştirir. Ev ve istasyon karışımınızı girin, gerçek maliyeti benzinliyle karşılaştıralım.</p>
+    <p class="ozet">Elektrikli araçta <b>nerede şarj ettiğiniz</b> maliyeti birkaç katına çıkarabilir. Ev ve istasyon karışımınızı girin, gerçek maliyeti benzinliyle karşılaştıralım.</p>
 
     <div class="kaynak-serit"><span class="etiket-rozet">Ev / istasyon ayrı</span><span class="etiket-rozet">Şarj kaybı dahil</span><span class="etiket-rozet">Benzinle karşılaştırma</span></div>
     <div class="arac-duzen">
@@ -83,10 +83,10 @@
                     <input id="tuketim" type="text" inputmode="decimal" value="18" />
                 </label>
                 <label>Ev elektriği (TL / kWh)
-                    <input id="evKwh" type="text" inputmode="decimal" value="2.60" />
+                    <input data-tur="oran" id="evKwh" type="text" inputmode="decimal" value="4.80" />
                 </label>
                 <label>İstasyon fiyatı (TL / kWh)
-                    <input id="istKwh" type="text" inputmode="decimal" value="11.50" />
+                    <input data-tur="oran" id="istKwh" type="text" inputmode="decimal" value="11.50" />
                 </label>
                 <label>Şarjın yüzde kaçı evde? (%)
                     <input data-tur="oran" id="evOran" type="text" inputmode="decimal" min="0" max="100" value="80" />
@@ -98,11 +98,12 @@
                     <input id="bTuketim" type="text" inputmode="decimal" value="7" />
                 </label>
                 <label>Benzin fiyatı (TL / litre)
-                    <input id="bFiyat" type="text" inputmode="decimal" value="52" />
+                    <input id="bFiyat" type="text" inputmode="decimal" value="75" />
                 </label>
             </div>
-            <p class="kucuk">Elektrik ve benzin fiyatlarını <b>kendi faturanızdan/pompadan</b> girin;
-            bölgeye ve döneme göre değişir. <b>Şarj kaybı</b>: prizden çeken enerjinin bir kısmı
+            <p class="kucuk">Buradaki fiyatlar <b>örnektir</b>; <b>kendi faturanızdan ve pompadan</b>
+            okuduğunuz fiyatları girin. Araç şarjı evinizin tüketimini pahalı kademeye
+            taşıyabilir; o durumda faturanızdaki <b>yüksek kademe</b> fiyatını yazın. <b>Şarj kaybı</b>: prizden çeken enerjinin bir kısmı
             aküye girmez, ısıya dönüşür — genelde %8–15.</p>
         </div>
         <div id="ozet"></div>
@@ -118,7 +119,7 @@
 
         <h2>Ev şarjı ile istasyon arasında neden bu kadar fark var?</h2>
         <p>Ev elektriği mesken tarifesinden gelir. Hızlı şarj istasyonları ise altyapı,
-        işletme ve kâr maliyetini fiyata bindirir. Aradaki fark <b>4 katı</b> bulabilir.</p>
+        işletme ve kâr maliyetini fiyata bindirir. Aradaki fark <b>birkaç katı</b> bulabilir.</p>
         <p>Bu yüzden elektrikli araç kararı büyük ölçüde şu soruya bağlıdır:
         <b>evde şarj edebiliyor musunuz?</b> Müstakil evde ya da otoparkında prizi olan
         sitede yaşıyorsanız tablo çok farklı; her gün istasyona gitmek zorundaysanız
@@ -143,8 +144,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("elektrikli-arac-sarj-maliyeti.html");
 gizlilikBaglantisi();
@@ -240,7 +241,7 @@ yapisalVeri("Şarj Maliyeti", "Elektrikli araç şarj maliyeti hesaplama: ev şa
 
 sssEkle([
     { soru: "Elektrikli araç 100 km'de kaç lira yakar?",
-      cevap: "Nerede şarj ettiğinize bağlı. Ev elektriğiyle 100 km birkaç on liraya gelirken, hızlı şarj istasyonunda bunun 4 katına kadar çıkabilir. Araç ikisini de ayrı gösterir." },
+      cevap: "Nerede şarj ettiğinize bağlı. Hızlı şarj istasyonunda 100 km, ev elektriğine göre birkaç kat pahalıya gelebilir. Kendi fiyatlarınızı yazın; sayfa ikisini de ayrı gösterir." },
     { soru: "Şarj kaybı ne kadar?",
       cevap: "Prizden çekilen enerjinin %8-15'i aküye girmeden ısıya dönüşür. Evde yavaş şarjda daha az, hızlı şarjda daha fazladır. Hesaba katılmazsa maliyet olduğundan düşük çıkar." },
     { soru: "Evde şarj edemiyorum, yine de kârlı mı?",

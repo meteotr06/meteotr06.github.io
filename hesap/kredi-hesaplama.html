@@ -67,7 +67,7 @@
 <meta property="og:image:alt" content="Kredi Hesaplama 2026 — Aylık Taksit ve Ödeme Planı" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kredi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -105,7 +105,7 @@
         <summary><span>Ödeme planı</span><span class="ipuc">ay ay döküm</span></summary>
         <div class="katlanir-ic">
             <p class="kucuk" style="margin-top:0">Taksit hep aynı kalır ama içeriği değişir:
-            başta çoğu faize, sonda çoğu anaparaya gider.</p>
+            başta faizin payı yüksektir, aylar geçtikçe anaparanın payı artar.</p>
             <div id="plan" data-sonuc class="tablo-sar"></div>
         </div>
     </details>
@@ -113,8 +113,9 @@
     <section class="anlatim">
         <h2>Kredi taksiti nasıl hesaplanır?</h2>
         <p>Bankalar <b>eşit taksitli (annüite)</b> yöntem kullanır: her ay aynı tutarı ödersiniz.
-        Taksitin içindeki dağılım ise değişir — ilk aylarda ödediğinizin büyük kısmı faizdir,
-        anapara yavaş erir. Son aylarda tersine döner.</p>
+        Taksitin içindeki dağılım ise değişir — ilk aylarda faizin payı yüksektir, anapara
+        yavaş erir; son aylarda tersine döner. Vade uzadıkça ilk taksitlerdeki faiz payı
+        büyür.</p>
         <p>Bu yüzden krediyi erken kapatmak, ödediğiniz taksit sayısıyla orantılı bir indirim
         getirmez; borcunuzun büyük kısmı hâlâ duruyor olabilir.</p>
 
@@ -122,9 +123,9 @@
         <p>İhtiyaç kredilerinde bankanın açıkladığı faizin üstüne iki vergi biner:</p>
         <ul>
             <li><b>KKDF</b> — Kaynak Kullanımını Destekleme Fonu, faizin %15'i</li>
-            <li><b>BSMV</b> — Banka ve Sigorta Muameleleri Vergisi, faizin %5'i</li>
+            <li><b>BSMV</b> — Banka ve Sigorta Muameleleri Vergisi, faizin %15'i</li>
         </ul>
-        <p>Yani %3 faiz gördüğünüzde gerçekte ödediğiniz oran %3,60'tır. Konut kredilerinde bu
+        <p>Yani %3 faiz gördüğünüzde gerçekte ödediğiniz oran %3,90'dır. Konut kredilerinde bu
         iki vergi alınmaz; o durumda yukarıdaki kutunun işaretini kaldırın.</p>
 
         <h2>Aylık faiz mi, yıllık faiz mi?</h2>
@@ -134,15 +135,15 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("kredi-hesaplama.html");
 gizlilikBaglantisi();
 
 document.getElementById("kaynakSerit").innerHTML = `
     <span class="etiket-rozet">Annüite (eşit taksit) yöntemi</span>
-    <span class="etiket-rozet">KKDF <b>%15</b> · BSMV <b>%5</b></span>
+    <span class="etiket-rozet">KKDF <b>%15</b> · BSMV <b>%15</b></span>
     <span class="etiket-rozet">Ay ay ödeme planı</span>`;
 
 const ALANLAR = ["tutar", "faiz", "vade", "vergi"];
@@ -175,10 +176,10 @@ function yariyolNotu(k, tutar) {
     }
     return `<p class="varsayim"><b>Yarı yolda ne olur?</b>
         ${yari.ay}. taksitten sonra — yani taksitlerin yarısını ödediğinizde —
-        borcunuzun <b>${para(yari.kalan)}</b>'si (%${kalanYuzde}) duruyor.
-        İlk aylarda ödediğinizin çoğu faize gittiği için borç beklediğinizden
-        yavaş eriyor: toplam faizin yarısını ilk <b>${faizYarisiAy} ayda</b>
-        ödüyorsunuz.</p>`;
+        borcunuzun yaklaşık %${kalanYuzde} kadarı, yani <b>${para(yari.kalan)}</b> duruyor.
+        Faiz her ay kalan borçtan hesaplandığı için ilk taksitlerde faizin payı
+        yüksek, anaparanın payı düşüktür: toplam faizin yarısını ilk
+        <b>${faizYarisiAy} ayda</b> ödüyorsunuz.</p>`;
 }
 
 function hesapla() {
@@ -187,10 +188,16 @@ function hesapla() {
         sonucBekliyor("Kredi tutarını ve vadeyi girin. Vade en az 1 ay olmalı."); return;
     }
     const k = krediHesapla(tutar, faiz, vade, isaretli("vergi"));
+    const sinir = ihtiyacKredisiVadeSiniri(tutar);
+    const uyari = isaretli("vergi") && vade > sinir.ay
+        ? `<p class="varsayim"><b>İhtiyaç kredisinde bu vade verilmez.</b> Bu tutar için en
+            uzun vade <b>${sinir.ay} ay</b>. Sınır, ${sayi(sinir.sinirTutar, 0)} ₺'ye kadar
+            ${sinir.altAy} ay, üstünde ${sinir.ustAy} aydır (BDDK, 17.12.2026).</p>` : "";
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
         <div class="dev-deger">${para(k.taksit)}</div>
         <div class="dev-etiket">aylık taksit · ${vade} ay boyunca</div>
+        ${uyari}
         ${satir("Kredi tutarı", para(tutar))}
         ${satir("Toplam geri ödeme", para(k.toplamOdeme))}
         ${satir("Toplam faiz", para(k.toplamFaiz))}
@@ -206,8 +213,8 @@ function hesapla() {
     const ilk = k.plan[0];
     const d = dokumKur("Taksit nasıl bulundu?");
     if (vergili) {
-        d.ekle("Bankanın ilan ettiği faize KKDF (%15) ve BSMV (%5) eklenir.",
-               `${sayi(faiz)} × (1 + 0,15 + 0,05)`, "%" + sayi(k.efektifAylik, 4));
+        d.ekle("Bankanın ilan ettiği faize KKDF (%15) ve BSMV (%15) eklenir.",
+               `${sayi(faiz)} × (1 + 0,15 + 0,15)`, "%" + sayi(k.efektifAylik, 4));
     } else {
         d.ekle("Vergisiz oran kullanılıyor (konut kredisi gibi).", `${sayi(faiz)}`, "%" + sayi(k.efektifAylik, 4));
     }
@@ -246,11 +253,11 @@ yapisalVeri("Kredi Hesaplama", "Aylık taksit, toplam faiz ve ödeme planı hesa
 
 sssEkle([
     { soru: "Bankanın söylediği faizle ödediğim aynı mı?",
-      cevap: "İhtiyaç kredisinde değil. İlan edilen faizin üstüne KKDF (%15) ve BSMV (%5) eklenir. Yani %3 faiz gerçekte %3,60 olarak işler. Konut kredilerinde bu iki vergi alınmaz." },
+      cevap: "İhtiyaç kredisinde değil. İlan edilen faizin üstüne KKDF (%15) ve BSMV (%15) eklenir. Yani %3 faiz gerçekte %3,90 olarak işler. Konut kredilerinde bu iki vergi alınmaz." },
     { soru: "Krediyi erken kapatırsam ne kadar kazanırım?",
       cevap: "Ödeme planındaki 'kalan borç' sütunu, o ay itibarıyla kapatırsanız ödeyeceğiniz anaparayı gösterir. Erken kapatmada kalan dönemlere ait faizden kurtulursunuz; bankalar ayrıca erken kapama komisyonu uygulayabilir." },
     { soru: "İlk taksitlerde neden borcum azalmıyor?",
-      cevap: "Eşit taksitli kredide taksit sabit kalır ama içeriği değişir. Başlangıçta ödediğinizin büyük kısmı faizdir, anapara az erir. Ödeme planı tablosunda bu dağılımı ay ay görebilirsiniz." },
+      cevap: "Eşit taksitli kredide taksit sabit kalır ama içeriği değişir. Başlangıçta faizin payı yüksektir, anapara az erir; vade uzadıkça bu pay büyür. Ödeme planı tablosunda bu dağılımı ay ay görebilirsiniz." },
     { soru: "Yıllık maliyet neden aylık faizin 12 katı değil?",
       cevap: "Faiz üstüne faiz işlediği için. %3 aylık faiz, yıllık %36 değil, (1,03)^12 − 1 = %42,6 eder. Vergiler eklenince daha da yükselir." },
     { soru: "Bu hesap bankanın vereceği rakamla birebir tutar mı?",

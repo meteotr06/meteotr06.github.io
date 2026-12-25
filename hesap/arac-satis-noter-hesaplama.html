@@ -35,7 +35,7 @@
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Araç Satış Noter Masrafı 2026 — Harç ve Ücretler</title>
-<meta name="description" content="Araç satışında noter masrafı 2026: binde 2 harç, asgari 1.000 ₺, noter ücreti, yazı ve tescil. Kasko değeri matrahı nasıl değiştirir." />
+<meta name="description" content="Araç satışında noter masrafı 2026: binde 2 harç, en az 1.000 ₺ ve noterin sabit ücreti. Kasko değeri matrahı nasıl değiştirir, kim muaf?" />
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Araç Satış Noter Masrafı 2026 — Harç ve Ücretler" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/arac-satis-noter-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -82,17 +82,24 @@
                 <label>Aracın kasko değeri (TL)
                     <input id="kasko" type="text" inputmode="decimal" value="900000" />
                 </label>
-                <label>Kaç sayfa
-                    <input id="sayfa" type="text" inputmode="numeric" min="1" max="50" value="2" />
+                <label>Noterin istediği ücret (TL)
+                    <input id="ucret" type="text" inputmode="decimal" placeholder="isteğe bağlı" />
                 </label>
                 <label class="onay">
-                    <input id="muaf" type="checkbox" />
-                    <span>İkinci el araç ticareti <b>yetki belgem var</b> (nispi harçtan muaf)</span>
+                    <input id="aliciBelge" type="checkbox" />
+                    <span><b>Alıcının</b> ikinci el araç ticareti yetki belgesi var (harç alınmaz)</span>
                 </label>
             </div>
+            <p class="varsayim" id="eskiBaglantiNotu" hidden><b>Bu bağlantı aracın eski
+            sürümünden geliyor.</b> Eski “yetki belgesi” işareti, belgenin alıcıda mı
+            satıcıda mı olduğunu söylemiyordu. Belge <b>alıcıdaysa</b> yukarıdaki kutuyu
+            işaretleyin; o durumda harç alınmaz.</p>
             <p class="kucuk"><b>Kasko değeri</b>, sigorta şirketlerinin yayımladığı kasko
             değer listesinden gelir; noter buna bakar. Satış bedelini düşük yazmak harcı
             <b>azaltmaz</b> — harç ikisinden büyüğü üzerinden alınır.</p>
+            <p class="kucuk"><b>Noterin ücreti</b> harçtan ayrıdır ve her yıl yeniden
+            belirlenir. 2026 tutarını resmî bir kaynaktan doğrulayamadığımız için sayı
+            vermiyoruz; noterden öğrenip yazarsanız toplama ekleriz.</p>
         </div>
         <div id="ozet"></div>
     </div>
@@ -101,15 +108,15 @@
 
     <section class="anlatim">
         <h2>Noterde araç satışında ne ödenir?</h2>
-        <p>Dört kalem var:</p>
+        <p>İki ana kalem var:</p>
         <ul>
-            <li><b>Nispi harç:</b> matrahın binde 2'si, <b>en az 1.000 ₺</b>.</li>
-            <li><b>Noter ücreti:</b> harcın <b>%30</b>'u (Noterlik Kanunu md.112).</li>
-            <li><b>Yazı ücreti:</b> sayfa başına <b>80,68 ₺</b>.</li>
-            <li><b>Tescil ücreti:</b> işlem başına <b>25,21 ₺</b>.</li>
+            <li><b>Harç:</b> matrahın binde 2'si, <b>en az 1.000 ₺</b> (2026).</li>
+            <li><b>Noterin ücreti:</b> araç satışına özel, tek ve <b>sabit</b> bir tutardır;
+            aracın değerine göre değişmez, her yıl yeniden belirlenir (2918 sayılı Kanun
+            md.20/1-d).</li>
         </ul>
-        <p>Noter ücreti harca bağlı olduğu için, harç arttıkça <b>iki kalem birden</b>
-        artar — toplam yük binde 2 değil, pratikte <b>binde 2,6</b> gibi davranır.</p>
+        <p>Sayfa sayısına ya da harcın yüzdesine göre ayrıca ücret hesaplanmaz. Bu
+        satışta düzenlenen kâğıtlardan damga vergisi de alınmaz.</p>
 
         <h2>Matrah: satış bedeli mi, kasko değeri mi?</h2>
         <p><b>Hangisi büyükse o.</b> Bu kural, satış bedelini düşük göstererek harç
@@ -125,33 +132,32 @@
         değiştirmez.</p>
 
         <h2>Kim muaf?</h2>
-        <p><b>İkinci el motorlu kara taşıtı ticareti yetki belgesi</b> olan tacirlerin
-        yaptığı devirlerde nispi harç alınmaz. Bu durumda harç ve ona bağlı noter ücreti
-        sıfırlanır; yazı ve tescil ücretleri yine ödenir.</p>
+        <p>Muafiyet <b>alıcıya</b> bağlıdır: <b>ikinci el motorlu kara taşıtı ticareti yetki
+        belgesi</b> olan bir işletme aracı <b>satın alırken</b> harç alınmaz (492 sayılı
+        Kanun, (2) sayılı tarife). Aynı işletme aracı belgesi olmayan bir müşteriye
+        sattığında harç normal biçimde ödenir. Noterin ücreti iki durumda da vardır.</p>
 
         <h2>Bu araç neyi kapsamıyor</h2>
-        <p>Plaka, ruhsat basım bedeli, zorunlu trafik sigortası ve varsa
+        <p>Plaka, ruhsat (tescil belgesi) bedeli, zorunlu trafik sigortası ve varsa
         <a href="mtv-hesaplama.html">MTV</a> borcu burada hesaplanmaz. Ayrıca noterlik
         ücret tarifesindeki diğer işlemler (vekaletname, ihtarname vb.) kapsam dışıdır.</p>
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("arac-satis-noter-hesaplama.html");
 gizlilikBaglantisi();
 
-const ALANLAR = ["satis", "kasko", "sayfa", "muaf"];
+const ALANLAR = ["satis", "kasko", "ucret", "aliciBelge"];
 
 function hesapla() {
-    const satis = oku("satis"), kasko = oku("kasko"), sayfa = oku("sayfa");
-    const muaf = isaretli("muaf");
-    const s = aracSatisNoter({ satisBedeli: satis, kaskoDegeri: kasko,
-                               sayfa: sayfa, ticariMuaf: muaf });
+    const s = aracSatisNoter({ satisBedeli: oku("satis"), kaskoDegeri: oku("kasko"),
+                               noterUcreti: oku("ucret"), aliciYetkiBelgeli: isaretli("aliciBelge") });
     if (s.hata) {
         sonucBekliyor({
-            sayfaFazla: "Sayfa sayısı en çok 50 olabilir.",
+            gecersizUcret: "Noterin ücretini sayı olarak yazın ya da boş bırakın.",
             gecersizBedel: "Bedeli sayı olarak yazın — boş bırakabilirsiniz ama harf olmaz.",
             bedelYok: "Satış bedelini ya da kasko değerini yazın."
         }[s.hata] || "Girdileri kontrol edin.");
@@ -161,13 +167,11 @@ function hesapla() {
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
         <div class="dev-deger">${para(s.toplam)}</div>
-        <div class="dev-etiket">noterde ödenecek toplam</div>
+        <div class="dev-etiket">${s.noterUcreti ? "harç ve noter ücreti toplamı" : "ödenecek harç (noterin ücreti hariç)"}</div>
         ${satir("Harç (binde 2)", para(s.harc), "buyuk")}
-        ${satir("Noter ücreti (harcın %30'u)", para(s.noterUcreti))}
-        ${satir("Yazı ücreti (" + sayi(s.sayfa, 0) + " sayfa)", para(s.yaziUcreti))}
-        ${satir("Tescil ücreti", para(s.tescilUcreti))}
+        ${s.noterUcreti ? satir("Noterin ücreti (sizin yazdığınız)", para(s.noterUcreti)) : ""}
         ${satir("Harca esas matrah", para(s.matrah))}
-        ${s.dusukBeyan ? `<p class="varsayim"><b>Düşük beyan harcı azaltmadı.</b>
+        ${s.dusukBeyan && !s.muaf ? `<p class="varsayim"><b>Düşük beyan harcı azaltmadı.</b>
             Satış bedelini ${para(s.satisBedeli)} yazdınız ama kasko değeri
             ${para(s.kaskoDegeri)}; harç <b>büyük olan</b> üzerinden alınır.
             Beyanınız esas alınsaydı harç ${para(Math.max(s.satisBedeli * s.oran, s.asgariHarc))}
@@ -176,49 +180,57 @@ function hesapla() {
             <b>${para(s.hamHarc)}</b> ediyor; asgari tutar <b>${para(s.asgariHarc)}</b>
             olduğu için harç asgariye çıktı. Matrah 500.000 ₺'nin altında kaldığı sürece
             aracın değeri harcı değiştirmez.</p>` : ""}
-        ${s.muaf ? `<p class="varsayim"><b>Yetki belgesi muafiyeti uygulandı.</b>
-            Nispi harç ve ona bağlı noter ücreti alınmadı; yazı ve tescil ücretleri
-            yine ödeniyor.</p>` : ""}
+        ${s.muaf ? `<p class="varsayim"><b>Harç alınmıyor.</b> Alıcının yetki belgesi
+            olduğu için bu satışta nispi harç yok. Noterin ücreti yine ödenir.</p>` : ""}
+        ${s.noterUcreti ? "" : `<p class="kucuk">Noter, harcın yanında her yıl belirlenen
+            sabit bir ücret de alır. Tutarı öğrenince yukarıdaki kutuya yazın.</p>`}
     </div>`;
 
     const d = dokumKur("Hesap nasıl yapıldı?");
     d.ekle("Matrah: satış bedeli ile kasko değerinden büyüğü.",
            `en büyük(${sayi(s.satisBedeli, 0)} ; ${sayi(s.kaskoDegeri, 0)})`, para(s.matrah));
     if (s.muaf)
-        d.ekle("Yetki belgesi muafiyeti: nispi harç alınmaz.", "muaf", para(0));
+        d.ekle("Alıcı yetki belgeli: nispi harç alınmaz.", "muaf", para(0));
     else {
         d.ekle("Nispi harç: matrahın binde 2'si.",
                `${sayi(s.matrah, 0)} × 0,002`, para(s.hamHarc));
         if (s.asgariBagladi)
             d.ekle("Asgari harç sınırı uygulandı.", para(s.asgariHarc), para(s.harc));
     }
-    d.ekle("Noter ücreti: harcın %30'u (Noterlik Kanunu md.112).",
-           `${sayi(s.harc, 2)} × 0,30`, para(s.noterUcreti));
-    d.ekle("Yazı ücreti: sayfa başına 80,68 ₺.",
-           `80,68 × ${sayi(s.sayfa, 0)}`, para(s.yaziUcreti));
-    d.ekle("Tescil ücreti eklenir.", para(s.tescilUcreti), para(s.toplam));
+    if (s.noterUcreti)
+        d.ekle("Yazdığınız noter ücreti eklenir.",
+               `${sayi(s.harc, 2)} + ${sayi(s.noterUcreti, 2)}`, para(s.toplam));
     document.getElementById("dokum").innerHTML = d.html();
     baglantiyaYaz(ALANLAR);
 }
+
+/* ESKI BAGLANTI: `muaf=1` artik okunmuyor, cunku soru degisti (belge
+   kimde?). Sessizce yok sayilirsa bagislik gibi acilan sonuc 1.800 TL
+   harcla acilir ve kullanici sebebini goremez. Not, yeni kutuya
+   dokunulunca kalkar. `baglantidanOku` adresi sildigi icin ONCE okunur. */
+const gelenAdres = baglantiParametreleri();
+const eskiNot = document.getElementById("eskiBaglantiNotu");
+eskiNot.hidden = !(gelenAdres.get("muaf") === "1" && !gelenAdres.has("aliciBelge"));
+document.getElementById("aliciBelge").addEventListener("change", function () { eskiNot.hidden = true; });
 
 baglantidanOku(ALANLAR);
 document.getElementById("eylemler").appendChild(eylemCubugu());
 dinle(ALANLAR, hesapla);
 
 eylemleriBagla(() => sonucMetni("Araç Satış Noter Masrafı " + NOTER.yil));
-yapisalVeri("Araç Satış Noter Masrafı", "Araç satışında noter masrafı 2026: binde 2 harç, asgari 1.000 ₺, noter ücreti, yazı ve tescil ücretleri.");
+yapisalVeri("Araç Satış Noter Masrafı", "Araç satışında noter masrafı 2026: binde 2 harç, en az 1.000 ₺ ve noterin sabit ücreti.");
 
 sssEkle([
     { soru: "Noterde araç satışı 2026'da kaç para?",
-      cevap: "Harç, satış bedeli ile kasko değerinden büyüğünün binde 2'si ve en az 1.000 ₺. Üstüne harcın %30'u noter ücreti, sayfa başına 80,68 ₺ yazı ücreti ve 25,21 ₺ tescil ücreti eklenir." },
+      cevap: "Harç, satış bedeli ile kasko değerinden büyüğünün binde 2'si ve en az 1.000 ₺. Buna noterin her yıl belirlenen sabit ücreti eklenir; güncel tutarı noterden öğrenebilirsiniz." },
     { soru: "Satış bedelini düşük yazsam harç azalır mı?",
       cevap: "Hayır. Harç, satış bedeli ile kasko değerinden büyüğü üzerinden alınır. Kasko değeri 900.000 ₺ olan bir aracı 300.000 ₺ göstermek harcı 600 ₺ yapmaz; harç yine 1.800 ₺ çıkar." },
     { soru: "Asgari harç ne zaman devreye girer?",
       cevap: "Matrah 500.000 ₺'nin altındaysa. O eşiğin altında binde 2 hesabı 1.000 ₺'yi bulmaz ve harç 1.000 ₺ olarak alınır; aracın değeri harcı değiştirmez." },
-    { soru: "Noter ücreti neden ayrıca alınıyor?",
-      cevap: "Noterlik Kanunu md.112'ye göre noterler, aldıkları harcın %30'u oranında ücret alır. Harç arttıkça bu da arttığı için toplam yük binde 2 değil, pratikte daha yüksektir." },
+    { soru: "Noterin ücreti araca göre değişir mi?",
+      cevap: "Hayır. Araç satışında noter, aracın değerinden bağımsız tek bir sabit ücret alır (2918 sayılı Kanun md.20/1-d). Tutar her yıl yeniden belirlenir. Araca göre değişen kalem harçtır." },
     { soru: "Galericiler de aynı harcı ödüyor mu?",
-      cevap: "Hayır. İkinci el motorlu kara taşıtı ticareti yetki belgesi olanların yaptığı devirlerde nispi harç alınmaz; yazı ve tescil ücretleri ödenir." }
+      cevap: "Araç alırken hayır, satarken evet. İkinci el araç ticareti yetki belgesi olan işletme aracı satın alırken harç alınmaz. Aynı aracı belgesi olmayan bir müşteriye sattığında harç normal biçimde ödenir." }
 ]);
 
 ilgiliAraclar("arac-satis-noter-hesaplama.html");

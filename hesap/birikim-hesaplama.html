@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Birikim ve Bileşik Getiri Hesaplama — Reel Karşılığıyla" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/birikim-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -123,8 +123,10 @@
         hesabınızda büyük bir rakam görürsünüz — ama aynı dönemde fiyatlar da arttıysa, o parayla
         alabilecekleriniz sandığınız kadar artmamış olabilir. Reel sonuç, <b>bugünün parasıyla</b>
         ne kadar biriktirdiğinizi söyler.</p>
-        <p>Eğer reel sonuç yatırdığınız toplamın altındaysa, getiriniz enflasyonu geçememiş
-        demektir.</p>
+        <p>Reel tutarı, yatırdığınız toplamla doğrudan kıyaslamayın: yıllar içinde
+        yatırdığınız liralar da bugünkü lira değildir. Araç onları da bugünün parasına
+        çevirir; <b>reel kazanç</b> bu iki tutarın farkıdır. Getiriniz enflasyondan yüksekse
+        reel kazanç artı, düşükse eksi çıkar.</p>
 
         <h2>Ne kadar süre, ne kadar tutar?</h2>
         <p>İki değişkeni deneyerek görmek en öğreticisidir: süreyi iki katına çıkarın, sonra
@@ -137,8 +139,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("birikim-hesaplama.html");
 gizlilikBaglantisi();
@@ -154,7 +156,9 @@ function hesapla() {
     }
 
     const b = birikimPlani(bas, aylik, getiri, yil, enf);
-    const reelKotu = b.reelBakiye < b.toplamYatirilan;
+    /* Hukum, uc hâlli: getiri enflasyondan yuksek, dusuk ya da esit.
+       Kurus altindaki fark kayan nokta artigidir, esit sayilir. */
+    const reelKotu = b.reelKazanc < -0.005, reelIyi = b.reelKazanc > 0.005;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
         <div class="dev-deger">${para(b.sonBakiye)}</div>
@@ -165,21 +169,26 @@ function hesapla() {
         ${satir("Paranız kaça katlandı", sayi(b.katlanma, 2) + " kat")}
     </div>
 
-    <div class="kutu ${reelKotu ? "" : "one-cikan"}">
+    <div class="kutu ${reelIyi ? "one-cikan" : ""}">
         <h2 class="kutu-baslik">Bugünün parasıyla karşılığı</h2>
         ${satir("Reel (enflasyondan arındırılmış) tutar", para(b.reelBakiye), "buyuk")}
-        ${satir("Reel kazanç", para(b.reelKazanc))}
+        ${satir("Yatırdıklarınızın bugünkü değeri", para(b.reelYatirilan))}
+        ${satir("Reel kazanç", (reelIyi ? "+" : "") + para(reelIyi || reelKotu ? b.reelKazanc : 0))}
         ${/* KOSULLU SINIF: kotu senaryoda baslik ANLAMINI TERSINE
-              cevirir - 769.836 TL yaziyor ama 300.000 TL yatirip alim
-              gucu KAYBEDIYORSUN. Kazanc gibi gorunen sayi aslinda
-              kayip; bu bir nitelendirme degil, tersine cevirme.
+              cevirir - rakam buyuyor ama alim gucu KAYBEDIYORSUN.
+              25.12.2026: karsilastirma ilk yazista yatirilan HAM
+              liralarla yapiliyordu ve getiri enflasyonu gecerken de
+              "kaybediyorsunuz" diyordu. Artik iki taraf da bugunun
+              parasi.
               Iyi senaryoda 13 px kaliyor - iyi haber bagirmaz. */""}
-        <p class="${reelKotu ? "onemli" : "kucuk"}"${reelKotu ? "" : ' style="color:var(--artis)"'}>
+        <p class="${reelKotu ? "onemli" : "kucuk"}"${reelIyi ? ' style="color:var(--artis)"' : ""}>
         ${reelKotu
-            ? `<b>Dikkat:</b> Reel karşılık, yatırdığınız ${para(b.toplamYatirilan)}'nin
-               <b>altında</b>. Rakam büyümüş görünse de bu senaryoda alım gücü kaybediyorsunuz —
-               getiri enflasyonu geçemiyor.`
-            : `Getiriniz enflasyonu geçiyor: alım gücünüz gerçekten artıyor.`}</p>
+            ? `<b>Dikkat:</b> Getiriniz enflasyonun <b>altında</b>. Rakam büyümüş görünse de
+               bu senaryoda alım gücü kaybediyorsunuz: birikiminiz, yatırdığınız paranın
+               bugünkü değerinden <b>${para(-b.reelKazanc)}</b> az.`
+            : reelIyi
+            ? `Getiriniz enflasyonu geçiyor: alım gücünüz gerçekten artıyor.`
+            : `Getiriniz enflasyonla aynı: alım gücünüz ne artıyor ne azalıyor.`}</p>
     </div>`;
 
     const aylikOran = Math.pow(1 + getiri / 100, 1 / 12) - 1;
@@ -194,15 +203,20 @@ function hesapla() {
            `${sayi(b.sonBakiye)} − ${sayi(b.toplamYatirilan)}`, para(b.toplamKazanc));
     d.ekle("Enflasyon etkisi çıkarılır: gelecekteki tutar bugünün parasına çevrilir.",
            `${sayi(b.sonBakiye)} ÷ (1 + %${sayi(enf)})^${yil}`, para(b.reelBakiye));
+    d.ekle("Yatırdığınız her tutar da, yatırıldığı ayın enflasyonuyla bugünün parasına çevrilir ve toplanır.",
+           `her ay: ${sayi(aylik, 0)} ÷ (1 + %${sayi(enf)})^(ay ÷ 12)`, para(b.reelYatirilan));
+    d.ekle("Reel kazanç: bugünkü değerlerin farkı.",
+           `${sayi(b.reelBakiye)} − ${sayi(b.reelYatirilan)}`, para(reelIyi || reelKotu ? b.reelKazanc : 0));
     document.getElementById("dokum").innerHTML = d.html();
 
     document.getElementById("tablo").innerHTML = `<table><thead><tr>
-        <th>Yıl</th><th>Yatırılan</th><th>Bakiye</th><th>Kazanç</th><th>Bugünün parasıyla</th>
+        <th>Yıl</th><th>Yatırılan</th><th>Bakiye</th><th>Kazanç</th><th>Bugünün parasıyla</th><th>Reel kazanç</th>
         </tr></thead><tbody>` +
         b.yillar.map(y => `<tr>
             <td>${y.yil}. yıl</td><td>${para(y.yatirilan, 0)}</td>
             <td><b>${para(y.bakiye, 0)}</b></td><td>${para(y.kazanc, 0)}</td>
-            <td class="${y.reelBakiye < y.yatirilan ? "asagi" : "yukari"}">${para(y.reelBakiye, 0)}</td>
+            <td>${para(y.reelBakiye, 0)}</td>
+            <td class="${y.reelKazanc < -0.005 ? "asagi" : y.reelKazanc > 0.005 ? "yukari" : ""}">${para(Math.abs(y.reelKazanc) > 0.005 ? y.reelKazanc : 0, 0)}</td>
             </tr>`).join("") + `</tbody></table>`;
 
     baglantiyaYaz(ALANLAR);
@@ -222,8 +236,10 @@ sssEkle([
       cevap: "Bu size kalmış bir varsayımdır. Mevduat düşünüyorsanız bankanızın verdiği net oranı, fon düşünüyorsanız fonun geçmiş yıllardaki ortalamasını yazabilirsiniz. Geçmiş getiri geleceği garanti etmez." },
     { soru: "Süre mi önemli, aylık tutar mı?",
       cevap: "İkisi de önemli ama uzun vadede süre daha güçlüdür, çünkü bileşik getiri zamanla hızlanır. Aynı toplamı daha uzun sürede yatırmak genellikle daha büyük sonuç verir." },
-    { soru: "Reel sonuç yatırdığımdan az çıktı, hata mı var?",
-      cevap: "Hayır. Girdiğiniz getiri oranı enflasyonun altındaysa bu normaldir. Hesabınızdaki rakam büyür ama satın alma gücünüz azalır. Getiri oranını enflasyonun üstüne çıkarınca sonuç değişir." },
+    { soru: "Reel kazanç eksi çıktı, hata mı var?",
+      cevap: "Hayır. Girdiğiniz getiri oranı enflasyonun altındaysa reel kazanç eksi çıkar: hesabınızdaki rakam büyür ama satın alma gücünüz azalır. Getiri enflasyonun üstüne çıkınca reel kazanç artıya döner." },
+    { soru: "Reel tutar neden yatırdığım toplamdan az?",
+      cevap: "Bu tek başına kayıp demek değildir. Beş yıl sonra yatıracağınız 5.000 ₺ bugünkü 5.000 ₺ kadar değerli olmaz. Bu yüzden reel tutar, yatırdıklarınızın bugünkü değeriyle kıyaslanmalıdır; araç bu değeri ayrıca gösterir." },
     { soru: "Vergi ve masraflar dahil mi?",
       cevap: "Hayır. Stopaj, fon giderleri veya komisyonlar hesaba katılmaz. Bunları düşmek isterseniz getiri oranını net olarak girin." }
 ]);

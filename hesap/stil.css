@@ -261,11 +261,16 @@ h4 { font-size: .875rem; margin: 0 0 6px; font-weight: 600; }
    baglantisinin okunamamasi tam da en kotu yerde oluyor.
    --vurgu2 olculdu: 12/12 geciyor, en kotu hal 5,93. */
 .yenilik-serit a { color: var(--vurgu2); }
+/* KAPAT DUGMESI ACIK TEMADA OKUNMUYORDU. Olculdu (07.09.2026):
+   yazi rgb(101,108,122) / serit zemini rgb(220,232,251) -> 4,27 (esik 4,5).
+   Koyu temada ayni kural temizdi -- yani tek temada dogru olan bir renk.
+   `--yazi` ana metin belirteci; her temada zeminden uzak olacak sekilde
+   zaten secilmis. Sabit renk yerine belirtec (bugun ucuncu kez ayni ders). */
 .ys-kapat {
   flex: 0 0 auto;
   background: none;
   border: 0;
-  color: var(--yazi2);
+  color: var(--yazi);
   font-size: .9375rem;
   cursor: pointer;
   /* WCAG 2.5.8: bagimsiz dugme, satir ici degil - 44x44 sart. */
@@ -1359,3 +1364,37 @@ html[data-sade] *::after {
     padding: 12px 6px;
     margin: -12px -6px;          /* yerlesim kaymasin */
 }
+
+/* ==================================================================
+   METIN ICI BAGLANTILARIN RENGI — VARSAYILAN MAVI KOYU ZEMINDE OKUNMUYOR
+   ==================================================================
+   OLCULDU (07.09.2026, http, olcer 7/7 oz-denetimi gecmis):
+
+       altin-hesaplama.html   "Kur Pusulasi"   1,94   (esik 4,5)
+       araba-masrafi...html   "Kredi Taksiti"  2,05
+
+   Sebep: bu <a> ogelerinin HIC rengi yoktu. Sitede genel bir `a`
+   kurali bulunmuyordu, o yuzden tarayicinin varsayilani devreye
+   giriyordu: #0000EE koyu mavi, kart zemini #12151c. Koyu uzerine
+   koyu.
+
+   KAC YER: `class="kucuk"` gecen 58 SAYFA var ve ornekleri metin ici
+   baglanti tasiyor. Yani bu tek sayfalik bir kusur degil, sitenin
+   tamamina yayilmis bir eksik.
+
+   ZIYARET EDILMIS HALI DAHA KOTU: varsayilan #551A8B mor, ayni zeminde
+   daha da okunmaz. Onun da rengi veriliyor.
+
+   OLCULEN ADAYLAR (zemin #12151c uzerinde, arac ile):
+       #0000EE (varsayilan)   1,94   DUSUYOR
+       var(--vurgu)  #6b9bff  esigi GECIYOR
+       var(--vurgu2) #a5c2ff  esigi GECIYOR
+
+   SECICI BILEREK EN DUSUK ONCELIKTE (`a`, 0-0-1). Bu bir VARSAYILAN,
+   dayatma degil: sinifi olan her baglanti kurali (`.yenilik-serit a`,
+   `.dugme` vb.) bunu yener ve oldugu gibi kalir. Renk sabit degil
+   BELIRTEC: tema degisince baglanti da degisir, yoksa bir temada
+   dogru oteki temada okunmaz olur (bugun Muhasebe'de tam bu yasandi).
+   ================================================================== */
+a          { color: var(--vurgu); }
+a:visited  { color: var(--vurgu2); }

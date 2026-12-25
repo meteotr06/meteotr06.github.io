@@ -51,8 +51,8 @@ const ARACLAR = [
     { yol: "gebelik-haftasi-hesaplama.html", ad: "Gebelik Haftası", aciklama: "Tahmini doğum tarihi", grup: "Sağlık", anahtar: "gebelik haftası hamilelik kaçıncı hafta tahmini doğum tarihi naegele son adet trimester üç ay bebek" },
     { yol: "kiralamak-mi-satin-almak-mi.html", ad: "Kirala mı Al mı", aciklama: "Ev: dürüst karşılaştırma", grup: "Ev ve Yaşam", anahtar: "ev almak kiralamak kira mı taksit mi konut kredisi peşinat fırsat maliyeti yatırım başabaş değer artışı" },
     { yol: "elektrikli-arac-sarj-maliyeti.html", ad: "Şarj Maliyeti", aciklama: "Elektrikli araç vs benzinli", grup: "Araç", anahtar: "elektrikli araç şarj maliyeti kwh 100 km benzinli karşılaştırma ev şarjı istasyon hızlı şarj togg tesla menzil" },
-    { yol: "trafik-cezasi-hesaplama.html", ad: "Trafik Cezası", aciklama: "Erken ödeme indirimi ve geciktirmenin bedeli", grup: "Araç", anahtar: "trafik cezası indirim erken ödeme peşin yüzde 25 itiraz tebligat gecikme zammı idari para cezası 2918 115" },
-    { yol: "arac-satis-noter-hesaplama.html", ad: "Araç Satış Noteri", aciklama: "Noter harcı, ücret ve toplam masraf", grup: "Araç", anahtar: "noter araç satış devir harç kasko değeri binde 2 asgari tescil yazı ücreti galerici yetki belgesi ikinci el" },
+    { yol: "trafik-cezasi-hesaplama.html", ad: "Trafik Cezası", aciklama: "Erken ödeme indirimi ve geciktirmenin bedeli", grup: "Araç", anahtar: "trafik cezası indirim erken ödeme peşin yüzde 25 itiraz tebligat gecikme faizi zammı idari para cezası 2918 115" },
+    { yol: "arac-satis-noter-hesaplama.html", ad: "Araç Satış Noteri", aciklama: "Noter harcı, ücret ve toplam masraf", grup: "Araç", anahtar: "noter araç satış devir harç kasko değeri binde 2 asgari galerici yetki belgesi ikinci el" },
     { yol: "mtv-hesaplama.html", ad: "MTV", aciklama: "Motorlu taşıtlar vergisi ve iki taksiti", grup: "Araç", anahtar: "mtv motorlu taşıtlar vergisi araç vergisi otomobil vergi ocak temmuz taksit motor hacmi taşıt değeri yaş tarife trafik" },
     { yol: "araba-masrafi-hesaplama.html", ad: "Araba Masrafı", aciklama: "Değer kaybı dahil gerçek maliyet", grup: "Araç", anahtar: "araba masrafı araç gideri sahip olma maliyeti değer kaybı amortisman mtv kasko sigorta bakım lastik km başına otomobil" },
     { yol: "lpg-donusum-amortisman-hesaplama.html", ad: "LPG Amortismanı", aciklama: "Kaç ayda kendini çıkarır", grup: "Araç", anahtar: "lpg dönüşüm amortisman tasarruf benzin karşılaştırma otogaz tüp montaj kaç ayda amorti başabaş" }
@@ -169,6 +169,44 @@ function ayarYaz(a) {
    yazilir; ikisi ayrissa da bildirim calisir. */
 const DEGISIKLIKLER = [
     {
+        surum: 107,
+        tarih: "25 Aralık 2026",
+        /* "Sonucunuzu yeniden alın" BURAYA YAZILMAZ: hesapDuzeltmesi
+           true olunca serit bu cagriyi kendisi ekliyor, iki kez cikiyordu. */
+        ozet: "Dokuz araçta yanlış çıkan hesap düzeltildi.",
+        hesapDuzeltmesi: true,
+        maddeler: [
+            "<b>Kredi taksiti ve çekilebilecek kredi:</b> faizin üstüne eklenen " +
+            "BSMV %5 değil <b>%15</b> alınıyor. Taksitler eskisinden yüksek, " +
+            "çekilebilecek tutar düşük çıkar.",
+            "<b>Maaş zammı:</b> alım gücü artık brüt zam oranına değil, " +
+            "<b>elinize geçen paraya</b> bakılarak hesaplanıyor.",
+            "<b>Birikim:</b> getiriniz enflasyonu geçtiği hâlde “alım gücü " +
+            "kaybediyorsunuz” yazabiliyordu. Yatırdığınız para da artık " +
+            "bugünün parasına çevriliyor.",
+            "<b>Trafik cezası:</b> gecikmede aylık %3,7 yerine kanundaki " +
+            "<b>aylık %5 faiz</b> uygulanıyor. Başlayan ay tam sayılıyor, " +
+            "faiz cezanın iki katını geçmiyor.",
+            "<b>Gecikme zammı:</b> 27 Kasım 2026'dan sonraki günler yeni " +
+            "oranla (<b>%3,2</b>), öncesi %3,7 ile hesaplanıyor. Vade hafta " +
+            "sonuna rastlarsa süre pazartesiye uzuyor.",
+            "<b>Yıllık izin:</b> tam 18 ve tam 50 yaşındakiler de en az 20 gün " +
+            "hakkını görüyor. İzin ücreti çıplak brüt üzerinden hesaplanıyor.",
+            "<b>İzin ücreti ve fazla mesai:</b> gelir vergisi, SGK ve işsizlik " +
+            "primi düşüldükten sonra kesiliyor; net tutar eskisinden yüksek. " +
+            "Aylık brütü SGK tavanına ulaşanlarda fazladan prim kesilmiyor.",
+            "<b>Araç satışı:</b> harç muafiyeti satıcıya değil <b>alıcıya</b> " +
+            "bağlı. Doğrulayamadığımız noter ücreti kalemleri kaldırıldı.",
+            "<b>Doğalgaz:</b> düzeltme katsayısı kutusu ve iki kademe uyarısı " +
+            "eklendi. <b>Kredi</b> araçları yasal vade sınırını söylüyor.",
+            "<b>KDV:</b> basılı kitap, gazete ve dergi %1 değil, KDV'den " +
+            "istisnadır; açıklama düzeltildi.",
+            "<b>Kira artışı</b> artık eski bir oranla açılmıyor; oranı siz " +
+            "yazıyorsunuz. <b>Mevduat</b> açılıştaki vadenin doğru stopajıyla " +
+            "(%17,5) başlıyor.",
+        ],
+    },
+    {
         surum: 81,
         tarih: "30 Ağustos 2026",
         ozet: "Kopyaladığınız sonuçta ASIL CEVAP eksik kalıyordu — 20 araçta düzeltildi.",
@@ -225,8 +263,9 @@ const DEGISIKLIKLER = [
             "var. Bu süre 15 gün değil; 31 Ocak 2024'ten beri bir ay ve birçok " +
             "site hâlâ eskisini yazıyor.",
             "İndirim <b>kısmi değildir</b>: süre dolduğu an tamamen kalkar ve " +
-            "üstüne gecikme zammı işler. 10.000 ₺'lik cezada bir gün gecikmek " +
-            "<b>2.512 ₺</b> demek.",
+            "üstüne bir aylık faiz eklenir. 10.000 ₺'lik cezada bir gün gecikmek " +
+            "<b>3.000 ₺</b> demek. (Bu bilgi sürüm 107'de düzeltildi; önce " +
+            "2.512 ₺ yazıyordu.)",
             "<b>Erken ödemek itiraz hakkınızı kaybettirmez</b> (Kabahatler " +
             "Kanunu md.17/6). En yaygın yanlış inanç bu; “itiraz edeceğim, " +
             "ödemeyeyim” demek, itiraz reddedilirse indirimi de kaybetmek.",
@@ -238,8 +277,9 @@ const DEGISIKLIKLER = [
         ozet: "Yeni araç: araç satışında noter masrafı.",
         hesapDuzeltmesi: false,
         maddeler: [
-            "Noterde araç satarken ödenecek dört kalemi tek tek gösterir: " +
-            "harç, noter ücreti, yazı ve tescil.",
+            "Noterde araç satarken ödenecek harcı gösterir. (Sürüm 107'de " +
+            "düzeltildi: noter ücreti, yazı ve tescil kalemlerini " +
+            "doğrulayamadığımız için kaldırdık; noterin ücretini siz yazarsınız.)",
             "En sık yanılgıyı da düzeltir: <b>satış bedelini düşük yazmak " +
             "harcı azaltmaz.</b> Harç, satış bedeli ile <b>kasko değerinden " +
             "büyüğü</b> üzerinden alınır — tapu harcındaki rayiç kuralının " +
@@ -285,12 +325,13 @@ const DEGISIKLIKLER = [
         hesapDuzeltmesi: false,
         maddeler: [
             "Vergi borcunuzu geç ödeyince ne kadar yükleneceğini gösterir " +
-            "(aylık <b>%3,7</b>). Ama asıl anlattığı şey şu: <b>gecikme zammı</b> " +
+            "(o tarihte aylık <b>%3,7</b>, 27 Kasım 2026'dan beri <b>%3,2</b>). Ama asıl anlattığı şey şu: <b>gecikme zammı</b> " +
             "ile <b>gecikme faizi</b> aynı orana bağlı olsa da <b>gün sayımı " +
             "farklı</b>.",
             "Gecikme zammında ay kesirleri <b>günlük</b> sayılır; gecikme " +
             "faizinde <b>hiç sayılmaz</b>. 29 günlük gecikmede faiz <b>sıfır</b>, " +
-            "zam ise 100.000 ₺'lik borçta <b>3.576,67 ₺</b>. Araç ikisini yan " +
+            "zam ise 100.000 ₺'lik borçta bugünkü oranla <b>3.094,30 ₺</b> " +
+            "(sürüm 107'de düzeltildi). Araç ikisini yan " +
             "yana koyup farkı yazıyor.",
             "Vadesi <b>13.11.2025 öncesi</b> olan borçlarda sayı vermiyoruz: " +
             "o dönemler farklı oranlarla hesaplanır ve tek oranla hesaplamak " +

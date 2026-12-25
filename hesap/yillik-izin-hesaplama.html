@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Yıllık İzin Hesaplama — Kaç Gün İznim Var?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/yillik-izin-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -72,7 +72,7 @@
     <h1>Yıllık İzin Hesaplama</h1>
     <p class="ozet">Kıdeminize göre <b>kaç gün yıllık izin</b> hakkınız olduğunu ve kullanmadığınız izinlerin işten ayrılırken <b>ne kadar ücrete</b> döneceğini hesaplayın.</p>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">İş Kanunu md. 53</span><span class="etiket-rozet">1–5 yıl <b>14 gün</b></span><span class="etiket-rozet">5–15 yıl <b>20 gün</b></span><span class="etiket-rozet">15+ yıl <b>26 gün</b></span></div>
+    <div class="kaynak-serit"><span class="etiket-rozet">İş Kanunu md. 53</span><span class="etiket-rozet">5 yıla kadar <b>14 gün</b></span><span class="etiket-rozet">15 yıla kadar <b>20 gün</b></span><span class="etiket-rozet">15 yıl ve üzeri <b>26 gün</b></span></div>
     <div class="arac-duzen">
         <div class="kutu">
             <div class="form-izgara">
@@ -85,7 +85,7 @@
                 <label>Kullanılmayan izin (gün)
                     <input id="kalanIzin" type="text" inputmode="numeric" value="0" />
                 </label>
-                <label>Giydirilmiş brüt ücret (TL)
+                <label>Çıplak brüt ücret (aylık, TL)
                     <input id="ucret" type="text" inputmode="decimal" value="60000" />
                 </label>
                 <label>Gelir vergisi diliminiz
@@ -95,6 +95,8 @@
                     </select>
                 </label>
             </div>
+            <p class="kucuk"><b>Çıplak brüt ücret</b>: yol, yemek, prim ve fazla mesai
+            hariç brüt maaşınız. İzin ücreti bunun üzerinden hesaplanır.</p>
             <p class="kucuk">Bunlar <b>yasal en az</b> sürelerdir. Sözleşmenizde veya toplu iş sözleşmesinde daha fazlası yazıyorsa o geçerlidir.</p>
         </div>
         <div id="ozet"></div>
@@ -106,12 +108,12 @@
         <h2>Kaç gün izin hakkım var?</h2>
         <p>İş Kanunu'na göre en az süreler şunlardır:</p>
         <ul>
-            <li><b>1 – 5 yıl</b> arası kıdem → 14 gün</li>
-            <li><b>5 – 15 yıl</b> arası kıdem → 20 gün</li>
+            <li><b>1 yıldan 5 yıla kadar</b> (5 yıl dahil) → 14 gün</li>
+            <li><b>5 yıldan fazla, 15 yıldan az</b> → 20 gün</li>
             <li><b>15 yıl ve üzeri</b> → 26 gün</li>
         </ul>
-        <p>18 yaşından küçük ve 50 yaşından büyük çalışanlara kıdemi ne olursa olsun
-        <b>en az 20 gün</b> verilir. Yer altı işlerinde süreler dörder gün artar.</p>
+        <p>18 yaşında ve daha küçük ile 50 yaşında ve daha büyük işçilere, işyerinde bir
+        yılı doldurmuşlarsa, <b>en az 20 gün</b> izin verilir. Yer altı işlerinde süreler dörder gün artar.</p>
 
         <h2>İzin günleri nasıl sayılır?</h2>
         <p>Yıllık izin <b>iş günü</b> olarak hesaplanır; izin süresine denk gelen hafta tatili ve
@@ -119,7 +121,8 @@
 
         <h2>Kullanmadığım izinler yanar mı?</h2>
         <p>Hayır. Kullanılmayan yıllık izinler birikir ve iş sözleşmesi sona erdiğinde
-        <b>ücrete çevrilerek</b> ödenir. Ancak çalışırken "izin kullanmayayım, parasını alayım"
+        <b>ücrete çevrilerek</b> ödenir. Hesapta son <b>çıplak brüt</b> ücretiniz esas
+        alınır; yol, yemek, prim ve fazla mesai katılmaz. Ancak çalışırken "izin kullanmayayım, parasını alayım"
         demek mümkün değildir — izin dinlenme hakkıdır.</p>
 
         <h2>Deneme süresi ve 1 yıl şartı</h2>
@@ -128,8 +131,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("yillik-izin-hesaplama.html");
 gizlilikBaglantisi();
@@ -150,16 +153,20 @@ function hesapla() {
         ${satir("Çalışma süreniz", sayi(hizmet, 1) + " yıl")}
         ${satir("Yasal izin süresi", iz.gun + " gün")}
         ${!iz.hakEdiyorMu ? `<p class="kucuk" style="color:var(--azalis)"><b>1 yılı doldurmadınız.</b> Yıllık izin hakkı, işe başladıktan sonra bir yıl çalışmakla doğar.</p>` : ""}
-        ${iz.yasKuraliUygulandi ? `<p class="kucuk" style="color:var(--vurgu)">18 yaşından küçük veya 50 yaşından büyük çalışanlara en az <b>20 gün</b> izin verilir; bu kural uygulandı.</p>` : ""}
+        ${iz.yasKuraliUygulandi ? `<p class="kucuk" style="color:var(--vurgu)">18 yaşında ve daha küçük ile 50 yaşında ve daha büyük işçilere en az <b>20 gün</b> izin verilir; bu kural uygulandı.</p>` : ""}
     </div>
     ${uc ? `<div class="kutu">
         <h2 class="kutu-baslik">Kullanılmayan izin ücreti</h2>
-        ${satir("Günlük giydirilmiş ücret", para(uc.gunluk))}
+        ${satir("Günlük çıplak brüt ücret", para(uc.gunluk))}
         ${satir(kalan + " gün karşılığı brüt", para(uc.brut))}
         ${satir("SGK + işsizlik", "−" + para(uc.sgk))}
-        ${satir("Gelir vergisi", "−" + para(uc.gelirVergisi))}
+        ${satir("Gelir vergisi (%" + sayi(dilim, 0) + ")", "−" + para(uc.gelirVergisi))}
         ${satir("Damga vergisi", "−" + para(uc.damga))}
         ${satir("Net izin ücreti", para(uc.net), "buyuk")}
+        ${uc.tavanBagladi ? `<p class="varsayim"><b>SGK tavanı uygulandı.</b> Aylık kazancın
+            ${para(PARAMETRE.sgkTavan)} tutarını geçen kısmından prim kesilmez (5510 sayılı
+            Kanun md.82). İzin ücretinizin <b>${para(uc.primMatrahi)}</b> kadarı prime giriyor.
+            İşten ayrıldığınız ayı tam çalıştığınız varsayıldı.</p>` : ""}
         <p class="kucuk">Bu ücret yalnızca <b>işten ayrılırken</b> ödenir. Çalışırken izin parası alıp izne çıkmamak yasal değildir.</p>
     </div>` : ""}`;
 
@@ -169,7 +176,14 @@ function hesapla() {
     if (uc) {
         d.ekle("Günlük ücret bulunur.", `${sayi(ucret, 0)} ÷ 30`, para(uc.gunluk));
         d.ekle("Kullanılmayan gün sayısıyla çarpılır.", `${sayi(uc.gunluk)} × ${kalan}`, para(uc.brut));
-        d.ekle("Kesintiler düşülür.", `${sayi(uc.brut)} − ${sayi(uc.sgk + uc.gelirVergisi + uc.damga)}`, para(uc.net));
+        if (uc.tavanBagladi)
+            d.ekle("Prime giren kısım: SGK tavanından aylık brüt düşülür, sıfırın altına inmez.",
+                   `${sayi(PARAMETRE.sgkTavan)} − ${sayi(ucret)}`, para(uc.primMatrahi));
+        d.ekle("SGK ve işsizlik primi kesilir.", `${sayi(uc.primMatrahi)} × %15`, "−" + para(uc.sgk));
+        d.ekle("Gelir vergisi, primler düşüldükten sonra kalan tutardan kesilir.",
+               `(${sayi(uc.brut)} − ${sayi(uc.sgk)}) × %${sayi(dilim, 0)}`, "−" + para(uc.gelirVergisi));
+        d.ekle("Damga vergisi kesilir (binde 7,59).", `${sayi(uc.brut)} × 0,00759`, "−" + para(uc.damga));
+        d.ekle("Net izin ücreti.", `${sayi(uc.brut)} − ${sayi(uc.sgk + uc.gelirVergisi + uc.damga)}`, para(uc.net));
     }
     document.getElementById("dokum").innerHTML = d.html();
     baglantiyaYaz(ALANLAR);
@@ -186,7 +200,7 @@ sssEkle([
     { soru: "İzin günlerine hafta sonu dahil mi?",
       cevap: "Hayır. Yıllık izin iş günü olarak hesaplanır. İzninizin içine denk gelen hafta tatili ve resmî tatil günleri izinden sayılmaz, sürenize eklenir." },
     { soru: "İznimi kullanmazsam param yanar mı?",
-      cevap: "Yanmaz. Kullanılmayan izinler birikir ve işten ayrıldığınızda giydirilmiş ücretiniz üzerinden ücrete çevrilir. Zamanaşımı iş sözleşmesinin sona ermesinden itibaren işlemeye başlar." },
+      cevap: "Yanmaz. Kullanılmayan izinler birikir ve işten ayrıldığınızda son çıplak brüt ücretiniz üzerinden ücrete çevrilir. Zamanaşımı iş sözleşmesinin sona ermesinden itibaren işlemeye başlar." },
     { soru: "Çalışırken iznimi paraya çevirebilir miyim?",
       cevap: "Hayır. Yıllık izin dinlenme hakkıdır; iş devam ederken ücrete çevrilmesi yasal değildir. Ücret ancak sözleşme sona erdiğinde ödenir." },
     { soru: "İzin ücretinden vergi kesilir mi?",

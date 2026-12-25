@@ -9,7 +9,7 @@
 //   3) Sayfa yerine geçen yedek yalnızca "navigate" isteğine döner.
 //      (Eskiden .js isteğine index.html dönüyordu ve site komple çöküyordu.)
 
-const SURUM = "hesap-v104";
+const SURUM = "hesap-v108";
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -56,11 +56,30 @@ const CEKIRDEK = [
     "./manifest.json"
 ];
 
+/* TAZE AL, `cache.add` KULLANMA.
+
+   `cache.add(u)` istegi TARAYICININ HTTP ONBELLEGINDEN karsilayabilir.
+   Sonuc: yeni damgayla kurulan servis iscisi ESKI index.html'i kendi
+   onbellegine gomer. Bayat index eski `?v=` adreslerini ister, yani
+   surum artsa bile kullanici ESKI kodu almaya devam eder.
+
+   Damga denetleyicileri bunu GOREMEZ: kaynagin kendi icinde tutarli
+   olup olmadigina bakarlar, iscinin ne gomdugune degil. Yani "damga
+   yukselttim" demek, "kullaniciya ulasti" demek DEGILDIR.
+
+   Arsa oturumu buldu (08.09.2026). `{cache:'reload'}` HTTP onbellegini
+   atlar; `c.ok` denetimi 404 govdesinin onbellege gomulmesini engeller
+   -- `add` bunu kendisi yapar, `put` yapmaz.  */
+const tazeAl = (k, u) =>
+    fetch(u, { cache: "reload" })
+        .then(c => (c && c.ok) ? k.put(u, c) : null)
+        .catch(() => null);
+
 self.addEventListener("install", (olay) => {
     olay.waitUntil(
         caches.open(SURUM)
             // Tek bir dosya inmezse kurulum tamamen çökmesin diye tek tek ekle
-            .then(k => Promise.all(CEKIRDEK.map(u => k.add(u).catch(() => null))))
+            .then(k => Promise.all(CEKIRDEK.map(u => tazeAl(k, u))))
             .then(() => self.skipWaiting())
     );
 });
@@ -103,7 +122,7 @@ function onbellegiOnar() {
     caches.has(SURUM).then(varMi => {
         if (varMi) return;
         return caches.open(SURUM).then(
-            k => Promise.all(CEKIRDEK.map(u => k.add(u).catch(() => null))));
+            k => Promise.all(CEKIRDEK.map(u => tazeAl(k, u))));
     }).catch(() => {});
 }
 

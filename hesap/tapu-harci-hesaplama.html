@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Tapu Harcı Hesaplama 2026 — Alıcı ve Satıcı Ne Kadar Öder?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/tapu-harci-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -122,13 +122,13 @@
 
         <h2>Harcı kim öder?</h2>
         <p>Kanunen <b>yarı yarıya</b>. Uygulamada çoğu zaman alıcı tamamını üstlenir; bu
-        taraflar arasında bir anlaşmadır. Ancak <b>her iki taraf da</b> harcın ödenmesinden
-        devlete karşı sorumludur — ödenmezse ikisine de gidilebilir.</p>
+        taraflar arasında bir anlaşmadır. Kanuna göre alıcı da satıcı da <b>kendi binde
+        20'sini</b> öder.</p>
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("tapu-harci-hesaplama.html");
 gizlilikBaglantisi();
@@ -163,7 +163,7 @@ function hesapla() {
         ${satir("Alıcı", para(t.aliciOdeme), "buyuk")}
         ${satir("Satıcı", para(t.saticiOdeme))}
         <p class="kucuk">${hepsi
-            ? "Alıcı harcın tamamını üstlendi. Kanunen yarısı satıcıya aittir; anlaşmayla değişebilir ama <b>her ikisi de sorumludur</b>."
+            ? "Alıcı harcın tamamını üstlendi. Kanunen yarısı satıcıya aittir; bu dağılım aranızdaki anlaşmadır."
             : "Kanuni dağılım: yarı yarıya. Döner sermaye bedelini genelde alıcı öder."}</p>
     </div>`;
 
@@ -193,7 +193,7 @@ sssEkle([
     { soru: "Düşük beyan edersem ne olur?",
       cevap: "Eksik harç cezalı olarak istenir ve gecikme faizi işler. Ayrıca evi ileride satarken değer artışı kazancı verginiz yükselir, çünkü alış bedeliniz düşük görünür." },
     { soru: "Harcı alıcı mı satıcı mı öder?",
-      cevap: "Kanunen yarı yarıya. Uygulamada çoğunlukla alıcı tamamını öder ama bu taraflar arasındaki anlaşmadır; devlete karşı iki taraf da sorumludur." },
+      cevap: "Kanunen yarı yarıya. Uygulamada çoğunlukla alıcı tamamını öder ama bu, taraflar arasındaki bir anlaşmadır. Kanuna göre her taraf kendi binde 20'sini öder." },
     { soru: "Döner sermaye ne kadar?",
       cevap: "2026 için 2.534 ₺'dir. Büyükşehirlerde bölge katsayısı nedeniyle biraz daha yüksek olabilir. Genelde alıcı öder." }
 ]);

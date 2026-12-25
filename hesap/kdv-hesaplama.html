@@ -67,7 +67,7 @@
 <meta property="og:image:alt" content="KDV Hesaplama 2026 — KDV Dahil / Hariç Ayırma" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kdv-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -84,7 +84,7 @@
             </label>
             <label>KDV oranı
                 <select id="oran">
-                    <option value="1">%1 — temel gıda, gazete</option>
+                    <option value="1">%1 — temel gıda</option>
                     <option value="10">%10 — gıda, tekstil, ilaç</option>
                     <option value="20" selected>%20 — genel oran</option>
                 </select>
@@ -118,20 +118,22 @@
 
         <h2>Hangi üründe hangi oran?</h2>
         <ul>
-            <li><b>%1</b> — ekmek, un, süt gibi temel gıdalar, gazete ve dergi</li>
+            <li><b>%1</b> — ekmek, un, süt gibi temel gıdalar</li>
             <li><b>%10</b> — birçok gıda ürünü, tekstil, ilaç, sağlık hizmetleri</li>
             <li><b>%20</b> — genel oran; yukarıdakiler dışında kalan çoğu mal ve hizmet</li>
         </ul>
+        <p><b>Basılı kitap, gazete ve dergide KDV yoktur</b> (KDV Kanunu md.13/n). Elektronik
+        kitap ve yayınlar bu istisnaya girmez.</p>
         <p>Ürün grupları zaman zaman değişebilir; tereddüt ederseniz mali müşavirinize danışın.</p>
 
         <h2>Fatura keserken</h2>
         <p>Faturada genellikle KDV hariç tutar (matrah), hesaplanan KDV ve toplam ayrı satırlarda
-        gösterilir. Müşteriye söylediğiniz "cebden çıkacak" rakam KDV dahil olandır.</p>
+        gösterilir. Müşteriye söylediğiniz "cepten çıkacak" rakam KDV dahil olandır.</p>
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("kdv-hesaplama.html");
 gizlilikBaglantisi();
@@ -199,7 +201,7 @@ sssEkle([
     { soru: "KDV dahil fiyattan KDV'yi nasıl bulurum?",
       cevap: "Bölerek. 1.200 TL'lik %20 KDV dahil fiyatta matrah 1.200 ÷ 1,20 = 1.000 TL, KDV ise 200 TL'dir. En sık yapılan hata dahil fiyatı 0,20 ile çarpmaktır; bu 240 TL verir ve yanlıştır." },
     { soru: "Hangi üründe hangi oran uygulanır?",
-      cevap: "Temel gıda ve basılı yayında %1, birçok gıda ürünü, tekstil ve ilaçta %10, bunların dışında kalan çoğu mal ve hizmette %20 uygulanır. Ürün grupları değişebildiği için tereddütte mali müşavirinize danışın." },
+      cevap: "Temel gıdada %1, birçok gıda ürünü, tekstil ve ilaçta %10, bunların dışında kalan çoğu mal ve hizmette %20 uygulanır. Basılı kitap, gazete ve dergide KDV yoktur; elektronik yayınlar bu istisnaya girmez. Ürün grupları değişebildiği için tereddütte mali müşavirinize danışın." },
     { soru: "Faturada hangi tutarı yazmalıyım?",
       cevap: "Faturada üç satır bulunur: KDV hariç tutar (matrah), hesaplanan KDV ve genel toplam. Müşterinin ödeyeceği rakam KDV dahil olan genel toplamdır." },
     { soru: "KDV'yi ben mi ödüyorum?",

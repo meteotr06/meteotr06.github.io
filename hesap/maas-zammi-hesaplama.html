@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Maaş Zammı Hesaplama — Zam Sonrası Net Maaş ve Reel Artış" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/maas-zammi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -72,7 +72,7 @@
     <h1>Maaş Zammı Hesaplama</h1>
     <p class="ozet">Zam sonrası maaşınız ne olacak? Daha önemlisi: <b>zam enflasyonu karşıladı mı</b>, alım gücünüz arttı mı azaldı mı?</p>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Brüt ve <b>net</b> karşılığı</span><span class="etiket-rozet">Enflasyona göre reel zam</span></div>
+    <div class="kaynak-serit"><span class="etiket-rozet">Brüt ve <b>net</b> karşılığı</span><span class="etiket-rozet">Enflasyona göre reel zam</span><span class="etiket-rozet" id="yilRozet"></span></div>
     <div class="arac-duzen">
         <div class="kutu">
             <div class="form-izgara">
@@ -86,7 +86,8 @@
                     <input data-tur="oran" id="enflasyon" type="text" inputmode="decimal" value="34.88" />
                 </label>
             </div>
-            <p class="kucuk">Brüt maaşınızı bilmiyorsanız <a href="net-maas-hesaplama.html">net maaş aracıyla</a> bulabilirsiniz. Net zam oranı, brüt zam oranından <b>farklı çıkar</b> — sebebi vergi dilimleridir.</p>
+            <p class="kucuk">Brüt maaşınızı bilmiyorsanız <a href="net-maas-hesaplama.html">net maaş aracıyla</a> bulabilirsiniz. Net zam oranı, brüt zam oranından <b>farklı çıkabilir</b>; nedeni aşağıda anlatılıyor.</p>
+            <p class="kucuk" id="yilNotu"></p>
         </div>
         <div id="ozet"></div>
     </div>
@@ -95,37 +96,51 @@
 
     <section class="anlatim">
         <h2>Neden net zammım brüt zammımdan az?</h2>
-        <p>Gelir vergisi <b>kümülatif</b> ve dilimlidir. Maaşınız arttıkça daha üst dilime
-        girersiniz ve artışın bir kısmı vergiye gider. Bu yüzden %30 brüt zam, elinize geçende
-        %30'un altında bir artış olarak yansıyabilir.</p>
+        <p>Maaşınızın asgari ücrete denk gelen kısmından gelir vergisi ve damga vergisi
+        alınmaz. Zam aldığınızda bu vergisiz kısım <b>büyümez</b>; artışın tamamı vergiye
+        girer. Ayrıca maaşınız arttıkça yıl içinde üst vergi dilimine daha erken geçersiniz.
+        Bu yüzden %30 brüt zam, elinize geçende %30'un altında kalabilir.</p>
+        <p>Çok yüksek maaşlarda tersi de olur: SGK primi tavandan sonra artmadığı için net
+        artış oranı brüt zammı geçebilir.</p>
 
         <h2>Reel zam ne demek?</h2>
-        <p>Zam oranınızdan enflasyonun etkisi çıkarıldığında kalan gerçek artıştır. %30 zam
-        aldınız ama enflasyon %35'se, alım gücünüz <b>azalmıştır</b> — maaşınızdaki rakam
-        büyümüş olsa bile aynı parayla daha az şey alabilirsiniz.</p>
-        <p>Formül: (1 + zam) ÷ (1 + enflasyon) − 1</p>
+        <p>Elinize geçen paradaki artıştan enflasyonun etkisi çıkarıldığında kalan gerçek
+        artıştır. Netiniz %30 arttı ama enflasyon %35'se alım gücünüz <b>azalmıştır</b> —
+        maaşınızdaki rakam büyümüş olsa bile aynı maaşla daha az şey alabilirsiniz.</p>
+        <p>Formül: (1 + net artış) ÷ (1 + enflasyon) − 1</p>
 
         <h2>Zam görüşmesine hazırlanırken</h2>
-        <p>"Enflasyon kadar zam" talebinin karşılığı, mevcut brütünüzün enflasyon oranıyla
-        çarpılmasıdır. Yukarıdaki hesap bu tutarı da gösteriyor. Alım gücünüzü <b>korumak</b>
+        <p>Brütünüzün enflasyon kadar artması çoğu zaman <b>yetmez</b>, çünkü netiniz daha az
+        artar. Alım gücünüz azaldıysa yukarıdaki hesap, netinizin enflasyon kadar artması için
+        gereken brütü de gösterir. Alım gücünüzü <b>korumak</b>
         için gereken oran ile <b>artırmak</b> için gereken oranın farklı olduğunu unutmayın.</p>
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("maas-zammi-hesaplama.html");
 gizlilikBaglantisi();
 
 const ALANLAR = ["eski", "zam", "enflasyon"];
 
+/* YIL, PARAMETREDEN GELIR: ocak zammini hesaplayan kisi, netin gecen
+   yilin asgari ucret, tavan ve dilimleriyle bulundugunu bilmeli. */
+document.getElementById("yilRozet").innerHTML = `<b>${PARAMETRE.yil}</b> kurallarıyla`;
+document.getElementById("yilNotu").innerHTML = `Net tutarlar <b>${PARAMETRE.yil}</b> yılının
+    asgari ücret, SGK tavanı ve vergi dilimleriyle hesaplanır. Zammınız yeni yılda başlıyorsa
+    gerçek netiniz ve alım gücü sonucu farklı çıkar.`;
+
 function hesapla() {
     const eski = oku("eski"), zam = oku("zam"), enf = oku("enflasyon");
     if (!eski || eski <= 0) { sonucBekliyor("Eski maaşınızı ve zam oranını girin."); return; }
 
     const m = maasZammi(eski, zam, enf);
-    const iyi = m.reelZam > 0;
+    /* HUKUM NETE BAGLI, brut zam oranina degil: alim gucunu ele gecen
+       para belirler. Esitlik ayri; esik, ekranda gorunen tek basamakla
+       ayni ("%0,0 azaldı" yazmasin). */
+    const iyi = m.reelNetZam >= 0.05, kotu = m.reelNetZam <= -0.05;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
         <div class="dev-deger">${para(m.yeniNet)}</div>
@@ -139,18 +154,26 @@ function hesapla() {
 
     <div class="kutu ${iyi ? "one-cikan" : ""}">
         <h2 class="kutu-baslik">Zam enflasyonu karşıladı mı?</h2>
-        ${satir("Zam oranınız", yuzdeOn(m.zamOrani))}
+        ${satir("Netinizdeki artış", yuzdeOn(m.netZamOrani))}
         ${satir("Yıllık enflasyon", yuzdeOn(enf))}
-        ${satir("Reel (gerçek) zam", yuzdeOn(m.reelZam), "buyuk")}
+        ${satir("Alım gücünüzdeki değişim", yuzdeOn(iyi || kotu ? m.reelNetZam : 0), "buyuk")}
         ${/* KOSULLU SINIF: zam alinmis gibi gorunuyor ama alim gucu
               DUSMUS. Baslik "55.935 TL zam sonrasi maas" diyor, gercek
-              su ki enflasyonun 20 puan gerisinde kalinmis. */""}
-        <p class="${iyi ? "kucuk" : "onemli"}"${iyi ? ' style="color:var(--artis)"' : ""}>
+              su ki enflasyonun gerisinde kalinmis.
+              Olcu YUZDE, "puan" degil: net %30 artip enflasyon %35
+              olunca fark 5 puan ama alim gucu %3,7 azalir. */""}
+        <p class="${kotu ? "onemli" : "kucuk"}"${iyi ? ' style="color:var(--artis)"' : ""}>
         ${iyi
-            ? `<b>Alım gücünüz arttı.</b> Zammınız enflasyonu ${sayi(Math.abs(m.reelZam), 1)} puan geçti.`
-            : `<b>Alım gücünüz azaldı.</b> Maaşınız arttı ama enflasyonun ${sayi(Math.abs(m.reelZam), 1)} puan
-               gerisinde kaldı. Aynı alım gücü için brütünüzün <b>${para(m.gerekenBrut)}</b>
-               olması gerekirdi — yani ${para(m.gerekenBrut - m.yeniBrut)} daha fazla.`}</p>
+            ? `<b>Alım gücünüz %${sayi(m.reelNetZam, 1)} arttı.</b> Elinize geçen para
+               enflasyondan fazla arttı.`
+            : !kotu
+            ? `<b>Alım gücünüz aynı kaldı.</b> Elinize geçen para enflasyon kadar arttı.`
+            : `<b>Alım gücünüz %${sayi(-m.reelNetZam, 1)} azaldı.</b> Elinize geçen para
+               enflasyonun gerisinde kaldı. Aynı alım gücü için brütünüzün
+               <b>${para(m.gerekenBrut)}</b> olması gerekirdi — yani
+               ${para(m.gerekenBrut - m.yeniBrut)} daha fazla.`}</p>
+        ${kotu && zam >= enf ? `<p class="kucuk">Brüt zammınız (${yuzdeOn(zam)}) enflasyonun
+            altında değil; ama vergisiz kısım zamla büyümediği için netiniz daha az arttı.</p>` : ""}
     </div>`;
 
     const d = dokumKur("Hesap nasıl yapıldı?");
@@ -158,10 +181,10 @@ function hesapla() {
            `${sayi(eski, 0)} × (1 + %${sayi(zam)})`, para(m.yeniBrut));
     d.ekle("Yeni brütün net karşılığı hesaplanır (SGK, vergi, damga düşülür).",
            `${sayi(m.yeniBrut)} brüt → net`, para(m.yeniNet));
-    d.ekle("Net artış oranı bulunur — vergi dilimi yüzünden brüt zamdan farklı olabilir.",
+    d.ekle("Net artış oranı bulunur — vergisiz kısım zamla büyümediği için brüt zamdan farklı olabilir.",
            `(${sayi(m.yeniNet)} ÷ ${sayi(m.eskiNet)} − 1)`, yuzdeOn(m.netZamOrani));
-    d.ekle("Enflasyondan arındırılır: gerçek artış.",
-           `(1 + %${sayi(zam)}) ÷ (1 + %${sayi(enf)}) − 1`, yuzdeOn(m.reelZam));
+    d.ekle("Net artış enflasyondan arındırılır: alım gücündeki değişim.",
+           `(1 + %${sayi(m.netZamOrani)}) ÷ (1 + %${sayi(enf)}) − 1`, yuzdeOn(m.reelNetZam));
     document.getElementById("dokum").innerHTML = d.html();
     baglantiyaYaz(ALANLAR);
 }

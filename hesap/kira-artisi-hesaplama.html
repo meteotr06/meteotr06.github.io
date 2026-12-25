@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Kira Artışı Hesaplama — Yasal Üst Sınır (TÜFE Ortalaması)" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kira-artisi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -86,7 +86,7 @@
                     <input id="kira" type="text" inputmode="decimal" value="20000" />
                 </label>
                 <label>12 aylık TÜFE ortalaması (%)
-                    <input data-tur="oran" id="tufe" type="text" inputmode="decimal" value="42.5" />
+                    <input data-tur="oran" id="tufe" type="text" inputmode="decimal" placeholder="TÜİK oranını yazın" />
                 </label>
                 <label>Ev sahibinin istediği zam (%)
                     <input data-tur="oran" id="istenen" type="text" inputmode="decimal" placeholder="boş = yasal sınır" />
@@ -118,8 +118,9 @@
         Yanlış olanı kullanmak, fazla zam ödenmesine ya da istenmesine yol açar.</p>
 
         <h2>İş yeri kiraları</h2>
-        <p>Bu araç konut kirası içindir. İş yeri kiralarında farklı kurallar ve sözleşme
-        hükümleri geçerli olabilir; tereddüt hâlinde hukuki destek alın.</p>
+        <p>Konutta da çatılı iş yerinde (dükkân, ofis) de sınır aynıdır: on iki aylık TÜFE
+        ortalaması (Türk Borçlar Kanunu md.344). Arsa ya da açık alan gibi çatısız yerlerin
+        kirasında bu madde uygulanmaz.</p>
 
         <h2>Zam zamanı gelmediyse</h2>
         <p>Artış, kira yılı dolduğunda uygulanır. Yıl ortasında zam istenemez. Kira sözleşmesinin
@@ -127,8 +128,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("kira-artisi-hesaplama.html");
 gizlilikBaglantisi();
@@ -141,6 +142,11 @@ function hesapla() {
     const istenen = istenenHam === "" ? null : oku("istenen");
     if (!kira || kira <= 0) {
         sonucBekliyor("Şu anki aylık kiranızı girin."); return;
+    }
+    /* TUFE KUTUSU BOS ACILIR. Once %42,5 dolu geliyordu; oran her ay
+       degisir, sayfayi acan kisi eski bir orani guncel saniyordu. */
+    if (document.getElementById("tufe").value.trim() === "") {
+        sonucBekliyor("TÜİK'in açıkladığı 12 aylık TÜFE ortalamasını yazın."); return;
     }
 
     const k = kiraArtisi(kira, tufe, istenen);
@@ -216,7 +222,7 @@ sssEkle([
     { soru: "Zam ne zaman uygulanır?",
       cevap: "Kira yılı dolduğunda, yani sözleşmenin yıl dönümünde. Yıl ortasında artış istenemez." },
     { soru: "İş yeri kiram için de geçerli mi?",
-      cevap: "Bu araç konut kirası içindir. İş yeri kiralarında sözleşme hükümleri ve farklı düzenlemeler devreye girebilir." }
+      cevap: "Evet. Çatılı iş yeri kiralarında da üst sınır on iki aylık TÜFE ortalamasıdır (Türk Borçlar Kanunu md.344). Arsa gibi çatısız yerlerin kirasında bu sınır uygulanmaz." }
 ]);
 
 ilgiliAraclar("kira-artisi-hesaplama.html");

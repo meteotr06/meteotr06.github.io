@@ -21,7 +21,7 @@ const PARAMETRE = {
        duzeltmeden habersiz kaliyordu.
        Artik yayin nobetcisi (02 Hava Dururmu/yayin_denetle.py) bu alani
        git gecmisiyle karsilastirip uyariyor. Elle degistirirken git'e bak. */
-    guncelleme: "2026-09-07",
+    guncelleme: "2026-12-25",
 
     // Asgari ücret (1 Ocak 2026'dan itibaren)
     asgariBrut: 33030.00,
@@ -50,9 +50,14 @@ const PARAMETRE = {
         [Infinity, 0.40]
     ],
 
-    // Kredi vergileri (ihtiyaç kredisi)
+    // Kredi vergileri (tüketici kredisi: ihtiyaç ve taşıt; konutta alınmaz)
+    // BSMV TUKETICI KREDISINDE %15, GENEL ORAN OLAN %5 DEGIL. Burada 0,05
+    // yaziyordu ve 100.000 TL / %3 / 24 ayda taksit 199 TL eksik cikiyordu.
+    //   98/11591 s. BKK eki Karar md.1/(g-yumusak) bendi:
+    //     11.06.2022 -> %10  5729 s. CB Karari (RG 31863)
+    //     07.07.2023 -> %15  7345 s. CB Karari (RG 32241)
     kkdf: 0.15,               // %15
-    bsmv: 0.05,               // %5
+    bsmv: 0.15,               // %15
 
     // MEVDUAT STOPAJI VADEYE GORE DEGISIR — tek oran degildir.
     // Eskiden burada duz 0,15 vardi ve yorumda "vadeye gore degisir"
@@ -60,9 +65,11 @@ const PARAMETRE = {
     // durum olan 6 aya kadar vadede gercek oran %17,5 -- yani net
     // getiri OLDUGUNDAN YUKSEK gosteriliyordu.
     // Kaynak: 09.07.2025 tarihli Cumhurbaskani Karari ile belirlenen
-    // oranlar; 20.06.2026 tarih ve 33286 sayili R.G.'de yayimlanan
-    // 11444 sayili Cumhurbaskani Karari ile 31.12.2026'ya uzatildi.
-    // SINIF 1 (resmi olcut).
+    // oranlar. SINIF 1 (resmi olcut).
+    // 11444 SAYILI KARAR ATFI KALDIRILDI (25.12.2026): burada "mevduat
+    // oranlari 31.12.2026'ya uzatildi" yaziyordu. Kararin metni (R.G.
+    // 20.06.2026/33286) yalniz gecici 4. maddedeki tarihi degistiriyor;
+    // o madde tahvil, bono ve kira sertifikasi gelirlerine iliskin.
     // SINIRI: karar tarihinden ONCE acilmis ve vadesi devam eden
     // hesaplarda acilis tarihindeki oran gecerlidir; bu hesap YENI
     // acilan/yenilenen hesabi varsayar.
@@ -227,7 +234,7 @@ function sayiGecersizMi(metin, tur) {
 
 // ---------- 1) KREDİ TAKSİTİ ----------
 // Annüite (eşit taksit) formülü: her ay aynı tutar ödenir.
-// İhtiyaç kredisinde faizin üstüne KKDF (%15) ve BSMV (%5) biner.
+// İhtiyaç kredisinde faizin üstüne KKDF (%15) ve BSMV (%15) biner.
 
 function krediHesapla(tutar, aylikFaiz, taksitSayisi, vergiVar) {
     // Vade 0 girilirse bölme sonsuza gider; sayfa korumayı unutursa diye burada da durduruyoruz
@@ -605,38 +612,51 @@ function kiraArtisi(mevcutKira, tufeOrtalama, istenenOran) {
 // "Her ay şu kadar ayırırsam N yıl sonra ne olur?" sorusunun cevabı.
 // Nominal tutar tek başına yanıltıcıdır; bu yüzden REEL (enflasyondan
 // arındırılmış) karşılığı da hesaplanır.
+//
+// REEL KAZANC IKI REEL SAYININ FARKIDIR. Once `reelBakiye - yatirilan`
+// yaziyordu: bugunun parasina cevrilmis bakiyeden, CEVRILMEMIS yatirim
+// cikariliyordu. Olculdu (25.12.2026): acilis orneginde getiri %40,
+// enflasyon %35 iken sayfa "reel kazanc -128.316 TL, getiri enflasyonu
+// gecemiyor" diyordu; dogrusu +18.275 TL. Her katki da yatirildigi ayin
+// enflasyonuyla bugune cevrilir. Boylece hukum her zaman (getiri -
+// enflasyon) farkinin isaretiyle ayni cikar.
 
 function birikimPlani(baslangic, aylikEkleme, yillikGetiriYuzde, yilSayisi, yillikEnflasyon) {
     const aylikOran = Math.pow(1 + yillikGetiriYuzde / 100, 1 / 12) - 1;
     const aylikEnf = Math.pow(1 + (yillikEnflasyon || 0) / 100, 1 / 12) - 1;
 
-    let bakiye = baslangic, yatirilan = baslangic;
+    let bakiye = baslangic, yatirilan = baslangic, reelYatirilan = baslangic;
     const yillar = [];
 
     for (let ay = 1; ay <= yilSayisi * 12; ay++) {
         bakiye = bakiye * (1 + aylikOran) + aylikEkleme;
         yatirilan += aylikEkleme;
+        const enflasyonCarpani = Math.pow(1 + aylikEnf, ay);
+        reelYatirilan += aylikEkleme / enflasyonCarpani;
         if (ay % 12 === 0) {
             const yil = ay / 12;
-            const enflasyonCarpani = Math.pow(1 + aylikEnf, ay);
             yillar.push({
                 yil: yil,
                 bakiye: bakiye,
                 yatirilan: yatirilan,
                 kazanc: bakiye - yatirilan,
-                reelBakiye: bakiye / enflasyonCarpani
+                reelBakiye: bakiye / enflasyonCarpani,
+                reelYatirilan: reelYatirilan,
+                reelKazanc: bakiye / enflasyonCarpani - reelYatirilan
             });
         }
     }
 
-    const son = yillar[yillar.length - 1] || { bakiye: baslangic, yatirilan: baslangic, kazanc: 0, reelBakiye: baslangic };
+    const son = yillar[yillar.length - 1] || { bakiye: baslangic, yatirilan: baslangic, kazanc: 0,
+                                              reelBakiye: baslangic, reelYatirilan: baslangic, reelKazanc: 0 };
     return {
         yillar: yillar,
         sonBakiye: son.bakiye,
         toplamYatirilan: son.yatirilan,
         toplamKazanc: son.kazanc,
         reelBakiye: son.reelBakiye,
-        reelKazanc: son.reelBakiye - son.yatirilan,
+        reelYatirilan: son.reelYatirilan,
+        reelKazanc: son.reelKazanc,
         katlanma: son.yatirilan > 0 ? son.bakiye / son.yatirilan : 0
     };
 }
@@ -848,6 +868,27 @@ function ihbarTazminati(giydirilmisBrut, toplamGun, gelirVergisiOrani, giris, ci
 // Bankalar taksitin gelire oranına sınır koyar (yaygın uygulama: en fazla %50).
 // Buradan geriye doğru gidip alınabilecek en yüksek anaparayı buluruz.
 
+/* IHTIYAC KREDISINDE AZAMI VADE. BDDK Kurul Karari 17.12.2026/11620:
+   250.000 TL ve alti 36 ay, ustu 24 ay. Konut kredisi bu sinirin
+   disinda. Sinir son bir yilda birkac kez degisti; ekranda tarihiyle
+   birlikte yazilir ve hesabi DEGISTIRMEZ, yalniz uyarir. */
+const IHTIYAC_VADE = {
+    sinirTutar: 250000,
+    altAy: 36,
+    ustAy: 24,
+    kaynak: "BDDK Kurul Kararı 17.12.2026/11620",
+    guncelleme: "2026-12-17"
+};
+
+function ihtiyacKredisiVadeSiniri(tutar) {
+    return {
+        ay: tutar > IHTIYAC_VADE.sinirTutar ? IHTIYAC_VADE.ustAy : IHTIYAC_VADE.altAy,
+        sinirTutar: IHTIYAC_VADE.sinirTutar,
+        altAy: IHTIYAC_VADE.altAy,
+        ustAy: IHTIYAC_VADE.ustAy
+    };
+}
+
 function krediKapasitesi(aylikGelir, mevcutTaksitler, aylikFaiz, vade, oranSiniri, vergiVar) {
     const sinir = (oranSiniri === undefined ? 50 : oranSiniri) / 100;
     const kapasite = Math.max(0, aylikGelir * sinir - (mevcutTaksitler || 0));
@@ -880,6 +921,15 @@ const MESAI_TURLERI = [
     { kod: "tatil", ad: "Genel tatil / bayram günü çalışması", carpan: 2.0 }
 ];
 
+/* EK ODEMENIN PRIM MATRAHI. SGK ve issizlik primi, aylik kazancin
+   tavani gecen kismindan kesilmez (5510 s. Kanun md.82). Aylik brutu
+   tavani zaten dolduran kisinin fazla mesaisinden prim dusmek neti
+   oldugundan az gosteriyordu (300.000 TL brutte 1.950 TL). Ay tam
+   calisilmis sayilir. */
+function ekOdemePrimMatrahi(aylikBrut, ekBrut) {
+    return Math.min(ekBrut, Math.max(0, PARAMETRE.sgkTavan - aylikBrut));
+}
+
 function fazlaMesai(aylikBrut, saatler, gelirVergisiOrani) {
     const saatUcreti = aylikBrut / 225;
     const kalemler = [];
@@ -893,20 +943,25 @@ function fazlaMesai(aylikBrut, saatler, gelirVergisiOrani) {
         kalemler.push({ ad: t.ad, saat: saat, carpan: t.carpan, birim: saatUcreti * t.carpan, tutar: tutar });
     });
 
-    const gv = brutToplam * (gelirVergisiOrani / 100);
-    const sgk = brutToplam * (PARAMETRE.sgkIsciOran + PARAMETRE.issizlikIsciOran);
+    /* Gelir vergisi, isci SGK ve issizlik primi DUSULDUKTEN sonra kalan
+       tutardan alinir (GVK md.63). Once brutten aliniyordu. */
+    const primMatrahi = ekOdemePrimMatrahi(aylikBrut, brutToplam);
+    const sgk = primMatrahi * (PARAMETRE.sgkIsciOran + PARAMETRE.issizlikIsciOran);
+    const gv = (brutToplam - sgk) * (gelirVergisiOrani / 100);
     const damga = brutToplam * PARAMETRE.damgaOran;
 
     return {
         saatUcreti: saatUcreti, kalemler: kalemler,
         brut: brutToplam, sgk: sgk, gelirVergisi: gv, damga: damga,
+        primMatrahi: primMatrahi, tavanBagladi: primMatrahi < brutToplam,
         net: brutToplam - sgk - gv - damga
     };
 }
 
 // ---------- 12) YILLIK İZİN ----------
 // İş Kanunu md. 53: kıdeme göre en az izin süreleri.
-// 18 yaşından küçük ve 50 yaşından büyük çalışanlarda en az 20 gün.
+// 18 yaşında ve daha küçük ile 50 yaşında ve daha büyük işçilerde, bir
+// yıl dolmuşsa, en az 20 gün (Yıllık Ücretli İzin Yönetmeliği md. 9).
 
 function yillikIzin(hizmetYili, yas) {
     let gun;
@@ -938,7 +993,10 @@ function yillikIzin(hizmetYili, yas) {
     else if (hizmetYili < 15) gun = 20;      // 15 hariç
     else gun = 26;                            // 15 DAHİL ve üstü
 
-    const yasKurali = (yas > 0 && (yas < 18 || yas > 50));
+    /* SINIRLAR DAHIL: "onsekiz ve daha küçük yaştaki" / "elli ve daha
+       yukarı yaştaki". Once `yas < 18 || yas > 50` yaziyordu; tam 50
+       yasindaki 3 yillik isci 20 yerine 14 gun goruyordu. */
+    const yasKurali = (yas > 0 && (yas <= 18 || yas >= 50));
     if (yasKurali && gun > 0 && gun < 20) gun = 20;
 
     return {
@@ -947,14 +1005,18 @@ function yillikIzin(hizmetYili, yas) {
     };
 }
 
-// Kullanılmayan izin, işten ayrılırken ücrete çevrilir (izin ücreti)
-function izinUcreti(gunSayisi, giydirilmisBrut, gelirVergisiOrani) {
-    const gunluk = giydirilmisBrut / 30;
+// Kullanılmayan izin, işten ayrılırken ücrete çevrilir (izin ücreti).
+// Esas ÇIPLAK brüt ücrettir: fazla mesai, prim ve sosyal yardımlar izin
+// ücretine katılmaz (Yıllık Ücretli İzin Yönetmeliği md. 21).
+function izinUcreti(gunSayisi, ciplakBrut, gelirVergisiOrani) {
+    const gunluk = ciplakBrut / 30;
     const brut = gunluk * gunSayisi;
-    const sgk = brut * (PARAMETRE.sgkIsciOran + PARAMETRE.issizlikIsciOran);
-    const gv = brut * (gelirVergisiOrani / 100);
+    const primMatrahi = ekOdemePrimMatrahi(ciplakBrut, brut);
+    const sgk = primMatrahi * (PARAMETRE.sgkIsciOran + PARAMETRE.issizlikIsciOran);
+    const gv = (brut - sgk) * (gelirVergisiOrani / 100);   // GVK md.63
     const damga = brut * PARAMETRE.damgaOran;
     return { gunluk: gunluk, brut: brut, sgk: sgk, gelirVergisi: gv, damga: damga,
+             primMatrahi: primMatrahi, tavanBagladi: primMatrahi < brut,
              net: brut - sgk - gv - damga };
 }
 
@@ -1259,7 +1321,9 @@ function asgariOdemeSimulasyonu(borc, aylikFaiz, asgariOran, sabitOdeme) {
 }
 
 // ---------- 23) MAAŞ ZAMMI ----------
-// Zam oranı enflasyonun altındaysa, maaş artmış görünse de alım gücü düşer.
+// ALIM GÜCÜ NETE BAKILARAK ÖLÇÜLÜR. Hüküm önce brüt zam oranına bağlıydı:
+// 60.000 TL brütte %35 zam, %34,88 enflasyonda "alım gücünüz arttı"
+// yazıyordu; oysa ele geçen net %31,70 artıyor, alım gücü %2,36 düşüyor.
 
 function maasZammi(eskiBrut, zamOrani, enflasyon) {
     const yeniBrut = eskiBrut * (1 + zamOrani / 100);
@@ -1271,11 +1335,9 @@ function maasZammi(eskiBrut, zamOrani, enflasyon) {
         eskiBrut: eskiBrut, yeniBrut: yeniBrut, brutArtis: yeniBrut - eskiBrut,
         eskiNet: eskiNet, yeniNet: yeniNet, netArtis: yeniNet - eskiNet,
         zamOrani: zamOrani, netZamOrani: netZamOrani,
-        reelZam: reelGetiri(zamOrani, enflasyon),
         reelNetZam: reelGetiri(netZamOrani, enflasyon),
-        enflasyonuGecti: zamOrani > enflasyon,
-        // Enflasyonu karşılamak için gereken brüt
-        gerekenBrut: eskiBrut * (1 + enflasyon / 100)
+        // Net, enflasyon kadar artsın diye gereken brüt
+        gerekenBrut: nettenBrute(eskiNet * (1 + enflasyon / 100), 1)
     };
 }
 
@@ -2081,15 +2143,19 @@ function iskontoOraniBul(listeFiyat, netFiyat) {
 // Sayaç m³ ölçer ama fatura kWh üzerinden kesilir. Çevrim, gazın
 // "üst ısıl değeri" ile yapılır ve bölgeye/aya göre değişir; faturanızda yazar.
 
-function dogalgazFaturasi(m3, isilDeger, birimFiyatKwh, sabitBedel, kdvOran) {
+// DÜZELTME KATSAYISI: sayacın ölçtüğü m³, gazın basınç ve sıcaklığına göre
+// standart hacme (Sm³) çevrilir. Katsayı faturada yazar; yazmıyorsa 1 alınır.
+function dogalgazFaturasi(m3, isilDeger, birimFiyatKwh, sabitBedel, kdvOran, duzeltmeKatsayisi) {
     m3 = m3 || 0;
     const kat = isilDeger || 10.64;          // kWh/m³ — faturada "üst ısıl değer"
-    const kwh = m3 * kat;
+    const duzeltme = duzeltmeKatsayisi > 0 ? duzeltmeKatsayisi : 1;
+    const sm3 = m3 * duzeltme;
+    const kwh = sm3 * kat;
     const tuketim = kwh * (birimFiyatKwh || 0);
     const araToplam = tuketim + (sabitBedel || 0);
     const kdv = araToplam * ((kdvOran || 0) / 100);
     return {
-        m3: m3, isilDeger: kat, kwh: kwh,
+        m3: m3, duzeltme: duzeltme, sm3: sm3, isilDeger: kat, kwh: kwh,
         tuketimBedeli: tuketim, sabitBedel: sabitBedel || 0,
         araToplam: araToplam, kdv: kdv,
         toplam: araToplam + kdv,
@@ -2429,7 +2495,7 @@ function kiralaAlKarsilastir(g) {
 
 // ---------- 41) ELEKTRİKLİ ARAÇ ŞARJ MALİYETİ ----------
 // Elektrikli araçta "100 km kaç lira" hesabı benzinden farklı çalışır:
-// ev şarjı ile hızlı şarj arasında 3-4 kat fark olabilir.
+// hızlı şarj, ev şarjının birkaç katı tutabilir.
 
 function sarjMaliyeti(g) {
     const km = g.aylikKm || 0;
@@ -3140,13 +3206,26 @@ function damgaVergisi(g) {
 
 // ================= GECİKME ZAMMI VE GECİKME FAİZİ =================
 // Kaynak: 6183 sayılı Kanun md.51 (gecikme zammı), VUK md.112
-//         (gecikme faizi). Oran: 10556 sayılı Cumhurbaşkanı Kararı,
-//         Resmî Gazete 13.11.2025 sayı 33076 — her ay için %3,7.
+//         (gecikme faizi). Hesap usulü: Tahsilat Genel Tebliği Seri A
+//         Sıra No 1. Oranlar:
+//           13.11.2025 -> %3,7  10556 s. CB Kararı (RG 13.11.2025/33076)
+//           27.11.2026 -> %3,2  12028 s. CB Kararı (RG 27.11.2026/33443)
 //
-// KAYNAKLAR CELISTI: bir yerde %3,7, baska yerde %4,5 yaziyordu.
-// Birincil kaynaktan (GIB duyurusu + Resmi Gazete) cozuldu: 13.11.2025
-// tarihinden itibaren %3,7. Ikincil sitelerin bir kismi eski orani
-// tasiyor -- "cogu site boyle yapiyor" bir kaynak degildir.
+// ORAN TEK DEGIL, DONEM DONEM. Once tek oran vardi ve sinirsiz ileri
+// tarihe uygulaniyordu; oran 27.11.2026'da dustu, arac %3,7 ile
+// hesaplamaya devam etti. Teblig'in kurallari:
+//   · Tam ay, BASLADIGI GUNUN oraniyla hesaplanir: ay icinde oran
+//     degisirse o ayin tamamina eski oran uygulanir.
+//   · Ay kesrindeki her gun, O GUNUN oraniyla hesaplanir.
+//   · Gunluk oran = aylik / 30, 6. haneye YUKARI tamamlanir.
+//   · 30 gunluk ay kesri tam ay sayilir.
+//   · Vade ayin son gunuyse aylik donemler ay sonlarinda biter.
+//   · Gecikme zammi 1 TL'den az olamaz.
+//   · Vade hafta sonuna ya da resmi tatile rastlarsa odeme suresi ilk is
+//     gununun sonuna uzar (III/5-b, VUK md.18/4); o gun odeyene zam yok.
+//     Hafta sonu hesaplaniyor, resmi tatil bilinmiyor (ekranda yazar).
+//     Sonraki aylarda karsilik gelen gunun tatil olmasi hesabi etkilemez.
+// Teblig'in 8 ornegi sinama.html'de kurusuna kadar tutuyor.
 //
 // ASIL AYRIM -- AYNI ORAN, FARKLI GUN SAYIMI:
 //   · Gecikme ZAMMI (6183/51): aylik hesaplanir, AY KESIRLERI icin
@@ -3156,16 +3235,49 @@ function damgaVergisi(g) {
 // Ayni borc, ayni gun sayisi, farkli sonuc. Kullanicinin karistirdigi
 // nokta tam olarak burasi.
 //
-// KAPSAM SINIRI: tek oran kullanilir, o yuzden vade tarihi
-// 13.11.2025'ten ONCE olan borclar HESAPLANMAZ. Once farkli oranlar
-// yururlukteydi ve donem donem farkli oran uygulanmasi gerekir;
-// tek oranla hesaplamak sessizce yanlis sonuc verirdi.
+// KAPSAM SINIRI: vadesi 13.11.2025'ten ONCE olan borclar HESAPLANMAZ;
+// o donemlerin oranlari tabloda yok.
 const GECIKME = {
-    oranAylik: 0.037,
+    oranlar: [
+        { bas: "2025-11-13", oran: 0.037 },
+        { bas: "2026-11-27", oran: 0.032 }
+    ],
     yururluk: "2025-11-13",
-    kaynak: "6183 s. Kanun md.51 · VUK md.112 · CB Kararı 10556 (RG 13.11.2025)",
-    guncelleme: "2025-11-13"
+    enAzZam: 1,
+    kaynak: "6183 s. Kanun md.51 · VUK md.112 · CB Kararı 10556 (RG 13.11.2025) ve 12028 (RG 27.11.2026)",
+    guncelleme: "2026-11-27"
 };
+
+/* Aylik/30, 6. haneye yukari. `toFixed(8)` ikilik kayan nokta artigini
+   siler: 0,03/30 kayan noktada 0,001'in bir tik ustune dusup 0,001001'e
+   yuvarlanabilirdi. */
+function gunlukGecikmeOrani(aylik) {
+    return Math.ceil(Number((aylik / 30 * 1e6).toFixed(8))) / 1e6;
+}
+
+/* Son gun hafta sonuna rastlarsa pazartesi. Gecikme zammi ve trafik
+   cezasi ayni kurali kullanir; iki yerde ayri ayri yazilmaz. */
+function haftaSonuUzat(t) {
+    const g = t.getDay();
+    return gunEkle(t, g === 6 ? 2 : g === 0 ? 1 : 0);
+}
+
+/* Bir gunde yururlukte olan aylik oran. */
+function gecikmeOrani(gun, oranlar) {
+    let oran = null;
+    (oranlar || GECIKME.oranlar).forEach(function (o) {
+        if (gun >= tarihOku(o.bas)) oran = o.oran;
+    });
+    return oran;
+}
+
+/* Vadeden n ay sonraki donem sonu. Vade ayin son gunuyse donemler ay
+   sonlarinda biter: 28 Subat vadeli borcta ilk ay 31 Mart'ta dolar. */
+function gecikmeDonemSonu(vade, n) {
+    const t = ayEkle(vade, n);
+    if (gunEkle(vade, 1).getDate() !== 1) return t;
+    return new Date(t.getFullYear(), t.getMonth() + 1, 0);
+}
 
 /* Iki tarih arasindaki TAM AY sayisi ve artan gun.
    Takvim ayi kullanilir: 15 Ocak -> 15 Subat bir tam aydir, subatin
@@ -3179,53 +3291,107 @@ const GECIKME = {
    kirilmadi -- bu oturumda altinci kez.) */
 function gecikmeSuresi(vade, odeme) {
     let ay = 0;
-    while (ayEkle(vade, ay + 1) <= odeme) ay++;
-    const sonAyBasi = ayEkle(vade, ay);
+    while (gecikmeDonemSonu(vade, ay + 1) <= odeme) ay++;
+    const sonAyBasi = gecikmeDonemSonu(vade, ay);
     const gun = Math.round((odeme - sonAyBasi) / 86400000);
     return { tamAy: ay, artanGun: gun };
 }
 
-/* g: { anaPara, vadeTarihi, odemeTarihi, tur:"zam"|"faiz" } */
+/* Sureyi oran donemlerine ayirir. Donen her satir tek bir oranin payi:
+   { oran, bas, tamAy, gun, toplamOran }. */
+function gecikmeDonemleri(vade, s, zamMi, oranlar) {
+    const satirlar = [];
+    const isle = function (gun, ay, kesir) {
+        const oran = gecikmeOrani(gun, oranlar);
+        let son = satirlar[satirlar.length - 1];
+        if (!son || son.oran !== oran) {
+            son = { oran: oran, bas: gun, tamAy: 0, gun: 0, kesirTamAy: false, toplamOran: 0 };
+            satirlar.push(son);
+        }
+        son.tamAy += ay;
+        son.gun += kesir;
+    };
+    for (let k = 0; k < s.tamAy; k++) isle(gunEkle(gecikmeDonemSonu(vade, k), 1), 1, 0);
+    if (zamMi) {
+        const ilk = gunEkle(gecikmeDonemSonu(vade, s.tamAy), 1);
+        if (s.artanGun === 30) {
+            isle(ilk, 1, 0);
+            satirlar[satirlar.length - 1].kesirTamAy = true;   // yalniz kesrin satiri
+        }
+        else for (let k = 0; k < s.artanGun; k++) isle(gunEkle(ilk, k), 0, 1);
+    }
+    satirlar.forEach(function (d) {
+        d.toplamOran = d.oran * d.tamAy + gunlukGecikmeOrani(d.oran) * d.gun;
+    });
+    return satirlar;
+}
+
+/* g: { anaPara, vadeTarihi, odemeTarihi, tur:"zam"|"faiz" }
+   g.oranlar ve g.vadeKesin yalniz sinama icindir: Teblig'in 2005-2007
+   orneklerini kendi oranlariyla ve ornekte yazan vadeyle kosturur
+   (Ornek 9'un vadesi pazardir ama ornek sureyi uzatmadan hesaplar). */
 function gecikmeZammi(g) {
     const ana = Number(g.anaPara);
     if (!Number.isFinite(ana) || ana <= 0) return { hata: "tutarYok" };
 
-    const vade = g.vadeTarihi instanceof Date ? g.vadeTarihi : tarihOku(g.vadeTarihi);
+    const yazilanVade = g.vadeTarihi instanceof Date ? g.vadeTarihi : tarihOku(g.vadeTarihi);
     const odeme = g.odemeTarihi instanceof Date ? g.odemeTarihi : tarihOku(g.odemeTarihi);
-    if (!vade || !odeme || isNaN(vade.getTime()) || isNaN(odeme.getTime()))
+    if (!yazilanVade || !odeme || isNaN(yazilanVade.getTime()) || isNaN(odeme.getTime()))
         return { hata: "tarihYok" };
-    if (odeme < vade) return { hata: "tersTarih" };
+    if (odeme < yazilanVade) return { hata: "tersTarih" };
 
-    const sinir = tarihOku(GECIKME.yururluk);
-    if (vade < sinir) return { hata: "kapsamDisi", yururluk: GECIKME.yururluk };
+    const sinir = tarihOku(g.oranlar ? g.oranlar[0].bas : GECIKME.yururluk);
+    if (yazilanVade < sinir) return { hata: "kapsamDisi", yururluk: GECIKME.yururluk };
 
-    const s = gecikmeSuresi(vade, odeme);
-    const toplamGun = Math.round((odeme - vade) / 86400000);
-    const aylik = GECIKME.oranAylik;
-    const gunluk = aylik / 30;
+    const vade = g.vadeKesin ? yazilanVade : haftaSonuUzat(yazilanVade);
+    /* Uzayan gune kadar odeyen suresinde odemistir. */
+    const suresinde = odeme <= vade;
+    const sayilanOdeme = suresinde ? vade : odeme;
+
+    const s = gecikmeSuresi(vade, sayilanOdeme);
+    const toplamGun = Math.round((sayilanOdeme - vade) / 86400000);
     const faizMi = g.tur === "faiz";
+    const yuvarla = (x) => Math.round(Number((x * 100).toFixed(6))) / 100;
+    const topla = (liste) => liste.reduce((t, d) => t + d.toplamOran, 0);
+    /* En az tutar kurali yalniz gecikme ZAMMI icin yazili (6183/51). */
+    const tutar = function (oran, zamMi) {
+        const z = yuvarla(ana * oran);
+        return zamMi && z > 0 && z < GECIKME.enAzZam ? GECIKME.enAzZam : z;
+    };
 
     /* Gecikme faizinde ay kesri YOK SAYILIR. */
-    const sayilanGun = faizMi ? 0 : s.artanGun;
-    const oranToplam = aylik * s.tamAy + gunluk * sayilanGun;
-    const yuvarla = (x) => Math.round(x * 100) / 100;
-    const zam = yuvarla(ana * oranToplam);
+    const donemler = gecikmeDonemleri(vade, s, !faizMi, g.oranlar);
+    const oranToplam = topla(donemler);
+    const zam = tutar(oranToplam, !faizMi);
+    const hamZam = yuvarla(ana * oranToplam);
 
     /* Oteki yontem ne verirdi -- farki gostermek icin. */
-    const otekiGun = faizMi ? s.artanGun : 0;
-    const otekiOran = aylik * s.tamAy + gunluk * otekiGun;
-    const oteki = yuvarla(ana * otekiOran);
+    const oteki = tutar(topla(gecikmeDonemleri(vade, s, faizMi, g.oranlar)), faizMi);
+
+    /* ERTESI GUN ODENIRSE: ayni hesap bir gun sonrasi icin yeniden
+       kosulur ve fark alinir. Sabit "gunluk oran x borc" yanlisti: 30.
+       gunden 31. gune gecis hicbir sey eklemez, subatta ay dolunca ise
+       uc gunluk yuk birden biner. */
+    const ertesi = gecikmeSuresi(vade, gunEkle(odeme, 1));
+    const ertesiZam = suresinde && gunEkle(odeme, 1) <= vade ? 0
+        : tutar(topla(gecikmeDonemleri(vade, ertesi, !faizMi, g.oranlar)), !faizMi);
 
     return {
         anaPara: ana,
         tamAy: s.tamAy,
         artanGun: s.artanGun,
-        sayilanArtanGun: sayilanGun,
+        sayilanArtanGun: faizMi ? 0 : s.artanGun,
+        kesirTamAy: !faizMi && s.artanGun === 30,
+        donemler: donemler,
         toplamGun: toplamGun,
-        aylikOran: aylik,
-        gunlukOran: gunluk,
+        vade: vade,
+        vadeUzadi: vade > yazilanVade,
+        suresinde: suresinde,
         uygulananOran: oranToplam,
+        hamZam: hamZam,
+        enAzUygulandi: zam > hamZam,
         zam: zam,
+        birGunEk: yuvarla(ertesiZam - zam),
         toplamBorc: yuvarla(ana + zam),
         tur: faizMi ? "faiz" : "zam",
         otekiYontem: oteki,
@@ -3370,12 +3536,17 @@ function bagkurPrimi(g) {
 
 
 // ================= ARAÇ SATIŞ NOTER MASRAFI =================
-// Kaynak: 492 sayılı Harçlar Kanunu (2) sayılı tarife (nispi harç),
-//         Noterlik Kanunu md.112 (noter ücreti = harcın %30'u),
-//         2026 Yılı Noterlik Ücret Tarifesi (Adalet Bakanlığı).
-// 2026 değerleri: nispi harç **binde 2**, asgari harç **1.000 ₺**,
-//         yazı ücreti sayfa başına **80,68 ₺**, tescil ücreti
-//         işlem başına **25,21 ₺**. Geçerlilik: 01.01.2026.
+// Kaynak: 492 sayılı Harçlar Kanunu (2) sayılı tarife I/5: binde 2,
+//         en az 1.000 TL (2026).
+//
+// NOTERIN KENDI UCRETI HESAPLANMIYOR, SORULUYOR (25.12.2026). Once
+// harcin %30'u + sayfa basi yazi ucreti + tescil ucreti ekleniyordu.
+// Ucu de Noterlik K. md.112 tarifesinden; 2918 s. K. md.20/1-d ise arac
+// satisinda "md.112 uyarinca belirlenen ucret uygulanmaksizin" her yil
+// yeniden degerlenen TEK maktu ucret alinacagini soyluyor. O ucretin
+// 2026 tutari resmi bir kaynaktan dogrulanamadi, ikincil kaynaklar da
+// celisiyor. Dogrulanamayan sayi toplama girmez: kullanici noterden
+// ogrendigini yazarsa eklenir.
 //
 // KAYNAKLAR MATRAHTA CELISTI, COZULDU: bir kaynak "satis bedeli
 // uzerinden" diyordu, otekiler "satis bedeli ile KASKO DEGERINDEN
@@ -3383,21 +3554,18 @@ function bagkurPrimi(g) {
 // azaltmiyor. Bu, tapu harci aracimizdaki "beyan vs rayic" kuralinin
 // ayni mantigi; orada da matrah buyuk olandi.
 //
-// KAPSAM DISI: ikinci el arac ticareti yetki belgesi olan tacirler
-// nispi harctan MUAF. Arac bunu bir secenek olarak soruyor, cunku
-// muaf olani tam ucretle hesaplamak sessizce yanlis olurdu.
+// MUAFIYET ALICIYA BAGLI: tarife "yetki belgesi bulunanlara YAPILAN
+// satis ve devirlerinde bu harc alinmaz" diyor. Once tersi yaziyordu:
+// araci musterisine satan galerici harci 0 goruyordu.
 const NOTER = {
     yil: 2026,
     harcOran: 0.002,          // binde 2
     asgariHarc: 1000,
-    noterUcretOran: 0.30,     // harcın %30'u
-    yaziUcretiSayfa: 80.68,
-    tescilUcreti: 25.21,
-    kaynak: "492 s. Harçlar Kanunu (2) sayılı tarife · Noterlik Kanunu md.112 · 2026 Noterlik Ücret Tarifesi",
+    kaynak: "492 s. Harçlar Kanunu (2) sayılı tarife I/5 · 2918 s. Kanun md.20/1-d",
     guncelleme: "2026-01-01"
 };
 
-/* g: { satisBedeli, kaskoDegeri, sayfa, ticariMuaf } */
+/* g: { satisBedeli, kaskoDegeri, noterUcreti, aliciYetkiBelgeli } */
 function aracSatisNoter(g) {
     /* `|| 0` KULLANILMAZ -- projenin kendi degismezi bunu yasakliyor
        ve ilk yazista bu kalibi kullanmistim, sinama yakaladi.
@@ -3408,31 +3576,28 @@ function aracSatisNoter(g) {
     const sayiAl = (deger) => {
         if (deger === undefined || deger === null || deger === "") return 0;
         const n = Number(deger);
-        return Number.isFinite(n) && n > 0 ? n : NaN;
+        /* 0 = bos kutu (sayfadaki `oku` bos alanda 0 verir). */
+        return Number.isFinite(n) && n >= 0 ? n : NaN;
     };
     const satis = sayiAl(g.satisBedeli);
     const kasko = sayiAl(g.kaskoDegeri);
     if (Number.isNaN(satis) || Number.isNaN(kasko)) return { hata: "gecersizBedel" };
     if (satis <= 0 && kasko <= 0) return { hata: "bedelYok" };
 
-    let sayfa = Number(g.sayfa);
-    if (!Number.isFinite(sayfa) || sayfa < 1) sayfa = 1;
-    if (sayfa > 50) return { hata: "sayfaFazla" };
+    const noterUcreti = sayiAl(g.noterUcreti);
+    if (Number.isNaN(noterUcreti)) return { hata: "gecersizUcret" };
 
     const yuvarla = (x) => Math.round(x * 100) / 100;
     const matrah = Math.max(satis, kasko);
     const dusukBeyan = kasko > satis && satis > 0;
 
-    const muaf = g.ticariMuaf === true;
+    const muaf = g.aliciYetkiBelgeli === true;
     const hamHarc = yuvarla(matrah * NOTER.harcOran);
     let harc = muaf ? 0 : Math.max(hamHarc, NOTER.asgariHarc);
     harc = yuvarla(harc);
     const asgariBagladi = !muaf && hamHarc < NOTER.asgariHarc;
 
-    const noterUcreti = yuvarla(harc * NOTER.noterUcretOran);
-    const yaziUcreti = yuvarla(NOTER.yaziUcretiSayfa * sayfa);
-    const tescil = NOTER.tescilUcreti;
-    const toplam = yuvarla(harc + noterUcreti + yaziUcreti + tescil);
+    const toplam = yuvarla(harc + noterUcreti);
 
     return {
         satisBedeli: satis, kaskoDegeri: kasko,
@@ -3445,9 +3610,6 @@ function aracSatisNoter(g) {
         asgariBagladi: asgariBagladi,
         asgariHarc: NOTER.asgariHarc,
         noterUcreti: noterUcreti,
-        yaziUcreti: yaziUcreti,
-        sayfa: sayfa,
-        tescilUcreti: tescil,
         toplam: toplam,
         oran: NOTER.harcOran,
         yil: NOTER.yil,
@@ -3457,9 +3619,15 @@ function aracSatisNoter(g) {
 
 
 // ================= TRAFİK CEZASI: İNDİRİM, GECİKME, İTİRAZ =========
-// Kaynak: 2918 sayılı Karayolları Trafik Kanunu md.115 (%25 indirim),
-//         Kabahatler Kanunu md.17/6 (peşin ödeme itiraz hakkını
-//         etkilemez), 6183 sayılı Kanun md.51 (gecikme zammı).
+// Kaynak: 2918 sayılı Karayolları Trafik Kanunu md.115 (ödeme süresi 1 ay;
+//         sonra aylık %5 faiz, ay kesri tam ay, faiz cezanın iki katını
+//         geçemez), Kabahatler Kanunu md.17/6 (süresinde ödemede dörtte
+//         bir indirim; ödeme itiraz hakkını etkilemez).
+//
+// 6183 DEGIL. Once gecikme zammi motoru cagriliyordu (aylik %3,7,
+// gunluk). Trafik cezasinin kendi kanununda ozel kural var: 10.000 TL
+// cezada 2 ay gecikme 740 degil 1.000 TL. Ust sinirin FAIZE ait oldugu
+// (toplama degil) GIB'in 2024 MTV ve Trafik Cezasi rehberi md.8'den.
 //
 // TABLO BILEREK YOK. 7574 sayili Kanun (RG 27.02.2026, sayi 33181)
 // 2918'de 36 maddelik bir reform yapti: kademeli ceza sistemi,
@@ -3478,8 +3646,10 @@ function aracSatisNoter(g) {
 const TRAFIK = {
     indirimOran: 0.25,
     indirimAy: 1,
-    kaynak: "2918 s. Kanun md.115 · Kabahatler Kanunu md.17/6 · 6183 s. Kanun md.51",
-    guncelleme: "2026-01-01"
+    faizOranAylik: 0.05,
+    faizTavanKat: 2,
+    kaynak: "2918 s. Kanun md.115 · Kabahatler Kanunu md.17/6",
+    guncelleme: "2026-07-01"
 };
 
 /* g: { tutar, tebligTarihi, odemeTarihi } */
@@ -3494,28 +3664,34 @@ function trafikCezasi(g) {
     if (odeme < teblig) return { hata: "tersTarih" };
 
     const yuvarla = (x) => Math.round(x * 100) / 100;
-    const sonGun = ayEkle(teblig, TRAFIK.indirimAy);
+    /* SON GUN HAFTA SONUYSA pazartesiye uzar (GIB rehberi md.7; ornegi:
+       22.08.2024 teblig -> 22.09 pazar -> 23.09). Resmi tatiller
+       bilinmiyor, ekranda ayrica soyleniyor. */
+    const asilSonGun = ayEkle(teblig, TRAFIK.indirimAy);
+    const sonGun = haftaSonuUzat(asilSonGun);
+    const uzadi = sonGun > asilSonGun;
     const indirimliMi = odeme <= sonGun;
 
     const indirimTutari = yuvarla(tutar * TRAFIK.indirimOran);
     const indirimliTutar = yuvarla(tutar - indirimTutari);
 
-    /* GECIKME: odeme suresi (1 ay) dolduktan SONRA isler.
-       Ayni oran ve ayni gun sayimi -- gecikme zammi motorunu
-       yeniden yazmiyoruz, cagiriyoruz. Iki yerde yasayan tek
-       gercek olmasin. */
-    let gecikme = null, gecikmeZam = 0;
+    /* FAIZ: her ay %5, baslayan ay tam sayilir. Aylar SON ODEME GUNUNDEN
+       sayilir; son gun ayin son gunuyse aylar ay sonlarinda biter. Once
+       tebligden sayiliyordu: son gunu ayni (30 Nisan) olan iki cezada,
+       31 Mayis'ta odenince biri 1, oteki 2 ay cikiyordu.
+       YORUM SINIRI: ay sonu kurali Teblig'de (III/5-a) gecikme zammi icin
+       yazili; 2918 md.115 ay sayiminin baslangicini ayrica tarif etmiyor. */
+    let ay = 0, faiz = 0, tavanda = false;
     if (!indirimliMi) {
-        gecikme = gecikmeZammi({
-            anaPara: tutar,
-            vadeTarihi: sonGun,
-            odemeTarihi: odeme,
-            tur: "zam"
-        });
-        if (gecikme && !gecikme.hata) gecikmeZam = gecikme.zam;
+        ay = 1;
+        while (gecikmeDonemSonu(sonGun, ay) < odeme) ay++;
+        const ham = yuvarla(tutar * TRAFIK.faizOranAylik * ay);
+        const tavan = yuvarla(tutar * TRAFIK.faizTavanKat);
+        tavanda = ham >= tavan;
+        faiz = Math.min(ham, tavan);
     }
 
-    const odenecek = indirimliMi ? indirimliTutar : yuvarla(tutar + gecikmeZam);
+    const odenecek = indirimliMi ? indirimliTutar : yuvarla(tutar + faiz);
 
     return {
         tutar: tutar,
@@ -3524,9 +3700,12 @@ function trafikCezasi(g) {
         indirimTutari: indirimTutari,
         indirimliTutar: indirimliTutar,
         kaybedilenIndirim: indirimliMi ? 0 : indirimTutari,
-        gecikmeZam: gecikmeZam,
-        gecikmeKapsamDisi: !!(gecikme && gecikme.hata === "kapsamDisi"),
-        gecikmeGun: gecikme && !gecikme.hata ? gecikme.toplamGun : 0,
+        sonGunUzadi: uzadi,
+        faiz: faiz,
+        gecikmeAy: ay,
+        tavanda: tavanda,
+        /* Bir gun gecikmenin faizi: baslayan ay tam sayilir. */
+        birAylikFaiz: yuvarla(tutar * TRAFIK.faizOranAylik),
         odenecek: odenecek,
         /* Erken odemek yerine gec odemenin toplam bedeli. */
         toplamFark: yuvarla(odenecek - indirimliTutar),

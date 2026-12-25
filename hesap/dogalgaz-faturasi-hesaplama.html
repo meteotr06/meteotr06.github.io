@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Doğalgaz Faturası Hesaplama — m³'ten kWh'a, Sayaçtan Faturaya" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/dogalgaz-faturasi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -83,13 +83,16 @@
                     <input id="son" type="text" inputmode="decimal" value="1450" />
                 </label>
                 <label>Üst ısıl değer (kWh/m³)
-                    <input id="isil" type="text" inputmode="decimal" value="10.64" />
+                    <input data-tur="oran" id="isil" type="text" inputmode="decimal" value="10.64" />
+                </label>
+                <label>Düzeltme katsayısı
+                    <input data-tur="oran" id="duzeltme" type="text" inputmode="decimal" value="1" />
                 </label>
                 <label>Birim fiyat (TL/kWh)
-                    <input id="fiyat" type="text" inputmode="decimal" value="1.85" />
+                    <input data-tur="oran" id="fiyat" type="text" inputmode="decimal" value="1.85" />
                 </label>
-                <label>Sabit / abonelik bedeli (TL)
-                    <input id="sabit" type="text" inputmode="decimal" value="25" />
+                <label>Sabit bedel, varsa (TL)
+                    <input id="sabit" type="text" inputmode="decimal" value="0" />
                 </label>
                 <label>KDV oranı (%)
                     <input data-tur="oran" id="kdv" type="text" inputmode="decimal" value="20" />
@@ -98,6 +101,13 @@
             <p class="kucuk"><b>Üst ısıl değer</b> ve <b>birim fiyat</b> faturanızın üzerinde yazar;
             bölgeye ve aya göre değiştiği için buraya kendi faturanızdaki değerleri girin.
             Varsayılanlar sadece örnektir.</p>
+            <p class="kucuk"><b>Düzeltme katsayısı</b> faturanızda yazıyorsa girin; yazmıyorsa
+            1 kalsın. <b>Sabit bedel</b> yalnız faturanızda ayrı bir kalem olarak yazıyorsa
+            girilir, yoksa 0 kalsın.</p>
+            <p class="varsayim"><b>Konutta iki kademe var.</b> 4 Nisan 2026'dan beri aylık
+            tüketiminiz ilinizin sınırını aşarsa o ayın <b>bütün</b> tüketimi yüksek fiyattan
+            faturalanır. Sınır ile ve aya göre değişir. Sınırı aştıysanız birim fiyata
+            faturanızdaki yüksek kademe fiyatını yazın; bu araç kademeyi kendisi seçmez.</p>
         </div>
         <div id="ozet"></div>
     </div>
@@ -116,6 +126,12 @@
         yazar — buraya onu girin.</p>
         <p>Örnek: 250 m³ × 10,64 = <b>2.660 kWh</b>. Faturaya giren rakam budur.</p>
 
+        <h2>Düzeltme katsayısı nedir?</h2>
+        <p>Gazın hacmi basınca ve sıcaklığa göre değişir. Sayacın ölçtüğü m³, bu katsayıyla
+        çarpılarak standart hacme (Sm³) çevrilir; kWh bu hacimden bulunur. Katsayı 1'den
+        farklıysa fatura da aynı oranda değişir. Faturanızda düzeltilmiş hacim (Sm³) yazıyorsa
+        onu sayaç farkına bölerek katsayıyı bulabilirsiniz.</p>
+
         <h2>Sayaç turlarsa ne olur?</h2>
         <p>Sayaç son basamağını doldurunca başa döner (9990 → 0020 gibi). Bu durumda basit
         çıkarma eksi sonuç verir. Araç bunu fark eder ve turlamayı hesaba katarak doğru
@@ -123,8 +139,10 @@
 
         <h2>Faturam neden beklediğimden yüksek?</h2>
         <ul>
-            <li><b>Sabit bedel</b> — tüketiminiz az olsa da ödenir; az kullanılan aylarda
-            m³ başına maliyeti yukarı çeker</li>
+            <li><b>Kademe</b> — aylık tüketiminiz ilinizin sınırını aştıysa bütün tüketim
+            yüksek fiyattan hesaplanır</li>
+            <li><b>Sabit bedel</b> — faturanızda varsa tüketiminiz az olsa da ödenir; az
+            kullanılan aylarda m³ başına maliyeti yukarı çeker</li>
             <li><b>Gün sayısı</b> — bazı faturalar 28, bazıları 33 günü kapsar</li>
             <li><b>Isıl değer değişimi</b> — aynı m³ farklı kWh'a denk gelebilir</li>
             <li><b>Tahmini okuma</b> — sayaç okunamadıysa tahmini fatura kesilir, sonraki ay
@@ -134,22 +152,24 @@
         <h2>Neden fiyatları ben giriyorum?</h2>
         <p>Doğalgaz birim fiyatı dağıtım şirketine, bölgeye ve döneme göre değişir; sık de
         güncellenir. Size <b>yanlış bir fiyat</b> göstermektense, faturanızdaki gerçek değeri
-        girmenizi istiyoruz. Böylece sonuç her zaman doğru olur.</p>
+        girmenizi istiyoruz. Sonuç, yazdığınız değerler ne kadar doğruysa o kadar doğrudur.
+        Birim fiyata dağıtım bedeli ve özel tüketim vergisi dahil olmalı; faturanızda bunlar
+        ayrı satırlardaysa kWh başına toplayıp yazın.</p>
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("dogalgaz-faturasi-hesaplama.html");
 gizlilikBaglantisi();
 
-const ALANLAR = ["ilk", "son", "isil", "fiyat", "sabit", "kdv"];
+const ALANLAR = ["ilk", "son", "isil", "duzeltme", "fiyat", "sabit", "kdv"];
 
 function hesapla() {
     const ilk = oku("ilk"), son = oku("son");
     const m3 = sayacFarki(ilk, son);
-    const g = dogalgazFaturasi(m3, oku("isil"), oku("fiyat"), oku("sabit"), oku("kdv"));
+    const g = dogalgazFaturasi(m3, oku("isil"), oku("fiyat"), oku("sabit"), oku("kdv"), oku("duzeltme"));
     const turladi = son < ilk;
 
     if (!m3) {
@@ -161,9 +181,10 @@ function hesapla() {
         <div class="dev-deger">${para(g.toplam)}</div>
         <div class="dev-etiket">tahmini fatura tutarı</div>
         ${satir("Tüketim", sayi(g.m3, 2) + " m³")}
+        ${g.duzeltme !== 1 ? satir("Düzeltilmiş hacim", sayi(g.sm3, 2) + " Sm³") : ""}
         ${satir("Enerji karşılığı", sayi(g.kwh, 1) + " kWh")}
         ${satir("Tüketim bedeli", para(g.tuketimBedeli))}
-        ${g.sabitBedel > 0 ? satir("Sabit / abonelik", para(g.sabitBedel)) : ""}
+        ${g.sabitBedel > 0 ? satir("Sabit bedel", para(g.sabitBedel)) : ""}
         ${satir("Ara toplam", para(g.araToplam))}
         ${satir("KDV", para(g.kdv))}
         ${satir("Genel toplam", para(g.toplam), "buyuk")}
@@ -179,14 +200,17 @@ function hesapla() {
         ${satir("1 m³ doğalgaz size", para(g.m3BasinaMaliyet), "buyuk")}
         ${satir("1 kWh size", para(g.kwh > 0 ? g.toplam / g.kwh : 0))}
         ${satir("Günlük ortalama (30 gün)", para(g.toplam / 30))}
-        <p class="kucuk">Sabit bedel tüketime bölündüğü için az kullandığınız aylarda
-        m³ başına maliyet <b>yükselir</b>.</p>
+        ${g.sabitBedel > 0 ? `<p class="kucuk">Sabit bedel tüketime bölündüğü için az
+        kullandığınız aylarda m³ başına maliyet <b>yükselir</b>.</p>` : ""}
     </div>`;
 
     const d = dokumKur("Hesap nasıl yapıldı?");
     d.ekle("Sayaç farkı tüketimi verir.", `${sayi(son, 2)} − ${sayi(ilk, 2)}`, sayi(g.m3, 2) + " m³");
-    d.ekle("m³, üst ısıl değerle kWh'a çevrilir.",
-           `${sayi(g.m3, 2)} × ${sayi(g.isilDeger, 2)}`, sayi(g.kwh, 1) + " kWh");
+    if (g.duzeltme !== 1)
+        d.ekle("m³, düzeltme katsayısıyla standart hacme çevrilir.",
+               `${sayi(g.m3, 2)} × ${sayi(g.duzeltme, 4)}`, sayi(g.sm3, 2) + " Sm³");
+    d.ekle((g.duzeltme !== 1 ? "Standart hacim" : "m³") + ", üst ısıl değerle kWh'a çevrilir.",
+           `${sayi(g.sm3, 2)} × ${sayi(g.isilDeger, 2)}`, sayi(g.kwh, 1) + " kWh");
     d.ekle("Tüketim bedeli: kWh × birim fiyat.",
            `${sayi(g.kwh, 1)} × ${sayi(oku("fiyat"), 4)}`, para(g.tuketimBedeli));
     if (g.sabitBedel > 0)
@@ -213,7 +237,9 @@ sssEkle([
     { soru: "Sayacım başa döndü, tüketimi nasıl hesaplarım?",
       cevap: "Şimdiki değer öncekinden küçükse sayaç turlamıştır. Araç bunu kendiliğinden fark eder ve doğru tüketimi hesaplar." },
     { soru: "Hiç kullanmasam da fatura gelir mi?",
-      cevap: "Evet, sabit/abonelik bedeli tüketimden bağımsız olarak tahakkuk eder. Bu yüzden az kullanılan aylarda m³ başına maliyet yükselir." }
+      cevap: "Faturanızda sabit bir kalem varsa evet, o kalem tüketim olmasa da yazılır. Faturanızda böyle bir satır yoksa sabit bedel kutusuna 0 yazın." },
+    { soru: "Doğalgazda kademe sınırını aşarsam ne olur?",
+      cevap: "Konutlarda 4 Nisan 2026'dan beri iki kademe var. Aylık tüketiminiz ilinizin sınırını aşarsa yalnız aşan kısım değil, o ayın bütün tüketimi yüksek fiyattan faturalanır. Sınır ile ve aya göre değişir; faturanızdan ya da dağıtım şirketinizden öğrenebilirsiniz." }
 ]);
 
 ilgiliAraclar("dogalgaz-faturasi-hesaplama.html");

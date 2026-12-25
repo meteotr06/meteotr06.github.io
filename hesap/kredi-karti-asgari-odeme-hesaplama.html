@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Kredi Kartı Asgari Ödeme Hesaplama — Borç Kaç Ayda Biter?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kredi-karti-asgari-odeme-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -80,7 +80,7 @@
                     <input id="borc" type="text" inputmode="decimal" value="30000" />
                 </label>
                 <label>Aylık akdi faiz oranı (%)
-                    <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="4.25" />
+                    <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="3" />
                 </label>
                 <label>Asgari ödeme oranı (%)
                     <input data-tur="oran" id="oran" type="text" inputmode="decimal" value="20" />
@@ -89,7 +89,8 @@
                     <input id="sabit" type="text" inputmode="decimal" placeholder="boş = ilk asgari tutar" />
                 </label>
             </div>
-            <p class="kucuk">Faiz oranını kart ekstrenizden alın — bankaya ve karta göre değişir. Asgari ödeme oranı genelde <b>%20</b>, yüksek limitli kartlarda <b>%40</b> uygulanır.</p>
+            <p class="kucuk">Faiz oranını kart ekstrenizden alın — bankaya ve karta göre değişir. Kutudaki %3 yalnız örnektir. Asgari ödeme oranı kart limitinize bağlıdır: 100.000 ₺'ye kadar <b>%20</b>, 100.000–200.000 ₺ arası <b>%30</b>, üstünde <b>%40</b> (BDDK, 19.11.2026).</p>
+            <p class="kucuk">Faizin üstüne eklenen KKDF ve BSMV bu hesaba <b>dahil değildir</b>; ekstrenizdeki faiz tutarı biraz daha yüksek çıkar.</p>
         </div>
         <div id="ozet"></div>
     </div>
@@ -119,8 +120,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("kredi-karti-asgari-odeme-hesaplama.html");
 gizlilikBaglantisi();
@@ -208,7 +209,7 @@ sssEkle([
     { soru: "Faiz oranımı nereden öğrenirim?",
       cevap: "Kart ekstrenizde 'akdi faiz oranı' olarak yazar. Bankaya ve kart türüne göre değişir. Merkez Bankası azami oranları belirler; bankanız bunun altında bir oran uyguluyor olabilir." },
     { soru: "Asgari ödeme oranı kaçtır?",
-      cevap: "Yaygın uygulama %20'dir. Limiti yüksek kartlarda ve yeni açılan kartlarda %40 uygulanabilir. Kesin oran ekstrenizde yazar." },
+      cevap: "Kart limitinize göre değişir: 100.000 ₺'ye kadar %20, 100.000–200.000 ₺ arası %30, 200.000 ₺'nin üstünde %40 (BDDK, 19.11.2026). Kesin oran ekstrenizde yazar." },
     { soru: "Asgariyi ödersem faiz işlemez mi?",
       cevap: "İşler. Asgari ödeme yalnızca gecikmeye düşmenizi engeller; ödenmeyen kısma faiz işlemeye devam eder. Faizden tamamen kurtulmanın tek yolu borcun tamamını ödemektir." },
     { soru: "Borcumu kredi çekerek kapatmalı mıyım?",

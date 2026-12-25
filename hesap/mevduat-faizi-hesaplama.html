@@ -67,7 +67,7 @@
 <meta property="og:image:alt" content="Mevduat Faizi Hesaplama 2026 — Vade Sonu Net Getiri" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/mevduat-faizi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -90,7 +90,7 @@
                 <input id="vade" type="text" inputmode="decimal" value="32" />
             </label>
             <label>Stopaj (%)
-                <input data-tur="oran" id="stopaj" type="text" inputmode="decimal" value="15" />
+                <input data-tur="oran" id="stopaj" type="text" inputmode="decimal" value="17.5" />
             </label>
             <label class="onay">
                 <input id="bilesik" type="checkbox" />
@@ -123,7 +123,7 @@
         <h2>Brüt faiz ile net faiz arasındaki fark</h2>
         <p>Banka size <b>brüt</b> oran söyler. Vade sonunda faiz gelirinden <b>stopaj</b>
         (gelir vergisi kesintisi) düşülür ve kalanı alırsınız. Stopaj oranı vadeye göre değişir:
-        vade uzadıkça oran genelde düşer. Güncel oranı bankanızdan teyit edip yukarıdaki kutuya
+        183 güne kadar %17,5, 366 güne kadar %15, daha uzun vadede %10. Güncel oranı bankanızdan teyit edip yukarıdaki kutuya
         yazın.</p>
 
         <h2>Bileşik faiz ne demek?</h2>
@@ -140,8 +140,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("mevduat-faizi-hesaplama.html");
 gizlilikBaglantisi();
@@ -160,7 +160,7 @@ function hesapla() {
     const anapara = oku("anapara"), faiz = oku("faiz");
     const vade = Math.round(oku("vade")) || 1, stopaj = oku("stopaj");
     /* STOPAJ VADEYE GORE DEGISIR — kullaniciya soyle.
-       Alanin varsayilani duz %15 idi; en yaygin durum olan 6 aya kadar
+       Alanin varsayilani 25.12.2026'ya kadar duz %15 idi; en yaygin durum olan 6 aya kadar
        vadede gercek oran %17,5. Yani net getiri OLDUGUNDAN YUKSEK
        gorunuyordu. Alan kullanicinin elinde kalsin (kendi hesabinin
        oranini bilebilir) ama girdigi oran vadesine dusen kademeden
@@ -176,8 +176,7 @@ function hesapla() {
             Aşağıdaki sonuç sizin yazdığınız oranla hesaplandı.</p>
             <p class="kucuk">Vadeye göre: 183 güne kadar %17,5 · 366 güne
             kadar %15 · daha uzun %10. Dayanak: 09.07.2025 tarihli
-            Cumhurbaşkanı Kararı; süre 11444 sayılı Karar ile 31.12.2026'ya
-            uzatıldı (R.G. 20.06.2026/33286). Karardan önce açılmış ve
+            Cumhurbaşkanı Kararı. Karardan önce açılmış ve
             vadesi süren hesaplarda açılış tarihindeki oran geçerlidir.</p>
             </div>`;
     }

@@ -35,7 +35,7 @@
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Gecikme Zammı Hesaplama 2026 — Zam mı Faiz mi?</title>
-<meta name="description" content="Gecikme zammı hesaplama 2026: aylık %3,7 oranla vergi borcunuzun gecikme zammı ve gecikme faizi. Ay kesirlerinin ikisinde farklı sayıldığını gösterir." />
+<meta name="description" content="Gecikme zammı hesaplama 2026: dönem dönem oranlarla (%3,7 ve 27 Kasım 2026'dan beri %3,2) vergi borcunuzun gecikme zammı ve gecikme faizi. Ay kesirlerinin ikisinde farklı sayıldığını gösterir." />
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
@@ -64,15 +64,15 @@
 <meta property="og:image:alt" content="Gecikme Zammı Hesaplama 2026 — Zam mı Faiz mi?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/gecikme-zammi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
 <main>
     <h1>Gecikme Zammı Hesaplama</h1>
-    <p class="ozet">Aylık <b>%3,7</b>. Ama gecikme <b>zammında</b> ay kesirleri günlük sayılır, gecikme <b>faizinde</b> hiç sayılmaz — aynı borç, farklı sonuç.</p>
+    <p class="ozet">27 Kasım 2026'dan beri aylık <b>%3,2</b>, öncesinde %3,7; araç her dönemi kendi oranıyla hesaplar. Gecikme <b>zammında</b> ay kesirleri günlük sayılır, gecikme <b>faizinde</b> hiç sayılmaz — aynı borç, farklı sonuç.</p>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">6183 <b>md.51</b></span><span class="etiket-rozet">VUK <b>md.112</b></span><span class="etiket-rozet">Aylık <b>%3,7</b></span><span class="etiket-rozet">13.11.2025'ten</span></div>
+    <div class="kaynak-serit"><span class="etiket-rozet">6183 <b>md.51</b></span><span class="etiket-rozet">VUK <b>md.112</b></span><span class="etiket-rozet">13.11.2025'ten <b>%3,7</b></span><span class="etiket-rozet">27.11.2026'dan <b>%3,2</b></span></div>
     <div class="arac-duzen">
         <div class="kutu">
             <div class="form-izgara">
@@ -80,10 +80,10 @@
                     <input id="ana" type="text" inputmode="decimal" value="100000" />
                 </label>
                 <label>Vade tarihi (son ödeme günü)
-                    <input id="vade" type="date" value="2025-12-15" />
+                    <input id="vade" type="date" value="2026-10-15" />
                 </label>
                 <label>Ödeme tarihi
-                    <input id="odeme" type="date" value="2026-03-20" />
+                    <input id="odeme" type="date" value="2026-12-20" />
                 </label>
                 <label>Hangi hesap
                     <select id="tur">
@@ -92,9 +92,13 @@
                     </select>
                 </label>
             </div>
-            <p class="kucuk">Oran <b>13.11.2025</b>'ten itibaren aylık %3,7'dir
-            (10556 sayılı Cumhurbaşkanı Kararı). Daha eski vadeli borçlarda dönem dönem
-            farklı oranlar uygulanır; bu araç o borçlar için <b>sayı vermez</b>.</p>
+            <p class="kucuk">Oran <b>13.11.2025</b>'ten itibaren aylık %3,7,
+            <b>27.11.2026</b>'dan itibaren %3,2'dir (10556 ve 12028 sayılı Cumhurbaşkanı
+            Kararları). Vadesi 13.11.2025'ten eski borçlarda daha önceki oranlar da
+            gerekir; bu araç o borçlar için <b>sayı vermez</b>.</p>
+            <p class="kucuk">Vade hafta sonuna rastlarsa süre pazartesiye uzar; araç bunu
+            hesaba katar. <b>Resmî tatilleri bilmez</b>: vadeniz tatile rastlıyorsa tatilden
+            sonraki ilk iş gününü yazın.</p>
         </div>
         <div id="ozet"></div>
     </div>
@@ -103,38 +107,56 @@
 
     <section class="anlatim">
         <h2>Zam mı faiz mi — ikisi aynı şey değil</h2>
-        <p>İkisi de aynı orana (aylık %3,7) bağlıdır ama <b>gün sayımı farklıdır</b>:</p>
+        <p>İkisi de aynı orana bağlıdır ama <b>gün sayımı farklıdır</b>:</p>
         <ul>
             <li><b>Gecikme zammı</b> (6183 sayılı Kanun md.51): vadesinde ödenmeyen amme
             alacağına uygulanır. Aylık hesaplanır, <b>ay kesirleri günlük</b> hesaplanır
-            (günlük oran = aylık ÷ 30).</li>
+            (günlük oran = aylık ÷ 30, 6. haneye yukarı tamamlanır). 30 günlük kesir tam
+            ay sayılır; zam 1 ₺'den az olamaz.</li>
             <li><b>Gecikme faizi</b> (VUK md.112): ikmalen, re'sen veya idarece tarh edilen
             vergilerde uygulanır. Aylık hesaplanır ama <b>ay kesirleri dikkate alınmaz</b>.</li>
         </ul>
         <p>Fark küçük görünür, değildir: <b>29 günlük</b> bir gecikmede gecikme faizi
-        <b>sıfırdır</b>, gecikme zammı ise 100.000 ₺'lik borçta <b>3.576,67 ₺</b>'dir.
-        Aynı gün sayısı, iki farklı sonuç.</p>
+        <b>sıfırdır</b>, gecikme zammı ise 100.000 ₺'lik borçta bugünkü oranla
+        <b>3.094,30 ₺</b>'dir. Aynı gün sayısı, iki farklı sonuç.</p>
+
+        <h2>Oran arada değiştiyse</h2>
+        <p>Yeni oran geçmişe uygulanmaz. Dolan her ay, <b>başladığı gün</b> geçerli olan
+        oranla hesaplanır; oran ay içinde değişse bile o ayın tamamına eski oran uygulanır.
+        Ay kesrindeki her gün ise <b>o günün</b> oranıyla hesaplanır (Tahsilat Genel
+        Tebliği Seri A Sıra No 1). Dönemler “Hesap nasıl yapıldı?” bölümünde ayrı ayrı
+        yazar.</p>
+
+        <h2>Son ödeme günü tatile rastlarsa</h2>
+        <p>Vadenin son günü hafta sonuna ya da resmî tatile rastlarsa süre, tatilden sonraki
+        <b>ilk iş gününün</b> sonuna kadar uzar; o gün ödeyene gecikme zammı uygulanmaz
+        (Vergi Usul Kanunu md.18). Sonraki aylarda aynı günün tatile rastlaması ise hesabı
+        değiştirmez.</p>
 
         <h2>Bir gün geç ödemek ne kadar tutar?</h2>
-        <p>Gecikme zammında her gün sayılır: 100.000 ₺'lik borçta günlük yük
-        <b>123,33 ₺</b>'dir (aylık %3,7'nin otuzda biri). Gecikme faizinde ise ayın
+        <p>Gecikme zammında ay kesrindeki her gün sayılır: 100.000 ₺'lik borçta günlük yük
+        <b>106,70 ₺</b>'dir (27.11.2026'dan önceki günlerde 123,40 ₺). Ayın dolduğu gün bu
+        değişebilir: 30 günlük kesir tam ay sayıldığı için 31. gün ek yük getirmez, şubatta
+        ise ay erken dolar. Gecikme faizinde ise ayın
         dolmasını beklemek bir şey değiştirmez — <b>ay dolmadıkça</b> faiz işlemez.</p>
 
         <h2>Neden eski borçlarda sayı vermiyoruz</h2>
         <p>Gecikme zammı oranı Cumhurbaşkanı kararıyla değişir ve <b>her dönem kendi
-        oranıyla</b> hesaplanır. Elimizde 13.11.2025'ten itibaren geçerli tek oran var;
-        daha eski vadeli bir borcu bu oranla hesaplamak <b>sessizce yanlış</b> bir sonuç
-        verirdi. O yüzden hesaplamıyor, sebebini söylüyoruz.</p>
+        oranıyla</b> hesaplanır. Elimizdeki oranlar 13.11.2025'te başlıyor; daha eski
+        vadeli bir borcu bunlarla hesaplamak <b>yanlış</b> sonuç verirdi. O yüzden
+        hesaplamıyor, sebebini söylüyoruz.</p>
 
         <h2>Bu araç neyi kapsamıyor</h2>
-        <p><b>SGK prim borçları</b> için gecikme zammına ek olarak ayrıca gecikme cezası
-        uygulanır; burada yalnızca 6183 kapsamındaki gecikme zammı hesaplanır.
-        Ayrıca yapılandırma, tecil faizi ve vergi ziyaı cezası bu araçta yoktur.</p>
+        <p><b>SGK prim borçları</b> ve <b>trafik cezaları</b> bu kurala girmez. SGK priminde
+        ayrı bir gecikme cezası ve bileşik işleyen ayrı bir gecikme zammı vardır (5510
+        sayılı Kanun md.89). Trafik cezasında aylık %5 faiz uygulanır; onun için
+        <a href="trafik-cezasi-hesaplama.html">Trafik Cezası</a> aracını kullanın.
+        Yapılandırma, tecil faizi ve vergi ziyaı cezası bu araçta yoktur.</p>
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("gecikme-zammi-hesaplama.html");
 gizlilikBaglantisi();
@@ -151,11 +173,10 @@ function hesapla() {
 
     if (s.hata === "kapsamDisi") {
         document.getElementById("ozet").innerHTML = `<div class="kutu uyari-kutu" role="alert">
-            <p><b>Bu borç için sayı veremiyoruz.</b> Elimizdeki oran
-            <b>13.11.2025</b>'ten itibaren geçerli olan aylık %3,7; daha eski vadeli
-            borçlarda <b>her dönem kendi oranıyla</b> hesaplanır.</p>
-            <p class="kucuk">Tek oranla hesaplamak sessizce yanlış bir sonuç verirdi.
-            Eski dönem oranları için vergi dairenize ya da
+            <p><b>Bu borç için sayı veremiyoruz.</b> Elimizdeki oranlar
+            <b>13.11.2025</b>'te başlıyor; daha eski vadeli borçlarda önceki dönemlerin
+            oranları da gerekir.</p>
+            <p class="kucuk">Eski dönem oranları için vergi dairenize ya da
             <a href="https://www.gib.gov.tr/yardim-ve-kaynaklar/yararli-bilgiler/gecikme-zammi-orani"
             rel="nofollow noopener" target="_blank">GİB'in gecikme zammı oranları
             sayfasına</a> bakın.</p></div>`;
@@ -179,40 +200,66 @@ function hesapla() {
         <div class="dev-etiket">${zamMi ? "gecikme zammı" : "gecikme faizi"}</div>
         ${satir("Borç aslı", para(s.anaPara))}
         ${satir("Ödenecek toplam", para(s.toplamBorc), "buyuk")}
-        ${satir("Gecikme süresi", sayi(s.tamAy, 0) + " tam ay + " + sayi(s.artanGun, 0) + " gün")}
-        ${satir("Uygulanan toplam oran", yuzdeOn(s.uygulananOran * 100, 3))}
+        ${satir("Gecikme süresi", s.suresinde ? "yok" : sayi(s.tamAy, 0) + " tam ay + " + sayi(s.artanGun, 0) + " gün")}
+        ${satir("Uygulanan toplam oran", yuzdeOn(s.uygulananOran * 100, 4))}
+        ${s.vadeUzadi ? `<p class="varsayim">Yazdığınız vade hafta sonuna rastlıyor; süre
+            <b>${tarihYaz(s.vade)}</b> gününe uzadı.${s.suresinde
+            ? " Bu güne kadar ödeyene gecikme yükü yok." : " Gecikme bu günden sonra sayıldı."}</p>` : ""}
+        ${s.enAzUygulandi ? `<p class="varsayim"><b>En az 1 ₺ kuralı uygulandı.</b> Hesap
+            ${para(s.hamZam)} ediyor; gecikme zammı 1 ₺'den az olamaz.</p>` : ""}
         ${s.kesirYokSayildi ? `<p class="varsayim"><b>${sayi(s.artanGun, 0)} günlük ay kesri
             dikkate alınmadı.</b> Gecikme faizinde ay kesirleri sayılmaz (VUK md.112).
             Aynı süre gecikme zammı olsaydı <b>${para(s.otekiYontem)}</b> çıkardı —
             <b>${para(s.otekiFark)}</b> fark.</p>` : ""}
-        ${(zamMi && s.artanGun > 0) ? `<p class="varsayim">${sayi(s.artanGun, 0)} günlük
+        ${s.donemler.length > 1 ? `<p class="varsayim"><b>Bu sürede oran değişti.</b>
+            Her dönem kendi oranıyla hesaplandı; ayrıntısı aşağıdaki “Hesap nasıl
+            yapıldı?” bölümünde.</p>` : ""}
+        ${s.kesirTamAy ? `<p class="varsayim">30 günlük ay kesri <b>tam ay</b> sayıldı.</p>` : ""}
+        ${(zamMi && s.artanGun > 0 && !s.kesirTamAy) ? `<p class="varsayim">${sayi(s.artanGun, 0)} günlük
             ay kesri <b>günlük</b> hesaplandı. Aynı süre gecikme faizi olsaydı
             <b>${para(s.otekiYontem)}</b> çıkardı — <b>${para(s.otekiFark)}</b> fark.</p>` : ""}
     </div>
 
     <div class="kutu">
         <h2 class="kutu-baslik">Bir gün daha gecikirse</h2>
-        ${satir("Günlük yük (gecikme zammında)", para(s.anaPara * s.gunlukOran), "buyuk")}
-        <p class="kucuk">${zamMi
-            ? "Gecikme zammında her gün sayılır; bir gün beklemek yukarıdaki kadar ekler."
-            : "Gecikme faizinde ay dolmadıkça değişmez; ay dolduğu gün bir aylık yük birden biner."}</p>
+        ${satir("Ertesi gün eklenecek tutar", para(s.birGunEk), "buyuk")}
+        <p class="kucuk">${!zamMi
+            ? "Gecikme faizi ay dolmadıkça değişmez; ay dolduğu gün bir aylık yük birden eklenir."
+            : s.birGunEk > 0
+            ? "Ödemeyi bir gün daha geciktirirseniz borcunuza eklenecek tutar budur."
+            : s.vadeUzadi && s.suresinde
+            ? "Süreniz henüz dolmadı."
+            : s.enAzUygulandi
+            ? "En az tutar olan 1 ₺ zaten uygulandı; ertesi gün ek yük getirmez."
+            : "İçinde bulunduğunuz ayın yükü zaten tam sayıldı; ertesi gün ek yük getirmez."}</p>
     </div>`;
 
     const d = dokumKur("Hesap nasıl yapıldı?");
+    if (s.vadeUzadi)
+        d.ekle("Vade hafta sonuna rastladı: süre ilk iş gününe uzar (VUK md.18).",
+               tarihYaz(tarihOku(vade)), tarihYaz(s.vade));
     d.ekle("Vade ile ödeme arasındaki süre.",
-           tarihYaz(tarihOku(vade)) + " → " + tarihYaz(tarihOku(odeme)),
-           sayi(s.tamAy, 0) + " ay " + sayi(s.artanGun, 0) + " gün");
-    d.ekle("Tam aylar için aylık oran (%3,7).",
-           `${sayi(s.tamAy, 0)} × %3,7`, yuzdeOn(s.aylikOran * s.tamAy * 100, 2));
-    if (zamMi)
-        d.ekle("Ay kesri için günlük oran (aylık ÷ 30).",
-               `${sayi(s.artanGun, 0)} × ${yuzdeOn(s.gunlukOran * 100, 4)}`,
-               yuzdeOn(s.gunlukOran * s.artanGun * 100, 3));
-    else
+           tarihYaz(s.vade) + " → " + tarihYaz(tarihOku(odeme)),
+           s.suresinde ? "süresinde" : sayi(s.tamAy, 0) + " ay " + sayi(s.artanGun, 0) + " gün");
+    const gunluk = (o) => "%" + sayi(gunlukGecikmeOrani(o) * 100, 4);
+    s.donemler.forEach(function (x) {
+        const ad = s.donemler.length > 1 ? tarihYaz(x.bas) + " gününden başlayan dönem: " : "";
+        const kesir = x.kesirTamAy ? " 30 günlük kesir tam ay sayıldı." : "";
+        if (x.tamAy)
+            d.ekle(ad + (ad ? "tam" : "Tam") + " aylar için aylık oran." + kesir,
+                   `${sayi(x.tamAy, 0)} × %${sayi(x.oran * 100, 1)}`, yuzdeOn(x.oran * x.tamAy * 100, 2));
+        if (x.gun)
+            d.ekle(ad + (ad ? "ay" : "Ay") + " kesri için günlük oran (aylık ÷ 30).",
+                   `${sayi(x.gun, 0)} × ${gunluk(x.oran)}`,
+                   yuzdeOn(gunlukGecikmeOrani(x.oran) * x.gun * 100, 4));
+    });
+    if (!zamMi && s.artanGun > 0)
         d.ekle("Ay kesri dikkate alınmaz (VUK md.112).",
                `${sayi(s.artanGun, 0)} gün sayılmadı`, "%0");
     d.ekle("Toplam oran borç aslına uygulanır.",
-           `${sayi(s.anaPara, 0)} × ${yuzdeOn(s.uygulananOran * 100, 3)}`, para(s.zam));
+           `${sayi(s.anaPara, 0)} × ${yuzdeOn(s.uygulananOran * 100, 4)}`, para(s.hamZam));
+    if (s.enAzUygulandi)
+        d.ekle("Gecikme zammı 1 ₺'den az olamaz (6183 md.51).", para(s.hamZam) + " → en az 1 ₺", para(s.zam));
     d.ekle("Ödenecek toplam.",
            `${sayi(s.anaPara, 0)} + ${sayi(s.zam, 2)}`, para(s.toplamBorc));
     document.getElementById("dokum").innerHTML = d.html();
@@ -224,19 +271,21 @@ document.getElementById("eylemler").appendChild(eylemCubugu());
 dinle(ALANLAR, hesapla);
 
 eylemleriBagla(() => sonucMetni("Gecikme Zammı"));
-yapisalVeri("Gecikme Zammı Hesaplama", "Gecikme zammı ve gecikme faizi hesaplama 2026: aylık %3,7, ay kesirlerinin farklı sayılması.");
+yapisalVeri("Gecikme Zammı Hesaplama", "Gecikme zammı ve gecikme faizi hesaplama 2026: 27 Kasım 2026'dan beri aylık %3,2, öncesinde %3,7; ay kesirlerinin farklı sayılması.");
 
 sssEkle([
     { soru: "Gecikme zammı oranı 2026'da yüzde kaç?",
-      cevap: "Aylık %3,7'dir. 13.11.2025 tarihli 10556 sayılı Cumhurbaşkanı Kararıyla belirlendi ve 2026'da uygulanmaya devam ediyor." },
+      cevap: "27 Kasım 2026'dan beri aylık %3,2 (12028 sayılı Cumhurbaşkanı Kararı). 13 Kasım 2025 ile 26 Kasım 2026 arasında %3,7 idi. Yeni oran geçmişe uygulanmaz; araç iki dönemi ayrı hesaplar." },
     { soru: "Gecikme zammı ile gecikme faizi arasındaki fark ne?",
       cevap: "Oran aynı, gün sayımı farklı. Gecikme zammında ay kesirleri günlük hesaplanır; gecikme faizinde ay kesirleri hiç dikkate alınmaz. 29 günlük gecikmede faiz sıfır, zam ise işler." },
     { soru: "Bir gün geç ödersem ne olur?",
-      cevap: "Gecikme zammında her gün sayılır: 100.000 ₺'lik borçta günlük yük yaklaşık 123,33 ₺'dir. Gecikme faizinde ise ay dolmadıkça bir şey değişmez." },
+      cevap: "Gecikme zammında her gün sayılır: 100.000 ₺'lik borçta günlük yük 106,70 ₺'dir (aylık %3,2 oranla). Gecikme faizinde ise ay dolmadıkça bir şey değişmez." },
+    { soru: "Vade hafta sonuna rastlarsa ne olur?",
+      cevap: "Süre pazartesinin sonuna kadar uzar; pazartesi ödeyen gecikme zammı ödemez. Araç hafta sonlarını hesaba katar. Resmî tatilleri bilmez; vadeniz tatile rastlıyorsa tatilden sonraki ilk iş gününü yazın." },
     { soru: "Eski tarihli borcum için neden hesaplamıyor?",
-      cevap: "Gecikme zammı oranı zaman içinde değişti ve her dönem kendi oranıyla hesaplanır. Elimizde 13.11.2025'ten itibaren geçerli tek oran var; eski borcu bu oranla hesaplamak yanlış sonuç verirdi." },
+      cevap: "Gecikme zammı oranı zaman içinde değişti ve her dönem kendi oranıyla hesaplanır. Elimizdeki oranlar 13.11.2025'te başlıyor; daha eski borcu bunlarla hesaplamak yanlış sonuç verirdi." },
     { soru: "SGK prim borcumda da aynı mı?",
-      cevap: "Gecikme zammı SGK alacaklarına da uygulanır, ancak SGK prim borçlarında ayrıca gecikme cezası vardır ve bu araçta hesaplanmaz." }
+      cevap: "Hayır. SGK prim borcunda kural ayrıdır: ayrıca gecikme cezası eklenir ve gecikme zammı bileşik işler (5510 sayılı Kanun md.89). Bu araç prim borcunu hesaplamaz." }
 ]);
 
 ilgiliAraclar("gecikme-zammi-hesaplama.html");

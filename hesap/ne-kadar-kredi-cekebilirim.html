@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Ne Kadar Kredi Çekebilirim? — Gelire Göre Kredi Limiti Hesaplama" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/ne-kadar-kredi-cekebilirim.png" />
-<link rel="stylesheet" href="stil.css?v=104" />
+<link rel="stylesheet" href="stil.css?v=108" />
 </head>
 <body>
 
@@ -86,7 +86,7 @@
                     <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="3.29" />
                 </label>
                 <label>Vade (ay)
-                    <input id="vade" type="text" inputmode="decimal" value="36" />
+                    <input id="vade" type="text" inputmode="decimal" value="24" />
                 </label>
                 <label>Taksit/gelir sınırı (%)
                     <input data-tur="oran" id="sinir" type="text" inputmode="decimal" value="50" />
@@ -96,6 +96,7 @@
                 </label>
             </div>
             <p class="kucuk">Bankalar genelde taksit toplamının gelirin <b>%50</b>'sini aşmamasını ister. Bazı bankalar %60'a kadar çıkabilir; kendi bankanızın oranını yazabilirsiniz.</p>
+            <p class="kucuk" id="vadeNotu"></p>
         </div>
         <div id="ozet"></div>
     </div>
@@ -112,7 +113,7 @@
 
         <h2>Vade uzatınca daha çok kredi çıkıyor, iyi mi?</h2>
         <p>Vadeyi uzatmak taksiti düşürdüğü için çekebileceğiniz tutarı artırır — ama toplam
-        ödediğiniz faiz de ciddi biçimde artar. Vadeyi 12 ay ve 60 ay yapıp "toplam faiz"
+        ödediğiniz faiz de ciddi biçimde artar. Vadeyi 12 ay ve 24 ay yapıp "toplam faiz"
         satırını karşılaştırın, farkı hemen görürsünüz.</p>
 
         <h2>Gelirimi nasıl belgelerim?</h2>
@@ -121,13 +122,41 @@
     </section>
 </main>
 
-<script src="hesap.js?v=104"></script>
-<script src="sayfa.js?v=104"></script>
+<script src="hesap.js?v=108"></script>
+<script src="sayfa.js?v=108"></script>
 <script>
 iskeletKur("ne-kadar-kredi-cekebilirim.html");
 gizlilikBaglantisi();
 
 const ALANLAR = ["gelir", "mevcut", "faiz", "vade", "sinir", "vergi"];
+
+document.getElementById("vadeNotu").innerHTML = `İhtiyaç kredisinde en uzun vade
+    ${sayi(IHTIYAC_VADE.sinirTutar, 0)} ₺'ye kadar <b>${IHTIYAC_VADE.altAy} ay</b>, üstünde
+    <b>${IHTIYAC_VADE.ustAy} ay</b> (BDDK, 17.12.2026).`;
+
+/* YASAL VADE SINIRI. Sonuc once sinirsiz veriliyordu: 36 ay vadeyle
+   "en yuksek kredi" 250.000 TL'yi asinca bankanin veremeyecegi bir
+   tutar gosteriliyordu. Hesap degismiyor; yasal en yuksek tutar
+   ayrica yaziliyor. */
+function vadeUyarisi(k, vade, kapasite) {
+    const s = ihtiyacKredisiVadeSiniri(k.anapara);
+    if (k.anapara <= 0 || vade <= s.ay) return "";
+    /* YAZILAN AY, HESAPLANAN AYDIR. Tutar min(vade, 36) ile bulunuyor ama
+       ekrana hep 36 yaziliyordu: 30 ay yazana "bu vade verilmez, 36 ay
+       vadeyle 250.000" deniyordu; oysa 30 ay, 250.000'e kadar yasal. */
+    const kisaAy = Math.min(vade, s.ustAy), uzunAy = Math.min(vade, s.altAy);
+    const kisa = kapasite(kisaAy);
+    const uzun = Math.min(kapasite(uzunAy), s.sinirTutar);
+    const kural = `${sayi(s.sinirTutar, 0)} ₺'ye kadar en çok ${s.altAy} ay, üstünde en çok
+        ${s.ustAy} ay vade yapılabilir.`;
+    if (vade <= s.altAy)
+        return `<p class="varsayim"><b>İhtiyaç kredisinde ${vade} ay vadeyle en çok
+            ${para(uzun)} çekebilirsiniz.</b> ${kural}${kisa > uzun
+            ? ` ${kisaAy} ay vadeyle yaklaşık <b>${para(kisa)}</b> çekebilirsiniz.` : ""}</p>`;
+    return `<p class="varsayim"><b>İhtiyaç kredisinde ${vade} ay vade verilmez.</b>
+        ${kural} Bu sınırla çekebileceğiniz en yüksek tutar <b>${kisa >= uzun ? kisaAy : uzunAy}
+        ay</b> vadeyle yaklaşık <b>${para(Math.max(kisa, uzun))}</b>.</p>`;
+}
 
 function hesapla() {
     const gelir = oku("gelir"), mevcut = oku("mevcut");
@@ -137,10 +166,13 @@ function hesapla() {
 
     const k = krediKapasitesi(gelir, mevcut, faiz, vade, sinir, isaretli("vergi"));
     const yetersiz = k.taksitKapasitesi <= 0;
+    const uyari = isaretli("vergi") ? vadeUyarisi(k, vade, (ay) =>
+        krediKapasitesi(gelir, mevcut, faiz, ay, sinir, true).anapara) : "";
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
         <div class="dev-deger">${para(k.anapara)}</div>
         <div class="dev-etiket">çekebileceğiniz en yüksek kredi (${vade} ay vade)</div>
+        ${uyari}
         ${satir("Aylık geliriniz", para(gelir))}
         ${satir("Taksit sınırı (%" + sayi(sinir, 0) + ")", para(gelir * sinir / 100))}
         ${mevcut > 0 ? satir("Mevcut taksitleriniz", "−" + para(mevcut)) : ""}
@@ -154,7 +186,10 @@ function hesapla() {
     const d = dokumKur("Hesap nasıl yapıldı?");
     d.ekle("Gelirin belirlenen oranı taksit üst sınırıdır.", `${sayi(gelir, 0)} × %${sayi(sinir, 0)}`, para(gelir * sinir / 100));
     if (mevcut > 0) d.ekle("Mevcut taksitler düşülür.", `${sayi(gelir * sinir / 100)} − ${sayi(mevcut)}`, para(k.taksitKapasitesi));
-    d.ekle("Faize vergiler eklenir.", `%${sayi(faiz)} × 1,20`, "%" + sayi(k.efektifAylik, 4));
+    if (isaretli("vergi"))
+        d.ekle("Faize vergiler eklenir.", `%${sayi(faiz)} × (1 + 0,15 + 0,15)`, "%" + sayi(k.efektifAylik, 4));
+    else
+        d.ekle("Vergisiz oran kullanılıyor (konut kredisi gibi).", `%${sayi(faiz)}`, "%" + sayi(k.efektifAylik, 4));
     d.ekle("Bu taksitle kaç lira kredi ödenebileceği bulunur (annüite tersine çevrilir).",
            `${sayi(k.taksitKapasitesi)} × ((1+i)^${vade} − 1) ÷ (i × (1+i)^${vade})`, para(k.anapara));
     document.getElementById("dokum").innerHTML = d.html();
