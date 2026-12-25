@@ -38,7 +38,7 @@ const tazeAl = async (k, u) => {
      · damga TEK yerden türetilir
    ================================================================== */
 
-const SURUM = 'portal-v16';
+const SURUM = 'portal-v17';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -75,7 +75,9 @@ const ALT_UYGULAMALAR = [
        onu '/index.html' anahtarina yazip portalin cevrimdisi sayfasini ezecekti. */
     '/repertuar/', '/dunya-ligi/', '/kelime-avi/',
     /* 23.12.2026: oyunlar bolumu. */
-    '/oyunlar/'
+    '/oyunlar/',
+    /* 25.12.2026 */
+    '/gokkubbe/'
 ];
 
 /* PORTALIN ODUNC ALDIGI VARLIKLAR.
@@ -168,7 +170,11 @@ self.addEventListener('fetch', (e) => {
         e.respondWith(
             fetch(istek)
                 .then((c) => {
-                    if (c && c.ok) {
+                    /* YALNIZ ana sayfanin kendisi '/index.html' anahtarina yazilir.
+                       Kosulsuzken, ALT_UYGULAMALAR'a eklenmesi unutulan bir
+                       uygulamanin sayfasi portalin cevrimdisi sayfasini eziyordu. */
+                    if (c && c.ok && !c.redirected
+                        && (adres.pathname === '/' || adres.pathname === '/index.html')) {
                         const kopya = c.clone();
                         caches.open(SURUM).then((o) => o.put('/index.html', kopya));
                     }

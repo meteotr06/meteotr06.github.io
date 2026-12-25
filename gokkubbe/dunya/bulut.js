@@ -1,0 +1,48 @@
+/* BULUTLAR: icinden gecilebilen yaz kumulusu. Her bulut, her zaman kameraya donen 7-16 parcadan olusur; parcanin goruntusu hacim olarak uretildi ve 6 yonden isiklandirildi (hazirla_bulut.py), oyun gunesin yonune gore karistirir.
+   Yerleri rastgele ama hep ayni; kara ustunde sik, deniz ustunde seyrek (gunduz deniz melteminde boyle olur). Taban yuksekligi 1700 m ve kapladigi pay OYUN KARARI: savas cogunlukla bulutlarin altinda gecer. */
+import * as THREE from "three";
+export const TABAN = 1700;
+/* dort bulut resminin dolu yerini saran sekizgenler (hazirla_kose.py): karenin yarisindan cogu bostu, bos noktalar boyanmaz */
+const KOSE = [0.852, 0.445, 0.445, 0.852, -0.031, 0.852, -0.586, 0.297, -0.586, -0.141, -0.148, -0.578, 0.453, -0.578, 0.852, -0.180, 0.625, 0.500, 0.336, 0.789, -0.195, 0.789, -0.602, 0.383, -0.602, -0.289, -0.328, -0.562, 0.305, -0.562, 0.625, -0.242, 0.938, 0.422, 0.469, 0.891, 0.109, 0.891, -0.547, 0.234, -0.547, -0.430, -0.313, -0.664, 0.633, -0.664, 0.938, -0.359, 0.938, 0.305, 0.547, 0.695, -0.500, 0.695, -0.930, 0.266, -0.930, -0.234, -0.258, -0.906, 0.031, -0.906, 0.938, -0.000];
+export function bulutKur({ UN, ORTAK, foto, kara, az }) {
+  let t = 20260824; const r = () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const HUC = 1500, N = 40, GOR = az ? 9500 : 14000, L = [], g = UN.gunYon.value, kaba = Array.from({ length: 121 }, r), oruntu = (i, j) => { const x = i / N * 9.99, y = j / N * 9.99, a = x | 0, b = y | 0, u = x - a, v = y - b; return (kaba[b * 11 + a] * (1 - u) + kaba[b * 11 + a + 1] * u) * (1 - v) + (kaba[b * 11 + a + 11] * (1 - u) + kaba[b * 11 + a + 12] * u) * v; };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = (i - N / 2 + .15 + .7 * r()) * HUC, z = (j - N / 2 + .15 + .7 * r()) * HUC, s = r(), R = 210 + 620 * Math.pow(r(), 2.1), k = kara(x, z); if (s > (k ? .40 : .08) * Math.min(1.6, Math.max(0, (oruntu(i, j) - .34) * 3.4))) { r(); continue; }
+    const taban = TABAN + 90 * (r() - .5), H = R * (.75 + .75 * r()), n = Math.round((az ? 6 : 11) + (az ? 4 : 9) * (R - 210) / 620), P = [], uz = .75 + .5 * r(), ac = r() * 6.28;
+    for (let q = 0; q < n; q++) { const ust = q > n * .55, m = Math.sqrt(r()) * (ust ? .55 : .95), a = r() * 6.28, dx = Math.cos(a) * m * R * uz, dz = Math.sin(a) * m * R / uz, b = R * (ust ? .62 + .35 * r() : .72 + .45 * r()) * (1.12 - .35 * m), y = ust ? H * (.35 + .65 * r()) * (1 - m * m * .8) : b * .20; P.push({ x: x + dx * Math.cos(ac) - dz * Math.sin(ac), y: taban + y, z: z + dx * Math.sin(ac) + dz * Math.cos(ac), b, d: (r() * 4) | 0, a: r() < .5 ? 1 : 0 }); }
+    L.push({ x, z, R: R * 1.5, taban, H: H + R * .5, P, r: R }); }
+  /* oteki parcalarin golgesi: merkezden gunese giden dogru uzerindeki kure kirisleri. Saat degisince yeniden */
+  const isikla = () => { for (const { P, r: R } of L) for (const p of P) { let yol = 0; for (const o of P) { if (o === p) continue; const X = o.x - p.x, Y = o.y - p.y, Z = o.z - p.z, h = X * g.x + Y * g.y + Z * g.z, d2 = X * X + Y * Y + Z * Z - h * h, y = o.b * .44; if (h > -y * .3 && d2 < y * y) yol += 2 * Math.sqrt(y * y - d2); } p.g = .22 + .78 * Math.exp(-yol / (R * 1.5)); } }; isikla();
+  /* yere dusen golge: her parca gunesin ters yonune, bulut tabaninin duzlemine izdusurulur (61,4 km, 60 m'lik noktalar). 255 acik, 0 tam golge */
+  const GN = 1024, GB = 61440, tau = new Float32Array(GN * GN), gv = new Uint8Array(GN * GN); for (const b of L) for (const p of b.P) { const X = (p.x - g.x / g.y * (p.y - TABAN)) / GB * GN + GN / 2 - .5, Z = (p.z - g.z / g.y * (p.y - TABAN)) / GB * GN + GN / 2 - .5, q = p.b * .52 / GB * GN, m = Math.ceil(q * 2.4); for (let j = Math.max(1, Math.floor(Z - m)); j <= Math.min(GN - 2, Math.ceil(Z + m)); j++) for (let i = Math.max(1, Math.floor(X - m)); i <= Math.min(GN - 2, Math.ceil(X + m)); i++) tau[j * GN + i] += 1.5 * Math.exp(-((i - X) ** 2 + (j - Z) ** 2) / (q * q)); }
+  for (let i = 0; i < GN * GN; i++) gv[i] = Math.round(255 * Math.exp(-tau[i])); const golgeT = new THREE.DataTexture(gv, GN, GN, THREE.RedFormat); golgeT.magFilter = THREE.LinearFilter; golgeT.minFilter = THREE.LinearMipmapLinearFilter; golgeT.generateMipmaps = true; golgeT.unpackAlignment = 1; golgeT.needsUpdate = true;
+  /* bir noktaya dusen gunes: bulutlarin ustunde 1 */ function golge(x, y, z) { const i = Math.round((x + g.x / g.y * (TABAN - y)) / GB * GN + GN / 2 - .5), j = Math.round((z + g.z / g.y * (TABAN - y)) / GB * GN + GN / 2 - .5); if (i < 0 || j < 0 || i >= GN || j >= GN) return 1; const T = gv[j * GN + i] / 255; return T + (1 - T) * Math.min(1, Math.max(0, (y - TABAN - 60) / 480)); }
+  const EN = az ? 520 : 1500, yer = new Float32Array(EN * 4), ek = new Float32Array(EN * 4), geo = new THREE.InstancedBufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(Array.from({ length: 24 }, (_, i) => i % 3 ? 0 : i / 3), 3)); geo.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 6, 0, 6, 7]);
+  const A1 = new THREE.InstancedBufferAttribute(yer, 4), A2 = new THREE.InstancedBufferAttribute(ek, 4); A1.setUsage(THREE.DynamicDrawUsage); A2.setUsage(THREE.DynamicDrawUsage); geo.setAttribute("yer", A1); geo.setAttribute("ek", A2); geo.instanceCount = 0; geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
+  const mal = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...UN, bulT: { value: foto }, menzil: { value: GOR }, kose: { value: Array.from({ length: 32 }, (_, i) => new THREE.Vector2(KOSE[i * 2], KOSE[i * 2 + 1])) } },
+    vertexShader: `attribute vec4 yer; attribute vec4 ek; varying vec3 vP; varying vec2 vU; varying vec4 vE; varying vec3 vG; varying float vM; uniform vec3 kamP; uniform vec3 gunYon; uniform vec2 kose[32];
+      void main(){ vec2 k=kose[int(ek.x+.5)*8+int(position.x+.5)]; if(ek.y>.5) k.x=-k.x; vec3 m=yer.xyz, e=kamP-m; float d=length(e); vec3 Z=e/max(d,1.), S=normalize(cross(vec3(0.,1.,0.),Z)+vec3(1e-4,0.,0.)), Y=cross(Z,S); vP=m+(S*k.x+Y*k.y)*yer.w*.5; vP.y-=dot(vP.xz-kamP.xz,vP.xz-kamP.xz)/12742000.;
+        vU=k*.5+.5; vG=vec3(dot(gunYon,S),dot(gunYon,Y),dot(gunYon,Z)); if(ek.y>.5){ vU.x=1.-vU.x; vG.x=-vG.x; } vE=ek; vM=d; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
+    fragmentShader: ORTAK + `varying vec3 vP; varying vec2 vU; varying vec4 vE; varying vec3 vG; varying float vM; uniform sampler2D bulT; uniform sampler2D gurultu; uniform float menzil;
+      void main(){ float bn=floor(vE.x+.5); vec2 k=vec2(mod(bn,2.),floor(bn*.5+.01)), u=(clamp(vec2(vU.x,1.-vU.y),.006,.994)+k)*.5; u.x/=3.; vec3 e=vP-kamP; float L=length(e);
+        float al=texture2D(bulT,vec2(u.x+2./3.,u.y)).r; al*=smoothstep(12.,130.,L)*(1.-smoothstep(menzil*.72,menzil,vM)); float yk=vP.y-vE.w; al*=smoothstep(-6.,42.,yk+dot(e.xz,e.xz)/12742000.); { vec2 qn=vP.xz+vP.y*vec2(.7,-.6); float nz=texture2D(gurultu,qn/310.).r*.62+texture2D(gurultu,qn.yx/97.).g*.38; al*=smoothstep(.0,.62,al*1.25+nz*.9-.52); } if(al<.004) discard;   /* sacakli, dagilan kenar */
+        vec3 a=texture2D(bulT,u).rgb, b=texture2D(bulT,vec2(u.x+1./3.,u.y)).rgb; vec3 V=e/L; float mu=max(dot(V,gunYon),0.);
+        float I=a.r*pow(max(vG.x,0.),2.)+a.g*pow(max(-vG.x,0.),2.)+a.b*pow(max(vG.y,0.),2.)+b.r*pow(max(-vG.y,0.),2.)+b.g*pow(max(vG.z,0.),2.)+b.b*pow(max(-vG.z,0.),2.)*(1.+2.2*pow(mu,7.));
+        float ust=clamp(yk/420.,0.,1.); vec3 gB=gunR*vec3(.99,1.073,1.27), kB=mix(gokR*vec3(3.33,2.94,2.38),vec3(dot(gokR,vec3(.9))),gece*.6)*(1.-.45*gece); gB=mix(gB,vec3(dot(gB,vec3(.3,.59,.11))),.38)*mix(1.55,.28,gece); kB*=mix(1.12,.5,gece); vec3 c=gB*I*vE.z*2.02*mix(.62,1.,ust)*min(1.,.45+gunYon.y*2.)+vec3(.47,.60,.80)*kB*(a.b*.62+.16)*mix(.58,1.,ust)+vec3(.34,.33,.30)*b.r*.42*(gB*gunYon.y+kB*.3);
+        gl_FragColor=vec4(mix(sisle(c,vP),ufukAl(V),.55*smoothstep(4500.,13000.,L)),al);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+  const mesh = new THREE.Mesh(geo, mal); mesh.frustumCulled = false; mesh.renderOrder = -5; let sx = 1e9, sy = 0, sz = 0, ic = 0; const sira = [];
+  /* yakindaki bulutlar uzaktan yakina siralanir; kamera 25 m oynayinca yeniden */
+  function guncelle(x, y, z) {
+    if (Math.abs(x - sx) + Math.abs(y - sy) + Math.abs(z - sz) < 25) return; sx = x; sy = y; sz = z; sira.length = 0; const M2 = GOR * GOR;
+    for (const b of L) { const d = (b.x - x) ** 2 + (b.z - z) ** 2; if (d < M2) for (const p of b.P) sira.push([(p.x - x) ** 2 + (p.y - y) ** 2 + (p.z - z) ** 2, p, b.taban]); }
+    sira.sort((a, b) => b[0] - a[0]); const n0 = Math.max(0, sira.length - EN); let o = 0; for (let i = n0; i < sira.length; i++) { const p = sira[i][1]; yer[o] = p.x; yer[o + 1] = p.y; yer[o + 2] = p.z; yer[o + 3] = p.b * 1.62; ek[o] = p.d; ek[o + 1] = p.a; ek[o + 2] = p.g; ek[o + 3] = sira[i][2]; o += 4; }
+    geo.instanceCount = o / 4; A1.clearUpdateRanges(); A2.clearUpdateRanges(); A1.addUpdateRange(0, o); A2.addUpdateRange(0, o); A1.needsUpdate = A2.needsUpdate = true;
+  }
+  /* bulutun icinde miyiz: 0 disarida, 1 tam icinde (yumusak) */
+  function icinde(x, y, z) { let g = 0; if (y > TABAN - 80 && y < TABAN + 1100) for (const b of L) { if (Math.abs(b.x - x) > b.R + 200 || Math.abs(b.z - z) > b.R + 200) continue; for (const p of b.P) { const d = Math.hypot(p.x - x, p.y - y, p.z - z) / (p.b * .50); if (d < 1) g = Math.max(g, Math.min(1, (1 - d) * 2.4) * Math.min(1, Math.max(0, (y - b.taban + 6) / 40))); } } return g; }
+  return { isikla, mesh, guncelle, icinde, golge, golgeT, sayi: () => geo.instanceCount, bulut: L };
+}
