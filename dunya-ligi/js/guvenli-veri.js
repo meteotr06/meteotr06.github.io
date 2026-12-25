@@ -1,7 +1,5 @@
-/* DISARIDAN GELEN VERI KAPISI (25 Kas 2026). OLCULDU (8097, zararsiz isaretle): kayit dosyasindaki takim rengi, logo, forma gorseli, menajer ve oyuncu fotografi alanlarina yazilan
-   isaretleme ekranda KOD OLARAK calisiyordu (13 alan). Kayit baskasindan alinabilir, cevrim ici ligde takim baskasinindir. Cizen yerler cok (30+); tek kapi: veri iceri girerken temizlenir.
-   Kurallar: renk yalniz #abc / #aabbcc; gorsel yalniz kucuk harfli veri adresi (png, jpeg, webp, gif); foto ayrica https ya da oyunun kendi dosya yolu; oteki metinlerde < ve > ekranda ayni gorunen ‹ › olur.
-   Cift tirnak DOKUNULMAZ (gercek kulup adlarinda var); adlar zaten kacis() ile basilir. */
+
+
 
 const RENK = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const GORSEL = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -23,7 +21,7 @@ function alan(ad, v) {
   return metinTemiz(v);
 }
 
-/** Yerinde temizler, ayni nesneyi doner. Dongu ve derinlik guvenli; anahtar adlari da temizlenir (nesne anahtari ekrana basilabilir). */
+ 
 export function veriTemizle(kok) {
   if (typeof kok === 'string') return metinTemiz(kok);
   if (!kok || typeof kok !== 'object') return kok;

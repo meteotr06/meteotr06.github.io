@@ -1,6 +1,6 @@
-/* ODA GEÇİŞİ — iki odada da duran şey (aynı oyuncu, aynı forma, aynı arma) eski yerinden yeni yerine uçar; yeni gelenler hat hat dizilir; giden formalar öne doğru çıkar. Salon ise kamera gibi kayar (salon.css --mz/--mt).
-   Ekran hemen kurulur, hareket yalnız üstüne eklenir: düğmeler ilk karede çalışır. */
-import { $$, E, az } from './ekran.js';
+
+
+import { $$, E, az } from './ekran.js?v=95791071350724';
 
 const YOL = 'cubic-bezier(.22,.9,.24,1)', SEC = [['#oda .saha .oy[data-slot]', e => 'o' + e.dataset.slot], ['#oda .dk-o[data-i]', e => 'o' + e.dataset.i], ['#oda .formalar .forma', (e, i) => 'f' + i], ['#oda .karsi .tk .arma', (e, i) => 'a' + i]];
 const gor = r => r.width > 0 && r.bottom > -60 && r.top < innerHeight + 60;
@@ -16,7 +16,7 @@ E.gecOynat = g => {
     if (k[0] === 'f') forma = true; const b = Math.max(.3, Math.min(3, k[0] === 'o' ? Math.sqrt(o.width / r.width) : o.width / r.width)), dx = o.x + o.width / 2 - r.x - r.width / 2, dy = o.y + o.height / 2 - r.y - r.height / 2;
     e.animate([{ translate: `${dx}px ${dy}px`, scale: cs * b }, { translate: ct, scale: cs }], { duration: 520, easing: YOL, fill: 'backwards' });
   }
-  /* ilk kez gelen oyuncular: kaleciden forvete hat hat */
+   
   const sira = [...new Set(bas.map(x => Math.round(x[1].y / 26)))].sort((a, b) => b - a);
   bas.forEach(([e, r, cs]) => e.animate([{ opacity: 0, translate: '0 40px', scale: cs * .86 }, { opacity: 1, translate: '0 0', scale: cs }], { duration: 380, delay: sira.indexOf(Math.round(r.y / 26)) * 34, easing: YOL, fill: 'backwards' }));
   $$('#oda .yd .oy, #oda .yedekler .oy').slice(0, 7).forEach((e, i) => e.animate([{ opacity: 0, translate: '46px 0' }, { opacity: 1, translate: '0 0' }], { duration: 340, delay: 120 + i * 30, easing: YOL, fill: 'backwards' }));

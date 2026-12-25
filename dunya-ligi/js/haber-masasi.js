@@ -1,35 +1,22 @@
-/* ══════════════════════════════════════════════════════════════════
-   HABER MASASI SIRASI — 26 Kasim 2026 (DERINLIK-PLANI Sira 1b; G-265 O2)
 
-   NEDEN: Gazete her hafta ayni sirayla (skor, hat-trick, son dakika, kart,
-   transfer, lider) ve sinirsiz yaziyordu; onemli olan ile siradan olan
-   ayni agirlikta, "Lider: X" her hafta ayni satir.
-   KURAL (Helsinki haber degeri): deger = AYKIRILIK x ONEM.
-     Aykirilik: degerin AYNI turden degerlerin bu sezonki dagiliminda
-     ceyrekler arasi araliga gore uzakligi (1 = siradan; az veri -> 1).
-     Surpriz bileseni gelenkutusu.macBeklentisi kuyruk olasiligi AYNEN
-     (ikinci surpriz tanimi yok, tek kapi).
-     Onem: kendi kulup, derbi, lider, son haftalar (MASA_AYAR.onem).
-   Cikti: en yuksek = MANSET (cekirdek); uydu en cok 4 ve cekirdegin
-   %20sinin altina inince durur. Zar YOK: ayni kayit ayni sira.
-   ══════════════════════════════════════════════════════════════════ */
-import { macBeklentisi } from './gelenkutusu.js?v=1797972897';
-import { derbiMi, rakiplikleriHesapla } from './rakiplik.js?v=1797972897';
-import { puanDurumu } from './lig.js?v=1797972897';
+
+import { macBeklentisi } from './gelenkutusu.js?v=95791071350724';
+import { derbiMi, rakiplikleriHesapla } from './rakiplik.js?v=95791071350724';
+import { puanDurumu } from './lig.js?v=95791071350724';
 
 export const MASA_AYAR = { uyduEnCok: 4, uyduEsigi: 0.2, enAzDagilim: 8, sonHaftaSayisi: 3,
   onem: { benim: 3, derbi: 2, lider: 1.5, sonHaftalar: 1.5 },
-  turOnemi: { kart: 0.6 },   // 100 sezon olcumu: kirmizi kart haftalarin %14unde mansetti, kendi takimin beklenmedik yenilgisinin bile onunde [KARAR, olculdu]
+  turOnemi: { kart: 0.6 },    
   lider: { yeni: 2, ayni: 0.5 },
-  hoca: 3 };   // DERINLIK 15 (olculdu 40 sezon, 102 degisim): 2 -> gazetede %78 (manset %2) · 3 -> %93 (manset %15, haftalarin %2,7si) · 4 -> %98 (manset %29). 3: cogu gorunur, haftanin mansetini nadiren alir [KARAR]   // "Lider: X" her hafta tekrar eder; yeni lider haberdir [KARAR, olculecek]
+  hoca: 3 };    
 
-/** Dogrusal aradegerli ceyrekler [Q1, Q2, Q3]. */
+ 
 export function ceyrekler(l) {
   const a = l.slice().sort((x, y) => x - y), q = p => { const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
   return a.length ? [q(.25), q(.5), q(.75)] : [0, 0, 0];
 }
-/** 1 = siradan; ustu, ortancadan ceyrekler arasi aralik cinsinden uzaklik. Dagilim enAzDagilim altindaysa 1.
- *  enAz: aralik tabani (sezon basinda aralik 0,25 iken 2-0 bes kat sisiyordu; olculdu). */
+
+
 export function aykirilik(x, dagilim, enAz) {
   if (!Number.isFinite(x)) return 0;
   const d = (dagilim || []).filter(Number.isFinite);
@@ -41,10 +28,8 @@ export function aykirilik(x, dagilim, enAz) {
 const tamMi = m => m && Number.isInteger(m.evGol) && Number.isInteger(m.depGol);
 const kuyruk = m => { const b = macBeklentisi(m, m.ev); return b && b.sonuc > 0 ? b : null; };
 
-/**
- * Gazete adaylarini (kanitli) puanlar ve SIRALAR; kesmez (kapi once gecer, sonra haberKes).
- * Her adaya: ayk, onem, deger, mac (lig.sonuclar sirasi ya da null).
- */
+
+
 export function haberSirala(adaylar, lig, hafta, kurallar, benimId) {
   const ben = benimId || 'ben', A = MASA_AYAR;
   const sezon = (lig.sonuclar || []).filter(m => tamMi(m) && m.hafta <= hafta);
@@ -68,7 +53,7 @@ export function haberSirala(adaylar, lig, hafta, kurallar, benimId) {
     else if (x.tur === 'surpriz' && m) { const b = kuyruk(m); ayk = b ? aykirilik(-Math.log(b.sonuc), sasirma, 0.5) : 1; }
     else if (x.tur === 'hattrick' && m) ayk = aykirilik((m.olaylar || []).filter(o => o && o.tur === 'gol' && o.oyuncuId === k.o).length, encok, 1);
     else if (x.tur === 'sonDakika' && m) { const g = (m.olaylar || []).filter(o => o && o.tur === 'gol').map(o => o.dakika); ayk = aykirilik(Math.max(...g), dakika, 15); }
-    else if (x.tur === 'kart' && Array.isArray(k.liste)) {   // birden cok kirmizi tek satir: en aykiri kart sayilir
+    else if (x.tur === 'kart' && Array.isArray(k.liste)) {    
       const l = k.liste.map(z => { const mm = (lig.sonuclar || [])[z[0]], o = mm && (mm.olaylar || [])[z[1]]; return [mm, o]; }).filter(z => z[1]);
       takimlar = [...new Set(l.map(z => z[1].takim))];
       ayk = Math.max(1, ...l.map(([mm, o]) => aykirilik((mm.olaylar || []).filter(z => z && z.tur === 'kirmizi' && z.takim === o.takim).length, kirmizi, 1)));
@@ -79,7 +64,7 @@ export function haberSirala(adaylar, lig, hafta, kurallar, benimId) {
     else if (x.tur === 'hoca') { takimlar = [k.takim]; ayk = A.hoca; }
     let onem = 1;
     if (takimlar.some(benimMi)) onem *= A.onem.benim;
-    if (m && tablo) { try { if (derbiMi(lig, m.ev, m.dep, tablo)) onem *= A.onem.derbi; } catch (e) { /* derbi bilinmiyor */ } }
+    if (m && tablo) { try { if (derbiMi(lig, m.ev, m.dep, tablo)) onem *= A.onem.derbi; } catch (e) {   } }
     if (lider && (x.tur === 'lider' || takimlar.includes(lider))) onem *= A.onem.lider;
     if (sonHafta) onem *= A.onem.sonHaftalar;
     if (A.turOnemi[x.tur]) onem *= A.turOnemi[x.tur];
@@ -89,7 +74,7 @@ export function haberSirala(adaylar, lig, hafta, kurallar, benimId) {
   return cikti.map(x => { const o = Object.assign({}, x); delete o._s; return o; });
 }
 
-/** Sirali (kapidan gecmis) listeden manset + en cok 4 uydu; uydu mansetin %20sinin altina inince biter. */
+ 
 export function haberKes(sirali) {
   const l = (sirali || []).filter(Boolean);
   if (!l.length) return [];
@@ -98,7 +83,7 @@ export function haberKes(sirali) {
   return o;
 }
 
-/* ─────────────────────────── SINAMA ─────────────────────────── */
+ 
 export function haberMasasiSinamasi() {
   const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
   ok('ceyrekler: 1..9 -> 3, 5, 7', JSON.stringify(ceyrekler([9, 1, 5, 3, 7, 2, 8, 4, 6])) === '[3,5,7]');

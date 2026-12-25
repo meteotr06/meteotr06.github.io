@@ -1,47 +1,47 @@
-// ODULLER — maçın oyuncusu, Altın Ayakkabı, Yılın Oyuncusu
-//
-// KULLANICININ ISTEGI (13 Kasim 2026):
-//   "ballon d'or filan verelim, benzer oduller filan da,
-//    macin oyuncusu, para filan"
-//   "altin ayakkabi arastir, bu tarz eglenceli seyleri de ekleyelim"
-//
-// TASARIM KARARI — NEDEN ODUL PARA VE MORAL VERIR:
-// Odul yalniz bir yazi olursa oyuna hicbir sey katmaz. Burada iki sey
-// yapar: kulube PARA, oyuncuya MORAL. Moral zaten maca etki ediyor
-// (moral.js, 13 Kas'ta baglandi), yani odul gercekten bir sonuc uretir.
-//
-// ODUL TUTARLARI BIZIM KENDI SAYILARIMIZDAN TURETILDI (uydurma yok):
-//   macin oyuncusu  = galibiyetGeliri x 0,05  = 3,00 x 0,05 = 0,15
-//   Altin Ayakkabi  = siralamaGeliri  x 0,08  = 12,0 x 0,08 = 0,96
-//   Yilin Oyuncusu  = siralamaGeliri  x 0,125 = 12,0 x 0,125 = 1,50
-// Olcek karsilastirmasi: bir sezonda 14 mac oynanir, kullanici en cok
-// 14 kez macin oyuncusunu cikarabilir -> 2,10, yani sezon sonu birinci
-// odulunun (12,0) altida biri. Odul oyunu bozmaz, suslemez de gecer.
-//
-// MACIN OYUNCUSU PUANI — agirliklar motorun kendi olceginden:
-//   gol +3 · asist +2 · sari -0,5 · kirmizi -3 · kazanan takimda +1
-// Neden gol 3 asist 2: mac geliri de galibiyet 3 / beraberlik 1, yani
-// oyunun kendi "3'e 1" merdiveni. Kirmizi kart golun tamamini siler.
-// BERABERLIK KURALI tohumsuz ve KESINDIR: esitlikte once daha az kart,
-// sonra oyuncu kimligi alfabetik. Rastgelelik YOK — ayni mac her zaman
-// ayni oyuncuyu secer (projenin tohumlu olma kurali).
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
-import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=1797972897';
-import { kralliklar } from './lig.js?v=1797972897';
+import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=95791071350724';
+import { kralliklar } from './lig.js?v=95791071350724';
 
 export const VARSAYILAN_ODUL = {
   acik: true,
-  // puanlama
+   
   golPuani: 3,
   asistPuani: 2,
   sariCezasi: 0.5,
   kirmiziCezasi: 3,
   kazananBonusu: 1,
-  // para carpanlari (yukarida turetildi)
-  macinOyuncusuCarpani: 0.05,    // x galibiyetGeliri
-  altinAyakkabiCarpani: 0.08,    // x siralamaGeliri
-  yilinOyuncusuCarpani: 0.125,   // x siralamaGeliri
-  // moral
+   
+  macinOyuncusuCarpani: 0.05,     
+  altinAyakkabiCarpani: 0.08,     
+  yilinOyuncusuCarpani: 0.125,    
+   
   macinOyuncusuMoral: 4,
   sezonOduluMoral: 10,
   enCokMoral: 95,
@@ -51,17 +51,11 @@ export function odulAyari(kurallar) {
   return Object.assign({}, VARSAYILAN_ODUL, (kurallar && kurallar.odul) || {});
 }
 
-/* ==========================================================================
-   MAÇIN OYUNCUSU
-   ========================================================================== */
 
-/**
- * Bir macin oyuncusunu secer. SAF islev: hicbir seyi degistirmez.
- *
- * @param {object} mac lig.sonuclar elemani
- * @param {object} kurallar
- * @returns {{oyuncuId, ad, takim, puan, gol, asist, sari, kirmizi}|null}
- */
+
+
+
+
 export function macinOyuncusu(mac, kurallar) {
   const a = odulAyari(kurallar);
   if (!a.acik || !mac || !Array.isArray(mac.olaylar)) return null;
@@ -86,39 +80,35 @@ export function macinOyuncusu(mac, kurallar) {
       const k = al(o.oyuncuId, o.oyuncu, o.takim); if (k) k.kirmizi++;
     }
   }
-  /* G-1 (25 Kas 2026) TEK KAPI: motor-2 macinin adami macin KENDI puanindan (kayitta). Eskiden odul gol-asist formulunden, kayit puandan
-     geliyordu: 779 macin 320 tanesinde (%41) iki ayri oyuncu. Motor-1 ve eski kayitta asagidaki formul. */
+  
+
   const m2 = mac.istatistik && mac.istatistik.motor === 2 ? mac.istatistik.macAdami : null;
   if (m2 && m2.oyuncuId) return Object.assign({ gol: 0, asist: 0, sari: 0, kirmizi: 0 }, tablo[m2.oyuncuId], { oyuncuId: m2.oyuncuId, ad: m2.ad, takim: m2.takim, puan: m2.puan, macPuani: m2.puan });
   const liste = Object.values(tablo);
-  if (!liste.length) return null;        // golsuz kartsiz mac: odul YOK
+  if (!liste.length) return null;         
 
   for (const x of liste) {
     x.puan = x.gol * a.golPuani + x.asist * a.asistPuani
       - x.sari * a.sariCezasi - x.kirmizi * a.kirmiziCezasi
       + (kazanan && x.takim === kazanan ? a.kazananBonusu : 0);
   }
-  /* KESIN SIRALAMA — rastgelelik yok:
-     1) puan buyuk  2) kart az  3) kimlik alfabetik */
+  
+
   liste.sort((x, y) => (y.puan - x.puan)
     || ((x.sari + x.kirmizi) - (y.sari + y.kirmizi))
     || String(x.oyuncuId).localeCompare(String(y.oyuncuId)));
 
   const en = liste[0];
-  /* Puani SIFIR ya da ALTINDA olan oyuncuya "macin oyuncusu" denmez.
-     Kirmizi kart gorup odul almak sacma olurdu. */
+  
+
   return en.puan > 0 ? en : null;
 }
 
-/* ==========================================================================
-   SEZON ODULLERI
-   ========================================================================== */
 
-/**
- * K-G1 (kullanici karari 25 Kas 2026): Yilin Kalecisi ve Yilin Savunmacisi — UNVAN, para yok. Gol-asist formulu bu mevkileri hic secmiyordu (105 sezonda 0).
- * Motor-2 puani olan sezonda ortalama mac puani; klasik motorda gol yenmeyen mac sayisi (savunmacida + gol ve asist yari puan). En az maclarin yarisinda oynamis olmali.
- * SAF islev; mevkisi bugunku kadrolardan okunur (kadroda olmayan oyuncu secilmez).
- */
+
+
+
+
 export function mevkiOdulleri(lig) {
   const bilgi = {}; for (const t of (lig && lig.takimlar) || []) for (const o of t.kadro || []) if (o && o.id) bilgi[o.id] = { ad: o.ad, takim: t.id, mevki: o.mevki };
   const s = {}, al = id => (s[id] = s[id] || { mac: 0, temiz: 0, yenilen: 0, katki: 0, puanTop: 0, puanN: 0 }); let mac = 0;
@@ -141,23 +131,14 @@ export function mevkiOdulleri(lig) {
   return { yilinKalecisi: sec(['KL']), yilinSavunmacisi: sec(['STP', 'SLB', 'SGB']) };
 }
 
-/**
- * Sezon odullerini hesaplar. SAF islev.
- *
- * YILIN OYUNCUSU PUANI: gol + asist + macin oyuncusu sayisi, takimin
- * sezon sonu sirasi ile agirliklandirilir. Gercek Ballon d'Or da takim
- * basarisini sayar; burada acik bir formul var, "jüri" yok.
- *   puan = gol x 3 + asist x 2 + macinOyuncusu x 2 + takimPayi
- *   takimPayi = (takimSayisi - sira + 1) / takimSayisi x 5
- *
- * @returns {{altinAyakkabi, yilinOyuncusu, asistKrali, macinOyuncusuTablosu}}
- */
+
+
 export function sezonOdulleri(lig, kurallar, siraliTablo) {
   const a = odulAyari(kurallar);
   if (!a.acik || !lig) return null;
   const k = kralliklar(lig);
 
-  // Macin oyuncusu sayaci
+   
   const moSayac = {};
   for (const m of (lig.sonuclar || [])) {
     const mo = macinOyuncusu(m, kurallar);
@@ -172,14 +153,14 @@ export function sezonOdulleri(lig, kurallar, siraliTablo) {
   tablo.forEach((t, i) => { sira[t.id] = i + 1; });
   const takimSayisi = Math.max(1, tablo.length || (lig.takimlar || []).length);
 
-  // Yilin oyuncusu
+   
   const puanlar = {};
   const ekle = (id, ad, takim, alan, n) => {
     if (!id) return;
     puanlar[id] = puanlar[id] || { oyuncuId: id, ad, takim, gol: 0, asist: 0, mo: 0 };
     puanlar[id][alan] += n;
   };
-  for (const g of k.tum.gol) ekle(g.oyuncuId || g.ad, g.ad, g.takim, 'gol', g.n);        // Ö-39: kesilmemis liste
+  for (const g of k.tum.gol) ekle(g.oyuncuId || g.ad, g.ad, g.takim, 'gol', g.n);         
   for (const s of k.tum.asist) ekle(s.oyuncuId || s.ad, s.ad, s.takim, 'asist', s.n);
   for (const m of Object.values(moSayac)) ekle(m.oyuncuId, m.ad, m.takim, 'mo', m.n);
 
@@ -211,29 +192,24 @@ export function sezonOdulleri(lig, kurallar, siraliTablo) {
   };
 }
 
-/* ==========================================================================
-   UYGULAMA — para ve moral
-   ========================================================================== */
 
-/**
- * Bir haftanin maclarinda macin oyuncusunu secer, kulube PARA ve
- * oyuncuya MORAL verir. `haftaOynat` icinde cagrilir.
- *
- * AYNI HAFTA IKI KEZ ISLENMEZ: defterde islenenHaftalar tutulur.
- */
+
+
+
+
 export function haftaOdulleriniIsle(lig, kurallar, haftaSonuclari) {
   const a = odulAyari(kurallar);
   if (!a.acik || !lig) return { secilen: [], atlandi: 'kapalı' };
   const hafta = Number(lig.oynananHafta) || 0;
-  /* SEZON (24 Kas 2026, N-6a): anahtar 'sezon|hafta'. Eskiden yalniz hafta numarasi vardi ve defter yeni sezonda
-     sifirlanmiyordu -> 2. sezondan itibaren her hafta "zaten islendi" (para + moral hic verilmedi). */
+  
+
   const sezon = String(lig.sezon || '');
   const anahtar = sezon + '|' + hafta;
   lig.odulDefteri = lig.odulDefteri || { islenenHaftalar: [], gecmis: [] };
   const dft = lig.odulDefteri;
   if (!Array.isArray(dft.islenenHaftalar)) dft.islenenHaftalar = [];
-  /* ESKI KAYIT GOCU: sayi olarak duran hafta, bu sezon henuz oynanmamis bir haftaysa (>= simdiki) ancak gecen
-     sezondan kalmistir -> atilir; daha kucukse bu sezonun gecmis haftasidir -> sezona yazilir. */
+  
+
   if (dft.islenenHaftalar.some(x => typeof x === 'number')) {
     dft.islenenHaftalar = dft.islenenHaftalar
       .filter(x => typeof x !== 'number' || x < hafta)
@@ -244,7 +220,7 @@ export function haftaOdulleriniIsle(lig, kurallar, haftaSonuclari) {
   }
 
   const e = (kurallar && kurallar.ekonomi) || {};
-  /* Ö-7q: ekonomi kapaliyken para islemez; moral odulu kalir. */
+   
   const tutar = e.acik === false ? 0 : Math.round((Number(e.galibiyetGeliri) || 0)
     * a.macinOyuncusuCarpani * 1000) / 1000;
   const durumlar = (lig.moralDefteri || {}).durumlar || null;
@@ -271,20 +247,17 @@ export function haftaOdulleriniIsle(lig, kurallar, haftaSonuclari) {
   return { secilen, odul: tutar };
 }
 
-/* ==========================================================================
-   SINAMA
-   ========================================================================== */
 
-/* MACIN OYUNCUSU MORALI MACA ULASIR (24 Kas 2026, denetim GERCEK: +4 moral maclardan SONRA o haftanin defterine
-   yaziliyordu; bir sonraki hafta haftaOynat defteri BASTAN kurunca artis siliniyordu — ekran "morali yukseldi" diyor,
-   hicbir maca etkisi yoktu). Artik kayittan (odulDefteri.gecmis) okunur ve defter tazelendikten SONRA, son oynanan
-   haftanin oduluyle BIR SONRAKI maca islenir (soz.js ile ayni yol). Iki kez islenmez (d.odulIslendi). */
+
+
+
+
 export function odulMoraliniIsle(lig, kurallar) {
   const a = odulAyari(kurallar);
   if (!a.acik || !lig || !lig.odulDefteri || !lig.moralDefteri || !lig.moralDefteri.durumlar) return 0;
   const durumlar = lig.moralDefteri.durumlar;
-  /* SEZON (N-6a): yalniz BU sezonun kaydi; sezonsuz eski kayit hangi sezondan oldugu bilinmedigi icin islenmez
-     (bir kez, bir oyuncunun +4 morali kaybolabilir; yanlis sezonun odulunu islemekten iyidir). Sondan aranir. */
+  
+
   const hf = Number(lig.oynananHafta) || 0, sz = lig.sezon || null;
   const son = (lig.odulDefteri.gecmis || []).slice().reverse()
     .find(g => g && g.hafta === hf && g.sezon !== undefined && (g.sezon || null) === sz);
@@ -318,29 +291,29 @@ export function odulSinamasi(kurallar) {
   const mo = macinOyuncusu(mac, ku);
   ok('maçın oyuncusu seçildi', !!mo, mo ? mo.ad + ' ' + mo.puan : 'yok');
   ok('iki gol atan kazandı', mo && mo.oyuncuId === 'p1', mo ? mo.oyuncuId : '');
-  // p1: 2 gol x3 + kazanan 1 = 7
+   
   ok('puan doğru hesaplandı', mo && mo.puan === 7, mo ? mo.puan + '' : '');
 
-  // Ayni mac AYNI sonucu verir (tohumsuz, kesin)
+   
   ok('aynı maç hep aynı oyuncuyu seçer',
     JSON.stringify(macinOyuncusu(mac, ku)) === JSON.stringify(macinOyuncusu(mac, ku)));
 
-  /* Ö-7q: ekonomi KAPALIYKEN odul parasi da islemez (moral isler). */
+   
   { const lk = { oynananHafta: 1, sezon: 'q', takimlar: [{ id: 'A', kasa: 5 }, { id: 'B', kasa: 5 }], moralDefteri: { durumlar: { p1: { moral: 60 } } } };
     const r = haftaOdulleriniIsle(lk, { ekonomi: { acik: false, galibiyetGeliri: 3 } }, [mac]);
     ok('Ö-7q: ekonomi kapaliyken macin oyuncusu PARA getirmez, moral isler', lk.takimlar[0].kasa === 5 && r.secilen.length === 1 && r.secilen[0].odul === 0 && lk.moralDefteri.durumlar.p1.moral > 60,
        JSON.stringify({ kasa: lk.takimlar[0].kasa, odul: r.secilen[0] && r.secilen[0].odul })); }
-  // Kirmizi kart golu siler
+   
   const kirmizi = JSON.parse(JSON.stringify(mac));
   kirmizi.olaylar.push({ tur: 'kirmizi', oyuncuId: 'p1', oyuncu: 'Ali', takim: 'A' });
   const mo2 = macinOyuncusu(kirmizi, ku);
   ok('kırmızı kart puanı düşürür', mo2 && mo2.puan < 7, mo2 ? mo2.puan + '' : '');
 
-  // Olaysiz macta odul yok
+   
   ok('olaysız maçta ödül yok',
     macinOyuncusu({ ev: 'A', dep: 'B', evGol: 0, depGol: 0, olaylar: [] }, ku) === null);
 
-  // Negatif puanli tek aday varsa odul yok
+   
   const sadeceKart = { ev: 'A', dep: 'B', evGol: 0, depGol: 0,
     olaylar: [{ tur: 'kirmizi', oyuncuId: 'p9', oyuncu: 'X', takim: 'A' }] };
   { const km = Object.assign({}, mac, { istatistik: { motor: 2, macAdami: { oyuncuId: 'kl1', ad: 'Kaleci Bir', takim: mac.ev, puan: 8.4 } } }), q = macinOyuncusu(km, ku);
@@ -350,7 +323,7 @@ export function odulSinamasi(kurallar) {
     ok('K-G1 klasik motorda temiz kale, yeni motorda ortalama puan secer; para yok', q.yilinKalecisi.oyuncuId === 'k1' && q.yilinKalecisi.temiz === 3 && q.yilinSavunmacisi.oyuncuId === 's1' && q2.yilinKalecisi.oyuncuId === 'k2' && q2.yilinKalecisi.ortPuan === 8.1 && q2.yilinKalecisi.odul === undefined && mevkiOdulleri({ takimlar: [], sonuclar: [] }).yilinKalecisi === null, JSON.stringify([q.yilinKalecisi, q2.yilinKalecisi])); }
   ok('sadece kart görende ödül yok', macinOyuncusu(sadeceKart, ku) === null);
 
-  // Haftalik isleme: para ve moral
+   
   const lig = {
     oynananHafta: 1,
     takimlar: [{ id: 'A', ad: 'A', kasa: 10, kadro: [] }, { id: 'B', ad: 'B', kasa: 10, kadro: [] }],
@@ -363,12 +336,12 @@ export function odulSinamasi(kurallar) {
   ok('oyuncunun morali yükseldi', lig.moralDefteri.durumlar.p1.moral === 64,
     lig.moralDefteri.durumlar.p1.moral + '');
 
-  // Ayni hafta iki kez islenmez
+   
   const r2 = haftaOdulleriniIsle(lig, ku, [mac]);
   ok('aynı hafta iki kez işlenmez', r2.secilen.length === 0 && !!r2.atlandi, r2.atlandi);
   ok('kasa ikinci kez artmadı', lig.takimlar[0].kasa === 10.15, lig.takimlar[0].kasa + '');
 
-  // Sezon odulleri
+   
   const tabloSirali = [{ id: 'A' }, { id: 'B' }];
   const sez = sezonOdulleri(lig, ku, tabloSirali);
   ok('Altın Ayakkabı seçildi', sez && sez.altinAyakkabi && sez.altinAyakkabi.n === 2,
@@ -382,8 +355,8 @@ export function odulSinamasi(kurallar) {
   ok('maçın oyuncusu tablosu dolu',
     sez && sez.macinOyuncusuTablosu.length === 1);
 
-  /* MACA ULASMA (24 Kas 2026): haftaOynat defteri bastan kurar; odul morali odulMoraliniIsle ile BIR SONRAKI maca
-     islenmeli. Kirmizi (denetim): eskiden defter yeniden kurulunca +4 kayboluyordu. */
+  
+
   {
     const MEV = ['KL', 'STP', 'STP', 'STP', 'STP', 'OS', 'OS', 'OS', 'OS', 'SNT', 'SNT', 'KL', 'STP', 'OS', 'SNT'];
     const kd = on => MEV.map((m, j) => ({ id: on + j, ad: on + j, mevki: m, reyting: 70, yas: 26 }));
@@ -392,26 +365,25 @@ export function odulSinamasi(kurallar) {
     const sonuclar = [1, 2, 3].map(h => ({ hafta: h, ev: 'A', dep: 'B', evGol: 1, depGol: 1, evOnbirId: on11(A), depOnbirId: on11(B) }));
     const L = { takimlar: [A, B], sonuclar, oynananHafta: 3, sezon: 'S',
       odulDefteri: { sezon: 'S', islenenHaftalar: ['S|3'], gecmis: [{ sezon: 'S', hafta: 3, secilen: [{ oyuncuId: 'a5', takim: 'A' }] }] } };
-    const kk = Object.assign({}, kurallar || {}, { odul: Object.assign({}, (kurallar || {}).odul || {}, { acik: true }) });   /* 8 Ara: anahtar 'oduller' yaziyordu, odulAyari 'odul' okur (yalniz sinama) */
+    const kk = Object.assign({}, kurallar || {}, { odul: Object.assign({}, (kurallar || {}).odul || {}, { acik: true }) });    
     defteriYenile(L, kk);
     const once = Object.assign({}, L.moralDefteri.durumlar.a5), kontrol = L.moralDefteri.durumlar.a6.moral;
     const n1 = odulMoraliniIsle(L, kk), sonra = L.moralDefteri.durumlar.a5;
     const n2 = odulMoraliniIsle(L, kk);
     ok('MACA ULASMA: gecen haftanin macin oyuncusu bu haftanin defterinde +moral ve daha yuksek guc carpani (bir kez)',
-      n1 === 1 && n2 === 0 && sonra.moral > once.moral && sonra.gucCarpani > once.gucCarpani && L.moralDefteri.durumlar.a6.moral === kontrol,   /* N-6f: '>=' kusurun aynisiyla da geciyordu */
+      n1 === 1 && n2 === 0 && sonra.moral > once.moral && sonra.gucCarpani > once.gucCarpani && L.moralDefteri.durumlar.a6.moral === kontrol,    
       once.moral + ' -> ' + sonra.moral + ' · guc ' + once.gucCarpani + ' -> ' + sonra.gucCarpani);
   }
 
-  /* SEZON (24 Kas 2026, ogle denetimi N-6a, 4 mercek): defter sezonsuzdu; yeni sezonda oynananHafta 0 dan baslayinca
-     2. sezonun 1. haftasi "zaten islendi" sayiliyor, macin oyuncusu PARASI ve morali hic verilmiyordu; odulMoraliniIsle de
-     GECEN sezonun ayni numarali haftasinin odulunu isliyordu. Artik anahtar sezon|hafta, gecmis kaydinda sezon var. */
+  
+
   {
     const yeniLig = () => ({ sezon: 'S1', oynananHafta: 1,
       takimlar: [{ id: 'A', ad: 'A', kasa: 10, kadro: [] }, { id: 'B', ad: 'B', kasa: 10, kadro: [] }],
       moralDefteri: { durumlar: { p1: { id: 'p1', moral: 60, form: 50 } } } });
     const L1 = yeniLig();
     haftaOdulleriniIsle(L1, ku, [mac]);
-    L1.sezon = 'S2'; L1.oynananHafta = 1;   // btnYeniSezon: yeni sezon, hafta sayaci sifirdan
+    L1.sezon = 'S2'; L1.oynananHafta = 1;    
     const r3 = haftaOdulleriniIsle(L1, ku, [mac]);
     ok('SEZON: 2. sezonun 1. haftasinda macin oyuncusu PARASI odenir (eskiden "zaten islendi")',
       r3.secilen.length === 1 && L1.takimlar[0].kasa === 10.3, (r3.atlandi || '') + ' kasa ' + L1.takimlar[0].kasa);
@@ -428,8 +400,8 @@ export function odulSinamasi(kurallar) {
       nEski === 0 && nEtiketsiz === 0, 'eski ' + nEski + ' etiketsiz ' + nEtiketsiz);
     ok('SEZON: bu sezonun odulu islenir', nBu === 1, 'bu ' + nBu);
 
-    /* ESKI KAYIT GOCU: sezonsuz defterde sayi olarak duran haftalar. Bu sezon henuz oynanmamis haftalar (>= simdiki)
-       ancak GECEN sezondan kalmis olabilir -> atilir; gecmis haftalar sezona yazilir. */
+    
+
     const L2 = yeniLig(); L2.sezon = 'S2'; L2.oynananHafta = 2;
     L2.odulDefteri = { islenenHaftalar: [1, 2, 3, 4], gecmis: [] };
     const r5 = haftaOdulleriniIsle(L2, ku, [mac]);
@@ -441,20 +413,18 @@ export function odulSinamasi(kurallar) {
   return { toplam: sonuc.length, gecen: sonuc.filter(x => x.gecti).length, sonuc };
 }
 
-/** MORAL METNI: Oduller ekranindaki macin oyuncusu cumlesi. Moral kapaliyken +moral islenmez (moral defteri yok) -> soylenmez. */
+ 
 export function macinOyuncusuMetni(odulYazi, kurallar) {
   return 'Her maçın oyuncusu kulübüne ' + odulYazi + ' kazandırır' + (moralAcikMi(kurallar) ? ' ve o oyuncunun moralini yükseltir.' : '.');
 }
 
-/* MORAL METNI (8 Ara 2026 aksam, TV-MORAL ile ayni hata sinifi — moral kapaliyken moral uzerinden isleyen sey ekranda isliyormus gibi):
-   (1) Oduller ekrani "macin oyuncusu ... moralini yukseltir" diyordu; moral kapaliyken moral defteri yok, +4 ISLENMEZ (odulleriIsle).
-   (2) Rol sozu rozeti "Soz bozuldu · oyuncu ve takim morali dusuk" diyordu; ceza da moral defterinden (soz.js), moral kapaliyken ISLENMEZ.
-   Metin tek kapidan: macinOyuncusuMetni (burada) ve sozBozukRozetMetni (soz.js); ikisi de moralAcikMi okur. */
+
+
 export async function moralMetniSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
   const kapali = { moral: { acik: false } }, acik = {};
-  const SZ = await import('./soz.js?v=1797972897');
+  const SZ = await import('./soz.js?v=95791071350724');
   const mo = typeof macinOyuncusuMetni === 'function' ? macinOyuncusuMetni : null, sz = typeof SZ.sozBozukRozetMetni === 'function' ? SZ.sozBozukRozetMetni : null;
   const mk = mo && mo('25 bin', kapali), ma = mo && mo('25 bin', acik);
   ok('MORAL METNI: macin oyuncusu — moral kapaliyken moral artisini SOYLEMEZ, odulu yine soyler; acikken ikisini de',

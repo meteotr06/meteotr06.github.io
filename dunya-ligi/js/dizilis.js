@@ -1,7 +1,7 @@
-// DIZILIS ve ILK 11
-// Saha koordinatlari: x 0-100 (sol-sag), y 0-100 (kendi kalen 100, rakip kale 0).
-// Her yuva (slot) hangi mevkileri tercih ettigini soyler; otomatik doldurma
-// buna gore en iyi oyuncuyu yerlestirir.
+ 
+ 
+ 
+ 
 
 export const DIZILISLER = [
   {
@@ -106,9 +106,8 @@ export function dizilisBul(kod) {
   return DIZILISLER.find(d => d.kod === kod) || DIZILISLER[0];
 }
 
-/** YUVA DAMGALI ON BIR — TEK KAPI (24 Kas aksam): Devam (uygulama.js benimOnbirim), Dizilis onizlemesi (otoHesapla) ve
- *  cevrimici mac gunu (mac-gunu.js) AYNI islevi kullanir. yerlesim: yuva sirasinda oyuncu kimlikleri (bos yer null).
- *  Damga yuvayi ve dizilis kodunu tasir (uyum.js sahayaDiz kodu kullanir, tahmin etmez). Kadroda olmayan kimlik atlanir. */
+
+
 export function damgaliOnbir(kadro, kod, yerlesim) {
   const d = dizilisBul(kod);
   const out = [];
@@ -120,10 +119,8 @@ export function damgaliOnbir(kadro, kod, yerlesim) {
   return out;
 }
 
-/**
- * Bir oyuncunun bir yuvaya ne kadar uydugu. Kendi mevkisi ise tam puan,
- * yuvanin kabul ettigi ikinci mevki ise az kayip, hic alakasizsa buyuk kayip.
- */
+
+
 export function uyumPuani(oyuncu, yuva) {
   if (!oyuncu) return -1;
   const i = yuva.ister.indexOf(oyuncu.mevki);
@@ -139,15 +136,12 @@ const GRUP = { KL: 0, STP: 1, SLB: 1, SGB: 1, DOS: 2, OS: 2, OOS: 2, SLK: 3, SGK
 function yabanciMevkiCezasi(oyuncuMevki, yuvaMevki) {
   const a = GRUP[oyuncuMevki], b = GRUP[yuvaMevki];
   if (a === undefined || b === undefined) return 20;
-  if (a === 0 || b === 0) return 35;          // kaleci yer degistiremez
-  return 6 + Math.abs(a - b) * 7;             // komsu bolge 13, uzak bolge 20
+  if (a === 0 || b === 0) return 35;           
+  return 6 + Math.abs(a - b) * 7;              
 }
 
-/**
- * Kadrodan dizilise gore en iyi ilk 11'i kurar.
- * Once en "zor" yuvalari (az aday olan) doldurur ki kaleci acikta kalmasin.
- * @returns {Array<{yuva, oyuncu}>}
- */
+
+
 export function otomatikOnbir(kadro, dizilis) {
   const kalan = kadro.slice();
   const sonuc = dizilis.yuvalar.map(y => ({ yuva: y, oyuncu: null }));
@@ -172,13 +166,8 @@ export function otomatikOnbir(kadro, dizilis) {
   return sonuc;
 }
 
-/**
- * DIZILIS DEGISINCE ILK 11 TASINIR (24 Kas 2026). Eskiden yerlesim SIFIRLANIYORDU: 11 siliniyor, saha bosaliyor ve bos sahada
- * motor secilen dizilisi HIC okumadigi icin (uyum.js damga yoksa kendi dizilisini secer) secim bosa gidiyordu.
- * En az toplam ceza (Macar yontemi, n <= m); esitlikte oyuncu sahadaki ESKI yerine en yakin yuvaya gider (sol bek solda kalir).
- * Kaleci olmayan kimse kaleye, kaleci disariya ancak baska care yoksa konur; n < m iken kale bos birakilir.
- * @returns {Array<string|null>} yeni dizilisin yuva sirasinda oyuncu kimlikleri
- */
+
+
 export function dizilisiTasi(kadro, yerlesim, eskiKod, yeniKod) {
   const eski = dizilisBul(eskiKod), yeni = dizilisBul(yeniKod);
   const kisi = [];
@@ -193,7 +182,7 @@ export function dizilisiTasi(kadro, yerlesim, eskiKod, yeniKod) {
     const kale = (k.o.mevki === 'KL') !== (yv.ister[0] === 'KL') ? 1000 : 0;
     return ceza + kale + uz / 1000;
   };
-  // Macar (potansiyelli, 1 tabanli): u/v potansiyel, p[j] = j yuvasindaki kisi
+   
   const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), yol = new Array(m + 1).fill(0);
   for (let i = 1; i <= n; i++) {
     p[0] = i; let j0 = 0; const enAz = new Array(m + 1).fill(Infinity), dolu = new Array(m + 1).fill(false);
@@ -213,7 +202,7 @@ export function dizilisiTasi(kadro, yerlesim, eskiKod, yeniKod) {
   return sonuc;
 }
 
-/** Secilen onbirin kurala uyup uymadigi. */
+ 
 export function onbiriDenetle(yerlesim) {
   const hatalar = [];
   const dolu = yerlesim.filter(y => y.oyuncu);

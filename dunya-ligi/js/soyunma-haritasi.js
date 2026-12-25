@@ -1,41 +1,31 @@
-/* ══════════════════════════════════════════════════════════════════
-   SOYUNMA ODASI HARITASI — 26 Kasim 2026 (DERINLIK-PLANI Sira 9; G-260 O3, O5)
 
-   NEDEN: Kulup bir insan toplulugu; eski dost giderse boslugu gorunmeli.
-   Uc GERCEK eksen (uyruk DEGIL: kadrolarin %63,5inde oyuncu kulubunde
-   uyrugunun tek temsilcisi, olculdu):
-     kidem       : kulupte kacinci sezon (kayit tohumu oyuncu.ks + katildigiSezon);
-                   tohumdan once gelen ve bilinmeyen oyuncu icin UYDURULMAZ.
-     yas kusagi  : 22 ve alti · 23-29 · 30 ve ustu [KARAR].
-     ortaklik    : bu sezon birlikte ilk 11e cikma sayisi (mac kayitlarindan).
-   Kaptan yok, kisilik etiketi yok. Motor etkisi 0, lige hicbir sey YAZMAZ.
-   ══════════════════════════════════════════════════════════════════ */
-import { kadrodaKacSezon } from './kulup-tarihi.js?v=1797972897';
+
+import { kadrodaKacSezon } from './kulup-tarihi.js?v=95791071350724';
 
 export const HARITA_AYAR = { kusakSiniri: [22, 29], kusakAdi: ['genç', 'orta', 'deneyimli'] };
 
-/** 0 genc, 1 orta, 2 deneyimli; yas bilinmiyorsa null. */
+ 
 export function kusak(yas) {
   const y = Number(yas); if (!Number.isFinite(y) || y <= 0) return null;
   const s = HARITA_AYAR.kusakSiniri; return y <= s[0] ? 0 : y <= s[1] ? 1 : 2;
 }
-/** Kulupte kacinci sezonu (1 = ilk). Bilinmiyorsa null. */
+ 
 export function kidem(lig, oyuncu, takimId) {
   if (!oyuncu) return null;
-  if (oyuncu.katildigiSezon && oyuncu.katildigiSezon === ((lig && lig.sezon) || null)) return 1;   // bu sezon geldi
-  const n = kadrodaKacSezon(oyuncu, takimId); if (n !== null) return n + 1;                        // tamamlanan sezon + bu sezon
-  if (!((lig && lig.sezonArsivi) || []).length) return 1;                                          // lig ilk sezonunda: herkes ilk sezonunda
+  if (oyuncu.katildigiSezon && oyuncu.katildigiSezon === ((lig && lig.sezon) || null)) return 1;    
+  const n = kadrodaKacSezon(oyuncu, takimId); if (n !== null) return n + 1;                         
+  if (!((lig && lig.sezonArsivi) || []).length) return 1;                                           
   return null;
 }
 
-/** Haritanin verisi; takim yoksa null. */
+ 
 export function soyunmaHaritasi(lig, takimId) {
   const t = ((lig && lig.takimlar) || []).find(x => x && x.id === takimId); if (!t) return null;
   const kadro = (t.kadro || []).filter(o => o && o.id), ids = new Set(kadro.map(o => o.id)), ad = new Map(kadro.map(o => [o.id, o.ad || o.id]));
   const kusaklar = [0, 0, 0]; let yasYok = 0;
   for (const o of kadro) { const k = kusak(o.yas); if (k === null) yasYok++; else kusaklar[k]++; }
   const kidemler = kadro.map(o => ({ id: o.id, ad: o.ad || o.id, sezon: kidem(lig, o, takimId) }));
-  /* Ortaklik: bu sezon ayni macta ilk 11 (yalniz bugun kadroda olanlar). */
+   
   const ilk = new Map(), cift = new Map();
   for (const m of (lig.sonuclar || [])) {
     if (!m || (m.ev !== takimId && m.dep !== takimId)) continue;
@@ -51,7 +41,7 @@ export function soyunmaHaritasi(lig, takimId) {
   return { kadro: kadro.length, kusaklar, yasYok, bilinmeyenKidem: kidemler.filter(x => x.sezon === null).length, ortaklik, onculer };
 }
 
-/** Tek satir: kusaklar, en uzun birliktelik, kulupteki en eskiler (bilinmeyen yazilmaz). */
+ 
 export function haritaCumlesi(h) {
   if (!h || !h.kadro) return '';
   const a = HARITA_AYAR.kusakAdi, p = [];
@@ -61,7 +51,7 @@ export function haritaCumlesi(h) {
   return p.join(' ');
 }
 
-/* ─────────────────────────── SINAMA ─────────────────────────── */
+ 
 export function soyunmaHaritasiSinamasi() {
   const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
   ok('kusak sinirlari: 22 genc, 23 ve 29 orta, 30 deneyimli; bilinmeyen null', [22, 23, 29, 30].map(kusak).join() === '0,1,1,2' && kusak(undefined) === null && kusak('x') === null && kusak(0) === null);

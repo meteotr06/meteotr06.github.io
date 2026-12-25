@@ -1,27 +1,13 @@
-/* ══════════════════════════════════════════════════════════════════
-   HABER KAPISI — 26 Kasim 2026 (DERINLIK-PLANI Sira 1a)
 
-   NEDEN: Gelen kutusu (7 kalip) ve hafta gazetesi (6 kalip) sayiyi ve
-   adi kayittan okuyordu ama hicbir cumle ikinci bir yoldan denetlenmiyordu.
-   Uretici `sayi()` bozuk alani sessizce 0 yapar: bozuk bir skor
-   "Berabere kaldik · 0-0" diye kutuya dusebiliyordu (K-22: sessiz yanlis sayi).
 
-   KURAL: Her ileti `kanit` tasir (kaydin HANGI satirindan geldigi). Kapi o
-   satiri KENDISI okur, beklenen sayilari ve adlari BAGIMSIZ hesaplar, metindeki
-   sayilari SIRASIYLA karsilastirir. Tutmayan cumle hic cikmaz; atilan sayi
-   gunluge yazilir. Kapi `kanit`i siler (kayda girmez).
-
-   Bu dosya uretici modulleri IMPORT ETMEZ: ikinci yol ayni kodu kosarsa
-   denetim olmaz. Olasilik hesabi da kendi (ayri kesme sinirli) Poisson'u.
-   ══════════════════════════════════════════════════════════════════ */
-/* 22 Ara: kural kaynagi (uretici degil). Gosterilen olasiligin lambda katsayisi (simulasyon.beklentiKati) buradan KENDI okunur. */
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797972897';
+ 
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=95791071350724';
 
 export const KALIPLAR = ['mac', 'sakatlik', 'iyilesme', 'ceza', 'kasa', 'odul', 'borc', 'olay',
   'skor', 'surpriz', 'hattrick', 'sonDakika', 'kart', 'transfer', 'lider', 'hoca'];
 
 const GUNLUK = { gecen: 0, atilan: 0, son: [] };
-/** Bu oturumda kapidan gecen / atilan cumle sayisi ve son 20 atilma nedeni. */
+ 
 export function kapiGunlugu() { return { gecen: GUNLUK.gecen, atilan: GUNLUK.atilan, son: GUNLUK.son.slice() }; }
 export function kapiGunluguSifirla() { GUNLUK.gecen = 0; GUNLUK.atilan = 0; GUNLUK.son.length = 0; }
 
@@ -32,8 +18,8 @@ const bos = x => x === undefined || x === null || x === '';
 const dizi = x => (Array.isArray(x) ? x : []);
 const T = v => ({ c: 'T', v }), Y = v => ({ c: 'Y', v }), P = v => ({ c: 'P', v });
 
-/** Metindeki sayilar, soldan saga. Turkce bicim: binlik nokta, ondalik virgul.
- *  Skor tiresi isaret sayilmaz ("2-1" -> 2, 1); bosluktan sonra gelen eksi isarettir. k = ondalik basamak. */
+
+
 export function metinSayilari(m) {
   const o = [], re = /(?<![\d,.])(-?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?/g;
   let r;
@@ -44,11 +30,11 @@ export function metinSayilari(m) {
   return o;
 }
 
-/** Beklenen {sayilar, adlar, desen} metne uyuyor mu? Uymuyorsa neden, uyuyorsa null. */
+ 
 export function metniDenetle(metin, b) {
   if (!b) return 'kayit okunamadi';
   const adlar = b.adlar || [];
-  for (const a of adlar) { if (!yazi(a) || !/\p{L}/u.test(a)) return 'ad bos: ' + a; if (metin.indexOf(a) < 0) return 'ad yok: ' + a; }   // '-' gibi yer tutucu ad degildir (motor-1 golcusuz gol)
+  for (const a of adlar) { if (!yazi(a) || !/\p{L}/u.test(a)) return 'ad bos: ' + a; if (metin.indexOf(a) < 0) return 'ad yok: ' + a; }    
   for (const d of b.desen || []) if (!(typeof d === 'function' ? d(metin) : d.test(metin))) return 'kalip tutmadi: ' + String(d).slice(0, 60);
   let m = metin;
   for (const a of adlar.slice().sort((x, y) => y.length - x.length)) m = m.split(a).join(' # ');
@@ -69,11 +55,11 @@ function takimAd(lig, id) {
   const t = dizi(lig && lig.takimlar).find(x => x && x.id === id);
   return t && yazi(t.ad) ? t.ad : null;
 }
-/** Bos ya da yazi; baska bir sey (sayi, nesne) bozuk kayittir. */
+ 
 function secmeli(x, adlar) { if (bos(x)) return true; if (!yazi(x)) return false; adlar.push(x); return true; }
 
-/* Kendi Poisson'u: 0..40 gol (uretici 0..30; fark 1e-12 altinda). Esit gucte (fark < 1e-9) taraf favori sayilir.
-   22 Ara (kalibrasyon): lambda x kurallar.simulasyon.beklentiKati (kural yoksa 1); uretici gelenkutusu.macBeklentisi ile ayni kural, ayri okuma. */
+
+
 const beklentiKatsayisi = () => { const k = Number(((VARSAYILAN_KURALLAR || {}).simulasyon || {}).beklentiKati); return Number.isFinite(k) && k > 0 ? k : 1; };
 function kazanmaIhtimali(e, q, evde) {
   const p = l => { const o = []; let v = Math.exp(-l); for (let k = 0; k <= 40; k++) { o.push(v); v = v * l / (k + 1); } return o; };
@@ -88,7 +74,7 @@ function hukumBul(k, fark) {
   return kuyruk >= .45 ? 'Beklenen sonuç.' : kuyruk >= .30 ? 'Olağan sonuç.' : kuyruk >= .20 ? 'Beklenmedik sonuç.' : 'Büyük sürpriz.';
 }
 const sonunda = s => m => m.slice(-s.length) === s;
-/* Sezon neti, merkez.sezonNeti'den BAGIMSIZ: kasaDefteri bu sezonun 1..n haftasi eksiksiz ve sirali degilse null. */
+ 
 function sezonNetiBagimsiz(lig, id) {
   const n = lig && lig.oynananHafta; if (!tam(n) || !n) return null;
   const l = dizi(lig.kasaDefteri).filter(x => x && (x.sezon === undefined || x.sezon === (lig.sezon || null))); if (l.length < n) return null;
@@ -98,7 +84,7 @@ function sezonNetiBagimsiz(lig, id) {
 }
 const sirali = (a, b) => m => { const i = m.indexOf(a); return i >= 0 && m.indexOf(b, i + a.length) >= 0; };
 
-/* ─────────── KAYITTAN BAGIMSIZ BEKLENTI (kalip basina) ─────────── */
+ 
 const KUTU = {
   mac(i, h, c) {
     const m = dizi(h.sonuclar)[i.kanit.i];
@@ -108,7 +94,7 @@ const KUTU = {
     const r = { sayilar: [T(b), T(o)], adlar: [rakip], desen: [new RegExp('^' + (b > o ? 'Kazandık' : b < o ? 'Kaybettik' : 'Berabere kaldık') + ' · '), new RegExp('\\| ' + (ev ? 'Sahamızda' : 'Deplasmanda') + ' oynandı\\. ')] };
     const st = m.istatistik || {}, e = st.evGucBeklenen, q = st.depGucBeklenen;
     if (!bos(e) || !bos(q)) {
-      if (!(say(e) && say(q) && e > 0 && q > 0)) return null;   // beklenti alani var ama bozuk: cumle cikmaz
+      if (!(say(e) && say(q) && e > 0 && q > 0)) return null;    
       const k = kazanmaIhtimali(e, q, ev);
       r.sayilar.push(Y(k.kaz * 100)); r.desen.push(sonunda(' idi. ' + hukumBul(k, b - o)));
       return r;
@@ -117,7 +103,7 @@ const KUTU = {
     const n = new Map();
     for (const x of dizi(m.olaylar)) if (x && x.tur === 'gol' && x.takim === c.benimId && yazi(x.oyuncu)) n.set(x.oyuncu, (n.get(x.oyuncu) || 0) + 1);
     if (!n.size) { r.sayilar.push(T(b)); r.desen.push(sonunda(' gol attık.')); return r; }
-    if ([...n.values()].reduce((x, y) => x + y, 0) > b) return null;   // olaydaki gol skoru asiyor: kayit kendi icinde tutmuyor
+    if ([...n.values()].reduce((x, y) => x + y, 0) > b) return null;    
     for (const [a, k] of n) { r.adlar.push(a); if (k > 1) r.sayilar.push(T(k)); }
     r.desen.push(/Gollerimiz: /);
     return r;
@@ -129,7 +115,7 @@ const KUTU = {
     if (!secmeli(s.mevki, adlar) || !secmeli(s.bant, adlar) || !secmeli(s.sebep, adlar)) return null;
     return { adlar, sayilar: s.hafta > 0 ? [T(s.hafta)] : [], desen: [new RegExp(s.bant === 'hastalık' ? '^.* hastalandı \\| ' : '^.* sakatlandı \\| '), s.hafta > 0 ? sonunda(' hafta yok') : (m => !/hafta yok/.test(m))] };
   },
-  olay(i, h) {   /* olay-motoru: ileti kayittaki olayin kendisi mi, metindeki sayi kayittaki etki mi */
+  olay(i, h) {    
     const s = h.olay;
     if (!s || !s.ileti || s.olay !== i.kanit.kod || !yazi(s.ileti.baslik) || !(tam(s.etki) && s.etki > 0)) return null;
     return { adlar: [], sayilar: [T(s.etki)], desen: [x => x.indexOf(s.ileti.baslik + ' | ') === 0] };
@@ -153,10 +139,10 @@ const KUTU = {
   kasa(i, h, c) {
     const s = dizi(h.kasaHareketi)[i.kanit.i];
     if (!s || s.takim !== c.benimId || !say(s.gelir) || !say(s.gider) || !say(s.net) || !say(s.kasa)) return null;
-    if (Math.abs(s.net - (s.gelir - s.gider)) > 0.0011) return null;   // kasa satiri kendi icinde tutmuyor (lig.js kasayiIsle: net = gelir - gider)
+    if (Math.abs(s.net - (s.gelir - s.gider)) > 0.0011) return null;    
     if (!bos(s.kasaSon) && !say(s.kasaSon)) return null;
     const son = bos(s.kasaSon) ? s.kasa : s.kasaSon, ek = Math.round((son - s.kasa) * 1000) / 1000;
-    const sayilar = [P(son), P(s.gelir), P(s.gider), P(s.net)];
+    const sayilar = [P(son), P(s.gelir), P(s.gider), P(Math.round(s.gelir * 100) / 100 - Math.round(s.gider * 100) / 100)];   if (Math.abs(s.gelir - s.gider - s.net) > .0015) return null;
     if (Math.abs(ek) >= 0.005) sayilar.push(P(ek));
     const sn = sezonNetiBagimsiz(c.lig, c.benimId), desen = [/^Hafta kapanışı · kasa /, /\| Gelir .* · Gider .* · Net /];
     if (sn === null) desen.push(x => !/Sezon maç neti/.test(x)); else { sayilar.push(P(sn)); desen.push(/ · Sezon maç neti /); }
@@ -181,7 +167,7 @@ const GAZETE = {
   skor(i, lig, c) {
     const m = GAZETE._mac(i, lig, c); if (!m || m.evGol === m.depGol) return null;
     const fark = Math.abs(m.evGol - m.depGol), top = m.evGol + m.depGol;
-    /* "Haftanin skoru" iddiasi: o hafta daha buyuk farkli (esitse daha cok gollu) mac yok */
+     
     if (dizi(lig.sonuclar).some(x => x && x.hafta === c.hafta && (Math.abs(x.evGol - x.depGol) > fark || (Math.abs(x.evGol - x.depGol) === fark && x.evGol + x.depGol > top)))) return null;
     const evK = m.evGol > m.depGol, k = takimAd(lig, evK ? m.ev : m.dep), kb = takimAd(lig, evK ? m.dep : m.ev);
     return { adlar: [k, kb], sayilar: [T(Math.max(m.evGol, m.depGol)), T(Math.min(m.evGol, m.depGol))], desen: [/^Haftanın skoru: /, sirali(k, kb)] };
@@ -191,7 +177,7 @@ const GAZETE = {
     const st = m.istatistik || {}, e = st.evGucBeklenen, q = st.depGucBeklenen;
     if (!(say(e) && say(q) && e > 0 && q > 0)) return null;
     const k = kazanmaIhtimali(e, q, true), f = m.evGol - m.depGol, hk = hukumBul(k, f);
-    if (!/^(Beklenmedik|Büyük)/.test(hk)) return null;   // surpriz olmayan mac surpriz diye yazilmaz
+    if (!/^(Beklenmedik|Büyük)/.test(hk)) return null;    
     const A = takimAd(lig, m.ev), B = takimAd(lig, m.dep), kaz = f > 0 ? A : f < 0 ? B : null, p = f > 0 ? k.kaz : f < 0 ? k.kay : k.ber;
     return { adlar: [A, B], sayilar: [T(m.evGol), T(m.depGol), Y(p * 100)], desen: [new RegExp('^' + hk.replace('.', '') + ': '), sirali(A + ' ', ' ' + B), x => x.indexOf('maç öncesi ' + (kaz ? kaz + ' için kazanma' : 'beraberlik') + ' ihtimali %') >= 0] };
   },
@@ -200,7 +186,7 @@ const GAZETE = {
     const g = dizi(m.olaylar).filter(x => x && x.tur === 'gol' && x.oyuncuId === id);
     if (g.length < 3 || !yazi(g[0].oyuncu)) return null;
     const takimGol = g[0].takim === m.ev ? m.evGol : g[0].takim === m.dep ? m.depGol : -1;
-    if (g.length > takimGol) return null;   // oyuncu takiminin attigindan cok gol: kayit tutmuyor
+    if (g.length > takimGol) return null;    
     return { adlar: [g[0].oyuncu, takimAd(lig, m.ev), takimAd(lig, m.dep)], sayilar: [T(g.length), T(m.evGol), T(m.depGol)], desen: [/ gol attı \(/] };
   },
   sonDakika(i, lig, c) {
@@ -208,7 +194,7 @@ const GAZETE = {
     const kaz = m.evGol > m.depGol ? m.ev : m.dep, g = dizi(m.olaylar).filter(x => x && x.tur === 'gol');
     if (!g.every(x => tam(x.dakika) && (x.takim === m.ev || x.takim === m.dep))) return null;
     const s = g.map((x, j) => [x, j]).sort((a, b) => a[0].dakika - b[0].dakika || a[1] - b[1]).map(x => x[0]);
-    /* Bagimsiz tanim: kazananin farki SON KEZ 0 ya da eksi oldugu andan sonraki gol (ondan sonra hep onde). */
+     
     let fark = 0, son = -1;
     s.forEach((x, j) => { fark += x.takim === kaz ? 1 : -1; if (fark <= 0) son = j; });
     const k = s[son + 1];
@@ -216,7 +202,7 @@ const GAZETE = {
     return { adlar: [k.oyuncu, takimAd(lig, kaz)], sayilar: [T(k.dakika)], desen: [/\. dakikada kazandırdı \(/] };
   },
   kart(i, lig, c) {
-    if (Array.isArray(i.kanit.liste)) {   // birden cok kirmizi tek satir: o haftanin BUTUN kirmizilari, sirayla
+    if (Array.isArray(i.kanit.liste)) {    
       if (i.kanit.liste.length < 2) return null;
       const adlar = [], sayilar = [];
       for (const x of i.kanit.liste) {
@@ -225,7 +211,7 @@ const GAZETE = {
         adlar.push(o.oyuncu, takimAd(lig, o.takim)); sayilar.push(T(o.dakika));
       }
       const hepsi = dizi(lig.sonuclar).reduce((t, m) => t + (m && m.hafta === c.hafta ? dizi(m.olaylar).filter(o => o && o.tur === 'kirmizi').length : 0), 0);
-      if (hepsi !== i.kanit.liste.length) return null;   // eksik liste "kartlar" diye sunulmaz
+      if (hepsi !== i.kanit.liste.length) return null;    
       return { adlar, sayilar, desen: [/^Kırmızı kartlar: /] };
     }
     const m = GAZETE._mac(i, lig, c), o = m && dizi(m.olaylar)[i.kanit.j];
@@ -248,17 +234,17 @@ const GAZETE = {
         o[m.ev] += m.evGol > m.depGol ? p.galibiyet : m.evGol < m.depGol ? p.maglubiyet : p.beraberlik; o[m.dep] += m.depGol > m.evGol ? p.galibiyet : m.depGol < m.evGol ? p.maglubiyet : p.beraberlik; }
       return o; };
     const simdi = P_(c.hafta); if (!simdi || !(id in simdi)) return null;
-    const enCok = Math.max(...Object.values(simdi)); if (simdi[id] !== enCok) return null;   // adi gecen takim zirvede degil
+    const enCok = Math.max(...Object.values(simdi)); if (simdi[id] !== enCok) return null;    
     const yeni = /^Yeni lider: /.test(i.metin || '');
     if (c.hafta > 1) {
       const once = P_(c.hafta - 1); if (!once) return null;
       const m0 = Math.max(...Object.values(once)), ortak = Object.values(once).filter(x => x === m0).length;
-      if (yeni && once[id] === m0 && ortak === 1) return null;   // gecen hafta tek basina liderdi: "yeni" yalan
-      if (!yeni && once[id] !== m0) return null;                   // gecen hafta zirvede degildi: "yeni" denmeliydi
+      if (yeni && once[id] === m0 && ortak === 1) return null;    
+      if (!yeni && once[id] !== m0) return null;                    
     } else if (yeni) return null;
     return { adlar: [ad], sayilar: [T(simdi[id])], desen: [/^(Yeni lider|Lider): /, sonunda(' puan).')] };
   },
-  /* RAKIP HOCA (DERINLIK 15): defter satiri + KENDI donem penceresi ve KENDI Poisson'u; esik ust uste tutmuyorsa cumle cikmaz. */
+   
   hoca(i, lig, c) {
     const k = i.kanit || {}, l = dizi(lig.hocaDefteri && lig.hocaDefteri[k.takim]), e = l[k.j], y = l[k.j + 1], ad = takimAd(lig, k.takim);
     const p = c.kurallar && c.kurallar.puan, A = c.hoca || {}, sz = lig.sezon || null;
@@ -279,19 +265,16 @@ const GAZETE = {
       return { n: s.length, al, bek, fark: (al - bek) / s.length };
     };
     const sonK = n => { const w = pencere(n); return !!(w && w.fark <= A.esik + 1e-9); }, sezK = n => { if (!sezonYolu) return false; const w = pencere(n, 1e9, A.sezonEnAz); return !!(w && w.fark <= A.sezonEsik + 1e-9); };
-    for (let d = 0; d < A.ustUste; d++) if (!sonK(c.hafta - d) && !sezK(c.hafta - d)) return null;   // iki yolun hicbiri ust uste tutmadi: gerekce yalan
+    for (let d = 0; d < A.ustUste; d++) if (!sonK(c.hafta - d) && !sezK(c.hafta - d)) return null;    
     const sezonMu = / \(bu sezon \d/.test(i.metin || '');
-    if (sezonMu ? (sonK(c.hafta) || !sezK(c.hafta)) : !sonK(c.hafta)) return null;   // yazilan gerekce o haftanin gercek tetigi degil
+    if (sezonMu ? (sonK(c.hafta) || !sezK(c.hafta)) : !sonK(c.hafta)) return null;    
     const w = sezonMu ? pencere(c.hafta, 1e9, A.sezonEnAz) : pencere(c.hafta);
     return { adlar: [ad, e.ad, y.ad], sayilar: [T(w.n), T(w.al), P(w.bek)], desen: [/^Hoca değişti · /, sirali(e.ad + ' gitti, ', y.ad + ' geldi'), sonunda(').'), sezonMu ? / \(bu sezon \d/ : / \(son \d/] };
   },
 };
 
-/**
- * Iletileri kapidan gecirir. Tutmayan cumle ATILIR (gunluge yazilir); gecenlerin `kanit` alani silinir.
- * tur kutu ise kaynak = haftaOynat donusu, ctx = {benimId, lig}; tur gazete ise kaynak = lig, ctx = {hafta, kurallar, sonDakika}.
- * ctx.defter: true ise atilan sayi lig.haberDefteri.atilan alanina eklenir (yalniz atilan varsa; temiz kayda alan eklenmez).
- */
+
+
 export function haberKapisi(iletiler, kaynak, ctx, tur) {
   const c = ctx || {}, tablo = tur === 'gazete' ? GAZETE : KUTU, cikti = [];
   let atilan = 0;
@@ -304,7 +287,7 @@ export function haberKapisi(iletiler, kaynak, ctx, tur) {
     } catch (e) { neden = 'hata: ' + (e && e.message); }
     if (neden) {
       atilan++; GUNLUK.atilan++; GUNLUK.son.push(((i && i.tur) || '?') + ': ' + neden); if (GUNLUK.son.length > 20) GUNLUK.son.shift();
-      try { console.warn('[haber kapısı] atıldı', (i && i.tur) || '?', neden); } catch (e) { /* konsol yok */ }
+      try { console.warn('[haber kapısı] atıldı', (i && i.tur) || '?', neden); } catch (e) {   }
       continue;
     }
     GUNLUK.gecen++;
@@ -317,7 +300,7 @@ export function haberKapisi(iletiler, kaynak, ctx, tur) {
   return cikti;
 }
 
-/* ─────────────────────────── SINAMA ─────────────────────────── */
+ 
 export function haberKapisiSinamasi() {
   const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
   const J = x => JSON.stringify(x);
@@ -345,12 +328,12 @@ export function haberKapisiSinamasi() {
   ok('baskasinin satiri ve bilinmeyen tur atilir', haberKapisi([{ tur: 'kasa', baslik: 'Hafta kapanışı · kasa 13,64 M', metin: 'Gelir 0,04 M · Gider 1,40 M · Net -1,36 M', kanit: { i: 0 } }], h, { benimId: 'r', lig }, 'kutu').length === 0
     && haberKapisi([{ tur: 'uydurma', baslik: 'x', metin: 'y', kanit: { i: 0 } }, { tur: '_mac', metin: 'x', kanit: { i: 0 } }], lig, { hafta: 3 }, 'gazete').length === 0);
 
-  /* Gazete: lider iddiasi */
+   
   const kur = { puan: { galibiyet: 3, beraberlik: 1, maglubiyet: 0 } };
   const L = { takimlar: [{ id: 'a', ad: 'Alfa' }, { id: 'b', ad: 'Beta' }, { id: 'c', ad: 'Gama' }, { id: 'd', ad: 'Delta' }],
     sonuclar: [{ hafta: 1, ev: 'a', dep: 'b', evGol: 2, depGol: 0 }, { hafta: 1, ev: 'c', dep: 'd', evGol: 1, depGol: 1 }, { hafta: 2, ev: 'b', dep: 'c', evGol: 0, depGol: 3 }, { hafta: 2, ev: 'd', dep: 'a', evGol: 0, depGol: 0 }] };
   const lid = (metin, id, hf) => haberKapisi([{ tur: 'lider', metin, kanit: { id } }], L, { hafta: hf, kurallar: kur }, 'gazete').length;
-  /* 2. hafta: Alfa 4, Gama 4 (esit zirve), Delta 2, Beta 0; 1. hafta tek lider Alfa (3). */
+   
   ok('lider: zirvedeki takim ve puani gecer; yanlis takim, yanlis puan, yalan "yeni", eksik "yeni" atilir', lid('Lider: Alfa (4 puan).', 'a', 2) === 1 && lid('Yeni lider: Gama (4 puan).', 'c', 2) === 1 && lid('Lider: Beta (4 puan).', 'b', 2) === 0
     && lid('Lider: Alfa (5 puan).', 'a', 2) === 0 && lid('Yeni lider: Alfa (4 puan).', 'a', 2) === 0 && lid('Yeni lider: Alfa (3 puan).', 'a', 1) === 0 && lid('Lider: Gama (4 puan).', 'c', 2) === 0 && lid('Lider: Alfa (3 puan).', 'a', 1) === 1);
   const sk = (metin, i) => haberKapisi([{ tur: 'skor', metin, kanit: { i } }], L, { hafta: 2, kurallar: kur }, 'gazete').length;
@@ -369,7 +352,7 @@ export function haberKapisiSinamasi() {
     ok('surpriz: favori yenilince dogru hukum ve kazananin yuzdesi gecer; yuzde, hukum, kazanan yanlissa ya da mac surpriz degilse atilir', sp(hk + ': Alfa 0-2 Beta; maç öncesi Beta için kazanma ihtimali %' + pc + ' idi.', 0) === 1
       && sp(hk + ': Alfa 0-2 Beta; maç öncesi Beta için kazanma ihtimali %' + (pc + 2) + ' idi.', 0) === 0 && sp('Beklenen sonuç: Alfa 0-2 Beta; maç öncesi Beta için kazanma ihtimali %' + pc + ' idi.', 0) === 0
       && sp(hk + ': Alfa 0-2 Beta; maç öncesi Alfa için kazanma ihtimali %' + pc + ' idi.', 0) === 0 && sp(hk + ': Gama 2-0 Delta; maç öncesi Gama için kazanma ihtimali %' + Math.round(k.kaz * 100) + ' idi.', 1) === 0, hk + ' ' + pc); }
-  { /* 1c: tekrar yerine gercek degisen bilgi (sezon neti, rakip, donus suresi) de denetli */
+  {  
     const LT = { sezon: 's1', oynananHafta: 2, takimlar: lig.takimlar, kasaDefteri: [{ hafta: 1, sezon: 's1', hareket: [{ takim: 'ben', net: 0.5 }] }, { hafta: 2, sezon: 's1', hareket: [{ takim: 'ben', net: -1.36 }] }] };
     const HT = { sonuclar: [{ hafta: 2, ev: 'r', dep: 'ben', evGol: 0, depGol: 1, olaylar: [] }], kasaHareketi: h.kasaHareketi, kondisyon: { iyilesenler: [{ ad: 'Can', takim: 'ben', sure: 3, kondisyon: 60 }] }, odulSonucu: { secilen: [{ ad: 'Can', takim: 'ben', gol: 1, asist: 0, odul: 0.15 }] } };
     const g = (tur, baslik, metin) => haberKapisi([{ tur, baslik, metin, kanit: { i: 0 } }], HT, { benimId: 'ben', lig: LT }, 'kutu').length;

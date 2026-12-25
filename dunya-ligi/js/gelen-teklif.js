@@ -1,35 +1,31 @@
-/* GELEN TEKLIF (15 Ara 2026, kaynasma satir 3) — rakip kulupler KULLANICININ oyuncusunu ister. Once yalniz kullanici teklif verebiliyordu.
-   Kim: en zayif ilk on bir yuvasini bizim oyuncuyla en az 3 guc yukseltecek kulup. Karsiliginda o yuvadaki oyuncusunu + para verir;
-   kadrosunda bos yeri varsa yalniz para verir. Tutar, kulubun KENDI hesabinin (pazarlik.js taban) altindan acilir ve ona kadar cikar:
-   kimse kendi zararina teklif vermez. Kural burada YAZILMAZ: teklifiDenetle, pazarlikAc, teklifYap, ilgi cagrilir. Zar tohumludur (sezon + hafta).
-   SAF: ekran ve depo yok. Kayit: lig.gelenTeklif = { an, l: [{ no, kime, y, x, nakit, hafta, son, durum, sebep?, pz }] }.
-   durum: acik | kabul | red | gecti (sure doldu) | cekildi (kulup vazgecti) | koptu (pazarlik bitti). */
-import { teklifiDenetle, pencereDurumu } from './transfer.js?v=1797972897';
-import { pazarlikAc, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=1797972897';
-import { ilgi, rizaGirdisi } from './riza.js?v=1797972897';
-import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=1797972897';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797972897';
+
+
+import { teklifiDenetle, pencereDurumu } from './transfer.js?v=95791071350724';
+import { pazarlikAc, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=95791071350724';
+import { ilgi, rizaGirdisi } from './riza.js?v=95791071350724';
+import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=95791071350724';
+import { harcanabilirKasa } from './sezonprimi.js?v=95791071350724';
 
 export const AYAR = { enAzFark: 3, omur: 2, enCokAcik: 4, haftaOlasilik: 0.3, pencereAdet: 2, sonHafta: 3, kucuk: 0.3, acilisAlt: 0.72, acilisUst: 0.92, kasaPayi: 0.6, unut: 8, enCokKayit: 24 };
 const hafta = lig => Number(lig && lig.oynananHafta) || 0, bul = (lig, id) => lig.takimlar.find(t => t.id === id), yuv = v => Math.floor(v * 20 + 1e-9) / 20;
 const defter = lig => { const d = lig.gelenTeklif = lig.gelenTeklif || {}; d.l = d.l || []; return d; };
-/** Kayittan teklif nesnesi (bizim oyuncu verilen, onlarinki istenen, para bize geldigi icin eksi). Taraflar degismisse null. */
+ 
 export function teklifNesnesi(lig, k, nakit = k.nakit) {
   const al = bul(lig, k.kime), ben = bul(lig, 'ben'), Y = ben && ben.kadro.find(o => o.id === k.y), X = k.x ? al && al.kadro.find(o => o.id === k.x) : null; if (!al || !Y || (k.x && !X)) return null;
   return { id: 'gelen', kimden: 'ben', kime: al.id, verilen: [Y], istenen: X ? [X] : [], nakit: -nakit };
 }
-/** Kulubun kendi hesabi: bu paket icin en cok odeyecegi (kasasi yetmese bile). */
+ 
 function enCokOder(lig, kurallar, t) {
   const ac = pazarlikAc({ ...t, nakit: 0 }, lig, kurallar, {}); if (!ac.tamam) return null; const pz = ac.durum, deger = karsiTalep({ talep: 0 }, t, lig, kurallar).tutar;
-  if (!t.istenen.length) pz.taban = Math.round(deger * (1 - 1 / 1.05) * 1000) / 1000; /* yalniz para: kulup yine %5 pay ister */
+  if (!t.istenen.length) pz.taban = Math.round(deger * (1 - 1 / 1.05) * 1000) / 1000;  
   return { pz, deger, enCok: deger - pz.taban };
 }
 const ilgisi = (lig, kurallar, Y, al) => ilgi(rizaGirdisi(lig, Y, bul(lig, 'ben'), al, kurallar));
 
-/** Hafta acilirken bir kez: suresi dolan ve gecersizlesen teklifleri kapatir, yenilerini getirir. @returns {{yeni: object[], cekilen: object[]}} */
+ 
 export function gelenTeklifleriIsle(lig, kurallar) {
   const d = defter(lig), h = hafta(lig), an = (lig.sezon || '') + '|' + h, A = AYAR, bos = { yeni: [], cekilen: [] };
-  if ((kurallar && kurallar.transfer || {}).yapayTeklif === false) { for (const k of d.l) if (k.durum === 'acik') { k.durum = 'gecti'; k.sebep = 'Kural: botlar teklif vermez.'; } return bos; }   // 16 Ara kararı
+  if ((kurallar && kurallar.transfer || {}).yapayTeklif === false) { for (const k of d.l) if (k.durum === 'acik') { k.durum = 'gecti'; k.sebep = 'Kural: botlar teklif vermez.'; } return bos; }    
   if (d.an === an) return bos;
   const yeniSezon = d.an && d.an.split('|')[0] !== (lig.sezon || ''); d.an = an; const cekilen = [];
   const pd = pencereDurumu(lig, kurallar);
@@ -41,7 +37,7 @@ export function gelenTeklifleriIsle(lig, kurallar) {
   if (d.l.length > A.enCokKayit) d.l = d.l.slice(-A.enCokKayit);
   return { yeni, cekilen };
 }
-/* teklif omru pencere kapanisini gecmez (16 Ara): son acik haftadan sonra 'gecti' olur */
+ 
 const pdSon = (lig, kurallar, son) => { const p = pencereDurumu(lig, kurallar); return p.acik && p.son != null ? Math.min(son, p.son + 1) : son; };
 function birTeklif(lig, kurallar, r, d) {
   const A = AYAR, h = hafta(lig), ben = bul(lig, 'ben'), ekonomi = kurallar.ekonomi || {}, aday = [];
@@ -58,40 +54,40 @@ function birTeklif(lig, kurallar, r, d) {
     if (ilgisi(lig, kurallar, Y, al).kademe === 'reddediyor') continue; const paraYalniz = al.kadro.length < kurallar.kadro.toplam && ekonomi.acik !== false && r() < 0.5;
     const t = { id: 'gelen', kimden: 'ben', kime: al.id, verilen: [Y], istenen: paraYalniz ? [] : [X], nakit: 0 }, m = enCokOder(lig, kurallar, t); if (!m) continue;
     const pay = A.acilisAlt + (A.acilisUst - A.acilisAlt) * r(); let nakit = ekonomi.acik === false ? 0 : yuv(Math.min(Math.max(0, m.enCok) * pay, kasa)); if (nakit < A.kucuk && ekonomi.acik !== false) continue;
-    /* kasasi ya da nakit tavani yetmiyorsa odeyebilecegi kadarini onerir; degerinin cok altina dusen teklif yapilmaz */
+     
     while (nakit > A.kucuk && teklifiDenetle({ ...t, nakit: -nakit }, lig, kurallar).length) nakit = yuv(nakit * 0.9); if (teklifiDenetle({ ...t, nakit: -nakit }, lig, kurallar).length || nakit < m.enCok * 0.55) continue;
     const pz = { ...m.pz, talep: Math.round((m.deger - nakit) * 1000) / 1000 }; pz.acilis = pz.talep;
     d.no = (Number(d.no) || 0) + 1; return { no: d.no, kime: al.id, y: Y.id, x: paraYalniz ? null : X.id, nakit, hafta: h, son: pdSon(lig, kurallar, h + A.omur), durum: 'acik', pz };
   }
   return null;
 }
-/** Acik teklif hala gecerli mi: taraflar yerinde, kurallar izin veriyor, kulup kendi hesabina gore hala kazaniyor. @returns {null|string} sebep */
+ 
 export function gecersizMi(lig, kurallar, k) {
   const t = teklifNesnesi(lig, k); if (!t) return 'Oyunculardan biri artık kulübünde değil.'; const h = teklifiDenetle(t, lig, kurallar); if (h.length) return h[0];
   const m = enCokOder(lig, kurallar, t); return !m ? 'Kadroları bu değişime izin vermiyor.' : m.enCok + (Number(k.pay) || 0) + 0.005 < k.nakit ? 'Oyuncun artık onlar için bu parayı etmiyor.' : null;
 }
-/** Ekran icin acik teklifler; ayni oyuncuya gelenler yan yana. */
+ 
 export function acikGelenler(lig, kurallar) {
   const d = defter(lig), h = hafta(lig), p = Object.assign({}, VARSAYILAN_PAZARLIK, (kurallar.transfer || {}).pazarlik || {});
   return d.l.filter(k => k.durum === 'acik' && h < k.son && !gecersizMi(lig, kurallar, k)).map(k => { const t = teklifNesnesi(lig, k); return { no: k.no, al: bul(lig, k.kime), Y: t.verilen[0], X: t.istenen[0] || null, nakit: k.nakit, kalan: k.son - h, tur: k.pz.tur, enCokTur: p.enCokTur, sabir: sabirKademesi(k.pz.sabir, p), sabirPay: Math.max(0, Math.min(1, k.pz.sabir / p.sabir)), ilgi: ilgisi(lig, kurallar, t.verilen[0], bul(lig, k.kime)), degisim: k.degisim || null }; });
 }
 const al_ = (lig, no) => defter(lig).l.find(k => k.no === no && k.durum === 'acik') || null;
-/** Istenebilecek en cok para: kulubun kasasi ve nakit tavani (kurallar) neyse o; ilk teklifin iki katini gecmez. */
+ 
 export function istenebilir(lig, kurallar, no) {
   const k = al_(lig, no); if (!k) return 0; let a = Math.round(k.nakit * 20), b = Math.round(Math.max(k.nakit * 2, k.nakit + 1) * 20); const g = v => !teklifiDenetle(teklifNesnesi(lig, k, v / 20), lig, kurallar).length;
   if (g(b)) return b / 20; while (b - a > 1) { const o = (a + b) >> 1; if (g(o)) a = o; else b = o; } return a / 20;
 }
-/** Daha cok iste. @returns {{sonuc:'hata'|'kabul'|'artirdi'|'kaldi'|'koptu', sebep:string, nakit?:number}} kabul: istedigin tutarla teklif acik kalir, imza icin kabulEt */
+ 
 export function dahaIste(lig, kurallar, no, nakit) {
   const k = al_(lig, no); if (!k) return { sonuc: 'hata', sebep: 'Bu teklif artık yok.' }; const s = gecersizMi(lig, kurallar, k); if (s) { k.durum = 'cekildi'; k.sebep = s; return { sonuc: 'koptu', sebep: s }; }
   const ist = Math.round(nakit * 100) / 100; if (!(ist > k.nakit)) return { sonuc: 'hata', sebep: 'Önerdiklerinden fazlasını iste.' }; const t = teklifNesnesi(lig, k, ist), h = teklifiDenetle(t, lig, kurallar); if (h.length) return { sonuc: 'hata', sebep: h[0] };
   lig.pazarlikHafizasi = lig.pazarlikHafizasi || {}; const r = teklifYap({ ...k.pz, hafta: hafta(lig), anahtar: k.pz.anahtar }, t, lig, kurallar, lig.pazarlikHafizasi); k.pz = r.durum;
-  if (r.cevap === 'kabul') { k.nakit = ist; k.pz.durum = 'acik'; k.anlasti = true; k.pay = Math.max(0, Math.round((ist - enCokOder(lig, kurallar, t).enCok) * 1000) / 1000); /* son turda 'cok yakin' farki kapatirlar: verdikleri soz ertesi an gecersiz sayilmasin */ return { sonuc: 'kabul', sebep: 'İstediğini kabul ettiler.', nakit: ist }; }
+  if (r.cevap === 'kabul') { k.nakit = ist; k.pz.durum = 'acik'; k.anlasti = true; k.pay = Math.max(0, Math.round((ist - enCokOder(lig, kurallar, t).enCok) * 1000) / 1000);   return { sonuc: 'kabul', sebep: 'İstediğini kabul ettiler.', nakit: ist }; }
   if (r.cevap !== 'karsiTeklif') { k.durum = r.cevap === 'koptu' ? 'koptu' : 'cekildi'; k.sebep = r.sebep; return { sonuc: 'koptu', sebep: r.sebep }; }
   const once = k.nakit; let y = yuv(Math.max(once, karsiTalep(r.durum, t, lig, kurallar).tutar)); while (y > once && teklifiDenetle(teklifNesnesi(lig, k, y), lig, kurallar).length) y = Math.max(once, yuv(y - 0.05)); k.nakit = y;
   return { sonuc: y > once ? 'artirdi' : 'kaldi', sebep: y > once ? 'Biraz daha artırdılar.' : 'Daha fazlasını vermiyorlar.', nakit: y };
 }
-/** Kabul: transfer masasinin bekleyen anlasmasina cevirir (gelen oyuncu ikna edilir, sonra imza). */
+ 
 export function kabulEt(lig, kurallar, no) {
   const k = al_(lig, no); if (!k) return { tamam: false, sebep: 'Bu teklif artık yok.' }; if (lig.bekleyenAnlasma && lig.bekleyenAnlasma.hafta === hafta(lig)) return { tamam: false, sebep: 'Önce imza bekleyen öbür anlaşmanı bitir.' };
   const s = gecersizMi(lig, kurallar, k); if (s) { k.durum = 'cekildi'; k.sebep = s; return { tamam: false, sebep: s }; }
@@ -99,10 +95,10 @@ export function kabulEt(lig, kurallar, no) {
 }
 export function reddet(lig, no) { const k = al_(lig, no); if (!k) return false; k.durum = 'red'; return true; }
 
-/* ───────────────────────── SINAMA ───────────────────────── */
+ 
 export async function gelenTeklifSinamasi() {
-  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=1797972897'), TM = await import('./transfer-masasi.js?v=1797972897'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
-  kur.transfer.yapayTeklif = true;   // aşağıdaki sınamalar teklif DÜZENEĞİNİ ölçer; varsayılan (kapalı) ayrıca ölçülür ↓
+  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=95791071350724'), TM = await import('./transfer-masasi.js?v=95791071350724'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
+  kur.transfer.yapayTeklif = true;    
   const M = ['KL', 'KL', 'STP', 'STP', 'STP', 'STP', 'SLB', 'SGB', 'SLB', 'DOS', 'DOS', 'OS', 'OS', 'OOS', 'SLK', 'SGK', 'SNT', 'SNT'], takim = (id, r, n = 18) => ({ id, ad: id, kasa: 60, kullanici: id === 'ben', kadro: M.slice(0, n).map((m, i) => ({ id: id + i, ad: id + ' ' + i, mevki: m, reyting: r + (i % 5), yas: 24 + (i % 6), deger: 3, ulke: 'U' + i, kulup: 'K' + i })) });
   const lig = (h = 0, tk = 1) => ({ kurulus: 'x' + tk, sezon: '2026-27', oynananHafta: h, fikstur: Array(34).fill({ maclar: [] }), sonuclar: [], takimlar: [takim('ben', 80), takim('r', 72), takim('q', 70), takim('z', 74, 17)] });
   { const v = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR)), x = lig(); ok('16 Ara kararı: varsayılan kuralda bot teklif GÖNDERMEZ', v.transfer.yapayTeklif === false && gelenTeklifleriIsle(x, v).yeni.length === 0 && !(x.gelenTeklif.l || []).length);

@@ -1,30 +1,30 @@
-// MERKEZ — onayli ana ekran (tasarim-yeni-arayuz.html, kullanici 23 Kas 2026: "aynen bu tarzimiz guzel"). 24 Kasim 2026.
-//
-// NEDEN: tasarimin yalniz UST MENUSU baglanmisti; Merkez sayfasi "odak bitince" diye ertelenip unutulmustu. Kullanici gordu.
-// DUZEN: gelen kutusu | siradaki mac + hafta karari | tam puan tablosu + kasa, altta kadronun yildizlari.
-// KURAL: HICBIR SAYI URETILMEZ. Veriyi uygulama.js verir (motorun kendi islevleri); kayitta yoksa satir CIZILMEZ ya da sebebi yazilir.
-// EKRAN METNINDE KESME ISARETI YOK.
+ 
+ 
+ 
+ 
+ 
+ 
 
-import { sezonKasaSatirlari } from './lig.js?v=1797972897';
-import { soyunmaHaritasi, haritaCumlesi } from './soyunma-haritasi.js?v=1797972897';
-import { yuzSvg } from './duygu.js?v=1797972897';
-import { kacis, hexRgb, karsitlikOrani } from './kabuk.js?v=1797972897';
+import { sezonKasaSatirlari } from './lig.js?v=95791071350724';
+import { soyunmaHaritasi, haritaCumlesi } from './soyunma-haritasi.js?v=95791071350724';
+import { yuzSvg } from './duygu.js?v=95791071350724';
+import { kacis, hexRgb, karsitlikOrani } from './kabuk.js?v=95791071350724';
 
-/* Ileti turu -> etiket + renk belirteci (css/merkez.css). */
+ 
 export const ILETI_TURU = {
   mac: ['Maç', 'yesil'], sakatlik: ['Sağlık', 'amber'], iyilesme: ['Sağlık', 'yesil'], ceza: ['Disiplin', 'kirmizi'],
   kasa: ['Mali', 'mavi'], borc: ['Mali', 'kirmizi'], odul: ['Lig', 'mor'], transfer: ['Transfer', 'mavi'], veda: ['Sezon arası', 'mavi'], ayin: ['Lig', 'mor'], olay: ['Kulüp', 'amber'],
 };
-const KUTU_GOSTER = 3;   // 28 Kas BU HAFTA: ilk 3 ileti, gerisi Tumu (N)
+const KUTU_GOSTER = 3;    
 
 const hex = c => '#' + c.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
-/** Takimin GORUNUR tonu: beyaza/siyaha yakin ilk renk yerine canli olani (hero gecisi icin sus, yazi degil). */
+ 
 export function kulupTonu(r1, r2) {
   const c = [r1, r2].map(x => hexRgb(x)), doy = x => x ? Math.max(...x) - Math.min(...x) : -1;
   const en = doy(c[0]) >= 40 || doy(c[0]) >= doy(c[1]) ? c[0] : c[1];
   return en ? hex(en) : '#33404b';
 }
-/** YAZI icin okunur kulup vurgusu: zemine karsi en az 4,5. Once iki kulup rengi, olmazsa acilir/koyulur. @returns {{vurgu, yazi}} */
+ 
 export function okunurVurgu(r1, r2, zemin) {
   const z = Array.isArray(zemin) ? zemin : [21, 25, 32], ad = [r1, r2].map(x => hexRgb(x)).filter(Boolean);
   let c = ad.find(x => karsitlikOrani(x, z) >= 4.5);
@@ -38,14 +38,14 @@ export function okunurVurgu(r1, r2, zemin) {
   return { vurgu: hex(v), yazi: karsitlikOrani(v, [12, 14, 18]) >= karsitlikOrani(v, [255, 255, 255]) ? '#0c0e12' : '#ffffff' };
 }
 
-/** Son n macin sonucu, ESKIDEN YENIYE (en yenisi sagda). */
+ 
 export function form(lig, id, n) {
   return ((lig && lig.sonuclar) || []).filter(m => m && (m.ev === id || m.dep === id))
     .slice().sort((a, b) => (Number(a.hafta) || 0) - (Number(b.hafta) || 0)).slice(-(n || 5))
     .map(m => { const b = m.ev === id ? m.evGol : m.depGol, r = m.ev === id ? m.depGol : m.evGol; return b > r ? 'G' : b === r ? 'B' : 'M'; });
 }
 
-/** Bu sezon iki takimin SON oynadigi mac (yoksa null). */
+ 
 export function sonKarsilasma(lig, a, b) {
   const m = ((lig && lig.sonuclar) || []).filter(x => x && ((x.ev === a && x.dep === b) || (x.ev === b && x.dep === a)))
     .sort((x, y) => (Number(x.hafta) || 0) - (Number(y.hafta) || 0)).pop();
@@ -53,15 +53,15 @@ export function sonKarsilasma(lig, a, b) {
   return { hafta: m.hafta, benim: m.ev === a ? m.evGol : m.depGol, onun: m.ev === a ? m.depGol : m.evGol };
 }
 
-/** Bu sezonun net kasa degisimi: kasaDefterinde bu sezon oynanan haftalarin netleri. Defter kisaysa null (uydurulmaz). */
+ 
 export function sezonNeti(lig, id) {
-  const l = sezonKasaSatirlari(lig); if (!l) return null;   // DENETIM 2: gecen sezonun haftalari karismasin
+  const l = sezonKasaSatirlari(lig); if (!l) return null;    
   let t = 0;
   for (const h of l) { const x = ((h && h.hareket) || []).find(y => y && y.takim === id); if (!x || !Number.isFinite(Number(x.net))) return null; t += Number(x.net); }
   return Math.round(t * 1000) / 1000;
 }
 
-/** Siradaki hafta: { durum: 'ligYok' | 'bitti' | 'bay' | 'bozuk' | 'var', hafta, mac, evde } */
+ 
 export function siradaki(lig) {
   if (!lig || !Array.isArray(lig.fikstur) || !lig.fikstur.length) return { durum: 'ligYok' };
   const i = Number(lig.oynananHafta) || 0;
@@ -78,7 +78,7 @@ const bas = (ad, git, gitAd, hedef) => '<header class="mk-bas"><h2>' + kacis(ad)
 const dugme = (ad, git, hedef, sinif) => '<button type="button" class="mk-dugme' + (sinif ? ' ' + sinif : '') + '" data-mk-git="' + kacis(git) + '"' + (hedef ? ' data-mk-hedef="' + kacis(hedef) + '"' : '') + '>' + kacis(ad) + '</button>';
 const bos = t => '<p class="mk-bos">' + kacis(t) + '</p>';
 
-/* 28 Kas BU HAFTA: Hafta karari (ust) ve gelen kutusu TEK blokta (FM26 Portal dersi: ana sayfa + gelen kutusu birlesik; arastirma ARAYUZ-TASARIM-OZETI-28KAS.md). */
+ 
 function kutuHtml(g, ust) {
   if (!g.lig) return '<section class="mk-kart mk-kutu" aria-label="Bu hafta">' + bas('Bu hafta') + (ust || '') + bos('Lig kurulunca haftanın olayları buraya düşer.') + '</section>';
   const liste = g.kutu || [], goster = g.tumKutu ? liste : liste.slice(0, KUTU_GOSTER), simdi = Number(g.lig.oynananHafta) || 0;
@@ -93,13 +93,13 @@ function kutuHtml(g, ust) {
       }).join('') + '</ul>' : bos('Gelen kutusu boş. Devam dedikçe haftanın olayları buraya düşer.')) + '</section>';
 }
 
-/** Tek buyuk eylem: ust cubuktaki Devam ile AYNI is (onu tiklar); Devam kapaliysa o da kapali. */
+ 
 const devamDugmesi = ad => '<button type="button" class="mk-buyuk" data-mk-devam="1">' + ad + '<i aria-hidden="true">›</i></button>';
 
 function heroHtml(g) {
   const s = g.siradaki, kulup = (t, ad, alt) => '<div class="mk-taraf"><div class="mk-arma">' + g.arma(t, 58) + '</div><b>' + kacis(ad) + '</b><small>' + kacis(alt) + '</small></div>';
   const sira = id => (g.tablo || []).findIndex(x => x && x.id === id), satir = id => (g.tablo || [])[sira(id)] || null;
-  /* 28 Kas (A1 kusur avi): hic mac oynanmamisken tablo esit puanda alfabetik siralidir; '7. sıra' yaniltiyordu. Ilk mactan once sira yazilmaz (uygulama.js LIG-EKRAN-4 ile ayni kural: O > 0). */
+   
   const alt = id => { const r = satir(id); return r ? (Number(r.O) > 0 ? (sira(id) + 1) + '. sıra · ' + r.P + ' puan' : 'Sezon başı') : ''; };
   const sar = (rozet, bilgi, govde, stil) => '<section class="mk-kart mk-hero" aria-label="Sıradaki maç"' + (stil || '') + '><div class="mk-hero-ust"><span class="mk-rozet">' + kacis(rozet) + '</span><span class="mk-bilgi">' + kacis(bilgi) + '</span></div><h2 class="mk-baslik">' + kacis(sahneBasligi(g)) + '</h2>' + govde + '</section>';
   const ben = g.ben || g.takim || {};
@@ -129,24 +129,24 @@ function heroHtml(g) {
 
 function kararHtml(g) {
   const gv = (g.gorevler || []).slice(), ilk = gv[0] && gv[0].aciliyet === 'kritik' && g.siradaki.durum !== 'bitti' ? gv.shift() : null, k = g.karar || null;
-  /* 28 Kas: ilk 3 gorev sahnede balon olarak zaten var (balonlar); burada yalniz balona sigmayanlar listelenir (gorev kaybolmaz, iki kez yazilmaz). */
+   
   const balonda = new Set((g.gorevler || []).slice(0, 3)), kalanGv = gv.filter(x => !balonda.has(x));
-  /* 28 Kas SADELESTIRME (ekran denetimi): 'Maça git' yalniz Lig sayfasini aciyordu, sahnedeki 'Maça çık' haftayi oynatiyor; ayni ekranda iki birincil eylem kalkti. */
+   
   const AD = { squad: ['Kadroyu hazırla', 'kadro'], season: ['Sezon özetini aç', 'lig'] };
   const ana = ilk ? { b: ilk.baslik, p: ilk.alt, d: ilk.eylem ? [ilk.eylem, ilk.sayfa, ilk.hedef] : ilk.sayfa === 'kadro' ? ['Dizilişe git', 'kadro'] : ilk.sayfa === 'baskan' ? ['Başkanlık', 'baskan', 'ligKurKart'] : ilk.sayfa === 'lig' ? ['Lig ekranı', 'lig'] : ['Aç', ilk.sayfa] }
     : g.siradaki.durum === 'bay' ? { b: 'Bu hafta maçın yok', p: 'BAY haftası: Devam dediğinde diğer maçlar oynanır, oyuncuların dinlenir.', d: null }
     : k && k.title && g.lig ? { b: k.title, p: k.body, d: AD[k.action] || null } : { b: 'Bekleyen iş yok', p: 'Maça hazırsın.', d: null };
   const gun = (ust, altMetin, bugun) => '<div class="mk-gun' + (bugun ? ' bugun' : '') + '"><small>' + kacis(ust) + '</small><b>' + kacis(altMetin) + '</b></div>';
-  return '<div class="mk-karar" role="group" aria-label="Hafta kararı">'   /* 28 Kas: ayri kart degil, Bu hafta blogunun ustu; olmayan 'Hafta programi' baglantisi kalkti */
+  return '<div class="mk-karar" role="group" aria-label="Hafta kararı">'    
     + '<div class="mk-karar-ana"><div class="mk-ikon">' + OK + '</div><div class="mk-karar-yazi"><b>' + kacis(ana.b) + '</b><p>' + kacis(ana.p || '') + '</p></div>' + (ana.d ? dugme(ana.d[0], ana.d[1], ana.d[2], 'birincil') : '') + '</div>'
     + (kalanGv.length ? '<ul class="mk-gorevler">' + kalanGv.map(x => '<li><button type="button" class="mk-gorev ' + kacis(x.aciliyet) + '" data-mk-git="' + kacis(x.sayfa) + '"' + (x.hedef ? ' data-mk-hedef="' + kacis(x.hedef) + '"' : '') + '><span class="ds-live-only">' + (x.aciliyet === 'kritik' ? 'Acil: ' : 'Uyarı: ') + '</span><b>' + kacis(x.baslik) + '</b><span class="ds-live-only">. </span><small>' + kacis(x.alt) + '</small></button></li>').join('') + '</ul>' : '')
-    + '</div>';   /* 28 Kas: program izgarasi (balonlarla ayni) ve haftanin butun maclari (Lig > Siradaki Mac) Merkez'den kalkti */
+    + '</div>';    
 }
 
 function tabloHtml(g) {
   const t = g.tablo || [];
   let l = t.map((r, i) => [r, i]);
-  /* 28 Kas SADE MERKEZ 2: mini tablo, kendi siran ile 2 ust ve 2 alt (5 satir); tamami Lig > Puan durumu. */
+   
   if (l.length > 5) { const i = Math.max(0, t.findIndex(x => x.id === 'ben')), b = Math.max(0, Math.min(i - 2, l.length - 5)); l = l.slice(b, b + 5); }
   return '<section class="mk-kart mk-tablo" aria-label="Puan durumu">' + bas('Puan durumu', g.lig ? 'lig' : '', 'Tam tablo', 'puan')
     + (l.length ? '<table><thead><tr><th scope="col" aria-label="Sıra">#</th><th scope="col">Takım</th><th scope="col" aria-label="Oynanan">O</th><th scope="col" aria-label="Galibiyet">G</th><th scope="col" aria-label="Beraberlik">B</th><th scope="col" aria-label="Mağlubiyet">M</th><th scope="col" aria-label="Averaj">AV</th><th scope="col" aria-label="Puan">P</th></tr></thead><tbody>'
@@ -155,29 +155,29 @@ function tabloHtml(g) {
 }
 
 function kasaHtml(g) {
-  const k = g.kasa || {};   /* 28 Kas: son 5 mac formu kasada da yaziliyordu (sahnedeki cip yeterli) */
+  const k = g.kasa || {};    
   const sr = (a, b) => '<div class="mk-satir"><span>' + kacis(a) + '</span><span>' + kacis(b) + '</span></div>';
   if (!g.lig) return '<section class="mk-kart mk-kasa" aria-label="Kasa">' + bas('Kasa') + bos('Lig kurulunca kasan burada görünür.') + '</section>';
   if (!k.acik) return '<section class="mk-kart mk-kasa" aria-label="Kasa">' + bas('Kasa') + bos(k.kapali === false ? 'Kasa kaydı henüz yok; ilk hafta oynanınca oluşur.' : 'Bu ligde para kapalı.') + '</section>';
   return '<section class="mk-kart mk-kasa" aria-label="Kasa">' + bas('Kasa', 'lig', 'Ayrıntı', 'kasaOzet') + '<div class="mk-rakam">' + kacis(k.metin) + '</div>'
     + (k.net === null || k.net === undefined ? '' : '<div class="mk-degisim ' + (k.net < 0 ? 'mk-eks' : k.net > 0 ? 'mk-art' : '') + '">' + (k.net < 0 ? '▼ ' : k.net > 0 ? '▲ ' : '') + kacis(g.para(Math.abs(k.net))) + ' · bu sezon maç geliri eksi maaş</div>')
     + '<details class="mk-ac"><summary>Gelir ve gider</summary>' + (k.yuk === null || k.yuk === undefined ? '' : '<div class="mk-cubuk" role="img" aria-label="Geçen hafta gelir ' + kacis(k.gelir) + ', gider ' + kacis(k.gider) + '"><i' + (k.yuk > 100 ? ' class="asti"' : '') + ' style="width:' + Math.max(0, Math.min(100, k.yuk)) + '%"></i></div>' + sr('Geçen hafta gelir', k.gelir) + sr('Geçen hafta gider', k.gider))
-    + (k.maas ? sr('Haftalık maaş', k.maas) : '') + sr('Harcanabilir', k.harcanabilir) + '</details></section>';   /* 28 Kas SADE MERKEZ 2 */
+    + (k.maas ? sr('Haftalık maaş', k.maas) : '') + sr('Harcanabilir', k.harcanabilir) + '</details></section>';    
 }
 
 
 
-/** Soyunma odasi: takim havasi + ilgilenilmesi gereken oyuncular (duygu.js; sayi uretilmez). */
+ 
 function soyunmaHtml(g) {
   const h = g.hava; if (!h || !h.oyuncular.length) return '';
   const kisi = x => '<li class="mk-t-' + x.duygu.ton + '"><span class="mk-yuz-buyuk">' + yuzSvg(x.duygu.yuz, 30) + '</span><span class="mk-duygu-yazi"><b>' + kacis(x.oyuncu.ad) + ' <i>' + kacis(x.duygu.ad) + '</i></b><small>' + kacis(x.duygu.nedenler[0]) + (x.duygu.oneri ? ' <em>' + kacis(x.duygu.oneri) + '</em>' : '') + '</small></span></li>';
   const kotu = h.oyuncular.filter(x => x.duygu.ton === 'kotu').slice(0, 4), iyi = h.oyuncular.filter(x => x.duygu.ton === 'iyi').slice(0, Math.max(2, 6 - kotu.length)), l = kotu.concat(iyi);
   return '<section class="mk-kart mk-soyunma" aria-label="Soyunma odası">' + bas('Soyunma odası', 'kadro', 'Kadrom', 'kadromKart') + '<div class="mk-hava"><b class="mk-t-' + h.ton + '">' + kacis(h.baslik) + '</b><span>' + (h.ortMoral === null ? '' : 'Ortalama moral ' + String(h.ortMoral).replace('.', ',') + ' · ') + h.iyi + ' iyi, ' + h.orta + ' sakin, ' + h.kotu + ' keyifsiz</span><div class="mk-hava-cubuk" role="img" aria-label="' + h.iyi + ' iyi, ' + h.orta + ' sakin, ' + h.kotu + ' keyifsiz oyuncu"><i class="iyi" style="flex:' + h.iyi + '"></i><i class="orta" style="flex:' + h.orta + '"></i><i class="kotu" style="flex:' + h.kotu + '"></i></div></div>'
-    + '<details class="mk-ac"><summary>Oyuncuların durumu</summary>' + ((x => x ? '<p class="mk-harita">' + kacis(x) + '</p>' : '')((() => { try { return haritaCumlesi(soyunmaHaritasi(g.lig, 'ben')); } catch (e) { return ''; } })()))   // DERINLIK 9: kidem, yas kusagi, ortaklik
-    + (l.length ? '<ul class="mk-duygular">' + l.map(kisi).join('') + '</ul>' : '') + '</details></section>';   /* 28 Kas SADE MERKEZ 2: liste dokununca acilir */
+    + '<details class="mk-ac"><summary>Oyuncuların durumu</summary>' + ((x => x ? '<p class="mk-harita">' + kacis(x) + '</p>' : '')((() => { try { return haritaCumlesi(soyunmaHaritasi(g.lig, 'ben')); } catch (e) { return ''; } })()))    
+    + (l.length ? '<ul class="mk-duygular">' + l.map(kisi).join('') + '</ul>' : '') + '</details></section>';    
 }
 
-/** Sahnenin dev basligi: kayittan (sira, zirve, seri); uydurma olay yok. */
+ 
 export function sahneBasligi(g) {
   const s = g.siradaki; if (s.durum === 'ligYok') return 'Kulübün seni bekliyor';
   if (s.durum === 'bitti') return 'Sezon bitti'; if (s.durum === 'bay') return 'Bu hafta dinleniyoruz'; if (s.durum !== 'var') return 'Sıradaki hafta';
@@ -189,12 +189,12 @@ export function sahneBasligi(g) {
 const BALON = { kritik: 'var(--t-kotu)', uyari: 'var(--t-orta)' };
 const SIMGE = { top: '<circle cx="12" cy="12" r="9"/><path d="m12 7 4.2 3-1.6 5H9.4L7.8 10z"/>', guc: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>', kutu: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>' };
 const svg24 = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
-/** Gorev baloncuklari (en cok 3): once kritik/uyari gorevler, sonra keyifsiz oyuncu, bos antrenman, okunmamis ileti. Hepsi gercek durum. */
+ 
 export function balonlar(g) { return balonListesi(g).slice(0, 3); }
-/** Sinirsiz liste: ana ekran ilk ucunu, mac oncesi penceresi (gecis.js) hepsini gosterir. */
+ 
 export function balonListesi(g) {
   const l = (g.gorevler || []).map(x => ({ ton: x.aciliyet, o: BALON[x.aciliyet] || 'var(--t-odak)', s: svg24(SIMGE.top), b: x.baslik, p: x.alt, git: x.sayfa, hedef: x.hedef || (x.sayfa === 'baskan' ? 'ligKurKart' : '') }));
-  const k = g.hava && g.hava.oyuncular.find(x => x.duygu.ton === 'kotu'); if (k) l.push({ o: 'var(--t-mor)', s: yuzSvg(k.duygu.yuz, 26), b: k.oyuncu.ad + (k.duygu.ad ? ' · ' + k.duygu.ad : ''), p: k.duygu.nedenler[0], git: 'kadro', hedef: 'kadromKart' });   /* 28 Kas aksam: balon neden keyifsiz oldugunu soyluyor ama keyifsiz oldugunu soylemiyordu */
+  const k = g.hava && g.hava.oyuncular.find(x => x.duygu.ton === 'kotu'); if (k) l.push({ o: 'var(--t-mor)', s: yuzSvg(k.duygu.yuz, 26), b: k.oyuncu.ad + (k.duygu.ad ? ' · ' + k.duygu.ad : ''), p: k.duygu.nedenler[0], git: 'kadro', hedef: 'kadromKart' });    
   const an = (g.gunler || []).find(x => x[0] === 'Antrenman'); if (an && /^0 /.test(an[1])) l.push({ o: 'var(--t-orta)', s: svg24(SIMGE.guc), b: 'Antrenman boş', p: an[1] + ' kullanıldı', git: 'kadro', hedef: 'antrenmanKart' });
   if (g.yeni) l.push({ o: 'var(--t-odak)', s: svg24(SIMGE.kutu), b: g.yeni + ' yeni haber', p: 'Aşağıda, Bu hafta bölümünde', git: '', hedef: 'mkKutu' });
   return l;
@@ -202,23 +202,21 @@ export function balonListesi(g) {
 function sahneHtml(g) {
   return '<div class="mk-sahne"><div class="mk-tribun" aria-hidden="true"></div><div class="mk-cim" aria-hidden="true"></div>' + [['#FF8A98', 24, 22, 0], ['#FF8A98', 37, 12, -3], ['#C0A5FF', 62, 24, -2], ['#C0A5FF', 76, 13, -5]].map(x => '<i class="mk-isik" aria-hidden="true" style="--i:' + x[0] + ';left:' + x[1] + '%;bottom:' + x[2] + '%;animation-delay:' + x[3] + 's"></i>').join('')
     + '<div class="mk-balonlar">' + balonlar(g).map(x => '<button type="button" class="mk-balon" data-mk-git="' + kacis(x.git) + '"' + (x.hedef ? ' data-mk-hedef="' + kacis(x.hedef) + '"' : '') + '><span class="o" style="--o:' + x.o + '" aria-hidden="true">' + x.s + '</span><span><b>' + kacis(x.b) + '</b><small>' + kacis(x.p) + '</small></span></button>').join('') + '</div>'
-    + heroHtml(g) + tabloHtml(g) + '</div>';   /* 28 Kas SADE MERKEZ 2: Kadronun yildizlari Merkez'den kalkti (Kadro > Kadrom) */
+    + heroHtml(g) + tabloHtml(g) + '</div>';    
 }
 
-/** Butun sayfanin HTMLi (yan etkisiz; sinama bunu cagirir). */
-/* 28 Kas KULUP DURUMU: kasa ve soyunma odasi tek kartta (iki cerceve, iki baslik yerine bir kart; ayrintilar acilir). Ic bloklar sinif adlarini korur. */
-/* SEZON ILERLEMESI (K-DL16 B, kullanici karari 28 Kas; arastirma ARASTIRMA-ARAYUZ-KARAR-28KAS kural 10: maclar arasinda dolan
-   ilerleme gostergesi + tek sezon hedefi). Yeni kart ACILMAZ (Merkez en cok 6 kutu): Kulup durumu kartinin basinda durur.
-   Hedef = sezon basinda BIR KEZ yazilan beklenti (beklenti.js, lig.beklenti.puan.ben, ayni sezon). Yoksa hedef satiri YAZILMAZ.
-   ODUL YOK: K-DL16 B kesin odul henuz kural degil; uydurulmaz. */
+ 
+ 
+
+
 export function sezonHtml(g) {
   const L = g && g.lig;
   if (!L || !Array.isArray(L.fikstur) || !L.fikstur.length) return '';
   const top = L.fikstur.length, oyn = Math.max(0, Math.min(top, Number(L.oynananHafta) || 0)), kalan = top - oyn, yuzde = Math.round(100 * oyn / top);
   const bk = L.beklenti && L.beklenti.sezon === L.sezon && L.beklenti.puan ? Number(L.beklenti.puan.ben) : NaN;
   const satir = (g.tablo || []).find(r => r && r.id === 'ben'), P = satir ? Number(satir.P) : NaN;
-  /* Hedef ilk mac oynanirken yazilir (uygulama.js: haftayi oynat -> sezonBeklentisiniKur). Merkez onu ONCEDEN hesaplamaz: transferden
-     once hesaplanirsa eski kadroya gore kalir. 0. haftada bunu soyler; sayi uydurmaz. */
+  
+
   const hedef = Number.isFinite(bk) ? '<p class="mk-sezon-hedef">Sezon hedefi <b>' + Math.round(bk) + ' puan</b>' + (Number.isFinite(P) ? ' · şu an ' + P : '') + '</p>'
     : oyn === 0 ? '<p class="mk-sezon-hedef">Sezon hedefi ilk maçla belirlenir (kadronun gücüne göre).</p>' : '';
   return '<div class="mk-sezon"><p class="mk-sezon-ust"><b>Hafta ' + oyn + ' / ' + top + '</b><span>' + (kalan ? kalan + ' hafta kaldı' : 'Sezon bitti') + '</span></p>'
@@ -237,12 +235,12 @@ export function merkezHtml(g) {
 export function merkeziCiz(kap, g) {
   if (!kap) return false;
   const h = merkezHtml(g);
-  if (kap.__mk === h) return false;                // ayni icerik: odak ve kaydirma bozulmaz
+  if (kap.__mk === h) return false;                 
   kap.__mk = h; kap.innerHTML = h;
   return true;
 }
 
-/* ───────────────────────── SINAMA ───────────────────────── */
+ 
 export function merkezSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
@@ -285,7 +283,7 @@ export function merkezSinamasi() {
   ok('sahne basligi kayittan: zirve, lider, son mac, bay, lig yok, sezon bitti', bg({}) === 'Zirve maçı' && bg({ tablo: [g.tablo[0], g.tablo[2], g.tablo[1], g.tablo[3]] }) === 'Lidere karşı büyük maç' && bg({ siradaki: { durum: 'bay' } }) === 'Bu hafta dinleniyoruz' && bg({ siradaki: { durum: 'ligYok' } }) === 'Kulübün seni bekliyor' && bg({ siradaki: { durum: 'bitti' } }) === 'Sezon bitti' && bg({ lig: L }) === 'Sezonun son maçı', bg({}));
   ok('gorev baloncugu en cok 3; sirayla kritik, keyifsiz oyuncu, bos antrenman, haber; hicbiri yoksa bos', balonlar(Object.assign({}, g, { gorevler: [{ aciliyet: 'kritik', baslik: 'İlk 11 eksik', alt: 'x', sayfa: 'kadro' }], gunler: [['Antrenman', '0 / 3 seans']], yeni: 4, hava: { oyuncular: [{ oyuncu: { ad: 'K' }, duygu: { ton: 'kotu', yuz: 'uzgun', nedenler: ['n'] } }] } })).map(x => x.b).join() === 'İlk 11 eksik,K,Antrenman boş' && balonlar({ gorevler: [], gunler: [] }).length === 0);
   ok('tek buyuk eylem var ve Devam ile ayni isi yapar', d.querySelectorAll('.mk-buyuk[data-mk-devam]').length === 1 && /Maça çık/.test(d.querySelector('.mk-buyuk').textContent));
-  { /* K-DL16 B sezon karti (elle): fikstur 4, oynanan 3 -> Hafta 3 / 4, 1 hafta kaldi, cubuk %75; beklenti 6,4 -> hedef 6 puan, su an 4 */
+  {  
     const sz = document.createElement('div'); sz.innerHTML = sezonHtml(g);
     const bk = document.createElement('div'); bk.innerHTML = sezonHtml(Object.assign({}, g, { lig: Object.assign({}, L, { beklenti: { sezon: '2026-27', puan: { ben: 6.4 } } }) }));
     const eski = sezonHtml(Object.assign({}, g, { lig: Object.assign({}, L, { beklenti: { sezon: '2025-26', puan: { ben: 9 } } }) }));

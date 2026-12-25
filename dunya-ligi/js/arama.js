@@ -1,15 +1,15 @@
-// ARAMA KAPISI (24 Kasim 2026 aksam) — oyuncu / kulup aramasinin TEK yolu.
-//
-// OLCULDU (50.034 oyuncu): eski arama metni toLocaleLowerCase('tr') ile kuculturdu; Turkcede I -> ı oldugu icin "ivan" yazinca
-// 368 eslesmeden yalniz 22'si, "ibrahim" 158'den 9'u, "odegaard" ve "modric" 0 cikiyordu. Telefonda herkes kucuk ve aksansiz yazar.
-// Ayrica her tusta 50.034 metin yeniden kuruluyordu (masaustunde 76 ms, telefonda 4-6 kati).
-//
-// Anahtar: kucuk harf (I ve İ -> i), aksansiz, ozel harfler acilir (ø->o, ł->l, ß->ss, æ->ae ...). Iki tarafa da AYNI islem uygulanir.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 
 const OZEL = { 'ı': 'i', 'ø': 'o', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'þ': 'th', 'ŋ': 'n', 'ə': 'e', '’': '', '‘': '', "'": '', '‑': '-' };
 const DUZ = /^[a-z0-9 .\-]*$/;
 
-/** Metni arama anahtarina cevirir. */
+ 
 export function aramaAnahtari(metin) {
   let s = String(metin == null ? '' : metin).replace(/[Iİ]/g, 'i').toLowerCase();
   if (DUZ.test(s)) return s;
@@ -20,7 +20,7 @@ export function aramaAnahtari(metin) {
 }
 
 const onbellek = new WeakMap();
-/** Oyuncunun arama metni (ad + kulup); bir kez kurulur. Ad ya da kulup degisirse yeniden kurulur. */
+ 
 export function oyuncuMetni(o) {
   const ham = (o.ad || '') + ' ' + (o.kulup || '');
   const k = onbellek.get(o);
@@ -30,20 +30,20 @@ export function oyuncuMetni(o) {
   return m;
 }
 
-/** Sorgudan oyuncu suzgeci uretir. Bos sorgu = null (suzgec yok). Birden cok sozcuk: HEPSI gecmeli, sira onemli degil. */
+ 
 export function oyuncuSuzgeci(sorgu) {
   const parca = aramaAnahtari(sorgu).split(/\s+/).filter(Boolean);
   if (!parca.length) return null;
   return o => { const m = oyuncuMetni(o); for (const p of parca) if (!m.includes(p)) return false; return true; };
 }
 
-/** Yazarken her tusta degil, duraklayinca calistir. */
+ 
 export function gecikmeli(f, ms) {
   let z = null;
   return function () { clearTimeout(z); z = setTimeout(() => { z = null; f(); }, ms || 140); };
 }
 
-/** Acilistan sonra bos zamanda anahtarlari kurar (ilk arama takilmasin). */
+ 
 export function aramayiIsit(oyuncular) {
   let i = 0;
   const is = son => { const bit = (son && son.timeRemaining) ? () => son.timeRemaining() > 4 : (() => { const t = performance.now(); return () => performance.now() - t < 8; })();
@@ -53,7 +53,7 @@ export function aramayiIsit(oyuncular) {
   sira();
 }
 
-/* ───────────────────────── SINAMA ───────────────────────── */
+ 
 export function aramaSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });

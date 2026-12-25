@@ -1,67 +1,47 @@
-/* ══════════════════════════════════════════════════════════════════════════
-   MOTOR-2 — OYUNCU OYUNCU MAC (25 Kas 2026)
-   Kullanici: "maçın daha derin ayrıntıları çok önemli, bu çok basit olmuş";
-   "her oyuncunun hareketleri çalışılmalı, analizler, sakatlıklar, kartlar,
-   kazanma zamanları"; "gerçek bir dünya yapıyoruz".
 
-   NASIL CALISIR (iki kural)
-   1) SONUC KALIBRESI KORUNUR. Takim beklentisi (lambda) eskisi gibi guclerden
-      gelir (simulasyon.js). Her saniye takimin hesabina lambda payi BIRIKIR;
-      top o takima gecince bu pay sut olasiligina cevrilir ve hesaptan duser.
-      Boylece kac hucum olursa olsun beklenen toplam lambda kalir.
-   2) HER SAYI OLAYDAN SAYILIR. Pas, sut, kart, degisiklik, sakatlik hepsi
-      adi, dakikasi, yeri belli olaydir; oyuncu ve takim istatistigi olay
-      listesinden toplanir (mac2Sinamasi bunu dogrular). Uydurma alan yok.
 
-   SAYILAR: SAYI2 hedefleri ARASTIRMA-SIM-S01..S15 dosyalarindan (kaynakli).
-   "kaynak yok" yazan satir olculmus hedef DEGIL, yerlesim varsayimidir.
 
-   Bu modul DOM'a dokunmaz, kayda yazmaz. Ayni tohum ayni maci verir.
-   EKRAN METNINDE KESME ISARETI YOK.
-   ══════════════════════════════════════════════════════════════════════════ */
-
-import { gecKati, GEC_DK } from './oyun-stili.js?v=1797972897';
-import { planTemizle, siradakiKural } from './mac-plani.js?v=1797972897';
-import { uretec, tohumla } from './simulasyon.js?v=1797972897';
-import { egilimCarpani, kafaCarpani } from './oyuncu-egilim.js?v=1797972897';
+import { gecKati, GEC_DK } from './oyun-stili.js?v=95791071350724';
+import { planTemizle, siradakiKural } from './mac-plani.js?v=95791071350724';
+import { uretec, tohumla } from './simulasyon.js?v=95791071350724';
+import { egilimCarpani, kafaCarpani } from './oyuncu-egilim.js?v=95791071350724';
 
 export const BOY = 105, EN = 68;
 
 export const SAYI2 = {
-  hucumPas: 2.95,          // hucum basina basarili pas (takim basina ~456 pas, %82; S03/S04)
-  sutTakim: 13.2,         // takim basina sut (S02: iki takim 24,0-27,6)
-  xgOrt: 0.0998,           // sut basina beklenen gol (S02: gol/sut %10,3-11,9)
-  golKat: 1.0,            // motor-1 ile esitleme carpani (olculerek)
+  hucumPas: 2.95,           
+  sutTakim: 13.2,          
+  xgOrt: 0.0998,            
+  golKat: 1.0,             
   kaleciEtkisi: 160,
-  penaltiMac: 0.32, penaltiXg: 0.82,           // S11 0,22-0,28; S10 %79-82; G-274/277: 0,305/0,79 penalti golu payini 0,065-0,069 veriyordu (PL 4 sezon 0,081)
-  kendiKalesine: 0.028,   // gollerin payi (S02 eski dosya %2-4)
-  asistli: 0.74,          // acik oyun gollerinde asist payi (DEV/BOSLUK-ASIST)
-  kafaKutu: 0.20,         // ceza sahasi ici sutlarda kafa payi (S02: 4,0 kafa sutu / mac)
-  faulTakim: 11.6,        // S11/S04 20,9-27,0 iki takim
+  penaltiMac: 0.32, penaltiXg: 0.82,            
+  kendiKalesine: 0.028,    
+  asistli: 0.74,           
+  kafaKutu: 0.20,          
+  faulTakim: 11.6,         
   nuksAyni: 0.85,
-  sakatRiskKat: 0.9,      // lig riskleri verilince: 0,40 (kural, 90 dk) x 0,9 = 0,36; uzatma suresiyle macta ~0,40
-  sakatTakim: 0.36,       // mac ici, takim basina (S08 23,8/1000 sa x 16,5 sa)
-  degisim: [65, 77, 85], degisimSs: [7, 7, 5], degisimSayi: 4.26,   // S09
-  kartOrani: 4.35, kartZamanEgimi: 1.3, kirmiziOrani: 0.0704, ikinciSariOrani: 0.24,   /* G-273: oyunda bu iki sayi motor2-kopru.js katlarindan gelir (kurallar x .88 / x 1,6); burasi yalniz kopru disi cagri icin, kopruyle AYNI tutulur */
+  sakatRiskKat: 0.9,       
+  sakatTakim: 0.36,        
+  degisim: [65, 77, 85], degisimSs: [7, 7, 5], degisimSayi: 4.26,    
+  kartOrani: 4.35, kartZamanEgimi: 1.3, kirmiziOrani: 0.0704, ikinciSariOrani: 0.24,    
   golZamanEgimi: 0.36, kirmiziGolKati: 0.65, kirmiziRakipGolKati: 1.5,
-  gucYayK: 1, gucYayH: 1,            /* G-292: takim gucu farkinin ussu (1 = kapali); motor favori %48,7 kazaniyor, gercek PL ~%58-60 */
-  uzatmaTaban1: 0.95, uzatmaTaban2: 1.6,   /* G-300 (28 Kas 2026): 0,2/1,5 -> 0,95/1,6. Hedef 5 lig modern 2023/24-2025/26 (ESPN tahmini, mac agirlikli) IY 3,15 / IkY 6,08 dk.
-     Olculdu (Gercekci lig, 2.240 mac, tohum uzC): IY 3,08 / IkY 6,07 / toplam 9,16 (eski 2,41 / 5,95 / 8,36); 90+ gol payi 0,073 (hedef 0,076), 76+ 0,239, ilk yari 0,434.
-     G-288: yari tabanlari (eskiden kodun icine gomuluydu). Not: uzat = tam dakika (yuvarlanir, IY 1-12, IkY 2-12). */
-  gercekEgilim: 0, kafaBoy: 0,   // kafaBoy: kafa şutunda boy (oyuncu-egilim.js kafaCarpani), 0 = kapalı      /* 22 Ara: gerçek kariyer eğilimi üssü (oyuncu-egilim.js); 0 = KAPALI. Oyunda kurallar.simulasyon.gercekEgilim kopruden gelir */
-  tempoK: 0,             // MAC TEMPOSU (G-271): 0 = KAPALI. >0 iken iki takimin gol hizina ortak carpan Gamma(k)/k (ort 1, varyans 1/k); olculerek secilir
-  geriKat: 1.00, ondeKat: 0.98,   // skor durumu: geride / onde takimin gol hizi. G-281 (27 Kas): geriKat 1,05 -> 1,00, durumKalite ile cift sayimdi; on kayitli sinamada karne 489 -> 492, onde1/onde2 yukseldi
-  planHucumKendi: 1.34, planHucumRakip: 1.40, planSavKendi: 0.68, planSavRakip: 0.745,   // MAC PLANI mentalitesi [KARAR, olculerek 25 Kas]: iki yanli. Ilk deneme 1,12/1,15/0,84/0,88 etkisizdi (+0,012 +- 0,012 puan/mac); bkz SIRA
-  durumKalite: 0.06,      // geride olan daha COK ama daha KOTU sut atar: 1 golde sut payi 53,4 / 46,6 (G-025, StatsBomb 2013/14); gol payi degismez
-  deplasmanKart: 1.06,    // S07 deplasman sari payi %53
-  kartSkor: 0.05, kirmiziSkor: 0.08, kirmiziDeplasman: 0.06,   // G-112: geride kalan ve deplasman takimi daha cok kirmizi gorur; bu motorda fauller zaten egri, klasikteki katsayi x0,8 / x0,5
-  /* G dalgasi (25 Kas, KARAR-G): zincirin ilerleyisi (G-5), kaleci dagitimi (G-6), korner (G-3), kenardan orta acan (G-8), dis blok (G-9) */
+  gucYayK: 1, gucYayH: 1,             
+  uzatmaTaban1: 0.95, uzatmaTaban2: 1.6,   
+
+  gercekEgilim: 0, kafaBoy: 0,    
+  tempoK: 0,              
+  geriKat: 1.00, ondeKat: 0.98,    
+  planHucumKendi: 1.34, planHucumRakip: 1.40, planSavKendi: 0.68, planSavRakip: 0.745,    
+  durumKalite: 0.06,       
+  deplasmanKart: 1.06,     
+  kartSkor: 0.05, kirmiziSkor: 0.08, kirmiziDeplasman: 0.06,    
+   
   ilerleUs: 1.7, hxPas: 3, geriPas: .35, klUzun: .54, klUzunIyi: .32, kornerKisa: .06, kornerDis: .5, bekKenar: 75, sntKenar: .3, disBlok: .375, havaUzun: .06, ortaAc: .22,
-  kontraPay: .5, kafaStp: 2.2, sutUs: 3, yaraticiAra: .95, asistSay: .9, asistStp: .35, kontraKat: 1.4, acikKat: .965,   // G-052: kontra sutu duzenli atagin 1,3-1,8 kati gol olur
-  top: 1.85, topSs: .75,  // topu tutma suresi (sn; G-011 gamma ort 2,49) + pas ucusu
+  kontraPay: .5, kafaStp: 2.2, sutUs: 3, yaraticiAra: .95, asistSay: .9, asistStp: .35, kontraKat: 1.4, acikKat: .965,    
+  top: 1.85, topSs: .75,   
 };
 
-/* Sut yerleri: [ad, pay, xg, x araligi, |y-34| araligi]. Pay toplami 1; agirlikli xg ~0,105. Disaridan pay 0,33 (S02 %31,7). */
+ 
 const YERLER = [
   ['altiPas', 0.07, 0.337, 99.6, 104.2, 0, 8],
   ['merkez', 0.345, 0.1455, 89, 99.5, 0, 12],
@@ -70,7 +50,7 @@ const YERLER = [
   ['uzak', 0.14, 0.036, 70, 80, 0, 20],
 ];
 
-/* Mevkiye gore pay: sut, faul, kart, top kapma, cikma (degisiklik), topa girme. Sut paylari yerlesim varsayimi (S02 BULUNAMADI); hucum ozelligiyle carpilir. */
+ 
 const MEVKI = {
   KL:  { sut: 0,    faul: .05, kart: .2,  kap: 0,    cik: 0,   dok: .55 },
   STP: { sut: .42,  faul: .9,  kart: 1.6, kap: .95,  cik: .35, dok: 2.5 },
@@ -83,29 +63,26 @@ const MEVKI = {
   SGK: { sut: .92, faul: .85,  kart: 1.0, kap: .6,   cik: 1.5, dok: .62 },
   SNT: { sut: 1.16, faul: .45, kart: 1.0, kap: .22,   cik: 1.4, dok: .26 },
 };
-/* G5-1: son pasi verecek oyuncu (sutten onceki durak) bu agirlikla secilir; siradan paslarda dok kullanilir. */
+ 
 const YARATICI = { KL: .01, STP: .03, SLB: .75, SGB: .75, DOS: .6, OS: 1, OOS: 2, SLK: 2.4, SGK: 2.4, SNT: 1.6 };
 const GRUP = { KL: 'KL', STP: 'DEF', SLB: 'DEF', SGB: 'DEF', DOS: 'OS', OS: 'OS', OOS: 'FOR', SLK: 'FOR', SGK: 'FOR', SNT: 'FOR' };
-/* Taninmayan mevki kodu (dis veri) orta saha sayilir: oyunun kendi kurali (veri.js mevkiGrubu). Yoksa macta cokuyordu. */
+ 
 const KAPANIS = [['kotuPas', 52], ['kesme', 10], ['kapma', 10.4], ['uzaklastirma', 18], ['havaKaybi', 10], ['tacRakip', 10], ['tacBizim', 10],
   ['autVurusu', 3.4], ['faulKazan', 11.6], ['faulYap', 1.2], ['ofsayt', 1.8], ['korner', 3.2], ['kaleciAlir', 6]];
-/* G-7 (G-016): tac 15,6-17,9 · korner 33,6-36,9 · aut 28,3-30,3 sn; degisiklik 73,6 (mac basina 5:56); serbest geri kalan paydan (toplam duraklama 42,8-45,6 dk) */
+ 
 const DUR = { tac: 16.5, korner: 35, serbest: 21, autVurusu: 29, santra: 45, kart: 20, sakatlik: 70, degisiklik: 60, penalti: 75, ofsayt: 20 };
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 const yuv = (x, n = 0) => { const k = 10 ** n; return Math.round(x * k) / k; };
 
-/** Bos istatistik satiri. Her alan bir olay turunden sayilir. */
+ 
 export const bosIst = () => ({ dk: 0, gol: 0, asist: 0, sut: 0, isabet: 0, xg: 0, xa: 0, anahtarPas: 0, pas: 0, isabetliPas: 0, ileriPas: 0, uzunPas: 0,
   orta: 0, isabetliOrta: 0, calim: 0, basariliCalim: 0, dokunus: 0, kapma: 0, kesme: 0, uzaklastirma: 0, blok: 0, hava: 0, havaKazan: 0, topKaybi: 0,
   faul: 0, faulUgradi: 0, ofsayt: 0, sari: 0, kirmizi: 0, kurtaris: 0, yenilen: 0, kendiKalesine: 0, penaltiGol: 0, penaltiKacan: 0 });
 
-/**
- * Tek mac.
- * @param {object} g { ev, dep: {id, ad, onbir[], yedek[], yuvalar[]?}, lamda: {ev, dep}, tohum, sayi?, risk? {id: kat}, zorunlu? {goller, kartlar} }
- *   oyuncu: {id, ad, mevki, hucum, orta, defans, kaleci, hiz, reyting, yas, kondisyon?}
- */
-/** Gamma(k)/k: ortalama 1, varyans 1/k (Marsaglia-Tsang, k >= 1). Kendi tohumu; mac zarini kullanmaz. */
+
+
+ 
 export function tempoCek(tohum, k) {
   const R = uretec(tohumla(String(tohum))), K = Math.max(1, Number(k) || 1), d = K - 1 / 3, c = 1 / Math.sqrt(9 * d);
   for (let i = 0; i < 200; i++) {
@@ -124,21 +101,21 @@ export function mac2(g) {
     let z = R() * t; for (let i = 0; i < liste.length; i++) { z -= a[i]; if (z <= 0) return liste[i]; } return liste[liste.length - 1]; };
   const olay = [], olaylar = e => { olay.push(e); return e; };
 
-  /* ── takimlar ── */
+   
   const kur = (t, yon) => {
     const yuva = t.yuvalar || varsayilanYuva(t.onbir);
     const oy = (o, y, basladi) => ({ o, id: o.id, ad: o.ad, m: MEVKI[o.mevki] ? o.mevki : 'OS', yon, yuva: y, basladi, girdi: basladi ? 0 : null, cikti: null, sari: false, atildi: false, sakat: null,
       ax: kis((100 - y.y) / 100 * BOY * 0.92 + 5, 5, 92), ay: kis(y.x / 100 * EN, 3, 65), ist: bosIst(), isi: new Array(24).fill(0), tx: 0, ty: 0, tn: 0, puan: 0 });
-    const vy = t.yuvalar && t.yuvalar.some(y => !y) ? varsayilanYuva(t.onbir) : null;   // yuvasi olmayan yalniz kendi mevki yerine duser
+    const vy = t.yuvalar && t.yuvalar.some(y => !y) ? varsayilanYuva(t.onbir) : null;    
     const saha = t.onbir.map((o, i) => oy(o, yuva[i] || (vy && vy[i]) || { x: 50, y: 50, ad: o.mevki }, true));
     return { id: t.id, ad: t.ad, yon, saha, hepsi: saha.slice(), yedek: (t.yedek || []).map(o => oy(o, { x: 50, y: 50, ad: o.mevki }, false)), gol: 0, hak: 5, pencere: 3,
       birik: 0, toplamPay: 0, zTop: 0, zKart: 0, sakatBirik: 0, kirmizi: 0, ist: bosIst(), sure: 0, korner: 0, tac: 0, autVurusu: 0, serbest: 0, hucum: 0 };
   };
   const T = [kur(g.ev, 0), kur(g.dep, 1)];
-  const lam = [g.lamda && g.lamda.ev, g.lamda && g.lamda.dep].map(x => Math.max(0, Number(x) || 0));   // bozuk beklenti (NaN, eksi) kayda ve egriye sizmaz
-  /* G-292: guc farki genisletme (varsayilan 1 = degisiklik yok). Toplam korunur, oran q -> q^k: favori daha guclu, zayif daha zayif. */
-  if (Number(S.gucYayK) > 0 && Number(S.gucYayK) !== 1 && lam[0] > 0 && lam[1] > 0) { const top = lam[0] + lam[1], H = Number(S.gucYayH) > 0 ? Number(S.gucYayH) : 1, q = H * Math.pow(lam[0] / lam[1] / H, Number(S.gucYayK));   /* G-293: H = ev carpani, gerilmez */ lam[0] = top * q / (1 + q); lam[1] = top / (1 + q); }
-  if (Number(S.tempoK) > 0) { const tau = tempoCek(String(g.tohum) + '|tempo', Number(S.tempoK)); lam[0] *= tau; lam[1] *= tau; }   // G-271: AYRI tohum, mac zari kaymaz; kapaliyken bu satir hicbir sey yapmaz
+  const lam = [g.lamda && g.lamda.ev, g.lamda && g.lamda.dep].map(x => Math.max(0, Number(x) || 0));    
+   
+  if (Number(S.gucYayK) > 0 && Number(S.gucYayK) !== 1 && lam[0] > 0 && lam[1] > 0) { const top = lam[0] + lam[1], H = Number(S.gucYayH) > 0 ? Number(S.gucYayH) : 1, q = H * Math.pow(lam[0] / lam[1] / H, Number(S.gucYayK));     lam[0] = top * q / (1 + q); lam[1] = top / (1 + q); }
+  if (Number(S.tempoK) > 0) { const tau = tempoCek(String(g.tohum) + '|tempo', Number(S.tempoK)); lam[0] *= tau; lam[1] *= tau; }    
   const ortG = t => { const l = t.saha.filter(p => p.m !== 'KL'); return l.reduce((s, p) => s + (Number(p.o.orta) || 50), 0) / Math.max(1, l.length); };
   let sonTop = [BOY / 2, EN / 2];
   const mutlak = (yon, x, y) => (yon === 0 ? [yuv(x, 1), yuv(y, 1)] : [yuv(BOY - x, 1), yuv(EN - y, 1)]);
@@ -147,15 +124,15 @@ export function mac2(g) {
   const dkHam = () => (yari - 1) * 45 + saat / 60;
   const dk = () => Math.min(yari * 45, (yari - 1) * 45 + Math.floor(saat / 60) + 1);
   const ek = () => Math.max(0, Math.floor(saat / 60) + 1 - 45);
-  const durak = [0, 0, 0];      // yari basina eklenen duraklama (sn)
+  const durak = [0, 0, 0];       
   const say = { gol: [0, 0, 0], kart: [0, 0, 0], sakat: [0, 0, 0], deg: [0, 0, 0], var: [0, 0, 0] };
-  /* sonTop: topun SON yeri her konumlu olaydan (pas, topKaybi, uzaklastirma, kesme, kapma, hava, calim); gecis suresi bundan hesaplanir (top isinlanmaz) */
+   
   const yaz = (tur, p, ek2) => (ek2 && ek2.x != null && tur !== 'pas' && (sonTop = [ek2.x, ek2.y]), olaylar)(Object.assign({ yari, sn: yuv(saat, 1), dk: dk(), ek: ek() || undefined, tur, takim: p ? T[p.yon].id : undefined, id: p ? p.id : undefined, ad: p ? p.ad : undefined }, ek2 || {}));
-  /* 15 Ara 2026: korner yalniz sayiliyordu, olay listesinde yoktu; dakika dakika sayi veren ekran kornerlerin %12'sini kaciriyordu. Zar cekmez, skor degismez. */
+   
   const kornerOldu = A => { A.korner++; yaz('korner', null, { takim: A.id }); };
-  /* sahadakilerin risk toplami; oyun saatiyle dakikada bir tazelenir (her adimda toplamak maci 2,4 kat yavaslatiyordu) */
+   
   const riskTop = q => { const z = yari * 1e4 + Math.floor(saat / 60); if (q.riskZ !== z) { q.riskZ = z; let s = 0; for (const p of q.saha) s += g.risk[p.id] || 0; q.riskT = s; } return q.riskT; };
-  const ilerle = sn => {        // saat akar: iki takimin gol payi ve kart/sakatlik hesabi birikir
+  const ilerle = sn => {         
     const d = Math.min(90, dkHam() + sn / 120);
     const zk = 1 - S.golZamanEgimi / 2 + S.golZamanEgimi * kis(d - 1, 0, 89) / 89;
     for (let t = 0; t < 2; t++) {
@@ -169,7 +146,7 @@ export function mac2(g) {
   };
   let durSn = 0; const dur = sn => { const z = sn * (0.75 + R() * 0.5); durSn += z; ilerle(z); };
 
-  /* ── sahada kim ── */
+   
   const yakin = (t, x, y, haric, w, savun) => {
     const k = savun ? 0.80 : 1, kay = savun ? (x - 40) * 0.30 : (x - 52) * 0.36;
     return sec(T[t].saha.filter(p => p !== haric), p => {
@@ -182,18 +159,18 @@ export function mac2(g) {
   const art = (p, alan, n = 1) => { p.ist[alan] += n; T[p.yon].ist[alan] += n; };
   const KL = t => T[t].saha.find(p => p.m === 'KL') || sec(T[t].saha, p => Number(p.o.kaleci) || 1);
 
-  /* ── duraklamalar: sakatlik, degisiklik ── */
+   
   const plan = [0, 1].map(() => { const n = kis(Math.round(S.degisimSayi + gauss() * 0.95), 1, 5); const w = [0, 1, 2].map(i => kis(S.degisim[i] + gauss() * S.degisimSs[i], 46, 92)).sort((a, b) => a - b);
     const ad = [0, 0, 0]; for (let i = 0; i < n; i++) ad[i < 3 ? i : Math.floor(R() * 3)]++; return w.map((d, i) => ({ d, n: ad[i], yapildi: false })); });
   const cikar = (t, p, q, neden) => {
     const tk = T[t]; p.cikti = dkHam(); tk.saha = tk.saha.filter(x => x !== p);
     if (q) { q.girdi = dkHam(); q.yuva = p.yuva; q.ax = p.ax; q.ay = p.ay; tk.saha.push(q); tk.hepsi.push(q); tk.yedek = tk.yedek.filter(x => x !== q); tk.hak--; }
-    if (g.etki && q && neden !== 'emir') g.etki(t, p.id, q.id, 0);   // etki hesabi sahadaki guncel on biri bilsin; sonuc kullanilmaz
+    if (g.etki && q && neden !== 'emir') g.etki(t, p.id, q.id, 0);    
     yaz('degisiklik', q || p, { giren: q ? q.ad : null, girenId: q ? q.id : null, cikan: p.ad, cikanId: p.id, neden, takim: tk.id }); say.deg[yari]++;
   };
-  /* ── MAC PLANI (mac-plani.js): zar cekmez; plan yoksa hicbir yol degismez (20 macin ozeti birebir ayni olculdu) ── */
+   
   const mp = [g.plan && g.plan.ev, g.plan && g.plan.dep].map(planTemizle), mpD = mp.map(() => ({ calisti: [], sonDk: -99 })), mental = ['dengeli', 'dengeli'], mpR = [[], []];
-  const stl = [g.stil && g.stil[0], g.stil && g.stil[1]], pasK = stl.map(x => (x ? x.pas : 1)), ortaK = stl.map(x => (x ? x.orta : 1)), uzunK = stl.map(x => (x ? x.uzun : 1)), enK = stl.map(x => (x ? x.en : 1)), gecK = stl.map(x => (x && x.gecYed ? gecKati(x.gecYed) : null));   // OYUN STILI: yoksa hepsi 1, zar cekmez
+  const stl = [g.stil && g.stil[0], g.stil && g.stil[1]], pasK = stl.map(x => (x ? x.pas : 1)), ortaK = stl.map(x => (x ? x.orta : 1)), uzunK = stl.map(x => (x ? x.uzun : 1)), enK = stl.map(x => (x ? x.en : 1)), gecK = stl.map(x => (x && x.gecYed ? gecKati(x.gecYed) : null));    
   const menKat = t => (mental[t] === 'hucum' ? S.planHucumKendi : mental[t] === 'savunma' ? S.planSavKendi : 1) * (mental[1 - t] === 'hucum' ? S.planHucumRakip : mental[1 - t] === 'savunma' ? S.planSavRakip : 1);
   const enZayif = l => l.slice().sort((a, b) => (Number(a.o.reyting) || 0) - (Number(b.o.reyting) || 0) || (String(a.id) < String(b.id) ? -1 : 1))[0] || null;
   const planCikan = (t, k) => { const l = T[t].saha.filter(p => p.m !== 'KL' && !p.atildi); if (k.cikanId) return T[t].saha.find(p => p.id === k.cikanId) || null; const gq = k.girenId && T[t].yedek.find(q => q.id === k.girenId), gr = k.cikanGrup || (gq && GRUP[gq.m]); return enZayif((gr ? l.filter(p => GRUP[p.m] === gr) : l).filter(p => p.girdi === 0)); };
@@ -212,17 +189,17 @@ export function mac2(g) {
       mpR[t].push(r);
     }
   };
-  /* ── CANLI EMIR (15 Ara 2026): kullanici mac SIRASINDA karar verir. g.emir = { ev: [{yari, sn, eylem, cikanId, girenId, ac}], dep }; sirali gelir.
-     Zar cekmez: emir yoksa hicbir mac degismez; emir varsa o saniyeye kadarki olaylar birebir ayni kalir (tasarim-7 ayni tohumla yeniden oynatir).
-     g.etki(t, cikanId, girenId, dk) -> [kendi gol kati, rakip gol kati]: degisikligin gucu yapan formulden gelir (motor2-kopru). */
-  const em = [g.emir && g.emir.ev, g.emir && g.emir.dep].map(l => (Array.isArray(l) ? l.slice() : [])), emR = [[], []], degKat = [1, 1], oto = [true, true], emAn = ['', ''];
+  
+
+  const em = [g.emir && g.emir.ev, g.emir && g.emir.dep].map(l => (Array.isArray(l) ? l.slice() : [])), emR = [[], []], degKat = [1, 1], oto = [true, true], emAn = ['', ''], sakEm = [new Map(), new Map()];
+  em.forEach((l, t) => { for (let i = l.length - 1; i >= 0; i--) if (l[i] && l[i].eylem === 'sakat') { const k = l.splice(i, 1)[0]; if (!sakEm[t].has(k.cikanId)) sakEm[t].set(k.cikanId, k); } });
   const emirBak = () => {
     for (let t = 0; t < 2; t++) while (em[t].length && (em[t][0].yari < yari || (em[t][0].yari === yari && em[t][0].sn <= saat))) {
       const k = em[t].shift(), r = { no: k.no, dk: dk(), oldu: true };
       if (k.eylem === 'otomatik') oto[t] = k.ac !== false;
       else if (k.eylem === 'hucum' || k.eylem === 'savunma' || k.eylem === 'dengeli') { mental[t] = k.eylem; yaz('plan', null, { takim: T[t].id, cins: k.eylem, neden: 'emir', iyi: true }); }
       else if (k.eylem === 'degisiklik') {
-        const an = k.yari + '|' + k.sn, bedava = emAn[t] === an || (k.yari === 2 && k.sn === 0);   // devre arasi ve ayni duraklama pencere harcamaz (IFAB 3)
+        const an = k.yari + '|' + k.sn, bedava = emAn[t] === an || (k.yari === 2 && k.sn === 0);    
         const p = T[t].saha.find(x => x.id === k.cikanId && !x.atildi), q = p && T[t].yedek.find(x => x.id === k.girenId && (x.m === 'KL') === (p.m === 'KL'));
         const neden = T[t].hak <= 0 || (T[t].pencere <= 0 && !bedava) ? 'değişiklik hakkı bitti' : !p ? 'çıkacak oyuncu sahada değil' : !q ? 'giren oyuncu uygun değil' : '';
         if (neden) { r.oldu = false; r.neden = neden; } else {
@@ -249,35 +226,38 @@ export function mac2(g) {
       if (oldu) dur(DUR.degisiklik);
     }
   };
+   
+  const sakatSecim = (t, s, q, k) => {
+    const r = { no: k.no, dk: dk(), oldu: true }, y = q && T[t].yedek.find(x => x.id === k.girenId && (x.m === 'KL') === (s.m === 'KL')); emR[t].push(r); sakEm[t].delete(s.id);
+    if (!y) { r.oldu = false; r.neden = q ? 'giren oyuncu uygun değil' : 'değişiklik hakkı bitti'; return q; }
+    if (y !== q && g.etki) { g.etki(t, s.id, q.id, 0); const e = g.etki(t, q.id, y.id, 0); degKat[t] *= e[0]; degKat[1 - t] *= e[1]; r.etki = e; }
+    return y;
+  };
   const sakatlikBak = (t, p, temas) => {
     const sp = T[t].sakatBirik; T[t].sakatBirik = 0; if (R() >= sp) return;
-    /* DENETIM 17: lig risk verdiyse (kondisyon.macSakatlikRiskleri) yas ve kondisyon zaten onun icindedir; iki kez sayilmaz. */
+     
     const s = temas && R() < .21 && (!g.risk || g.risk[p.id] > 0) ? p : sec(T[t].saha, x => (g.risk ? (g.risk[x.id] || 0) : (1 + Math.max(0, (Number(x.o.yas) || 26) - 27) * .03) * (2 - kis((Number(x.o.kondisyon) || 85) / 100, .4, 1))) * (x.m === 'KL' ? .35 : 1));
     if (!s || s.sakat) return;
     const temasli = temas && s === p; const z = R();
-    const eski = !temasli && g.nuks && g.nuks[s.id], nuks = !!(eski && R() < S.nuksAyni);   // G-053: ayni bolgede tekrar (hamstring nuksu %18)
+    const eski = !temasli && g.nuks && g.nuks[s.id], nuks = !!(eski && R() < S.nuksAyni);    
     const tur = nuks ? eski : temasli ? (z < .25 ? ['ayak bileği', 'bağ'] : z < .62 ? ['diz', 'darbe'] : ['alt bacak', 'darbe'])
       : (z < .26 ? ['uyluk arkası', 'kas'] : z < .35 ? ['uyluk önü', 'kas'] : z < .47 ? ['kasık', 'kas'] : z < .59 ? ['baldır', 'kas'] : z < .66 ? ['diz', 'bağ'] : z < .74 ? ['ayak bileği', 'bağ'] : z < .87 ? ['ayak', 'eklem'] : ['aşil', 'tendon']);
-    const y = R(); let gun = y < .15 ? 1 + Math.floor(R() * 3) : y < .37 ? 4 + Math.floor(R() * 4) : y < .81 ? 8 + Math.floor(R() * 21) : 29 + Math.floor(-Math.log(1 - R()) * 34);   // S08 pay: 15/22/43/20
-    if (nuks) gun = Math.round(gun * 1.2);   // nuks daha uzun (D06: 24'e karsi 18 gun)
+    const y = R(); let gun = y < .15 ? 1 + Math.floor(R() * 3) : y < .37 ? 4 + Math.floor(R() * 4) : y < .81 ? 8 + Math.floor(R() * 21) : 29 + Math.floor(-Math.log(1 - R()) * 34);    
+    if (nuks) gun = Math.round(gun * 1.2);    
     s.sakat = { bolge: tur[0], tur: tur[1], gun, temas: temasli }; say.sakat[yari]++;
     const cik = gun > 3; yaz('sakatlik', s, { bolge: tur[0], cins: tur[1], gun, temas: temasli, nuks: nuks || undefined, devam: !cik });
     dur(DUR.sakatlik);
-    if (cik) { const q = T[t].hak > 0 ? yedekBul(t, s) : null; cikar(t, s, q, 'sakat'); }
+    if (cik) { let q = T[t].hak > 0 ? yedekBul(t, s) : null; const k = sakEm[t].get(s.id); if (k) q = sakatSecim(t, s, q, k); cikar(t, s, q, 'sakat'); }
   };
 
-  /* ── faul ve kart ── */
-  const faul = (yapan, ugrayan, x, y) => {            // x,y: yapan takimin KENDI cercevesi
+   
+  const faul = (yapan, ugrayan, x, y) => {             
     art(yapan, 'faul'); art(ugrayan, 'faulUgradi');
     const [mx, my] = mutlak(yapan.yon, x, y);
     yaz('faul', yapan, { digerId: ugrayan.id, diger: ugrayan.ad, x: mx, y: my });
-    const gFark = Math.max(-3, Math.min(3, T[yapan.yon].gol - T[1 - yapan.yon].gol)), kHiz = Math.exp(-S.kirmiziSkor * gFark) * (yapan.yon === 1 ? Math.exp(S.kirmiziDeplasman) : 1), pk = kis(kartBirik * (yapan.yon === 1 ? S.deplasmanKart : 2 - S.deplasmanKart) * Math.exp(-S.kartSkor * gFark), 0, .95), kartBirik0 = kartBirik; kartBirik = 0;   // yansiz: birikmis pay ya kart olur ya harcanir
-    /* 22 Ara: faulü yapanın gerçek kart eğilimi r = c / ort; sert takım centilmen takımdan çok kart görür. Veri yoksa her şey 1.
-       ort = sahadaki İKİ takımın SAHA oyuncularının (kaleci hariç: verisi yok, 1 sayılırdı) faul ağırlığıyla (MEVKI.faul, faulcü seçimiyle aynı)
-       ortalaması. pk·r 1'i aşarsa taşan olasılık kaybolmasın diye kartBirik'e geri yazılır (sonraki faulde harcanır).
-       Denetim (22 Ara iş akışı, 20.000 eşli maç): eski hali (düz ortalama, kaleci dahil, taşma kayıp) kartı %2,6 azaltıyordu; bu halle üs 1'de -%0,3/-%0,5 (gürültü).
-       SINIR (ikinci denetim, 8.000 eşli maç): üs 2'de kart yine -%2,2, kırmızı +%9 — kartlar az oyuncuda toplanır, sarısı olan faulcüye ikinci sarı zarı
-       tutmayınca kart yazılmaz (satır aşağıda, temel davranış) ve .95 kesmesi taşanı yeniden siler. Bu yüzden kural tavanı 1 (kurallar.js enCok). */
+    const gFark = Math.max(-3, Math.min(3, T[yapan.yon].gol - T[1 - yapan.yon].gol)), kHiz = Math.exp(-S.kirmiziSkor * gFark) * (yapan.yon === 1 ? Math.exp(S.kirmiziDeplasman) : 1), pk = kis(kartBirik * (yapan.yon === 1 ? S.deplasmanKart : 2 - S.deplasmanKart) * Math.exp(-S.kartSkor * gFark), 0, .95), kartBirik0 = kartBirik; kartBirik = 0;    
+    
+
     const egK = S.egilimKart ?? S.gercekEgilim; let egR = 1;
     if (egK > 0) { let sw = 0, sc = 0; for (const q of T[0].saha.concat(T[1].saha)) { if (q.m === 'KL') continue; const w = MEVKI[q.m].faul || 0; sw += w; sc += w * egilimCarpani(q.o, 'kart', egK); }
       egR = egilimCarpani(yapan.o, 'kart', egK) / (sw > 0 && sc > 0 ? sc / sw : 1); const pe = pk * egR, carp = kartBirik0 > 0 ? pk / kartBirik0 : 0;
@@ -295,18 +275,18 @@ export function mac2(g) {
     sakatlikBak(ugrayan.yon, ugrayan, true);
   };
 
-  /* ── pas ── */
+   
   const pasYaz = (p, q, x0, y0, x1, y1, iyi, tur) => {
     const uz = Math.hypot(x1 - x0, y1 - y0), orta = x0 > 80 && Math.abs(y0 - 34) > 19 && x1 > 88 && Math.abs(y1 - 34) < 16;
     art(p, 'pas'); if (iyi) art(p, 'isabetliPas'); if (x1 - x0 > 8) art(p, 'ileriPas'); if (uz > 30) art(p, 'uzunPas'); if (orta) { art(p, 'orta'); if (iyi) art(p, 'isabetliOrta'); }
     if (!iyi) art(p, 'topKaybi');
     const [a, b] = mutlak(p.yon, x0, y0), [c, d] = mutlak(p.yon, x1, y1);
     sonTop = [c, d];
-    return yaz('pas', p, { digerId: q ? q.id : null, diger: q ? q.ad : null, x: a, y: b, x2: c, y2: d, iyi: iyi ? 1 : 0, cins: orta ? 'orta' : uz > 30 ? 'uzun' : tur === 'orta' || tur === 'uzun' ? 'kisa' : tur });   // G-2: etiket yalniz geometriden (gunlukten sayan 2,4 kat orta goruyordu)
+    return yaz('pas', p, { digerId: q ? q.id : null, diger: q ? q.ad : null, x: a, y: b, x2: c, y2: d, iyi: iyi ? 1 : 0, cins: orta ? 'orta' : uz > 30 ? 'uzun' : tur === 'orta' || tur === 'uzun' ? 'kisa' : tur });    
   };
-  const sure = (uz = 0) => kis(S.top + gauss() * S.topSs, .8, 6) + uz / (uz > 30 ? 15 : 11.8);   // tutma + topun yolu (pas hizi 11-12 m/s, G-011)
+  const sure = (uz = 0) => kis(S.top + gauss() * S.topSs, .8, 6) + uz / (uz > 30 ? 15 : 11.8);    
 
-  /* ── sut ── */
+   
   const sutCek = (t, p, asist, x, y, xg, cins, kafa) => {
     const kl = KL(1 - t); const ozl = Number(p.o.hucum) || 55, kal = Number(kl && kl.o.kaleci) || 40;
     const f = kis(1 + (ozl - kal) / S.kaleciEtkisi, .44, 1.62);
@@ -331,7 +311,7 @@ export function mac2(g) {
     return 'gol';
   };
 
-  /* ── bir hucum ── */
+   
   const hucum = (t, bas) => {
     const A = T[t], B = T[1 - t]; A.hucum++;
     let x = kis(bas.x, 1, 104), y = kis(bas.y, 1, 67);
@@ -341,8 +321,8 @@ export function mac2(g) {
     dokun(p, x, y);
     const w = bas.tur === 'korner' ? 4.2 : bas.tur === 'serbest' ? (x > 72 ? 2.2 : .9) : bas.tur === 'tac' ? (x > 80 ? 1.3 : .8) : x > 70 ? 1.9 : x > 45 ? 1.15 : .8;
     const fd = A.gol - B.gol, xgk = Math.pow(lam[t] / 1.35, .25) * (1 + S.durumKalite * kis(fd, -1.5, 1.5));
-    /* YANSIZ HARCAMA: bu hucum birikmis payin w kadarini harcar (en cok 1,9 kati; eksi pay sonraki hucumlarda dusulur).
-       Beklenen gol = harcanan pay; sut cikmasa da harcanmis sayilir, boylece toplam lambda korunur. */
+    
+
     const pay = Math.max(0, A.birik) * w; A.birik -= pay;
     const penPay = S.penaltiMac / 2 * S.penaltiXg / 1.35;
     const sans = kis(pay * (1 - penPay) / (S.xgOrt * xgk), 0, .9);
@@ -357,7 +337,7 @@ export function mac2(g) {
       return s === 'kurtaris' ? (R() < .4 ? (kornerOldu(A), { t, tur: 'korner', x: 104, y: R() < .5 ? 1 : 67 }) : { t: 1 - t, tur: 'kaleci', x: 8, y: 34 }) : { t: 1 - t, tur: 'autVurusu', x: 6, y: 34 };
     }
     const sutVar = R() < sans;
-    /* G-6 KALECI DAGITIMI: kaleciden baslayan atakta ilk pas uzun ya da kisa cekilir; uzun pasin cogu hava ikilisine gider. */
+     
     if (p.m === 'KL' && (bas.tur === 'autVurusu' || bas.tur === 'kaleci') && A.saha.length > 1) {
       const uzunMu = R() < S.klUzun * uzunK[t], kx = uzunMu ? kis(52 + gauss() * 9, 38, 80) : kis(14 + R() * 16, 8, 32), ky = uzunMu ? kis(34 + gauss() * 15, 4, 64) : kis(34 + (R() < .5 ? -1 : 1) * (8 + R() * 20), 4, 64);
       const iyi = sutVar || !uzunMu || R() < S.klUzunIyi, q = yakin(t, kx, ky, p, z => MEVKI[z.m].dok * (uzunMu && z.m === 'SNT' ? 3 : 1));
@@ -379,14 +359,14 @@ export function mac2(g) {
       kafa = hx > 92 && R() < S.kafaKutu * (bas.tur === 'korner' ? 3 : bas.tur === 'serbest' ? 2 : 1);
       n = Math.max(n, bas.tur === 'kazanma' && x > 60 ? 0 : 1);
       atan = sec(A.saha.filter(q => q.m !== 'KL'), q => egilimCarpani(q.o, 'gol', S.egilimGol ?? S.gercekEgilim) * (kafa ? kafaCarpani(q.o, S.kafaBoy) : 1) * MEVKI[q.m].sut * (kafa && q.m === 'STP' ? S.kafaStp : 1) * Math.pow(Math.max(1, Number(q.o.hucum) || 1) / 60, S.sutUs) * (yer[0] === 'uzak' && GRUP[q.m] === 'OS' ? 1.8 : 1));
-      /* G5-1: stoper ya da kaleci topu kazanip DOGRUDAN son pasi vermesin (asistlerin %28i stoperdendi): araya yaratici oyuncu girer */
+       
       if (n === 1 && (p.m === 'STP' || p.m === 'KL') && bas.tur !== 'korner' && bas.tur !== 'serbest' && R() < S.yaraticiAra) n = 2;
       if (!atan) return { t: 1 - t, tur: 'kazanma', x: 30, y: 34 };
     } else {
       kapan = sec(KAPANIS, z => z[1] * (bas.tur === 'korner' ? ({ uzaklastirma: 5, havaKaybi: 2, kaleciAlir: 3, kotuPas: .3, tacBizim: .5, faulKazan: .08, faulYap: 4, ofsayt: .3 }[z[0]] || 1) : 1) * (z[0] === 'korner' || z[0] === 'ofsayt' || z[0] === 'kaleciAlir' ? (x > 35 ? 1.4 : .7) : 1))[0];
       const ileri = kapan === 'korner' || kapan === 'kaleciAlir' ? 92 + gauss() * 6 : kapan === 'ofsayt' ? 80 + gauss() * 9 : kapan === 'autVurusu' ? 100 : x + (12 + n * S.hxPas) + gauss() * 16;
       hx = kis(ileri, 4, 103); hy = kapan === 'tacRakip' || kapan === 'tacBizim' ? (y < 34 ? .6 : 67.4) : kis(y + gauss() * 15 + (34 - y) * .25, 2, 66);
-      /* G-3: korner ceza sahasina ortalanir; ~%15 kisa kullanilir (kisa korner sonrasi normal zincir) */
+       
       if (bas.tur === 'korner' && kapan !== 'tacRakip' && kapan !== 'tacBizim') { n = 0; hx = kis(98 + gauss() * 3, 89.5, 103); hy = kis(34 + (y < 34 ? -3 : 3) + gauss() * 7, 15, 53); }
     }
     if (bas.tur === 'korner' && R() < S.kornerKisa) {
@@ -394,20 +374,20 @@ export function mac2(g) {
       if (q) { ilerle(sure(Math.hypot(kx - x, ky - y))); if (bitti()) return null; pasYaz(p, q, x, y, kx, ky, true, 'kisa'); dokun(q, kx, ky); p = q; x = kx; y = ky; }
     }
     const x0 = x, y0 = y;
-    /* zincir: baslangictan hedefe, her duragin sahibi yere gore secilir */
+     
     let onceki = null;
     for (let i = 1; i <= n; i++) {
       const k = i / (n + (sutVar ? 0 : 1)), sonPas = sutVar && i === n;
-      /* G-5: ilerleyis cizelgesi (arka bolgede dolasim, sonda hizlanir); uzun zincirde geri pas */
+       
       const geri = !sonPas && n >= 3 && i < n && k < .75 && R() < S.geriPas ? 6 + R() * 16 : 0;
-      const ac = !sonPas && x > 80 && Math.abs(y - 34) > 19 && R() < S.ortaAc * ortaK[t];   // kenardan orta acilir
+      const ac = !sonPas && x > 80 && Math.abs(y - 34) > 19 && R() < S.ortaAc * ortaK[t];    
       const nx = sonPas ? hx : ac ? kis(95 + gauss() * 3, 88.6, 103) : kis(x0 + (hx - x0) * Math.pow(k, S.ilerleUs) - geri + gauss() * 6, 2, 103), ny = sonPas ? hy : ac ? kis(34 + gauss() * 6, 19, 49) : kis(y0 + (hy - y0) * k + gauss() * 11 * enK[t], 2, 66);
-      const kenar = nx > 74 && Math.abs(ny - 34) > 17;   // G-8: son ucte bir kenarinda bek ve kanat
+      const kenar = nx > 74 && Math.abs(ny - 34) > 17;    
       const q = sonPas ? atan : yakin(t, nx, ny, p, z => (sutVar && i === n - 1 && z !== atan ? YARATICI[z.m] * Math.pow((Number(z.o.orta) || 50) / 60, 2) * egilimCarpani(z.o, 'asist', S.egilimAsist ?? S.gercekEgilim) : MEVKI[z.m].dok) * (.4 + (Number(z.o.orta) || 50) / 90) * (kenar ? (z.m === 'SLB' || z.m === 'SGB' ? S.bekKenar : z.m === 'SNT' ? S.sntKenar : 1) : 1));
-      ilerle(q && q !== p ? sure(Math.hypot(nx - x, ny - y)) : Math.max(sure(4), Math.hypot(nx - x, ny - y) / 6.5)); if (bitti()) return null;   // ayni oyuncu topu surer (6,5 m/sn)
+      ilerle(q && q !== p ? sure(Math.hypot(nx - x, ny - y)) : Math.max(sure(4), Math.hypot(nx - x, ny - y) / 6.5)); if (bitti()) return null;    
       if (q === p || !q) { x = nx; y = ny; continue; }
       const ortaMi = x > 80 && Math.abs(y - 34) > 19 && nx > 88 && Math.abs(ny - 34) < 16;
-      if (ortaMi && !sutVar && R() > .10) {            // orta savunmada kaldi
+      if (ortaMi && !sutVar && R() > .10) {             
         const df = yakin(1 - t, BOY - nx, EN - ny, null, z => MEVKI[z.m].kap + .15, true); pasYaz(p, null, x, y, nx, ny, false, 'orta');
         if (R() < .05) { kornerOldu(A); dur(DUR.korner); return { t, tur: 'korner', x: 104, y: ny < 34 ? 1 : 67 }; }
         art(df, 'uzaklastirma'); const mm = mutlak(t, nx, ny); yaz('uzaklastirma', df, { x: mm[0], y: mm[1] }); return R() < .4 ? { t, tur: 'kazanma', x: kis(nx - 20 - R() * 14, 20, 85), y: kis(ny + gauss() * 14, 3, 65) } : { t: 1 - t, tur: 'kazanma', x: BOY - kis(nx - 16, 8, 90), y: EN - ny };
@@ -424,7 +404,7 @@ export function mac2(g) {
       if (p !== atan) { if (n === 0) { p = atan; } }
       const duranTop = bas.tur === 'korner' || (bas.tur === 'serbest' && n <= 2);
       const cins = bas.tur === 'korner' ? 'korner' : duranTop ? 'serbest' : bas.tur === 'kazanma' && n <= 2 && bas.x < 40 && hx - bas.x > 53 && R() < S.kontraPay ? 'kontra' : 'acik';
-      const asist = onceki && onceki !== atan && R() < (onceki.m === 'STP' || onceki.m === 'KL' ? S.asistStp : S.asistSay) ? onceki : null;   // stoper son pasinin cogu top surmeyle bitirilir
+      const asist = onceki && onceki !== atan && R() < (onceki.m === 'STP' || onceki.m === 'KL' ? S.asistStp : S.asistSay) ? onceki : null;    
       const s = sutCek(t, atan, asist, hx, hy, kis(yerXg(yer) * (cins === 'kontra' ? S.kontraKat : cins === 'acik' ? S.acikKat : 1) * xgk * Math.exp(gauss() * .45 - .10125), .006, .8), cins, kafa);
       if (s === 'gol') { dur(DUR.santra); return { t: 1 - t, tur: 'santra', x: 52.5, y: 34 }; }
       ilerle(2 + R() * 3);
@@ -432,7 +412,7 @@ export function mac2(g) {
       if (s === 'kurtaris') { if (R() < .3) { kornerOldu(A); dur(DUR.korner); return { t, tur: 'korner', x: 104, y: hy < 34 ? 1 : 67 }; } return { t: 1 - t, tur: 'kaleci', x: 8, y: 34 }; }
       B.autVurusu++; dur(DUR.autVurusu); return { t: 1 - t, tur: 'autVurusu', x: 6, y: 34 };
     }
-    /* sutsuz bitis */
+     
     { const uz = Math.hypot(hx - x, hy - y); if (uz > 46) { hx = x + (hx - x) * 46 / uz; hy = y + (hy - y) * 46 / uz; } }
     const d = () => yakin(1 - t, BOY - hx, EN - hy, null, z => MEVKI[z.m].kap + .15, true);
     const donus = (tur, kisi, ox = hx, oy = hy) => ({ t: 1 - t, tur, x: BOY - ox, y: EN - oy, kisi });
@@ -478,17 +458,17 @@ export function mac2(g) {
     yaz(yari === 1 ? 'devre' : 'bitis', null, { skor: T[0].gol + '-' + T[1].gol });
   }
 
-  /* ── toplam ── */
+   
   const bitDk = 90 + uzat[2]; const sonDk = p => (p.cikti == null ? 90 : Math.min(90, p.cikti));
   const oyuncular = [];
   for (const t of T) for (const p of t.hepsi) {
-    p.ist.dk = Math.max(1, Math.round(sonDk(p) - Math.min(90, p.girdi || 0)));   // sahaya cikan en az 1 dakika oynamistir (DENETIM 20)
+    p.ist.dk = Math.max(1, Math.round(sonDk(p) - Math.min(90, p.girdi || 0)));    
     p.ist.xg = yuv(p.ist.xg, 2); p.ist.xa = yuv(p.ist.xa, 2);
     oyuncular.push({ id: p.id, ad: p.ad, mevki: p.m, yuva: p.yuva.ad, capa: [yuv(p.ax, 1), yuv(p.ay, 1)], takim: t.id, basladi: p.basladi, girdi: p.girdi == null ? null : yuv(p.girdi), cikti: p.cikti == null ? null : yuv(p.cikti), atildi: p.atildi || undefined,
       sakat: p.sakat || undefined, ist: p.ist, isi: p.isi, konum: p.tn ? mutlak(p.yon, p.tx / p.tn, p.ty / p.tn) : null, puan: 0 });
   }
   const [a, b] = T; const topSure = a.sure + b.sure || 1;
-  const xgTop = t => yuv(olay.reduce((x, e) => x + (e.tur === 'sut' && e.takim === t.id ? e.xg : 0), 0), 2);   // takim xG = sut satirlarinin toplami (tek kaynak)
+  const xgTop = t => yuv(olay.reduce((x, e) => x + (e.tur === 'sut' && e.takim === t.id ? e.xg : 0), 0), 2);    
   const tk = t => Object.assign({}, t.ist, { xg: xgTop(t), xa: yuv(t.ist.xa, 2), topla: yuv(t.sure / topSure * 100), korner: t.korner, tac: t.tac, autVurusu: t.autVurusu, serbest: t.serbest, hucum: t.hucum, degisiklik: 5 - t.hak });
   const mac = { surum: 2, ev: a.id, dep: b.id, evGol: a.gol, depGol: b.gol, uzatma: [uzat[1], uzat[2]], toplamDk: bitDk, oyuncular, takim: { ev: tk(a), dep: tk(b) }, olaylar: olay, oyundaDk: yuv((90 * 60 + (uzat[1] + uzat[2]) * 60 - durSn) / 60, 1), lamda: lam.slice(), lamdaGuc: g.lamdaGuc ? [g.lamdaGuc.ev, g.lamdaGuc.dep].map(x => Math.max(0, Number(x) || 0)) : undefined, pay: { ev: yuv(a.toplamPay, 3), dep: yuv(b.toplamPay, 3) }, kartKat: { ev: yuv(a.zKart / (a.zTop || 1), 4), dep: yuv(b.zKart / (b.zTop || 1), 4) } };
   if (mp[0].length || mp[1].length) mac.plan = { ev: { kurallar: mp[0], rapor: mpR[0] }, dep: { kurallar: mp[1], rapor: mpR[1] } };
@@ -503,7 +483,7 @@ function varsayilanYuva(onbir) {
   return onbir.map(o => { const b = X[o.mevki] || [50, 50], k = n[o.mevki], i = (s[o.mevki] = (s[o.mevki] || 0) + 1) - 1; return { ad: o.mevki, x: k > 1 ? b[0] + (i - (k - 1) / 2) * (k > 3 ? 18 : 24) : b[0], y: b[1] }; });
 }
 
-/* ── OYUNCU PUANI (0-10, seffaf): 6,0 + olay agirliklari. Agirliklar S12 notlarina gore; dagilim mac2Olc ile olculur. ── */
+ 
 export const PUAN = { gol: .9, asist: .55, sut: .03, isabet: .12, anahtarPas: .12, isabetliPas: .006, topKaybi: -.018, basariliCalim: .08, kapma: .09, kesme: .1, uzaklastirma: .04, blok: .09, havaKazan: .05, faul: -.05, faulUgradi: .03,
   sari: -.3, kirmizi: -1.4, kurtaris: .22, yenilen: -.28, kendiKalesine: -.9, penaltiKacan: -.7, ofsayt: -.04 };
 export function puanAyrinti(o, takimGol, rakipGol) {
@@ -516,7 +496,7 @@ export function puanAyrinti(o, takimGol, rakipGol) {
 function puanlar(m) { for (const o of m.oyuncular) { const ev = o.takim === m.ev; o.puan = o.ist.dk >= 10 ? puanAyrinti(o, ev ? m.evGol : m.depGol, ev ? m.depGol : m.evGol).puan : null; }
   const l = m.oyuncular.filter(o => o.puan != null).sort((x, y) => y.puan - x.puan || y.ist.gol - x.ist.gol); m.macinAdami = l.length ? l[0].id : null; }
 
-/* ── BASKI EGRISI: dakika basina tehdit farki (-100..100, + ev). Tehdit = sut xg + rakip ceza sahasina pas + korner; ustel yumusatma. ── */
+ 
 export function baskiEgrisi(m) {
   const n = 90 + m.uzatma[1] + 1, h = new Array(n + 1).fill(0);
   const ev = e => e.takim === m.ev ? 1 : -1, dkOf = e => (e.yari === 1 ? Math.min(45, e.sn / 60) : 45 + e.sn / 60);
@@ -524,25 +504,25 @@ export function baskiEgrisi(m) {
   const o = []; let s = 0; for (let i = 0; i <= n; i++) { s = s * .72 + h[i]; o.push(yuv(kis(s * 62, -100, 100))); } return o;
 }
 
-/* ── KAZANMA OLASILIGI: kalan lambda ile bagimsiz Poisson (zar cekilmez). Dakika dakika [ev, berabere, dep] yuzde. ── */
+ 
 export function kazanmaEgrisi(m, S = SAYI2) {
   const out = []; const gol = m.olaylar.filter(e => e.tur === 'gol').map(e => ({ d: e.yari === 1 ? Math.min(45, e.sn / 60) : 45 + e.sn / 60, t: e.takim === m.ev ? 0 : 1 })), kr = m.olaylar.filter(e => e.tur === 'kirmizi').map(e => ({ d: e.yari === 1 ? Math.min(45, e.sn / 60) : 45 + e.sn / 60, t: e.takim === m.ev ? 0 : 1 }));
-  for (const x of gol) x.d = Math.min(x.d, 90 + m.uzatma[1]); for (const x of kr) x.d = Math.min(x.d, 90 + m.uzatma[1]);   // uzatma bitiminden sonra kullanilan penalti (DENETIM 13/22)
+  for (const x of gol) x.d = Math.min(x.d, 90 + m.uzatma[1]); for (const x of kr) x.d = Math.min(x.d, 90 + m.uzatma[1]);    
   const poi = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; }; const son = 90 + m.uzatma[1];
   for (let d = 0; d <= son; d++) {
     const s = [0, 1].map(t => gol.filter(x => x.t === t && x.d <= d).length), k = [0, 1].map(t => kr.filter(x => x.t === t && x.d <= d).length), kalan = Math.max(0, (son - d) / 90);
     const c = t => { const net = k[t] - k[1 - t]; return net > 0 ? Math.pow(S.kirmiziGolKati, net) : net < 0 ? Math.pow(S.kirmiziRakipGolKati, -net) : 1; };
     const LM = m.lamdaGuc || m.lamda, L = [0, 1].map(t => LM[t] * kalan * (1 + .18 * (d / 90)) * c(t)); let w = 0, b = 0, y = 0;
     for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const p = poi(L[0], i) * poi(L[1], j), f = s[0] + i - s[1] - j; if (f > 0) w += p; else if (f < 0) y += p; else b += p; }
-    const t = w + b + y, W = yuv(w / t * 100), Y = yuv(y / t * 100); out.push([W, 100 - W - Y, Y]);   // toplam hep 100
+    const t = w + b + y, W = yuv(w / t * 100), Y = yuv(y / t * 100); out.push([W, 100 - W - Y, Y]);    
   } return out;
 }
 
-/** Pas agi: {ev:[[idA,idB,n]], dep:[...]} — yalniz isabetli paslar, ilk n kisi. */
+ 
 export function pasAgi(m) { const o = { ev: {}, dep: {} }; for (const e of m.olaylar) if (e.tur === 'pas' && e.iyi && e.digerId) { const k = e.takim === m.ev ? 'ev' : 'dep', a = e.id + '>' + e.digerId; o[k][a] = (o[k][a] || 0) + 1; }
   const l = k => Object.entries(o[k]).map(([a, n]) => a.split('>').concat(n)).sort((x, y) => y[2] - x[2]); return { ev: l('ev'), dep: l('dep') }; }
 
-/** Olaydan yeniden sayim: oyuncu ve takim istatistigi olay listesiyle ayni mi? Fark listesi doner (bos = tutuyor). */
+ 
 export function mac2Denetle(m) {
   const k = [], say = {}; const al = id => (say[id] = say[id] || { pas: 0, isabetliPas: 0, sut: 0, gol: 0, asist: 0, sari: 0, kirmizi: 0, faul: 0, ofsayt: 0, kurtaris: 0, kesme: 0, uzaklastirma: 0, calim: 0, orta: 0, isabetliOrta: 0 });
   const uzn = {};
@@ -562,7 +542,7 @@ export function mac2Denetle(m) {
   return k;
 }
 
-/** Olcum: n macin ortalamalari (takim basina ya da mac basina). */
+ 
 export function mac2Olc(uretGirdi, n, sayi) {
   const t = {}, ek = (a, v) => { t[a] = (t[a] || 0) + v; }; let hata = 0, ornek = null; const mev = {}; const dil = new Array(6).fill(0); let gol90 = 0, gols = 0, pu = [], s0 = typeof performance !== 'undefined' ? performance.now() : 0;
   for (let i = 0; i < n; i++) { const g = uretGirdi(i); if (sayi) g.sayi = sayi; const m = mac2(g); const d = mac2Denetle(m); if (d.length) { hata++; ornek = ornek || d.slice(0, 3); }

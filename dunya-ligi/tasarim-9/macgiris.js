@@ -1,20 +1,20 @@
-/* MAÇ ÖNÜ — tünelden sahaya çıkış, eşleşme kartı, ilk 11'in hat hat dizilmesi. Adlar, numaralar, formalar, sıra ve puan kayıttan; hiçbir şey üretilmez. Dokununca geçer, maç saati bu sırada durur. */
-import { HAT, K, S, bizXI, aiXI, esc, siraNo } from './motor.js';
-import * as M from './motor.js';
-import { arma, formaTuval, formaUrl, macKiti, numara } from './gorsel.js';
-import { ortam } from './ortam.js';
-import { $, E, EY, bildir, dil, sahneIzle, soyad } from './ekran.js';
-import { tribun, tik } from './ses.js';
-import { CEKIM, cikis, kar, oynat, resim, sinemaVar, yumus } from './sinema.js';
+ 
+import { HAT, K, S, bizXI, aiXI, esc, siraNo } from './motor.js?v=95791071350724';
+import * as M from './motor.js?v=95791071350724';
+import { arma, formaTuval, formaUrl, macKiti, numara } from './gorsel.js?v=95791071350724';
+import { ortam } from './ortam.js?v=95791071350724';
+import { $, E, EY, bildir, dil, sahneIzle, soyad } from './ekran.js?v=95791071350724';
+import { tribun, tik } from './ses.js?v=95791071350724';
+import { CEKIM, cikis, kar, oynat, resim, sinemaVar, yumus } from './sinema.js?v=95791071350724';
 
 const YER = 'dl7-macgiris', SEC = { onemli: ['Önemli maçta tam', 'İlk maçında, rakiplik ve sezon sonu maçlarında tam sahne; ötekilerde kısa'], tam: ['Her maçta tam', 'Tünel, eşleşme kartı ve ilk 11, yaklaşık 12 saniye'], yok: ['Kapalı', 'Maç hemen başlar'] };
-const zorla = new URLSearchParams(location.search).get('macgiris'); /* yalnız ölçüm: ?macgiris=tam */
-export const secim = () => { if (zorla) return zorla; if (navigator.webdriver) return 'yok'; /* kendi kendine koşan sınamalar maça doğrudan girer; sahnenin ayrı sınaması var: olcum/macgiris.py */ try { const k = localStorage.getItem(YER); return SEC[k] ? k : 'onemli'; } catch { return 'onemli'; } };
+const zorla = new URLSearchParams(location.search).get('macgiris');  
+export const secim = () => { if (zorla) return zorla; if (navigator.webdriver) return 'yok';   try { const k = localStorage.getItem(YER); return SEC[k] ? k : 'onemli'; } catch { return 'onemli'; } };
 E.macGirisSec = () => `<h3>Maç girişi</h3>${Object.entries(SEC).map(([k, [ad, y]]) => `<button class="ak-s" data-e="girisver:${k}" aria-pressed="${k === secim()}"><span><b>${ad}</b><small>${y}</small></span>${E.tamamIk || ''}</button>`).join('')}`;
 EY.girisver = (k, b) => { try { localStorage.setItem(YER, k); } catch { bildir('Seçim saklanamadı', 'Bu cihazda yer kalmamış.'); } b.parentElement.querySelectorAll('[data-e^="girisver:"]').forEach(x => x.setAttribute('aria-pressed', x === b)); tik(620); };
 
 const HATLAR = [['HUC', 'Hücum'], ['OS', 'Orta saha'], ['DEF', 'Savunma'], ['KL', 'Kaleci']];
-/* sahnenin planı: hangi bölüm kaçıncı saniyede */
+ 
 export function plan(tur) { const tun = tur === 'kart' ? 0 : 2.9, kart = tun ? tun + .1 : .25, dizi = kart + 2.95, hat = 1.12, tablo = dizi + 4 * hat; return { tun, kart, dizi, hat, tablo, son: tur === 'tam' ? tablo + 1.75 : dizi + .1, tur }; }
 export function tur(c = S.canli) { const s = secim(); if (s === 'yok' || !c) return null; if (['tam', 'orta', 'kart'].includes(s)) return s; const o = M.onem ? M.onem(c, -1) : null; return !S.sonMac || o?.duzey === 2 ? 'tam' : 'orta'; }
 
@@ -28,19 +28,19 @@ export function macGirisi(c = S.canli, t_ = tur(c)) {
   if (!t_ || !sinemaVar()) return Promise.resolve(false); const P = plan(t_), o = ortam(c.h), xi = bizXI().filter(q => q.p), rk = c.ev === S.biz ? c.dep : c.ev, MK = macKiti(c.ev, c.dep), yan = c.ev === S.biz ? 0 : 1, hat = h => xi.filter(q => HAT[q.slot] === h).sort((a, b) => a.x - b.x);
   const html = `${kartHtml(c, o)}<div class="sn-hat" aria-hidden="true"><b></b><small></small></div>${t_ === 'tam' ? `<div class="sn-ad">${xi.map((q, i) => `<span data-i="${i}" lang="${dil(q.p)}">${esc(soyad(q.p.ad))}</span>`).join('')}</div>` : ''}`;
   return oynat('sn-' + t_, `${K[c.ev].ad} – ${K[c.dep].ad} maçı başlıyor`, html, async (el, s) => {
-    sahneIzle(s, el, { tunel: 'Maç girişi · tünel', saha: 'Maç girişi · saha' });   /* künye satırı: o karede zemine çizilen fotoğrafın adresinden (ekran.js sahneKunye) */
-    const dik = s.oran < 1, T = CEKIM[dik ? 'dik' : 'genis'], G = CEKIM.saha, [tun, sah] = await Promise.all([P.tun ? resim(`gercek-s1/mekan/stadium-${dik ? 'mobile' : 'desktop'}.webp`) /* 22 Ara akşam: gerçek tünel (her havada aynı kare; hava sahada) */ : null, resim('gercek-s1/gece-stadi-dortmund.webp')]);
+    sahneIzle(s, el, { tunel: 'Maç girişi · tünel', saha: 'Maç girişi · saha' });    
+    const dik = s.oran < 1, T = CEKIM[dik ? 'dik' : 'genis'], G = CEKIM.saha, [tun, sah] = await Promise.all([P.tun ? resim(`gercek-s1/mekan/stadium-${dik ? 'mobile' : 'desktop'}.webp`)   : null, resim('gercek-s1/gece-stadi-dortmund.webp')]);
     if (tun) s.doku('tunel', tun, false); s.doku('saha', sah, false); const cv = document.createElement('canvas'), F = (ad, ki, q, kt) => { const kl = q.slot === 'KL'; s.doku(ad, formaTuval(cv, ki, { arka: 1, ad: soyad(q.p.ad), no: numara(q.p) || 0, w: 360, dil: dil(q.p), kt: kl ? MK.kl[kt] : MK[kt], kl }), true); };
     xi.forEach((q, i) => F('b' + i, S.biz, q, yan)); const kar6 = tun ? aiXI(rk).filter(q => q.p).slice(0, 3) : []; kar6.forEach((q, i) => F('r' + i, rk, q, 1 - yan));
     const hava = { yagmur: o?.hava === 'yagmur' ? 1 : 0, sis: o?.hava === 'sis' ? 1 : 0, aksam: o?.an === 'aksam' ? (o.hava === 'acik' ? 1 : .4) : 0 }, boy = cv.height / cv.width, $k = $('.sn-kart', el), $h = $('.sn-hat', el), adlar = [...el.querySelectorAll('.sn-ad span')]; let evre = '';
     const evreYaz = e => { if (e === evre) return; evre = e; const [ad, ...y] = e.split('|'); $h.classList.remove('gor'); if (ad) { $('b', $h).textContent = ad; $('small', $h).textContent = y.join('|'); void $h.offsetWidth; $h.classList.add('gor'); } };
-    /* tünel: omuz kamerası, saniyede iki adım; oyuncular önümüzde ışığa yürür */
+     
     const tunel = t => {
       const e = Math.pow(yumus(-.5, P.tun + .35, t), 1.3), W = el.clientWidth, H = el.clientHeight, q = Math.max(W / T.b[0], H / T.b[1]), ad = Math.sin(t * Math.PI * 1.9), cik = T.cik, kam = [ad * .022, -Math.abs(ad) * .028, kar(-.12, 2.75, e)], kx = (T.b[0] / 2 - T.c[0]) / T.f, ky = kar((T.b[1] / 2 - T.c[1]) / T.f, T.ky, e), v = { cekim: dik ? 'dik' : 'genis', resim: 'tunel', kam, odak: T.f * q / W * kar(1.02, 1.3, e), kay: [kx, ky], yat: ad * .0035, t, net: kar(3.2, 14, yumus(.2, 1.7, t)), bul: 3, poz: kar(.35, 1, yumus(0, .5, t)) * kar(1, 2.6, yumus(P.tun - .42, P.tun, t)), cikis: yumus(.5, P.tun, t), ...hava }, L = [];
       const oy = (ad_, yan_, i) => { const z = 2.25 + T.oz + i * 1.02 + t * (.86 + .3 * t), a = Math.sin(t * Math.PI * 1.9 + i * 1.3 + yan_), dis = yumus(cik - .8, cik + .5, z); L.push({ resim: ad_, yer: [yan_ * T.yan + a * .02, T.g - 1.04 - Math.abs(a) * .04, z], en: .74, boy, yat: a * .035, don: a * .10, faz: i * 1.7 + yan_, isik: [kar(.30, 1.05, dis), kar(.27, 1.05, dis), kar(.25, 1.1, dis)], arka: kar(1.15, .4, dis), golge: .9, sal: 1 }); };
       const ben = [10, 7, 4].map(n => Math.min(n, xi.length - 1)); ben.forEach((n, i) => oy('b' + n, yan ? 1 : -1, i)); kar6.forEach((_, i) => oy('r' + (2 - i), yan ? -1 : 1, i)); return [v, L];
     };
-    /* görüş açısı fotoğrafın sağ kenarını aşmaz: aynalanan yer görünmesin */
+     
     const D0 = dik ? 1.26 : .95, bak = Math.min((1169 - G.c[0]) / G.f, (G.b[0] - 12 - G.c[0]) / G.f - .512 / D0), Z0 = () => Math.max(5, 2.57 * D0 * el.clientWidth / (.55 * el.clientHeight)), HW = () => Math.min(9, (.5 / D0 * (Z0() + 1.9) - .55) / .74), uzakl = n => Math.max(2.35, D0 * Math.max(1.5, (n - 1) * .86 + .98) / .95, .9 * D0 * el.clientWidth / (.36 * el.clientHeight));
     const netl = t => { const k = (t - P.dizi) / P.hat, a = Math.max(0, Math.min(3, Math.floor(k))), D = i => uzakl(hat(HATLAR[Math.min(3, Math.max(0, i))][0]).length); return kar(D(a - 1), D(a), yumus(0, .4, k - a)); };
     const saha = t => {

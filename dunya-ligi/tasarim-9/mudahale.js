@@ -1,8 +1,8 @@
-/* MAÇ SIRASINDA KARAR — canlı ekrandaki şerit (geri çekil / planda kal / yüklen) ve oyuncu değiştirme sayfası. Bütün sayılar motorun kendi hesabıdır (motor-asil.js mudahale) */
-import { S, esc, kisaAd } from './motor.js';
-import * as M from './motor.js';
-import { IK } from './cizim.js';
-import { $, $$, E, EY, dil, etkin, foto, sayfaAc, sayfaKapat, titre } from './ekran.js';
+ 
+import { S, esc, kisaAd } from './motor.js?v=95791071350724';
+import * as M from './motor.js?v=95791071350724';
+import { IK } from './cizim.js?v=95791071350724';
+import { $, $$, E, EY, dil, etkin, foto, sayfaAc, sayfaKapat, titre } from './ekran.js?v=95791071350724';
 
 const yz = v => { const n = Math.round((v - 1) * 1000) / 10; return n ? `${n > 0 ? '+' : '−'}%${String(Math.abs(Math.abs(n) >= 10 ? Math.round(n) : n)).replace('.', ',')}` : 'aynı'; };
 const etkiYaz = ([a, b]) => `Gol beklentimiz <b class="${a > 1.0005 ? 'iyi' : a < .9995 ? 'kotu' : ''}">${yz(a)}</b>, rakibin <b class="${b < .9995 ? 'iyi' : b > 1.0005 ? 'kotu' : ''}">${yz(b)}</b>`;
@@ -21,7 +21,7 @@ const tazele = () => { const el = $('#mdh'), d = M.mudahale?.durum(); if (el && 
 E.seritTazele = yeni => { if (yeni.some(o => ['gol', 'sari', 'kirmizi', 'degisiklik', 'sakat', 'devre'].includes(o.tip)) || [59, 69].includes(S.canli.t - S.canli.b1 + 45)) tazele(); };
 EY.tempo = k => { const d = M.mudahale.durum(); if (!d || d.tempo === k) return; titre(14); const r = M.mudahale.uygula({ eylem: k }); if (r.oldu) E.kararSonrasi(); tazele(); };
 
-/* ---------- oyuncu değiştirme: çıkan → giren → motorun hesapladığı etki → onay ---------- */
+ 
 let sec = { c: null, g: null }, etki = null;
 const satir = (s, e, ek, sag) => `<button data-e="${e}">${foto(s.p)}<span><b lang="${dil(s.p)}">${esc(s.p.ad)}</b><small>${ek}</small></span><strong>${sag}</strong></button>`;
 function ciz() {

@@ -1,12 +1,12 @@
-/* SALON — kavisli ışık duvarı, cilalı zemin. Görsel bizim: arac/salon.html'de ışık izlenerek üretildi (dosyanın üst yarısı duvarın ışığı; alt yarısı tavan lambaları, yazının arkasına düştüğü için kullanılmıyor).
-   Duvar kulübün rengini yakar: renk burada, bir kez boyanır ve --salon olarak bütün odalara verilir. */
+
+
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 function hsl([r, g, b]) { const u = Math.max(r, g, b), a = Math.min(r, g, b), d = u - a, l = (u + a) / 2; return [d ? (u === r ? ((g - b) / d + 6) % 6 : u === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 : 0, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; }
 function geri([h, s, l]) { const f = n => { const k = (n + h / 30) % 12; return l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
-/* ana renk yeterince renkliyse o; siyah, beyaz, gri ise ikinci renk; ikisi de renksizse çelik mavisi */
+ 
 export function isikRengi([a, b]) {
   const puan = x => { const [, s, l] = hsl(rgb(x)); return s * (1 - Math.abs(2 * l - 1)) ; }, x = puan(a) > .14 || puan(a) >= puan(b) ? a : b; let [h, s, l] = hsl(rgb(x)); if (s * (1 - Math.abs(2 * l - 1)) < .1) [h, s] = [212, .42];
-  const c = geri([h, Math.min(.82, Math.max(.4, s)), .36]), y = .2126 * c[0] + .7152 * c[1] + .0722 * c[2], k = Math.min(1.5, Math.max(.62, .3 / (y + .06))); /* sarı da lacivert de aynı parlaklıkta yansın */
+  const c = geri([h, Math.min(.82, Math.max(.4, s)), .36]), y = .2126 * c[0] + .7152 * c[1] + .0722 * c[2], k = Math.min(1.5, Math.max(.62, .3 / (y + .06)));  
   return c.map(v => Math.min(.95, v * Math.pow(k, .6)));
 }
 const onalti = c => '#' + c.map(v => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('');
@@ -20,5 +20,5 @@ export async function salonBoya(renk) {
     const T = R.map(q => Float32Array.from({ length: 256 }, (_, v) => { const x = v / 255; let j = 0; while (j < 2 && x > DUR[j + 1]) j++; const o = (x - DUR[j]) / (DUR[j + 1] - DUR[j]); return (q[j] + (q[j + 1] - q[j]) * o) * 255; }));
     let s = 1; for (let p = 0; p < D.length; p += 4) { const v = D[p] ; s = (s * 16807) % 2147483647; const n = s / 2147483647 - .5; D[p] = T[0][v] + n; D[p + 1] = T[1][v] + n; D[p + 2] = T[2][v] + n; }
     g.putImageData(L, 0, 0); const bl = await new Promise(r => t.toBlob(r, 'image/webp', .93)); if (k !== an) return; const eski = url; url = URL.createObjectURL(bl); kok.setProperty('--salon', `url(${url})`); if (eski) setTimeout(() => URL.revokeObjectURL(eski), 1500);
-  } catch (e) { if (k === an) an = ''; /* görsel yoksa düz renk geçişi kalır */ }
+  } catch (e) { if (k === an) an = '';   }
 }

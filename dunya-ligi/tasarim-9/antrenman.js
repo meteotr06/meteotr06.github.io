@@ -1,19 +1,19 @@
-/* HAFTANIN ANTRENMANI ekranı: gelişim, maç hazırlığı ya da dinlenme. Hesap js/haftaplan.js ve js/antrenman.js'te; burada yalnız gösterilir */
-import * as M from './motor.js';
-import { K, MEVKI_AD, OYUNCU, S, bizXI, durum, esc, guc, tr1 } from './motor.js';
-import { E, EY, ui, bildir, dil, foto, sayfaAc, tamAnlik, tamAnlikHam, titre } from './ekran.js';
-import { IK } from './cizim.js';
-import { tik } from './ses.js';
+ 
+import * as M from './motor.js?v=95791071350724';
+import { K, MEVKI_AD, OYUNCU, S, bizXI, durum, esc, guc, tr1 } from './motor.js?v=95791071350724';
+import { E, EY, ui, bildir, dil, foto, sayfaAc, tamAnlik, tamAnlikHam, titre } from './ekran.js?v=95791071350724';
+import { IK } from './cizim.js?v=95791071350724';
+import { tik } from './ses.js?v=95791071350724';
 
 const A = () => M.antrenman, AD = { gelisim: 'Gelişim', hazirlik: 'Maç hazırlığı', dinlenme: 'Dinlenme' };
 const on = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const ort = () => { const L = bizXI().filter(s => s.p).map(s => durum(s.p).kond); return L.reduce((a, b) => a + b, 0) / (L.length || 1); };
-let L = [], ac = 0; /* seçilen oyuncular (taslak) */
+let L = [], ac = 0;  
 const varsayOz = p => ({ KL: 'kaleci', STP: 'defans', SLB: 'defans', SGB: 'defans', SLK: 'hucum', SGK: 'hucum', SNT: 'hucum' })[p.mevki] || 'orta';
 const ozler = p => (p.mevki === 'KL' ? ['kaleci'] : ['hiz', 'hucum', 'orta', 'defans']);
 E.antrenmanOzet = () => { if (!A()?.acik() || S.asama && S.asama !== 'hazirlik') return null; const h = A().hal(); return { secili: !!h.sec, ad: h.sec ? AD[h.sec] : 'Seçmedin', not: h.sec === 'gelisim' ? h.kisi.map(x => OYUNCU.get(x.id)?.ad.split(' ').pop()).join(', ') : h.sec === 'hazirlik' ? `İlk 11 gücü ${tr1(guc(bizXI(), tamAnlikHam))}` : h.sec === 'dinlenme' ? `İlk 11 kondisyonu %${Math.round(ort())}` : 'Gelişim, hazırlık ya da dinlenme' }; };
 
-/** üç seçeneğin gerçek etkisi: her biri denenir, sayılar okunur, eski karar geri konur */
+ 
 function dene() {
   return A().dene(() => { const h = A().hal(), r = {}; A().sec(null); const g0 = guc(bizXI(), tamAnlikHam), k0 = ort();
   for (const s of ['hazirlik', 'dinlenme']) { A().sec(s); r[s] = { g: guc(bizXI(), tamAnlikHam), k: ort() }; A().sec(null); }

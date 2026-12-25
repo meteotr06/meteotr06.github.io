@@ -1,12 +1,12 @@
-/* TAKTİK ODASI (asıl motorla) — tasarim-9 · Seçenek 1 "Yayın Gecesi" (22 Ara). Solda saha (top bizde / top rakipte), sağda üç sekme
-   (oyun stili, diziliş, bu maç) ve "bu maçta" paneli. Bütün sayılar js/oyun-stili.js dosyasından gelir; maç motoru aynı dosyayı okur. Eski hali: _eski/taktik.js.tasarim7 */
-import { DIZ, K, S, beklenen, bizXI, esc, siradaki, tr1 } from './motor.js';
-import * as M from './motor.js';
-import { $, $$, E, EY, soyad, titre, yon } from './ekran.js';
-import { TX, TY, adCoz, canliMi, fazSec, kararlar, tahta, tahtaYenile, tebesir } from './kadro.js';
-import { tik } from './ses.js';
 
-const T = M.stil, IKONLAR = { /* stilin sahadaki hareketi: küçük kalın çizim */
+
+import { DIZ, K, S, beklenen, bizXI, esc, siradaki, tr1 } from './motor.js?v=95791071350724';
+import * as M from './motor.js?v=95791071350724';
+import { $, $$, E, EY, soyad, titre, yon } from './ekran.js?v=95791071350724';
+import { TX, TY, adCoz, canliMi, fazSec, kararlar, tahta, tahtaYenile, tebesir } from './kadro.js?v=95791071350724';
+import { tik } from './ses.js?v=95791071350724';
+
+const T = M.stil, IKONLAR = {  
   topa: '<circle cx="6" cy="17" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M7.4 14.8 10.9 9M13.1 9l3.5 5.8M8.6 17h6.6"/>',
   pres: '<path d="M4 18h16M6 14l3-4 3 4M12 14l3-4 3 4M9 7l3-4 3 4"/>', hizli: '<path d="M4 19c2-7 7-11 15-12M14 4l5 3-3 5M4 11h4M4 7h6"/>',
   kanat: '<path d="M5 20V6l-2 2.5M5 6l2 2.5M19 20V6l-2 2.5M19 6l2 2.5M8 5c3 0 4 2 4 5"/><circle cx="12" cy="13" r="1.6"/>', savun: '<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.2 7 9 4.1-1.8 7-4.7 7-9V6zM8.5 11.5h7"/>',
@@ -15,25 +15,18 @@ const sv = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke=
 let kip = 'stil', ince = false;
 const yz = v => `${v > 0 ? '+' : '−'}%${String(Math.abs(Math.round(v))).replace('.', ',')}`;
 
-/* ---------- saha: iki faz ---------- */
+ 
 E.tkBlok = faz => {
   const s = T.ben(), xi = bizXI(); if (faz === 'top') return xi.map(o => (o.slot === 'KL' ? o : { ...o, x: 50 + (o.x - 50) * (1.02 + s.genislik * .07), y: Math.max(7, o.y - 6 - s.hat * 2.2) }));
-  const d = T.diz(xi), sv = 70 - s.hat * 4, or = sv - Math.max(15, 17 + s.pres - s.hat), Y = [0, sv, or, or - 18 - s.pres * 1.5]; /* çizgiler arası: pres açar, hat kaydırır */
+  const d = T.diz(xi), sv = 70 - s.hat * 4, or = sv - Math.max(15, 17 + s.pres - s.hat), Y = [0, sv, or, or - 18 - s.pres * 1.5];  
   return xi.map((o, i) => { if (o.slot === 'KL') return { ...o, y: 95 }; const { x, sira } = d[i], es = d.filter(q => q.sira === sira).sort((a, b) => a.x - b.x), n = es.indexOf(d[i]); return { ...o, x, sira, y: Math.max(8, Y[sira] + (es.length === 5 && n % 2 ? (sira === 1 ? 4 : -5) : 0)) }; });
 };
-/* top rakipteyken savunma ve orta saha hattı tek çizgiyle birleşir */
+ 
 E.tkCizgi = (faz, L) => (faz === 'top' ? '' : `<svg class="teb-c t9-hat" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[1, 2, 3].map(h => { const o = L.filter(s => s.sira === h).sort((a, b) => a.x - b.x); return o.length > 1 ? `<path d="M${o.map(s => `${TX(s.x).toFixed(1)} ${TY(s.y).toFixed(1)}`).join('L')}" vector-effect="non-scaling-stroke"/>` : ''; }).join('')}</svg>`);
-/* ---------- sahadaki adlar (22 Ara): binme kalırsa uzun adlar kısalır ----------
-   kadro.js adCoz her adı binmeyen bir yere koymaya çalışır; dar telefonda "top rakipte" sıkışık dizilişlerde uzun adlar yer bulamayınca
-   ad ada ya da yüze biniyordu (360x740 ve 390x844, en uzun 11 adla; tam arama adım sınırına takılıyor). Ad tek satırdır (stil.css: kelime
-   ortasından bölünmez, sığmazsa üç noktayla kısalır). adCoz sonrası hâlâ binen ya da saha dışına taşan ad varsa bütün uzun adlara sırayla
-   7.5 / 6 / 4.6 / 3.8 em sınır konur (--t9-ak) ve adCoz yeniden koşar; binme bitince durur. Bitmezse en iyi düzen kalır, ama kısaltma
-   ancak ad-ad binmesini ya da taşmayı azaltıyorsa veya yüze/rozete binmeyi en az yarıya indiriyorsa; yoksa adlar tam haline döner (1280x710
-   4-4-2 top rakipteyken 1.4 px’lik rozet binmesi için gerçek adlar boşuna kısalıyordu). Boy değişince eski sınırlar silinip baştan bakılır.
-   Kutular yerleşimden alınır: jeton kayarken de durduğu yere göre ölçülür. Oyuncu yerleri değişmez; tam ad dokununca oyuncu kartında,
-   ekran okuyucuda jetonun adında */
+
+
 const AD_SINIR = [7.5, 6, 4.6, 3.8];
-function adBinme(d) { /* px² cinsinden [adın ada binmesi + sahadan taşması, adın başka jetonun yüzüne ya da rozetine binmesi]; [0, 0] = temiz */
+function adBinme(d) {  
   const db = d.getBoundingClientRect(), W = db.width, H = db.height, P = .5;
   const L = $$('.k9-j[data-x]', d).map(j => {
     const a = $('.k9-ad', j); if (!a) return null;
@@ -68,7 +61,7 @@ function adSigdir(d = $('#t9-dkl')) {
   const S = en[0] < ilk[0] - .5 || en[1] <= ilk[1] / 2 ? enS : [];
   if (sinir().some((v, i) => v !== (S[i] || ''))) { koy(S); adCoz(d); }
 }
-/* tahtaYenile tahtayı baştan yazınca (innerHTML) gözcü adları yeniden denetler; oda açılışı, boy değişimi ve yazı tipi yüklenmesi kadro.js adCoz’dan sonra gelir */
+ 
 let adGozcu = null, adRz = 0;
 const adGozle = () => { adGozcu?.disconnect(); adGozcu = null; const d = $('#t9-dkl'); if (!d) return; adGozcu = new MutationObserver(() => adSigdir(d)); adGozcu.observe(d, { childList: true }); adSigdir(d); };
 E.sonra = E.sonra || {};
@@ -80,7 +73,7 @@ document.fonts?.ready.then(() => adSigdir());
 const kolVar = s => T.KOLLAR.some(k => s[k.kod]);
 E.tkPul = () => { if (kip !== 'stil' || !kolVar(T.ben())) return null; const U = T.uyanlar().oyuncular; return id => { const x = U.find(q => q.o.id === id); return x ? (!x.u || x.u.puan >= 0 ? 'uy' : 'uymaz') : ''; }; };
 
-/* ---------- sekmeler ---------- */
+ 
 const AL = { hucum: 'hücum', orta: 'pas', defans: 'savunma', hiz: 'hız' };
 const stilAd = s => (s.kod ? T.STILLER[s.kod].ad : kolVar(s) ? 'Özel ayar' : 'Dengeli oyun');
 function stilS() {
@@ -98,7 +91,7 @@ function dizS() {
 }
 const sekme = () => (kip === 'stil' ? stilS() : kip === 'diz' ? dizS() : `<div id="t9-krr">${kararlar()}</div>`);
 
-/* ---------- etki: beklenen gol, güçlü ve zayıf yanlar, hat güçleri ---------- */
+ 
 E.tkEtki = () => {
   const n = siradaki(); if (!n) return '<p class="dip">Sezon bitti, sıradaki maç yok.</p>';
   const B = beklenen(n.ev, n.dep), a = n.ic ? B.lev : B.ldep, y = n.ic ? B.ldep : B.lev, h = n.ic ? B.hat : [B.hat[1], B.hat[0]], r = T.rakip(n.rakip), o = T.ozet(n.rakip), sat = (x, c) => `<li class="${c}"><span>${x.yazi}</span><b>${x.hedef === 'at' ? 'attığımız' : 'yediğimiz'} ${yz(x.oran)}</b></li>`;
@@ -110,7 +103,7 @@ const bantYaz = () => { const n = siradaki(); return `<b>${esc(S.takt.diz)}</b><
 E.tkBant = () => { const b = $('#t9-bant'); if (b) b.innerHTML = bantYaz(); };
 const dipYaz = () => (E.tkPul() ? '<span><i class="t9-nokta uy" aria-hidden="true"></i>Stile uyuyor</span><span><i class="t9-nokta uymaz" aria-hidden="true"></i>Stile uymuyor</span><span>Oyuncuya dokun: oyuncu kartı</span>' : '<span>Oyuncuya dokun: oyuncu kartı</span>');
 
-/* ---------- oda ---------- */
+ 
 const SEKME = [['stil', 'Oyun stili'], ['diz', 'Diziliş'], ['mac', 'Bu maç']];
 E.tkOda = faz => `<div class="oda oda-taktik"><header class="k9-bas"><div class="s1-bant"><h1>Taktik</h1><p id="t9-bant">${bantYaz()}</p></div></header>
     <div class="t9-izgara"><section class="s1-panel t9-saha-p" aria-labelledby="t9-h1"><div class="s1-panel-bas"><h2 id="t9-h1">Sahada</h2><div class="s1-sekmeler ikili t9-faz" role="group" aria-label="Top kimde">${[['top', 'Top bizde'], ['sav', 'Top rakipte']].map(([k, a]) => `<button type="button" class="s1-sekme" data-e="faz:${k}" aria-pressed="${faz === k}">${a}</button>`).join('')}</div></div>
@@ -128,6 +121,6 @@ E.tkDiz = () => { const o = $('#t9-S'); if (o && kip === 'diz') o.innerHTML = se
 document.addEventListener('input', e => {
   const k = e.target.dataset?.kol; if (!k) return; if (S.asama === 'canli') { canliMi(); e.target.value = T.ben()[k]; return; } const v = +e.target.value, s = T.ben(); if (s[k] === v) return;
   T.yaz({ [k]: v }); const d = T.KOLLAR.find(q => q.kod === k), o = e.target.closest('.kyd'); e.target.style.setProperty('--v', (v + 2) / 4); e.target.setAttribute('aria-valuetext', d.ara[v + 2]); $('b', o).textContent = d.ara[v + 2]; titre(10); tik(620 + v * 60);
-  const x = document.createElement('div'); x.innerHTML = sekme(); for (const c of ['.st-b', '.st-u', '.st-k']) { const y = $(c, x), z = $('#t9-S ' + c); if (y && z) z.replaceWith(y); else if (z) z.remove(); else if (y) (c === '.st-u' && $('#t9-S .st-k') ? $('#t9-S .st-k').before(y) : $('#t9-S').append(y)); } /* kaydırıcı yeniden çizilmez, parmak altında kalır */
+  const x = document.createElement('div'); x.innerHTML = sekme(); for (const c of ['.st-b', '.st-u', '.st-k']) { const y = $(c, x), z = $('#t9-S ' + c); if (y && z) z.replaceWith(y); else if (z) z.remove(); else if (y) (c === '.st-u' && $('#t9-S .st-k') ? $('#t9-S .st-k').before(y) : $('#t9-S').append(y)); }  
   if (k === 'pres' || k === 'hat') fazSec('sav'); else fazSec('top'); tahtaYenile(); dipTazele();
 });

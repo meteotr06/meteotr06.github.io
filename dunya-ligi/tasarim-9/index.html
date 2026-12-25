@@ -6,25 +6,28 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#04060d">
 <title>Dünya Ligi</title>
+<script>
+{ const p = new URLSearchParams(location.search); if (!['kur', 'takim', 'kariyer', 'klasik', 'eski', 'sifirla', 'sinama', 'kalip', 'tuz', 'macsure', 'macgiris', 'ortam'].some((k) => p.has(k)) && !window.frameElement) location.replace('c.html' + location.hash);
+  try { if (p.has('kur') || p.has('takim')) sessionStorage.setItem('dl7-giris', '1'); else if (p.has('kariyer')) sessionStorage.removeItem('dl7-giris'); } catch {   } }</script>
 <link rel="icon" href="../simge/favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../simge/apple-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<!-- Seçenek 1 "Yayın Gecesi" (22 Ara): yazı tipleri yerelden (../fonts, SIL OFL), dışarıya istek yok -->
+
 <link rel="preload" href="../fonts/big-shoulders-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/big-shoulders-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/plus-jakarta-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css">
-<link rel="stylesheet" href="salon.css">
-<!-- ortak katman (kabuk) ve odaların kendi dosyaları: oda ajanları yalnız kendi s1-<oda>.css dosyasına yazar -->
-<link rel="stylesheet" href="s1-ortak.css">
-<link rel="stylesheet" href="s1-merkez.css">
-<link rel="stylesheet" href="s1-kadro.css">
-<link rel="stylesheet" href="s1-mac.css">
-<link rel="stylesheet" href="s1-pazar.css">
-<link rel="stylesheet" href="s1-lig.css">
+<link rel="stylesheet" href="stil.css?v=95791071350724">
+<link rel="stylesheet" href="salon.css?v=95791071350724">
+
+<link rel="stylesheet" href="s1-ortak.css?v=95791071350724">
+<link rel="stylesheet" href="s1-merkez.css?v=95791071350724">
+<link rel="stylesheet" href="s1-kadro.css?v=95791071350724">
+<link rel="stylesheet" href="s1-mac.css?v=95791071350724">
+<link rel="stylesheet" href="s1-pazar.css?v=95791071350724">
+<link rel="stylesheet" href="s1-lig.css?v=95791071350724">
 </head>
 <body>
 <div id="gok" aria-hidden="true"></div>
@@ -36,15 +39,16 @@
 <section id="sayfa" role="dialog" aria-modal="true" aria-label="Ayrıntı" tabindex="-1"></section>
 <section id="karar" role="dialog" aria-modal="true" aria-label="Mesaj" tabindex="-1"></section>
 <div id="bildirim" role="status"></div>
+<style>body:has(#sayfa.takimkur) .oyuna-don{top:calc(12px + env(safe-area-inset-top));bottom:auto!important}</style><a href="c.html" class="oyuna-don" style="position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9000;padding:12px 16px;border-radius:14px;background:#fff;color:#0a0f14;font:700 13px/1.2 sans-serif;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.5)">Oyuna dön</a>
 <div id="acilis"><b>Dünya Ligi</b><i></i><p role="status">Açılıyor</p><button type="button" onclick="location.reload()" hidden>Yeniden dene</button><small class="ac-kunye">Fotoğraf: Niels Elgaard Larsen · CC BY-SA 3.0</small></div>
-<script>/* Ekranlar asıl oyunun motoruyla çalışır (motor-asil.js). ?eski=1 yalnız ölçüm içindir: ilk taslağın küçük motoru */
+<script>
 {
   const p = new URLSearchParams(location.search), a = document.getElementById('acilis'), y = a.querySelector('p');
-  if (!p.has('eski')) document.head.insertAdjacentElement('beforeend', Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { './motor.js': './motor-asil.js' } }) }));
-  try { if (p.has('sifirla') || !localStorage.getItem('dl7-lig-v1')) y.textContent = '18 takımlı lig kuruluyor'; } catch { /* depo kapalı: motor kendi uyarır */ }
+  if (!p.has('eski')) document.head.insertAdjacentElement('beforeend', Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { './motor.js?v=95791071350724': './motor-asil.js?v=95791071350724' } }) }));
+  try { if (p.has('sifirla') || !localStorage.getItem('dl7-lig-v1')) y.textContent = '18 takımlı lig kuruluyor'; } catch {   }
   const olmadi = () => { if (window.DL || !a.isConnected) return; a.classList.add('olmadi'); y.textContent = 'Oyun açılamadı. Kaydın duruyor.'; a.querySelector('button').hidden = false; };
   addEventListener('unhandledrejection', olmadi); addEventListener('error', e => { if (!e.target.tagName || e.target.tagName === 'SCRIPT') olmadi(); }, true);
 }</script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=95791071350724"></script>
 </body>
 </html>

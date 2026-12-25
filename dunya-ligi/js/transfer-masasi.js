@@ -1,21 +1,19 @@
-/* TRANSFER MASASI (15 Ara 2026, tasarim-7 pazari): bir transferin dort adimi TEK yerde — teklif (kulup) -> ikna (oyuncu) -> ozet -> imza.
-   SAF: ekran ve depo yok; lig nesnesini degistirir, cagiran kaydeder. Kural burada YAZILMAZ: transfer.js, pazarlik.js, riza.js, soz.js cagrilir.
-   Sira ve denetimler uygulama.js #btnTeklif / iknaSurdur / anlasmayiImzala ile ayni; tek fark: istekli oyuncuda da son soz imza ozetidir.
-   Kalici alanlar (asil oyunla ortak): lig.pazarliklar, pazarlikHafizasi, rizaHafizasi, rizaGorusmeleri, bekleyenAnlasma. */
-import { teklifiDenetle, teklifiUygula, transferKasaEtkisi, yapayKadroEngeli, yapayHesap, kademeBul } from './transfer.js?v=1797972897';
-import { pazarlikAc, pazarlikAnahtari, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=1797972897';
-import { ilgi, iknaEt, rizaGirdisi, imzaPrimiHesapla, KADEME_AD, VARSAYILAN_RIZA } from './riza.js?v=1797972897';
-import { sozAyari, sozKaydi, sozMetni, sozSayilari } from './soz.js?v=1797972897';
-import { harcanabilirKasa } from './sezonprimi.js?v=1797972897';
-import { piyasaMaasi } from './ekonomi.js?v=1797972897';
-import { imzaSecenekleri, imzaSozlesmesiYaz } from './sozlesme.js?v=1797972897';   /* 22 Ara: imzada sözleşme süresi */
+
+
+import { teklifiDenetle, teklifiUygula, transferKasaEtkisi, yapayKadroEngeli, yapayHesap, kademeBul } from './transfer.js?v=95791071350724';
+import { pazarlikAc, pazarlikAnahtari, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=95791071350724';
+import { ilgi, iknaEt, rizaGirdisi, imzaPrimiHesapla, KADEME_AD, VARSAYILAN_RIZA } from './riza.js?v=95791071350724';
+import { sozAyari, sozKaydi, sozMetni, sozSayilari } from './soz.js?v=95791071350724';
+import { harcanabilirKasa } from './sezonprimi.js?v=95791071350724';
+import { piyasaMaasi } from './ekonomi.js?v=95791071350724';
+import { imzaSecenekleri, imzaSozlesmesiYaz } from './sozlesme.js?v=95791071350724';    
 
 const hafta = lig => Number(lig && lig.oynananHafta) || 0, r3 = x => Math.round(x * 1000) / 1000;
 const takimi = (lig, id) => lig.takimlar.find(t => t.kadro.some(o => o && o.id === id)) || null;
 const bul = (lig, id) => lig.takimlar.find(t => t.id === id);
 const kur_ = (kime, verilen, istenen, nakit) => ({ id: 'masa', kimden: 'ben', kime, verilen, istenen, nakit: Number(nakit) || 0 });
 
-/** Secimden teklif: {oyuncuId, verilenId?: [], nakit}. Oyuncu bizdeyse ya da ligde degilse null. */
+ 
 export function masaTeklifi(lig, { oyuncuId, verilenId = [], nakit = 0 }) {
   const al = takimi(lig, oyuncuId), ben = bul(lig, 'ben'); if (!al || al.id === 'ben' || !ben) return null;
   return kur_(al.id, ben.kadro.filter(o => verilenId.includes(o.id)), al.kadro.filter(o => o.id === oyuncuId), nakit);
@@ -23,7 +21,7 @@ export function masaTeklifi(lig, { oyuncuId, verilenId = [], nakit = 0 }) {
 const buHafta = (lig, id) => { const g = (lig.rizaGorusmeleri || {})[id + '|ben']; return g && g.hafta === hafta(lig) ? g : null; };
 export const oyuncuIlgisi = (lig, kurallar, id) => { const al = takimi(lig, id); return ilgi(rizaGirdisi(lig, al.kadro.find(o => o.id === id), al, bul(lig, 'ben'), kurallar)); };
 
-/** Acik gorusme (bu hafta) ya da null. Teklifteki oyuncu kumesi degisirse baska gorusmedir. */
+ 
 export function acikGorusme(lig, kurallar, t) {
   const pz = (lig.pazarliklar || {})[pazarlikAnahtari(t)]; if (!pz || pz.durum !== 'acik' || pz.hafta !== hafta(lig) || !pz.tur) return null;
   return gorunum(lig, kurallar, t, pz);
@@ -33,13 +31,13 @@ function gorunum(lig, kurallar, t, pz) {
   return { tur: pz.tur, enCok: d.enCokTur, sabir: sabirKademesi(pz.sabir, d), sabirPay: Math.max(0, Math.min(1, pz.sabir / d.sabir)), talep: k.yon === 'senOde' ? k.tutar : -k.tutar };
 }
 
-/** SOR: kulubun acilis istegi (tur ve sabir harcamaz). @returns {{tamam:boolean, sebep?:string, talep?:number}} eksi: kulup ustune para verir */
+ 
 export function ilkIstek(lig, kurallar, t) {
   const ac = pazarlikAc(t, lig, kurallar, lig.pazarlikHafizasi || {}); if (!ac.tamam) return ac;
   const k = karsiTalep(ac.durum, t, lig, kurallar); return { tamam: true, talep: k.yon === 'senOde' ? k.tutar : -k.tutar };
 }
 
-/** Teklifin kulubun o anki istegine orani (verilen oyuncu + net nakit). Motorun kabul, sabir ve kopma esikleri AYNI orana bakar. @returns {{oran:number, ad:'tamam'|'cokYakin'|'yakin'|'uzak'|'kirici'}|null} */
+ 
 export function yakinlik(lig, kurallar, t) {
   const acik = (lig.pazarliklar || {})[pazarlikAnahtari(t)]; let pz = acik && acik.durum === 'acik' && acik.hafta === hafta(lig) ? acik : null;
   if (!pz) { const ac = pazarlikAc(t, lig, kurallar, lig.pazarlikHafizasi || {}); if (!ac.tamam) return null; pz = ac.durum; }
@@ -47,7 +45,7 @@ export function yakinlik(lig, kurallar, t) {
   return { oran, ad: oran >= 1 ? 'tamam' : kademeBul(oran) === 'cokYakin' ? 'cokYakin' : oran >= 0.85 ? 'yakin' : oran >= d.hakaretEsigi ? 'uzak' : 'kirici' };
 }
 
-/** KULUP ADIMI: bir teklif turu. @returns {{adim:'hata'|'karsi'|'koptu'|'oyuncu'|'imza', sebep:string, ...}} */
+ 
 export function teklifVer(lig, kurallar, secim) {
   const t = masaTeklifi(lig, secim); if (!t) return { adim: 'hata', sebep: 'Oyuncu artık o kulüpte değil.' };
   const h = teklifiDenetle(t, lig, kurallar); if (h.length) return { adim: 'hata', sebep: h[0], hepsi: h };
@@ -67,7 +65,7 @@ export function teklifVer(lig, kurallar, secim) {
   return Object.assign({ sebep: r.sebep }, bekleyen(lig, kurallar));
 }
 
-/** Bekleyen anlasma: hangi adimda. Gecersizse (hafta, kadro degismis) silinir ve null doner. */
+ 
 export function bekleyen(lig, kurallar) {
   const ba = lig.bekleyenAnlasma; if (!ba) return null; const al = bul(lig, ba.kime), ben = bul(lig, 'ben');
   const verilen = ben ? ben.kadro.filter(o => ba.verilenId.includes(o.id)) : [], istenen = al ? al.kadro.filter(o => ba.istenenId.includes(o.id)) : [];
@@ -80,12 +78,12 @@ const primToplam = ba => r3(Object.values(ba.ikna || {}).reduce((a, x) => a + (N
 function kasaSonra(lig, kurallar, b) { const k = transferKasaEtkisi(b.t, lig, kurallar); return harcanabilirKasa(lig, b.ben) - (k.veren.once - k.veren.sonra); }
 export function sozVerilebilir(lig, kurallar) { const a = sozAyari(kurallar); return !!a.acik && !(kurallar.moral && kurallar.moral.acik === false) && (lig.fikstur || []).length - hafta(lig) >= sozSayilari(kurallar).N; }
 
-/** OYUNCU ADIMI secenekleri: prim, soz, maas. Para kapaliysa ilgili alan null. */
+ 
 export function iknaSecenekleri(lig, kurallar, o) {
   const e = kurallar.ekonomi || {}, pm = piyasaMaasi(o, e), d = Object.assign({}, VARSAYILAN_RIZA, (kurallar.transfer || {}).riza || {});
   return { prim: e.acik ? imzaPrimiHesapla(o, kurallar) : null, soz: sozVerilebilir(lig, kurallar) ? sozMetni(kurallar) : null, maas: e.acik ? [0, ...d.maasZamSecenekleri].map(z => ({ z, tutar: r3(pm * (1 + z)) })) : null };
 }
-/** OYUNCU ADIMI: haftada bir ikna gorusmesi. {kartlar: en cok 2 ('proje','rol','duygu','para'), rolSozu, maasZammi} */
+ 
 export function iknaDene(lig, kurallar, { kartlar = [], rolSozu = false, maasZammi = 0 }) {
   const b = bekleyen(lig, kurallar); if (!b) return { adim: 'hata', sebep: 'Anlaşma geçersiz oldu (hafta değişti ya da oyuncu artık orada değil).', bitti: true };
   if (b.adim === 'imza') return Object.assign({ sebep: 'İkna gerekmiyor.' }, b);
@@ -102,21 +100,21 @@ export function iknaDene(lig, kurallar, { kartlar = [], rolSozu = false, maasZam
   return Object.assign({ sebep: o.ad + ' ikna oldu.', etkiler: r.etkiler }, bekleyen(lig, kurallar));
 }
 
-/** IMZA OZETI: yalniz bilinen kalemler; kasa motorun hesabi. */
+ 
 export function imzaOzeti(lig, kurallar) {
   const b = bekleyen(lig, kurallar); if (!b || b.adim !== 'imza') return null; const k = transferKasaEtkisi(b.t, lig, kurallar), once = Number(b.ben.kasa) || 0, transfer = r3(k.veren.once - k.veren.sonra), prim = primToplam(b.ba), nakit = b.t.nakit;
-  /* 22 Ara İMZA SÜRESİ (P4): gelen her oyuncunun seçilebilir bitişleri ve haftalık maaşı (anlaşılan zam dahil); ekran sayıyı BURADAN okur (tek kapı) */
+   
   const sozlesme = {}; for (const o of b.t.istenen || []) sozlesme[o.id] = imzaSecenekleri(lig, o, kurallar, { zam: ((b.ba.ikna || {})[o.id] || {}).maasZammi || 0 });
   return { b, once, nakit, masraf: r3(transfer - nakit), prim, sonra: r3(once - transfer - prim), sozlesme };
 }
-/** IMZA: kurallar yeniden denetlenir, sonra uygulanir. bitis: {oyuncuId: son} imzada seçilen sözleşme bitişi (verilmezse tembel, bugünkü gibi).
-    @returns {{tamam:boolean, sebep?:string, oyuncular?:string[]}} */
+
+
 export function imzala(lig, kurallar, { bitis } = {}) {
   const b = bekleyen(lig, kurallar); if (!b) return { tamam: false, sebep: 'Anlaşma geçersiz oldu.' }; if (b.adim !== 'imza') return { tamam: false, sebep: 'Önce oyuncuyu ikna etmelisin.' };
   const h = teklifiDenetle(b.t, lig, kurallar), prim = primToplam(b.ba); if (prim > 0 && kasaSonra(lig, kurallar, b) < prim) h.push('İmza primi için kasan yetmiyor.');
   const ye = yapayKadroEngeli(b.t, lig, kurallar); if (ye) h.push(ye);
   if (h.length) { delete lig.bekleyenAnlasma; return { tamam: false, sebep: h[0] }; }
-  /* 22 Ara İMZA SÜRESİ (P3): seçilen bitiş teklifiUygula'dan ÖNCE denetlenir; sunulmayan bitişte imza olmaz, kadrolar değişmez (anlaşma durur, yeniden seçilir) */
+   
   const bit = bitis && typeof bitis === 'object' ? bitis : {};
   for (const [id, sn] of Object.entries(bit)) { const o = (b.t.istenen || []).find(x => x.id === id), s = o && imzaSecenekleri(lig, o, kurallar); if (!s || !s.secenek.some(q => q.son === Number(sn))) return { tamam: false, sebep: (o ? o.ad + ': ' : '') + 'bu sözleşme bitişi sunulmadı.' }; }
   if (teklifiUygula(b.t, lig, kurallar) === false) return { tamam: false, sebep: 'Takımlardan biri bulunamadı; kadrolar değişmedi.' };
@@ -124,7 +122,7 @@ export function imzala(lig, kurallar, { bitis } = {}) {
   if (prim > 0) { ben.kasa = r3((Number(ben.kasa) || 0) - prim); if (son) son.imzaPrimi = prim; }
   for (const [id, x] of Object.entries(b.ba.ikna)) { const g = ben.kadro.find(o => o.id === id); if (!g) continue;
     if (x.rolSozu) g.soz = sozKaydi(lig, 'ben', g, kurallar); if (x.maasZammi > 0) g.maasZammi = { carpan: Math.round((1 + x.maasZammi) * 100) / 100, hafta: g.katildigiHafta, sezon: g.katildigiSezon || null }; }
-  /* 22 Ara (P3): sözleşme teklifiUygula eski sözleşmeyi sildikten SONRA yazılır; transfer kaydına da */
+   
   const yazilan = {}; for (const [id, sn] of Object.entries(bit)) { const r = imzaSozlesmesiYaz(lig, 'ben', id, sn, kurallar); if (r.tamam) yazilan[id] = { son: r.son, carpan: r.carpan }; }
   if (son && Object.keys(yazilan).length) son.sozlesme = yazilan;
   if (son) son.kisiselSartlar = JSON.parse(JSON.stringify(b.ba.ikna)); delete lig.bekleyenAnlasma;
@@ -132,9 +130,9 @@ export function imzala(lig, kurallar, { bitis } = {}) {
 }
 export const vazgec = lig => { delete lig.bekleyenAnlasma; };
 
-/* ───────────────────────── SINAMA ───────────────────────── */
+ 
 export async function transferMasasiSinamasi() {
-  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=1797972897'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
+  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=95791071350724'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
   const M = ['KL', 'KL', 'STP', 'STP', 'STP', 'STP', 'SLB', 'SGB', 'SLB', 'DOS', 'DOS', 'OS', 'OS', 'OOS', 'SLK', 'SGK', 'SNT', 'SNT'], takim = (id, r) => ({ id, ad: id, kasa: 60, kullanici: id === 'ben', kadro: M.map((m, i) => ({ id: id + i, ad: id + ' ' + i, mevki: m, reyting: r + (i % 5), yas: 24 + (i % 6), deger: 3, ulke: 'U' + i, kulup: 'K' + i })) });
   const lig = () => ({ sezon: '2026-27', oynananHafta: 0, fikstur: Array(34).fill({ maclar: [] }), sonuclar: [], takimlar: [takim('ben', 74), takim('r', 74)] }), x = { oyuncuId: 'r13', verilenId: ['ben13'], nakit: 0 };
   let l = lig(); const i = ilkIstek(l, kur, masaTeklifi(l, x)); ok('sorunca istek gelir, sabır harcanmaz', i.tamam && Number.isFinite(i.talep) && !Object.keys(l.pazarliklar || {}).length, JSON.stringify(i));
@@ -145,8 +143,8 @@ export async function transferMasasiSinamasi() {
   ok('imza: oyuncu geldi, öbürü gitti, söz ve zam yazıldı', g && !l.takimlar[0].kadro.some(o => o.id === 'ben13') && g.soz && g.maasZammi && g.maasZammi.carpan === 1.25); ok('imzadan sonra anlaşma kapanır', !l.bekleyenAnlasma && bekleyen(l, kur) === null);
   l = lig(); let son = null; for (let n = 0; n < 6; n++) { son = teklifVer(l, kur, { oyuncuId: 'r13', verilenId: ['ben0'], nakit: 0 }); if (son.adim !== 'karsi') break; } ok('kötü teklifte görüşme kopar ya da reddedilir, sebep yazar', ['koptu', 'hata'].includes(son.adim) && !!son.sebep, son.adim + ': ' + son.sebep);
   l = lig(); teklifVer(l, kur, bol); l.oynananHafta = 1; ok('hafta değişince eski anlaşma düşer', bekleyen(l, kur) === null && !l.bekleyenAnlasma);
-  { /* 22 Ara İMZA SÜRESİ (T6-T8, uçtan uca motor yolu): imzaOzeti seçenekleri → imzala(bitis) → kadro + maaş */
-    const EK = await import('./ekonomi.js?v=1797972897'); l = lig(); const r2 = teklifVer(l, kur, bol); if (r2.adim === 'oyuncu' || r2.adim === 'imza') l.bekleyenAnlasma.ikna.r13 = { imzaPrimi: 0, rolSozu: false, maasZammi: 0.25 };
+  {  
+    const EK = await import('./ekonomi.js?v=95791071350724'); l = lig(); const r2 = teklifVer(l, kur, bol); if (r2.adim === 'oyuncu' || r2.adim === 'imza') l.bekleyenAnlasma.ikna.r13 = { imzaPrimi: 0, rolSozu: false, maasZammi: 0.25 };
     const oz = imzaOzeti(l, kur), sc = oz && oz.sozlesme && oz.sozlesme.r13, uz = sc && sc.secenek[sc.secenek.length - 1];
     const red = imzala(l, kur, { bitis: { r13: 2099 } });
     ok('T8: sunulmayan bitiş: imza yok, iki kadro aynı, anlaşma duruyor', red.tamam === false && l.takimlar[0].kadro.some(o => o.id === 'ben13') && l.takimlar[1].kadro.some(o => o.id === 'r13') && !!l.bekleyenAnlasma, red.sebep);

@@ -1,7 +1,7 @@
-/* SPİKER — maçın canlı anlatımı. Her cümle maç kaydından çıkar; o dakikadan sonrasına hiç bakmaz (skoru önceden söylemez). Aynı maç hep aynı anlatım.
-   Kurallar: son beş cümlede aynı kalıp yok · sayıların hepsi kayıttan sayılır · ada ek yapıştırılmaz (yabancı adlarda ek yanlış olur). */
-import * as M from './motor.js';
-import { K, OYUNCU, istatAn, kisaAd } from './motor.js';
+
+
+import * as M from './motor.js?v=95791071350724';
+import { K, OYUNCU, istatAn, kisaAd } from './motor.js?v=95791071350724';
 
 const B = M.ANLATIM || {};
 
@@ -30,7 +30,7 @@ const X = {
   golKafa: ['{oyuncu} kafayla attı, {takim} golü buldu: {skor}.', 'Kafa golü! {oyuncu} topu ağlara gönderdi, skor {skor}.'],
   golUzak: ['{oyuncu} ceza sahası dışından attı, skor {skor}.', 'Uzaktan gol! {oyuncu} vurdu, tabela {skor}.'],
   israr: ['{oyuncu} bu maçta {sn}. kez şut attı, gol yine yok.', '{sn}. deneme, gol yok: {oyuncu}.'],
-  /* olay olmayan dakikalar: son on dakikanın sayımı */
+   
   baski: ['{takim} bastırıyor: son 10 dakikada {n} şut.', 'Son 10 dakikada {n} şut {takim} tarafından geldi.', '{takim} kaleyi ablukaya aldı, son 10 dakikada {n} kez vurdu.'],
   pas: ['Son 10 dakikada her 10 pasın {n} tanesi {takim} oyuncularından.', 'Topu {takim} yönetiyor: son 10 dakikada her 10 pastan {n} tanesi onların.'],
   kose: ['{takim} üst üste korner kazanıyor: son 10 dakikada {n}.', 'Son 10 dakikada {n} korner, hepsi {takim} için.'],
@@ -41,17 +41,17 @@ const X = {
   susuz: ['{takim} henüz kaleyi bulan şut atamadı.', 'İsabetli şut bekleniyor: {takim} bu maçta kaleyi bulamadı.'],
 };
 const NEDEN = { 'kaleci atildi': 'degisiklikKaleci', sakat: 'degisiklikSakat', 'skoru koru': 'degisiklikSkor', hucum: 'degisiklikHucum', kartli: 'degisiklikKart', 'devre arasi': 'degisiklikDevre' };
-/* hangi olay öne geçer: yüksek olan düşüğü ekrandan indirir */
+ 
 export const ONCE = { gol: 9, bitis: 9, kirmizi: 8, penkacti: 8, devre: 8, direk: 7, sakat: 6, basla: 6, kurtaris: 5, disari: 4, sari: 4, degisiklik: 3, durum: 2, korner: 1 };
 const karma = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ h >>> 13) >>> 0; };
 const uzak = o => o.x != null && (Math.abs(o.s === 0 ? 105 - o.x : o.x) > 16.5 || Math.abs(o.y - 34) > 20.16), vir = v => v.toFixed(2).replace('.', ',');
 const onbellek = new WeakMap();
 
-/** maçın bütün cümleleri, sırayla: [{t, tip, s, o, k(alıp), y(azı)}] */
+ 
 export function anlat(c) {
   const h = onbellek.get(c.ol); if (h) return h;
   const kok = `${M.S.sezonNo}|${c.h}|${c.ev}|${c.dep}`, son = [], R = [], sayac = {}, gol = {}, sut = {}, sk = [0, 0], kr = [0, 0], SON = c.dak.length - 1, ad = i => K[i ? c.dep : c.ev].ad; let sonT = 0, sonDurum = 0, sonK = -9, sonTur = '';
-  const sec = (gr, D) => { /* gr: kalıp kümeleri, öncelik sırasıyla; son beş cümlede geçen kalıp atlanır */
+  const sec = (gr, D) => {  
     for (const L of gr) { const n = sayac[L[0]] = (sayac[L[0]] || 0) + 1, b = karma(`${kok}|${L[0]}|${n >> 3}`) % L.length; for (let i = 0; i < L.length; i++) { const k = L[(b + n + i) % L.length]; if (son.includes(k) || (k.match(/\{(\w+)\}/g) || []).some(y => D[y.slice(1, -1)] == null || D[y.slice(1, -1)] === '')) continue; return k; } } return null;
   };
   const ekle = (t, tip, s, o, gr, D) => { const k = sec(gr.filter(Boolean), D); if (!k) return false; son.push(k); if (son.length > 5) son.shift(); R.push({ t, tip, s, o, k, y: k.replace(/\{(\w+)\}/g, (_, a) => D[a]) }); sonT = t; return true; };
@@ -73,7 +73,7 @@ export function anlat(c) {
       else if (o.tip === 'korner') { if (t - sonK >= 6 && !c.ol.some(q => q !== o && q.t === t && q.tip !== 'korner' && ONCE[q.tip] > 1) && ekle(t, o.tip, s, o, [X.korner], D)) sonK = t; }
       else if (X[o.tip]) ekle(t, o.tip, s, o, [X[o.tip]], D);
     }
-    /* sakin dakika: en az üç dakikadır cümle yoksa son on dakikaya bak */
+     
     const dk = parseInt(c.dak[t]), uz = c.dak[t].includes('+'); if (t - sonT < 3 || t - sonDurum < 4 || t === SON || uz || (t >= c.b1 && t < c.b1 + 4)) continue;
     const sut10 = pencere(t, o => o.xg !== undefined), kor10 = pencere(t, o => o.tip === 'korner'), ps = [0, 0]; for (let j = Math.max(0, t - 9); j <= t; j++) { ps[0] += c.topS[j][0]; ps[1] += c.topS[j][1]; } const r = istatAn(c, t), tp = ps[0] + ps[1], fark = sk[0] - sk[1], A = [], koy = (ad_, s, D) => A.push([ad_, s, D]);
     for (const s of [0, 1]) { const v = { takim: ad(s), skor: sk.join('–') }; if (t < c.b1 ? t >= 9 : t >= c.b1 + 9) { if (sut10[s] >= 3 && sut10[1 - s] <= 1) koy('baski', s, { ...v, n: sut10[s] }); if (kor10[s] >= 2 && !kor10[1 - s]) koy('kose', s, { ...v, n: kor10[s] }); if (tp >= 40 && ps[s] / tp >= .65) koy('pas', s, { ...v, n: Math.round(ps[s] / tp * 10) }); }
@@ -84,5 +84,5 @@ export function anlat(c) {
   }
   onbellek.set(c.ol, R); return R;
 }
-/** t dakikasına kadar söylenen son cümle */
+ 
 export const sonCumle = (c, t) => anlat(c).findLast(x => x.t <= t) || null;

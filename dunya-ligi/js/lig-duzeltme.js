@@ -1,33 +1,26 @@
-/* LİG DÜZELTMESİ (22 Ara 2026). Havuzun reytingi PİYASA DEĞERİNDEN türetilmiş (veri/oyuncular.json başlığı); değer ligin parasını da taşır.
-   Ölçüldü: 2025-26 kadrolarıyla PL puan tablosu SH 12,2 (kulüplerin Elo'sundan beklenen 15,6; La Liga 16,0/16,6, Bundesliga 15,2/15,2).
-   Kulüp gücü ile ClubElo arasındaki eğim PL'de 41,6 Elo/puan, başvuru ligleri (La Liga + Bundesliga) 29,7: PL reytingi sıkışık.
-   Düzeltme kulüp başına TEK kaydırma s (kulübün bütün oyuncularına aynı), lig parametrelerinden: s = d_lig + (k_lig - 1) * (r_kulup - mu_lig);
-   k ve d yalnız 2 SH ile anlamlıysa (tasarim-7/arac/lig_duzelt_uret.py). Özellikler (hücum/orta/defans/kaleci/hız) mevki eğimiyle aynı yöne kayar.
-   Veri gercek/lig-duzeltme.json (YALNIZ YEREL). Kural kurallar.simulasyon.ligDuzeltme: yeni dünyada açık, eski kayıtta göçle kapalı (oyuncu sayıları kayıt ortasında değişmez). */
-import { gelisimKurallari } from './gelisim.js?v=1797972897';
+
+
+import { gelisimKurallari } from './gelisim.js?v=95791071350724';
 const veri = () => globalThis.DL_LIGDUZ || null;
 const gecerli = j => !!(j && j.kulup && typeof j.kulup === 'object' && j.ozEgim && typeof j.ozEgim === 'object' && j.imza);
-/* KAYIT KENDİ TABLOSUNU TAŞIR (22 Ara, motor denetimi iş akışı): eskiden eski kayıt açılışta o an yüklü veriyi kullanıyordu; veri yeniden üretilince
-   (imza değişince) dünya havuzu yeni, lig kadroları eski ölçekte kalıyor, veri 404 olunca dünya ham kalıyordu (ölçüldü: aynı kulüpten +5 ve +1/+2 yan yana).
-   Şimdi yeni dünya kurulurken tablo (imza+kulüp+özellik eğimi, ~1,5 KB) lig.ligDuzeltmeVeri'ye yazılır; kayıt hep KENDİ tablosuyla açılır. */
+
+
 export function duzeltmeVerisi() { const v = veri(); return v ? JSON.parse(JSON.stringify({ imza: v.imza, kulup: v.kulup, ozEgim: v.ozEgim })) : null; }
 export function kayitVerisi(lig) { const o = lig && lig.ligDuzeltmeVeri; if (gecerli(o)) return o; const v = veri(); return lig && lig.ligDuzeltme && v && v.imza === lig.ligDuzeltme ? v : null; }
 const OZ = ['hucum', 'orta', 'defans', 'kaleci', 'hiz'];
 export function duzeltmeYukle(j) { globalThis.DL_LIGDUZ = gecerli(j) ? j : null; }
 export const duzeltmeAcikMi = kurallar => ((kurallar || {}).simulasyon || {}).ligDuzeltme === true;
-/* TAMSAYI (22 Ara, ölçüldü): havuzdaki reyting ve özelliklerin HEPSİ tamsayı (50.034/50.034) ve oyun buna yaslanıyor (başlangıç paketi kademesi
-   gümüş 65-74 / altın 75+: 74,4 hiçbirine düşmez). Kaydırma s ondalıklıdır; oyuncu başına floor(s) ya da floor(s)+1 verilir, kimliğin özetiyle
-   (her açılışta aynı oyuncuya aynı sonuç) ve kesir oranında: kulübün ortalama kaydırması s'yi korur. */
+
+
 const ozet = id => { let h = 2166136261; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
-/* TAMSAYI DAĞITIM (22 Ara): kulüp kaydırması s (ör. +1,44) her oyuncuya alt ya da üst tamsayı olarak, kimliğin özetine göre verilir; kulübün TÜM
-   oyuncularında ortalama s'ye yakınsar. BİLİNEN SINIR (denetim, kabul edildi): tek bir ilk 11'in ortalaması s'den ±0,09 sapabilir (11 oyuncuda
-   tamsayı payı); güce etkisi bir reyting puanının onda birinden az, bu yüzden düzeltilmedi. */
+
+
 export const oyuncuKaydirmasi = (id, s) => { const a = Math.floor(s); return a + (ozet(id) < s - a ? 1 : 0); };
-/** Havuzu YERİNDE düzeltir (bir kez; imza damgası). @returns {{uygulandi:boolean, oyuncu:number, kulup:number, sebep?:string}} */
+ 
 export function havuzuDuzelt(havuz, kurallar, veriOzel) {
   const v = veriOzel !== undefined ? (gecerli(veriOzel) ? veriOzel : null) : veri();
-  /* TAVAN (22 Ara, denetim): gelişim motoru reytingi 94'te keser (gelisim.js reytingTavan); düzeltme 96 verirse sezon sonunda sessizce 94'e iniyordu
-     ve potansiyel reytingin altında görünüyordu (Haaland 94+2). Kaydırma oyuncuyu tavanın üstüne/tabanın altına İTEMEZ (ham değer zaten dışındaysa dokunmaz). */
+  
+
   const g = gelisimKurallari(kurallar), TV = Number(g.reytingTavan) || 94, TB = Number(g.reytingTaban) || 45;
   if (!duzeltmeAcikMi(kurallar)) return { uygulandi: false, oyuncu: 0, kulup: 0, sebep: 'kural kapalı' };
   if (!v) return { uygulandi: false, oyuncu: 0, kulup: 0, sebep: 'veri yok' };
@@ -38,7 +31,7 @@ export function havuzuDuzelt(havuz, kurallar, veriOzel) {
   for (const o of havuz.oyuncular) {
     const s = o && Number(v.kulup[o.kulup]); if (!s || !Number.isFinite(s)) continue;
     const ham = Number(o.reyting) || 0, d = oyuncuKaydirmasi(o.id, s), e = v.ozEgim[o.mevki] || null; o.reyting = Math.round(d > 0 ? Math.min(ham + d, Math.max(ham, TV)) : Math.max(ham + d, Math.min(ham, TB)));
-    const da = o.reyting - ham;   /* tavan/taban kestiyse özellikler de yalnız GERÇEKTEN uygulanan kadar kayar */
+    const da = o.reyting - ham;    
     if (e && da) for (const a of OZ) if (Number.isFinite(Number(o[a])) && Number.isFinite(Number(e[a]))) o[a] = Math.max(1, Math.min(99, Math.round(Number(o[a]) + Number(e[a]) * da)));
     o.ligDuzeltme = da; n++; ku.add(o.kulup);
   }
@@ -46,7 +39,7 @@ export function havuzuDuzelt(havuz, kurallar, veriOzel) {
   return { uygulandi: true, oyuncu: n, kulup: ku.size };
 }
 
-/** SINAMA: kural/veri kapısı, kaydırma, mevki eğimi, bir kez uygulama, sınırlar; yüklü veriyi bozmaz. */
+ 
 export function ligDuzeltmeSinamasi() {
   const s = [], t = (ad, g, ayrinti) => s.push({ ad, gecti: !!g, ayrinti: String(ayrinti == null ? '' : ayrinti) }), once = globalThis.DL_LIGDUZ;
   const ac = { simulasyon: { ligDuzeltme: true } }, kapali = { simulasyon: { ligDuzeltme: false } };

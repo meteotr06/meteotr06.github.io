@@ -1,14 +1,13 @@
-/* KARAR — mesaj kendi yerinde açılır: gazeteci basın odasında, mektup ofis masasında. Cevabın sonucu soyunma odasında, kayıttan ölçülerek görünür */
-import { K, S, durum, esc, etkiUygula, kaydet, kisaAd, ortMoral, tr1 } from './motor.js';
-import { IK } from './cizim.js';
-import { arma, forma, klMi, numara } from './gorsel.js';
-import { $, E, EY, canlandir, foto, sayfaAc, sayfaKapat, say, titre, dil } from './ekran.js';
-import { tik } from './ses.js';
+ 
+import { K, S, durum, esc, etkiUygula, kaydet, kisaAd, ortMoral, tr1 } from './motor.js?v=95791071350724';
+import { IK } from './cizim.js?v=95791071350724';
+import { arma, forma, klMi, numara } from './gorsel.js?v=95791071350724';
+import { $, E, EY, canlandir, foto, sayfaAc, sayfaKapat, say, titre, dil } from './ekran.js?v=95791071350724';
+import { tik } from './ses.js?v=95791071350724';
 
 const BAS = { basin: 'Gazeteciler', taraftar: 'Taraftarlar', personel: 'Teknik ekip', yonetim: 'Yönetim kurulu', saglik: 'Sağlık ekibi', oyuncu: 'Oyuncu' };
-/* 22 Ara akşam (Opus, ölçüm _olcum-22ara/yapay-tarama/gorsel_tara.py): eskiden burada künyesiz yapay mekân resmi (gercek/mekan/<yer>-desktop/mobile) basılıyordu;
-   s1-ortak.css içinde #karar .kr-g zaten gizli (display:none) ama img yine de iniyordu (masa office-desktop, telefon office-mobile, ekranda hiç görünmeden).
-   Pencerenin zemini odanın künyeli gerçek fotoğrafıdır; yapay resim artık hiç basılmaz. */
+
+
 const resim = () => '';
 let kilit = 0;
 function ac(yer, html) {
@@ -41,9 +40,9 @@ EY.kararsec = (arg, b) => {
     <div class="kr-sec"><button class="hap" data-e="${sonraki ? 'mesaj:' + sonraki.id : 'kararkapat'}">${sonraki ? 'Sıradaki mesaj' : 'Tamam'}</button></div>`);
   if (f.length) { say($('#mrS'), o0, o1, 900); canlandir($('.moral-b u'), [{ transform: `scaleX(${o0 / 100})` }, { transform: `scaleX(${o1 / 100})` }], { duration: 900, fill: 'both' }); }
 };
-/* TEK KARAR KUYRUĞU: cevap bekleyen her şey tek listede (transfer + cevaplı mesaj). Merkez, gelen kutusu ve üstteki sayaç aynı listeyi okur */
-/* 22 Ara gece (Opus, kullanıcı: "kimse bir şey anlamıyor"): alt şeritteki büyük düğme her konuda "Karar ver" diyordu. Artık bekleyenin kim olduğuna göre düz eylem söyler (dg).
-   Sağlık ekibinin sorusu gerçekten bir karar: o "Karar ver" kalır. Bilinmeyen tür de "Karar ver" */
+ 
+
+
 const KARAR_DG = { oyuncu: 'Konuş', basin: 'Cevap ver', yonetim: 'Cevap ver', taraftar: 'Cevap ver', personel: 'Cevap ver', saglik: 'Karar ver' };
 E.kararlar = () => [...(E.pazarKarar?.() || []), ...S.mesajlar.filter(m => m.secenek.length > 1).map(m => ({ e: 'mesaj:' + m.id, ik: m.tur, b: m.baslik, alt: m.kim, et: 'Karar', dg: KARAR_DG[m.tur] || 'Karar ver' }))];
 E.bilgiler = () => S.mesajlar.filter(m => m.secenek.length <= 1).map(m => ({ e: 'mesaj:' + m.id, ik: m.tur, b: m.baslik, alt: m.kim, et: 'Bilgi' }));

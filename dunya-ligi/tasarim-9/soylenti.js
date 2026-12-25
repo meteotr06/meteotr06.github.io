@@ -1,10 +1,10 @@
-/* SÖYLENTİ — haber uydurulmaz. Yapay kulüplerin karar kodu (js/yapay-transfer.js, js/gelen-teklif.js) ligin kopyasında ileriki haftanın tarihiyle koşar; "pencere bugün açılsa kim kimi alırdı" sorusunun cevabı söylentidir.
-   YÜZDE ÖLÇÜLDÜ (15 Ara 2026, 102 ayrı lig, 12.257 rakip ve 2.429 kendi oyuncumuz tahmini): aynı uzaklıkta ve aynı süredir dolaşan söylentilerin kaçı gerçekleşti. Yeniden ölçüm: olcum/soylenti.py. Kayıt S.soylenti içinde (dl7). */
-import * as M from './motor.js';
-import { K, OYUNCU, S, esc, kirp, kisaAd } from './motor.js';
-import { $, $$, E, EY, bildir, dil, foto, sayfaAc, sayfaKapat, ui } from './ekran.js';
-import { arma } from './gorsel.js';
-import { tik } from './ses.js';
+
+
+import * as M from './motor.js?v=95791071350724';
+import { K, OYUNCU, S, esc, kirp, kisaAd } from './motor.js?v=95791071350724';
+import { $, $$, E, EY, bildir, dil, foto, sayfaAc, sayfaKapat, ui } from './ekran.js?v=95791071350724';
+import { arma } from './gorsel.js?v=95791071350724';
+import { tik } from './ses.js?v=95791071350724';
 
 const O = M.onizle, IYI = [[50, 57, 69, 69, 85], [34, 45, 50, 57, 72], [30, 34, 43, 46, 57], [26, 32, 37, 42, 49]], BIZE = { 1: 79, 2: 72, 3: 67 }, ILK = 5;
 const IL = { reddediyor: 5, isteksiz: 25, kararsiz: 50, istekli: 75, cokIstekli: 95 }, IL_AD = { reddediyor: 'gitmek istemiyor', isteksiz: 'isteksiz', kararsiz: 'kararsız', istekli: 'gitmeye istekli', cokIstekli: 'gitmeyi çok istiyor' };
@@ -12,7 +12,7 @@ const DURUM = { yeni: 'Yeni', belirsiz: 'Belirsiz', guclu: 'Güçlü', resmi: 'R
 const acik = x => x.d === 'acik', yuzde = (x, h) => (x.tur === 'bize' ? BIZE[kirp(x.hd - h, 1, 3)] : IYI[kirp(Math.floor((O.yari() - 1 - h) / 3), 0, 3)][kirp(x.seri, 1, 5) - 1]);
 export const durumu = x => (!acik(x) ? x.d : x.seri <= 1 ? 'yeni' : x.p >= 50 ? 'guclu' : 'belirsiz');
 
-/** haftada bir kez: tahmini yeniler, gerçekleşeni ve düşeni işaretler */
+ 
 function isle() {
   if (!O || S.asama === 'canli') return []; const h = O.hafta(), an = S.sezonNo + '|' + h, B = S.soylenti = S.soylenti && S.soylenti.sz === S.sezonNo ? S.soylenti : { sz: S.sezonNo, an: '', no: 0, L: [] }; if (B.an === an) return B.L;
   const ac = B.an !== '', once = B.L.filter(acik), ol = O.olan(); B.an = an; const kap = (x, d) => { x.d = d; x.son = h; };
@@ -20,7 +20,7 @@ function isle() {
     if (x.tur === 'bize') { if (ol.g.some(g => g.kime === x.al && g.y === x.y && g.h >= x.ilk)) kap(x, 'resmi'); else if (!O.yeri(x.y) || O.yeri(x.y) !== x.st || h >= x.hd) kap(x, 'olmadi'); }
     else if (ol.t.some(t => t.kimdenId === x.al && (t.gelenId || []).includes(x.y))) kap(x, 'resmi'); else if (h >= O.yari() || O.yeri(x.y) !== x.st) kap(x, 'olmadi');
   }
-  const R = h < O.yari() ? /* ilk haftalarda da sayılır (süre yüzdeyi belirler), gösterilmez */ O.rakipler() : [], G = O.bize(3), yeni = (tur, q, ek) => { const v = B.L.find(x => acik(x) && x.tur === tur && x.al === q.al && x.y === q.y); if (v) { v.seri++; Object.assign(v, ek, { z: q.z, nakit: q.nakit, x: q.x }); return v; } const n = { no: ++B.no, tur, al: q.al, st: q.st, y: q.y, x: q.x, nakit: q.nakit, z: q.z, ilk: h, seri: 1, d: 'acik', ...ek }; B.L.push(n); return n; };
+  const R = h < O.yari() ?   O.rakipler() : [], G = O.bize(3), yeni = (tur, q, ek) => { const v = B.L.find(x => acik(x) && x.tur === tur && x.al === q.al && x.y === q.y); if (v) { v.seri++; Object.assign(v, ek, { z: q.z, nakit: q.nakit, x: q.x }); return v; } const n = { no: ++B.no, tur, al: q.al, st: q.st, y: q.y, x: q.x, nakit: q.nakit, z: q.z, ilk: h, seri: 1, d: 'acik', ...ek }; B.L.push(n); return n; };
   const gor = new Set([...R.map(q => yeni('rakip', q, {})), ...G.slice(0, 2).map(q => yeni('bize', q, { hd: h + q.d }))]);
   B.L.filter(x => acik(x) && !gor.has(x)).forEach(x => kap(x, 'sogudu')); B.L.forEach(x => { if (acik(x)) x.p = yuzde(x, h); });
   B.L = B.L.filter(x => acik(x) || h - x.son < 3).slice(-40); B.yeni = ac; M.kaydet(); return B.L;
@@ -36,11 +36,11 @@ E.soylentiListe = () => {
   if (S.asama === 'canli') return '<p class="pz-bos">Maç sürerken söylenti güncellenmez.</p>'; const L = liste(), h = O.hafta(), y = O.yari(), A = L.filter(acik), B = L.filter((x, i) => !acik(x) && L.findIndex(q => !acik(q) && q.y === x.y) === i).sort((a, b) => (b.d === 'resmi') - (a.d === 'resmi') || b.son - a.son).slice(0, 6), k = y - h;
   return `<div class="pz-say"><p role="status"><b>${A.length ? `${A.length} söylenti` : 'Şimdilik söylenti yok'}</b><small>${k > 0 ? `devre arası transferine ${k} hafta` : 'devre arası transferi bitti'}</small></p></div>${A.map(satir).join('')}${!A.length ? `<p class="pz-bos">${h < ILK ? `Kulüpler kadrolarını tartıyor. İlk söylentiler ${ILK + 1}. haftada başlar.` : 'Yeni bir gelişme olunca burada görürsün.'}</p>` : ''}${B.length ? `<h3 class="syl-h">Kapananlar</h3>${B.map(satir).join('')}` : ''}`;
 };
-/* Merkez GÜNDEM (22 Ara akşam): en öndeki açık söylenti (liste sırası: bize yönelik önce, sonra yüzde), yüzdesi düşük olsa da: haberdir, yapılacak iş değil.
-   Cümle ek almaz (ad sonuna -i/-ı getirmek ünlü uyumu ister): "Real Madrid, Mahoney ile ilgileniyor". Yüzde ölçülmüş tablodan (IYI, BIZE). */
+
+
 E.soylentiHaber = () => { if (!O || S.asama !== 'hazirlik') return null; const x = liste().find(q => acik(q) && oy(q)); if (!x) return null; const p = oy(x), bz = x.tur === 'bize';
   return { e: `soylenti:${x.no}`, b: `${esc(K[ki(x.al)].ad)}, ${bz ? 'bizim ' : ''}${esc(kisaAd(p.ad))} ile ilgileniyor`, alt: `${bz ? 'Bizim oyuncumuz' : `${esc(K[ki(x.st)]?.ad || 'Serbest')} oyuncusu`} · %${x.p} ihtimal`, p, no: x.no, yuzde: x.p }; };
-/* Merkez gündemi: tek satır, en güçlü söylenti */
+ 
 E.soylentiSat = () => { if (!O || S.asama !== 'hazirlik') return null; const x = liste().find(q => acik(q) && q.p >= 50 && oy(q)); if (!x) return null; const p = oy(x); return { e: `soylenti:${x.no}`, b: x.tur === 'bize' ? `${esc(K[ki(x.al)].ad)}, ${esc(kisaAd(p.ad))} peşinde` : `${esc(kisaAd(p.ad))}, ${esc(K[ki(x.al)].ad)} yolunda`, alt: `Söylenti · %${x.p} ihtimal`, sag: `<em class="kr">${DURUM[durumu(x)]}</em>`, p }; };
 
 const cubuk = (ad, v, yazi) => `<li><span>${ad}</span><i><u style="width:${Math.round(kirp(v, 4, 100))}%"></u></i><small>${yazi}</small></li>`;

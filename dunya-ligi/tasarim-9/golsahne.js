@@ -1,16 +1,16 @@
-/* GOL — tek çekim: golcü kameraya koşar, döner, adını ve numarasını gösterir; arkadaşları gelir, tribünde meşaleler yanar, altta gerçek portresiyle yayın bandı açılır.
-   Ad, numara, dakika, asist ve skor maç kaydından okunur. YALNIZ GÖRÜNÜŞ: hiçbir sonuç burada üretilmez. WebGL2 yoksa ya da hareket azaltılmışsa eski duran pano çıkar (mac.js). */
-import { HAT, K, OYUNCU, S, bizXI, esc } from './motor.js';
-import { arma, formaTuval, klMi, macKiti, macRenk, numara } from './gorsel.js';
-import { ortam } from './ortam.js';
-import { adBoy, dil, foto, sahneKunye, soyad } from './ekran.js';
-import { CEKIM, cikis, kar, resim, sahneKur, sinemaVar, yumus } from './sinema.js';
-import { isikRengi } from './salon.js';
+
+
+import { HAT, K, OYUNCU, S, bizXI, esc } from './motor.js?v=95791071350724';
+import { arma, formaTuval, klMi, macKiti, macRenk, numara } from './gorsel.js?v=95791071350724';
+import { ortam } from './ortam.js?v=95791071350724';
+import { adBoy, dil, foto, sahneKunye, soyad } from './ekran.js?v=95791071350724';
+import { CEKIM, cikis, kar, resim, sahneKur, sinemaVar, yumus } from './sinema.js?v=95791071350724';
+import { isikRengi } from './salon.js?v=95791071350724';
 
 const G = CEKIM.saha, ORAN = 900 / 780;
-let tuval = null, s = null, an = '', ver = null, sahK = null;   /* sahK: saha dokusuna verilen resim (künye satırı onun adresinden okunur) */
-function birak() { try { s?.bit(); } catch { /* bağlam kapalı */ } tuval = s = sahK = null; an = ''; }
-/* maç açılınca boş anda hazırlanır: gol anında yalnız golcünün sırtı çizilir. Aynı bağlam bütün gollerde kullanılır */
+let tuval = null, s = null, an = '', ver = null, sahK = null;    
+function birak() { try { s?.bit(); } catch {   } tuval = s = sahK = null; an = ''; }
+ 
 export async function golHazirla(c) {
   if (!sinemaVar()) return false; const k = [S.sezon, c.h, c.ev, c.dep].join(); if (s && an === k) return true; const sah = await resim('gercek-s1/gece-stadi-dortmund.webp'); await document.fonts?.load('900 60px Genis', 'GOL').catch(() => 0);
   if (!s) { tuval = document.createElement('canvas'); tuval.className = 'gl-tv'; tuval.addEventListener('webglcontextlost', () => { if (s) birak(); }); s = sahneKur(tuval); s.doku('saha', sah, false); sahK = sah; }
@@ -32,13 +32,13 @@ export function golSahnesi(g, c, hiz = 1) {
     const uf = dik ? .52 : .5, kam = [bak * ileri, -.02, ileri], kay = [bak + Math.sin(t * 47) * sar, (.5 - uf) * H / (od * W) + Math.cos(t * 39) * sar], x = (z, e) => kam[0] + bak * z + e * z / od, don = biz ? yumus(.82, 1.38, t) * Math.PI : 0, gel = biz ? cikis(t / 1.05) : 0, L = [];
     const z = biz ? kar(D * 4.6, D * (1.04 - .04 * yumus(1.2, son, t)), gel) : kar(D * 1.16, D * 1.5, yumus(0, son, t)), kos = biz ? 1 - yumus(.7, 1.25, t) : .45, ad = t * Math.PI * 3.1, arka = biz ? don > Math.PI / 2 : true;
     L.push({ resim: arka ? 'golcu' : 'on' + yan, yer: [x(z, ks + (biz ? (1 - gel) * (dik ? .30 : .22) : 0)) + Math.sin(ad) * .05 * kos, kam[1] + (G.g - 1.0) * z / D * .55 + (dik ? -.01 : -.02) * z - Math.abs(Math.sin(ad)) * .07 * kos, kam[2] + z], en: .78, boy: ORAN, don: (biz ? (arka ? don - Math.PI : don) : .12 * Math.sin(t * 1.5)) + Math.sin(ad) * .12 * kos + (biz ? 0 : -.1), yat: Math.sin(ad) * .05 * kos, isik: biz ? [1.08, 1.06, 1.06] : [.86, .9, .98], arka: biz ? .75 : .35, golge: .9, sal: 1 });
-    /* takım arkadaşları: arkadan iki yana koşar, netlik golcüde kalır */
+     
     if (biz) [[-.37, 1.42, .0], [.38, 1.55, .1], [-.16, 2.2, .2], [.20, 2.45, .28]].forEach(([e, m, g_], i) => { const q = cikis((t - .55 - g_) / 1.25), a = t * Math.PI * 2.9 + i * 1.7, zz = kar(D * (m + 3.6), D * m, q), ka = 1 - .75 * q; if (t < .55 + g_) return; L.push({ resim: 'on' + yan, yer: [x(zz, ks + e * (dik ? 1 : .5) * kar(1.5, 1, q)) + Math.sin(a) * .04, kam[1] + (G.g - 1.0) * .55 * zz / D - .03 * zz - Math.abs(Math.sin(a)) * .08 * ka, kam[2] + zz], en: .78, boy: ORAN, don: -e * .9 + Math.sin(a) * .12, yat: Math.sin(a) * .06 * ka, faz: i * 2.1, isik: [.8, .82, .86], arka: .5, golge: .8, sal: yumus(0, .2, t - .55 - g_) }); });
     const yz = 15, yb = cikis((t - (biz ? .16 : .1)) / .34), en = (dik ? (biz ? .9 : .62) : biz ? .42 : .32) * yz / od; L.push({ duz: 1, resim: 'yazi', yer: [x(yz, dik ? 0 : -.25), kam[1] + ((dik ? (biz ? .185 : .2) : .30) - uf) * H / (od * W) * yz, kam[2] + yz], en: en * kar(1.35, 1, yb), boy: .3, isik: biz ? [1, 1, 1] : [.82, .86, .92], sal: Math.min(1, yb * 1.6) });
     s.ciz({ cekim: 'saha', resim: 'saha', kam, odak: od, kay, yat: Math.sin(t * 43) * sar * .6, t, net: z, bul: 3.4, poz: kar(biz ? 2.6 : 1, biz ? 1 : .74, yumus(0, .42, t)), flas: biz ? 9 : 2, tribun: biz ? 1 : .2, mesale: biz ? [...ren, yumus(.1, .8, t)] : [0, 0, 0, 0], yagmur: o?.hava === 'yagmur' ? 1 : 0, sis: o?.hava === 'sis' ? 1 : 0, aksam: o?.an === 'aksam' ? (o.hava === 'acik' ? 1 : .4) : 0 }, L);
   };
   const soz = new Promise((tamam, olmadi) => {
-    const bit = () => { if (bitti) return; bitti = true; clearTimeout(sure); tamam(); const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }); el.style.pointerEvents = 'none'; a.onfinish = () => { cancelAnimationFrame(kr); el.remove(); if (window.__gol === ver) window.__gol = null; }; }; /* ~240 ms daha çizer: sahne kararırken donmaz */
+    const bit = () => { if (bitti) return; bitti = true; clearTimeout(sure); tamam(); const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }); el.style.pointerEvents = 'none'; a.onfinish = () => { cancelAnimationFrame(kr); el.remove(); if (window.__gol === ver) window.__gol = null; }; };  
     let sure = setTimeout(bit, son * 1000 + 1500); setTimeout(() => el.addEventListener('pointerdown', bit), 150);
     golHazirla(c).then(v => {
       if (!v) throw new Error('gol sahnesi kurulamadı'); if (bitti) return; s.doku('golcu', formaTuval(document.createElement('canvas'), ki, { arka: 1, ad: soyad(p.ad), no, w: 640, dil: dil(p), kt: kl ? MK.kl[yan] : MK[yan], kl }), true); el.prepend(tuval); el.classList.add('hazir'); sahneKunye(el, sahK, 'Gol sahnesi'); t0 = performance.now();

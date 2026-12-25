@@ -1,7 +1,5 @@
-/* OYUN STILI (15 Ara 2026, Kaynasma satir 4): dort kol (savunma hatti, pres, genislik, pas) + top rakipteyken alinan dizilis.
-   TEK KAPI: mac motoru (motor2-kopru.js) ve taktik ekrani AYNI sayilari buradan okur. takim.oyunStili yoksa hicbir yol degismez (zar cekmez).
-   Butun katsayilar KARARDIR (gercek olcum degil); denge tasarim-7/olcum/stil.py ile olculur: esit kadroda hicbir stil %55'ten cok kazanmaz.
-   Dil: a = kendi gol hizi, b = rakibin gol hizi; ikisi de logaritmik (0,05 ~ %5). */
+
+
 export const KOLLAR = [
   { kod: 'hat', ad: 'Savunma hattı', uc: ['Derin', 'Önde'], ara: ['Çok derin', 'Derin', 'Orta', 'Önde', 'Çok önde'] },
   { kod: 'pres', ad: 'Pres', uc: ['Bekle', 'Bas'], ara: ['Kendi sahanda bekle', 'Az pres', 'Orta', 'Çok pres', 'Her yerde bas'] },
@@ -18,10 +16,10 @@ export const STILLER = {
 export const BOS_KOL = { hat: 0, pres: 0, genislik: 0, tempo: 0 };
 const kirp = (v, a, b) => Math.max(a, Math.min(b, v)), art = v => Math.max(0, v), eks = v => Math.max(0, -v);
 export const kolTemizle = k => Object.fromEntries(KOLLAR.map(x => [x.kod, kirp(Math.round(Number(k && k[x.kod]) || 0), -2, 2)]));
-/** Kollar hangi karta esit? Degilse null (ince ayar yapilmis). */
+ 
 export const stilKodu = k => Object.keys(STILLER).find(s => KOLLAR.every(x => STILLER[s].kol[x.kod] === (k ? k[x.kod] : 0))) || null;
 
-/* ---- TOP RAKIPTEYKEN DIZILIS ---- */
+ 
 const sira = (n, y, xler) => xler.map(x => ({ x, y }));
 export const SAVUNMA = {
   '4-5-1': { hat: [4, 5, 1], yer: [...sira(4, 79, [17, 38, 62, 83]), ...sira(5, 63, [12, 31, 50, 69, 88]), ...sira(1, 42, [50])] },
@@ -33,51 +31,51 @@ export const SAVUNMA = {
 };
 export const TIPLER = { kapali: { ad: 'Kapalı', a: -.05, b: -.07 }, dengeli: { ad: 'Dengeli', a: 0, b: 0 }, onde: { ad: 'Önde bas', a: .05, b: .05 } };
 const DORTLU = { kapali: '4-5-1', dengeli: '4-4-2', onde: '4-3-3' }, BESLI = { kapali: '5-4-1', dengeli: '5-3-2', onde: '3-4-3' };
-/** Hucum dizilisine uc oneri: arkadaki savunmaci sayisi korunur. */
+ 
 export const savunmaOnerileri = diz => (/^4/.test(String(diz)) ? DORTLU : BESLI);
-/** Saha oyunculari savunma dizilisine iner: en geridekiler savunma cizgisi, sonra orta; her cizgi soldan saga. bekler once iner (uclu savunmada kanat bekleri cizgiye katilir). xi: [{x, y, kaleci, ad?}] -> ayni sirada [{x, y, sira}] */
+ 
 export function savunmayaDiz(xi, kod) {
   const d = SAVUNMA[kod] || SAVUNMA['4-4-2'], o = xi.map((s, i) => ({ i, x: s.x, y: s.y + (/^S[LG]B$/.test(s.ad || '') ? 10 : 0) })).filter(s => !xi[s.i].kaleci).sort((a, b) => b.y - a.y || a.x - b.x), out = xi.map(s => ({ x: s.x, y: s.y, sira: 0 }));
   let n = 0; d.hat.forEach((adet, h) => { o.slice(n, n + adet).sort((a, b) => a.x - b.x).forEach((s, j) => { const y = d.yer[n + j]; out[s.i] = { x: y.x, y: y.y, sira: h + 1 }; }); n += adet; }); return out;
 }
 
-/* ---- KADRO UYUMU: oyuncu KENDI SEVIYESINE gore ozellik profiliyle olculur; guclu takim her stile uymasin, zayif takim hicbirine uymamasin ---- */
+ 
 const GRUP = { STP: 'STP', SLB: 'BEK', SGB: 'BEK', DOS: 'OS', OS: 'OS', OOS: 'OOS', SLK: 'KAN', SGK: 'KAN', SNT: 'SNT' };
 export const ALAN_AD = { hucum: 'hücum', orta: 'pas', defans: 'savunma', hiz: 'hız' };
-const ISTER = { /* kolun yonu + mevki grubu -> aranan ozellik */
+const ISTER = {  
   'pres+': { STP: 'hiz', BEK: 'hiz', OS: 'defans', OOS: 'hiz', KAN: 'hiz', SNT: 'hiz' }, 'pres-': { STP: 'defans', BEK: 'defans', OS: 'defans', OOS: 'orta', KAN: 'defans', SNT: 'hucum' },
   'hat+': { STP: 'hiz', BEK: 'hiz', OS: 'orta' }, 'hat-': { STP: 'defans', BEK: 'defans', OS: 'defans' },
   'tempo+': { OS: 'hucum', OOS: 'hiz', KAN: 'hiz', SNT: 'hiz' }, 'tempo-': { STP: 'orta', BEK: 'orta', OS: 'orta', OOS: 'orta', KAN: 'orta', SNT: 'orta' },
   'genislik+': { BEK: 'hiz', OS: 'orta', KAN: 'orta', SNT: 'hucum' }, 'genislik-': { OS: 'orta', OOS: 'hucum', KAN: 'hucum', SNT: 'hucum' },
 };
 const ham = (o, al) => (Number(o[al]) || 0) - (Number(o.reyting) || 0);
-/** Ligin olcusu: her mevki grubunda (ozellik - reyting) ortalamasi ve sapmasi. oyuncular: butun takimlarin ilk on birleri */
+ 
 export function stilOlcusu(oyuncular) {
   const T = {}; for (const o of oyuncular || []) { const g = GRUP[o && o.mevki]; if (g) (T[g] = T[g] || []).push(o); }
   return Object.fromEntries(Object.entries(T).map(([g, L]) => [g, Object.fromEntries(Object.keys(ALAN_AD).map(al => { const v = L.map(o => ham(o, al)), ort = v.reduce((a, b) => a + b, 0) / v.length; return [al, { ort, sap: Math.max(1, Math.sqrt(v.reduce((a, b) => a + (b - ort) ** 2, 0) / v.length)) }]; }))]));
 }
-/** Bir oyuncunun stile uyumu: {puan, al} (al: en cok aranan ozellik). puan >= 0 uyuyor. Kol ortadaysa null. */
+ 
 export function oyuncuUyumu(o, kol, olcu) {
   const g = GRUP[o && o.mevki], q = g && olcu && olcu[g]; if (!q) return null; let t = 0, w = 0; const pay = {};
   for (const x of KOLLAR) { const v = kol[x.kod], al = v && ISTER[x.kod + (v > 0 ? '+' : '-')][g]; if (!al) continue; const k = Math.abs(v); t += k * (ham(o, al) - q[al].ort) / q[al].sap; w += k; pay[al] = (pay[al] || 0) + k; }
   return w ? { puan: t / w, al: Object.keys(pay).sort((a, b) => pay[b] - pay[a])[0] } : null;
 }
-/** Takimin uyumu: {n, toplam, pay}: n = uyan oyuncu, pay -1..1 (motorun kullandigi). liste: ilk on bir */
+ 
 export function takimUyumu(liste, kol, olcu) {
-  const L = (liste || []).filter(o => o && o.mevki !== 'KL').map(o => ({ o, u: oyuncuUyumu(o, kol, olcu) })), v = L.filter(x => x.u), n = L.filter(x => !x.u || x.u.puan >= 0).length; /* ozel bir sey istenmeyen oyuncu uyar */
+  const L = (liste || []).filter(o => o && o.mevki !== 'KL').map(o => ({ o, u: oyuncuUyumu(o, kol, olcu) })), v = L.filter(x => x.u), n = L.filter(x => !x.u || x.u.puan >= 0).length;  
   if (!v.length) return { n: L.length, toplam: L.length, pay: 0, oyuncular: L }; return { n, toplam: L.length, pay: kirp((n - L.length / 2) / (L.length / 2), -1, 1), oyuncular: L };
 }
-/** Yapay kulubun stili: kadrosuna en cok uyan kart; esitlikte tohum secer. */
+ 
 export function yapayStil(liste, olcu, tohum) {
   let h = 2166136261; for (const c of String(tohum)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); const K = Object.keys(STILLER), i0 = (h >>> 0) % K.length;
   let en = null; for (let i = 0; i < K.length; i++) { const k = K[(i0 + i) % K.length], u = takimUyumu(liste, STILLER[k].kol, olcu), p = u.oyuncular.reduce((a, x) => a + (x.u ? x.u.puan : 0), 0); if (!en || u.n > en.u.n || (u.n === en.u.n && p > en.p + 1e-9)) en = { k, u, p }; }
   return Object.assign({}, STILLER[en.k].kol, { tip: 'dengeli', kod: en.k, uyum: en.u.pay, n: en.u.n });
 }
 
-/* ---- ETKI ---- */
-const GEC_PAY = .38; /* 65. dakikadan sonrasina dusen gol beklentisi payi (motor-2 zaman egimiyle) */
+ 
+const GEC_PAY = .38;  
 const E = { hat: .032, pres: .022, tempo: .014, genislik: .012, presKapma: .02, gec: .07, ters: .05, uyumA: .05, uyumB: .03 };
-/** Takimin kendi seciminden gelen terimler: [{kod, a, b, gec?}] */
+ 
 export function kendiTerimleri(s) {
   const L = [], koy = (kod, a, b, ek) => { if (Math.abs(a) > 1e-9 || Math.abs(b) > 1e-9) L.push(Object.assign({ kod, a, b }, ek)); };
   koy(s.hat > 0 ? 'hatOn' : 'hatGeri', E.hat * s.hat, E.hat * s.hat); koy(s.pres > 0 ? 'presCok' : 'presAz', E.pres * s.pres, E.pres * s.pres); koy(s.tempo > 0 ? 'dogrudan' : 'sabirli', E.tempo * s.tempo, E.tempo * s.tempo); koy(s.genislik > 0 ? 'genis' : 'dar', E.genislik * s.genislik, E.genislik * s.genislik);
@@ -86,25 +84,25 @@ export function kendiTerimleri(s) {
   const t = TIPLER[s.tip] || TIPLER.dengeli; koy(s.tip === 'onde' ? 'savOnde' : 'savKapali', t.a, t.b);
   const g = Math.min(1, KOLLAR.reduce((x, k) => x + Math.abs(s[k.kod] || 0), 0) / 4), u = (Number(s.uyum) || 0) * g; koy(u > 0 ? 'uyumIyi' : 'uyumKotu', E.uyumA * u, -E.uyumB * u); return L;
 }
-/** x'in hucumu y'nin oyununa carpinca x'in gol hizi: [{kod, a}] */
+ 
 export function eslesme(x, y) {
   const L = [], koy = (kod, a) => { if (Math.abs(a) > 1e-9) L.push({ kod, a }); };
   koy('arkayaKosu', .02 * art(x.tempo) * art(y.hat)); koy('boslukYok', -.02 * art(x.tempo) * eks(y.hat)); koy('ortaDerine', .02 * art(x.genislik) * eks(y.hat)); koy('presSabirliya', .015 * art(x.pres) * eks(y.tempo)); koy('kanatArkasi', .015 * art(x.tempo) * art(y.genislik)); koy('topYok', -.02 * art(x.tempo) * eks(y.tempo)); return L;
 }
 const BOS = Object.assign({}, BOS_KOL, { tip: 'dengeli', uyum: 0 });
-/** Iki takimin stili -> motorun carpanlari. Taraf: {gol, pas, orta, uzun, yor, gec}. gol butun macin ortalamasidir; gec 65. dakikadan sonra RAKIBIN gol hizina biner (gol icinde payi duser). */
+ 
 export function stilKati(ev, dep) {
   const T = [ev || BOS, dep || BOS].map(s => Object.assign({}, BOS, s, kolTemizle(s))), K = T.map(kendiTerimleri), top = (l, al) => l.reduce((a, t) => a + t[al], 0);
   return [0, 1].map(i => { const x = T[i], y = T[1 - i], o = K[1 - i], gec = o.reduce((a, t) => a + (t.gec || 0), 0);
     return { gol: Math.exp(top(K[i], 'a') + top(o, 'b') + top(eslesme(x, y), 'a')), gecYed: gec, pas: Math.exp(-.17 * x.tempo - .05 * y.pres), orta: 1 + .45 * x.genislik, en: 1 + .2 * x.genislik, uzun: kirp(1 + .2 * x.tempo, .5, 1.5), yor: 1 + .08 * x.pres }; });
 }
-/** 65. dakika sonrasi carpani ve oncesi: ortalamasi 1 kalir (beklenen gol ekranda ne yaziyorsa motorda da o). */
+ 
 export const gecKati = gec => { const g = Math.exp(Number(gec) || 0), o = 1 / (1 - GEC_PAY + GEC_PAY * g); return [o, g * o]; };
 export const GEC_DK = 65;
-/** Motorun cezalandirdigi iki yanlis bilesim, baska uyari yok. */
+ 
 export const uyari = s => (s.hat * s.pres < 0 ? (s.pres > 0 ? { kod: 'tersOrta', yazi: 'Hücumcular basıyor ama savunma geride: orta saha boş kalır.' } : { kod: 'tersArka', yazi: 'Savunma önde ama kimse basmıyor: rakip arkaya rahat top atar.' }) : null);
 
-const YAZI = { /* terim -> [bize iyi yani, bize kotu yani]; sayi etkinin kendisinden yazilir */
+const YAZI = {  
   hatOn: ['Rakip kaleye yakın oynarız', 'Savunmanın arkasında boşluk kalır'], hatGeri: ['Kalemizin önü kalabalık', 'Rakip kaleye uzak kalırız'],
   presCok: ['Oyunu rakip sahada tutarız', 'Pres aşılırsa açık kalırız'], presAz: ['Yerimizi bozmadan savunuruz', 'Topu geç kazanırız'],
   dogrudan: ['Boşluğa çabuk gideriz', 'Topu daha sık kaybederiz'], sabirli: ['Top bizdeyken rakip gol atamaz', 'Hücumlarımız yavaş kurulur'],
@@ -114,7 +112,7 @@ const YAZI = { /* terim -> [bize iyi yani, bize kotu yani]; sayi etkinin kendisi
   arkayaKosu: ['Önde duran savunmalarının arkasına koşarız', 'Arkamızdaki boşluğa doğrudan top atarlar'], boslukYok: ['Derin savunmamız hızlı hücumlarına yer bırakmaz', 'Derin savunmaları hızlı hücumumuza yer bırakmaz'],
   ortaDerine: ['Derin savunmalarına kanattan orta yaparız', 'Derin savunmamıza kanattan orta yaparlar'], presSabirliya: ['Paslaşırken onları sıkıştırırız', 'Paslaşırken bizi sıkıştırırlar'], kanatArkasi: ['Açılan kanatlarının arkasına çıkarız', 'Açılan kanatlarımızın arkasına çıkarlar'], topYok: ['Topu onlara az veririz', 'Topu bize az verirler'],
 };
-/** Taktik ozeti: motorun carpanlarindan en cok uc guclu, uc zayif cumle. Olmayan yazilmaz. [{yazi, oran, hedef: 'at'|'ye'}] oran yuzde. */
+ 
 export function stilOzeti(ben, rakip) {
   const x = Object.assign({}, BOS, ben), y = Object.assign({}, BOS, rakip), iyi = [], kotu = [], yz = v => Math.round((Math.exp(v) - 1) * 1000) / 10, koy = (kod, v, hedef) => { if (Math.abs(v) < .0045) return; const g = hedef === 'at' ? v > 0 : v < 0, yazi = YAZI[kod][g ? 0 : 1]; if (yazi) (g ? iyi : kotu).push({ kod, yazi, oran: yz(v), hedef, b: Math.abs(v) }); };
   for (const t of kendiTerimleri(x)) { koy(t.kod, t.a, 'at'); koy(t.kod, t.b, 'ye'); } for (const t of eslesme(x, y)) koy(t.kod, t.a, 'at'); for (const t of eslesme(y, x)) koy(t.kod, t.a, 'ye');

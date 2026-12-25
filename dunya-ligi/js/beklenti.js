@@ -1,23 +1,8 @@
-/* ══════════════════════════════════════════════════════════════════
-   BEKLENTI CIZGISI — 26 Kasim 2026 (DERINLIK-PLANI Sira 2; G-257)
 
-   NEDEN: Ayni yenilgi kucuk kulupte dogal, buyuk kulupte gerilimdir;
-   oyunda bunu soyleyen hicbir sey yoktu. Kurul yok, kovma yok: kullanici
-   baskandir. Yalniz gosterge.
-   KURAL:
-     Haftalik: son 6 macin (en az 4) ortalamasi (alinan puan - kayittaki
-     guc beklentisinden beklenen puan). Beklenti gelenkutusu.macBeklentisi
-     (TEK KAPI). Kademeler DERINLIK-PLANI Bolum 2 madde 2 olculen esikleri.
-     Sezon hedefi: sezon basinda BIR KEZ (fikstur x macOnizleme, zar yok)
-     lig.beklenti = {sezon, puan: {takimId: x}}; sezon sonunda "beklenen 19,
-     aldin 23". Ikisi karistirilmaz (sezon basi tahmini guclu kulubu az
-     bekliyor; olculdu).
-   Beklenti "sahaya cikan guc"tur (moral, prim ve tavir dahil); cumle bunu soyler.
-   Motor etkisi 0: zar cekmez, lige yalniz lig.beklenti yazar.
-   ══════════════════════════════════════════════════════════════════ */
-import { macBeklentisi } from './gelenkutusu.js?v=1797972897';
-import { macaHazirla } from './lig.js?v=1797972897';
-import { macOnizleme } from './simulasyon.js?v=1797972897';
+
+import { macBeklentisi } from './gelenkutusu.js?v=95791071350724';
+import { macaHazirla } from './lig.js?v=95791071350724';
+import { macOnizleme } from './simulasyon.js?v=95791071350724';
 
 export const BEKLENTI_AYAR = { pencere: 6, enAz: 4, esik: [-0.9, -0.4, 0.4, 0.9],
   ad: ['Zor günler', 'Beklentinin altında', 'Beklendiği gibi', 'Beklentinin üstünde', 'Sezonun sürprizi'] };
@@ -28,24 +13,24 @@ function puanKurali(kurallar) {
 }
 const tamMi = m => m && Number.isInteger(m.evGol) && Number.isInteger(m.depGol);
 
-/** Bu macta takimin aldigi puan. */
+ 
 export function alinanPuan(m, id, p) {
   if (!tamMi(m) || !p || (m.ev !== id && m.dep !== id)) return null;
   const a = m.ev === id ? m.evGol : m.depGol, b = m.ev === id ? m.depGol : m.evGol;
   return a > b ? p.G : a === b ? p.B : p.M;
 }
-/** Kayittaki guc beklentisinden beklenen puan (macBeklentisi, tek kapi). Kayitta beklenti yoksa null. */
+ 
 export function beklenenPuan(m, id, p) {
   const b = p && macBeklentisi(m, id);
   return b ? p.G * b.kazan + p.B * b.berabere + p.M * b.kaybet : null;
 }
-/** Ortalama farktan kademe sirasi 0..4 (sinirlar: <= -0,9 · < -0,4 · <= 0,4 · < 0,9 · ustu). */
+ 
 export function kademe(f) {
   const e = BEKLENTI_AYAR.esik;
   return f <= e[0] ? 0 : f < e[1] ? 1 : f <= e[2] ? 2 : f < e[3] ? 3 : 4;
 }
 
-/** Son 6 mac (bu sezon, hafta sirasiyla). Beklenti kaydi olmayan mac SAYILMAZ; en az 4 yoksa null (uydurulmaz). */
+ 
 export function beklentiDurumu(lig, id, kurallar, hafta) {
   const p = puanKurali(kurallar); if (!p || !lig) return null;
   const son = Number.isInteger(hafta) ? hafta : Number(lig.oynananHafta) || 0;
@@ -57,13 +42,13 @@ export function beklentiDurumu(lig, id, kurallar, hafta) {
 }
 
 const virgul = x => x.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-/** Tablo alti tek cumle. Durum yoksa bos. */
+ 
 export function beklentiCumlesi(d) {
   if (!d) return '';
   return 'Son ' + d.n + ' maçta sahaya çıkan güce göre beklenen ' + virgul(d.beklenen) + ' puan, alınan ' + d.alinan + ' puan: ' + d.ad.toLocaleLowerCase('tr') + '.';
 }
 
-/** Sezon basi hedefi: fikstur x macOnizleme (zar yok); her mac iki takima beklenen puan yazar. */
+ 
 export function sezonBeklentisi(lig, kurallar) {
   const p = puanKurali(kurallar); if (!p || !lig || !Array.isArray(lig.fikstur)) return null;
   const T = new Map((lig.takimlar || []).filter(Boolean).map(t => [t.id, t])), hz = new Map(), puan = {};
@@ -76,15 +61,15 @@ export function sezonBeklentisi(lig, kurallar) {
   for (const id in puan) puan[id] = Math.round(puan[id] * 10) / 10;
   return { sezon: lig.sezon || null, puan };
 }
-/** Yalniz sezon basinda (hic hafta oynanmamisken) ve bu sezon icin yazilmamissa yazar. Yazdiysa ya da zaten varsa nesneyi dondurur. */
+ 
 export function sezonBeklentisiniKur(lig, kurallar) {
   if (!lig || !Array.isArray(lig.fikstur) || !lig.fikstur.length) return null;
   if (lig.beklenti && lig.beklenti.sezon === (lig.sezon || null)) return lig.beklenti;
-  if ((Number(lig.oynananHafta) || 0) !== 0) return null;   // sezon ortasinda hedef uydurulmaz
+  if ((Number(lig.oynananHafta) || 0) !== 0) return null;    
   const b = sezonBeklentisi(lig, kurallar); if (b) lig.beklenti = b;
   return b;
 }
-/** Sezon sonu cumlesi: "Sezon basinda guce gore beklenen 19,4 puan; 23 puan aldin." Kayit yoksa ya da sezon bitmediyse bos. */
+ 
 export function sezonHedefCumlesi(lig, id, kurallar) {
   const p = puanKurali(kurallar), b = lig && lig.beklenti;
   if (!p || !b || b.sezon !== (lig.sezon || null) || !Number.isFinite(Number(b.puan && b.puan[id]))) return '';
@@ -93,7 +78,7 @@ export function sezonHedefCumlesi(lig, id, kurallar) {
   return 'Sezon başında güce göre beklenen ' + virgul(Number(b.puan[id])) + ' puan; ' + al + ' puan aldın.';
 }
 
-/* ─────────────────────────── SINAMA ─────────────────────────── */
+ 
 export function beklentiSinamasi() {
   const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
   const kur = { puan: { galibiyet: 3, beraberlik: 1, maglubiyet: 0 } }, p = { G: 3, B: 1, M: 0 };

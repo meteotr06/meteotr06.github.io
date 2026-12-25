@@ -1,9 +1,9 @@
-// ROLLER — Baskan, Yonetici, Kullanici (K-DL9, kullanici 24 Kasim 2026). Tek kapi: ekran, dugme ve gunluk buradan sorar.
-//
-// KAYNAK: ARASTIRMA-ROL-SAYFALARI.md (Sleeper, ESPN, Yahoo, Fleaflicker, Kickbase) + kullanici karari: yonetici haftayi oynatir, uye ve davet
-// islerine bakar, supheli takasi incelemeye alir; KURAL DEGISTIREMEZ. Baskan her yetki. Kullanici yalniz kendi takimi.
-// TEK CIHAZDA rol bir DUZEN secimidir, guvenlik degildir (tarayicidan degistirilebilir); gercek yetki cevrimici ligde sunucudan gelir.
-// Kayitli kip kodlari korunur (dunyaligi.kip): sahip = Baskan, yonetici = Yonetici, menajer = Kullanici. EKRAN METNINDE KESME YOK.
+ 
+ 
+ 
+ 
+ 
+ 
 
 export const ROLLER = {
   sahip: { ad: 'Başkan', aciklama: 'Ligi kuran. Kuralları koyar, ligleri kurar, gerekirse ligi siler.' },
@@ -13,14 +13,14 @@ export const ROLLER = {
 export const ROL_KODLARI = Object.keys(ROLLER);
 
 const B = ['sahip'], BY = ['sahip', 'yonetici'], HEP = ['sahip', 'yonetici', 'menajer'];
-/* eylem -> [ad, yapabilenler, yapamayana sebep] */
+ 
 export const YETKILER = {
   ligKur: ['Lig kurmak', B, 'Ligi yalnız başkan kurar.'],
   draftBaslat: ['Draftı başlatmak', B, 'Draftı yalnız başkan başlatır.'],
   digerLigler: ['Diğer ligleri kurmak', B, 'Diğer ligleri ve büyük ligi yalnız başkan kurar.'],
   kuralDegistir: ['Kural değiştirmek', B, 'Kuralları yalnız başkan değiştirir; okumak herkese açık.'],
   ligSil: ['Ligi silmek', B, 'Ligi yalnız başkan siler.'],
-  haftaOynat: ['Haftayı oynatmak', HEP, ''],                 // tek cihazda herkes; cevrimicide sunucu oynatir (K-DL11)
+  haftaOynat: ['Haftayı oynatmak', HEP, ''],                  
   takasIncele: ['Takası incelemek', BY, 'Takas incelemesi başkan ve yöneticinin işi.'],
   uyeGor: ['Üye listesini yönetmek', BY, 'Üye işleri başkan ve yöneticinin işi.'],
   gunlukGor: ['Lig günlüğünü görmek', HEP, ''],
@@ -31,7 +31,7 @@ const rolu = k => Object.prototype.hasOwnProperty.call(ROLLER, k) ? k : 'sahip';
 export function yapabilirMi(kip, eylem) { const y = yetki(eylem); return !!y && y[1].includes(rolu(kip)); }
 export function sebep(kip, eylem) { const y = yetki(eylem); return !y || yapabilirMi(kip, eylem) ? '' : y[2]; }
 
-/* LIG GUNLUGU — yalniz EKLENIR (Sleeper: yonetim eylemi mesaji kapatilamaz). Satir: kim (rol), ne, ne zaman (sezon + hafta). */
+ 
 export const GUNLUK_SINIRI = 300;
 export function gunlugeYaz(lig, kip, eylem, metin) {
   if (!lig || !yetki(eylem)) return null;
@@ -42,7 +42,7 @@ export function gunlugeYaz(lig, kip, eylem, metin) {
   return s;
 }
 
-/** Iki kural nesnesinin FARKI: ['transferVergisi: 0,1 → 0,2', ...] (yalniz yaprak degerler). */
+ 
 export function kuralFarki(once, sonra) {
   const duz = (o, yol, cikti) => { for (const k of Object.keys(o || {})) { const v = o[k], y = yol ? yol + '.' + k : k; if (v && typeof v === 'object' && !Array.isArray(v)) duz(v, y, cikti); else cikti[y] = JSON.stringify(v); } return cikti; };
   const a = duz(once || {}, '', {}), b = duz(sonra || {}, '', {}), f = [];
@@ -50,8 +50,8 @@ export function kuralFarki(once, sonra) {
   return f;
 }
 
-/* SUPHELI TAKAS — yalniz KAYITTAKI degerle (transfer anindaki piyasa degeri). Alt sinir 0,55: yapay kulup 1,00 tabaninin altina
-   inmez ama oyuncunun ihtiyaca gore oznel degeri farkli olabilir; bu bir SUCLAMA degil inceleme kuyrugudur. */
+
+
 export const TAKAS_ESIGI = 0.55;
 export function takasOrani(t) {
   if (!t || t.tur === 'serbest' || !Number.isFinite(Number(t.degerVerilen)) || !Number.isFinite(Number(t.degerIstenen))) return null;
@@ -65,7 +65,7 @@ export function supheliTakaslar(lig) {
     .map(t => ({ t, oran: takasOrani(t), anahtar: takasAnahtari(t), inceleme: inc[takasAnahtari(t)] || null }))
     .filter(x => x.oran !== null && x.oran < TAKAS_ESIGI);
 }
-/** Inceleme sonucu: 'sorunYok' | 'supheli'. Taraf oldugun takasta karar veremezsin (kendi lehine yetki yok). */
+ 
 export function takasIncele(lig, kip, anahtar, sonuc) {
   if (!yapabilirMi(kip, 'takasIncele')) return { tamam: false, sebep: sebep(kip, 'takasIncele') };
   const x = supheliTakaslar(lig).find(y => y.anahtar === anahtar);
@@ -78,7 +78,7 @@ export function takasIncele(lig, kip, anahtar, sonuc) {
   return { tamam: true };
 }
 
-/** Yonetim masasi: BEKLEYEN isler. Her satir gercek bir duruma bakar; "belki vardir" diye is yazilmaz. */
+ 
 export function bekleyenIsler(lig, kurallar, secenek) {
   const g = [], S = secenek || {};
   if (!lig || !Array.isArray(lig.takimlar)) return [{ onem: 'bilgi', baslik: 'Lig kurulmadı', alt: 'Başkanlık sayfasından lig kurulabilir.' }];
@@ -95,7 +95,7 @@ export function bekleyenIsler(lig, kurallar, secenek) {
   return g;
 }
 
-/* ───────────────────────── SINAMA ───────────────────────── */
+ 
 export function rolSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });

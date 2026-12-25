@@ -1,11 +1,9 @@
-/* OYUNCU EĞİLİMİ (22 Ara 2026): gerçek kariyer kaydından gol / asist / kart çarpanı (tasarim-7/arac/egilim_uret.py → gercek/egilim.json, YALNIZ YEREL).
-   Çarpan = Gamma-Poisson büzülmüş oran / kendi mevkisinin ortalaması (1 = ortalama). Motor2 bu çarpanı yalnız ŞU üç seçimde kullanır:
-   şutu kim çeker (gol), son pası kim verir (asist), faulde kart çıkar mı ve kime (kart). Toplamlar mevki ağırlıklarıyla aynı kalır; değişen DAĞILIM.
-   Kural simulasyon.gercekEgilim (üs, 0 = kapalı). SÜRÜM 2 verisi (22 Ara): çarpan = oran / AYNI MEVKİ VE REYTİNGTEN beklenen (reyting iki kez sayılmasın). Veri yüklenmezse (yayın, sınama) herkes 1: motor davranışı AYNEN eskisi. */
+
+
 const veri = () => globalThis.DL_EGILIM || null;
 const SIRA = { gol: 0, asist: 1, kart: 2 };
 export function egilimYukle(j) { globalThis.DL_EGILIM = j && j.o && typeof j.o === 'object' && Array.isArray(j.alan) && j.alan.join() === 'gol,asist,kart' ? j : null; }
-/** @returns {number} çarpan^us; veri, oyuncu ya da kayıt yoksa 1 */
+ 
 export function egilimCarpani(o, tur, us) {
   const v = veri(), i = SIRA[tur], u = Number(us);
   if (!v || !o || !o.id || i === undefined || !(u > 0)) return 1;
@@ -13,16 +11,15 @@ export function egilimCarpani(o, tur, us) {
   return Number.isFinite(c) && c > 0 ? Math.pow(c, u) : 1;
 }
 export const egilimVarMi = o => { const v = veri(); return !!(v && o && o.id && v.o[o.id]); };
-/* KAFA GOLÜ BOY ETKİSİ (22 Ara): boya göre kafa golü payı için KAYNAK BULUNAMADI (ARASTIRMA-21ARA/kafa-golu-boy.md). Kaynaklı olan: hava topu
-   kazanma olasılığı cm başına +0,007 (StatsBomb/Hudl HOPS). MODEL VARSAYIMI: kafa şutunu kimin çekeceği, oyuncunun ortalama rakibe karşı hava
-   topunu kazanma olasılığıyla orantılı: (0,5 + k·(boy - ort)) / 0,5, sınır 0,4-1,6. Boyu bilinmeyen = 1. Kural simulasyon.kafaBoy (k; 0 = kapalı). */
+
+
 export function boyCm(o) { const v = veri(), b = v && v.boy && o && o.id ? Number(v.boy[o.id]) : NaN; return Number.isFinite(b) && b >= 150 && b <= 215 ? b : 0; }
 export function kafaCarpani(o, k) {
   const kk = Number(k), b = boyCm(o); if (!(kk > 0) || !b) return 1;
   const ort = Number((veri() || {}).boyOrt) || 182; return Math.max(.4, Math.min(1.6, (0.5 + kk * (b - ort)) / 0.5));
 }
 
-/** SINAMA: yükleme kapısı, nötr hal, üs, bozuk kayıt; yüklü veriyi bozmaz. */
+ 
 export function oyuncuEgilimiSinamasi() {
   const s = [], t = (ad, g, ayrinti) => s.push({ ad, gecti: !!g, ayrinti: String(ayrinti == null ? '' : ayrinti) }), once = globalThis.DL_EGILIM;
   try {

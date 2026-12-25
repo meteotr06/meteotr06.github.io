@@ -1,16 +1,7 @@
-/* Dünya Ligi · tasarim-9 · Seçenek 1 "Yayın Gecesi" · MAÇ ODASI — yalnız bu odanın ajanı yazar. s1-ortak.css’ten SONRA yüklenir; ortak sınıflar ve kurallar: _kurulum/KABUK.md
-   Üç hal: maç önü (.m1-onu: Maç önü | Kadrolar | Son maç), canlı (.m1-canli: eski yayın düzeni, S1 skor şeridi), maç sonu (.m1-bitti: skor şeridi, 0–90 çizgisi, goller).
-   Kurallar: en küçük yazı 14 px, dokunma hedefi en az 44 px, kısaltma yok (takım kısa adı yalnız TV skor şeridinde; tam adı hemen altında ve title’da). */
-
-/* ================= ARKA PLAN: stad içi (Estadio Azteca, Uwebart, CC BY-SA 3.0) =================
-   Kare 2400×1000. Reklam panoları (sol ve sağ çizgi boyu, üst halka) dışarıda kalsın diye yalnız saha ortası gösterilir:
-   kaynakta x ≈ 600–1590, y ≈ 330–950. Boy max(242vw, 393vh): genişlik ya da yükseklik hangisi gerekiyorsa o doldurur. Gündüz karesi: karartılır, bulanıklaştırılır. */
+ 
 .s1-ar[data-ar=mac] { background-image: url("foto-s1/stad-ic-2-orta.webp"); background-size: max(242vw, 393vh) auto; background-position: 44% 87%; filter: brightness(.42) saturate(.75) blur(2.5px); }
 @media (min-width: 1000px) { .s1-ar[data-ar=mac] { background-size: max(242vw, 393vh) auto; background-position: 44% 87%; filter: brightness(.42) saturate(.75) blur(2.5px); } }
-/* gol panosu (WebGL yokken): eski künyesiz stad resmi (gercek/gece-stadi.webp) kalkar; yalnız takım rengi ışığı, arkada odanın künyeli fotoğrafı yok */
 html[data-oda=mac] body > .gol { background-image: radial-gradient(90% 46% at 50% 52%, color-mix(in srgb, var(--tr) 46%, transparent), transparent), linear-gradient(rgba(4, 8, 10, .3), rgba(4, 8, 10, .2) 50%, rgba(4, 8, 10, .92)); background-color: #05090b; }
-
-/* ================= ORTAK (üç hal) ================= */
 html[data-oda=mac] .m1 { padding-top: calc(var(--ust) + 14px); }
 html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=mac] .m1 > div { margin-top: 0; }
 .m1-ust { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 14px; }
@@ -27,15 +18,9 @@ html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=
 .m1 .s1-panel-bas { margin-bottom: 10px; }
 .m1 .s1-panel-bas h2 { font-size: 21px; }
 .m1 .s1-yak > i { color: var(--s1-sari); font-size: max(14px, .82em); }
-
-/* sekme görünürlüğü (maç önü) */
 .m1-onu:not([data-sek=once]) .m1-kars, .m1-onu:not([data-sek=once]) .m1-yanK, .m1-onu:not([data-sek=kadro]) .m1-kad, .m1-onu:not([data-sek=son]) .m1-sonp { display: none; }
-
-/* ================= MAÇ ÖNÜ · KARŞILAŞTIRMA ================= */
 .m1-kz { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "ev dep" "ky ky"; gap: 14px 10px; align-items: start; }
 .m1-kz .ev { grid-area: ev; } .m1-kz .dep { grid-area: dep; } .m1-kiyas { grid-area: ky; min-width: 0; }
-/* .formalar yalnız oda geçişi için (gecis.js: '#oda .formalar .forma' Merkez’deki iki formayı buradakilere uçurur): kutusu yok, çocukları .m1-kz ızgarasında kalır.
-   stil.css’in .formalar / .formalar .forma kuralları buraya bulaşmasın diye forma ölçüsü .m1-kz .m1-forma ile yazılır */
 .m1-kz > .formalar { display: contents; }
 .m1-taraf { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; min-width: 0; }
 .m1-fb { display: block; border-radius: var(--s1-r2); min-width: 44px; min-height: 44px; }
@@ -45,7 +30,6 @@ html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=
 .m1-ad b.uz { font-size: 23px; } .m1-ad b.uz2 { font-size: 19px; }
 .m1-ad small { font-size: 15px; color: var(--s1-yazi2); }
 .m1-ad:hover b { color: var(--s1-sari); }
-/* kıyas satırı: sayı | ad | sayı, altta paylı çubuk (bizim pay sarı) */
 .m1-ky { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 6px 10px; padding: 7px 0 9px; }
 .m1-ky > b { font: 800 26px/1 var(--s1-baslik); letter-spacing: .01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .m1-ky > b:last-of-type { text-align: right; }
@@ -57,7 +41,6 @@ html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=
 .m1-bar i.biz { background: var(--s1-sari); }
 .m1-form { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "a l b"; align-items: center; gap: 8px; padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--s1-cizgi2); }
 .m1-form > span:first-child { grid-area: a; } .m1-form > span:last-child { grid-area: b; } .m1-form small { grid-area: l; text-align: center; font-size: 14px; color: var(--s1-yazi2); }
-/* plan satırı: taktik, hafta akışı, maç süresi */
 .m1-plan { display: grid; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--s1-cizgi2); }
 .m1-plan .gs { min-height: 64px; }
 .m1-plan .gm { min-width: 0; }
@@ -65,8 +48,6 @@ html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=
 .m1 .ms-sure > span { font-size: 15px; font-weight: 600; color: var(--s1-yazi2); }
 .m1 .ms-sure .ikili button { min-height: 44px; min-width: 56px; padding: 0 12px; }
 .m1-izle { width: 100%; }
-
-/* ================= MAÇ ÖNÜ · YAN SÜTUN ================= */
 .m1-yanK { display: grid; gap: 14px; margin-top: 14px; min-width: 0; }
 .m1-not { display: grid; gap: 6px; }
 .m1-not button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 10px; border-radius: var(--s1-r2); background: var(--s1-satir); border: 1px solid var(--s1-cizgi2); text-align: left; transition: background .2s, border-color .2s; }
@@ -94,8 +75,6 @@ html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=
 .m1-stil li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--s1-yazi2); line-height: 1.35; }
 .m1-stil li b { flex: none; font-weight: 700; } .m1-stil li.iyi b { color: var(--s1-iyi); } .m1-stil li.kotu b { color: var(--s1-kotu); }
 .m1-stil li span { min-width: 0; }
-
-/* ================= MAÇ ÖNÜ · KADROLAR ================= */
 .m1-kad { display: grid; gap: 14px; }
 .m1-hat-ad { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 700; color: var(--s1-yazi); margin-bottom: 2px; }
 .m1-hat-ad span { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -103,7 +82,6 @@ html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=
 .m1-iki { display: grid; gap: 14px; }
 .m1-kol { min-width: 0; }
 .m1-kol-bas { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 6px; border-radius: var(--s1-r2); text-align: left; }
-/* 22 Ara (K-034): takım adı yazıldığı gibi; büyük harfe çevrilince yabancı ad Türkçe kuralla bozuluyordu (MANCHESTER CİTY). s1-lig.css’teki karar */
 .m1-kol-bas b { flex: 1; min-width: 0; font: 800 21px/1.05 var(--s1-baslik); letter-spacing: .04em; text-transform: none; overflow-wrap: anywhere; }
 .m1-kol-bas small { font-size: 14px; color: var(--s1-yazi3); }
 .m1-kol-bas:hover b { color: var(--s1-sari); }
@@ -116,8 +94,6 @@ html[data-oda=mac] .m1 > section, html[data-oda=mac] .m1 > aside, html[data-oda=
 .m1-oy small { font-size: 14px; color: var(--s1-yazi3); line-height: 1.25; }
 .m1-kol em { flex: none; font: 800 22px/1 var(--s1-baslik); min-width: 36px; text-align: right; }
 .m1-kol em.kotu { color: var(--s1-kotu); }
-
-/* ================= SON MAÇ (maç önünde S.sonMac, maç sonunda S.canli) ================= */
 .m1-son-ust { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .m1-serit { box-shadow: 0 12px 28px rgba(0, 0, 0, .5); }
 .m1-serit .s1-skor-takim b { font-weight: 800; }
@@ -136,7 +112,6 @@ html[data-oda=mac] .m1 .hukum { display: flex; flex-wrap: wrap; justify-content:
 html[data-oda=mac] .m1 .hukum b { font: 800 22px/1.1 var(--s1-baslik); letter-spacing: .03em; }
 html[data-oda=mac] .m1 .hukum span { font-size: 15px; color: var(--s1-yazi2); }
 html[data-oda=mac] .m1 .kp-son { margin: 14px auto 0; max-width: 560px; background: var(--s1-panel2); border-color: var(--s1-cizgi); text-align: center; justify-items: center; }
-/* 0–90 zaman çizgisi: üstte ev, altta deplasman golleri; aynı yandaki yakın goller kat kat dizilir (--l) */
 .m1-zaman { position: relative; margin: calc(50px + var(--lu, 0) * 22px) 22px calc(74px + var(--la, 0) * 22px); }
 .m1-cizgi { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .16); }
 .m1-yari { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, .4); }
@@ -151,7 +126,6 @@ html[data-oda=mac] .m1 .kp-son { margin: 14px auto 0; max-width: 560px; backgrou
 .m1-an.dep span { margin-top: calc(var(--l, 0) * 22px); }
 .m1-kr { position: absolute; top: -4px; width: 11px; height: 16px; margin-left: -5.5px; border-radius: 2px; background: #e5352c; box-shadow: 0 0 0 2px var(--s1-koyu); }
 .m1-zaman-et { display: flex; justify-content: space-between; gap: 12px; margin: 0 22px 12px; font-size: 14px; color: var(--s1-yazi3); }
-/* goller ve ara skor */
 .m1-gol { display: grid; gap: 6px; max-width: 760px; margin: 0 auto; }
 .m1-gol li > button, .m1-gol li > div { display: grid; grid-template-columns: 54px 32px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 6px 14px;
   border-radius: var(--s1-r2); background: rgba(255, 255, 255, .045); border: 1px solid var(--s1-cizgi2); text-align: left; }
@@ -166,10 +140,7 @@ html[data-oda=mac] .m1 .kp-son { margin: 14px auto 0; max-width: 560px; backgrou
 .m1-ara.krm { display: flex; align-items: center; gap: 6px; font: 700 14px/1.2 var(--s1-govde); color: #ffb3b6; }
 .m1-ara.krm i { width: 11px; height: 15px; border-radius: 2px; background: #e5352c; }
 .m1-golyok { text-align: center; }
-
-/* ================= MAÇ SONU ================= */
 .m1-bitti .m1-sag { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; min-width: 0; }
-/* eski temel bölümleri masaüstünde ızgaranın 2. sütununa ve sabit satırlara koyar (stil.css .m-akis/.m-ist/.m-har/.m-puan): burada tek sütun */
 html[data-oda=mac] .m1-bitti .m1-sag > * { grid-column: 1; grid-row: auto; }
 .m1-yildiz { padding: 12px 14px; }
 .m1-y { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px; text-align: left; border-radius: var(--s1-r2); }
@@ -179,10 +150,8 @@ html[data-oda=mac] .m1-bitti .m1-sag > * { grid-column: 1; grid-row: auto; }
 .m1-y-m b { font: 800 26px/1 var(--s1-baslik); text-transform: uppercase; letter-spacing: .02em; overflow-wrap: anywhere; }
 .m1-y-m b.uz { font-size: 22px; } .m1-y-m b.uz2 { font-size: 19px; }
 .m1-y-m em { font-size: 14px; color: var(--s1-yazi2); }
-/* satır yüksekliği 1,25: sayının yazı kutusu (≈1,2 em) alttaki 'maç puanı' yazısına binmesin */
 .m1-y strong { display: grid; justify-items: end; font: 800 48px/1.25 var(--s1-baslik); }
 .m1-y strong small { font: 500 14px/1.3 var(--s1-govde); color: var(--s1-yazi2); }
-/* bölümler (Akış · İstatistik · Harita · Puanlar): eski temelin masaüstü kuralları (hepsi yan yana, sabit üst boşluk) burada geçersiz */
 html[data-oda=mac] .m1-bitti .pano { margin: 0; padding: 14px 16px; border-radius: var(--s1-r3); background: var(--s1-panel); border: 1px solid var(--s1-cizgi); box-shadow: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 html[data-oda=mac] .m1-bitti .mk-k { display: block; padding: 4px; background: rgba(5, 9, 22, .88); }
 html[data-oda=mac] .m1-bitti .mk-kip { display: flex; margin: 0; padding: 0; border: 0; background: none; width: 100%; }
@@ -192,10 +161,8 @@ html[data-oda=mac] .m1-bitti:not([data-kip=akis]) .m-akis, html[data-oda=mac] .m
 html[data-oda=mac] .m1-bitti:not([data-kip=har]) .m-har, html[data-oda=mac] .m1-bitti:not([data-kip=puan]) .m-puan { display: none; }
 html[data-oda=mac] .m1-bitti .m-akis .akis { height: auto; min-height: 0; max-height: none; overflow: visible; }
 html[data-oda=mac] .m1-bitti .akis li.gol { margin: 0; padding: 0 8px; border-radius: 8px; }
-/* bizim olaylar: ortak .biz kuralının 4 px sarı çizgisi dakikanın üstüne binmesin */
 html[data-oda=mac] .m1-bitti .akis li.biz, html[data-oda=mac] .m1-canli .akis li.biz { margin: 0; padding: 0 8px 0 14px; border-radius: 8px; }
 html[data-oda=mac] .m1-bitti .m-ist h2, html[data-oda=mac] .m1-bitti .m-akis h2, html[data-oda=mac] .m1-bitti .m-puan h2, html[data-oda=mac] .m1-bitti .m-har h2 { font-size: 21px; letter-spacing: .06em; }
-/* 22 Ara (K-034): Puanlar’da rakibin adı (mac.js m1-pn-tk) büyük harfe çevrilmez: PARİS SAİNT-GERMAİN olmasın */
 html[data-oda=mac] .m-puan h2.m1-pn-tk { text-transform: none; }
 .m1-mom-b { margin: 10px 0 0; font-size: 14px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--s1-yazi3); }
 html[data-oda=mac] .m1-bitti #har { display: block; }
@@ -204,19 +171,14 @@ html[data-oda=mac] .m1-bitti .hr-o { flex-wrap: wrap; overflow: visible; margin:
 .m1-pn { display: grid; gap: 2px; margin: 6px 0 14px; }
 .m1-pn li > button, .m1-pn li > div { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 4px 6px; border-top: 1px solid var(--s1-cizgi2); text-align: left; border-radius: var(--s1-r1); }
 .m1-pn li > button:hover { background: rgba(255, 255, 255, .06); }
-/* 22 Ara (K-yuz-ek): fotoğrafsız oyuncunun siluet yüzü de bir span; alttaki ".m1-pn span { flex: 1 }" onu 171×38 px elipse geriyordu (maç sonu Puanlar) */
 .m1-pn .s1-yuz { width: 38px; height: 38px; font-size: 15px; flex: none; }
 .m1-pn span { flex: 1; min-width: 0; display: grid; }
 .m1-pn b { font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .m1-pn small { font-size: 14px; color: var(--s1-yazi3); }
 .m1-pn .pu { font-size: 18px; height: 30px; min-width: 44px; }
 html[data-oda=mac] .m1 .is small, html[data-oda=mac] .m1-canli .is small { font-size: 14px; }
-/* istatistik satırı: iki yandaki sayı sütunu 46 px (stil.css 36 px’te '0,26', '%64' kutudan 2–3 px taşıyordu); satırdan satıra aynı genişlik, çubuklar hizalı */
 html[data-oda=mac] .is { grid-template-columns: 46px minmax(0, 1fr) 46px; }
-/* kupa penaltı sırası: takım kısa kodu yerine tam ad (kısaltma yok); iki satırda atışlar hizalı kalsın diye ad sütunu sabit */
 html[data-oda=mac] .kp-sira span { flex: 0 0 9.5em; min-width: 0; text-align: right; line-height: 1.2; overflow-wrap: anywhere; }
-
-/* ================= CANLI (eski yayın düzeni korunur; şerit ve dokunma hedefleri S1) ================= */
 html[data-oda=mac] .m1-canli .m1-serit { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4; height: 48px; }
 .m1-canli-s .s1-skor-durum { min-width: 58px; font-size: 18px; padding: 0 10px; white-space: nowrap; }
 .m1-canli-s .s1-skor-takim { font-size: 21px; gap: 6px; padding: 0 9px; }
@@ -230,14 +192,10 @@ html[data-oda=mac] .m1-canli .spk { font-size: 15px; }
 html[data-oda=mac] .m1-canli .obr { min-height: 52px; }
 html[data-oda=mac] .m1-canli .obr-s small { margin-bottom: 4px; }
 .m1-minik { width: 20px; height: 23px; object-fit: contain; flex: none; }
-/* öbür maçlar şeridi: sığmayan skorlar (mac.js obrSigdir) gizli; gizli varsa kenar sönmesi kalkar, görünen son skor tam okunur. Tam liste şeride dokununca */
 html[data-oda=mac] .obr-l > .m1-sigmaz { display: none; }
 html[data-oda=mac] .obr-l.m1-tasti { -webkit-mask: none; mask: none; }
-/* saha haritası oyuncu çipi: fotoğrafı olmayan oyuncunun baş harfi de fotoğraflılar gibi 32 px daire (zemin s1-yuz ile aynı) */
 html[data-oda=mac] .hr-o .basharf { width: 32px; height: 32px; border-radius: 50%; flex: none; font-size: 14px; background: linear-gradient(160deg, #1b2a52, #0c1430); }
 .obr-m .m1-minik, .obr-t .m1-minik { width: 22px; height: 25px; }
-
-/* ================= TELEFON (< 600 px) ================= */
 @media (max-width: 599px) {
   .m1-ust { gap: 10px; }
   .m1-ust .s1-bant { width: 100%; }
@@ -273,8 +231,6 @@ html[data-oda=mac] .hr-o .basharf { width: 32px; height: 32px; border-radius: 50
   .m1-canli-s .s1-skor-takim img { height: 28px; }
   .m1-canli-s .s1-skor-sayi { font-size: 26px; padding: 0 8px; }
 }
-
-/* ================= TABLET (600–999 px) ================= */
 @media (min-width: 600px) {
   .m1-kz .m1-forma { height: 150px; }
   .m1-ad b { font-size: 30px; } .m1-ad b.uz { font-size: 26px; } .m1-ad b.uz2 { font-size: 21px; }
@@ -287,11 +243,8 @@ html[data-oda=mac] .hr-o .basharf { width: 32px; height: 32px; border-radius: 50
   .m1-son-ust .s1-skor-takim img { height: 50px; }
   .m1-son-ust .s1-skor-sayi { font-size: 46px; padding: 0 18px; }
 }
-
-/* ================= MASAÜSTÜ (≥ 1000 px): tek ekran, kaydırmasız hedef (1440×900) ================= */
 @media (min-width: 1000px) {
   html[data-oda=mac] .m1 { padding-top: calc(var(--ust) + 16px); }
-  /* maç önü: solda karşılaştırma (tek ana odak), sağda bizim taraf ve rakibe bakış */
   .m1-onu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 410px); gap: 0 18px; align-items: start; }
   .m1-onu .m1-ust { grid-column: 1 / -1; }
   .m1-onu .m1-kars { grid-column: 1; grid-row: 2; }
@@ -306,13 +259,10 @@ html[data-oda=mac] .hr-o .basharf { width: 32px; height: 32px; border-radius: 50
   .m1-plan .ms-sure { grid-column: 1 / -1; }
   .m1-plan .m1-izle { grid-column: 1 / -1; }
   .m1-plan:has(.m1-izle) .ms-sure { grid-column: 1; } .m1-plan:has(.m1-izle) .m1-izle { grid-column: 2; }
-  /* kadrolar: solda hat hat, sağda iki 11 */
   .m1-kad { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; }
   .m1-kol li button { min-height: 46px; padding: 3px 8px; }
   .m1-kol .s1-yuz { width: 36px; height: 36px; }
-  /* son maç (maç önünde): ortada tek panel */
   .m1-onu .m1-sonp { max-width: 1040px; width: 100%; justify-self: center; }
-  /* maç sonu: solda skor ve goller, sağda maçın oyuncusu ve bölümler */
   .m1-bitti { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 450px); gap: 0 18px; align-items: start; }
   .m1-bitti .m1-ust { grid-column: 1 / -1; }
   .m1-bitti .m1-sonA { grid-column: 1; }
@@ -328,14 +278,9 @@ html[data-oda=mac] .hr-o .basharf { width: 32px; height: 32px; border-radius: 50
   .m1-uc { top: calc(52px + var(--la, 0) * 22px); }
   .m1-gol li > button, .m1-gol li > div { min-height: 48px; padding: 4px 14px; }
   .m1-gol { gap: 5px; }
-  /* beşten çok olay: iki sütun, sütun sütun dakika sırası */
   .m1-gol.cok { max-width: none; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--sat), auto); grid-auto-flow: column; gap: 5px 10px; }
-  /* maç sonu sağ sütun: bölüm kendi içinde kayar, sayfa 900 px’e sığsın */
   html[data-oda=mac] .m1-bitti .m1-sag > .pano:not(.mk-k) { max-height: max(320px, calc(100svh - var(--ust) - 345px)); overflow: auto; scrollbar-width: thin; }
   html[data-oda=mac] .m1-canli .m1-serit { bottom: 16px; height: 58px; }
-  /* CANLI tek ekran (22 Ara düzeltme; 1440×900 kaydırmasız): solda yayın, altında iki sütunlu şerit (öbür maçlar + spiker | baskı grafiği + hız);
-     sağda maç kararları, bölüm seçici (Akış · İstatistik · Harita) ve yalnız seçilen bölüm (kendi içinde kayar). Eskiden harita yayının altında, sayfa 1618 px idi;
-     sol alttaki sabit fotoğraf künyesi baskı grafiğinin üstüne biniyordu. Şimdi künye odanın alttaki 44 px boşluğuna düşer */
   html[data-oda=mac] .oda.mac.m1-canli { --m1-sag: calc(var(--ust) + 72px); }
   html[data-oda=mac] .oda.mac.m1-canli:has(> .mdh) { --m1-sag: calc(var(--ust) + 210px); }
   html[data-oda=mac] .oda.mac.m1-canli > .ms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "obr mom" "spk mom" "spk alt"; gap: 0 24px; align-items: start; padding-bottom: 10px; }
@@ -359,8 +304,6 @@ html[data-oda=mac] .hr-o .basharf { width: 32px; height: 32px; border-radius: 50
   .m1-canli-s .s1-skor-takim img { height: 40px; }
   .m1-canli-s .s1-skor-sayi { font-size: 40px; padding: 0 14px; }
 }
-/* 22 Ara (K-033a-ek): 1000–1099 px’te sol sütun dar (iç 431–530 px), 76 px’lik maç sonu skor şeridi 494–505 px idi: panelden 63,5 px taşıp sağ sütuna 24,5 px biniyordu.
-   Bu aralıkta şerit biraz küçük (en geniş kısa ad çifti RMA–DXI ile 7,8 px pay kalır) */
 @media (min-width: 1000px) and (max-width: 1099px) {
   .m1-son-ust .m1-serit { height: 68px; }
   .m1-son-ust .s1-skor-durum { font-size: 18px; max-width: 76px; padding: 0 10px; }
@@ -368,11 +311,8 @@ html[data-oda=mac] .hr-o .basharf { width: 32px; height: 32px; border-radius: 50
   .m1-son-ust .s1-skor-takim img { height: 46px; }
   .m1-son-ust .s1-skor-sayi { font-size: 42px; padding: 0 14px; }
 }
-
 @media (prefers-reduced-motion: reduce) { .m1-bar i { animation: none; } }
 html.az-hareket .m1-bar i { animation: none; }
-
-/* 22 Ara akşam: maç görünüşü anahtarı [2B saha | TV yayını] (eski tek düğme .gor-d'nin yeri: sahanın sol üstü) */
 .gor-s { position: absolute; left: 9px; top: calc(var(--ust) + 2px); z-index: 4; display: flex; padding: 3px; gap: 2px; border-radius: var(--s1-r2, 10px); background: rgba(5, 9, 22, .82); border: 1px solid rgba(255, 255, 255, .22); }
 .gor-s button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--s1-yazi2, #c9d1e6); font: 700 15px/1 var(--s1-govde, inherit); cursor: pointer; white-space: nowrap; }
 .gor-s button[aria-pressed=true] { background: var(--s1-sari, #f2c14e); color: #0b1020; }

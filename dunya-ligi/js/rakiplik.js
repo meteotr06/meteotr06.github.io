@@ -1,63 +1,44 @@
-/* ==========================================================================
-   RAKIPLIK — gecmisten DOGAN rekabet
 
-   Kullanici: "rakipler filan da olusur."
 
-   TEMEL KURAL: rakiplik UYDURULMAZ, KAZANILIR. Hicbir takima
-   dogustan "ezeli rakip" atanmaz. Butun puan `lig.sonuclar`
-   icindeki GERCEKLESMIS maclardan gelir: skor, dakika, kart.
-   Oyun yeni kurulduysa rakiplik YOKTUR ve bu dogru cevaptir.
-
-   TOHUM YOK, RASTGELE YOK: ayni gecmis her zaman ayni rakipligi
-   verir. Math.random / Date.now kullanilmaz.
-
-   AGIRLIKLAR TASARIM SECIMIDIR (olculmus degil) — hangi macin
-   rekabet hissi urettigine dair karar. Her biri yaniyla birlikte
-   yazildi ki degistirilebilsin.
-   ========================================================================== */
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=1797972897';   /* 22 Ara: kazanmaOlasiligi icin olasilik kati */
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=95791071350724';    
 
 export const AGIRLIK = {
-  karsilasma: 1.0,   // her karsilasma taban puan — tanisiklik
-  tekFark:    2.0,   // 1 gol farki: nefes kesen mac
-  beraberlik: 1.5,   // kimse ustunlugu alamadi, hesap kapanmadi
-  kirmizi:    3.0,   // kirmizi kart: husumet
-  surpriz:    2.5,   // zayif takim kazandi: hesaplasma dogdu
-  golSagnagi: 1.5,   // 5+ gol: unutulmaz mac
-  sonDakika:  2.0,   // 85+ dakikada gelen GALIBIYET golu
+  karsilasma: 1.0,    
+  tekFark:    2.0,    
+  beraberlik: 1.5,    
+  kirmizi:    3.0,    
+  surpriz:    2.5,    
+  golSagnagi: 1.5,    
+  sonDakika:  2.0,    
 };
 
-/** Derbi esigi: bu puanin ustundeki ciftler "derbi" sayilir. */
-export const DERBI_ESIGI = 8;   // DENETIM 12: 12 ile oyuncunun GORDUGU anda (mac oncesi) derbi payi %1-4 idi; 8 + arsiv 0,4 ile maci izleyen sezonlarda %25i asmadan oturuyor
+ 
+export const DERBI_ESIGI = 8;    
 
 function bos() { return { puan: 0, karsilasma: 0, sebepler: {} }; }
 function ekle(k, ad, p) { k.puan += p; k.sebepler[ad] = (k.sebepler[ad] || 0) + 1; }
 
-/** Iki kimlikten SIRADAN BAGIMSIZ anahtar. */
+ 
 export function ciftAnahtari(a, b) {
   return String(a) < String(b) ? String(a) + '|' + String(b) : String(b) + '|' + String(a);
 }
 
-/**
- * Butun ciftler icin rakiplik tablosu.
- * @param {object} lig
- * @returns {object} { 'a|b': {puan, karsilasma, sebepler} }
- */
-/** Arsivlenmis sezonun ciftlerinin agirligi: her gecen sezon x0,4 [TASARIM; 0,5 ile 3. sezon derbi payi %31,5 cikti, hedef %10-25]. */
+
+
+ 
 export const ARSIV_AGIRLIGI = 0.4;
 
-/** Biten sezonun cift ozeti (arsiv icin): { 'a|b': [puan, karsilasma, {sebep: n}] }. */
+ 
 export function ciftOzeti(lig) {
   const t = sezonRakipligi(lig), o = {};
   for (const a in t) o[a] = [t[a].puan, t[a].karsilasma, t[a].sebepler, [0, 0, 0, 0, 0]];
-  /* KAYIT TOHUMU (26 Kas 2026, DERINLIK-PLANI): [g, b, m, ilkGol, ikinciGol] anahtarin ILK kimligi gozunden; sonradan uretilemez (sonuclar sezon sonunda silinir). */
+   
   for (const m of (lig && lig.sonuclar) || []) { const a = m && ciftAnahtari(m.ev, m.dep), k = a && o[a] && o[a][3]; if (!k) continue; const x = Number(m.evGol), y = Number(m.depGol); if (!Number.isFinite(x) || !Number.isFinite(y)) continue; const ilkEv = a.split('|')[0] === m.ev, p = ilkEv ? x : y, q = ilkEv ? y : x; k[p > q ? 0 : p === q ? 1 : 2]++; k[3] += p; k[4] += q; }
   return o;
 }
 
-/* DUNYA-5 (25 Kas 2026): rakiplik SEZONLAR ARASI yasar. KIRMIZI (olculdu): yalniz lig.sonuclar okunuyordu, yeni sezonda butun rekabet
-   sifirlaniyordu (2. sezon 1. haftada derbi 0). Arsivdeki cift ozetleri azalan agirlikla eklenir; sayilar (karsilasma, sebep) gercek adettir.
-   Yalniz anlatim: mac sonucuna etkisi yok. */
+
+
 export function rakiplikleriHesapla(lig) {
   const tablo = sezonRakipligi(lig), arsiv = ((lig && lig.sezonArsivi) || []).filter(s => s && s.ciftler);
   for (const a in tablo) tablo[a].sezon = 1;
@@ -73,7 +54,7 @@ export function rakiplikleriHesapla(lig) {
   return tablo;
 }
 
-/* 22 Ara: mac onu yuzdesiyle AYNI olasilik (lambda x kurallar.simulasyon.beklentiKati; muze ve gelen kutusu da boyle). Kural yoksa 1. */
+ 
 function kazanmaOlasiligi(m, id) {
   const kk = (k => Number.isFinite(k) && k > 0 ? k : 1)(Number(((VARSAYILAN_KURALLAR || {}).simulasyon || {}).beklentiKati));
   const i = m.istatistik || {}, a = Number(i.evGucBeklenen) * kk, b = Number(i.depGucBeklenen) * kk; if (!(a > 0) || !(b > 0)) return null;
@@ -105,8 +86,8 @@ function sezonRakipligi(lig) {
     else if (fark === 1) ekle(k, 'Tek gollük maç', AGIRLIK.tekFark);
     if (toplam >= 5) ekle(k, 'Gol sağanağı', AGIRLIK.golSagnagi);
 
-    /* Kirmizi kart ve son dakika golu GERCEK olay kaydindan okunur;
-       olay kaydi yoksa bu puanlar HIC verilmez, tahmin edilmez. */
+    
+
     const olaylar = Array.isArray(m.olaylar) ? m.olaylar : [];
     for (const o of olaylar) {
       if (o && o.tur === 'kirmizi') ekle(k, 'Kırmızı kart', AGIRLIK.kirmizi);
@@ -116,8 +97,8 @@ function sezonRakipligi(lig) {
       const sonGol = olaylar.filter(o => o && o.tur === 'gol' && o.takim === kazanan)
         .map(o => Number(o.dakika) || 0).sort((x, y) => y - x)[0];
       if (sonGol >= 85 && fark === 1) ekle(k, 'Son dakika golü', AGIRLIK.sonDakika);
-      /* DENETIM 10 (25 Kas): surpriz BUGUNKU kadro sirasindan hesaplaniyordu (96 surprizin 62sinde kazanan favoriydi). Simdi macin KENDI kaydindan
-         (evGucBeklenen / depGucBeklenen); kayitta yoksa puan yok (tahmin edilmez). */
+      
+
       const pk = kazanmaOlasiligi(m, kazanan);
       if (pk != null && pk < 0.28) ekle(k, 'Sürpriz', AGIRLIK.surpriz);
     }
@@ -126,7 +107,7 @@ function sezonRakipligi(lig) {
   return tablo;
 }
 
-/** Bir takimin rakipleri, puana gore buyukten kucuge. */
+ 
 export function rakipleri(lig, takimId, tablo) {
   const t = tablo || rakiplikleriHesapla(lig);
   const cikti = [];
@@ -138,14 +119,14 @@ export function rakipleri(lig, takimId, tablo) {
   return cikti.sort((p, q) => q.puan - p.puan);
 }
 
-/** Bu es derbi mi? */
+ 
 export function derbiMi(lig, aId, bId, tablo) {
   const t = tablo || rakiplikleriHesapla(lig);
   const k = t[ciftAnahtari(aId, bId)];
   return !!(k && k.puan >= DERBI_ESIGI);
 }
 
-/** Ekranda gosterilecek kisa aciklama. Sebep YOKSA bos doner. */
+ 
 export function rakiplikAciklamasi(kayit) {
   if (!kayit || !kayit.sebepler) return '';
   const sira = Object.entries(kayit.sebepler)
@@ -157,11 +138,9 @@ export function rakiplikAciklamasi(kayit) {
   return sz + kayit.karsilasma + ' karşılaşma: ' + parca.join(' · ') + '.';
 }
 
-/* ---------------------------------------------------------------- SINAMA */
-/* ── DERBI DOSYASI (26 Kas 2026, DERINLIK-PLANI Sira 3; G-263) ──
-   Mactan once form kitabi: a nin gozunden b ile kayitli butun maclar. Arsivdeki ciftler[a|b][3] = [g, b, m, ilkGol, ikinciGol]
-   ANAHTARIN ILK kimligi gozunden (kayit tohumu); taraf cevirme burada yapilir. Skoru olmayan eski arsiv sezonu varsa
-   toplam UYDURULMAZ: yalniz bu sezon soylenir ve eksik oldugu yazilir. */
+ 
+
+
 export function ciftFormu(lig, a, b) {
   const key = ciftAnahtari(a, b), ilk = key.split('|')[0] === String(a), tamS = x => Number.isInteger(x) && x >= 0;
   const o = { sezon: 0, mac: 0, g: 0, b: 0, m: 0, attigi: 0, yedigi: 0, eksik: false, buSezon: { mac: 0, g: 0, b: 0, m: 0, attigi: 0, yedigi: 0 } };
@@ -182,10 +161,10 @@ export function ciftFormu(lig, a, b) {
   if (bu.mac) { o.sezon++; for (const x of ['mac', 'g', 'b', 'm', 'attigi', 'yedigi']) o[x] += bu[x]; }
   return o;
 }
-/** Tek satir. Hic mac yoksa bos; eski arsivde skor yoksa yalniz bu sezon. */
+ 
 export function ciftFormuCumlesi(f) {
   if (!f) return '';
-  const t = x => [x.g ? x.g + ' galibiyet' : '', x.b ? x.b + ' beraberlik' : '', x.m ? x.m + ' yenilgi' : ''].filter(Boolean).join(', ') + ' · attığın ' + x.attigi + ', yediğin ' + x.yedigi + '.';   // sifir yazilmaz (oyunda '0 galibiyet, 1 beraberlik, 0 yenilgi' okunmuyordu)
+  const t = x => [x.g ? x.g + ' galibiyet' : '', x.b ? x.b + ' beraberlik' : '', x.m ? x.m + ' yenilgi' : ''].filter(Boolean).join(', ') + ' · attığın ' + x.attigi + ', yediğin ' + x.yedigi + '.';    
   if (f.eksik) return f.buSezon.mac ? 'Bu sezon ' + f.buSezon.mac + ' maç: ' + t(f.buSezon) + ' Önceki sezonların skorları kayıtta yok.' : '';
   if (!f.mac) return '';
   return (f.sezon === 1 && f.buSezon.mac === f.mac ? 'Bu sezon ' + f.mac + ' maç: ' : f.sezon + ' sezon, ' + f.mac + ' maç: ') + t(f);
@@ -233,8 +212,8 @@ export function rakiplikSinamasi() {
   ok('DUNYA-5 yeni sezonun basinda rekabet silinmez: puan agirlikli, karsilasma gercek adet', y && Math.abs(y.puan - k.puan * ARSIV_AGIRLIGI) < .011 && y.karsilasma === 2 && y.sezon === 1, y && y.puan + ' / ' + k.puan);
   const iki = { takimlar: lig.takimlar, sonuclar: lig.sonuclar, sezonArsivi: yeni.sezonArsivi }, z = rakiplikleriHesapla(iki)[ciftAnahtari('a', 'b')];
   ok('DUNYA-5 iki sezon: puan bu sezon + agirlikli gecmis, aciklama sezon sayisini soyler', Math.abs(z.puan - k.puan * (1 + ARSIV_AGIRLIGI)) < .011 && /^2 sezon, 4 karşılaşma/.test(rakiplikAciklamasi(z)), rakiplikAciklamasi(z));
-  { /* DERBI DOSYASI */
-    /* ASIMETRIK veri (mutasyon: esit veride taraf cevirme hatasi gorunmuyordu) + bu sezon bir beraberlik */
+  {  
+     
     const ar = { sezonArsivi: [{ ciftler: { 'a|b': [5, 2, {}, [2, 0, 0, 5, 1]] } }, { ciftler: { 'a|b': [3, 1, {}, [0, 0, 1, 0, 3]] } }], sonuclar: [{ hafta: 1, ev: 'b', dep: 'a', evGol: 2, depGol: 0 }, { hafta: 2, ev: 'x', dep: 'a', evGol: 1, depGol: 1 }, { hafta: 8, ev: 'a', dep: 'b', evGol: 1, depGol: 1 }] };
     const fa = ciftFormu(ar, 'a', 'b'), fb = ciftFormu(ar, 'b', 'a');
     ok('derbi dosyasi: arsiv (anahtarin ilk kimligi gozunden) + bu sezon; iki yonden ayna (elle: a 2G 1B 2M 6-7, b 2G 1B 2M 7-6)', fa.sezon === 3 && fa.mac === 5 && fa.g === 2 && fa.b === 1 && fa.m === 2 && fa.attigi === 6 && fa.yedigi === 7 && fb.g === 2 && fb.b === 1 && fb.m === 2 && fb.attigi === 7 && fb.yedigi === 6 && fb.mac === 5 && ciftFormu(ar, 'b', 'a').buSezon.g === 1,

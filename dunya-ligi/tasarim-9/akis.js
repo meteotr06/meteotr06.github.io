@@ -1,9 +1,9 @@
-/* HAFTA AKIŞI (Sade, Dengeli, Kapsamlı) ve RİSKLİ ÜÇ OYUNCU. Akış yalnız dokunuş sayısını değiştirir; maçın sonucu üçünde de aynıdır. Cevabı bu hafta düşecek karar varken hiçbir akış geçmez */
-import { K, S, bizXI, durum, esc, guc, anlik, anlikHam, kaydet, kisaAd, macaCik, siradaki, sonucaAtla, tr1 } from './motor.js';
-import * as M from './motor.js';
-import { IK } from './cizim.js';
-import { E, EY, az, bildir, foto, hareketUygula, sayfaAc, sayfaKapat, titre, ui, YAZI, yaziSec, yaziUygula } from './ekran.js';
-import { tik } from './ses.js';
+ 
+import { K, S, bizXI, durum, esc, guc, anlik, anlikHam, kaydet, kisaAd, macaCik, siradaki, sonucaAtla, tr1 } from './motor.js?v=95791071350724';
+import * as M from './motor.js?v=95791071350724';
+import { IK } from './cizim.js?v=95791071350724';
+import { E, EY, az, bildir, foto, hareketUygula, sayfaAc, sayfaKapat, titre, ui, YAZI, yaziSec, yaziUygula } from './ekran.js?v=95791071350724';
+import { tik } from './ses.js?v=95791071350724';
 
 const YER = 'dl7-gecis', AK = { sade: ['Sade', 'Haftayı tek dokunuşla oyna, sonucu gör. Maç yayını açılmaz.'], dengeli: ['Dengeli', 'Önce maç günü ekranı, sonra canlı yayın.'], kapsamli: ['Kapsamlı', 'Maçtan önce eksikler listesi, sonra canlı yayın.'] };
 export const akis = () => { try { const k = localStorage.getItem(YER); return AK[k] ? k : 'dengeli'; } catch { return 'dengeli'; } };
@@ -14,19 +14,19 @@ EY.hareket = k => { try { localStorage.setItem('dl7-hareket', k); } catch { bild
 EY.olaysik = k => { if (M.olaylar.yaz(k)) { tik(620); E.ciz(false); document.querySelectorAll('.ak-u button').forEach(b => b.setAttribute('aria-pressed', b.dataset.e === 'olaysik:' + k)); } };
 EY.akisver = k => { try { localStorage.setItem(YER, k); } catch { bildir('Seçim saklanamadı', 'Bu cihazda yer kalmamış.'); } sayfaKapat(); E.ciz(false); tik(620); };
 
-/* ---------- devam düğmesi bir sonraki işi söyler ---------- */
-export function bekleyenKarar() { /* cevaplı mesaj her zaman; transfer kararı yalnız bu maçla düşecekse */
+ 
+export function bekleyenKarar() {  
   if (S.asama === 'canli') return null; const m = S.mesajlar.find(x => x.secenek && x.secenek.length > 1); if (m) return 'mesaj:' + m.id; return (S.asama === 'hazirlik' && (E.pazarKarar?.() || []).find(x => x.son)?.e) || null;
 }
 export const macaGec = () => { if (akis() === 'sade') { macaCik(); sonucaAtla(); return; } const L = akis() === 'kapsamli' ? eksikler() : []; L.length ? listeAc(L) : cik(); };
-/* maça çık: oda ve kayıt hazır, maç önü sahnesi biterken saat yürümeye başlar */
+ 
 const cik = () => { const birak = E.macPerde?.(); macaCik(); if (!E.macGirisi) { birak?.(); return; } E.macGirisi().catch(() => 0).then(() => birak?.()); };
 E.macaGit = () => { if (akis() === 'sade' && !E.macSaatli()) { macaCik(); sonucaAtla(); } else cik(); };
 EY.macoyna = () => { sayfaKapat(); cik(); };
 EY.eksikgit = e => { sayfaKapat(); const [ad, ...x] = e.split('|'); EY[ad]?.(x.join(':')); };
 
 EY.macplan = () => { E.odaAc('taktik'); EY.tkkip?.('mac'); };
-/* ---------- maça çıkmadan: yalnız gerçekten eksik olan satır görünür ---------- */
+ 
 const adlar = L => L.slice(0, 3).map(p => esc(kisaAd(p.ad))).join(', ') + (L.length > 3 ? ` ve ${L.length - 3} oyuncu daha` : '');
 export function eksikler() {
   const L = [], xi = bizXI(), bos = xi.filter(s => !s.p).length, dis = xi.filter(s => s.p && s.k < .95), e = (git, ik, b, alt, et) => L.push({ git, ik, b, alt, et });
@@ -41,9 +41,9 @@ function listeAc(L) {
   const n = siradaki(); sayfaAc(`<button class="kapat" data-e="kapat" aria-label="Kapat">${IK.kapat}</button><div class="sy-ic ek-p"><h2>Maça çıkmadan</h2><p class="dip">${n.hAd || n.h + '. hafta'} · ${esc(K[n.ev].ad)} – ${esc(K[n.dep].ad)}</p><div class="gs-l">${L.map(x => `<button class="gs" data-e="eksikgit:${x.git}"><span class="gi">${IK[x.ik] || IK.kutu}</span><span class="gm"><b>${x.b}</b><small>${x.alt}</small></span><em class="kr">${x.et}</em><i class="ok">${IK.sag}</i></button>`).join('')}</div><button class="hap genis" data-e="macoyna">Maçı başlat</button></div>`, 'kisa');
 }
 
-/* ---------- bu hafta riskli üç oyuncu: sayı, motorun maça verdiği sakatlanma ihtimalidir ---------- */
+ 
 const yuz = r => tr1(r * 100);
-export function riskli() { /* ilk 11'in en yüksek üç riski; hepsi dinç ve sağlamsa liste görünmez */
+export function riskli() {  
   if (!M.KOPRU || !siradaki()) return []; const L = M.risk.onbir().slice(0, 3); return L.some(x => x.yorgun || x.nuks) ? L : [];
 }
 const neden = x => ({ kond: `Kondisyon %${Math.round(durum(x.p).kond)}`, yas: `${x.p.yas} yaşında`, nuks: 'Sakatlıktan yeni döndü', yapi: 'Sık sakatlanan yapıda', ant: 'Bu hafta ağır çalıştı', yok: 'Ek risk yok' })[x.neden];

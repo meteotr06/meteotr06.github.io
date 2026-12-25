@@ -1,18 +1,18 @@
-/* SOYUNMA ODASI ekranı: kaptan, üç lider, üç grup, huzursuz oyuncular. Hesap js/soyunma.js'te; burada yalnız gösterilir */
-import * as M from './motor.js';
-import { OYUNCU, durum, esc, kisaAd, moralAd, ortMoral } from './motor.js';
-import { E, EY, bildir, dil, foto, sayfaAc, titre } from './ekran.js';
-import { IK } from './cizim.js';
-import { tik } from './ses.js';
+ 
+import * as M from './motor.js?v=95791071350724';
+import { OYUNCU, durum, esc, kisaAd, moralAd, ortMoral } from './motor.js?v=95791071350724';
+import { E, EY, bildir, dil, foto, sayfaAc, titre } from './ekran.js?v=95791071350724';
+import { IK } from './cizim.js?v=95791071350724';
+import { tik } from './ses.js?v=95791071350724';
 
 let sec = 0;
 const ren = m => (m >= 60 ? 'iyi' : m >= 47 ? 'orta' : 'kotu'), kat = b => ['', 'b1', 'b2', 'b3'][b];
 const yuz = (id, ek = '') => { const p = OYUNCU.get(id); if (!p) return ''; const m = Math.round(durum(p).moral), x = M.soyunma.kisi()[id]; return `<button class="so-y ${ek}" data-e="oyuncu:${id}" aria-label="${esc(p.ad)}, moral ${m}${x ? ', ' + M.soyunma.AD[x.b] : ''}">${foto(p)}<b lang="${dil(p)}">${esc(kisaAd(p.ad).split(' ').pop())}</b><span class="${ren(m)}"><i style="width:${m}%"></i></span>${x ? `<em class="${kat(x.b)}"></em>` : ''}</button>`; };
 export const huzursuzlar = () => Object.entries(M.soyunma?.kisi() || {}).map(([id, x]) => ({ id, ...x, p: OYUNCU.get(id) })).filter(x => x.p).sort((a, b) => b.b - a.b || b.p.reyting - a.p.reyting);
 const sebep = x => (x.neden.kod === 'sure' ? (x.neden.oyn ? `Son ${x.neden.mac} maçta ${x.neden.oyn} kez oynadı.` : `Son ${x.neden.mac} maçta hiç oynamadı.`) : x.neden.kod === 'sonuc' ? (x.neden.g ? `Takım son ${x.neden.mac} maçta ${x.neden.g} kez kazandı.` : `Takım son ${x.neden.mac} maçta kazanamadı.`) : `Morali ${Math.round(durum(x.p).moral)}.`);
-/* eşikler motorun kendisinden (js/soyunma.js): eskiden ekranda hep '60' yazıyordu, oysa kayıt 47 ve üstünde iki hafta kalınca da kapanıyor (denetim 15 Ara) */
+ 
 const cikis = x => { const S_ = M.soyunma; return x.iyi ? 'Düzeliyor, bir hafta daha iyi geçerse kapanır.' : x.neden.kod === 'sure' ? `Son 5 maçın en az 3 tanesinde oynar ya da morali ${S_.RAHAT - 4} ve üstüne çıkarsa iki haftada geçer; morali ${S_.RAHAT} olursa hemen.` : `Morali ${S_.ESIK} ve üstünde iki hafta kalırsa geçer; ${S_.RAHAT} olursa hemen.`; };
-/** oyuncu kartında tek satır */
+ 
 E.huzurSerh = p => { const x = M.soyunma?.kisi()[p.id]; return x ? `<p class="serh"><b>${M.soyunma.AD[x.b]}.</b> ${sebep({ ...x, p })} ${cikis(x)}</p>` : ''; };
 E.huzurOzet = () => { const L = huzursuzlar(); return L.length ? `${L.length} huzursuz oyuncu` : 'Soyunma odası sakin'; };
 

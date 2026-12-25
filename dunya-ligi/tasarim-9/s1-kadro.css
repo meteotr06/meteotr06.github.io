@@ -1,9 +1,4 @@
-/* Dünya Ligi · tasarim-9 · Seçenek 1 "Yayın Gecesi" · KADRO + TAKTİK ODASI — yalnız bu odanın ajanı yazar (kadro.js, taktik.js ile birlikte).
-   s1-ortak.css’ten SONRA yüklenir; ortak sınıflar: _kurulum/KABUK.md. Öntakı: k9- (kadro), t9- (taktik); stil.css’teki eski .kd-*, .tk-*, .oy, .saha kuralları bu odaya değmez.
-   Masaüstü (≥ 1000 px, 900 px yükseklikte kaydırmasız): bant · | Saha + "Sahada görünen" rayı | Oyuncu listesi (kendi içinde kayar) |
-   Telefon: bant · Diziliş / Liste ikilisi · ya saha (+ yedekler) ya liste. Notlar: _kurulum/kadro.md */
-
-/* ================= ODA KABI ================= */
+ 
 .oda.oda-kadro, .oda.oda-taktik { padding: calc(var(--ust) + 10px) 12px 0; max-width: 1560px; margin: 0 auto; --k9-yuz: 44px; }
 .oda-kadro [hidden], .oda-taktik [hidden] { display: none !important; }
 .k9-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -17,17 +12,12 @@
 .k9-kip { display: none; }
 .k9-ipucu { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--s1-yazi3); }
 .k9-ipucu svg { width: 18px; height: 18px; flex: none; }
-
-/* ================= SAHA (kadro ve taktik ortak) ================= */
 .k9-saha { position: relative; border-radius: 10px; background: repeating-linear-gradient(180deg, rgba(15, 58, 42, .94) 0 9.52%, rgba(12, 49, 36, .94) 9.52% 19.04%);
   box-shadow: inset 0 0 60px rgba(0, 0, 0, .55), 0 18px 40px rgba(0, 0, 0, .45); }
 .k9-cizgi { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .k9-cizgi * { fill: none; stroke: rgba(255, 255, 255, .42); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-
-/* oyuncu jetonu: yuvarlak yüz (portre ya da baş harf), sağ üstte güç, sol üstte "yeri değil", altında ad. Numara sahada yok: baş harfe binmez */
 .k9-j { position: absolute; transform: translate(-50%, -50%); padding: 0; margin: 0; border: 0; background: none; color: var(--s1-yazi); font: inherit; cursor: pointer;
   touch-action: none; -webkit-tap-highlight-color: transparent; z-index: 1; transition: transform .25s var(--s1-yay); --k9-ust: 10px; }
-/* üstteki adla yüz arası: kadroda güç rozetinin üstünden geçer (10 px); taktik pulunda rozet yok (2 px). kadro.js adCoz aynı değişkeni okur */
 .t9-j { --k9-ust: 2px; }
 .k9-y { display: block; width: var(--k9-yuz); height: var(--k9-yuz); border-radius: 50%; overflow: hidden; border: 2px solid rgba(255, 255, 255, .88);
   background: radial-gradient(circle at 50% 35%, #26355a, #0a1226 75%); box-shadow: 0 6px 14px rgba(0, 0, 0, .5); transition: border-color .2s, box-shadow .2s; }
@@ -35,13 +25,12 @@
 .k9-y .k9-yf.basharf { background: none; font: 800 calc(var(--k9-yuz) * .38)/1 var(--s1-baslik); letter-spacing: .04em; color: var(--s1-yazi); }
 .k9-y .k9-yf.basharf b { font-size: max(14px, 1em); opacity: 1; }
 .k9-y .k9-yf.siluet svg { display: none; }
-/* rozetli jetonda (kadro sahası, telefondaki yedekler) baş harf 6 px aşağıda: üst sağdaki güç rozeti ve üst soldaki "yeri değil" işareti harfin üstünü kesmez */
 .k9-j:not(.t9-j) .k9-y .k9-yf.basharf b { transform: translateY(6px); }
 .k9-g { position: absolute; top: -6px; right: -12px; min-width: 28px; height: 24px; padding: 0 5px; border-radius: 6px; background: rgba(5, 9, 22, .95); border: 1px solid rgba(255, 255, 255, .3);
   font: 800 16px/22px var(--s1-baslik); text-align: center; white-space: nowrap; color: var(--s1-yazi); }
 .k9-g.iyi { color: #9ff0bd; border-color: rgba(159, 240, 189, .55); }
 .k9-g.kotu { color: #ffb3b6; border-color: rgba(255, 179, 182, .55); }
-.k9-g.dg { font-size: 14px; padding: 0 4px; } /* değer: birimli ("32 bin"), yüze az taşsın */
+.k9-g.dg { font-size: 14px; padding: 0 4px; }  
 .k9-u { position: absolute; top: -6px; left: -7px; width: 24px; height: 24px; border-radius: 50%; background: var(--s1-sari); color: #1a1405; display: grid; place-items: center; font-style: normal; }
 .k9-u svg { width: 15px; height: 15px; stroke-width: 2.4; }
 .k9-u.k9-u-k { position: static; display: inline-grid; width: 22px; height: 22px; margin-right: 6px; vertical-align: middle; }
@@ -50,20 +39,15 @@
   background: rgba(4, 7, 16, .9); padding: 0 6px 1px; border-radius: 5px; border-bottom: 2px solid var(--s1-sari); font: 700 16px/1.2 var(--s1-baslik); letter-spacing: .02em; color: var(--s1-yazi); pointer-events: none; }
 .k9-j.sar .k9-ad { white-space: normal; overflow-wrap: anywhere; }
 .k9-j.ust .k9-ad { top: auto; bottom: calc(100% + var(--k9-ust)); }
-/* ad yanlara da geçebilir (kadro.js adCoz: alt, üst, sağ, sol sırasıyla binmeyen ilk yer) */
 .k9-j.sag .k9-ad { top: calc(50% - 4px); left: calc(100% + 4px); transform: none; }
 .k9-j.sol .k9-ad { top: calc(50% - 4px); left: auto; right: calc(100% + 4px); transform: none; }
-/* ≈ işareti en az 14 px (ortak kuralın .82em’i küçük yazıda 14 px altına iniyor) */
 .oda-kadro .s1-yak > i, .oda-taktik .s1-yak > i, #sayfa .s1-yak > i, .k9-sec .s1-yak > i { font-size: max(14px, .82em); }
-/* oyuncu kartı geçiş yönü: eski "geri" sınıfı stil.css’teki genel .geri { display: inline-flex } kuralına takılıp forma alanını 0 genişliğe indiriyordu (önceki oyuncuya geçince kartın üstü boş kalıyordu) */
 .dolap.d-ileri .d-cevir { animation: gel .34s var(--yay); }
 .dolap.d-geri .d-cevir { --gx: -26px; animation: gel .34s var(--yay); }
-/* oyuncu kartı: büyük güçte ≈ sayının soluna asılır, sayı ortada kalır (telefonda sağdan taşmasın) */
 #sayfa .d-r b { position: relative; }
 #sayfa .d-r b > .s1-yak { position: absolute; right: 100%; top: .1em; margin-right: .06em; font-size: .42em; line-height: 1; }
 #sayfa .d-r b > .s1-yak > i { font-size: 1em; margin: 0; }
 .k9-j.bos .k9-y { display: grid; place-items: center; border-style: dashed; font: 800 20px/1 var(--s1-baslik); color: var(--s1-yazi2); }
-/* seçimde kazanç (+/−): güç rozetinin yerine geçer (aynı köşe), rozet o sırada gizlenir (kadro.js farklar: k9-fk; düz "fk" stil.css’te fikstür satırıdır). Ad etiketine, yüze ve komşuya binmez: adCoz o köşeyi zaten boş tutar */
 .k9-fark { position: absolute; top: -6px; right: -12px; min-width: 32px; height: 24px; padding: 0 6px; border-radius: 12px; background: rgba(5, 9, 22, .95); border: 1px solid rgba(255, 255, 255, .3);
   font: 800 15px/22px var(--s1-baslik); font-style: normal; text-align: center; color: var(--s1-yazi2); pointer-events: none; z-index: 2; }
 .k9-j.k9-fk > .k9-g { visibility: hidden; }
@@ -81,10 +65,7 @@
 .k9-hayalet .k9-y { width: 100%; height: 100%; border-color: var(--s1-sari); box-shadow: 0 16px 34px rgba(0, 0, 0, .65); --k9-yuz: 100%; }
 .k9-hayalet .k9-ad { --kay: 0px; }
 html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
-
-/* ================= KADRO: SAHA PANELİ ================= */
 .k9-sk { display: flex; flex-direction: column; gap: 12px; }
-/* telefonda saha .74 (gerçek oran .65): 11 oyuncu ve kalecinin adı ilk ekranda, alt menünün ve Maç günü düğmesinin üstünde kalır (390x844 ölçümü). Masaüstünde .8 */
 .k9-saha-p .k9-saha { width: calc(100% + 16px); margin: 0 -8px; aspect-ratio: .74; }
 .k9-bk { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .k9-bh { font: 800 15px/1.1 var(--s1-baslik); letter-spacing: .08em; text-transform: uppercase; color: var(--s1-yazi3); }
@@ -116,8 +97,6 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 .k9-j.yd.yok .k9-y { opacity: .55; }
 .k9-alt-y { font-size: 14px; color: #ffb3b6; font-weight: 700; }
 @media (hover: hover) { .k9-j.yd:hover { transform: scale(1.04); } }
-
-/* ================= KADRO: LİSTE ================= */
 .k9-liste-p { display: flex; flex-direction: column; min-height: 0; }
 .k9-kl { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .k9-ls { min-height: 0; }
@@ -132,11 +111,10 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 .k9-h svg { width: 14px; height: 14px; flex: none; }
 .k9-h:hover { color: var(--s1-yazi); }
 .k9-h[aria-pressed=true] { color: var(--s1-sari); }
-/* No: forma numarası sütunu (yalnız etiket). Oyuncu · Mevki · Durum: üçü de ad hücresinde (ad, altında mevki ve durum rozeti), başlıkları da o sütunda yan yana */
 .k9-hno { grid-column: 1; justify-self: center; font: 800 15px/1 var(--s1-baslik); letter-spacing: .06em; text-transform: uppercase; color: var(--s1-yazi3); cursor: help; }
 .k9-hk { grid-column: 3; display: flex; align-items: center; gap: 4px; min-width: 0; }
 .k9-hk .k9-h { justify-self: auto; justify-content: flex-start; }
-.k9-h-sakat { display: none; } /* dar ekranda durum sıralaması "Sırala" seçicisinde */
+.k9-h-sakat { display: none; }  
 .k9-h-yas { grid-column: 4; }
 .k9-h-anlik { grid-column: -2; }
 .k9-h-form, .k9-h-moral, .k9-h-kond, .k9-form, .k9-moral, .k9-kond { display: none; }
@@ -161,19 +139,14 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 .k9-c { text-align: right; font-size: 16px; color: var(--s1-yazi2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .k9-c.iyi { color: #9ff0bd; }
 .k9-c.kotu { color: #ffb3b6; }
-.k9-c.k9-guc { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; } /* 5 px: büyük gücün yazı kutusu alttaki tabanın ≈ işaretine değmesin */
+.k9-c.k9-guc { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }  
 .k9-c.k9-guc b { font: 800 24px/1 var(--s1-baslik); color: var(--s1-yazi); }
 .k9-c.k9-guc b.iyi { color: #9ff0bd; }
 .k9-c.k9-guc b.kotu { color: #ffb3b6; }
 .k9-c.k9-guc small { font-size: 14px; line-height: 1; color: var(--s1-yazi3); }
-/* listede kazanç güç sütununun yerinde durur (numaraya ve ada binmez); o sırada satırın gücü gizlenir (k9-fk) */
 .k9-s .k9-fark { top: 50%; right: 8px; transform: translateY(-50%); }
 .k9-s.k9-fk .k9-guc { visibility: hidden; }
-/* oyuncu kartı, güç nedeni: dörtten çok pay varsa (keskinlik, prim, yuvarlama) fazlası alt satıra iner; sonuç hücresi sağda iki satır boyu durur */
 #sayfa .neden.cok .top { grid-column: 5; grid-row: 1 / span 2; }
-
-/* ================= TAKTİK ================= */
-/* telefonda taktik sahası .6: "top rakipte" sıraları sıklaşır, iki sıranın adları arada üst üste binmesin (390 px, en uzun 11 adla ölçüldü). Masaüstünde .8 */
 .oda-taktik .t9-saha { width: calc(100% + 16px); margin: 0 -8px; aspect-ratio: .6; }
 .t9-dkl { position: absolute; inset: 0; }
 .t9-dkl .teb-c { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; filter: none; }
@@ -217,13 +190,10 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 .oda-taktik .st-r { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
 .oda-taktik .st-r i { width: 30px; height: 30px; flex: none; color: var(--s1-yazi2); }
 .k9-gri { color: var(--s1-yazi3); font-size: 14px; }
-
-/* ================= MASAÜSTÜ (≥ 1000 px): 900 px yükseklikte kaydırmasız ================= */
 @media (min-width: 1000px) {
   .oda.oda-kadro, .oda.oda-taktik { padding: calc(var(--ust) + 14px) 24px 0;
     --k9-sh: clamp(380px, calc(100vh - 330px), 700px); --k9-sw: min(calc(var(--k9-sh) * .8), calc(56vw - 236px));
     --t9-sw: min(calc(clamp(450px, calc(100vh - 330px), 700px) * .8), calc(34vw + 20px)); }
-  /* taktik sahası en az 450 px boy: "top rakipte" dizilişinde sıralar sıklaşır, daha kısa sahada adlar yüzlere biner (1280x720 ölçümü). 780 px altı yükseklikte oda biraz kayar */
   .k9-bas { margin-bottom: 14px; flex-wrap: nowrap; }
   .k9-izgara, .t9-izgara { display: grid; gap: 16px; height: calc(100vh - var(--ust) - 128px); min-height: 480px; }
   .k9-izgara { grid-template-columns: calc(var(--k9-sw) + 210px) minmax(0, 1fr); }
@@ -243,8 +213,7 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
   .k9-lb { padding: 0 10px 4px; }
   .k9-s .k9-y { --k9-yuz: 44px; }
   .k9-sir { display: inline-flex; }
-  /* taktik */
-  .t9-izgara { grid-template-columns: max(380px, calc(var(--t9-sw) + 42px)) minmax(0, 1fr); min-height: 590px; } /* 380: başlık ve faz düğmeleri tek satır */
+  .t9-izgara { grid-template-columns: max(380px, calc(var(--t9-sw) + 42px)) minmax(0, 1fr); min-height: 590px; }  
   .t9-saha-p { display: flex; flex-direction: column; min-height: 0; }
   .oda-taktik .t9-saha { width: var(--t9-sw); margin: 0; aspect-ratio: .8; flex: none; }
   .t9-dip { margin-top: auto; padding-top: 10px; }
@@ -263,9 +232,6 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 @media (min-width: 1000px) and (max-height: 760px) {
   .k9-ipucu { display: none; }
 }
-/* kısa masaüstü (ör. 1280x710): taktik odası kaydırmasız. Saha 450 px boyda KALIR (daha kısasında "top rakipte" adlar yüze biniyor: 412 px denendi, 1280x710 gerçek adlarla 1 binme).
-   Izgaranın ALTI yerinde kalır (aşağı uzarsa sayfa kunye-akis kipine geçip 39 px kayar: app.js kunyeYer); yer üstten (8 → 4 px, iki boşluk), panelin iç boşluklarından (10 → 6 px)
-   ve "Oyuncuya dokun" ipucundan açılır (jetonlar zaten düğme). Stil seçiliyken renk açıklaması tek satır kalır, panele sığar (1280x710 ölçüldü) */
 @media (min-width: 1000px) and (max-height: 780px) {
   .oda.oda-taktik { padding-top: calc(var(--ust) + 4px); }
   .oda-taktik .k9-bas { margin-bottom: 4px; }
@@ -275,19 +241,15 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
   .oda-taktik .t9-faz { padding: 0; }
   .t9-dip { padding-top: 2px; }
   .t9-dip:not(:has(.t9-nokta)), .t9-dip > span:not(:has(.t9-nokta)) { display: none; }
-  /* yanlardaki iki panel de kısalan ızgaraya sığsın (stil seçiliyken "Bu maçta" altı gerekçe satırıyla en uzun hali): satır ve blok boşlukları daralır, yazı boyu aynı */
   .oda-taktik .t9-etki .gz { margin: 4px 0 6px; gap: 2px; }
   .oda-taktik .t9-etki .gz li { padding: 3px 10px; }
   .oda-taktik .t9-etki .bek { padding: 6px 0; }
   .oda-taktik .t9-etki .etk-l div { padding: 6px 8px 6px 0; }
   .oda-taktik .t9-ayar .st-l { gap: 4px; }
 }
-/* kısa masaüstü ekranında saha küçük kalır: ad etiketi en küçük yazı sınırına (14 px) iner, uzun adlar daha az yer kaplar */
 @media (min-width: 1000px) and (max-height: 820px) {
   .k9-saha .k9-ad { font-size: 14px; padding: 0 5px 1px; }
 }
-
-/* ================= TELEFON VE TABLET (< 1000 px) ================= */
 @media (max-width: 999px) {
   .k9-saha .k9-ad { font-size: 15px; }
   .k9-bas .s1-bant > :first-child { font-size: 24px; padding: 4px 24px 4px 14px; }
@@ -304,41 +266,27 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
   .k9-saha-p .s1-panel-bas, .k9-liste-p .s1-panel-bas { margin-bottom: 10px; }
   .k9-yd { display: block; margin-top: 14px; }
   .k9-sec { position: fixed; left: 12px; right: 12px; bottom: calc(var(--rih) + var(--s1-devam-bos) + 8px); z-index: 40; }
-  /* 22 Ara telefon avı B1 (kök sebep, ölçüldü): .s1-panel'deki backdrop-filter, içindeki position:fixed seçim kartını EKRANA değil PANELE bağlıyordu (Chromium: backdrop-filter fixed için kapsayıcı blok kurar);
-     kart panelin altından 128 px yukarıda, yedeklerin ilk satırının üstünde duruyordu (390x844 4/7, 360x780 6/7 yedeğe dokunulamıyordu). Telefonda saha panelinde bulanıklık kapalı, zemin biraz daha koyu */
   .k9-saha-p { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(6, 10, 22, .9); }
-  .oda-kadro.seciyor { padding-bottom: var(--k9-sec-h, 120px); } /* seçim açıkken sayfa sonunda kart boyu kadar kaydırma payı (kadro.js sec() ölçer) */
+  .oda-kadro.seciyor { padding-bottom: var(--k9-sec-h, 120px); }  
   .k9-sir { display: inline-flex; }
-  .k9-ip2, .k9-ip-ek { display: none; } /* telefonda kısa ipucu ("Oyuncuya dokun"): başlıkla aynı satırda, saha ilk ekrana sığar; sonraki adımı seçim çubuğu söyler */
+  .k9-ip2, .k9-ip-ek { display: none; }  
   .oda-kadro .k9-ul { display: none; }
 }
 @media (max-width: 380px) {
   .k9-kip .s1-sekme, .k9-eniyi { padding: 0 9px; }
   .k9-bilgi .s1-sekme { font-size: 15px; letter-spacing: .03em; }
 }
-/* 22 Ara (K2, uzun adlar): 375 px’ten dar telefonda saha adı 14 px (1280x800 masaüstündeki gibi; yazı alt sınırı 14 px). Kadro ve taktik sahası.
-   Ölçüm, en uzun 11 adla, kadro.js adCoz tam aramasıyla: 360x740’ta 15 px’te kadro 1/66, “top rakipte” 15/66 düzende ad ada ya da yüze biniyordu
-   (tam arama da binmesiz düzen bulamıyor); 14 px’te 0/66. 375x812 ve 390x844 15 px’te zaten 0/66 */
 @media (max-width: 374px) {
   .k9-saha .k9-ad { font-size: 14px; }
 }
-
-/* 22 Ara (Opus): sözleşme satırı süreye göre renk alır; .serh tek başına kırmızı uyarıdır. Uzun sözleşme nötr, gelecek sezon biten sarı, bu sezon biten kırmızı. */
 .serh.sz-notr { background: rgba(255, 255, 255, .05); }
 .serh.sz-notr b { color: var(--s1-yazi); }
 .serh.sz-uyar { background: var(--s1-sari-ince); }
 .serh.sz-uyar b { color: var(--s1-sari); }
-
-/* ================= OYUNCU KARTI · GERÇEK DÜNYADA (22 Ara, kadro.js gdIc) =================
-   Şablon özellik çubuklarının yerine bir dönemin ölçülmüş sayıları: üstte toplamlar şeridi, altında 90 dakikaya düşen değer + aynı mevkide yüzdelik sıra çubuğu.
-   Çubuğun ortasındaki ince çizgi 50 (orta). Yazılar en az 14 px. Bölüm başlığı öbür bölümlerinkiyle aynı (#sayfa .sy-ic > h3); Gerçek kariyer başlığı da ona uydu */
 #sayfa .k9-gd > h3, #sayfa .gk-k > h3 { margin: 22px 0 10px; font: 800 19px/1.1 var(--s1-baslik); letter-spacing: .08em; text-transform: uppercase; color: var(--s1-yazi2); }
 #sayfa .k9-gd > h3 small { margin-left: 4px; font: 700 16px/1.1 var(--s1-baslik); letter-spacing: .06em; color: var(--s1-yazi3); }
 .k9-gd-kars { display: flex; justify-content: flex-end; margin-top: 10px; }
 .k9-gd-kars .s1-dugme svg { width: 18px; height: 18px; }
-/* 22 Ara akşam (Opus, kullanıcı telefondan: "karışıklığı gider"): oyuncu kartı sadeleşti. Güce etkisi tek satır (taban ve sonuç kartın başında
-   zaten yazıyor, yuvarlama payı yok); birincil eylem ile Karşılaştır tek satır; fotoğrafı olmayan oyuncuda baş harf silüeti kartta basılmaz
-   (büyük forma zaten var); gerçek verisi olmayan oyuncuda "Gerçek dünyada" bölümü boş kalır ve görünmez. Ölçüm: _olcum-22ara/karisiklik/kart_olc.py */
 #sayfa .k9-etki { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 22px; margin: 12px 0 4px; padding: 10px 0 12px; border-block: 1px solid var(--s1-cizgi); }
 #sayfa .k9-etki-b { flex: 0 0 100%; font-size: 14px; line-height: 1.2; color: var(--s1-yazi3); }
 #sayfa .k9-etki > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -363,7 +311,6 @@ html.az-hareket .k9-j:hover { transform: translate(-50%, -50%); }
 @media (min-width: 600px) { .k9-gd-oz { grid-template-columns: repeat(6, minmax(0, 1fr)); } .k9-gd-oz.k9-gd-kl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .k9-gd-not { margin: 0 0 6px; padding: 9px 12px; border-radius: 10px; background: var(--s1-sari-ince); font-size: 15px; line-height: 1.35; color: var(--s1-yazi); }
 .k9-gd-b { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0 2px; font-size: 14px; color: var(--s1-yazi3); }
-/* sütunlar bütün satırlarda aynı (satır kutusu display: contents): çubukların boyu ve 50 çizgisi alt alta hizalı */
 .k9-gd-l { display: grid; grid-template-columns: 104px minmax(40px, 1fr) auto; grid-auto-rows: minmax(36px, auto); align-items: center; column-gap: 10px; font-size: 15px; }
 .k9-gd-l > div { display: contents; }
 .k9-gd-l span { line-height: 1.2; color: var(--s1-yazi); }

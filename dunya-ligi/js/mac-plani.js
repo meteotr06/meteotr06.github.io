@@ -1,12 +1,11 @@
-/* MAC PLANI (25 Kas 2026, G-243…247; kullanici: "maç çok basit", "gerçek bir dünya"). Menajer mactan ONCE kosullu talimat verir; motor-2 maci oynatirken uygular.
-   Her talimat bir kez calisir, sira listedeki siradir, mac icinde degismez (otomatik oynatma ve cevrimici ligde herkese adil). Zar CEKMEZ: plansiz mac birebir ayni kalir.
-   Mentalite iki yanlidir: hucum kendi gol hizini da rakibinkini de artirir, savunma ikisini de dusurur; yani gerideyken ve ondeyken ise yarar, tek basina ustun strateji degildir (olculdu). */
+
+
 export const PLAN_SINIR = { kural: 5, enErken: 30, soguma: 10, enGec: 90 };
 export const KOSULLAR = { dakika: 'dakika', gerideyken: 'gerideyken', ondeyken: 'öndeyken', berabereyken: 'berabereyken', bizimKirmizi: 'kırmızı kart görürsek', rakipKirmizi: 'rakip kırmızı görürse' };
 export const EYLEMLER = { hucum: 'hücuma geç', savunma: 'savunmaya çekil', dengeli: 'dengeli oyna', degisiklik: 'oyuncu değiştir' };
 const GRUPLAR = { DEF: 'savunmacı', OS: 'orta saha', FOR: 'hücumcu' };
 
-/** Bozuk ve fazla kural atilir; sayilar sinira cekilir. @returns {Array<{kosul, dk, fark, eylem, cikanGrup?, girenGrup?, cikanId?, girenId?}>} */
+ 
 export function planTemizle(l) {
   if (!Array.isArray(l)) return [];
   const id = x => (typeof x === 'string' && x.length > 0 && x.length < 40 ? x : undefined), grup = x => (GRUPLAR[x] ? x : undefined);
@@ -18,7 +17,7 @@ export function planTemizle(l) {
   });
 }
 
-/** Kosul saglandi mi. d: {dk, benGol, rakipGol, benKirmizi, rakipKirmizi} */
+ 
 export function kosulTutar(k, d) {
   if (d.dk < k.dk && k.kosul !== 'bizimKirmizi' && k.kosul !== 'rakipKirmizi') return false;
   const f = d.benGol - d.rakipGol;
@@ -28,7 +27,7 @@ export function kosulTutar(k, d) {
   if (k.kosul === 'berabereyken') return f === 0;
   return k.kosul === 'bizimKirmizi' ? d.benKirmizi > 0 : d.rakipKirmizi > 0;
 }
-/** Siradaki calisacak kuralin indeksi ya da -1. durum: {calisti:Array, sonDk} (degistirilmez). */
+ 
 export function siradakiKural(plan, durum, d) {
   if (d.dk - durum.sonDk < PLAN_SINIR.soguma) return -1;
   for (let i = 0; i < plan.length; i++) if (durum.calisti[i] === undefined && kosulTutar(plan[i], d)) return i;
@@ -50,13 +49,13 @@ export const PLAN_SABLON = {
   bastir: { ad: 'Baştan bastır', kurallar: [K('dakika', 30, 'hucum'), K('ondeyken', 65, 'dengeli', { fark: 1 }), K('ondeyken', 78, 'savunma', { fark: 1 })] },
   sonaSakla: { ad: 'Sonuna sakla', kurallar: [K('dakika', 30, 'savunma'), K('berabereyken', 70, 'hucum'), K('gerideyken', 60, 'hucum', { fark: 1 })] },
 };
-/** Yapay kulubun plani: guc farkina gore, tohumdan sabit (zar motordan degil). Esige 0-6 dk oynama: oyuncu ezberleyemez. */
+ 
 export function yapayPlan(tohum, gucFarki) {
   let h = 2166136261; for (const c of String(tohum)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h >>>= 0;
   const secenek = gucFarki > 4 ? ['dengeli', 'bastir', 'koru'] : gucFarki < -4 ? ['sonaSakla', 'kovala', 'dengeli'] : ['dengeli', 'kovala', 'koru', 'yok'];
   return PLAN_SABLON[secenek[h % secenek.length]].kurallar.map((k, i) => (k.kosul === 'bizimKirmizi' ? k : Object.assign({}, k, { dk: Math.min(88, k.dk + ((h >>> (3 + i * 3)) % 7)) })));
 }
-/** Mac sonu: her kural ne oldu. rapor: [{i, dk}|...] motor kaydi. */
+ 
 export function planRaporu(plan, rapor, adOf) {
   const m = new Map((rapor || []).map(r => [r.i, r]));
   return plan.map((k, i) => { const r = m.get(i); return { cumle: planCumlesi(k, adOf), calisti: !!(r && r.oldu), dk: r ? r.dk : null, not: !r ? 'Koşul oluşmadı.' : r.oldu ? r.dk + '. dakikada uygulandı.' : r.dk + '. dakikada koşul oluştu ama uygulanamadı: ' + (r.neden || 'bilinmiyor') + '.' }; });

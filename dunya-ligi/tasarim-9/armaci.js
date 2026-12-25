@@ -1,20 +1,20 @@
-/* Dünya Ligi · tasarim-9 · ÖZGÜN ARMA (22 Ara akşam, Opus). Kullanıcı: "forma armalar çok kötü, az ve işlevsiz; benzersiz olmalı, gerçek olmalı" → "PC'de gerçek, telefonda yeni".
-   Gerçek kulüp armasına BENZEYEN, hiçbirinin kopyası olmayan arma: kulübün kendi renkleri, adı (halkada, bantta ya da kurdelede) ve baş harfleri.
-   Biçim, zemin, simge ve kenar kulübün adından türetilir: her açılışta aynı, kulüpten kulübe farklı. Eski nakış yamaları (21 Ara "logolar çöp") izci yaması gibiydi:
-   adı, rengi, harfi yoktu; bunda üçü de var. Kullanım: yayında (telefon) bütün kulüpler; yerelde gerçek logosu olmayan kulüp ve kendi takımımız (Takımını kur > Arma).
-   Tuval eşzamanlı çizilir, forma göğsüne de basılır. Ölçüm: _olcum-22ara/karisiklik/arma_ozgun_olc.py */
 
-export const SEKIL = [['yuvarlak', 'Yuvarlak'], ['kalkan', 'Kalkan'], ['yuvarlakDip', 'Yuvarlak dip'], ['sivriDip', 'Sivri dip'], ['tacli', 'Taçlı'], ['oval', 'Oval'], ['rozet', 'Rozet'], ['altigen', 'Altıgen']];
-export const ALAN = [['cubuk', 'Çubuklu'], ['yarim', 'Yarım'], ['kusak', 'Kuşaklı'], ['ceyrek', 'Dörtlü'], ['bant', 'Bantlı'], ['duz', 'Düz'], ['v', 'Ok'], ['halka', 'Halkalı']];
-export const SIMGE = [['harf', 'Baş harf'], ['top', 'Top'], ['yildiz', 'Yıldız'], ['tac', 'Taç'], ['kule', 'Kule'], ['capa', 'Çapa'], ['simsek', 'Şimşek'], ['kanat', 'Kanat']];
-/* 22 Ara 2026 (kullanıcı: "başarıyla açılan armalar"): oyunda kazanılan simgeler. Rakiplerin rastgele armasında YOK (kulupTarif değişmez);
-   kilit takim.js'te (motor: sampiyonluk / enUzunSeri). [anahtar, ad, nasıl açılır] */
+
+
+import { MOTIF } from './arma-motif.js?v=95791071350724';
+export const SEKIL = [['yuvarlak', 'Yuvarlak'], ['kalkan', 'Kalkan'], ['yuvarlakDip', 'Yuvarlak dip'], ['sivriDip', 'Sivri dip'], ['omuzlu', 'Omuzlu'], ['kavisli', 'Kavisli'], ['tacli', 'Taçlı'], ['oval', 'Oval'], ['rozet', 'Rozet'], ['altigen', 'Altıgen']];
+export const ALAN = [['duz', 'Düz'], ['cubuk', 'Çubuklu'], ['yarim', 'Yarım'], ['ceyrek', 'Dörtlü'], ['kusak', 'Çapraz'], ['bant', 'Bantlı'], ['v', 'Ok'], ['halka', 'Halkalı']];
+ 
+export const SIMGE = [['harf', 'Baş harf'], ['top', 'Top'], ['yildiz', 'Yıldız'], ['tac', 'Taç'], ['kule', 'Kule'], ['capa', 'Çapa'], ['simsek', 'Şimşek'], ['kanat', 'Kanat'], ...Object.entries(MOTIF).filter(([k]) => !['laurel', 'citadel', 'anchor', 'wing'].includes(k)).map(([k, v]) => [k, v[0]])];
+const ESKI_SIMGE = { kule: 'citadel', capa: 'anchor', kanat: 'wing' };
+
+
 export const SIMGE_ODUL = [['kupa', 'Kupa', 'Ligi kazan'], ['defne', 'Defne', '5 maç üst üste kazan']];
 export const KENAR = [['altin', 'Altın', '#D4AA4F'], ['gumus', 'Gümüş', '#C3CAD3'], ['beyaz', 'Beyaz', '#F3F3EE'], ['koyu', 'Koyu', '#16191E']];
 export const HARF = [['duz', 'Düz harf'], ['klasik', 'Klasik harf']];
 export const ARMA_W = 200, ARMA_H = 232;
 
-/* ---------- renk ---------- */
+ 
 const rgb = h => { let s = String(h || '#888888').replace('#', ''); if (s.length === 3) s = [...s].map(c => c + c).join(''); const n = parseInt(s.slice(0, 6), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
 const hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
 const lumi = h => { const [r, g, b] = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
@@ -24,77 +24,75 @@ const ACIK = '#F4F4EF', KOYU = '#15181D';
 const yaziRengi = z => (kontrast(z, ACIK) >= kontrast(z, KOYU) ? ACIK : KOYU);
 const kenarHex = k => (KENAR.find(x => x[0] === k) || KENAR[0])[2];
 
-/* ---------- kulübün adından: tohum, baş harf, büyük harf ---------- */
+ 
 const tohum = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const zar = t => () => { t = (t + 0x6D2B79F5) >>> 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 const sec = (R, L) => { let u = R() * L.reduce((s, x) => s + x[1], 0); for (const [k, w] of L) if ((u -= w) < 0) return k; return L[L.length - 1][0]; };
 const trMi = ad => /[şğıİçöüŞĞÇÖÜ]|spor\b/i.test(String(ad));
-export const buyuk = ad => String(ad || '').toLocaleUpperCase(trMi(ad) ? 'tr-TR' : 'en-US');
+export const buyuk = ad => String(ad || '').replace(/\s*\([^)]*\)?/g, '').toLocaleUpperCase(trMi(ad) ? 'tr-TR' : 'en-US');
 const KUCUK = new Set(['de', 'del', 'la', 'las', 'los', 'da', 'do', 'das', 'dos', 'di', 'van', 'der', 'den', 'von', 'du', 'le', 'les', 'the', 'of', 'y', 'e', 'i', 'and', 'und', '&', 'al', 'el']);
 export function basHarf(ad) {
-  const W = String(ad || '').replace(/[.'’"]/g, ' ').split(/[\s\-–/]+/).filter(w => w && !KUCUK.has(w.toLocaleLowerCase('tr-TR')));
+  const W = String(ad || '').replace(/\s*\([^)]*\)?/g, '').replace(/[.'’"]/g, ' ').split(/[\s\-–/]+/).filter(w => w && !KUCUK.has(w.toLocaleLowerCase('tr-TR')));
   if (!W.length) return '?';
   if (W.length === 1) { const w = W[0]; return buyuk(/^[IJiı]/.test(w) && w.length > 2 ? w.slice(0, 2) : w[0]); }
   return buyuk(W.slice(0, 3).map(w => (/^[A-Z0-9]{2,4}$/.test(w) ? w : w[0])).join('')).slice(0, 4);
 }
 
-/* kulübün tarifi: kit deseni zemine geçer (çubuklu forma çubuklu arma), gerisi addan */
+
+
 const DESEN_ALAN = { 1: 'cubuk', 2: 'cubuk', 3: 'yarim', 4: 'kusak', 5: 'bant', 6: 'halka', 7: 'ceyrek', 8: 'v' };
+const SEHIR = { Barcelona: ['wavesun', 'kavisli'], Liverpool: ['harbourlight', 'yuvarlakDip'], 'Borussia Dortmund': ['wheel', 'altigen'], Galatasaray: ['bridge', 'omuzlu'], Chelsea: ['riverarch', 'kalkan'], 'RB Leipzig': ['book', 'sivriDip'], 'Manchester City': ['anvil', 'yuvarlak'], 'Atlético Madrid': ['sunburst', 'omuzlu'], 'Real Madrid': ['compassrose', 'yuvarlak'], Sporting: ['sail', 'kalkan'], 'Paris Saint-Germain': ['lotus', 'oval'], 'Fenerbahçe': ['lighthouse', 'yuvarlak'], 'Bayern Münih': ['valley', 'yuvarlak'], Juventus: ['moonpeak', 'sivriDip'], Arsenal: ['acorn', 'yuvarlakDip'], 'Beşiktaş': ['oars', 'kalkan'], Inter: ['kule', 'rozet'] };
+const HAVUZ = Object.keys(MOTIF).filter(k => !['laurel', 'ribbonloop', 'quarteredball', 'hourglass'].includes(k)).map(k => ({ citadel: 'kule', anchor: 'capa', wing: 'kanat' })[k] || k);
+ 
+export function ayriSimge(L) { const D = new Set(); return L.map(t => { let s = t.simge; if (s !== 'harf' && D.has(s)) { const i = Math.max(0, HAVUZ.indexOf(s)); for (let j = 1; j < HAVUZ.length; j++) { const y = HAVUZ[(i + j * 7) % HAVUZ.length]; if (!D.has(y)) { s = y; break; } } } D.add(s); return s === t.simge ? t : { ...t, simge: s }; }); }
 export function kulupTarif(k) {
-  const R = zar(tohum(`${k && k.kulup || ''}|${k && k.ad || ''}`));
-  const sekil = sec(R, [['yuvarlak', 26], ['kalkan', 20], ['yuvarlakDip', 13], ['sivriDip', 10], ['tacli', 8], ['oval', 8], ['rozet', 8], ['altigen', 7]]);
-  const al = sec(R, [['duz', 30], ['bant', 16], ['kusak', 16], ['ceyrek', 12], ['yarim', 12], ['v', 8], ['cubuk', 6]]);
-  const simge = sec(R, [['harf', 46], ['top', 8], ['kule', 9], ['yildiz', 9], ['kanat', 8], ['simsek', 7], ['tac', 7], ['capa', 6]]);
-  const kenar = sec(R, [['altin', 45], ['beyaz', 28], ['gumus', 17], ['koyu', 10]]), harf = R() < .55 ? 'duz' : 'klasik', n = R() < .6 ? 5 : 7;
-  return { sekil, alan: DESEN_ALAN[k && k.desen] || al, simge, kenar, harf, n };
+  const R = zar(tohum(`${k && k.kulup || ''}|${k && k.ad || ''}`)), sh = SEHIR[k && k.ad];
+  const sekil = sec(R, [['yuvarlak', 22], ['kalkan', 18], ['yuvarlakDip', 14], ['sivriDip', 10], ['omuzlu', 11], ['kavisli', 9], ['oval', 6], ['rozet', 5], ['altigen', 5]]);
+  const al = sec(R, [['duz', 40], ['bant', 12], ['kusak', 10], ['ceyrek', 10], ['yarim', 14], ['v', 8], ['cubuk', 6]]);
+  const simge = R() < .1 ? 'harf' : HAVUZ[Math.floor(R() * HAVUZ.length)];
+  const kenar = sec(R, [['beyaz', 60], ['altin', 24], ['gumus', 16]]), harf = R() < .55 ? 'duz' : 'klasik', n = R() < .6 ? 5 : 7;
+  return { sekil: sh ? sh[1] : sekil, alan: DESEN_ALAN[k && k.desen] || al, simge: sh ? sh[0] : simge, kenar, harf, n };
 }
-/* kullanıcının seçimi (S.takim.arma) bozuk ya da eksikse kulübün tarifiyle tamamlanır */
+ 
 export function tarifTam(t, k) {
   const v = kulupTarif(k), o = t || {}, var_ = (L, x) => L.some(y => y[0] === x);
   return { sekil: var_(SEKIL, o.sekil) ? o.sekil : v.sekil, alan: var_(ALAN, o.alan) ? o.alan : v.alan, simge: var_(SIMGE, o.simge) || var_(SIMGE_ODUL, o.simge) ? o.simge : v.simge,
     kenar: var_(KENAR, o.kenar) ? o.kenar : v.kenar, harf: var_(HARF, o.harf) ? o.harf : v.harf, n: [5, 7].includes(o.n) ? o.n : v.n };
 }
 
-/* ---------- biçimler (200 x 232 kutuda) ---------- */
+ 
 const SVG = {
-  kalkan: 'M12 16 Q100 4 188 16 L188 100 C188 168 150 204 100 226 C50 204 12 168 12 100 Z',
-  yuvarlakDip: 'M14 14 L186 14 L186 136 C186 190 146 224 100 224 C54 224 14 190 14 136 Z',
-  sivriDip: 'M14 14 L186 14 L186 160 C186 188 166 197 138 201 C118 204 105 211 100 226 C95 211 82 204 62 201 C34 197 14 188 14 160 Z',
-  tacli: 'M20 66 L180 66 L180 132 C180 182 146 208 100 226 C54 208 20 182 20 132 Z',
-  rozet: 'M42 10 L158 10 L190 42 L190 168 L100 226 L10 168 L10 42 Z',
-  altigen: 'M100 7 L191 57 L191 171 L100 225 L9 171 L9 57 Z',
+  kalkan: 'M14 16 H186 V104 C186 166 150 204 100 226 C50 204 14 166 14 104 Z',
+  yuvarlakDip: 'M14 14 H186 V138 C186 190 146 224 100 224 C54 224 14 190 14 138 Z',
+  sivriDip: 'M14 14 H186 V160 C186 188 166 197 138 201 C118 204 105 211 100 226 C95 211 82 204 62 201 C34 197 14 188 14 160 Z',
+  omuzlu: 'M36 12 Q100 28 164 12 L188 44 Q176 62 180 88 Q190 166 100 226 Q10 166 20 88 Q24 62 12 44 Z',
+  kavisli: 'M14 22 Q58 34 100 10 Q142 34 186 22 L182 118 C180 172 146 204 100 226 C54 204 20 172 18 118 Z',
+  tacli: 'M20 58 H180 V132 C180 182 146 208 100 226 C54 208 20 182 20 132 Z',
+  rozet: 'M42 10 H158 L190 42 V168 L100 226 L10 168 V42 Z',
+  altigen: 'M100 7 L191 57 V171 L100 225 L9 171 V57 Z',
 };
 const halkaMi = s => s === 'yuvarlak' || s === 'oval';
-const HALKA = { yuvarlak: [100, 116, 93, 93, 27], oval: [100, 116, 82, 106, 25] };   /* cx, cy, rx, ry, halka kalınlığı */
-function yol(s) { const p = new Path2D(); if (halkaMi(s)) { const [cx, cy, rx, ry] = HALKA[s]; p.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); } else p.addPath(new Path2D(SVG[s] || SVG.kalkan)); return p; }
-function icYol(s) { const p = new Path2D(), [cx, cy, rx, ry, k] = HALKA[s]; p.ellipse(cx, cy, rx - k, ry - k, 0, 0, Math.PI * 2); return p; }
-/* bant (ad yazılır) ve simge yeri */
-const YER = {
-  yuvarlak: { simge: [100, 116, 76] }, oval: { simge: [100, 116, 72] },
-  kalkan: { bant: [16, 62], simge: [100, 128, 82] }, yuvarlakDip: { bant: [14, 60], simge: [100, 134, 86] }, sivriDip: { bant: [14, 60], simge: [100, 128, 82] },
-  rozet: { bant: [10, 56], simge: [100, 126, 80] }, altigen: { bant: [146, 182], simge: [100, 96, 76] }, tacli: { kurdele: [190, 222], simge: [100, 128, 72] },
-};
+const HALKA = { yuvarlak: [100, 116, 94, 94, 27], oval: [100, 116, 84, 108, 26] };    
+const elips = (cx, cy, rx, ry) => { const p = new Path2D(); p.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); return p; };
+function yol(s) { if (halkaMi(s)) { const [cx, cy, rx, ry] = HALKA[s]; return elips(cx, cy, rx, ry); } const p = new Path2D(); p.addPath(new Path2D(SVG[s] || SVG.kalkan)); return p; }
+ 
+const YER = { kalkan: [[100, 92, 60], [150, 176, 120]], yuvarlakDip: [[100, 88, 60], [152, 180, 140]], sivriDip: [[100, 88, 60], [154, 182, 152]], omuzlu: [[100, 96, 56], [148, 173, 112]], kavisli: [[100, 96, 56], [150, 176, 116]], tacli: [[100, 116, 48], [166, 188, 104]], rozet: [[100, 88, 60], [146, 173, 136]], altigen: [[100, 98, 56], [152, 178, 126]] };
 
-/* ---------- zemin desenleri (o anki kırpma içinde) ---------- */
-function zemin(g, a, r1, r2, ac, n, [x0, y0, x1, y1], p) {
-  const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  g.fillStyle = r1; g.fillRect(x0, y0, w, h); g.fillStyle = r2;
-  if (a === 'cubuk') { const s = w / n; for (let i = 1; i < n; i += 2) g.fillRect(x0 + i * s, y0, s, h); }
-  else if (a === 'halka') { const s = h / n; for (let i = 1; i < n; i += 2) g.fillRect(x0, y0 + i * s, w, s); }
-  else if (a === 'yarim') g.fillRect(cx, y0, w / 2, h);
-  else if (a === 'ceyrek') { g.fillRect(cx, y0, w / 2, cy - y0); g.fillRect(x0, cy, w / 2, y1 - cy); }
-  else if (a === 'kusak' || a === 'bant' || a === 'v') {
-    const serit = (P, kal) => { g.save(); g.lineCap = 'butt'; g.lineJoin = 'miter'; g.strokeStyle = ac; g.lineWidth = kal + 6; g.stroke(P); g.strokeStyle = r2; g.lineWidth = kal; g.stroke(P); g.restore(); };
-    const P = new Path2D();
-    if (a === 'kusak') { P.moveTo(x0 - 20, y0 - 10); P.lineTo(x1 + 20, y1 + 10); serit(P, 44); }
-    else if (a === 'bant') { P.moveTo(x0 - 10, cy); P.lineTo(x1 + 10, cy); serit(P, 40); }
-    else { P.moveTo(x0 - 10, y0 + h * .18); P.lineTo(cx, y0 + h * .62); P.lineTo(x1 + 10, y0 + h * .18); serit(P, 34); }
-  } else if (a === 'duz' && p) { g.save(); g.strokeStyle = r2; g.lineWidth = 16; g.stroke(p); g.restore(); }
+ 
+ 
+const KARSI = new Set(['yarim', 'ceyrek', 'kusak']);
+function bolge(a, sy) { const p = new Path2D(); if (a === 'yarim') p.rect(100, -10, 120, 260); else if (a === 'ceyrek') { p.rect(100, -10, 120, sy + 10); p.rect(-10, sy, 110, 260); } else if (a === 'kusak') { p.moveTo(-10, sy - 128); p.lineTo(220, sy + 140); p.lineTo(220, -10); p.lineTo(-10, -10); p.closePath(); } return p; }
+function altDesen(g, a, r1, r2, n, y0) {
+  g.fillStyle = r1; g.fillRect(0, y0, 200, 240 - y0); g.fillStyle = r2;
+  if (a === 'cubuk') { const m = n > 5 ? 9 : 7, s = 176 / m; for (let i = 0; i < m; i += 2) g.fillRect(12 + i * s, y0, s, 240 - y0); }
+  else if (a === 'halka') for (let y = y0 + 12; y < 236; y += 24) g.fillRect(0, y, 200, 12);
+  else if (a === 'v') { g.strokeStyle = r2; g.lineWidth = 13; g.lineJoin = 'miter'; for (const d of [6, 34, 62]) { g.beginPath(); g.moveTo(-10, y0 + d - 30); g.lineTo(100, y0 + d + 22); g.lineTo(210, y0 + d - 30); g.stroke(); } }
+  else g.fillRect(0, y0, 200, 240 - y0);
 }
 
-/* ---------- yazı ---------- */
-const FONT_D = (b, k = 800) => `${k} ${b}px "Big Shoulders Display", Impact, "Arial Narrow", sans-serif`;
-/* elips üstünde yazı (üst yarı soldan sağa, alt yarı soldan sağa okunur); sığmazsa küçülür, en küçükte bile sığmazsa false */
+ 
+const FONT_D = (b, k = 800) => `${k} ${b}px "Big Shoulders", "Big Shoulders Display", Impact, "Arial Narrow", sans-serif`;
+ 
 function halkaYazi(g, metin, cx, cy, rx, ry, boy, enKucuk, renk, alt = false) {
   const N = 360, L = [0], P = t => [cx + rx * Math.cos(t), cy + ry * Math.sin(t)];
   const aci = i => (alt ? Math.PI - (Math.PI * i) / N : -Math.PI + (Math.PI * i) / N);
@@ -115,11 +113,12 @@ function duzYazi(g, metin, cx, cy, en, boy, enKucuk, renk, kenar) {
   g.fillStyle = renk; g.fillText(metin, 0, 0); g.restore(); return b;
 }
 
-/* ---------- simgeler (birim kutuda, -1..1) ---------- */
+ 
 function simgeCiz(g, s, renk, ic, harfMetin, harfTip) {
   const yolu = d => g.fill(new Path2D(d));
   g.fillStyle = renk; g.strokeStyle = renk; g.lineJoin = 'round'; g.lineCap = 'round';
-  if (s === 'yildiz') { g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .42 : 1, t = -Math.PI / 2 + (i * Math.PI) / 5; g.lineTo(r * Math.cos(t), r * Math.sin(t) + .06); } g.closePath(); g.fill(); }
+  if (MOTIF[ESKI_SIMGE[s] || s]) { const [, b, ay, x, y, o, kucuk] = MOTIF[ESKI_SIMGE[s] || s], az = g.getTransform().a < 7; g.save(); if (az) { g.scale(1 / 50, 1 / 50); g.translate(-50, -50); g.fill(new Path2D(kucuk), 'evenodd'); } else { g.scale(o / 42, o / 42); g.translate(-x, -y); const p = new Path2D(b); g.fill(p, 'evenodd'); if (ic) { g.clip(p, 'evenodd'); g.fillStyle = karis(renk, ic, .26); g.fill(new Path2D(ay)); } } g.restore(); }
+  else if (s === 'yildiz') { g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .42 : 1, t = -Math.PI / 2 + (i * Math.PI) / 5; g.lineTo(r * Math.cos(t), r * Math.sin(t) + .06); } g.closePath(); g.fill(); }
   else if (s === 'top') {
     g.beginPath(); g.arc(0, 0, .92, 0, Math.PI * 2); g.fillStyle = ACIK; g.fill(); g.lineWidth = .09; g.strokeStyle = KOYU; g.stroke();
     g.save(); g.beginPath(); g.arc(0, 0, .9, 0, Math.PI * 2); g.clip(); g.fillStyle = KOYU;
@@ -139,11 +138,11 @@ function simgeCiz(g, s, renk, ic, harfMetin, harfTip) {
     g.beginPath(); g.arc(0, .1, .7, Math.PI * .12, Math.PI * .88); g.stroke();
     for (const k of [-1, 1]) { const t = k < 0 ? Math.PI * .88 : Math.PI * .12, x = .7 * Math.cos(t), y = .1 + .7 * Math.sin(t); g.beginPath(); g.moveTo(x + k * .2, y - .2); g.lineTo(x - k * .05, y + .1); g.lineTo(x - k * .12, y - .26); g.closePath(); g.fill(); }
   } else if (s === 'simsek') yolu('M.2 -1 L-.48 .12 L-.02 .12 L-.24 1 L.5 -.2 L.05 -.2 L.4 -1 Z');
-  else if (s === 'kupa') {   /* şampiyonluk kupası: gövde + kulplar + ayak */
+  else if (s === 'kupa') {    
     yolu('M-.56 -.72 H.56 C.56 -.12 .32 .16 .12 .22 V.46 H.36 V.68 H-.36 V.46 H-.12 V.22 C-.32 .16 -.56 -.12 -.56 -.72 Z');
     g.lineWidth = .1; for (const y of [-1, 1]) { g.beginPath(); g.ellipse(y * .62, -.42, .2, .26, 0, y < 0 ? Math.PI * .5 : -Math.PI * .5, y < 0 ? Math.PI * 1.5 : Math.PI * .5); g.stroke(); }
     g.fillStyle = ic; g.beginPath(); g.ellipse(0, -.62, .4, .07, 0, 0, Math.PI * 2); g.fill();
-  } else if (s === 'defne') {   /* defne çelengi: iki dal, ortada yıldız */
+  } else if (s === 'defne') {    
     g.lineWidth = .06; for (const y of [1, -1]) { g.save(); g.scale(y, 1); g.beginPath(); g.arc(0, .05, .74, .56 * Math.PI, 1.36 * Math.PI); g.stroke();
       for (let i = 0; i < 7; i++) { const t = (.6 + i * .12) * Math.PI; g.save(); g.translate(.74 * Math.cos(t), .05 + .74 * Math.sin(t)); g.rotate(t + Math.PI / 2 - .55); g.beginPath(); g.ellipse(-.12, 0, .17, .065, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
       g.restore(); }
@@ -151,54 +150,44 @@ function simgeCiz(g, s, renk, ic, harfMetin, harfTip) {
   } else if (s === 'kanat') {
     const sol = 'M-.12 .3 C-.4 -.18 -.72 -.5 -1 -.66 C-.96 -.32 -.86 -.04 -.64 .12 C-.74 .17 -.8 .26 -.82 .34 C-.62 .3 -.47 .33 -.38 .4 C-.44 .46 -.48 .55 -.48 .63 C-.32 .55 -.2 .46 -.1 .4 Z';
     yolu(sol); g.save(); g.scale(-1, 1); yolu(sol); g.restore(); g.beginPath(); g.arc(0, .26, .22, 0, Math.PI * 2); g.fill(); g.fillStyle = ic; g.beginPath(); g.arc(0, .26, .1, 0, Math.PI * 2); g.fill();
-  } else {   /* baş harf */
+  } else {    
     const m = harfMetin || '?', kl = harfTip === 'klasik'; let b = m.length > 2 ? .9 : m.length > 1 ? 1.15 : 1.5; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (;;) { g.font = kl ? `700 ${b}px Georgia, "Times New Roman", serif` : `900 ${b}px "Big Shoulders Display", Impact, sans-serif`; if (g.measureText(m).width <= 1.7 || b < .4) break; b *= .94; }
+    for (;;) { g.font = kl ? `700 ${b}px Georgia, "Times New Roman", serif` : `900 ${b}px "Big Shoulders", "Big Shoulders Display", Impact, sans-serif`; if (g.measureText(m).width <= 1.7 || b < .4) break; b *= .94; }
     g.fillText(m, 0, kl ? .06 : .08);
   }
 }
 
-/* ---------- çizim ---------- */
+ 
 const onB = new Map();
-/* t: {sekil, alan, simge, kenar, harf, n, renk:[r1, r2], ad}; W: piksel genişlik. Dönen tuval W x W*1.16 */
+ 
 export function armaTuval(t, W = 200) {
   const an = JSON.stringify([t.sekil, t.alan, t.simge, t.kenar, t.harf, t.n, t.renk, t.ad, W]); if (onB.has(an)) return onB.get(an);
   const c = document.createElement('canvas'); c.width = Math.round(W); c.height = Math.round(W * ARMA_H / ARMA_W); const g = c.getContext('2d'), s = W / ARMA_W; g.scale(s, s);
-  let [r1, r2] = t.renk || ['#1B4F8F', '#F4F4EF']; if (kontrast(r1, r2) < 1.35) r2 = lumi(r1) > .45 ? '#1B2A4A' : ACIK;
-  let ac = kenarHex(t.kenar); if (kontrast(ac, r1) < 1.5) ac = t.kenar === 'altin' ? KOYU : kenarHex('altin');
-  const S_ = t.sekil, P = yol(S_), Y = YER[S_] || YER.kalkan, ad = buyuk(t.ad || ''), bh = basHarf(t.ad || '');
-  const golge = () => { g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 1.2; }, golgeYok = () => { g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0; };
-  /* taç (taçlı kalkanın üstünde) */
-  if (S_ === 'tacli') { g.save(); g.translate(100, 38); g.scale(48, 34); g.lineWidth = .06; golge(); simgeCiz(g, 'tac', ac, r2); g.restore(); golgeYok(); }
-  /* zemin: halkalıda iç daire, kalkanda bütün biçim */
-  g.save(); g.clip(halkaMi(S_) ? icYol(S_) : P);
-  const [cx, cy] = halkaMi(S_) ? HALKA[S_] : [100, 116], kutu = halkaMi(S_) ? [cx - HALKA[S_][2], cy - HALKA[S_][3], cx + HALKA[S_][2], cy + HALKA[S_][3]] : [0, 0, ARMA_W, ARMA_H];
-  zemin(g, t.alan, r1, r2, ac, t.n || 5, kutu, halkaMi(S_) ? icYol(S_) : P);
-  /* simge: desenli zeminde yuvarlak madalyon içinde, düz zeminde doğrudan */
-  const [sx, sy, sb] = Y.simge, madalyon = t.alan !== 'duz';
-  if (madalyon) { const rr = sb * .52; golge(); g.beginPath(); g.arc(sx, sy, rr, 0, Math.PI * 2); g.fillStyle = ACIK; g.fill(); golgeYok(); g.lineWidth = 4; g.strokeStyle = ac; g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.arc(sx, sy, rr + 2.4, 0, Math.PI * 2); g.stroke(); }
-  const zr = madalyon ? ACIK : r1, sr = [r1, r2, KOYU].find(x => kontrast(x, zr) >= 2.4) || yaziRengi(zr), ic = sr === r1 ? (kontrast(r2, sr) >= 2 ? r2 : ACIK) : (kontrast(r1, sr) >= 2 ? r1 : ACIK);
-  g.save(); g.translate(sx, sy); const k = madalyon ? sb * .36 : sb * .5; g.scale(k, k); if (!madalyon) golge(); simgeCiz(g, t.simge, sr, ic, bh, t.harf); g.restore(); golgeYok();
-  /* bant: kalkanlarda ad */
-  if (Y.bant) { const [b0, b1] = Y.bant, bz = madalyon || t.alan === 'duz' ? r2 : KOYU; g.fillStyle = bz; g.fillRect(0, b0, ARMA_W, b1 - b0); g.fillStyle = ac; g.fillRect(0, b0 - 1.5, ARMA_W, 3); g.fillRect(0, b1 - 1.5, ARMA_W, 3);
-    const yr = yaziRengi(bz), en = S_ === 'rozet' ? 128 : S_ === 'altigen' ? 160 : 150; g.font = FONT_D(15); const sigmaz = g.measureText(ad).width > en / .8; duzYazi(g, sigmaz ? bh : ad, 100, (b0 + b1) / 2, en, 30, 15, yr); }
+  let [r1, r2] = t.renk || ['#1B4F8F', '#F4F4EF']; const uzak = (x, y) => { const A = rgb(x), B = rgb(y); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]) >= 110; }; if (kontrast(r1, r2) < 1.35 && !uzak(r1, r2)) r2 = lumi(r1) > .45 ? '#1B2A4A' : ACIK;
+   
+  const [ko, aci] = lumi(r1) <= lumi(r2) ? [r1, r2] : [r2, r1], koyuk = lumi(ko) < .3, z1 = ko, murekkep = koyuk ? (kontrast(aci, ko) >= 4.5 ? aci : ACIK) : KOYU, z2 = koyuk ? aci : kontrast(aci, ko) >= 1.25 ? aci : KOYU;
+  const S_ = t.sekil, P = yol(S_), ad = buyuk(t.ad || ''), bh = basHarf(t.ad || ''), hal = halkaMi(S_), A_ = t.alan, sim = t.simge;
+  let ac = t.kenar === 'beyaz' ? (kontrast(murekkep, KOYU) >= 3 ? murekkep : ACIK) : kenarHex(t.kenar); const icCiz = kontrast(ac, z1) >= 1.8 ? ac : murekkep;
+  const [[sx, sy, sb], serit] = hal ? [[100, A_ === 'cubuk' || A_ === 'halka' || A_ === 'v' ? 100 : 116, S_ === 'oval' ? 40 : 45], null] : YER[S_] || YER.kalkan;
+  const az = W < 70, simgeKoy = (renk, ic, k_ = 1, b_ = 1) => { g.save(); g.translate(sx, sy); g.scale(sb * b_ * (az ? 1.18 : 1), sb * b_ * (az ? 1.18 : 1)); simgeCiz(g, sim, renk, k_ < 1 ? karis(renk, ic, k_) : ic, bh, t.harf); g.restore(); };
+  if (S_ === 'tacli') { g.save(); g.translate(100, 32); g.scale(44, 28); simgeCiz(g, 'tac', kontrast(ac, KOYU) > 3 ? ac : ACIK, z1); g.restore(); }
+  const icP = hal ? elips(HALKA[S_][0], HALKA[S_][1], HALKA[S_][2] - HALKA[S_][4], HALKA[S_][3] - HALKA[S_][4]) : P;
+  g.save(); g.clip(icP); g.fillStyle = z1; g.fillRect(0, 0, ARMA_W, ARMA_H);
+  if (KARSI.has(A_)) {    
+    const y2 = kontrast(z1, z2) >= 1.25 || uzak(z1, z2) ? z2 : ACIK; g.fillStyle = y2; g.fill(bolge(A_, sy)); const o = hal ? .8 : az ? .74 : .62, IC = new Path2D(), M = new DOMMatrix().translate(sx, hal ? sy : sy + 6).scale(o, o * (hal ? 1 : .86)).translate(-100, -116); IC.addPath(hal ? icP : P, M); g.fillStyle = z1; g.fill(IC); g.lineWidth = 3; g.strokeStyle = icCiz; g.stroke(IC); simgeKoy(murekkep, z1, 1, hal ? .84 : .74);
+  } else { const dy = hal ? 146 : serit[1]; if (A_ !== 'duz') { altDesen(g, A_, z1, kontrast(z1, z2) >= 1.25 || uzak(z1, z2) ? z2 : murekkep, t.n || 5, A_ === 'bant' && !hal ? serit[0] : dy); if (hal) { g.fillStyle = icCiz; g.fillRect(0, dy - 1.6, ARMA_W, 3.2); } } simgeKoy(murekkep, z1); }
+   
+  if (serit && !az) { const [b0, b1, en] = serit, sz = A_ === 'bant' ? (kontrast(z2, z1) >= 1.5 ? z2 : KOYU) : koyuk ? karis(z1, '#000000', .28) : KOYU, yr = kontrast(murekkep, sz) >= 4 ? murekkep : yaziRengi(sz); g.font = FONT_D(14); const sig = g.measureText(ad).width <= en * 1.02;
+    g.fillStyle = sz; g.fillRect(0, b0, ARMA_W, b1 - b0); g.fillStyle = icCiz; g.fillRect(0, b0 - 1.2, ARMA_W, 2.4); g.fillRect(0, b1 - 1.2, ARMA_W, 2.4); duzYazi(g, sig ? ad : bh, 100, (b0 + b1) / 2, en, b1 - b0 - 6, 14, yr); }
   g.restore();
-  /* halka ve ad */
-  if (halkaMi(S_)) {
-    const [hx, hy, rx, ry, kk] = HALKA[S_], hr = madalyon ? KOYU : r2, hz = kontrast(hr, r1) < 1.3 ? KOYU : hr;
-    const HY = new Path2D(); HY.addPath(P); HY.addPath(icYol(S_)); g.fillStyle = hz; g.fill(HY, 'evenodd');   /* halka: dış ile iç arası (içteki zemin silinmez) */
-    g.lineWidth = 3; g.strokeStyle = ac; g.stroke(icYol(S_));
-    const yr = yaziRengi(hz) === ACIK ? (kontrast(ac, hz) >= 3 && t.kenar !== 'beyaz' ? ac : ACIK) : KOYU, orta = [rx - kk / 2, ry - kk / 2];
-    if (!halkaYazi(g, ad, hx, hy, orta[0], orta[1], 24, 13, yr)) halkaYazi(g, bh, hx, hy, orta[0], orta[1], 24, 13, yr);
-    g.fillStyle = yr; for (const t_ of [Math.PI / 2, Math.PI / 2 - .34, Math.PI / 2 + .34]) { const x = hx + orta[0] * Math.cos(t_), y = hy + orta[1] * Math.sin(t_), r = t_ === Math.PI / 2 ? 5.2 : 3.2; g.beginPath(); for (let i = 0; i < 8; i++) { const q = i * Math.PI / 4 - Math.PI / 2, u = i % 2 ? r * .42 : r; g.lineTo(x + u * Math.cos(q), y + u * Math.sin(q)); } g.closePath(); g.fill(); }
+  if (hal) {    
+    const [hx, hy, rx, ry, kk] = HALKA[S_], hz = koyuk ? karis(z1, '#000000', .34) : KOYU, yr = kontrast(murekkep, hz) >= 4 ? murekkep : ACIK, ox = rx - kk / 2, oy = ry - kk / 2, HY = new Path2D(); HY.addPath(P); HY.addPath(icP); g.fillStyle = hz; g.fill(HY, 'evenodd');
+    g.save(); g.clip(HY, 'evenodd'); for (let i = -3; i <= 3; i++) { const u = Math.PI / 2 + i * .13; g.beginPath(); g.ellipse(hx, hy, ox, oy, 0, u - .065, u + .066); g.lineWidth = kk + 6; g.strokeStyle = i % 2 ? (kontrast(z2, hz) > 1.4 ? z2 : ACIK) : (kontrast(z1, hz) > 1.25 ? z1 : ACIK); g.stroke(); }
+    for (const i of [-1, 1]) { const u = Math.PI / 2 + i * .455; g.beginPath(); g.moveTo(hx + (rx - kk) * Math.cos(u), hy + (ry - kk) * Math.sin(u)); g.lineTo(hx + rx * Math.cos(u), hy + ry * Math.sin(u)); g.lineWidth = 2.6; g.strokeStyle = icCiz; g.stroke(); } g.restore();
+    g.lineWidth = 2.6; g.strokeStyle = icCiz; g.stroke(icP); if (!az && !halkaYazi(g, ad, hx, hy, ox - 2.8, oy - 2.8, 20, 13, yr)) halkaYazi(g, bh, hx, hy, ox - 2.8, oy - 2.8, 20, 13, yr);
   }
-  /* parlaklık ve kenar */
-  g.save(); g.clip(P); const pr = g.createLinearGradient(0, 0, 0, ARMA_H); pr.addColorStop(0, 'rgba(255,255,255,.2)'); pr.addColorStop(.42, 'rgba(255,255,255,0)'); pr.addColorStop(.75, 'rgba(0,0,0,0)'); pr.addColorStop(1, 'rgba(0,0,0,.16)'); g.fillStyle = pr; g.fillRect(0, 0, ARMA_W, ARMA_H); g.restore();
-  g.lineJoin = 'round'; g.lineWidth = 9; g.strokeStyle = 'rgba(12,14,18,.92)'; g.stroke(P); g.lineWidth = 5; g.strokeStyle = ac; g.stroke(P);
-  /* kurdele: taçlıda ad, kalkanın altından taşar */
-  if (Y.kurdele) { const [k0, k1] = Y.kurdele, kz = r2 === ACIK || lumi(r2) > .8 ? r2 : karis(r2, '#000', .05), ky = karis(kz, '#000', .35);
-    g.fillStyle = ky; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(100 + d * 78, k0 + 10); g.lineTo(100 + d * 98, k0 + 6); g.lineTo(100 + d * 90, (k0 + k1) / 2 + 6); g.lineTo(100 + d * 98, k1 + 6); g.lineTo(100 + d * 78, k1 + 2); g.closePath(); g.fill(); }
-    const K_ = new Path2D(`M14 ${k0} Q100 ${k0 + 12} 186 ${k0} L186 ${k1 - 4} Q100 ${k1 + 8} 14 ${k1 - 4} Z`); golge(); g.fillStyle = kz; g.fill(K_); golgeYok(); g.lineWidth = 2.5; g.strokeStyle = ac; g.stroke(K_);
-    const yr = yaziRengi(kz), y_ = (k0 + k1) / 2 + 4; g.font = FONT_D(12); const sigmaz = g.measureText(ad).width > 150 / .8; duzYazi(g, sigmaz ? bh : ad, 100, y_, 150, 22, 12, yr); }
+   
+  g.save(); g.clip(P); g.lineJoin = 'round'; if (!hal) { g.lineWidth = 19; g.strokeStyle = icCiz; g.stroke(P); g.lineWidth = 15; g.strokeStyle = z1; g.stroke(P); } g.lineWidth = 9; g.strokeStyle = ac; g.stroke(P); g.restore();
+  g.lineWidth = 1.2; g.strokeStyle = 'rgba(10,12,16,.7)'; g.lineJoin = 'round'; g.stroke(P);
   if (onB.size > 300) onB.delete(onB.keys().next().value); onB.set(an, c); return c;
 }

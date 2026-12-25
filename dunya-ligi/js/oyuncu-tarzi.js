@@ -1,8 +1,5 @@
-/* OYUNCU TARZI (22 Ara 2026). TASARIM-SISTEMLER-22ARA.md parça 4, ARASTIRMA-21ARA/oynanis-tarzlari.md §3 (19 özgün tarz, PES benzeri ama kopya değil).
-   Atama YALNIZ gerçek kayıtlı veriyle (tasarim-7/arac/tarz_uret.py → gercek/tarz.json, yalnız yerel): gol/90, asist/90, kart/90 (kendi mevkisinde
-   yüzdelik), boy, ayak, dakika/maç. Hız/orta/defans alanları reytingden türetilmiş (ölçüldü R² 0,83-0,94) olduğu için KULLANILMAZ; bu yüzden
-   4 tarz şimdilik hiç atanmaz (veri yok): Boşluk Açan, Çapa, Süpürücü Kaleci, Çizgi Kalecisi. Tarzı olmayan oyuncu "belirgin tarzı yok" sayılır.
-   ŞİMDİLİK MOTORA ETKİ YOK (kimlik + ekran). Etki ölçülerek eklenecek (35+ sezon, |etki| ≥ 2×SH; TASARIM kuralı 2 ve 9). Ekran "etkisi var" demez. */
+
+
 export const TARZLAR = {
   avci: { ad: 'Ceza Sahası Avcısı', mevki: ['SNT'], kisa: 'Gol kokusu alır; doksan dakikada attığı gol mevkisinin üst çeyreğinde.' },
   hedef: { ad: 'Hedef Forvet', mevki: ['SNT'], kisa: 'Uzun boylu (190 cm ve üstü); havadan gelen topun adresi.' },
@@ -24,22 +21,22 @@ export const TARZLAR = {
   supurucu: { ad: 'Süpürücü Kaleci', mevki: ['KL'], kisa: 'Kalesinden çıkıp arkaya atılan topu keser.', veriYok: true },
   cizgikaleci: { ad: 'Çizgi Kalecisi', mevki: ['KL'], kisa: 'Çizgisinde kalır, refleksle kurtarır.', veriYok: true },
 };
-/* Ortak yer globalThis (kisilik.js ile aynı yol): modül iki adresten yüklense de aynı veri. Yüklenmezse (yayın, sınama) hiç kimsenin tarzı yok. */
+ 
 const veri = () => globalThis.DL_TARZ || null;
 export function tarzYukle(j) { globalThis.DL_TARZ = j && Array.isArray(j.tarzlar) && j.oyuncu ? j : null; }
-/** Oyuncunun tarz kodu ya da null */
+ 
 export function tarzKodu(oyuncu) {
   const v = veri(), i = v && oyuncu ? v.oyuncu[oyuncu.id] : undefined;
   const k = Number.isInteger(i) ? v.tarzlar[i] : null;
   return k && TARZLAR[k] ? k : null;
 }
-/** { kod, ad, kisa, mevki, etkin } — slot verilirse o yerde etkin mi (PES kuralı: yalnız kendi yerinde); verilmezse kendi mevkisine göre */
+ 
 export function tarzAl(oyuncu, slot) {
   const k = tarzKodu(oyuncu); if (!k) return null; const t = TARZLAR[k], yer = slot || (oyuncu && oyuncu.mevki);
   return { kod: k, ad: t.ad, kisa: t.kisa, mevki: t.mevki.slice(), etkin: t.mevki.includes(yer) };
 }
 
-/* SINAMA (ana_sinama, 22 Ara): sentetik veri; yüklü gerçek veri sınamadan sonra geri konur. Gerçek atama ölçümü: tasarim-7/olcum/tarz_olc.py */
+ 
 export function oyuncuTarziSinamasi() {
   const s = []; const t = (ad, ok, ay) => s.push({ ad, gecti: !!ok, ayrinti: ay === undefined ? '' : String(ay) });
   const once = globalThis.DL_TARZ, MEVKI = ['KL', 'SGB', 'STP', 'SLB', 'DOS', 'OS', 'OOS', 'SGK', 'SLK', 'SNT'], K = Object.keys(TARZLAR);

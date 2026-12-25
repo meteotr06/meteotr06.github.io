@@ -1,22 +1,22 @@
-/* HAFTA GECISI (K-G6, kullanici karari 25 Kas 2026): Sade / Dengeli / Kapsamli. Bu CIHAZIN tercihidir, lige ve sonuca etkisi YOK.
-   Sade: mac yayini acilmaz, tek dokunusla hafta biter. Dengeli: bugunku yol (varsayilan). Kapsamli: once "Maca cikmadan" listesi, sonra yayin. */
+
+
 export const GECISLER = [['sade', 'Sade'], ['dengeli', 'Dengeli'], ['kapsamli', 'Kapsamlı']];
 export const GECIS_NOT = { sade: 'Tek dokunuş: hafta oynanır, sonuç ana ekrana düşer.', dengeli: 'Maç yayını açılır, istersen sonucu atlarsın.', kapsamli: 'Önce maç öncesi listen, sonra maç yayını.' };
 export const AY_GECIS = 'dunyaligi.gecis';
 export function gecisOku(depo) { try { const g = (depo || localStorage).getItem(AY_GECIS); return GECISLER.some(x => x[0] === g) ? g : 'dengeli'; } catch (e) { return 'dengeli'; } }
-export function gecisYaz(g, depo) { const k = GECISLER.some(x => x[0] === g) ? g : 'dengeli'; try { (depo || localStorage).setItem(AY_GECIS, k); } catch (e) { /* tercih yazilamazsa oyun bozulmaz */ } return k; }
+export function gecisYaz(g, depo) { const k = GECISLER.some(x => x[0] === g) ? g : 'dengeli'; try { (depo || localStorage).setItem(AY_GECIS, k); } catch (e) {   } return k; }
 export const yayinGoster = (gecis, yayinTercihi) => gecis !== 'sade' && yayinTercihi !== false;
-/** Bu basista once liste mi acilir? */
+ 
 export const durMu = (gecis, liste) => gecis === 'kapsamli' && Array.isArray(liste) && liste.length > 0;
 
 const kacis = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-/** "Maca cikmadan" penceresi. liste: [{baslik, alt, git, hedef, ton}]. El verince cagrilanlar: oynat(), git(x). */
+ 
 export function macOncesiAc(b, el) {
   const eski = document.getElementById('macOncesi'); if (eski) eski.remove();
   const k = document.createElement('dialog'); k.id = 'macOncesi'; k.className = 'gc'; k.setAttribute('aria-labelledby', 'gcBas');
   k.innerHTML = '<h2 id="gcBas" tabindex="-1">Maça çıkmadan</h2>' + (b.ust ? '<p class="gc-ust">' + kacis(b.ust) + '</p>' : '') + '<ul class="gc-liste">' + b.liste.map((x, i) => '<li class="gc-' + (x.ton === 'kritik' ? 'kritik' : x.ton === 'uyari' ? 'uyari' : 'bilgi') + '"><span><b>' + kacis(x.baslik) + '</b><small>' + kacis(x.alt) + '</small></span>'
     + (x.git ? '<button type="button" data-gc-git="' + i + '">Aç</button>' : '') + '</li>').join('') + '</ul><div class="gc-alt"><button type="button" class="gc-oyna" data-gc="oyna">Maçı oynat</button><button type="button" class="gc-kapat" data-gc="kapat">Geri dön</button></div>';
-  const kapat = () => { try { k.close(); } catch (e) { /* kapali */ } k.remove(); };
+  const kapat = () => { try { k.close(); } catch (e) {   } k.remove(); };
   k.addEventListener('click', e => { const g = e.target.closest('[data-gc-git]'), d = e.target.closest('[data-gc]');
     if (g) { kapat(); el.git(b.liste[Number(g.getAttribute('data-gc-git'))]); } else if (d) { const oyna = d.getAttribute('data-gc') === 'oyna'; kapat(); if (oyna) el.oynat(); else if (el.kapandi) el.kapandi(); } });
   k.addEventListener('cancel', e => { e.preventDefault(); kapat(); if (el.kapandi) el.kapandi(); });

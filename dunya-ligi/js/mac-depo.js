@@ -1,9 +1,5 @@
-/* MAC DEPOSU (25 Kas 2026, SIM-ACIK-LISTESI oneri A). Motor-2 macinin kaydi uc katman:
-   - kisaOzet: her mac (oyuncu basina 7 sayi) -> lig kaydina. ~1,3 KB
-   - tamOzet : kullanicinin maci (oyuncu basina 34 sayi + konum, takim, baski, kazanma) -> lig kaydina. ~5-6 KB
-   - gunluk  : kullanicinin macinin butun olaylari -> IndexedDB, gzip (~12 KB). localStorage'a ASLA (her tikta yazilir).
-   Hareket izi KAYDEDILMEZ (530 KB/mac): olaylardan yeniden uretilir. Ad kayda yazilmaz, kimlikten okunur.
-   Motor kodu degisince eski mac BASKA oynanir diye tohumdan yeniden oynatma YAPILMAZ; yazilan kayit okunur. */
+
+
 
 export const ALAN = ['dk', 'gol', 'asist', 'sut', 'isabet', 'xg', 'xa', 'anahtarPas', 'pas', 'isabetliPas', 'ileriPas', 'uzunPas', 'orta', 'isabetliOrta', 'calim', 'basariliCalim', 'dokunus',
   'kapma', 'kesme', 'uzaklastirma', 'blok', 'hava', 'havaKazan', 'topKaybi', 'faul', 'faulUgradi', 'ofsayt', 'sari', 'kirmizi', 'kurtaris', 'yenilen', 'kendiKalesine', 'penaltiGol', 'penaltiKacan'];
@@ -20,7 +16,7 @@ export function tamOzet(m) {
   return { v: 2, pl: m.plan || undefined, u: m.uzatma.slice(), a: m.macinAdami, od: m.oyundaDk, t: [tk(m.takim.ev), tk(m.takim.dep)], b: m.baski.slice(), w: m.kazanma.map(x => [x[0], x[2]]),
     o: m.oyuncular.map(o => [o.id, o.takim === m.ev ? 0 : 1, o.basladi ? 1 : 0, o.girdi == null ? -1 : o.girdi, o.cikti == null ? -1 : o.cikti, o.puan == null ? -1 : Math.round(o.puan * 10), o.yuva || '', o.konum ? Math.round(o.konum[0]) : -1, o.konum ? Math.round(o.konum[1]) : -1].concat(ALAN.map(a => yuzle(a, o.ist[a])))) };
 }
-/** Kayittan oku: {tam, uzatma, oyuncular:[{id, taraf, puan, ist}], takim?, baski?, kazanma?}. Motor-2 kaydi degilse null. */
+ 
 export function ozetAc(p) {
   if (!p || p.v !== 2) return null;
   if (p.k) return { tam: false, uzatma: p.u, macinAdami: p.a, sut: p.s.slice(0, 2), xg: [p.s[2] / 100, p.s[3] / 100], oyuncular: p.o.map(x => ({ id: x[0], taraf: x[1] ? 'dep' : 'ev', puan: x[3] < 0 ? null : x[3] / 10, ist: { dk: x[2], gol: x[4], asist: x[5], sut: x[6] } })) };
@@ -29,7 +25,7 @@ export function ozetAc(p) {
     oyuncular: p.o.map(x => ({ id: x[0], taraf: x[1] ? 'dep' : 'ev', basladi: !!x[2], girdi: x[3] < 0 ? null : x[3], cikti: x[4] < 0 ? null : x[4], puan: x[5] < 0 ? null : x[5] / 10, yuva: x[6], konum: x[7] < 0 ? null : [x[7], x[8]], ist: Object.fromEntries(ALAN.map((a, i) => [a, ac1(a, x[9 + i])])) })) };
 }
 
-/* ── gunluk (olaylar) ── */
+ 
 const OA = ['yari', 'sn', 'ek', 'tur', 'takim', 'id', 'digerId', 'x', 'y', 'x2', 'y2', 'iyi', 'xg', 'sonuc', 'cins', 'vucut', 'asistId', 'skor', 'kendiKalesine', 'kendiId', 'ikinciSari', 'girenId', 'cikanId', 'neden', 'bolge', 'gun', 'temas', 'devam', 'dakika'];
 export function gunlukMetni(m) {
   const soz = [], ix = new Map(), kod = v => { if (typeof v !== 'string') return v; let i = ix.get(v); if (i === undefined) { i = soz.length; soz.push(v); ix.set(v, i); } return 's' + i; };
@@ -45,8 +41,8 @@ export const gunlukSikistir = m => gzip(gunlukMetni(m)), gunlukAc = async b => g
 const DB = 'dunyaligi-mac', DEPO = 'gunluk';
 const ac = () => new Promise((ok, hata) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore(DEPO); r.onsuccess = () => ok(r.result); r.onerror = () => hata(r.error); });
 const is = async (kip, f) => { const db = await ac(); try { return await new Promise((ok, hata) => { const t = db.transaction(DEPO, kip), r = f(t.objectStore(DEPO)); t.oncomplete = () => ok(r && r.result); t.onerror = () => hata(t.error); t.onabort = () => hata(t.error); }); } finally { db.close(); } };
-/* DENETIM 6: 'sezon|hafta|ev|dep' ligler arasinda cakisiyordu (her ligde 'ben', r0..). Ligin kalici kimligi anahtara girer, okuyan skoru lig kaydiyla
-   karsilastirir; tutmuyorsa null (yanlis mac gosterilmez). Kimlik yalniz ILK GUNLUK YAZILIRKEN uretilir (motor ve sinama etkilenmez). */
+
+
 export const ligKimligi = lig => lig.gunlukKimligi || (lig.gunlukKimligi = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
 export const macAnahtari = (lig, s) => [ligKimligi(lig), lig.sezon || '', s.hafta, s.ev, s.dep].join('|');
 export const gunlukTutuyor = (g, s) => !!(g && s && g.ev === s.ev && g.dep === s.dep && g.evGol === s.evGol && g.depGol === s.depGol);

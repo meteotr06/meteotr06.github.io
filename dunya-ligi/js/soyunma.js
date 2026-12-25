@@ -1,20 +1,17 @@
-/* SOYUNMA ODASI (15 Ara 2026; KAYNASMA LISTESI 25). Kaptan + uc lider + uc grup, hepsi mac kaydindan ve kisilikten hesaplanir.
-   HUZURSUZLUK BASAMAKLIDIR: 1 Sikildi -> 2 Konusmak istiyor -> 3 Ayrilmak istiyor. Kurallar (olcum: tasarim-7/olcum/soyunma.py):
-   - ayrilma isteginden once en az 2 hafta uyari (1 -> 2 en az 2 hafta, 2 -> 3 en az 2 hafta ve konusma sorulmus olmali);
-   - takimda haftada en cok 1 yeni istek (2 ya da 3'e cikan);  - morali RAHAT ve ustunde olan oyuncu hic basamak cikmaz.
-   Sorular karar.js'ten gecer (tek karar motoru). Kayit lig.soyunma = { sezon, hafta, kisi:{id:{b,h,ilk,neden,iyi,sor}}, kaptan, degisim }. SAF. */
-import { karakter } from './kisilik.js?v=1797972897';
-import { oynayanlar } from './mac-oynayan.js?v=1797972897';
+
+
+import { karakter } from './kisilik.js?v=95791071350724';
+import { oynayanlar } from './mac-oynayan.js?v=95791071350724';
 
 export const BASAMAK = ['', 'Sıkıldı', 'Konuşmak istiyor', 'Ayrılmak istiyor'], RAHAT = 60, KAPTAN_HAK = 2;
 export const ESIK = 47; const SIRA = 14, PEN = 5;
 const benT = lig => (lig.takimlar || []).find(t => t && t.id === 'ben'), haf = lig => Number(lig.oynananHafta) || 0;
-/* dakika TEK KAPIDAN (mac-oynayan.js): dakika yazılmamış eski maçta ilk on bir 90 dk sayılır; eskiden herkes 'hiç oynamadı' sayılıyordu (denetim 15 Ara) */
+ 
 export const dkHarita = (m, taraf) => { const d = m && m[taraf + 'Dakika']; if (d && typeof d === 'object') return d; const o = {}; for (const id of oynayanlar(m, taraf) || []) o[id] = 90; return o; };
-/* eks: o maçta sakat/cezalı olduğu için kadroya giremeyenler (lig.js maç kaydı evEksikId/depEksikId; soz.js T-2b ve moral.js Ö-45a ile aynı kaynak) */
+ 
 const maclar = lig => (lig.sonuclar || []).filter(m => m && (m.ev === 'ben' || m.dep === 'ben')).sort((a, b) => a.hafta - b.hafta).map(m => { const tr = m.ev === 'ben' ? 'ev' : 'dep', e = m[tr + 'EksikId']; return { dk: dkHarita(m, tr), g: m.ev === 'ben' ? m.evGol > m.depGol : m.depGol > m.evGol, eks: new Set(Array.isArray(e) ? e : []) }; });
 
-/** Kaptan, uc lider ve uc grup. Pay = bu sezon oynadigi mac orani (kayittan). */
+ 
 export function hiyerarsi(lig) {
   const t = benT(lig); if (!t) return null; const M = maclar(lig), n = M.length, D = lig.soyunma && lig.soyunma.sezon === (lig.sezon || null) ? lig.soyunma : null;
   const L = (t.kadro || []).filter(Boolean).map(o => { const k = karakter(o), oyn = M.filter(m => m.dk[o.id] > 0).length, pay = n ? oyn / n : 0; return { id: o.id, oyn, pay, puan: k.sadakat + k.profesyonellik + Math.min(33, Number(o.yas) || 25) * .8 + pay * 12 + ((Number(o.reyting) || 60) - 60) * .3 }; }).sort((a, b) => b.puan - a.puan || (a.id < b.id ? -1 : 1));
@@ -22,21 +19,20 @@ export function hiyerarsi(lig) {
   return { n, kaptan: kap ? kap.id : null, secili: !!sec, hak: KAPTAN_HAK - ((D && D.degisim) || 0), lider: lider.map(x => x.id), oyn: Object.fromEntries(L.map(x => [x.id, x.oyn])), grup: [['Değişmezler', G.filter(x => n && x.pay >= .6)], ['Sırası gelenler', G.filter(x => !n || (x.pay >= .2 && x.pay < .6))], ['Kenarda bekleyenler', G.filter(x => n && x.pay < .2)]].map(([ad, l]) => ({ ad, l: l.map(x => x.id) })) };
 }
 
-/** Oyuncu neden mutsuz: 'sure' | 'sonuc' | 'moral' | null. Moral RAHAT ve ustundeyse her zaman null. */
+ 
 export function neden(lig, o, moral, M = maclar(lig), tavan = RAHAT) {
   if (!(moral < RAHAT) || M.length < 3) return null; const t = benT(lig), def = ((lig.kondisyonDefteri || {}).oyuncu || {})[o.id] || {}; if (Number(def.kalanHafta) > 0) return null;
-  /* 22 Ara (K-043): süre payı yalnız OYNAYABİLECEĞİ maçlardan (uy). Eskiden sakat/cezalı kaçırdığı maç da "oynamadı" sayılıyordu: 3 maç sakat kalıp
-     döndüğü 2 maçın ikisinde de oynayan oyuncu "Son 5 maçın 2 tanesinde oynadı, daha çok süre istiyor" diyordu (taze sezon, 34 hafta: 28 hükmün 28’i).
-     Oynayabileceği maç 3’ten azsa süre hükmü verilmez (yukarıdaki "3 maçtan az kayıtta hüküm yok" kuralı). Ekrana giden sayılar aynı: son 5 takım maçı, oynadığı maç */
+  
+
   const son = M.slice(-PEN), uy = son.filter(m => !(m.eks && m.eks.has(o.id))), oyn = son.filter(m => m.dk[o.id] > 0).length, sira = t.kadro.filter(x => x && Number(x.reyting) > Number(o.reyting)).length + 1, k = karakter(o);
   if (o.mevki !== 'KL' && sira <= SIRA && uy.length >= 3 && oyn <= Math.floor(uy.length * .4) && moral < RAHAT - 4) return { kod: 'sure', oyn, mac: son.length };
-  if (moral >= ESIK || moral > tavan) return null; /* butun takim coktuyse yalniz en mutsuz 4 kisi: takim sorunu kisi sorunu degildir */ const g = son.filter(m => m.g).length; return g <= 1 && son.length >= 4 && k.hirs >= 11 ? { kod: 'sonuc', g, mac: son.length } : { kod: 'moral', moral: Math.round(moral) };
+  if (moral >= ESIK || moral > tavan) return null;   const g = son.filter(m => m.g).length; return g <= 1 && son.length >= 4 && k.hirs >= 11 ? { kod: 'sonuc', g, mac: son.length } : { kod: 'moral', moral: Math.round(moral) };
 }
 
 function defter(lig) { const D = lig.soyunma = lig.soyunma || {}; if (D.sezon !== (lig.sezon || null)) { for (const a of Object.keys(D)) delete D[a]; Object.assign(D, { sezon: lig.sezon || null, hafta: -1, kisi: {}, kaptan: null, degisim: 0, gecmis: [] }); } return D; }
 
-/** Haftada BIR kez. moralAl(id) taze moral verir. sorulur: karar motoru aciksa true (kapaliysa basamaklar soru sormadan ilerler).
-    @returns {{istek:{kod,o,v}|null, yeni:[{id,b}]}} istek: bu hafta sorulacak konusma */
+
+
 export function haftayiIsle(lig, moralAl, sorulur) {
   const t = benT(lig); if (!t) return { istek: null, yeni: [] }; const D = defter(lig), h = haf(lig), M = maclar(lig), yeni = [], kadro = new Map(t.kadro.filter(Boolean).map(o => [o.id, o])), tavan = [...kadro.keys()].map(id => Number(moralAl(id))).sort((a, b) => a - b)[3] ?? RAHAT;
   if (D.hafta !== h) {
@@ -53,15 +49,15 @@ export function haftayiIsle(lig, moralAl, sorulur) {
   const s = Object.entries(D.kisi).filter(([, x]) => x.sor && !x.iyi).sort((a, b) => b[1].b - a[1].b)[0]; if (!s || !sorulur) return { istek: null, yeni };
   const [id, x] = s; return { istek: { kod: x.b === 3 ? 'ayril' : x.neden.kod === 'sure' ? 'huzurSure' : 'huzur', o: id, v: { nd: x.neden, hf: h - x.ilk, kez: D.gecmis.filter(g => g.id === id && g.b === x.b).length } }, yeni };
 }
-/** Soru cikinca karar motoru cagirir: ayni basamak icin ikinci kez sorulmaz. */
+ 
 export function soruldu(lig, id) { const x = lig.soyunma && lig.soyunma.kisi && lig.soyunma.kisi[id]; if (x) x.sor = 0; }
 export function kaptanYap(lig, id) {
   const D = defter(lig), H = hiyerarsi(lig); if (!H || !H.oyn || !(id in H.oyn)) return { tamam: false, sebep: 'Oyuncu kadroda değil.' }; if (H.kaptan === id) return { tamam: false, sebep: 'Zaten kaptan.' };
   if (H.hak <= 0) return { tamam: false, sebep: `Kaptan bir sezonda en çok ${KAPTAN_HAK} kez değişir.` }; const eski = H.kaptan; D.kaptan = id; D.degisim = (D.degisim || 0) + 1; return { tamam: true, eski, yeni: id };
 }
 
-/* SINAMA (ana_sinama, 22 Ara): sentetik lig, elle hesaplanmis beklenenler. Kisilik gercek-veri kapisina (globalThis.DL_KISILIK_GERCEK)
-   gecici olarak sabit nitelik yazilir ve sonunda eski haline donulur. */
+
+
 export function soyunmaSinamasi() {
   const s = []; const t = (ad, ok, ay) => s.push({ ad, gecti: !!ok, ayrinti: ay === undefined ? '' : String(ay) }); const J = x => JSON.stringify(x);
   const eskiG = globalThis.DL_KISILIK_GERCEK;
@@ -73,13 +69,13 @@ export function soyunmaSinamasi() {
 
     t('sabitler: basamaklar, rahat 60, eşik 47, kaptan hakkı 2', J(BASAMAK) === '["","Sıkıldı","Konuşmak istiyor","Ayrılmak istiyor"]' && RAHAT === 60 && ESIK === 47 && KAPTAN_HAK === 2);
 
-    /* ---- dkHarita ---- */
+     
     t('dkHarita: dakika kaydı varsa olduğu gibi döner', J(dkHarita({ evDakika: { a: 30, b: 90 } }, 'ev')) === '{"a":30,"b":90}');
     t('dkHarita: dakika yoksa ilk on bir 90 dk sayılır (kimlik dizisi ve nesne dizisi)', J(dkHarita({ evOnbirId: ['a', 'b'] }, 'ev')) === '{"a":90,"b":90}' && J(dkHarita({ depOnbirId: [{ id: 'x' }, { id: 'y' }] }, 'dep')) === '{"x":90,"y":90}');
     t('dkHarita: kayıt hiç yoksa ya da maç boşsa boş harita (çökmez)', J(dkHarita({}, 'ev')) === '{}' && J(dkHarita(null, 'dep')) === '{}' && J(dkHarita({ evDakika: 'x', evOnbirId: ['a'] }, 'ev')) === '{"a":90}');
     t('dkHarita: ev ve deplasman ayrı okunur', J(dkHarita({ evDakika: { a: 10 }, depDakika: { b: 20 } }, 'dep')) === '{"b":20}');
 
-    /* ---- sentetik lig ---- */
+     
     const GOL = { G: [2, 0], B: [1, 1], M: [0, 1] };
     const mkW = (res, oynar, ek) => {
       const kadro = Array.from({ length: 16 }, (_, i) => ({ id: 'sy' + i, ad: 'Oyuncu ' + i, mevki: i === 15 ? 'KL' : 'OS', yas: 26, reyting: 90 - i }));
@@ -88,7 +84,7 @@ export function soyunmaSinamasi() {
     };
     const kadroSil = (L, id) => { L.takimlar[0].kadro = L.takimlar[0].kadro.filter(o => o.id !== id); };
 
-    /* ---- neden ---- */
+     
     const oyn = (id, mi) => !(id === 'sy13' || id === 'sy14') && !(id === 'sy12' && mi > 1) && !(id === 'sy11' && mi > 2);
     const N = mkW('MMBMG', oyn), o = id => N.takimlar[0].kadro.find(x => x.id === id);
     G.sy5 = nit(15, 10, 10); G.sy7 = nit(11, 10, 10); G.sy8 = nit(10, 10, 10); G.sy6 = nit(10, 10, 10);
@@ -107,15 +103,15 @@ export function soyunmaSinamasi() {
     t('neden: sıra 15 ve aşağısı için süre sorunu yok (sy14 → moral 50 null, moral 40 moral)', neden(N, o('sy14'), 50) === null && neden(N, o('sy14'), 40).kod === 'moral');
     const NK = mkW('MMBMG', oyn); NK.takimlar[0].kadro[13].mevki = 'KL';
     t('neden: kaleci için süre sorunu yok (yedek kaleci sure sayılmaz)', neden(NK, NK.takimlar[0].kadro[13], 50) === null);
-    /* 22 Ara (K-043): sakat/cezalı kaçırılan maç (EksikId) süre payına girmez. sy5: 3 maç eksik, döndüğü 2 maçta oynadı; sy6: 1 maç eksik, kalan 4 maçta oynamadı;
-       sy7: 1 maç eksik, kalan 4 maçın 2sinde oynadı; sy8: 5 maçın 5inde eksik (sakatlıktan yeni döndü, kalanHafta 0) */
+    
+
     const NE = mkW('MMBMG', (id, mi) => !(id === 'sy5' && mi < 3) && id !== 'sy6' && !(id === 'sy7' && mi < 3) && id !== 'sy8'); NE.sonuclar.forEach((m, mi) => { m.evEksikId = ['sy8', ...(mi === 0 ? ['sy5', 'sy6', 'sy7'] : mi < 3 ? ['sy5'] : [])]; });
     const oe = id => NE.takimlar[0].kadro.find(x => x.id === id);
-    t('neden (K-043): sakatken kaçırdığı 3 maç sayılmaz — döndüğü 2 maçta oynayan sure değil; 5 maçın 5inde eksik olan da sure değil (oynayabileceği maç 3ten az)', neden(NE, oe('sy5'), 50) === null && neden(NE, oe('sy8'), 50) === null, J([neden(NE, oe('sy5'), 50), neden(NE, oe('sy8'), 50)]));
-    t('neden (K-043): 1 maç eksik + kalan 4 maçta hiç oynamayan sure (sayılar son 5 takım maçından: oyn 0, mac 5); kalan 4 maçın 2sinde oynayan sure değil (eskiden 2/5 sure)', J(neden(NE, oe('sy6'), 50)) === '{"kod":"sure","oyn":0,"mac":5}' && neden(NE, oe('sy7'), 50) === null, J([neden(NE, oe('sy6'), 50), neden(NE, oe('sy7'), 50)]));
-    t('neden (K-043): eksik kaydı olmayan eski maç sayılır (alan yoksa davranış değişmez)', J(neden(N, o('sy12'), 50)) === '{"kod":"sure","oyn":2,"mac":5}');
+    t('neden: sakatken kaçırdığı 3 maç sayılmaz — döndüğü 2 maçta oynayan sure değil; 5 maçın 5inde eksik olan da sure değil (oynayabileceği maç 3ten az)', neden(NE, oe('sy5'), 50) === null && neden(NE, oe('sy8'), 50) === null, J([neden(NE, oe('sy5'), 50), neden(NE, oe('sy8'), 50)]));
+    t('neden: 1 maç eksik + kalan 4 maçta hiç oynamayan sure (sayılar son 5 takım maçından: oyn 0, mac 5); kalan 4 maçın 2sinde oynayan sure değil (eskiden 2/5 sure)', J(neden(NE, oe('sy6'), 50)) === '{"kod":"sure","oyn":0,"mac":5}' && neden(NE, oe('sy7'), 50) === null, J([neden(NE, oe('sy6'), 50), neden(NE, oe('sy7'), 50)]));
+    t('neden: eksik kaydı olmayan eski maç sayılır (alan yoksa davranış değişmez)', J(neden(N, o('sy12'), 50)) === '{"kod":"sure","oyn":2,"mac":5}');
 
-    /* ---- hiyerarsi ---- */
+     
     const ham = (i, ad, yas, reyt) => ({ id: 'sy' + ad, ad: 'Oyuncu ' + ad, mevki: 'OS', yas, reyting: reyt });
     const mkH = (oynayan) => {
       const kadro = [ham(0, 'a', 30, 70), ham(0, 'b', 33, 65), ham(0, 'c', 20, 60), ham(0, 'd', 40, 80), ham(0, 'e', 25, 55), ham(0, 'f', 18, 50), ham(0, 'g', 18, 51), ham(0, 'h', 18, 49)];
@@ -145,7 +141,7 @@ export function soyunmaSinamasi() {
     t('seçilmiş kaptan kadrodan gittiyse otomatik kaptana dönülür; hak yine de 1 kayıtlı kalır', hiyerarsi(KG).kaptan === 'sya' && hiyerarsi(KG).secili === false && hiyerarsi(KG).hak === 1);
     t('kaptanYap: benim takımım yoksa reddeder, çökmez', kaptanYap({ takimlar: [] }, 'a').tamam === false);
 
-    /* ---- haftayiIsle: basamaklar ---- */
+     
     const gun = (L, h, moral, sor) => { L.oynananHafta = h; return haftayiIsle(L, id => (moral && id in moral ? moral[id] : 70), sor); };
     t('haftayiIsle: benim takımım yoksa boş döner', J(haftayiIsle({ takimlar: [] }, () => 70, true)) === '{"istek":null,"yeni":[]}');
     const W = mkW('MMBMM'), DW = () => W.soyunma;

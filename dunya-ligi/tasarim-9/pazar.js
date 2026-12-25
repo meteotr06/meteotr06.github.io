@@ -1,46 +1,44 @@
-/* TRANSFER — Seçenek 1 "Yayın Gecesi" (22 Ara, tasarim-9). Oda: yayın bandı (transfer dönemi) + kasa satırı, nereden (Ligde / Dünyada / Takip / Söylentiler),
-   piyasa listesi (güç, değer, yaş, bedel sırası; mevki süzgeci sayılı), seçili oyuncunun kartı (masaüstünde yanda, telefonda alttan) ve kartta "Kadronda aynı mevki" kıyası.
-   Görüşme masası (Sor → Kulüp → Oyuncu → İmza), gelen teklif ve açık artırma tasarim-7 kurallarıyla sürer. Bütün sayılar ve kurallar motorundur (motor-asil.js pazar); oda sayı uydurmaz.
-   Eski oda: _eski/pazar.js.tasarim7. Değişikliklerin listesi: _kurulum/pazar.md */
-import { HAT, K, MEVKI_AD, OYUNCU, S, deger, esc, kaydet, kisaAd, siradaki, tr1, ulke } from './motor.js';
-import * as M from './motor.js';
-import { IK } from './cizim.js';
-import { arma, forma, klMi, numara } from './gorsel.js';
-import { esBul } from './kars.js';
-import { $, $$, E, EY, adBoy, bildir, canlandir, dil, foto, gucYaz, sayfaAc, sayfaKapat, soyad, titre, ui, yak, yasYaz } from './ekran.js';
-import { kukreme, tik } from './ses.js';
-import { aramaAnahtari } from '../js/arama.js'; /* arama anahtarı: oyunun tek kapısı (I/ı, aksan); yalnız saf işlev alınır */
+
+
+import { HAT, K, MEVKI_AD, OYUNCU, S, deger, esc, kaydet, kisaAd, siradaki, tr1, ulke } from './motor.js?v=95791071350724';
+import * as M from './motor.js?v=95791071350724';
+import { IK } from './cizim.js?v=95791071350724';
+import { arma, forma, klMi, numara } from './gorsel.js?v=95791071350724';
+import { esBul } from './kars.js?v=95791071350724';
+import { $, $$, E, EY, adBoy, bildir, canlandir, dil, foto, gucYaz, sayfaAc, sayfaKapat, soyad, titre, ui, yak, yasYaz } from './ekran.js?v=95791071350724';
+import { kukreme, tik } from './ses.js?v=95791071350724';
+import { aramaAnahtari } from '../js/arama.js?v=95791071350724';  
 
 const P = M.pazar, para = v => P.para(v), DEPO = 'dl7-pazar-v1', TAKIP = 'dl7-takip-v1';
 const SUZ0 = { q: '', kaynak: 'lig', hat: '', yas: 0, enCok: 0, sirala: 'guc' };
 const KAYNAK = [['lig', 'Ligde'], ['dunya', 'Dünyada'], ['takip', 'Takip'], ['soy', 'Söylentiler']];
 const HATLAR = [['', 'Hepsi'], ['KL', 'Kaleci'], ['DEF', 'Defans'], ['OS', 'Orta saha'], ['HUC', 'Forvet']], YASLAR = [[21, '21 ve altı'], [25, '25 ve altı'], [30, '30 ve altı']];
 const SIRALA = [['guc', 'Güç', 'Güçlüden zayıfa'], ['deger', 'Değer', 'Piyasa değeri yüksekten düşüğe'], ['yas', 'Yaş', 'Gençten yaşlıya'], ['fiyat', 'Ucuz', 'Bugünkü bedeli ucuzdan pahalıya']];
-/* motorun bildiği sıralar (pazar.liste): değer sırası odada yapılır; bilinmeyen sıra adı motora GİTMEZ (karşılaştırıcısız sort modülü düşürür) */
+ 
 const MOTOR_SIRA = { guc: 'guc', deger: 'guc', yas: 'yas', fiyat: 'fiyat' };
 const kaynakVar = k => KAYNAK.some(([a]) => a === k) && (k !== 'soy' || !!M.onizle);
 let sz = { ...SUZ0 }, adet = 40, sec = null;
-try { Object.assign(sz, JSON.parse(localStorage.getItem(DEPO)) || {}); } catch { /* ilk açılış */ }
+try { Object.assign(sz, JSON.parse(localStorage.getItem(DEPO)) || {}); } catch {   }
 if (!kaynakVar(sz.kaynak)) sz.kaynak = 'lig';
 if (!MOTOR_SIRA[sz.sirala]) sz.sirala = 'guc';
 if (!HATLAR.some(([a]) => a === sz.hat)) sz.hat = '';
 if (!YASLAR.some(([a]) => a === +sz.yas)) sz.yas = 0;
 sz.enCok = sz.enCok ? 1 : 0; sz.q = String(sz.q || '');
 
-/* ---------- küçük yardımcılar ---------- */
+ 
 const genis = () => matchMedia('(min-width: 1000px)').matches;
 const SIM_TAKIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg>';
-const armaK = ki => arma(ki, 's1-forma-k').replace(/alt="[^"]*"/, 'alt=""'); /* takım kimliği = forma resmi; adı yanında yazılı, ekran okuyucu iki kez okumasın */
+const armaK = ki => arma(ki, 's1-forma-k').replace(/alt="[^"]*"/, 'alt=""');  
 const ligde = p => OYUNCU.has(p.id), benim = p => ligde(p) && p.ki === S.biz;
-const fiyatOf = p => (!ligde(p) ? P.bedel(p) : benim(p) ? null : P.fiyat(p)); /* motorun iki fiyatı: ligdeki oyuncu bugünkü bedel, lig dışı oyuncu serbest alış bedeli */
+const fiyatOf = p => (!ligde(p) ? P.bedel(p) : benim(p) ? null : P.fiyat(p));  
 const kulupAd = p => (ligde(p) ? K[p.ki].ad : p.kulup && p.kulup !== 'Serbest' ? p.kulup : 'Kulübü yok');
-const degerYaz = p => (p.deger ? yak(deger(p.deger), !!p.reytingTahmini, 'değer') : '—'); /* gücü tahmini oyuncunun değeri de tahmindir (veri notu) */
-const gucD = p => `${p.reytingTahmini ? '≈' : ''}${p.reyting}`; /* düz metin (bildirim) */
+const degerYaz = p => (p.deger ? yak(deger(p.deger), !!p.reytingTahmini, 'değer') : '—');  
+const gucD = p => `${p.reytingTahmini ? '≈' : ''}${p.reyting}`;  
 const mevkiAd = p => MEVKI_AD[p.mevki] || p.mevki;
 const buyukBas = s => String(s).replace(/^./, c => c.toLocaleUpperCase('tr-TR'));
 const kapaliMetin = d => buyukBas(String(d.metin || '').replace('Transfer dönemi kapalı: ', ''));
 
-/* ---------- TAKİP LİSTESİ (22 Ara): kalıcı. Kariyerin kimliğiyle (S.tohum) ayrı anahtarda; yeni kariyerde boş başlar. Motorun kayıt dosyası değişmez ---------- */
+ 
 const takipOku = () => { try { const o = JSON.parse(localStorage.getItem(TAKIP)); return o && o.no === S.tohum && Array.isArray(o.L) ? o.L.filter(x => x && x.id) : []; } catch { return []; } };
 const takipte = id => takipOku().some(x => x.id === id);
 EY.pztakip = id => {
@@ -51,7 +49,7 @@ EY.pztakip = id => {
   listeYaz(); kartTazele();
 };
 
-/* ---------- piyasa verisi: motorun listesi (pazar.liste); mevki sayıları aynı listenin satırları sayılarak ---------- */
+ 
 const KIYAS = { guc: (a, b) => b.p.reyting - a.p.reyting || a.p.yas - b.p.yas, yas: (a, b) => a.p.yas - b.p.yas || b.p.reyting - a.p.reyting, fiyat: (a, b) => (a.fiyat ?? 1e9) - (b.fiyat ?? 1e9) || b.p.reyting - a.p.reyting, deger: (a, b) => (b.p.deger || 0) - (a.p.deger || 0) || b.p.reyting - a.p.reyting };
 const sirala = (L, k = sz.sirala) => L.slice().sort((a, b) => KIYAS[k](a, b) || (a.p.id < b.p.id ? -1 : 1));
 let dunyaSoz = null;
@@ -73,21 +71,19 @@ function veriAl() {
   let L = sz.hat ? T.filter(x => HAT[x.p.mevki] === sz.hat) : T; if (sz.sirala === 'deger') L = sirala(L, 'deger');
   return { dn, say, L };
 }
-/* LİGDE ARAMA (22 Ara düzeltme): motorun araması (pazar.liste q) oyuncunun GERÇEK hayattaki kulübüne bakar. Ligde listenin kulübü oyundaki kulüptür:
-   "Arsenal" yazınca oyunda Beşiktaş ve Atlético’da oynayan 2 oyuncu geliyor, oyundaki Arsenal’in 18 oyuncusu gelmiyordu (ölçüldü).
-   Ligde süzgeç burada: ad + OYUNDAKİ kulüp, aynı anahtar kapısıyla; birden çok sözcükte hepsi geçmeli (motorla aynı kural).
-   Dünyada sütun "Gerçek kulübü" yazar: orada motorun araması doğrudur ve ona gider. */
+
+
 const ARA_AN = new Map();
 const aramaMetni = p => { const ham = `${p.ad} ${K[p.ki]?.ad || ''}`, a = ARA_AN.get(p.id); if (a && a[0] === ham) return a[1]; const m = aramaAnahtari(ham); ARA_AN.set(p.id, [ham, m]); return m; };
 function ligAra(q) { const parca = aramaAnahtari(q).split(/\s+/).filter(Boolean); if (!parca.length) return null; return p => { const m = aramaMetni(p); return parca.every(x => m.includes(x)); }; }
 
-/* ---------- oda ---------- */
+ 
 const satir = (x, TK, i) => {
   const p = x.p, on = p.id === sec, kl = kulupAd(p), m = esc(mevkiAd(p));
   return `<button class="tp-s${on ? ' sec' : ''}" data-e="pzsec:${esc(p.id)}" aria-pressed="${on}"${i < 10 ? ` style="--i:${i}"` : ''}>${foto(p, 's1-yuz')}<span class="tp-ad"><b lang="${dil(p)}">${esc(p.ad)}${TK.has(p.id) ? `<i class="tp-tk" title="Takipte">${SIM_TAKIP}<span class="s1-gizli">, takipte</span></i>` : ''}</b><small class="tp-m">${m} · ${esc(ulke(p.ulke))}</small><small class="tp-t">${m} · ${yasYaz(p)} yaş · ${esc(kl)}</small></span><span class="tp-kl">${x.ki != null ? armaK(x.ki) : ''}<span>${esc(kl)}</span></span><span class="tp-yas">${yasYaz(p)}</span><strong class="tp-g">${gucYaz(p)}</strong><span class="tp-d">${degerYaz(p)}</span><em class="tp-b">${x.fiyat == null ? 'Kadronda' : para(x.fiyat)}</em></button>`;
 };
-/* 22 Ara akşam (Opus, kullanıcı: "çok karışık"): telefonda satırda TEK fiyat (oyundaki bedel, ₺M); gerçek piyasa değeri (€) yalnız "Değer" sıralamasında
-   ikinci satır olarak görünür (sıralanan sayı görünsün), kartta her zaman. Masaüstünde iki ayrı sütun aynen kalır. Ölçüm: _olcum-22ara/karisiklik/pazar_fiyat_olc.py */
+
+
 const basSatir = v => `<div class="tp-th" aria-hidden="true"><span></span><span>Oyuncu</span><span class="tp-kl">${v.dn ? 'Gerçek kulübü' : 'Kulüp'}</span><span class="tp-yas">Yaş</span><span class="tp-g">Güç</span><span class="tp-d">Değer</span><span class="tp-b">Bedel</span><span class="tp-bd">${sz.sirala === 'deger' ? 'Bedel · değer' : 'Bedel'}</span></div>`;
 const yokSat = t => `<div class="tp-yok"><span><b>${esc(t.ad)}</b><small>Artık piyasada değil: ligden ve dünya listesinden çıktı.</small></span><button class="s1-dugme ikincil kucuk" data-e="pztakip:${esc(t.id)}">Takipten çıkar</button></div>`;
 function listeHtml(v) {
@@ -109,7 +105,7 @@ const yasHtml = () => `<span class="tp-et" aria-hidden="true">Yaş</span>${YASLA
 const kaynakHtml = () => `<div class="ikili tp-kaynak" role="group" aria-label="Nereden">${KAYNAK.filter(([k]) => kaynakVar(k)).map(([k, a]) => `<button data-e="pzsuz:kaynak:${k}" aria-pressed="${sz.kaynak === k}">${a}${k === 'takip' ? (n => (n ? `<i class="tp-n">${n}</i>` : ''))(takipOku().length) : ''}</button>`).join('')}</div>`;
 const surenler = () => E.pazarKarar().map(E.kuyrukSat).join('');
 const kasaYaz = () => { const s = P.sinir(), g = P.gecmis().length; return `<p class="tp-kasa-s"><span>Kasa</span><b data-say="">${para(P.kasa())}</b></p><p class="tp-kasa-s"><span>Kadro</span><b>${s.simdi}/${s.toplam}</b></p>${(() => { const f = M.taraftarOzet ? M.taraftarOzet() : null; return f ? `<p class="tp-kasa-s" title="Taraftar ilgisi arttıkça forma satışı artar"><span>Taraftar</span><b>${Math.round(f.v)}<small>/100</small></b></p>` : ''; })()}${g ? `<button class="s1-dugme ikincil kucuk" data-e="pzgecmis">Transferlerin<i class="tp-n">${g}</i></button>` : ''}`; };
-/* TRANSFER DÖNEMİ: kulüpler arası transfer yalnız yaz ve ara dönemde; serbest oyuncu her zaman (16 Ara). Bandın ikinci yarısı */
+ 
 function bantHtml() {
   const d = P.donem(); let alt;
   if (d.acik && !d.tur) alt = '<span>Serbest oyuncu her zaman alınır</span>';
@@ -128,24 +124,24 @@ export function pazarOda() {
         <p class="s1-dipnot tp-dip"><span>Değer avro (€): Transfermarkt açık verisi, oyun günceller.</span><span>Bedel ve kasa oyunun parası ₺M (milyon lira): ikisi birbirine çevrilmez.</span>${P.donem().acik ? '' : '<span>Dönem kapalıyken yalnız lig dışındaki oyuncular alınır.</span>'}</p></section></div>
       <div class="tp-sag"><div class="tp-kasa" id="pzK">${kasaYaz()}</div><aside class="s1-panel koyu tp-kart" id="pzKart" aria-label="Seçili oyuncu">${kart}</aside></div></div></div>`;
 }
-/* süzgeç değişince yalnız liste parçaları yeniden yazılır: arama kutusu yerinde kalır (yazarken odak kaçmaz) */
+ 
 function listeYaz() {
   const o = $('.oda-pazar'); if (!o) return; const v = veriAl(), od = document.activeElement?.closest?.('.oda-pazar [data-e]')?.dataset.e;
   o.dataset.kaynak = sz.kaynak;
   [['#pzKy', kaynakHtml()], ['#pzA', sayHtml(v)], ['#pzT', suzDugme(v)], ['#pzR', siraHtml(v)], ['#pzM', mevkiHtml(v)], ['#pzY', yasHtml()], ['#pzL', listeHtml(v)]].forEach(([s, h]) => { const el = $(s); if (el) el.innerHTML = h; });
   if (od) $$('.oda-pazar [data-e]').find(b => b.dataset.e === od)?.focus({ preventScroll: true });
-  /* masaüstünde kart listedeki bir oyuncuyu göstersin: seçili oyuncu süzgeçten düştüyse ilk satır seçilir */
+   
   const ids = $$('#pzL .tp-s').map(b => b.dataset.e.slice(6));
   if (genis() && ids.length && !ids.includes(sec)) { sec = ids[0]; kartYaz(); secIsaretle(); }
 }
-const suzKaydet = () => { adet = 40; try { localStorage.setItem(DEPO, JSON.stringify(sz)); } catch { /* yer yok: süzgeç hatırlanmaz */ } listeYaz(); const l = $('#pzL'); if (l) l.scrollTop = 0; };
+const suzKaydet = () => { adet = 40; try { localStorage.setItem(DEPO, JSON.stringify(sz)); } catch {   } listeYaz(); const l = $('#pzL'); if (l) l.scrollTop = 0; };
 EY.pzsuz = x => {
   const [ad, v] = x.split(':');
   if (ad === 'yas') sz.yas = +sz.yas === +v ? 0 : +v; else if (ad === 'kaynak') sz.kaynak = kaynakVar(v) ? v : 'lig'; else if (ad === 'hat') sz.hat = HATLAR.some(([a]) => a === v) ? v : ''; else if (ad === 'sirala') sz.sirala = MOTOR_SIRA[v] ? v : 'guc'; else return;
   tik(700); suzKaydet();
 };
 EY.pzyeter = () => { sz.enCok = sz.enCok ? 0 : 1; tik(700); suzKaydet(); };
-/* telefonda mevki ve yaş süzgeci bir düğmenin arkasında: liste ilk ekranda görünsün. Masaüstünde düğme yok, süzgeç hep açık */
+ 
 let suzAc = false;
 const suzSay = () => (sz.hat ? 1 : 0) + (sz.yas ? 1 : 0) + (sz.enCok ? 1 : 0);
 function suzDugme(v) { if (!v.say) return ''; const n = suzSay(); return `<button class="s1-dugme ikincil kucuk" data-e="pzsuzac" aria-expanded="${suzAc}" aria-controls="pzM pzY">${suzAc ? 'Süzgeci kapat' : 'Süzgeç'}${n ? `<i class="tp-n">${n}</i>` : ''}</button>`; }
@@ -153,14 +149,14 @@ EY.pzsuzac = () => { suzAc = !suzAc; tik(600); const o = $('.oda-pazar'); if (!o
 EY.pzdaha = () => { adet += 70; listeYaz(); };
 let bek = 0; document.addEventListener('input', e => { if (e.target.id === 'pzQ') { clearTimeout(bek); bek = setTimeout(() => { sz.q = e.target.value; suzKaydet(); }, 130); } else if (e.target.id === 'pzN') nakitYaz(+e.target.value); });
 EY.pazar = q => { sayfaKapat(); if (q) sz = { ...SUZ0, hat: q }; E.odaAc('pazar', ui.oda === 'pazar'); };
-/* geçmiş: eskiden odanın altındaki pano; şimdi kasa satırındaki "Transferlerin" düğmesi */
+ 
 const gecmisSat = x => `<li><span>${x.hafta + 1}. hafta</span><b>${x.alinan.length ? `${x.alinan.map(esc).join(', ')} geldi` : ''}${x.alinan.length && x.verilen.length ? ', ' : ''}${x.verilen.length ? `${x.verilen.map(esc).join(', ')} gitti` : ''}</b><em>${x.tutar ? para(x.tutar) : ''}</em>${x.artirma ? `<small>Açık artırma · ${para(x.alis)} ödendi${x.verilen.length ? ', bırakılanın satışı düşüldü' : ''}</small>` : ''}</li>`;
 EY.pzgecmis = () => { const L = P.gecmis(); sayfaAc(`<button class="kapat" data-e="kapat" aria-label="Kapat">${IK.kapat}</button><div class="sy-bas"><h2>Transferlerin</h2></div><div class="sy-ic">${L.length ? `<ul class="tp-gec">${L.map(gecmisSat).join('')}</ul><p class="dip">Son ${L.length} işlem.</p>` : '<p class="dip">Henüz transfer yapmadın.</p>'}</div>`, 'tp-gecmis'); tik(700); };
 
-/* ---------- SEÇİLİ OYUNCU KARTI: masaüstünde listenin yanında, telefonda alttan açılan sayfa ---------- */
-/* 22 Ara (K-037): "Özellikler" çubukları (Hız, Hücum, Orta saha, Savunma, Kalecilik) karttan kalktı. Değerler mevki ve güçten türeyen kalıp, gerçek veri değil
-   (dünya havuzunda, saha oyuncusunda mevki içinde güçle R² 0,77-0,94, artık sapma yaklaşık 2 puan; kalecide Kalecilik = güç). Oyuncu kartındaki 22 Ara kararıyla aynı (kadro.js: şablon çubuklar kartta yok) */
-/* KADRONDA AYNI MEVKİ (Seçenek 3’ten): bizim kadrodaki aynı mevki (yoksa aynı bölge) güçten sıralı; aday, gelirse gireceği sıraya yerleşir */
+ 
+
+
+ 
 function ayniHtml(p, ben) {
   const kd = K[S.biz].kadro.filter(q => q.id !== p.id), tam = kd.filter(q => q.mevki === p.mevki), L = (tam.length ? tam : kd.filter(q => HAT[q.mevki] === HAT[p.mevki])).sort((a, b) => b.reyting - a.reyting || a.yas - b.yas);
   const bas = tam.length ? 'Kadronda aynı mevki' : `Kadronda ${mevkiAd(p).toLocaleLowerCase('tr-TR')} yok · aynı bölge`;
@@ -202,8 +198,8 @@ const kartTazele = () => { kartYaz(); secIsaretle(); const s = $('#sayfa'); if (
 EY.pzsec = id => { sec = id; tik(600); secIsaretle(); if (genis() && $('#pzKart')) { kartYaz(); canlandir($('#pzKart .tp-k'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240 }); } else kartAc(id); };
 EY.pzkars = id => { const tel = !genis(); E.kars(id, tel ? () => kartAc(id) : () => sayfaKapat()); };
 
-/* ---------- görüşme masası ---------- */
-let m = null; /* {id, birak, nakit, talep, son: kulübün son cevabı, kart: Set, soz, zam, bitti} */
+ 
+let m = null;  
 const pn = (baslik, ic, cls = '') => `<section class="ms-b ${cls}"><h3>${baslik}</h3>${ic}</section>`;
 const serbestMi = p => !OYUNCU.has(p.id), secim = () => ({ oyuncuId: m.id, verilenId: m.birak ? [m.birak] : [], nakit: m.nakit });
 const adimlar = (L, no) => `<ol class="ms-a">${L.map((a, i) => `<li class="${i < no ? 'ok' : i === no ? 'su' : ''}" ${i === no ? 'aria-current="step"' : ''}><i>${i < no ? IK.tamam : i + 1}</i>${a}</li>`).join('')}</ol>`;
@@ -217,11 +213,11 @@ EY.masa = (id, b, e) => {
   const bk = P.bekleyen(); if (bk && bk.t.istenen[0]?.id === id) m.birak = bk.t.verilen[0]?.id || null;
   if (!serbestMi(p)) sor(); cizM(); tik(700);
 };
-/* Sor: kulübün açılış isteği; gideni değiştirince yeniden sorulur. Süren görüşme kaldığı yerden */
+ 
 function sor() { const a = P.acik(secim()), r = a ? null : P.ilkIstek(secim()); m.son = a; m.sorun = a ? '' : r.tamam ? '' : r.sebep; m.talep = a ? a.talep : r.tamam ? r.talep : null; m.enCok = enCokNakit(); m.nakit = m.talep == null ? 0 : uz(Math.max(0, Math.min(m.enCok, m.talep * .9))); }
 
-/* iki değer: piyasa değeri (veri, €) ve oyunun bedeli (motor, ₺M). Bedel YALNIZ güçten hesaplanır (js/ekonomi.js fiyat: 2^((güç−taban)/kat)); yaşa bağlı değil.
-   Lig dışı oyuncunun bedeli serbest alış bedelidir (P.bedel): kartta, listede ve aşağıdaki "Ödeme"de ödenen sayı budur (22 Ara: burada P.fiyat yazıyordu, aynı sayfada iki ayrı bedel çıkıyordu) */
+
+
 function degerler(p) {
   const [a, b] = P.katki(p, m.birak ? [m.birak] : []), y1 = v => Math.round(v * 10) / 10, f = Math.round((y1(b) - y1(a)) * 10) / 10, dis = serbestMi(p);
   return `<dl class="ms-d"><div><dt>Piyasa değeri</dt><dd>${degerYaz(p)}</dd><small>${(g => (g.length ? `${g.at(-1).h}. hafta tahmini` : 'sezon başı tahmini'))(M.degerGecmisi(p.id))}</small></div><div><dt>${dis ? 'Alış bedeli' : 'Bugünkü bedeli'}</dt><dd>${para(dis ? P.bedel(p) : P.fiyat(p))}</dd><small>${dis ? 'oyun parası: güce göre, lig dışından alış' : 'oyun parası: güce göre'}</small></div><div><dt>En iyi 11’imize katkısı</dt><dd class="${f > 0 ? 'iyi' : f < 0 ? 'kotu' : ''}">${f > 0 ? '+' : f < 0 ? '−' : ''}${tr1(Math.abs(f))}</dd><small>taban güç ${tr1(a)} → ${tr1(b)}</small></div></dl>${(q => (q ? `<button class="ms-kr" data-e="mskars">${IK.takas}<span>${esc(kisaAd(q.ad))} ile karşılaştır</span>${IK.sag}</button>` : ''))(esBul(p))}`;
@@ -253,8 +249,8 @@ function oyuncuB(b) {
     ${s.maas ? `<h3>Haftalık maaşı</h3><div class="ikili ms-m" role="group" aria-label="Haftalık maaş">${s.maas.map(x => `<button data-e="mszam:${x.z}" aria-pressed="${m.zam === x.z}">${M.maasYaz(x.tutar)}</button>`).join('')}</div>` : ''}
     ${s.soz ? `<button class="dg-oto" data-e="mssoz" role="switch" aria-checked="${m.soz}"><span><b>İlk 11 sözü ver</b><small>${esc(s.soz)}</small></span><i></i></button>` : ''}`;
 }
-/* 22 Ara SÖZLEŞME SÜRESİ (P8, ARASTIRMA-22ARA/sozlesme-suresi-imza.md): imzada bitiş yazı seçilir. Seçenekler, maaş ve yüzde motorun imzaSecenekleri'nden
-   (önizleme = imzadan sonra ödenen; tek kapı). Dokunulmazsa oyuncunun istediği süre: bugünkü sonuç birebir */
+
+
 const sureSec = (id, sc) => (sc.secenek.some(x => x.son === m.sure[id]) ? m.sure[id] : sc.istenen);
 function sureB(id, sc, ad) {
   if (!sc || !sc.secenek.length) return ''; const v = sureSec(id, sc), x = sc.secenek.find(q => q.son === v), d = v - sc.istenen, yz = Math.round(Math.abs(x.carpan - 1) * 100);
@@ -288,7 +284,7 @@ EY.mskart = k => { if (m.kart.has(k)) m.kart.delete(k); else if (m.kart.size < 2
 EY.mszam = z => { m.zam = +z; tik(700); cizM(); }; EY.mssure = v => { const [id, son] = String(v).split('|'); m.sure[id] = +son; tik(700); cizM(); }; EY.mssoz = () => { m.soz = !m.soz; tik(700); cizM(); };
 const son = (baslik, metin, iyi, dugme) => `<div class="ms-son ${iyi ? 'iyi' : 'kotu'}"><i>${iyi ? IK.tamam : IK.kapat}</i><h2>${esc(baslik)}</h2><p>${esc(metin)}</p>${dugme || ''}</div>`;
 const bitir = (b, t, iyi, d) => { m.bitti = son(b, t, iyi, d || `<button class="hap" data-e="kapat">Tamam</button>`); m.basa = true; cizM(); canlandir($('.ms-son i'), [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420 }); odaTazele(); };
-/* bir işlemden sonra odanın değişen parçaları: kararlar, açık artırma, kasa, liste, seçili kart */
+ 
 const odaTazele = () => {
   if (ui.oda === 'pazar' && $('.oda-pazar')) { [['#pzS', surenler()], ['#pzArt', artKart()], ['#pzK', kasaYaz()]].forEach(([s, h]) => { const el = $(s); if (el) el.innerHTML = h; }); listeYaz(); kartYaz(); }
   else E.ciz(false);
@@ -303,12 +299,12 @@ EY.msteklif = () => {
 };
 EY.mskabul = () => { m.nakit = Math.min(m.enCok, Math.ceil(m.talep * 100) / 100); EY.msteklif(); };
 EY.msikna = () => { const r = P.ikna({ kartlar: [...m.kart], rolSozu: m.soz, maasZammi: m.zam }); titre(14); m.hata = ''; if (r.adim === 'hata') { m.hata = r.sebep; if (r.bitti) bitir('Anlaşma bozuldu', r.sebep, false); else cizM(); } else if (r.adim === 'olmadi') bitir('İkna olmadı', `${r.sebep} Gelecek hafta yeniden deneyebilirsin.`, false); else { m.hata = r.sebep; m.basa = true; cizM(); odaTazele(); } };
-/* tribünün sözleri: her sayı imzadan sonraki kayıttan. En çok üçü görünür, ilk uyan önce gelir */
+ 
 export function tribunSoz(p, kt, c) {
   const kd = K[S.biz].kadro, L = [], s = kd.filter(q => q.reyting > p.reyting).length + 1, ay = [...OYUNCU.values()].filter(q => q.mevki === p.mevki), ls = ay.filter(q => q.reyting > p.reyting).length + 1, es = kd.filter(q => q.id !== p.id && HAT[q.mevki] === HAT[p.mevki]).sort((a, b) => b.reyting - a.reyting)[0], g = P.gecmis().filter(x => x.alinan.length && x.tutar > 0), n = siradaki(), y1 = v => Math.round(v * 10) / 10, ad = esc(kisaAd(p.ad));
   if (s === 1 && kd.filter(q => q.reyting === p.reyting).length === 1) L.push(`Kadronun en güçlüsü artık ${ad}: ${gucYaz(p)}.`);
   if (ls <= 5 && ay.length > 10) L.push(`Ligde ${ay.length} ${esc(mevkiAd(p).toLocaleLowerCase('tr-TR'))} var, ${ls === 1 ? 'hiçbiri ondan güçlü değil' : `yalnız ${ls - 1} tanesi ondan güçlü`}.`);
-  if (y1(kt[1]) > y1(kt[0])) L.push(`En iyi 11’imizin taban gücü ${tr1(kt[0])} iken ${tr1(kt[1])} oldu.`); /* 22 Ara: Kadro’daki anlık “İlk 11 gücü” ile aynı adı taşımasın (denetim takım-gücü #5) */
+  if (y1(kt[1]) > y1(kt[0])) L.push(`En iyi 11’imizin taban gücü ${tr1(kt[0])} iken ${tr1(kt[1])} oldu.`);  
   if (c && c.tutar > 0 && g.length > 1 && g.every(x => x === c || x.tutar < c.tutar)) L.push(`${para(c.tutar)} verdik, bu sezonun en pahalı transferimiz.`);
   if (es && es.reyting < p.reyting) L.push(`Bu bölgede en iyimiz ${esc(kisaAd(es.ad))} ${gucYaz(es)} idi, ${ad} ${gucYaz(p)}.`);
   if (p.yas <= 21) L.push(`Daha ${yasYaz(p)} yaşında, yıllarca izleriz.`); else if (p.yas >= 33) L.push(`${yasYaz(p)} yaşında; tecrübesine ihtiyacımız vardı.`);
@@ -316,8 +312,8 @@ export function tribunSoz(p, kt, c) {
   L.push(`Kadromuz ${kd.length} kişi oldu.`); return L.slice(0, 3);
 }
 const TRIB = ['Kuzey tribünü', 'Güney tribünü', 'Numaralı tribün'];
-/* imza: sırtında adıyla yeni forması. İlk 11’i güçlendiren transferde tam ekran (sezonda en çok beş), ötekilerde tek satır.
-   Zemin: odanın künyeli gerçek fotoğrafı (var(--s1-foto)); künyesiz eski basın odası resmi (gercek/mekan) kullanılmaz (22 Ara) */
+
+
 function hosgeldin(id, kt) {
   const p = OYUNCU.get(id), c = P.gecmis()[0], say_ = S.imzaSay && S.imzaSay.sezon === S.sezon ? S.imzaSay.n : 0;
   if (!(kt && kt[1] - kt[0] > .049) || say_ >= 5) { sayfaKapat(); odaTazele(); bildir(`${kisaAd(p.ad)} kadroda`, `${mevkiAd(p)}, güç ${gucD(p)}. Kasan ${para(P.kasa())}.`); return; }
@@ -327,7 +323,7 @@ function hosgeldin(id, kt) {
   const goster = () => { cizM(); canlandir($('.gld-f'), [{ transform: 'translateY(26%) scale(.82) rotate(-5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620 }); canlandir($('.gld-y'), [{ transform: 'translateY(22px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, delay: 260 }); $$('.gld-t li').forEach((el, i) => canlandir(el, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 620 + i * 240 })); odaTazele(); };
   (E.imzaToren?.(p) || Promise.resolve()).catch(() => 0).then(goster);
 }
-/* dokununca hemen geçer */
+ 
 document.addEventListener('click', e => { if (!e.target.closest('#sayfa.geldi.acik .gld') || e.target.closest('button')) return; sayfaKapat(); });
 const katkiOnce = () => P.katki(P.bul(m.id), m.birak ? [m.birak] : []);
 EY.msimza = () => { const kt = katkiOnce(), r = P.imzala(bitisSecimi()); titre([14, 40, 22]); if (!r.tamam) { bitir('İmza atılamadı', r.sebep, false); return; } hosgeldin(m.id, kt); };
@@ -336,8 +332,8 @@ EY.msyer = id => { sayfaKapat(); ui.kadroKip = 'liste'; E.odaAc('kadro'); EY.oyu
 EY.mskalk = () => { const b = P.bekleyen(), bu = b && b.t.istenen[0].id === m.id, vardi = m.son || bu; if (bu) P.vazgec(); sayfaKapat(); if (vardi) bildir('Masadan kalktın', 'Para harcanmadı.'); odaTazele(); };
 E.pazarSuz = () => sz;
 
-/* ---------- gelen teklif: rakip kulüp bizim oyuncumuzu istiyor. Aynı oyuncunun teklifleri tek sayfada yan yana ---------- */
-let gt = null; /* {id: oyuncumuz, ac: pazarlığı açık teklif no, ist, son} */
+ 
+let gt = null;  
 const kalanYaz = n => (n > 1 ? `${n} hafta geçerli` : 'bu hafta son');
 const teklifler = id => P.gelen.liste().filter(x => x.Y.id === id).sort((a, b) => b.nakit - a.nakit || a.no - b.no), kiOf = t => K.findIndex(k => k.id === t.id);
 function gelenKart(x) {
@@ -366,7 +362,7 @@ EY.gtkabul = no => {
   if (r.imza) { sayfaKapat(); bildir(`${ad} satıldı`, `Kasana ${para(n)} girdi.`); odaTazele(); return; } odaTazele(); EY.masa(r.istenen);
 };
 document.addEventListener('input', e => { if (e.target.id !== 'gtI' || !gt) return; gt.ist = +e.target.value; const r = e.target; r.style.setProperty('--v', ((gt.ist - +r.min) / Math.max(.01, +r.max - +r.min)).toFixed(3)); $('#gtN').textContent = para(gt.ist); const b = $('[data-e^="gtgonder:"]'); if (b) b.disabled = !(gt.ist > +r.min); });
-/* tek karar kuyruğu: transferden gelen kararlar. Aynı oyuncunun teklifleri tek satır. Kulüpler tam adıyla (kısaltma yok) */
+ 
 E.pazarKarar = () => {
   if (!P || !M.KOPRU || S.asama === 'canli') return []; const L = [], b = P.bekleyen(), G = new Map();
   if (b && b.t.istenen[0]) { const p = b.t.istenen[0]; L.push({ e: 'masa:' + p.id, ik: 'transfer', b: `${K[p.ki].ad} ile anlaştın`, alt: `${kisaAd(p.ad)} ${b.adim === 'oyuncu' ? 'ikna bekliyor' : 'imza bekliyor'}, bu hafta sonuna kadar`, et: 'Karar', son: 1, dg: b.adim === 'oyuncu' ? 'İkna et' : 'İmzaya git' }); }
@@ -376,8 +372,8 @@ E.pazarKarar = () => {
 };
 export const pazarAcik = !!P;
 
-/* ---------- AÇIK ARTIRMA (16 Ara): haftada bir serbest oyuncu. Kurallar js/artirma.js (kaynaklı): 30 sn, son 10 sn'de gelen teklif sayacı 10 sn'ye çeker,
-   asgari artış %5 (en az 0,1). Kazanan serbest alım kapısından geçer. Sayfayı kapatırsan artırma yapay kulüpler arasında biter (en yüksek teklif geri alınmaz). */
+
+
 const AT = () => P.artirma;
 function artKart() {
   const z = AT().lot(), bas = (alt, d = '') => `<section class="s1-panel tp-art"><div class="tp-art-y"><b><span class="tp-art-e">Açık artırma</span></b><small>${alt}</small></div>${d}</section>`;
@@ -408,7 +404,7 @@ function artCanli() {
 }
 function artTik() {
   if (!AT().canli()) { clearInterval(ar?.t); return; }
-  if (!$('#sayfa').classList.contains('acik') || !$('#arF')) { clearInterval(ar.t); artBitti(AT().bitir(true), false); return; } /* sayfa kapandı: yapay kulüpler bitirir */
+  if (!$('#sayfa').classList.contains('acik') || !$('#arF')) { clearInterval(ar.t); artBitti(AT().bitir(true), false); return; }  
   const now = performance.now(); if (now >= ar.yz) { ar.yz = now + 900 + Math.random() * 1700; if (AT().yapay()) tik(520); }
   const d = AT().durum(); if (!d) return;
   if (d.bitti) { clearInterval(ar.t); artBitti(AT().bitir(false), true); return; }

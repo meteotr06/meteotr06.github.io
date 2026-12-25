@@ -1,13 +1,6 @@
-/* AÇIK ARTIRMA — yerel motor (16 Ara 2026). Kullanıcı isteği: "çevrimiçi + transfer + AÇIK ARTIRMA" (#61, 211, 234).
-   Kurallar kaynaklı (ARASTIRMA-ARAYUZ-14ARA/S3-TRANSFER-ACIK-ARTIRMA-15ARA.md, sayfalar açılarak okundu):
-   - Sayaç 30 sn (ESPN 30, Yahoo 20, Ottoneu 15).
-   - Son 10 sn içinde gelen teklif sayacı 10 sn'ye çeker; 10 sn'den fazla kala gelen dokunmaz (ESPN, Yahoo, Sleeper üçü de aynı).
-   - Azami teklif = kalan kasa − (boş kadro yeri × asgari tutar) (Yahoo): oyuncu kadrosunu dolduramayacak kadar harcayamaz.
-   - Satıcıdan %5 kesinti (FUT Transfer Market).
-   - Yapay kulüpler vekil teklif verir: gizli tavanına kadar her seferinde asgari artışla (Drafty "Auto Bid").
-   ÖNERİ (kaynaksız, bizim seçimimiz): asgari artış = max(0,1 milyon, fiyatın %5'i); tutarlar 0,1 milyon adımla.
-   Saf modül: zaman dışarıdan verilir (saniye), rastgelelik tohumdan; aynı girdi aynı sonucu verir. Kasa/kadro işlemi burada YAPILMAZ. */
-import { tohumla, uretec } from './simulasyon.js?v=1797972897';
+
+
+import { tohumla, uretec } from './simulasyon.js?v=95791071350724';
 
 export const ARTIRMA = Object.freeze({ sure: 30, uzatma: 10, artisOran: 0.05, artisEnAz: 0.1, vergi: 0.05, yerAsgari: 0.1 });
 const yuv = x => Math.round(x * 10) / 10;
@@ -40,13 +33,13 @@ export function kapat(a, zaman, A = ARTIRMA) {
   return a.sonuc;
 }
 
-/* yapay kulübün gizli tavanı: değer × [0,75 … 1,25) × ihtiyaç; tohum + kulüp + oyuncudan, aynı girdi aynı tavan */
+ 
 export function yapayTavan(deger, kulupId, oyuncuId, tohum, ihtiyac = 1) {
   const r = uretec(tohumla(['artirma', tohum, kulupId, oyuncuId].join('|')));
   return yuv((Number(deger) || 0) * (0.75 + 0.5 * r()) * ihtiyac);
 }
 
-/* bir yapay tur: lider olmayan, sonraki asgari tutarı tavanına ve kasasına sığan kulüplerden tavanı en yüksek olan teklif verir */
+ 
 export function yapayTur(a, rakipler, zaman, A = ARTIRMA) {
   const en = sonrakiEnAz(a, A);
   const aday = rakipler.filter(r => r.kulup !== a.lider && r.kulup !== a.satici && en <= Math.min(r.tavan, r.azami ?? Infinity))
@@ -55,7 +48,7 @@ export function yapayTur(a, rakipler, zaman, A = ARTIRMA) {
   return teklifVer(a, { kulup: aday.kulup, tutar: en, zaman, azami: aday.azami ?? null }, A).tamam ? aday.kulup : null;
 }
 
-/* kullanıcı katılmıyorsa: yapay turlar biter, sayaç dolar, kapanır. Her tur 1 sn sayılır (sonlu: her teklif fiyatı ≥0,1 artırır) */
+ 
 export function yapayCoz(a, rakipler, zaman = 0, A = ARTIRMA) {
   let z = zaman;
   while (!a.kapali && yapayTur(a, rakipler, z, A)) z += 1;

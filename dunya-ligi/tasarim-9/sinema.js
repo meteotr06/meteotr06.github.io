@@ -1,38 +1,29 @@
-/* SİNEMA — gerçek stat fotoğrafının içinde yürüyen kamera. Fotoğraf basit bir 3B kabuğa (tünelin duvarları, çim düzlemi, uzak tribün) yansıtılır; sanal kamera onun içinde ilerler, bu yüzden yakındaki çim uzaktaki tribünden hızlı akar.
-   YALNIZ GÖRÜNÜŞ: hiçbir sonuç buradan okunmaz. WebGL2 yoksa ya da hareket azaltılmışsa sahne hiç açılmaz, maç doğrudan başlar. */
-import { $, az } from './ekran.js';
 
-/* ---------- fotoğrafların çekim bilgisi (görüntüden ölçüldü, birim: görüntü pikseli; çim yüksekliği g, kameranın zemine uzaklığıdır) ---------- */
+
+import { $, az } from './ekran.js?v=95791071350724';
+
+ 
 export const CEKIM = {
-  /* 22 Ara akşam (Opus): maç girişi tüneli GERÇEK fotoğraf (gercek-s1/mekan, The Tunnel of Hope, Udit Kapoor, CC BY-SA 4.0); yapay tünelin sayıları _eski/tunel-gercek-22ara/sinema.js içinde.
-     Ölçüldü (masa karesi): zemin raylarının kesişimi = kaçış noktası (900, 575); açıklık (ışık) 762-1070 × 440-768; kesit: ray eğimlerinden a/g 0,81 (sol 0,76 sağ 0,86: kamera biraz solda, model simetrik), tavan t/g 0,70 (açıklığın üst kenarı).
-     Telefon karesi aynı fotoğrafın 1,352 katı (kaydırma 585, -125). Varsayım: göz yüksekliği g 1,45 m; f 1450 = kemer aralığı ~0,75 m (ışığa kadar 12 kemer, tünel ~11 m).
-     cik: oyuncunun ışığa girdiği uzaklık · yan: oyuncu sırasının yana açıklığı (tünel 2,3 m) · oz: oyuncuların ek uzaklığı (dar açılı telefon karesinde yakın oyuncu ekranı kaplamasın) · ky: yürüyüş sonunda bakış (açıklık ortada kalsın) · yum: ağzın kenar geçişi (gerçek karede ışık kumaşa yumuşak taşar; yapay tünelde 1,2 keskin çerçeve) · isik: çıkış ışığı kazancı (sis zaten parlak, 0,55 düz beyaza patlatıyordu) */
+  
+
   genis: { b: [1920, 1200], f: 1450, c: [900, 575], a: 1.171, g: 1.45, t: 1.015, uzak: 30, gok: 0, kn: [0, 0], q: [800, 440, 1040, 440, 1070, 476, 1070, 745, 1070, 768, 762, 768, 762, 745, 766, 476], cik: 9.4, yan: .55, oz: .5, ky: .027, yum: 22, isik: .22 },
   dik: { b: [900, 1950], f: 1960, c: [426, 947], a: 1.171, g: 1.45, t: 1.015, uzak: 30, gok: 0, kn: [0, 0], q: [291, 764, 615, 764, 656, 813, 656, 1176, 656, 1207, 240, 1207, 240, 1176, 245, 813], cik: 10.2, yan: .42, oz: 1.5, ky: .027, yum: 30, isik: .22 },
   saha: { b: [1672, 941], f: 1420, c: [836, 592], a: 0, g: .9, t: 0, uzak: 106.5, q: new Array(16).fill(0) },
 };
 
-/* ---------- kare profili (22 Ara): saha fotoğrafına bağlı sayılar, birim: fotoğraf pikseli ----------
-   Gölgelendiriciye derlemede sabit olarak yazılır, her profilin kendi programı olur. Profil, dokuya verilen resmin adresinden seçilir (sahneKur doku) ve yalnız saha çekiminde kullanılır:
-   tünel ile profili olmayan her resim VARSAYILAN programla çizilir. VARSAYILAN = eski yapay karenin (gercek/gece-stadi.webp) elle konmuş sayıları; ürettiği metin eski gölgelendiriciyle bayt bayt aynıdır.
-   isik: iki projektörün merkezi · cati: çatı çizgisi, [bitiş x, baş y, son y] parçaları (ilki x=0 noktasından başlar, sonuncusu kenarın ötesine uzar); üstü akşam göğüyle boyanır, altı boyanmaz
-   gok: gök renginin turuncuya vardığı satır · flas: tribünde flaş ve ışık bölgesi { y: [üst, tam başı, tam sonu, alt], x: [baş, tam başı] } · mesale: ilk meşalenin x i, sıranın orta y si (aralık 133 piksel)
-   duman: meşale dumanının bölgesi { y: [baş, tam başı, tam sonu, son], x: [baş, tam başı] } · cim: yakın çim dokusunun örneklendiği çizgisiz dikdörtgen [x, y, en, boy]
-   Çim başına bağlı sayılar (596, 560, 300/760, -500) iki karede aynıdır: CEKIM.saha dikişi 604. satır, Dortmund karesinde ölçülen çim başı 605. satır.
-   Dortmund sayıları karenin kendisinden ölçüldü (projektör: doymuş piksel öbeklerinin ağırlık merkezi; çatı: gök eşiğini ilk aşan satır, temiz sütunlarda üç pencerede RANSAC doğrusu;
-   parçalar kesişimde birleşir; tribün: koltuk bandı ile pano bandı; çim örneği: beyaz çizgi maskesinden 32 piksel uzak dikdörtgen): _olcum/arka-plan/dortmund_kare_olc.py → dortmund-kare-olcum.json (profil) */
+
+
 const VARSAYILAN = { isik: [[789, 309], [1599, 86]], cati: [[767, 415, 415], [1535, 407, 322], [1672, 322, 164]], gok: 440, flas: { y: [395, 470, 560, 598], x: [560, 980] }, mesale: [700, 486], duman: { y: [150, 430, 540, 620], x: [430, 760] }, cim: [760, 742, 360, 170] };
 export const KARE = {
   'gercek/gece-stadi.webp': VARSAYILAN,
   'gercek-s1/gece-stadi-dortmund.webp': { isik: [[404, 261], [1246, 263]], cati: [[131, 218, 248], [1522, 248, 243], [1672, 243, 203]], gok: 273, flas: { y: [272, 347, 540, 578], x: [0, 1] }, mesale: [590, 495], duman: { y: [159, 439, 549, 629], x: [320, 650] }, cim: [864, 756, 360, 170] },
 };
 const sy = v => Number.isInteger(v) ? v + '.' : String(v), catiYaz = C => C.map(([x, a, b], i) => { const o = i ? C[i - 1][0] : 0, y = a === b ? sy(a) : `mix(${sy(a)},${sy(b)},${o ? `(q.x-${sy(o)})` : 'q.x'}/${sy(x - o)})`; return i < C.length - 1 ? `q.x<${sy(x)}?${y}:` : y; }).join('');
-/* resim → profil: iki adres de sayfanın adresine göre çözülür (ekran.js kunyeAd gibi); tuval ya da profili olmayan resim null döner */
+ 
 let KAREYOL = null; const yolAdi = u => decodeURI(new URL(String(u), document.baseURI).pathname);
 const kareProfili = kay => { const a = kay && (kay.currentSrc || kay.src); if (!a) return null; try { KAREYOL ||= new Map(Object.entries(KARE).map(([y, p]) => [yolAdi(y), p])); return KAREYOL.get(yolAdi(a)) || null; } catch { return null; } };
 
-/* ---------- gölgelendirici ---------- */
+ 
 const ZEM_V = `#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 const zemF = P => { const F = P.flas, D = P.duman; return `#version 300 es
@@ -90,7 +81,7 @@ export const yumus = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a
 export const kar = (a, b, t) => a + (b - a) * t;
 export const cikis = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
-/* tuval: sahneyi her karede kuran işlevle çalışır. Yavaş cihazda çözünürlük kendiliğinden düşer, hız düşmez */
+ 
 export function sahneKur(cv) {
   const g = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!g) throw new Error('sinema: webgl2 yok');
   const Z = derle(g, ZEM_V, zemF(VARSAYILAN)), N = derle(g, NES_V, NES_F), dok = new Map(), zp = new Map([[VARSAYILAN, Z]]), kp = new Map(), tam = g.createBuffer(), ag = g.createBuffer(), ix = g.createBuffer(); let olcek = Math.min(window.devicePixelRatio || 1, 1.6), yavas = 0, W = 0, H = 0, son = 0; const kareler = [];
@@ -101,10 +92,10 @@ export function sahneKur(cv) {
   const boy = () => { const w = Math.max(2, Math.round(cv.clientWidth * olcek)), h = Math.max(2, Math.round(cv.clientHeight * olcek)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } W = w; H = h; };
   return {
     doku, kareler, get olcek() { return olcek; }, get oran() { return cv.clientWidth / Math.max(1, cv.clientHeight); },
-    /* o: {cekim, resim, kam:[x,y,z], odak (en başına), kay:[x,y], yat, t, poz, net, bul, yagmur, sis, flas, aksam, tribun, cikis} · L: nesneler, uzaktan yakına sıralanır */
+     
     ciz(o, L = []) {
       const simdi = performance.now(), fark = simdi - son; son = simdi; if (fark < 400) { kareler.push(fark); yavas = fark > 24 ? yavas + 1 : Math.max(0, yavas - .5); if (yavas > 7 && olcek > .5) { olcek *= .75; yavas = 0; } } boy(); g.viewport(0, 0, W, H); const c = CEKIM[o.cekim], F = o.odak * W, lens = [F, o.kay[0], o.kay[1], o.yat || 0];
-      g.disable(g.BLEND); const z = o.cekim === 'saha' ? zp.get(kp.get(o.resim)) || Z : Z; g.useProgram(z.p); g.bindBuffer(g.ARRAY_BUFFER, tam); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.bindTexture(g.TEXTURE_2D, dok.get(o.resim)); const u = z.u; g.uniform2f(u.R, W, H); g.uniform2f(u.B, ...c.b); g.uniform3f(u.C, ...o.kam); g.uniform4f(u.L, ...lens); g.uniform4f(u.K, c.f, c.c[0], c.c[1], o.cekim === 'saha' ? 0 : 1); g.uniform4f(u.G, c.a, c.g, c.t, c.uzak); g.uniform2fv(u.Q, c.q); g.uniform3f(u.Y, c.gok || 0, ...(c.kn || [0, 0])); g.uniform2f(u.E, c.yum ?? 1.2, c.isik ?? .55); /* 22 Ara akşam: tünel ağzı kenar yumuşaklığı (foto pikseli) ve çıkış ışığı kazancı profilden; yapay tünelin değerleri varsayılan */
+      g.disable(g.BLEND); const z = o.cekim === 'saha' ? zp.get(kp.get(o.resim)) || Z : Z; g.useProgram(z.p); g.bindBuffer(g.ARRAY_BUFFER, tam); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.bindTexture(g.TEXTURE_2D, dok.get(o.resim)); const u = z.u; g.uniform2f(u.R, W, H); g.uniform2f(u.B, ...c.b); g.uniform3f(u.C, ...o.kam); g.uniform4f(u.L, ...lens); g.uniform4f(u.K, c.f, c.c[0], c.c[1], o.cekim === 'saha' ? 0 : 1); g.uniform4f(u.G, c.a, c.g, c.t, c.uzak); g.uniform2fv(u.Q, c.q); g.uniform3f(u.Y, c.gok || 0, ...(c.kn || [0, 0])); g.uniform2f(u.E, c.yum ?? 1.2, c.isik ?? .55);  
       g.uniform3f(u.H, o.yagmur || 0, o.sis || 0, o.flas ?? 1); g.uniform3f(u.I, o.aksam || 0, o.tribun || 0, o.cikis || 0); g.uniform4f(u.D, ...(o.mesale || [0, 0, 0, 0])); g.uniform4f(u.Z, o.t, o.poz ?? 1, o.net || 8, o.bul ?? 2); g.drawArrays(g.TRIANGLES, 0, 3);
       if (!L.length) return; g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.useProgram(N.p); g.bindBuffer(g.ARRAY_BUFFER, ag); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ix); const n = N.u; g.uniform2f(n.R, W, H); g.uniform3f(n.C, ...o.kam); g.uniform4f(n.L, ...lens);
       for (const e of L.filter(e => e.sal > .003 && e.yer[2] - o.kam[2] > .3).sort((a, b) => b.yer[2] - a.yer[2])) {
@@ -112,26 +103,26 @@ export function sahneKur(cv) {
         g.uniform1i(n.Y, e.duz ? 2 : 0); g.bindTexture(g.TEXTURE_2D, dok.get(e.resim)); g.uniform4f(n.N, ...e.yer, e.en); g.uniform4f(n.M, e.boy, e.don || 0, e.yat || 0, o.t + (e.faz || 0)); g.uniform4f(n.W, ...(e.isik || [1, 1, 1]), ya); g.uniform4f(n.X, Math.min(5, Math.abs(1 / z - 1 / (o.net || 8)) * (o.bul ?? 2) * 1.7), 1 - Math.exp(-z * (.006 + .04 * (o.sis || 0))), e.arka || 0, o.poz ?? 1); g.drawElements(g.TRIANGLES, t.length, g.UNSIGNED_SHORT, 0);
       }
     },
-    /* dünyadaki nokta ekranda nerede (css pikseli) */
+     
     izdus(o, [x, y, z]) { const r = z - o.kam[2], F = o.odak * cv.clientWidth, a = ((x - o.kam[0]) / r - o.kay[0]) * F, b = ((y - o.kam[1]) / r - o.kay[1]) * F, c = Math.cos(o.yat || 0), s = Math.sin(o.yat || 0); return [cv.clientWidth / 2 + a * c - b * s, cv.clientHeight / 2 + a * s + b * c, F / r]; },
     bit() { g.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }
 
-/* sahne katmanı: tam ekran, dokununca geçer. kur(kat) → kare(t) işlevi; kare false dönünce biter */
+ 
 const im = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(s)); i.src = s; });
 const belle = new Map(); export const resim = s => { if (!belle.has(s)) belle.set(s, im(s)); return belle.get(s); };
-/* 22 Ara: aynı anda TEK sahne. Yeni sahne açılırken eskisi hemen kapanır. Ölçüldü: ilk kurulumdaki yıldız sahnesi sürerken maça çıkılınca iki #sinema üst üste biniyordu; eskisinin kapanışı window.__sinema'yı silip yenisini de düşürüyordu (maç önü hiç görünmüyordu) */
+ 
 let simdiki = null;
 export function oynat(cls, ad, html, hazirla) {
-  try { simdiki?.(true); } catch { /* eski sahne zaten kapandı */ }
+  try { simdiki?.(true); } catch {   }
   return new Promise(tamam => {
     const el = document.createElement('section'); el.id = 'sinema'; el.className = cls; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', ad); el.tabIndex = -1; el.innerHTML = `<canvas></canvas><i class="sn-b u"></i><i class="sn-b a"></i>${html}<button class="sn-gec">Geç</button>`; document.body.append(el); document.documentElement.classList.add('sinema-acik'); const once = document.activeElement; el.focus({ preventScroll: true });
-    let bitti = false, kr = 0, s = null, t0 = 0; const durma = [0, 0]; /* arka plana geçince sahnenin saati de durur */
-    const son = hemen => { if (bitti) return; bitti = true; if (simdiki === son) simdiki = null; cancelAnimationFrame(kr); document.removeEventListener('visibilitychange', gor); document.documentElement.classList.remove('sinema-acik'); const bit = () => { try { s?.bit(); } catch { /* bağlam zaten kapalı */ } el.remove(); }; if (hemen === true) bit(); else { const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' }); el.style.pointerEvents = 'none'; a.onfinish = bit; a.oncancel = bit; } try { once?.isConnected && once.focus({ preventScroll: true }); } catch { /* odak yok */ } if (window.__sinema?.son === son) window.__sinema = null; tamam(); }; simdiki = son;
+    let bitti = false, kr = 0, s = null, t0 = 0; const durma = [0, 0];  
+    const son = hemen => { if (bitti) return; bitti = true; if (simdiki === son) simdiki = null; cancelAnimationFrame(kr); document.removeEventListener('visibilitychange', gor); document.documentElement.classList.remove('sinema-acik'); const bit = () => { try { s?.bit(); } catch {   } el.remove(); }; if (hemen === true) bit(); else { const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' }); el.style.pointerEvents = 'none'; a.onfinish = bit; a.oncancel = bit; } try { once?.isConnected && once.focus({ preventScroll: true }); } catch {   } if (window.__sinema?.son === son) window.__sinema = null; tamam(); }; simdiki = son;
     const gor = () => { if (document.hidden) durma[0] = performance.now(); else if (durma[0]) { durma[1] += performance.now() - durma[0]; durma[0] = 0; } }; document.addEventListener('visibilitychange', gor);
     el.addEventListener('pointerdown', e => { e.preventDefault(); son(); }); el.addEventListener('keydown', e => { if (['Enter', ' ', 'Escape'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); son(); } });
-    const cok = e => { console.warn(e); son(); }, sure = setTimeout(() => { if (!t0) son(); }, 2500); /* görsel gecikirse maç bekletilmez */
+    const cok = e => { console.warn(e); son(); }, sure = setTimeout(() => { if (!t0) son(); }, 2500);  
     (async () => {
       s = sahneKur($('canvas', el)); const kare = await hazirla(el, s); if (bitti) return; clearTimeout(sure); t0 = performance.now(); el.classList.add('hazir');
       const z = { s, t: 0, dur: null, son }, don = () => { if (bitti) return; kr = requestAnimationFrame(don); if (document.hidden) return; try { const t = (z.dur ?? null) !== null ? z.dur : (performance.now() - t0 - durma[1]) / 1000; z.t = t; if (kare(t) === false) son(); } catch (e) { cok(e); } };

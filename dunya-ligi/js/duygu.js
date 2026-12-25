@@ -1,16 +1,16 @@
-// DUYGU — oyuncunun bugunku duygusu ve SEBEBI (Ö-44, kullanici 24 Kasim 2026: "psikoloji ve duygulara da gel").
-//
-// KURAL: duygu URETILMEZ, KAYITTAN okunur (moral defteri, mac olaylari, soz, sakatlik, ceza, kondisyon, karakter). Ayni kayit ayni duygu.
-// Her duygunun yaninda sebebi ve (varsa) yapilabilecek is yazar. Bu katman GUC DEGISTIRMEZ: guc etkisi moralde (moral.js) zaten var;
-// burada ikinci bir carpan olsaydi sayi iki kez sayilirdi. EKRAN METNINDE KESME YOK.
+ 
+ 
+ 
+ 
+ 
 
-import { oynayanlar } from './mac-oynayan.js?v=1797972897';
-import { karakter } from './kisilik.js?v=1797972897';
-import { sozDurumu } from './soz.js?v=1797972897';
-import { mevkiGrubu } from './veri.js?v=1797972897';
-import { rehavetBilgisi } from './moral.js?v=1797972897';
+import { oynayanlar } from './mac-oynayan.js?v=95791071350724';
+import { karakter } from './kisilik.js?v=95791071350724';
+import { sozDurumu } from './soz.js?v=95791071350724';
+import { mevkiGrubu } from './veri.js?v=95791071350724';
+import { rehavetBilgisi } from './moral.js?v=95791071350724';
 
-/* kod -> [ad, ton (iyi | orta | kotu), yuz] */
+ 
 export const DUYGULAR = {
   coskulu: ['Coşkulu', 'iyi', 'cosku'], ozguvenli: ['Özgüvenli', 'iyi', 'keyif'], neseli: ['Neşeli', 'iyi', 'keyif'], keyifli: ['Keyifli', 'iyi', 'keyif'],
   sakin: ['Sakin', 'orta', 'sakin'], alisiyor: ['Alışıyor', 'orta', 'sakin'], temkinli: ['Temkinli', 'orta', 'sakin'], sabirli: ['Sabırlı', 'orta', 'sakin'], yorgun: ['Yorgun', 'orta', 'yorgun'], rehavette: ['Rehavette', 'orta', 'sakin'],
@@ -18,7 +18,7 @@ export const DUYGULAR = {
   huzursuz: ['Huzursuz', 'kotu', 'kirgin'], kirgin: ['Kırgın', 'kotu', 'kirgin'], ofkeli: ['Öfkeli', 'kotu', 'ofke'], uzgun: ['Üzgün', 'kotu', 'uzgun'], durgun: ['Durgun', 'kotu', 'uzgun'],
 };
 
-/** Yuz simgesi (ozgun cizim, yuvarlak yuz + kas + goz + agiz). Renk: currentColor. */
+ 
 export function yuzSvg(yuz, boyut) {
   const A = { cosku: 'M7 13.5c1.2 3 8.8 3 10 0z', keyif: 'M8 14c1.6 2.2 6.4 2.2 8 0', sakin: 'M8.5 15h7', yorgun: 'M9 15.6c1.8-.8 4.2-.8 6 0', gergin: 'M8.5 15.5c1-1 2-1 3 0s2 1 3 0 1-.6 1.2-.8', kirgin: 'M8.5 16c1.6-1.8 5.4-1.8 7 0', ofke: 'M8.5 16.2c1.6-2 5.4-2 7 0', uzgun: 'M8.2 16.5c1.8-2.6 5.8-2.6 7.6 0' }[yuz] || 'M8.5 15h7';
   const K = { ofke: 'M7 7.6l3 1.6M17 7.6l-3 1.6', kirgin: 'M7 8.6l3-.8M17 8.6l-3-.8', uzgun: 'M7 9l3-1.4M17 9l-3-1.4', gergin: 'M7 7.8h3M14 7.8h3', cosku: 'M7 7.4c.8-.8 2.2-.8 3 0M14 7.4c.8-.8 2.2-.8 3 0' }[yuz] || '';
@@ -30,7 +30,7 @@ const kimlikler = x => Array.isArray(x) ? x.map(o => (o && o.id) || o) : null;
 const takimMaclari = (lig, id) => ((lig && lig.sonuclar) || []).filter(m => m && (m.ev === id || m.dep === id)).sort((a, b) => (Number(a.hafta) || 0) - (Number(b.hafta) || 0));
 const oynadiMi = (m, tid, oid) => { const l = m.evDakika ? oynayanlar(m, m.ev === tid ? 'ev' : 'dep') : kimlikler(m.ev === tid ? (m.evOnbirId || m.evOnbir) : (m.depOnbirId || m.depOnbir)); return l ? l.indexOf(oid) >= 0 : null; };
 
-/** Takim serisi: sondan geriye ayni sonucun uzunlugu {tur: 'G'|'B'|'M', n}. */
+ 
 export function seri(lig, tid) {
   const l = takimMaclari(lig, tid).map(m => { const b = m.ev === tid ? m.evGol : m.depGol, r = m.ev === tid ? m.depGol : m.evGol; return b > r ? 'G' : b === r ? 'B' : 'M'; });
   if (!l.length) return null;
@@ -38,7 +38,7 @@ export function seri(lig, tid) {
   return { tur: t, n };
 }
 
-/** Oynadigi son maclarda gol/asist: {golsuz: gol ve asist olmadan gecen ust uste OYNANAN mac, sonMacGol, sonMacHafta}. */
+ 
 export function katki(lig, tid, oid) {
   let golsuz = 0, sonMacGol = 0, sonMacHafta = null, say = true, ilk = true;
   for (const m of takimMaclari(lig, tid).reverse()) {
@@ -52,11 +52,8 @@ export function katki(lig, tid, oid) {
   return { golsuz, sonMacGol, sonMacHafta };
 }
 
-/**
- * Oyuncunun duygusu.
- * @param {object} y { durum: moral defteri satiri | null, sakatKalan, nuks, cezaMac, kondisyon, dinlenmeEsigi, kadroSirasi } — motorun kendi degerleri
- * @returns {{kod, ad, ton, yuz, siddet:1|2|3, nedenler:string[], oneri:string}}
- */
+
+
 export function duygu(lig, takim, oyuncu, kurallar, y) {
   const Y = y || {}, d = Y.durum || null, k = karakter(oyuncu), tid = takim && takim.id, s = [];
   const ekle = (onem, kod, neden, oneri) => s.push({ onem, kod, neden, oneri: oneri || '' });
@@ -84,7 +81,7 @@ export function duygu(lig, takim, oyuncu, kurallar, y) {
   const kh = Number(oyuncu.katildigiHafta), sz = !oyuncu.katildigiSezon || oyuncu.katildigiSezon === (lig && lig.sezon);
   if (Number.isFinite(kh) && kh > 0 && sz && (Number(lig && lig.oynananHafta) || 0) - kh < 3 && (Number(lig && lig.oynananHafta) || 0) >= kh - 1) ekle(48, 'alisiyor', 'Kulübe yeni katıldı (' + kh + '. hafta).', '');
   const m = d && Number.isFinite(Number(d.moral)) ? Number(d.moral) : null;
-  /* REHAVET (8 Ara 2026, kullanici karari): moral tatli noktayi asinca Keyifli degil Rehavette; sebep ve oneri yazar. Hesap moral.js rehavetBilgisi (gucCarpani ile ayni kapi). */
+   
   const rh = m !== null && !d.moralTemel ? rehavetBilgisi(d, kurallar) : null;
   if (rh && rh.rehavette) ekle(57, 'rehavette', 'Morali ' + Math.round(m) + ', tatlı noktası ' + String(rh.esik).replace('.', ',') + ': fazla rahat, gücü düşüyor.', 'Bir süre prim ve ödül verme; moral tatlı noktaya inince gücü geri gelir.');
   else if (m !== null && !d.moralTemel) { if (m >= 62) ekle(20, 'keyifli', 'Morali ' + Math.round(m) + '.', ''); else if (m < 45) ekle(46, 'durgun', 'Morali ' + Math.round(m) + '.', 'Kazanmak ve oynamak morali yükseltir.'); else ekle(10, 'sakin', 'Morali ' + Math.round(m) + '.', ''); }
@@ -97,7 +94,7 @@ export function duygu(lig, takim, oyuncu, kurallar, y) {
   return { kod: ana.kod, ad: D[0], ton: D[1], yuz: D[2], siddet: Math.max(1, Math.min(3, siddet)), nedenler: s.slice(0, 3).map(x => x.neden), oneri: ana.oneri };
 }
 
-/** Soyunma odasi: kadronun duygu dokumu. {baslik, ton, ortMoral|null, iyi, orta, kotu, oyuncular:[{oyuncu, duygu}]} (kotuler once). */
+ 
 export function takimHavasi(liste) {
   const l = (liste || []).filter(x => x && x.duygu), say = t => l.filter(x => x.duygu.ton === t).length;
   const iyi = say('iyi'), orta = say('orta'), kotu = say('kotu'), mo = l.map(x => x.moral).filter(x => Number.isFinite(x)), n = l.length;
@@ -108,7 +105,7 @@ export function takimHavasi(liste) {
   return { baslik, ton, ortMoral, iyi, orta, kotu, agir, oyuncular: l.slice().sort((a, b) => sira[a.duygu.ton] - sira[b.duygu.ton] || b.duygu.siddet - a.duygu.siddet || String(a.oyuncu.id).localeCompare(String(b.oyuncu.id))) };
 }
 
-/* ───────────────────────── SINAMA ───────────────────────── */
+ 
 export function duyguSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });

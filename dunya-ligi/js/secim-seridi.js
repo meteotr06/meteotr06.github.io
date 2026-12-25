@@ -1,10 +1,9 @@
-/* SECIM SERIDI (25 Kas 2026, kullanici: "bütün arayüzlerle oynayın"). Az secenekli acilir liste yerine secenekler gorunur durur: tek tik, acmaya gerek yok.
-   Dayanak: az secenekte acilir liste secenekleri saklar ve bir tik daha ister (NN/g, Baymard); bes-yedi secenege kadar gorunen secim.
-   ISLEV DEGISMEZ: <select> yerinde durur (kimlik, secenekler, change olayi); yalniz gorunmez olur ve yanina serit gelir. Kod select.value = x yazinca serit de degisir. */
+
+
 
 const DEGER = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
 
-/** @param {HTMLSelectElement} s  @param {{kisa?:Function, icerik?:Function, azami?:number, sinif?:string}} o  icerik: guvenli HTML doner (kacisi cagiran yapar) */
+ 
 export function secimSeridi(s, o = {}) {
   if (!s || s.dataset.serit) return null;
   const azami = o.azami || 7, serit = document.createElement('div');
@@ -50,10 +49,10 @@ export function secimSeridi(s, o = {}) {
   return { serit, tazele: isaretle };
 }
 
-/** Sayfadaki bilinen listeler. Kimlik -> secenek. Uzun listeler (lig, 15 oyuncu) BILEREK disarida: orada arama kutusu iyidir. */
+ 
 const KOD = x => x.value || 'Hepsi';
 export const SERIT_LISTESI = {
-  trGorunum: { sinif: 'ss-sekme' }, trRakip: { azami: 15 }, stMevki: { azami: 11, kisa: KOD, sinif: 'ss-kod' },   /* 28 Kas 2026: stSira cikti — 5 uzun secenek 3 satira yayilip 196 px tutuyordu (375 px), siralama acilir listede kalir */
+  trGorunum: { sinif: 'ss-sekme' }, trRakip: { azami: 15 }, stMevki: { azami: 11, kisa: KOD, sinif: 'ss-kod' },    
   dfMevki: {}, hazirlikRakip: { azami: 15 },
   kbTema: {}, kbYogunluk: {}, kbYayin: {}, kbGecis: {}, kbKip: {},
   formaKesim: {}, formaManset: {}, formaYaka: {}, aSekil: {}, aDesen: {}, aYildiz: { sinif: 'ss-kod' }, fYaka: {}, fArma: {},

@@ -1,14 +1,8 @@
-/* Dünya Ligi · tasarim-9 · Seçenek 1 "Yayın Gecesi" · MERKEZ ODASI — yalnız bu odanın ajanı yazar. s1-ortak.css’ten SONRA yüklenir; ortak sınıflar ve kurallar: _kurulum/KABUK.md
-   Düzen (masaüstü ≥ 1000 px, 900 px yükseklikte kaydırmasız): | Sıradaki maç (iki sütun) | Yapılacaklar (iki satır boyu) |  /  | Son maç | Puan durumu |
-   Telefon: tek sütun, sıra: maç, yapılacaklar (ilk 3 madde), son maç, puan durumu. Bütün seçiciler .oda-merkez (ya da kendi sayfası #sayfa.mk-sonmac-s) altında. */
-
-/* ================= YERLEŞİM ================= */
+ 
 .oda-merkez { padding: calc(var(--ust) + 12px) 12px 0; max-width: 1560px; margin: 0 auto; }
 .oda-merkez .mk-izgara { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-width: 720px; margin: 0 auto; }
 .oda-merkez .s1-panel { padding: 16px; }
 .oda-merkez [hidden] { display: none !important; }
-
-/* ================= SIRADAKİ MAÇ: ana odak, fotoğraf panelin içinden görünür ================= */
 .oda-merkez .mk-mac { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-width: 0;
   background: linear-gradient(180deg, rgba(5, 9, 22, .5) 0%, rgba(5, 9, 22, .34) 45%, rgba(5, 9, 22, .82) 100%); backdrop-filter: none; -webkit-backdrop-filter: none;
   border-color: rgba(190, 205, 235, .2); }
@@ -18,8 +12,6 @@
 .mk-yan b { color: var(--s1-yazi); }
 .mk-zaman { display: block; font-size: 15px; color: var(--s1-yazi2); }
 .mk-mac-ust .ms-h { margin: 8px 14px 8px auto; align-self: center; min-height: 44px; font-size: 15px; background: rgba(4, 7, 16, .72); border-color: var(--s1-cizgi); }
-
-/* iki taraf tek ızgarada (taraf kutusu display:contents): formalar aynı satırda aynı boyda, adlar / sıra / form satırları hizalı */
 .oda-merkez .mk-karsi { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto auto auto auto; align-items: start; justify-items: center; gap: 4px 6px;
   grid-column: auto; height: auto; perspective: none; padding: 10px 10px 0; text-align: center; }
 .mk-taraf { display: contents; }
@@ -34,8 +26,7 @@
 .mk-sira b { color: var(--s1-yazi); }
 .mk-taraf > .form { margin-top: 2px; }
 .mk-vs { grid-column: 2; grid-row: 1; align-self: center; font: 800 28px/1 var(--s1-baslik); color: var(--s1-yazi3); letter-spacing: .04em; padding: 0 2px; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
-
-.mk-guc { display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; align-items: center; gap: 2px 12px; padding: 8px 16px 0; }   /* 68 px: "≈ 64,9" sığar (tahmini güç, 22 Ara düzeltme) */
+.mk-guc { display: grid; grid-template-columns: 68px minmax(0, 1fr) 68px; align-items: center; gap: 2px 12px; padding: 8px 16px 0; }    
 .mk-guc small { grid-column: 1 / -1; text-align: center; font-size: 15px; color: var(--s1-yazi2); letter-spacing: .02em; }
 .mk-guc b { font: 800 24px/1 var(--s1-baslik); }
 .mk-guc b { white-space: nowrap; }
@@ -49,8 +40,6 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-eylem .s1-dugme { flex: 1 1 140px; max-width: 230px; padding: 0 14px; white-space: nowrap; }
 .mk-eylem .s1-dugme svg { width: 20px; height: 20px; }
 .mk-bitti .mk-karsi { padding-bottom: 6px; }
-
-/* ================= YAPILACAKLAR ================= */
 .oda-merkez .mk-yap { display: flex; flex-direction: column; min-width: 0; }
 .mk-yap .s1-panel-bas { margin-bottom: 12px; flex-wrap: nowrap; }
 .mk-yap-l { list-style: none; margin: 0 -4px; padding: 0 4px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
@@ -58,8 +47,6 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-daha { margin-top: 10px; width: 100%; flex: none; }
 .oda-merkez .karsila { margin: 0 0 10px; flex: none; border-color: rgba(242, 193, 78, .32); background: rgba(242, 193, 78, .06); }
 .oda-merkez .ks-d .s1-dugme { flex: 1; }
-
-/* karar kartı: kim, başlık, metin, seçenekler (seçince soyunma odası sonucu açılır: karar.js) */
 .mk-kr { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 12px; background: rgba(242, 193, 78, .07); border: 1px solid rgba(242, 193, 78, .32); }
 .mk-kr .gi { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--s1-r2); background: var(--s1-sari); color: var(--s1-sari-yazi); }
 .mk-kr .gi svg { width: 21px; height: 21px; }
@@ -70,16 +57,12 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-kr-sec { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .mk-kr-sec .s1-dugme { flex: 1 1 auto; max-width: 100%; white-space: normal; font-size: 17px; line-height: 1.15; padding: 6px 14px; }
 .mk-kr-sec .s1-dugme:hover { border-color: var(--s1-sari); }
-
-/* gündem satırları: ortak .gs (s1-ortak.css); ölçek: takım morali */
 .oda-merkez .mk-yap .gs { min-height: 60px; padding: 8px 12px; }
 .oda-merkez .gm { min-width: 0; }
 .oda-merkez .gm b, .oda-merkez .gm small { overflow-wrap: anywhere; }
 .oda-merkez .olcek { width: 64px; flex: none; }
 .oda-merkez .olcek b { font: 800 22px/1 var(--s1-baslik); display: block; text-align: right; }
 .oda-merkez .olcek i { display: block; height: 4px; margin-top: 5px; border-radius: 2px; background: linear-gradient(90deg, var(--s1-iyi) var(--d), rgba(255, 255, 255, .14) var(--d)); }
-
-/* ================= SON MAÇ ================= */
 .oda-merkez .mk-son { display: flex; flex-direction: column; min-width: 0; }
 .mk-son .s1-panel-bas { margin-bottom: 10px; }
 .mk-son-yan { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 15px; color: var(--s1-yazi2); }
@@ -87,8 +70,6 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-son-d:hover .mk-skor { box-shadow: 0 0 0 1px rgba(242, 193, 78, .6), 0 12px 26px rgba(0, 0, 0, .5); }
 .mk-son .bos { margin: 0 0 12px; }
 .mk-son > .s1-dugme { align-self: flex-start; }
-
-/* skor şeridi: sarı "maç sonu" kutusu + iki satır (takım rengi şeridi, maçta giyilen forma, tam ad, skor) */
 .mk-skor { display: flex; align-items: stretch; width: 100%; min-width: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 24px rgba(0, 0, 0, .45); transition: box-shadow .2s; }
 .mk-sk-d { flex: none; width: 56px; display: grid; place-items: center; padding: 4px; text-align: center; background: var(--s1-sari); color: var(--s1-sari-yazi);
   font: 800 16px/1.05 var(--s1-baslik); letter-spacing: .06em; text-transform: uppercase; }
@@ -96,11 +77,9 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-sk-s { display: grid; grid-template-columns: 32px minmax(0, 1fr) 48px; align-items: center; gap: 10px; min-height: 44px; padding-left: 10px; background: #0d1836; border-left: 4px solid var(--r, #888); }
 .mk-sk-s + .mk-sk-s { border-top: 1px solid rgba(255, 255, 255, .1); }
 .mk-sk-f { width: 30px; height: 35px; object-fit: contain; }
-.mk-sk-ad { padding: 4px 0; font: 800 22px/1.05 var(--s1-baslik); letter-spacing: .02em; color: var(--s1-yazi2); overflow-wrap: break-word; }   /* büyük harfe çevrilmez: Türkçe kuralı yabancı adı bozuyordu ("CİTY") */
+.mk-sk-ad { padding: 4px 0; font: 800 22px/1.05 var(--s1-baslik); letter-spacing: .02em; color: var(--s1-yazi2); overflow-wrap: break-word; }    
 .mk-sk-s.kazanan .mk-sk-ad { color: var(--s1-yazi); }
 .mk-sk-n { align-self: stretch; display: grid; place-items: center; background: #f2f4f9; color: var(--s1-koyu); font: 800 30px/1 var(--s1-baslik); }
-
-/* goller ve kırmızı kartlar: dakika sırasıyla */
 .mk-olay { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; min-height: 0; }
 .mk-olay li { display: grid; grid-template-columns: 46px 18px minmax(0, 1fr) 24px; align-items: center; gap: 8px; min-height: 32px; border-top: 1px solid var(--s1-cizgi2); font-size: 16px; color: var(--s1-yazi2); }
 .mk-dk { font: 800 19px/1 var(--s1-baslik); color: var(--s1-yazi2); }
@@ -109,8 +88,6 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-ol-ad { padding: 3px 0; line-height: 1.25; overflow-wrap: anywhere; }
 .mk-olay li.mk-biz .mk-ol-ad { color: var(--s1-yazi); font-weight: 700; }
 .mk-olay-daha, .mk-olay-yok { font-size: 14px; color: var(--s1-yazi3); }
-
-/* ================= PUAN DURUMU KESİTİ ================= */
 .oda-merkez .mk-tablo { min-width: 0; }
 .mk-tablo .s1-panel-bas { margin-bottom: 2px; }
 .mk-tablo .s1-panel-bas h2 { white-space: nowrap; }
@@ -127,8 +104,6 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-tablo .mk-pt-bos { margin: 8px 0 4px; font-size: 16px; line-height: 1.45; }
 .mk-tablo .mk-pt-bos b { color: var(--s1-yazi); }
 .mk-pt tr.mk-ara td { height: 16px; padding: 0; text-align: center; font-size: 14px; line-height: 1; color: var(--s1-yazi3); border-top: 1px dashed rgba(255, 255, 255, .12); }
-
-/* ================= MASAÜSTÜ (≥ 1000 px): ızgara ekranı doldurur, kaydırma yok (900 px yükseklikte ölçüldü) ================= */
 @media (min-width: 1000px) {
   .oda-merkez { padding: calc(var(--ust) + 16px) 24px 0; }
   .oda-merkez .mk-izgara { max-width: none; gap: 16px; height: max(720px, calc(100svh - var(--ust) - 16px - 44px));
@@ -140,11 +115,8 @@ html.az-hareket .mk-cubuk i { animation: none; }
   .oda-merkez .mk-tablo { grid-area: tab; }
   .oda-merkez .mk-gd { grid-area: gd; min-height: 0; }
   .mk-yap-l { flex: 0 1 auto; overflow: hidden; }
-  /* liste açık (22 Ara düzeltme): panel içinde kaydırma yok; merkez.js sigdir ızgarayı .mk-yap-acik yapar, iki satır kapalı hâldeki boylarında (--mk-r1, --mk-r2) kalır,
-     Yapılacaklar aşağı uzar, sayfa kayar (aşağıdaki ≥ 1280 px bloğu). Eski hali (overflow-y: auto) en alttaki maddeyi yarım bırakıyordu, çubuk koyu zeminde görünmüyordu */
   .mk-son-d { flex: 1 1 0; min-height: 0; }
   .mk-olay { flex: 1 1 0; overflow: hidden; }
-
   .oda-merkez .mk-karsi { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto auto; gap: 4px 12px; padding: 6px 28px 0; }
   .oda-merkez .mk-forma { height: 100%; min-height: 0; max-height: 190px; }
   .mk-ad { font-size: clamp(30px, 2.7vw, 44px); }
@@ -160,14 +132,11 @@ html.az-hareket .mk-cubuk i { animation: none; }
   .mk-yan { padding: 5px 4px; }
 }
 @media (min-width: 1280px) {
-  /* satırlar px (esnek satır yok): Yapılacaklar’ın taşan boyu ikinci satıra gider; Son maç ve Puan durumu kapalı hâldeki boylarında üstte kalır */
   .oda-merkez .mk-izgara.mk-yap-acik { height: auto; grid-template-rows: var(--mk-r1) auto; }
   .mk-izgara.mk-yap-acik .mk-son, .mk-izgara.mk-yap-acik .mk-tablo { align-self: start; height: var(--mk-r2); }
   .mk-izgara.mk-yap-acik .mk-yap { contain: none; }
   .mk-izgara.mk-yap-acik .mk-yap-l { flex: none; overflow: visible; }
 }
-/* 1000–1279 px: üç sütunda puan tablosu 290 px’e düşüyordu (adlar harf harf bölünüyordu, 1000x700 ölçümü). Burada iki sütun, sayfa kayar:
-   | sıradaki maç (tam genişlik) | / | yapılacaklar | son maç | / | yapılacaklar | puan durumu | */
 @media (min-width: 1000px) and (max-width: 1279px) {
   .oda-merkez .mk-izgara { height: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto; grid-template-areas: "mac mac" "yap son" "yap tab"; align-items: start; }
   .oda-merkez .mk-yap, .oda-merkez .mk-son { contain: none; }
@@ -176,8 +145,6 @@ html.az-hareket .mk-cubuk i { animation: none; }
   .oda-merkez .mk-forma { height: 150px; max-height: none; }
   .mk-sk-ad { font-size: 19px; }
 }
-
-/* ================= TELEFON (< 600 px) ================= */
 @media (max-width: 599px) {
   .mk-mac-ust .s1-etiket { font-size: 17px; padding: 8px 24px 8px 14px; }
   .mk-yan { font-size: 15px; flex-basis: 100%; padding: 6px 14px 0; }
@@ -191,16 +158,12 @@ html.az-hareket .mk-cubuk i { animation: none; }
   .mk-ad { font-size: 22px; }
   .mk-mac .form i { width: 22px; height: 22px; font-size: 14px; }
 }
-
-/* ================= SON MAÇ AYRINTISI (açılan sayfa) ================= */
 #sayfa.mk-sonmac-s .sy-bas small { display: block; margin-top: 6px; font-size: 15px; color: var(--s1-yazi2); }
 #sayfa.mk-sonmac-s .mk-skor-b { margin: 6px 0 8px; }
 #sayfa.mk-sonmac-s .mk-sy-iki { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 #sayfa.mk-sonmac-s .mk-sy-iki h3 { margin: 18px 0 6px; font-size: 16px; }
 #sayfa.mk-sonmac-s .olay-l li { font-size: 15px; }
 @media (max-width: 420px) { #sayfa.mk-sonmac-s .mk-sy-iki { grid-template-columns: 1fr; gap: 0; } }
-
-/* ================= GÜNDEM (22 Ara akşam): spor gazetesi gibi üç haber; büyük okunur başlık, küçük üst etiket, tek satır ayrıntı, solda gerçek görsel ================= */
 .mk-gd-l { list-style: none; margin: 0; padding: 0; }
 .mk-gd-l li + li { border-top: 1px solid var(--s1-cizgi2); }
 .mk-gd-l button { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 10px 4px; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -212,6 +175,4 @@ html.az-hareket .mk-cubuk i { animation: none; }
 .mk-gd-m small { font: 700 13px/1.2 var(--s1-baslik); letter-spacing: .08em; text-transform: uppercase; color: var(--s1-sari); }
 .mk-gd-m b { font-size: 17px; line-height: 1.3; color: var(--s1-yazi); font-weight: 700; }
 .mk-gd-m em { font-style: normal; font-size: 15px; line-height: 1.3; color: var(--s1-yazi2); }
-
-/* 22 Ara akşam: Gündem simgesi kulübün armasıysa (yerelde gerçek logo) dairenin içinde kare, biraz büyük */
 .mk-gd-r .mk-gd-g.logo { width: 42px; height: 42px; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }

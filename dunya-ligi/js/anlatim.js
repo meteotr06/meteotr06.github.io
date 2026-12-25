@@ -1,7 +1,7 @@
-// MAC ANLATIMI (24 Kasim 2026 gece) — cumleler 10 gorevli + bagimsiz denetmen dalgasindan (ICERIK-TASLAK-24KAS.json), mekanik
-// denetimden gecti: kesme yok, yer tutucuya ek yok, uydurma olay yok. Sayilar ve adlar MAC KAYDINDAN; ayni mac hep ayni cumle.
+ 
+ 
 
-import { uretec, tohumla } from './simulasyon.js?v=1797972897';
+import { uretec, tohumla } from './simulasyon.js?v=95791071350724';
 
 export const BANKA = {
   acilis: [
@@ -121,8 +121,8 @@ export const BANKA = {
     "Sarı kartı bulunan {oyuncu} bir kart daha görüp oyun dışı kaldı.",
     "{oyuncu} maçı ikinci sarıyla erken bitirdi, {takim} bir kişi azaldı.",
   ],
-  /* K-DL17 (28 Kas 2026): motor-2 degisiklik, penalti, ofsayt olaylari kayda girdi; ekran metni KESMESIZ. */
-  /* OLAY-KATALOGU-29KAS 1.4: degisikligin NEDENI kayitta var (motor2: 'kaleci atildi', 'sakat'); genel cumle yerine nedeni soyler. */
+   
+   
   degisiklikKaleci: [
     "{takim} kalecisiz kaldı: yedek kaleci {oyuncu} girdi, {cikan} oyundan çıkarıldı.",
     "Kırmızı kartın bedeli: {cikan} kenara geldi, eldivenleri {oyuncu} giydi.",
@@ -133,7 +133,7 @@ export const BANKA = {
     "{takim} zorunlu değişiklik yaptı: sakatlanan {cikan} yerine {oyuncu}.",
     "{dakika}. dakikada {cikan} sakatlandı ve çıktı, {oyuncu} oyunda.",
   ],
-  /* motor2.js:219 nedenleri: 'skoru koru' (onde, forvet olmayan girer), 'hucum' (geride, forvet girer), 'kartli' (sarili oyuncu cikar), 'devre arasi'. */
+   
   degisiklikSkor: [
     "{takim} skoru korumaya döndü: {cikan} çıktı, {oyuncu} girdi.",
     "{dakika}. dakika: önde olan {takim} savunmayı sağlamlaştırdı, {oyuncu} oyunda.",
@@ -181,7 +181,7 @@ export const BANKA = {
   ],
 };
 
-/** Golun grubu: kayittaki skordan (olaydan SONRAKI ev-dep) ve dakikadan. Oncelik: uzatma > son dakika > acilis/beraberlik/one gecme > azaltan/artiran. */
+ 
 export function golGrubu(o, mac) {
   const m = /^(\d+)-(\d+)$/.exec(String((o && o.skor) || ''));
   if (!m) return null;
@@ -200,11 +200,11 @@ const grupBul = (o, mac) => o.tur === 'gol' ? golGrubu(o, mac) : o.tur === 'firs
   : o.tur === 'kirmizi' ? (o.ikinciSari ? 'ikinciSari' : 'kirmizi')
   : o.tur === 'degisiklik' ? (o.oyuncu ? (NEDEN_GRUBU[o.neden] || 'degisiklik') : (o.cikan ? 'cikis' : null)) : o.tur === 'penalti' ? 'penalti' : o.tur === 'ofsayt' ? 'ofsayt' : null;
 
-/* G-057 SEZON DESTESI (25 Kas 2026, OLCULDU 12 sezon): her mac bagimsiz karildigi icin kullanici bir onceki macinin cumlelerinin %36sini yeniden okuyordu, en cok
-   gorulen cumle sezonda 11 kez cikiyordu. Kullanicinin maclarinda deste sezon boyunca TEKTIR ve hafta hafta kaldigi yerden dondurulur (adim = macta beklenen kullanim). */
+
+
 const ADIM = { sari: 4, firsat: 3, degisiklik: 4, ofsayt: 2 };
 const onbellek = new WeakMap();
-/** Macin butun olaylarinin cumleleri (Map olay -> metin). Grup icinde cumleler bitmeden TEKRAR etmez; tohum macin kendisi. */
+ 
 export function macAnlatimi(mac, adOf) {
   if (!mac || !Array.isArray(mac.olaylar)) return new Map();
   const hazir = onbellek.get(mac.olaylar);
@@ -220,14 +220,14 @@ export function macAnlatimi(mac, adOf) {
   mac.olaylar.forEach((o, i) => {
     let g = grupBul(o, mac);
     if (!g) return;
-    /* Asist hemen her golde var; cesitlilik icin yalniz farki artiran gollerin yarisinda asist cumlesi. */
+     
     if (g === 'artiran' && o.asist && uretec(tohumla(kok + '|asist|' + i))() < 0.5) g = 'asist';
     const l = sira[g] = sira[g] || { liste: sirala(g), n: 0 };
     const dk = Number(o.dakika), D = { takim: adOf(o.takim), rakip: adOf(o.takim === mac.ev ? mac.dep : mac.ev), oyuncu: o.oyuncu, kaleci: o.kaleci, asist: o.asist, skor: o.skor, cikan: o.cikan, dakika: dk > sure ? sure + '+' + (dk - sure) : dk };
     for (let d = 0; d < l.liste.length; d++) {
       const s = l.liste[l.n++ % l.liste.length];
       const yt = s.match(/\{(\w+)\}/g) || [];
-      if (!yt.every(y => { const x = D[y.slice(1, -1)]; return x !== undefined && x !== null && x !== '' && x !== '-'; })) continue;   // alan yoksa baska cumle
+      if (!yt.every(y => { const x = D[y.slice(1, -1)]; return x !== undefined && x !== null && x !== '' && x !== '-'; })) continue;    
       sonuc.set(o, s.replace(/\{(\w+)\}/g, (_, y) => String(D[y])));
       break;
     }
@@ -236,10 +236,10 @@ export function macAnlatimi(mac, adOf) {
   return sonuc;
 }
 
-/** Tek olayin cumlesi; banka kapsamiyorsa null (cagiran eski metne duser). */
+ 
 export function anlatimCumlesi(o, mac, adOf) { return macAnlatimi(mac, adOf).get(o) || null; }
 
-/* ───────────────────────── SINAMA ───────────────────────── */
+ 
 export function anlatimSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
@@ -259,14 +259,14 @@ export function anlatimSinamasi() {
   const cok = M(Array.from({ length: 7 }, (_, i) => ({ tur: 'sari', takim: i % 2 ? 'a' : 'b', dakika: 10 + i, oyuncu: 'Kisi' })));
   const cv = [...macAnlatimi(cok, ad).values()].map(x => x.replace(/\d+/g, '').replace(/Alfa|Beta/g, ''));
   ok('yedi sari kartta yedi FARKLI cumle (grup bitmeden tekrar yok)', cv.length === 7 && new Set(cv).size === 7, String(new Set(cv).size));
-  { /* G-057: kullanicinin ardisik maclari */
+  {  
     const benM = h => ({ hafta: h, ev: h % 2 ? 'ben' : 'r1', dep: h % 2 ? 'r2' : 'ben', evGol: 1, depGol: 1, istatistik: { macDakika: 90 }, olaylar: [{ tur: 'gol', takim: 'ben', dakika: 5, skor: h % 2 ? '1-0' : '0-1', oyuncu: 'O' }].concat(Array.from({ length: 4 }, (_, i) => ({ tur: 'sari', takim: 'ben', dakika: 20 + i, oyuncu: 'O' }))) });
     let ilk = 0, ortak = 0; for (let h = 1; h < 14; h++) { const a = [...macAnlatimi(benM(h), () => 'T').values()].map(x => x.replace(/\d+/g, '#')), b = [...macAnlatimi(benM(h + 1), () => 'T').values()].map(x => x.replace(/\d+/g, '#')); if (a[0] === b[0]) ilk++; ortak += b.filter(x => a.includes(x)).length; }
     ok('G-057: ardisik iki macta acilis cumlesi ayni degil, sari kart cumlesinde en cok 1 ortak', ilk === 0 && ortak <= 13, ilk + ' / ' + ortak); }
   const eksik = M([{ tur: 'firsat', takim: 'a', dakika: 9, oyuncu: 'X' }, { tur: 'sakatlik', takim: 'a', dakika: 9, oyuncu: 'Y' }, { tur: 'kirmizi', takim: 'b', dakika: 70, oyuncu: 'Z', ikinciSari: true }]);
   const em = macAnlatimi(eksik, ad);
   ok('kalecisiz firsat ve bilinmeyen tur icin cumle UYDURULMAZ (eski metin); ikinci sari ayri grup', !em.get(eksik.olaylar[0]) && !em.get(eksik.olaylar[1]) && /sarı/i.test(em.get(eksik.olaylar[2]) || ''), em.get(eksik.olaylar[2]));
-  { /* K-DL17: yeni turlerin cumlesi; degisiklikte iki ad da gecer, giren yoksa cikis cumlesi, kesme yok */
+  {  
     const yn = M([{ tur: 'degisiklik', takim: 'a', dakika: 61, oyuncu: 'Giren', cikan: 'Cikan', neden: 'taze guc' }, { tur: 'degisiklik', takim: 'b', dakika: 70, oyuncu: null, cikan: 'Yalniz' }, { tur: 'penalti', takim: 'b', dakika: 75, oyuncu: 'Kazandiran' }, { tur: 'ofsayt', takim: 'a', dakika: 80, oyuncu: 'Onde' }]);
     const ym = macAnlatimi(yn, ad), c = yn.olaylar.map(o => ym.get(o) || '');
     const nd = M([{ tur: 'degisiklik', takim: 'a', dakika: 52, oyuncu: 'Yedekkaleci', cikan: 'Forvet', neden: 'kaleci atildi' }, { tur: 'degisiklik', takim: 'b', dakika: 33, oyuncu: 'Taze', cikan: 'Yarali', neden: 'sakat' }]);

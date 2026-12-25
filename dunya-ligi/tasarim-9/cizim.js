@@ -1,6 +1,6 @@
-/* Dünya Ligi · tasarim-7 · SİMGELER — küçük düğme işaretleri (özgün). Saha, forma ve arma: gorsel.js */
+ 
 
-/* ---------- simgeler ---------- */
+ 
 const sv = ic => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`;
 const dolu = ic => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${ic}</svg>`;
 export const IK = {
@@ -13,7 +13,7 @@ export const IK = {
   atla: dolu('<path d="M4 5.2v13.6c0 .7.8 1.1 1.4.7L13 14v4.8c0 .7.8 1.1 1.4.7l8-6.7c.5-.4.5-1.2 0-1.6l-8-6.7c-.6-.4-1.4 0-1.4.7V10L5.4 4.5C4.8 4.1 4 4.5 4 5.2Z"/>'),
   karar: dolu('<path d="M9 3.5h6A2.5 2.5 0 0 1 17.5 6v5.5a5.5 5.5 0 0 1-11 0V6A2.5 2.5 0 0 1 9 3.5Z"/><path d="M4 11.5a8 8 0 0 0 7 7.9V21h2v-1.6a8 8 0 0 0 7-7.9h-2a6 6 0 0 1-12 0H4Z"/>'),
   kutu: sv('<path d="M4 5h16v14H4z"/><path d="m4 6 8 7 8-7"/>'),
-  indir: sv('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v4h15v-4"/>'),   /* 22 Ara: kariyer dosyası */
+  indir: sv('<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v4h15v-4"/>'),    
   yukle: sv('<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15.5v4h15v-4"/>'),
   basin: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>'),
   yonetim: sv('<path d="M4 20V9l8-5 8 5v11"/><path d="M4 20h16M9 20v-6h6v6"/>'),
