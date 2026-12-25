@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Oyunlar — GÖKKUBBE, Kelime Avı ve Dünya Ligi</title>
-<meta name="description" content="Tarayıcıda açılan ücretsiz Türkçe oyunlar: İstanbul üstünde savaş uçağı uçurduğun GÖKKUBBE, unutulan kelimeleri aradığın Kelime Avı, kendi takımını kurup yönettiğin Dünya Ligi. İndirme ve üyelik yok.">
+<meta name="description" content="Tarayıcıda açılan ücretsiz Türkçe oyunlar: İstanbul üstünde savaş uçağı uçurduğun GÖKKUBBE, unutulan kelimeleri aradığın Kelime Avı, kendi takımını kurup yönettiğin Dünya Ligi. Üyelik yok, istersen yüklersin.">
 <meta name="theme-color" content="#0b0c0e">
 <link rel="canonical" href="https://meteotr06.github.io/oyunlar/">
 <link rel="icon" href="/portal.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Oyunlar — GÖKKUBBE, Kelime Avı ve Dünya Ligi">
-<meta property="og:description" content="Tarayıcıda açılan ücretsiz Türkçe oyunlar. İndirme ve üyelik yok.">
+<meta property="og:description" content="Tarayıcıda açılan ücretsiz Türkçe oyunlar. Üyelik yok, istersen yüklersin.">
 <meta property="og:url" content="https://meteotr06.github.io/oyunlar/">
 <meta property="og:image" content="https://meteotr06.github.io/oyunlar/onizleme.jpg">
 <meta property="og:image:width" content="1200">
@@ -37,8 +37,15 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.01em;margin:3
 .ic h2{margin:0 0 6px;font-size:25px;line-height:1.2;font-weight:650}
 .ic p{margin:0 0 18px;color:#c4c2ba}
 .ic .yapan{margin-top:-8px;color:#96948c;font-size:15px}
-.oyna{margin-top:auto;align-self:flex-start;display:flex;align-items:center;min-height:48px;padding:0 26px;background:#eceae4;color:#111;font-weight:650;border-radius:4px}
-.oyun:hover .oyna{background:#fff}
+.resim{display:block}
+.dg{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+.oyna,.yukle{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;font-weight:650;border-radius:4px;text-decoration:none}
+.oyna{background:#eceae4;color:#111}.oyna:hover{background:#fff}
+.yukle{border:1px solid #55585f;color:#eceae4}.yukle:hover{border-color:#eceae4}.yukle[hidden]{display:none}
+.ic .durum{margin:14px 0 0;color:#a9a79f;font-size:15px}
+.ic .durum.var{color:#ffd479;font-weight:600}
+.yeni{margin-top:6px;font-size:15px;color:#c4c2ba}.yeni summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#a9a79f;text-decoration:underline;text-underline-offset:3px}
+.yeni ul{margin:0 0 4px;padding-left:20px}.yeni summary:focus-visible{outline:3px solid #8fb8ff;outline-offset:3px}
 a:focus-visible{outline:3px solid #8fb8ff;outline-offset:3px}
 footer{margin-top:34px;color:#96948c;font-size:14px}
 footer a{color:#c4c2ba}
@@ -49,23 +56,35 @@ footer a{color:#c4c2ba}
 <nav aria-label="Bölümler"><a href="/">Uygulamalar</a><a href="/oyunlar/" aria-current="page">Oyunlar</a></nav>
 <main>
 <h1>Oyunlar</h1>
-<p class="alt">Tarayıcıda açılır, indirme ve üyelik istemez. Telefonda da bilgisayarda da oynanır.</p>
+<p class="alt">Hemen tarayıcıda oyna ya da telefonuna, bilgisayarına yükle. Ücretsiz, üyelik istemez.</p>
 <div class="oyunlar">
-<a class="oyun" href="/gokkubbe/">
-<img src="gokkubbe.webp" width="1200" height="600" alt="GÖKKUBBE: İstanbul üstünde uçan savaş uçağı">
-<div class="ic"><h2>GÖKKUBBE</h2><p>Uçak oyunu. İstanbul semalarında savaş uçağını uçur, akrobasi yap, rakip uçakla it dalaşına gir. Telefonu yatay tut.</p><span class="oyna">Oyna</span></div>
-</a>
-<a class="oyun" href="/kelime-avi/">
-<img src="kelime-avi.webp" width="1200" height="600" alt="Kelime Avı: metro istasyonu">
-<div class="ic"><h2>Kelime Avı</h2><p>Dedenin mektubundaki unutulmuş kelimeleri metroda, okulda, sokakta, otobüste ve evde ara; anlamlarını öğren.</p><p class="yapan">Yapan: Babaoğlan</p><span class="oyna">Oyna</span></div>
-</a>
-<a class="oyun" href="/dunya-ligi/tasarim-9/index.html">
-<img src="dunya-ligi.webp" width="1200" height="600" alt="Dünya Ligi: gece maçında dolu tribün">
-<div class="ic"><h2>Dünya Ligi</h2><p>Futbol menajerlik oyunu. Takımını kur, kadronu ve taktiğini belirle, transfer yap, 18 takımlı ligi kazan.</p><span class="oyna">Oyna</span></div>
-</a>
+<article class="oyun" data-id="gokkubbe" data-ad="GÖKKUBBE">
+<a class="resim" href="/gokkubbe/" tabindex="-1" aria-hidden="true"><img src="gokkubbe.webp" width="1200" height="600" alt="GÖKKUBBE: İstanbul üstünde uçan savaş uçağı"></a>
+<div class="ic"><h2>GÖKKUBBE</h2><p>Uçak oyunu. İstanbul semalarında savaş uçağını uçur, akrobasi yap, rakip uçakla it dalaşına gir. Telefonu yatay tut.</p><div class="dg"><a class="oyna" href="/gokkubbe/" aria-label="GÖKKUBBE oyna">Oyna</a><a class="yukle" href="/gokkubbe/?yukle=1" aria-label="GÖKKUBBE oyununu yükle">Yükle</a></div><p class="durum" hidden></p><details class="yeni" hidden><summary>Son güncelleme</summary><ul></ul></details></div>
+</article>
+<article class="oyun" data-id="kelime-avi" data-ad="Kelime Avı">
+<a class="resim" href="/kelime-avi/" tabindex="-1" aria-hidden="true"><img src="kelime-avi.webp" width="1200" height="600" alt="Kelime Avı: metro istasyonu"></a>
+<div class="ic"><h2>Kelime Avı</h2><p>Dedenin mektubundaki unutulmuş kelimeleri metroda, okulda, sokakta, otobüste ve evde ara; anlamlarını öğren.</p><p class="yapan">Yapan: Babaoğlan</p><div class="dg"><a class="oyna" href="/kelime-avi/" aria-label="Kelime Avı oyna">Oyna</a><a class="yukle" href="/kelime-avi/?yukle=1" aria-label="Kelime Avı oyununu yükle">Yükle</a></div><p class="durum" hidden></p><details class="yeni" hidden><summary>Son güncelleme</summary><ul></ul></details></div>
+</article>
+<article class="oyun" data-id="dunya-ligi" data-ad="Dünya Ligi">
+<a class="resim" href="/dunya-ligi/tasarim-9/index.html" tabindex="-1" aria-hidden="true"><img src="dunya-ligi.webp" width="1200" height="600" alt="Dünya Ligi: gece maçında dolu tribün"></a>
+<div class="ic"><h2>Dünya Ligi</h2><p>Futbol menajerlik oyunu. Takımını kur, kadronu ve taktiğini belirle, transfer yap, 18 takımlı ligi kazan.</p><div class="dg"><a class="oyna" href="/dunya-ligi/tasarim-9/index.html" aria-label="Dünya Ligi oyna">Oyna</a><a class="yukle" href="/dunya-ligi/tasarim-9/index.html?yukle=1" aria-label="Dünya Ligi oyununu yükle">Yükle</a></div><p class="durum" hidden></p><details class="yeni" hidden><summary>Son güncelleme</summary><ul></ul></details></div>
+</article>
 </div>
 </main>
 <footer>GÖKKUBBE görüntüsü oyunun içinden: Copernicus Sentinel-2 verisi, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları; <a href="/gokkubbe/dunya/lisans.html">bütün kaynaklar</a>.<br>Stat fotoğrafı: Niels Elgaard Larsen, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.tr">CC BY-SA 3.0</a> (kırpıldı).</footer>
 </div>
+<script>
+/* Yükle: oyunu ?yukle=1 ile açar, yükleme penceresini oyunun kendisi gösterir (kurulumu yalnız oyunun kendi sayfası yapabilir).
+   Cihazdaki sürümü her oyun "oyunSurum:<id>" kaydına yazar; surumler.json yeniyse düğme "Güncelle" olur. */
+(async()=>{let S;try{const y=await fetch("surumler.json",{cache:"no-cache"});if(!y.ok)return;S=await y.json()}catch(e){return}
+const A="Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split(" ");
+for(const k of document.querySelectorAll(".oyun")){const s=S[k.dataset.id];if(!s)continue;const [,ay,gun]=s.tarih.split("-").map(Number),d=k.querySelector(".durum"),b=k.querySelector(".yukle");let v=null;try{v=localStorage.getItem("oyunSurum:"+k.dataset.id)}catch(e){}
+d.hidden=false;
+if(s.yukle===false)b.hidden=true;
+if(v&&v!==s.surum){d.className="durum var";d.textContent="Yeni sürüm var: "+s.surum+" (sende "+v+")";b.textContent="Güncelle";b.href=k.querySelector(".oyna").getAttribute("href")+"?guncelle=1";b.setAttribute("aria-label",k.dataset.ad+" oyununu güncelle")}
+else d.textContent="Sürüm "+s.surum+" · "+gun+" "+A[ay-1]+(v?" · sende en yenisi var":"");
+const y=k.querySelector(".yeni"),u=y.querySelector("ul");for(const m of s.yeni){const l=document.createElement("li");l.textContent=m;u.append(l)}y.hidden=!s.yeni.length}})();
+</script>
 </body>
 </html>

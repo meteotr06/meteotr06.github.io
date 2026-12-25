@@ -1,0 +1,28 @@
+{
+ "gokkubbe": {
+  "surum": "75.3",
+  "tarih": "2026-12-25",
+  "yeni": [
+   "Telefona ve bilgisayara yükleme düğmesi"
+  ]
+ },
+ "kelime-avi": {
+  "surum": "5",
+  "tarih": "2026-12-24",
+  "yeni": [
+   "Yenilenen öğrenciler",
+   "Oyunun içinden güncelleme",
+   "Düzeltilen cümleler"
+  ],
+  "yukle": false
+ },
+ "dunya-ligi": {
+  "surum": "9",
+  "tarih": "2026-12-25",
+  "yeni": [
+   "Yeni Maç Gecesi arayüzü",
+   "3 boyutlu canlı maç"
+  ],
+  "yukle": false
+ }
+}
