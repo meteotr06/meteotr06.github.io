@@ -1,8 +1,8 @@
 
 
-import { macBeklentisi } from './gelenkutusu.js?v=95791071350724';
-import { derbiMi, rakiplikleriHesapla } from './rakiplik.js?v=95791071350724';
-import { puanDurumu } from './lig.js?v=95791071350724';
+import { macBeklentisi } from './gelenkutusu.js?v=49434346209524';
+import { derbiMi, rakiplikleriHesapla } from './rakiplik.js?v=49434346209524';
+import { puanDurumu } from './lig.js?v=49434346209524';
 
 export const MASA_AYAR = { uyduEnCok: 4, uyduEsigi: 0.2, enAzDagilim: 8, sonHaftaSayisi: 3,
   onem: { benim: 3, derbi: 2, lider: 1.5, sonHaftalar: 1.5 },

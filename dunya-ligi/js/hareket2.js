@@ -1,11 +1,11 @@
 
 
-import { BOY, EN } from './motor2.js?v=95791071350724';
+import { BOY, EN } from './motor2.js?v=49434346209524';
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 
 
-import { sutYolu } from './sut-yolu.js?v=95791071350724';
+import { sutYolu } from './sut-yolu.js?v=49434346209524';
 const DAV = { tepki: [.35, .95], olu: 2.4, sure: [1.1, 3.2], hat: .75, adam: .55, ara: 1.1 };
 const sac = (i, n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
  
@@ -36,7 +36,9 @@ export function hareketKur(m, a = {}) {
         it(e.sn, e.x, e.y, e.id); isler.push([e.sn, e.id, e.x, e.y]);
          
         if (e.cins === 'acik' || e.cins === 'korner' || e.cins === 'serbest') { const sg = e.takim === m.ev, ix = sg ? e.x : BOY - e.x; if (ix > 84) { const ON = { SNT: 0, SLK: 1, SGK: 1, OOS: 2, OS: 3, STP: e.cins === 'acik' ? 9 : 1 }; const ad = oy.filter(o => o.ev === sg && o.id !== e.id && o.id !== e.asistId && ON[o.m] != null && ON[o.m] < 9).sort((p, q) => ON[p.m] - ON[q.m] || p.i - q.i).slice(0, 3); const yn = (sg ? e.y : EN - e.y) > 34 ? -1 : 1; ad.forEach((o, i) => { const z = [[97, 34 + yn * 3], [94.5, 34 + yn * 9], [92, 34 - yn * 2], [93.5, 34 + yn * 5], [90.5, 34 + yn * 1]][i]; isler.push([e.sn, o.id, sg ? z[0] : BOY - z[0], sg ? z[1] : EN - z[1]]); }); } }
-        const sag = e.takim === m.ev, sy = sutYolu(e, sag), tx = sy.x, ty = sy.y, uc = e.sn + sy.T; if (sy.ara) it(e.sn + sy.ara.T, sy.ara.x, sy.ara.y, null, 1); it(uc, kis(tx, -1.5, BOY + 1.5), ty, null, 1);
+        const sag = e.takim === m.ev, sy = sutYolu(e, sag), tx = sy.x, ty = sy.y, uc = e.sn + sy.T; if (sy.ara) it(e.sn + sy.ara.T, sy.ara.x, sy.ara.y, null, 1); it(uc, kis(tx, -8, BOY + 8), ty, null, 1);
+         
+        if (e.sonuc === 'auta') { const q = L.slice(ei + 1).find(o => o.x != null), uz = q && q.tur === 'pas' ? Math.hypot(q.x2 - q.x, q.y2 - q.y) : 0, bas = q ? q.sn - uz / (uz > 30 ? 15 : 11.8) : uc + 8, h = Math.max(bas - 5, uc + (bas - uc) * .5); if (bas > uc + .5) { it(h, kis(tx, -8, BOY + 8), ty, q ? q.id : null); if (q) it((h + bas) / 2, sag ? BOY : 0, EN / 2 + (ty < EN / 2 ? -1 : 1) * Math.max(6, Math.abs(ty - EN / 2)), q.id); } }
         if (e.sonuc === 'gol' || e.sonuc === 'kendiKalesine') it(uc + 4, kis(tx, -1.5, BOY + 1.5), ty, null);    
         if (e.sonuc === 'kurtaris' && e.digerId) isler.push([uc, e.digerId, sag ? BOY - .6 : .6, ty, e.sn - .8]);      
       } else if (['calim', 'kapma', 'kesme', 'uzaklastirma', 'hava', 'topKaybi', 'ofsayt', 'faul'].includes(e.tur) && e.x != null) { it(e.sn, e.x, e.y, e.id); isler.push([e.sn, e.id, e.x, e.y]); }
@@ -106,8 +108,8 @@ export function hareketKur(m, a = {}) {
         else if (D) { const huc = o.ev === D[4]; if (o.id === D[3]) { hx = 91; hy = 34; } else if (huc) hx = Math.min(hx, 85.5); else if (o.m === 'KL') { hx = .4; hy = 34; } else hx = Math.max(hx, 19.5); }
         let [mx, my] = don(o, hx, hy), hizli = SINIR.kos, v;
         if (D) { hizli = 4.2; }
-        else if (o === y1 && d1 < 22) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + (gx - tx) / u * 1.6; my = ty + (34 - ty) / u * 1.6; hizli = 7.2; }
-        else if (o === y2 && d2 < 16) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + (gx - tx) / u * 6; my = ty + (34 - ty) / u * 6 + (o.y > ty ? 2 : -2); hizli = 6; }
+        else if (o === y1 && d1 < 22 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + (gx - tx) / u * 1.6; my = ty + (34 - ty) / u * 1.6; hizli = 7.2; }
+        else if (o === y2 && d2 < 16 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + (gx - tx) / u * 6; my = ty + (34 - ty) / u * 6 + (o.y > ty ? 2 : -2); hizli = 6; }
         const ux0 = mx - o.x, uy0 = my - o.y, uz0 = Math.hypot(ux0, uy0); v = Math.min(hizli + kis((uz0 - 9) / 14, 0, 1) * 2.0, uz0 / 1.45);
         if (o.hedef) { mx = o.hedef[0]; my = o.hedef[1]; const uz = Math.hypot(mx - o.x, my - o.y); v = Math.min(SINIR.tepe * .97, uz / Math.max(.25, o.hedef[2])); }
         const ux = mx - o.x, uy = my - o.y, uz = Math.hypot(ux, uy) || 1; let wx = ux / uz * v, wy = uy / uz * v; const ax = wx - o.vx, ay = wy - o.vy, an = Math.hypot(ax, ay), lim = (Math.hypot(wx, wy) < Math.hypot(o.vx, o.vy) ? SINIR.yavas : SINIR.ivme) * (o.hedef ? 1.6 : 1) * dt;

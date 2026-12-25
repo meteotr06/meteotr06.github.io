@@ -1,9 +1,9 @@
  
-import { K, S, bizXI, durum, esc, guc, anlik, anlikHam, kaydet, kisaAd, macaCik, siradaki, sonucaAtla, tr1 } from './motor.js?v=95791071350724';
-import * as M from './motor.js?v=95791071350724';
-import { IK } from './cizim.js?v=95791071350724';
-import { E, EY, az, bildir, foto, hareketUygula, sayfaAc, sayfaKapat, titre, ui, YAZI, yaziSec, yaziUygula } from './ekran.js?v=95791071350724';
-import { tik } from './ses.js?v=95791071350724';
+import { K, S, bizXI, durum, esc, guc, anlik, anlikHam, kaydet, kisaAd, macaCik, siradaki, sonucaAtla, tr1 } from './motor.js?v=49434346209524';
+import * as M from './motor.js?v=49434346209524';
+import { IK } from './cizim.js?v=49434346209524';
+import { E, EY, az, bildir, foto, hareketUygula, sayfaAc, sayfaKapat, titre, ui, YAZI, yaziSec, yaziUygula } from './ekran.js?v=49434346209524';
+import { tik } from './ses.js?v=49434346209524';
 
 const YER = 'dl7-gecis', AK = { sade: ['Sade', 'Haftayı tek dokunuşla oyna, sonucu gör. Maç yayını açılmaz.'], dengeli: ['Dengeli', 'Önce maç günü ekranı, sonra canlı yayın.'], kapsamli: ['Kapsamlı', 'Maçtan önce eksikler listesi, sonra canlı yayın.'] };
 export const akis = () => { try { const k = localStorage.getItem(YER); return AK[k] ? k : 'dengeli'; } catch { return 'dengeli'; } };

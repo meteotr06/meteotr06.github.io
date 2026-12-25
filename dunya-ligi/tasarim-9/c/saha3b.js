@@ -1,16 +1,16 @@
 
 
-import * as T from './uc/varlik/three.module.min.js?v=95791071350724';
-import { sahneKur } from './uc/js/sahne.js?v=95791071350724';
-import { insanKur, kadroHazir, kadroKur, uzakKur, giysi, KALECI_GIYSI } from './uc/js/insan.js?v=95791071350724';
-import { hareketYukle, vurusKur } from './uc/js/hareket.js?v=95791071350724';
-import { kosanKur, kosanPoz } from './uc/js/yuruyen.js?v=95791071350724';
-import { koruKur } from './koru3b.js?v=95791071350724';
-import { kalBasla, kalYurut } from './kal3b.js?v=95791071350724';
-import { kosuSur, durus } from './kosu3b.js?v=95791071350724';
-import { yayinKam, hakemYeri, onunden, kamAdim } from './kam3b.js?v=95791071350724';
-import { yerelPoz, karisPoz } from './uc/js/vuran.js?v=95791071350724';
-import { coz } from './uc/js/iskelet.js?v=95791071350724';
+import * as T from './uc/varlik/three.module.min.js?v=49434346209524';
+import { sahneKur } from './uc/js/sahne.js?v=49434346209524';
+import { insanKur, kadroHazir, kadroKur, uzakKur, giysi, KALECI_GIYSI } from './uc/js/insan.js?v=49434346209524';
+import { hareketYukle, vurusKur } from './uc/js/hareket.js?v=49434346209524';
+import { kosanKur, kosanPoz } from './uc/js/yuruyen.js?v=49434346209524';
+import { koruKur } from './koru3b.js?v=49434346209524';
+import { kalBasla, kalYurut } from './kal3b.js?v=49434346209524';
+import { kosuSur, durus } from './kosu3b.js?v=49434346209524';
+import { yayinKam, hakemYeri, onunden, kamAdim } from './kam3b.js?v=49434346209524';
+import { yerelPoz, karisPoz } from './uc/js/vuran.js?v=49434346209524';
+import { coz } from './uc/js/iskelet.js?v=49434346209524';
 
 const kis = (v, a, b) => (v < a ? a : v > b ? b : v), T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, R = .11;
 const yer = (p) => [p[1] - 34, 105 - p[0]];
@@ -19,7 +19,7 @@ const parlak = (h) => { const n = parseInt(String(h).slice(1), 16); return .2126
  
 export function formaOf(k, arma) {
   const p = k.p || {}, a = p.govde || k.a, b = p.dr || k.b, koyu = parlak(a) < 140;
-  return { desen: p.desen || DESEN[k.ds] || 'duz', n: p.n || 5, govde: a, dr: b, kol: p.kol || (k.ds === 9 ? k.b : null), yaka: p.yaka || b, manset: p.manset || null, yan: p.yan || null, sort: k.sort || b, corap: k.corap || a, corapB: b, yazi: koyu ? '#ffffff' : '#10151c', kontur: koyu ? '#10151c' : '#ffffff', arma };
+  return { desen: p.desen || DESEN[k.ds] || 'duz', n: p.n || 5, govde: a, dr: b, kol: p.kol || (k.ds === 9 ? k.b : null), yaka: p.yaka || b, manset: p.manset || null, yan: p.yan || null, sort: k.sort || p.sort || b, corap: k.corap || p.corap || a, harita: k.harT || null, corapB: b, yazi: koyu ? '#ffffff' : '#10151c', kontur: koyu ? '#10151c' : '#ffffff', arma };
 }
  
 const ortanca = (d, w, x0, y0, x1, y1) => { const L = [[], [], []]; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 200) for (let k = 0; k < 3; k++) L[k].push(d[i + k]); } return L[0].length < 6 ? null : L.map((l) => l.sort((a, b) => a - b)[l.length >> 1]); };
@@ -31,8 +31,10 @@ async function gorunusOku(url) {
 }
 
  
+const telefon = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
+ 
 export async function uc3Ac(cv, o) {
-  const Hz = hareketYukle(new URL('./uc/varlik/hareket.bin', import.meta.url).href), S = sahneKur(cv, { golge: 2048, yaprak: 9000 }); await Hz;
+  const Hz = hareketYukle(new URL('./uc/varlik/hareket.bin', import.meta.url).href), S = sahneKur(cv, telefon() ? { golge: 1024, golgeSay: 1, yaprak: 4000 } : { golge: 2048, yaprak: 9000 }); await Hz;
   const kad = [], idYer = new Map(), kaleciler = [];
   for (let s = 0; s < 2; s++) {
     const tk = o.takim[s], L = tk.kisi.filter((k) => !k.kl).slice(0, 17), G = await Promise.all(L.map((k) => gorunusOku(k.foto)));
@@ -143,7 +145,7 @@ export function ikiliCizer(c2, cv, o) {
   const koru = koruKur(); let oncekiK = 0;
   let uc = null, bitti = false, gor = c2.gorunum(), sah = false, yak = false, od = null, basladi = false, gorAd = null; const e = o.etiket;
   const ust = document.createElement('canvas'); ust.className = 'c-3b'; ust.setAttribute('aria-hidden', 'true'); ust.style.pointerEvents = 'none'; ust.style.visibility = 'hidden'; cv.after(ust);
-  const yayinda = () => sah || gor === 'yayin', acik = () => !!uc && yayinda();
+  const yayinda = () => gor === 'yayin' || (sah && !o.yalniz2b), acik = () => !!uc && yayinda();
   const basla = () => { if (basladi || agir) return; basladi = true; uc3Ac(ust, o.uc()).then((u) => { if (bitti) { u.bit(); return; } uc = u; u.sahne(sah, yak); u.odak(od); }).catch((x) => { console.warn('3B maç açılamadı, eski yayın görünümü sürüyor', x); }); };
   return { ...c2,
     kare(A, ek) {

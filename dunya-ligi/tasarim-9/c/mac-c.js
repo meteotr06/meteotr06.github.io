@@ -1,12 +1,15 @@
 
 
-import * as M from '../motor.js?v=95791071350724';
-import { formaUrl, macKiti, macRenk, numara } from '../gorsel.js?v=95791071350724';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=95791071350724';
-import { cizerAc } from './saha-ciz.js?v=95791071350724';
-import { ikiliCizer } from './saha3b.js?v=95791071350724';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=95791071350724';
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=95791071350724';
+import * as M from '../motor.js?v=49434346209524';
+import { YAYIN } from '../yayin.js?v=49434346209524';
+ 
+const yayinSec = () => M.S.gorunum === 'yayin' || (!YAYIN && M.S.gorunum !== '2b');
+import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=49434346209524';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=49434346209524';
+import { cizerAc } from './saha-ciz.js?v=49434346209524';
+import { ikiliCizer } from './saha3b.js?v=49434346209524';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=49434346209524';
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=49434346209524';
 
 const C = window.C;
 const K = M.K;
@@ -114,7 +117,7 @@ async function macOnu() {
       <div class="dilim" role="group" aria-label="Maç süresi">${M.MAC_SURE.map((d) => `<button type="button" data-sure="${d}" aria-pressed="${d === sure}">${d} dk</button>`).join('')}</div>
       <button class="dg-oto" type="button" data-ses role="switch" aria-checked="${sesAcik()}"><span><b>Stat sesi</b><small class="e13">Tribün uğultusu, düdük ve gol sesi</small></span><i aria-hidden="true"></i></button>
     </section></div>
-    <div class="sutun"><section class="bolum" aria-label="Maç kararları" id="mac-karar">${kararHtml()}</section></div>
+    <div class="sutun"><section class="bolum" aria-label="Maç kararları" id="mac-karar">${kararHtml(s.kupa)}</section></div>
     <div class="sutun"><section class="bolum" aria-label="Rakibe bakış"><div class="bolum-bas"><span class="etiket">${C.kacis(s.rakip)}</span></div>${rakipBak(s.rakipId)}</section>
     <section class="bolum" aria-label="Yedekler">
       <div class="bolum-bas"><span class="etiket">Yedekler · ${yedekler.length} oyuncu${sakatSay ? ` · ${sakatSay} oynayamaz` : ''}</span><span class="etiket">bugün · normal</span></div>
@@ -129,7 +132,7 @@ async function macOnu() {
     const alt = k.querySelector('.sahne-alt'); if (alt) alt.textContent = `Maç sen başlatınca başlar, ${M.macSure().toLocaleString('tr-TR')} dakika sürer`;
   }));
    
-  k.querySelector('#mac-karar').addEventListener('click', (e) => { const b = e.target.closest('[data-tv],[data-pr]'); if (!b || b.disabled) return; const r = b.dataset.tv ? C.tavirSec(b.dataset.tv) : C.primSec(b.dataset.pr); if (!r.tamam) { C.bildir('Seçilemedi', r.sebep); return; } const q = b.dataset.tv ? `[data-tv="${b.dataset.tv}"]` : `[data-pr="${b.dataset.pr}"]`, y = k.querySelector('#mac-karar'); y.innerHTML = kararHtml(); y.querySelector(q)?.focus({ preventScroll: true }); });
+  k.querySelector('#mac-karar').addEventListener('click', (e) => { const b = e.target.closest('[data-tv],[data-pr]'); if (!b || b.disabled) return; const r = b.dataset.tv ? C.tavirSec(b.dataset.tv) : C.primSec(b.dataset.pr); if (!r.tamam) { C.bildir('Seçilemedi', r.sebep); return; } const q = b.dataset.tv ? `[data-tv="${b.dataset.tv}"]` : `[data-pr="${b.dataset.pr}"]`, ky = window.scrollY; macOnu(); window.scrollTo(0, ky); k.querySelector(q)?.focus({ preventScroll: true }); });
   k.querySelector('[data-ses]').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-checked', String(sesDegis())));
   C.anaKur('Maça çık', `${s.gun} · ${sure.toLocaleString('tr-TR')} dakikalık maç`, () => yuruyus(s));
   C.hazir();
@@ -166,10 +169,11 @@ function puanHtml(c, ev, dep) {
   if (!c || !c.puan || !c.puan.length) return ''; const sut = (ki) => c.puan.filter((x) => x.ki === ki).sort((a, b) => b.v - a.v).map((x) => { const p = M.OYUNCU.get(x.id), ek = [x.gol ? `${x.gol} gol` : '', x.asist ? `${x.asist} asist` : ''].filter(Boolean).join(' · '); return `<li><span><b>${C.kacis(C.soyad(p ? p.ad : x.ad || ''))}</b><small>${ek || C.kacis(p ? C.MEVKI[p.mevki] || '' : '')}</small></span><strong class="${x.v >= 7 ? 'iyi-yazi' : x.v < 6 ? 'uyari-yazi' : ''}">${tr1(x.v)}</strong></li>`; }).join('');
   return `<section class="bolum mo-puanlar" aria-label="Oyuncu puanları"><div class="bolum-bas"><span class="etiket">Oyuncu puanları</span><span class="etiket">10 üzerinden</span></div><div class="mo-iki">${[ev, dep].map((ki) => `<div><p class="mo-tk"><img src="${C.arma(ki)}" alt=""><b>${C.kacis(kisa(ki))}</b></p><ol>${sut(ki)}</ol></div>`).join('')}</div></section>`;
 }
-function kararHtml() {
+function kararHtml(kupa) {
   const { tavir: t, prim: p, para } = C.macKarar(), ps = (p.soz && p.soz.kademe) || 'yok', x = p.kademeler.find((q) => q.kod === ps), AD = { yok: 'Yok', dusuk: 'Düşük', orta: 'Orta', yuksek: 'Yüksek' };
-  return `<div class="bolum-bas"><span class="etiket">Maç tavrı</span><span class="etiket">sezonun maçı hakkın ${t.hak}</span></div>
-    <div class="dilim" role="group" aria-label="Maç tavrı">${t.liste.map((q) => `<button type="button" data-tv="${q.kod}" aria-pressed="${t.secili === q.kod}"${q.kod === 'sezonunMaci' && !t.hak && t.secili !== q.kod ? ' disabled' : ''}>${C.kacis(q.ad)}</button>`).join('')}</div><p class="e13 ince">${TAVIR_YAZI[t.secili](t.ayar)}</p>
+   
+  return `${kupa ? '' : `<div class="bolum-bas"><span class="etiket">Maç tavrı</span><span class="etiket">sezonun maçı hakkın ${t.hak}</span></div>
+    <div class="dilim" role="group" aria-label="Maç tavrı">${t.liste.map((q) => `<button type="button" data-tv="${q.kod}" aria-pressed="${t.secili === q.kod}"${q.kod === 'sezonunMaci' && !t.hak && t.secili !== q.kod ? ' disabled' : ''}>${C.kacis(q.ad)}</button>`).join('')}</div><p class="e13 ince">${TAVIR_YAZI[t.secili](t.ayar)}</p>`}
     <div class="bolum-bas"><span class="etiket">Galibiyet primi</span><span class="etiket">kasa ${C.kacis(para(p.kasa))}</span></div>
     <div class="dilim" role="group" aria-label="Galibiyet primi">${p.kademeler.map((q) => `<button type="button" data-pr="${q.kod}" aria-pressed="${ps === q.kod}"${q.kasayaSigar ? '' : ' disabled'}>${AD[q.kod] || C.kacis(q.ad)}</button>`).join('')}</div><p class="e13 ince">${x && x.oran ? `Bu maç güç +${yz1(x.gucEtkisi)}. Kazanırsan ${C.kacis(para(x.galibiyette))}, kazanamazsan ${C.kacis(para(x.beraberlikte))} ödersin.` : 'Prim sözü yok, kasadan para çıkmaz.'}${p.kademeler.some((q) => !q.kasayaSigar) ? ' Soluk seçeneği kasan karşılamıyor.' : ''}</p>`;
 }
@@ -296,9 +300,9 @@ function canli() {
   const cv = document.getElementById('c-tv');
   const kit = macKiti(c.ev, c.dep), bizL = K[biz].kadro.filter((p) => numara(p)), ilk = new Set(M.bizXI().map((x) => (x.p || x).id));
    
-  const tam = (u) => (u ? new URL(u, document.baseURI).href : null), uc3 = () => ({ takim: [c.ev, c.dep].map((ki, i) => { const on = new Set((c.puan || []).filter((x) => x.ki === ki).map((x) => x.id)),   L = K[ki].kadro.slice().sort((a, b) => (on.has(b.id) - on.has(a.id)) || (b.r || 0) - (a.r || 0)); return { forma: kit[i], arma: tam(C.arma(ki)), renk: [kit[i].a, kit[i].b], kisi: L.map((p, j) => ({ id: p.id, no: numara(p) || j + 1, ad: C.soyad(p.ad), mevki: p.mevki, kl: p.mevki === 'KL', foto: M.DEKUPE.has(p.id) ? tam(M.fotoUrl(p)) : null })) }; }) });
-  cizer = ikiliCizer(cizerAc(cv, { c, biz, kit, renk: macRenk(c.ev, c.dep), gorunum: S.gorunum !== '2b' ? 'yayin' : 'ustten', bant: () => 6, etiket: document.getElementById('topcu'), kesme: document.getElementById('kesme'),
-    ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; }, sirt: bizL.sort((a, b) => ilk.has(b.id) - ilk.has(a.id)).map((p) => ({ id: p.id, no: numara(p), kl: p.mevki === 'KL' })) }), cv, { uc: uc3, renk: macRenk(c.ev, c.dep).map((r) => (Array.isArray(r) ? r[0] : r)), etiket: document.getElementById('topcu'), ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; } });
+  const tam = (u) => (u ? new URL(u, document.baseURI).href : null), uc3 = () => ({ takim: [c.ev, c.dep].map((ki, i) => { const on = new Set((c.puan || []).filter((x) => x.ki === ki).map((x) => x.id)),   L = K[ki].kadro.slice().sort((a, b) => (on.has(b.id) - on.has(a.id)) || (b.r || 0) - (a.r || 0)); return { forma: { ...kit[i], harT: haritaTuval(kit[i]) }, arma: tam(C.arma(ki)), renk: [kit[i].a, kit[i].b], kisi: L.map((p, j) => ({ id: p.id, no: numara(p) || j + 1, ad: C.soyad(p.ad), mevki: p.mevki, kl: p.mevki === 'KL', foto: M.DEKUPE.has(p.id) ? tam(M.fotoUrl(p)) : null })) }; }) });
+  cizer = ikiliCizer(cizerAc(cv, { c, biz, kit, renk: macRenk(c.ev, c.dep), gorunum: yayinSec() ? 'yayin' : 'ustten', bant: () => 6, etiket: document.getElementById('topcu'), kesme: document.getElementById('kesme'),
+    ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; }, sirt: bizL.sort((a, b) => ilk.has(b.id) - ilk.has(a.id)).map((p) => ({ id: p.id, no: numara(p), kl: p.mevki === 'KL' })) }), cv, { uc: uc3, yalniz2b: YAYIN, renk: macRenk(c.ev, c.dep).map((r) => (Array.isArray(r) ? r[0] : r)), etiket: document.getElementById('topcu'), ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; } });
   sahne = saha2bAc(cv, c, { dur: () => !!M.UI.perde || (golAcik && !(saat.plan && saat.plan.gercek)), cizer, an: anYaz }); if (Array.isArray(window.__anKayit)) window.__sahne = () => sahne && sahne.durum();
   cv.addEventListener('click', () => { if (oyAcik) { oyKapat(); return; } if (!sira.acik || M.UI.perde) return; sira.gec = true; sahne.gec(); });
   document.getElementById('oneri-ana').addEventListener('click', (e) => { const v = e.currentTarget.dataset.oyun; if (v) oyunUygula(v); });
@@ -321,9 +325,9 @@ function canli() {
    
   const hizB = document.getElementById('arac-hiz'), gorB = document.getElementById('arac-gor'), sesB = document.getElementById('arac-ses'), atlaB = k.querySelector('[data-k="atla"]');
   const aracYaz = () => {
-    const h = c.hiz || 1, y = M.S.gorunum !== '2b', ses = sesAcik();
+    const h = c.hiz || 1, y = yayinSec(), ses = sesAcik();
     hizB.dataset.hiz = h === 1 ? 2 : h === 2 ? 4 : 1; hizB.setAttribute('aria-label', `Maç hızı ${h} kat. Dokun: ${hizB.dataset.hiz} kat`); hizB.innerHTML = `<b class="arac-b">${h}×</b><span>Hız</span>`;
-    gorB.dataset.g = y ? 'ustten' : 'yayin'; gorB.setAttribute('aria-label', `Görünüm: ${y ? 'yayın kamerası' : 'üstten'}. Dokun: ${y ? 'üstten' : 'yayın kamerası'}`); gorB.innerHTML = `${C.simge.kamera}<span>${y ? 'Yayın' : 'Üstten'}</span>`;
+    gorB.dataset.g = y ? 'ustten' : 'yayin'; gorB.setAttribute('aria-label', `Görünüm: ${y ? 'yayın kamerası' : 'üstten'}. Dokun: ${y ? 'üstten' : 'yayın kamerası'}`); gorB.innerHTML = `${C.simge.kamera}<span>${YAYIN ? (y ? '3B deneme' : '3B dene') : y ? 'Yayın' : 'Üstten'}</span>`;
     sesB.setAttribute('aria-pressed', String(ses)); sesB.setAttribute('aria-label', ses ? 'Stat sesi açık. Dokun: kapat' : 'Stat sesi kapalı. Dokun: aç'); sesB.innerHTML = `${ses ? C.simge.ses : C.simge.sessiz}<span>${ses ? 'Ses' : 'Sessiz'}</span>`;
   };
   hizB.addEventListener('click', () => { const cc = M.S.canli; if (!cc || cc.bitti) return; const e = cc.hiz || 1; cc.hiz = +hizB.dataset.hiz; if (sira.acik) { carpan *= oynaKat(e) / oynaKat(cc.hiz); sahne.hiz(carpan); } else saat.kal *= e / cc.hiz; M.basla(); aracYaz(); yan(hizB); });

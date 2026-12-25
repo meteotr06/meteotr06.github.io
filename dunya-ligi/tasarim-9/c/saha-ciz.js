@@ -1,7 +1,7 @@
 
 
-import { formaUrl, kumasRenk } from '../gorsel.js?v=95791071350724';
-import { zeminGl } from './saha-zemin.js?v=95791071350724';
+import { formaUrl, kumasRenk } from '../gorsel.js?v=49434346209524';
+import { zeminGl } from './saha-zemin.js?v=49434346209524';
 
 const SW = 68, SL = 105, CX = SW / 2, PAY = 2.4, TAU = Math.PI * 2, DS = 20;
 const YUK = 110;

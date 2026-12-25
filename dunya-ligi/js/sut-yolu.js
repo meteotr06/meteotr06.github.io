@@ -18,7 +18,12 @@ export function sutYolu(e, sag) {
     if (der < .6) { const T1 = Math.hypot(gx - ex, EN / 2 + yl - ey) / hiz; ara = { x: gx, y: EN / 2 + yl, T: T1 }; x = gx + .6 * yn; y = EN / 2 + yl + Math.sign(eg) * .5; } }
   else if (e.sonuc === 'kurtaris') { y = EN / 2 + yan * (.2 + 2.3 * r); z = .15 + 1.75 * r2 * say(e, 4); }
   else if (e.sonuc === 'direk') { y = EN / 2 + (ey > EN / 2 ? DIREK : -DIREK); z = .5 + 1.5 * r; }
-  else if (r < .45) { y = EN / 2 + yan * 3.4 * r3; z = UST + .45 + 3.2 * r2; }            
+  else if (r < .45) {
+     
+    const dx = Math.max(.6, Math.abs(gx - ex)), der = 6 + 2 * say(e, 5), yl = yan * 3.4 * r3, z0 = kafa ? 1.9 : .11;
+    x = gx + der * yn; y = EN / 2 + yl + Math.max(-6, Math.min(6, (EN / 2 + yl - ey) / dx * der));
+    const u = (1.3 - Math.sqrt(1.69 - 1.2 * dx / (dx + der))) / .6, Tt = Math.hypot(x - ex, y - ey) / hiz;
+    z = Math.max(.5, Math.min(10, (UST + .45 + 3.2 * r2 * Math.min(1, dx / 16) - z0 * (1 - u) - G / 2 * Tt * Tt * u * (1 - u)) / u)); }            
   else { y = EN / 2 + yan * (DIREK + .5 + 6 * r2); z = .13 + 2.6 * say(e, 4); }           
   const T = ara ? ara.T + .06 : Math.max(.12, Math.hypot(x - ex, y - ey) / hiz); return { x, y, z, T, ara, hiz, yer: z < .32 && !kafa, z0: kafa ? 1.9 : .11 };
 }

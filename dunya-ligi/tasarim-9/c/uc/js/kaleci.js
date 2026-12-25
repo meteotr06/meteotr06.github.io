@@ -1,7 +1,7 @@
 
 
-import { R, KALE, gecis } from './fizik.js?v=95791071350724';
-import { coz, kapsuller, enAlt, avucYeri, avucYonu, parmakYeri, nokta, qx, qe, qv, qt, qara, top3, cik, kat, karis, bir, boy, kis } from './iskelet.js?v=95791071350724';
+import { R, KALE, gecis } from './fizik.js?v=49434346209524';
+import { coz, kapsuller, enAlt, avucYeri, avucYonu, parmakYeri, nokta, qx, qe, qv, qt, qara, top3, cik, kat, karis, bir, boy, kis } from './iskelet.js?v=49434346209524';
 
 export const KH = 1 / 120;                                      
 export const KALECI = { tepki: 0.20, gecikme: 0.10, cabuk: 0.85, tutma: 1, falso: 0.9, falsoSure: 0.45, uzan: 0.84 };

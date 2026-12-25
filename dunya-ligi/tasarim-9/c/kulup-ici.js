@@ -8,7 +8,7 @@ export function kur(M) {
   const kapat = () => { const e = kutu; kutu = null; if (e) { e.classList.remove('acik'); setTimeout(() => e.remove(), 260); } };
   const yenile = () => C.merkez(null, true).catch(C.hata);
   function sayfa(ad, alt, ic, dinle) {
-    const eski = kutu, y = eski ? eski.querySelector('.k-kart').scrollTop : 0;
+    const eski = kutu && kutu.isConnected ? kutu : null, y = eski ? eski.querySelector('.k-kart').scrollTop : 0;
     if (!eski) { document.querySelectorAll('.k-kart-kutu').forEach((e) => e.remove()); kutu = document.createElement('div'); kutu.className = 'k-kart-kutu ki-kutu'; }
     kutu.innerHTML = `<div class="k-perde" data-kapat></div><div class="k-kart" role="dialog" aria-modal="true" aria-label="${ad}"><div class="k-kart-bas"><span class="satir-orta"><span class="k-kart-ad">${ad}</span><span class="e13 ince">${alt}</span></span><button class="geri k-kapat" type="button" data-kapat aria-label="Kapat">${C.simge.kapat}</button></div>${ic}</div>`;
     kutu.onclick = (e) => { if (e.target.closest('[data-kapat]')) { kapat(); return; } const b = e.target.closest('[data-ki]'); if (b && !b.disabled) dinle(b.dataset.ki, b.dataset.id, b.dataset.oz); };

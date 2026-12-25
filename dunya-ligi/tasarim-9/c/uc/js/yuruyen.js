@@ -1,9 +1,9 @@
 
 
-import { insanYeni, insanAdim, insanPoz } from './hareket.js?v=95791071350724';
-import { kosanKur as elKur, kosanPoz as elPoz } from './kosu.js?v=95791071350724';
-import { KOL8 } from './jest.js?v=95791071350724';
-import { yerel, kis } from './iskelet.js?v=95791071350724';
+import { insanYeni, insanAdim, insanPoz } from './hareket.js?v=49434346209524';
+import { kosanKur as elKur, kosanPoz as elPoz } from './kosu.js?v=49434346209524';
+import { KOL8 } from './jest.js?v=49434346209524';
+import { yerel, kis } from './iskelet.js?v=49434346209524';
 const EK = 1 / 120, SAG = [14, 15, 16, 17], K0 = elKur(0, 0, 0, 0), kesir = (v) => v - Math.floor(v);
  
 export const kosanKur = (x, z, yon, faz = 0) => insanYeni(x, z, yon, { faz, sa: faz * 11, tempo: .97 + .06 * kesir(faz * 5.3), kol: .88 + .26 * kesir(faz * 7.7) });

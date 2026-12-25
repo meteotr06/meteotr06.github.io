@@ -1,7 +1,7 @@
 
 
-import { coz, qx, qe, qv, qara, top3, cik, karis, bilekYeri, kis, DUR, UST } from './iskelet.js?v=95791071350724';
-import { egri, kol, gogus } from './vuran.js?v=95791071350724';
+import { coz, qx, qe, qv, qara, top3, cik, karis, bilekYeri, kis, DUR, UST } from './iskelet.js?v=49434346209524';
+import { egri, kol, gogus } from './vuran.js?v=49434346209524';
 
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, L1 = (a, b, t) => a + (b - a) * t, don = (y, p) => { const c = Math.cos(y), s = Math.sin(y); return [c * p[0] + s * p[2], p[1], -s * p[0] + c * p[2]]; };
 const adimSay = (v) => L1(1.7, 2.7, T3(v / 2.5)) + 1.1 * kis((v - 2.5) / 4.5, 0, 1.15), yerdeKal = (v) => v < 2.5 ? L1(.36, .24, v / 2.5) : L1(.24, .112, kis((v - 2.5) / 4.5, 0, 1)), enAl = (v) => L1(.125, .055, T3(v / 6)), payi = (v) => T3((v - .3) / 6), basAci = (v) => L1(.02, .06, payi(v)), kalkAci = (v) => L1(.30, 1.05, T3(v / 3.5)), YAVAS = .25, ONPAY = .46;    

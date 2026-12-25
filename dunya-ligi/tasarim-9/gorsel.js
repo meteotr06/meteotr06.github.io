@@ -1,7 +1,7 @@
  
-import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=95791071350724';
-import { YAYIN } from './yayin.js?v=95791071350724';
-import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=95791071350724';
+import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=49434346209524';
+import { YAYIN } from './yayin.js?v=49434346209524';
+import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=49434346209524';
 
 const im = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -44,7 +44,51 @@ export function pKit(p) { const d = FDESEN.find(x => x[0] === p.desen) || FDESEN
 
 
 const FORMA_GERCEK = await fetch('forma-2627.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).catch(() => ({}));
+
+
+ 
+const HRT = (YAYIN ? null : await fetch('forma-harita.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)) || { F: {}, K: {} };
+const HW = 38, HH = 53, harC = new Map();
+function harCoz(an) {
+  if (harC.has(an)) return harC.get(an); const f = HRT.F[an]; let o = null;
+  if (f) { const ix = new Uint8Array(HW * HH); let y = 0; for (const s of f.m ? f.m.split('/') : ['a38*53']) { const [t, n = 1] = s.split('*'), sat = []; for (const [, h, k] of t.matchAll(/([a-z])(\d*)/g)) for (let i = 0; i < (+k || 1); i++) sat.push(h.charCodeAt(0) - 97); for (let i = 0; i < +n; i++) ix.set(sat, HW * y++); } o = { f, ix, pal: f.r.map(kumasRenk) }; }
+  harC.set(an, o); return o;
+}
+ 
+const harB = new Map();
+function harBuyuk(an, S) {
+  const k = an + S; if (harB.has(k)) return harB.get(k); const H = harCoz(an); if (!H) return null;
+  const W = HW * S, Y = HH * S, d = new Uint8ClampedArray(W * Y * 3), n = H.pal.length, p = new Float32Array(n), bs = t => [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6], T = Array.from({ length: S }, (_, i) => { const u = (i + .5) / S - .5; return [u < 0 ? -1 : 0, bs(u < 0 ? u + 1 : u)]; });
+  for (let y = 0; y < Y; y++) { const yy = (y / S) | 0, [oy, wy] = T[y % S]; for (let x = 0; x < W; x++) { const xx = (x / S) | 0, [ox, wx] = T[x % S]; let ilk = -1, tek = true; p.fill(0);
+    for (let a = 0; a < 4; a++) { const r = Math.max(0, Math.min(HH - 1, yy + oy + a - 1)) * HW; for (let b = 0; b < 4; b++) { const c = H.ix[r + Math.max(0, Math.min(HW - 1, xx + ox + b - 1))]; if (ilk < 0) ilk = c; else if (c !== ilk) tek = false; p[c] += wy[a] * wx[b]; } }
+    const j = (y * W + x) * 3; if (tek) { const c = H.pal[ilk]; d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; continue; }
+    let t = 0, r = 0, g = 0, m = 0; for (let c = 0; c < n; c++) if (p[c]) { const w = p[c] ** 7; t += w; r += w * H.pal[c][0]; g += w * H.pal[c][1]; m += w * H.pal[c][2]; } d[j] = r / t; d[j + 1] = g / t; d[j + 2] = m / t; } }
+  const o = { W, Y, d }; if (harB.size > 70) harB.delete(harB.keys().next().value); harB.set(k, o); return o;
+}
+ 
+export function kulupKit(id, dep = 0) { const an = (HRT.K[id] || [])[dep ? 1 : 0], H = an && harCoz(an); if (!H) return null; const f = H.f; return pKit({ desen: FDESEN[f.d | 0] ? FDESEN[f.d | 0][0] : 'duz', n: f.n || 5, govde: f.r[0], dr: f.b || f.r[1] || f.y || f.r[0], kol: f.k || null, yaka: f.y || f.r[0], manset: f.s || f.k || f.y || f.r[0], yan: null, yt: f.v ? 'v' : 'bisiklet', dk: 0, harita: an, ...(f.so ? { sort: f.so } : {}), ...(f.co ? { corap: f.co } : {}) }); }
+ 
+export function kulupFormaUrl(id, dep = 0, w = 200) { const kt = kulupKit(id, dep); if (!kt) return null; const an = `kf|${id}|${dep}|${w}`; if (onbellek.has(an)) return onbellek.get(an); const [c, g] = tuval(FW, FH); g.drawImage(govdeCiz(kt, 0, FW, FH), 0, 0); yakaCiz(g, kt, kt.p.yt); orguUygula(g); const h = Math.round(FH * w / FW), [s, z] = tuval(w, h); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0, w, h); const u = s.toDataURL('image/webp', .9); if (onbellek.size > 260) onbellek.delete(onbellek.keys().next().value); onbellek.set(an, u); return u; }
+ 
+export const kendiKit = dep => { const k = K[S.biz], g = k.giy; k.giy = null; try { return dep ? depKit(S.biz) : kit(S.biz); } finally { k.giy = g; } };
+export const haritaVar = id => (id ? !!HRT.K[id] : Object.keys(HRT.K).length > 0);
+ 
+const logB = new Map(), logoAl = u => { if (!logB.has(u)) logB.set(u, new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = u; })); return logB.get(u); };
+export async function kulupFormaTuval(cv, id, { w = FW, dep = 0, arka = false, no = 0, ad = '', dil = 'tr' } = {}) {
+  const kt = kulupKit(id, dep) || kulupKit(id); if (!kt) return; const is = cv._is = (cv._is || 0) + 1, u = !arka && logoYol(id), im = u ? await logoAl(u) : null; if (cv._is !== is) return;
+  const [c, g] = tuval(FW, FH), ar = arka ? 1 : 0; g.drawImage(govdeCiz(kt, ar, FW, FH), 0, 0); if (!ar) yakaCiz(g, kt, kt.p.yt); orguUygula(g); const [t, h] = tuval(FW, FH);
+  if (ar && no) { const [renk, kon] = baskiRengi(kt, null, 1); if (ad) yaz(h, ad.toLocaleUpperCase(dil === 'en' ? 'en-US' : 'tr-TR'), FW / 2, 138, 54, renk, kon, 232, 9); yaz(h, String(no), FW / 2, ad ? 282 : 262, ad ? 226 : 268, renk, kon, 250); }
+  if (im) { const o = Math.min(60 / im.width, 60 / im.height), a = im.width * o, b = im.height * o; h.save(); h.shadowColor = 'rgba(0,0,0,.28)'; h.shadowBlur = 2; h.shadowOffsetY = 1; h.imageSmoothingQuality = 'high'; h.drawImage(im, 362 - a / 2, 160 - b / 2, a, b); h.restore(); }
+  h.globalCompositeOperation = 'source-atop'; h.globalAlpha = .9; h.drawImage(golge[ar], 0, 0); g.drawImage(t, 0, 0);
+  const y = Math.round(FH * w / FW), z = cv.getContext('2d'); if (cv.width !== w || cv.height !== y) { cv.width = w; cv.height = y; } z.clearRect(0, 0, w, y); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0, w, y);
+}
+ 
+export function haritaTuval(kt) { const an = kt && kt.p && kt.p.harita, b = an && harBuyuk(an, 8); if (!b) return null; const [c, g] = tuval(b.W, b.Y), d = g.createImageData(b.W, b.Y); for (let i = 0, j = 0; j < d.data.length; i += 3, j += 4) { d.data[j] = b.d[i]; d.data[j + 1] = b.d[i + 1]; d.data[j + 2] = b.d[i + 2]; d.data[j + 3] = 255; } g.putImageData(d, 0, 0); return c; }
+ 
+const dokunulmadi = k => !k.fm || JSON.stringify(k.fm) === JSON.stringify(eskidenFm(k.forma ?? 9));
 export function kit(ki, kl = false) {
+  if (!kl && ki === S.biz && K[ki].giy) { const h = kulupKit(K[ki].giy); if (h) return h; }  
+  if (!kl && K[ki].kulup && (ki !== S.biz || dokunulmadi(K[ki]))) { const h = kulupKit(K[ki].kulup); if (h) return h; }
   if (!kl && ki === S.biz && K[ki].fm) return pKit(formaP(K[ki].fm, K[ki].renk));
   const gf = !kl && ki !== S.biz && K[ki].kulup && FORMA_GERCEK[K[ki].kulup]; if (gf && gf.fm) return pKit(formaP(gf.fm, K[ki].renk));
   const [a, b] = K[ki].renk, ds = ki === S.biz ? K[ki].forma ?? 9 : K[ki].desen ?? KULUP_DESEN[ki % 18];
@@ -54,7 +98,7 @@ export function kit(ki, kl = false) {
 export const YAKA_TIP = [['bisiklet', 'Bisiklet yaka'], ['v', 'V yaka'], ['polo', 'Polo yaka']], DOKU_TIP = ['Düz', 'Ok ucu', 'Çapraz', 'İnce şerit', 'Üçgen'];
 const adTohum = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h ^ (h >>> 13)) >>> 0; };
 export const formaYT = (ki, kt) => ekParca(ki, kt);
-const ekParca = (ki, kt) => { const p = kt.p || {}, k = K[ki], kay = k && ki !== S.biz && k.kulup && FORMA_GERCEK[k.kulup]; if (kay || !k) return { yt: p.yt || 'bisiklet', dk: p.dk || 0 }; const h = adTohum(`${k.kulup || ''}|${k.ad}`); return { yt: p.yt || ['bisiklet', 'v', 'bisiklet', 'polo', 'v'][h % 5], dk: p.dk != null ? p.dk : (h >>> 5) % 5 }; };
+const ekParca = (ki, kt) => { const p = kt.p || {}, k = K[ki], kay = p.harita || (k && ki !== S.biz && k.kulup && FORMA_GERCEK[k.kulup]); if (kay || !k) return { yt: p.yt || 'bisiklet', dk: p.dk || 0 }; const h = adTohum(`${k.kulup || ''}|${k.ad}`); return { yt: p.yt || ['bisiklet', 'v', 'bisiklet', 'polo', 'v'][h % 5], dk: p.dk != null ? p.dk : (h >>> 5) % 5 }; };
 const parcaKit = kt => kt.p || { desen: ESKI_DS[kt.ds] || 'duz', n: 5, govde: kt.a, dr: kt.b, kol: kt.ds === 9 ? kt.b : null, yaka: kt.b, manset: kt.b, yan: null };
 const KALECI = ['#c8dc3a', '#f07d2e', '#25a7b8', '#8f9aa3', '#c9418a', '#7b5bd0'];
  
@@ -74,7 +118,7 @@ export function depOneri(ki) {
 }
 const koyult = (h, k) => '#' + rgb(h).map(v => Math.round(Math.max(0, Math.min(255, k < 0 ? v * (1 + k) : v + (255 - v) * k))).toString(16).padStart(2, '0')).join('').toUpperCase();
 const depB = new Map();
-export function depKit(ki) { const d = ki === S.biz && K[ki].dep; if (d) return { a: d.a, b: d.b, ds: d.ds }; const an = [ki, K.map(k => k.renk).join(), K[S.biz].forma].join(); if (!depB.has(an)) { if (depB.size > 60) depB.clear(); depB.set(an, depOneri(ki)[0]); } return depB.get(an); }
+export function depKit(ki) { const gy = ki === S.biz && K[ki].giy && kulupKit(K[ki].giy, 1); if (gy && formaFark(kit(ki), gy) >= ESIK) return gy; const d = ki === S.biz && K[ki].dep; if (d) return { a: d.a, b: d.b, ds: d.ds }; const hd = K[ki].kulup && (ki !== S.biz || dokunulmadi(K[ki])) && kulupKit(K[ki].kulup, 1); if (hd && formaFark(kit(ki), hd) >= ESIK) return hd; const an = [ki, K.map(k => k.renk).join(), K[S.biz].forma].join(); if (!depB.has(an)) { if (depB.size > 60) depB.clear(); depB.set(an, depOneri(ki)[0]); } return depB.get(an); }
 
 
 const macB = new Map();
@@ -157,10 +201,13 @@ const kar = (o, R, w) => { o[0] += (R[0] - o[0]) * w; o[1] += (R[1] - o[1]) * w;
 const DOKU = [null, (x, y) => (((y + Math.abs(((x + 1e4) % 44) - 22) * .8) % 22 + 22) % 22 < 11 ? 1 : -1), (x, y) => (((x + y * .6 + 1e4) % 26) < 13 ? 1 : -1), x => (((x + 1e4) % 15) < 3 ? 1.3 : -.3), (x, y) => { const a = Math.floor(y / 26), u = ((x + (a % 2) * 15 + 1e4) % 30) / 30, v = y / 26 - a; return Math.abs(u - .5) * 2 < v ? 1 : -1; }];
 function govdeCiz(kt, arka, W = FW, H = FH, ek_ = null) {
   const P = { ...parcaKit(kt), ...ek_ }, an = JSON.stringify(P) + arka + W; if (govde.has(an)) return govde.get(an);
-  const [c, g] = tuval(W, H), d = g.createImageData(W, H), o = d.data, { ss, ek, al, ix, kl, yk, mn, yn, px, py } = KAT(arka, W, H), dok = DOKU[P.dk | 0], az = 1 / 255, m = MASKE(P, arka, W, H);
+  const [c, g] = tuval(W, H), d = g.createImageData(W, H), o = d.data, { ss, ek, al, ix, kl, yk, mn, yn, px, py } = KAT(arka, W, H), dok = DOKU[P.dk | 0], az = 1 / 255, B = P.harita ? harBuyuk(P.harita, Math.max(2, Math.min(10, Math.round(9 * W / FW)))) : null, m = MASKE(B ? { desen: 'duz', n: 5 } : P, arka, W, H);
   const G = kumasRenk(P.govde), D = kumasRenk(P.dr || P.govde), KL = P.kol ? kumasRenk(P.kol) : null, Y = kumasRenk(P.yaka || P.govde), M = kumasRenk(P.manset || P.yaka || P.govde), YN = P.yan ? kumasRenk(P.yan) : null, v = [0, 0, 0];
   for (let k = 0; k < ix.length; k++) { const i = ix[k], j = i * 4, q = m[i] / 255; v[0] = G[0] + (D[0] - G[0]) * q; v[1] = G[1] + (D[1] - G[1]) * q; v[2] = G[2] + (D[2] - G[2]) * q;
-    if (YN && yn[i]) kar(v, YN, yn[i] / 255); if (KL && kl[i]) kar(v, KL, kl[i] / 255); if (mn[i]) kar(v, M, mn[i] / 255); if (yk[i]) kar(v, Y, yk[i] / 255);
+    if (B && kl[i] < 255) {  
+      const X = (px[i] - 120) / 300, Y0 = (py[i] - 14) / 596, ya = arka && Math.abs(X - .5) < .27 ? Math.max(Y0, .3) : Y0;
+      { const t = (Math.max(0, Math.min(B.Y - 1, (ya * B.Y) | 0)) * B.W + Math.max(0, Math.min(B.W - 1, ((arka ? 1 - X : X) * B.W) | 0))) * 3; v[0] = B.d[t]; v[1] = B.d[t + 1]; v[2] = B.d[t + 2]; } }
+    if (YN && yn[i]) kar(v, YN, yn[i] / 255); if (KL && kl[i]) kar(v, KL, B ? Math.min(1, kl[i] / 70) : kl[i] / 255);   if (mn[i]) kar(v, M, mn[i] / 255); if (yk[i]) kar(v, Y, yk[i] / 255);
     const z = ss[i] * (dok && !yk[i] && !mn[i] ? 1 + .045 * dok(px[i], py[i]) : 1), e = ek[i], gz = z < 1 ? (1 - z) * .55 : 0;  
     o[j] = v[0] * z * (1 - gz * (1 - v[0] * az)) + e; o[j + 1] = v[1] * z * (1 - gz * (1 - v[1] * az)) + e; o[j + 2] = v[2] * z * (1 - gz * (1 - v[2] * az)) + e; o[j + 3] = al[i]; }
   g.putImageData(d, 0, 0); if (govde.size > 60) govde.delete(govde.keys().next().value); govde.set(an, c); return c;
@@ -171,7 +218,7 @@ const OKU = 42;
 export const numaraOkunur = (kt, r) => Math.min(...(PAY[kt.ds] || [2, 10, 8].includes(kt.ds) ? [kt.a, kt.b] : [kt.a]).map(x => gozFark(x, r))) >= OKU;
 const SIRTLIK = new Set(['cubuk', 'ince', 'halka', 'yatay', 'dama']);    
 function baskiRengi(kt, ist, ar) { const { a, b, ds } = kt;  
-  const alt = [5, 9, 11].includes(ds) || !ds || (ar && SIRTLIK.has(parcaKit(kt).desen)) ? [a] : [a, b]; let en = '#fff', ed = -1; if (ist && numaraOkunur(kt, ist)) { en = ist; ed = Math.min(...alt.map(x => renkFark(x, ist))); } else for (const r of ['#ffffff', '#11161a', b, a]) { const u = Math.min(...alt.map(x => renkFark(x, r))) + (r === b ? 25 : 0); if (u > ed) { ed = u; en = r; } } return [en, alt.length > 1 || ed < 200 ? (lum(en) > .4 ? 'rgba(8,12,16,.85)' : 'rgba(255,255,255,.9)') : null];
+  const P = parcaKit(kt), alt = P.harita && SIRTLIK.has(P.desen) ? [a, P.dr || b] : [5, 9, 11].includes(ds) || !ds || (ar && SIRTLIK.has(P.desen)) ? [a] : [a, b]; let en = '#fff', ed = -1; if (ist && numaraOkunur(kt, ist)) { en = ist; ed = Math.min(...alt.map(x => renkFark(x, ist))); } else for (const r of ['#ffffff', '#11161a', b, a]) { const u = Math.min(...alt.map(x => renkFark(x, r))) + (r === b ? 25 : 0); if (u > ed) { ed = u; en = r; } } return [en, alt.length > 1 || ed < 200 ? (lum(en) > .4 ? 'rgba(8,12,16,.85)' : 'rgba(255,255,255,.9)') : null];
 }
 export const NUMARA_TIP = ['Dolu', 'Kenarlı', 'Çizgili', 'Gölgeli'];
 function yaz(g, t, x, y, boy, renk, kon, en, egri = 0, tip = 0, iki = null) {
@@ -233,18 +280,20 @@ export const klMi = p => HAT[p.mevki] === 'KL';
 const [LOGO_TM, LOGO_W] = YAYIN ? [new Set(), new Set()] : await Promise.all([
   fetch('arma-gercek/liste.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).then(L => new Set(L.map(String))).catch(() => new Set()),
   fetch('arma-gercek/dunya.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).then(L => new Set(L.map(x => `${x}.png`))).catch(() => new Set())]);    
-export const logoUrl = ki => {
-  if (YAYIN) return null; const id = String(K[ki]?.kulup || '');
+ 
+export const logoYol = kimlik => {
+  if (YAYIN) return null; const id = String(kimlik || '');
   if (/^\d+$/.test(id)) return LOGO_TM.has(id) ? `arma-gercek/${id}.webp` : null;
   if (id.startsWith('w-')) { const f = `${id.slice(2)}.png`; return LOGO_W.has(f) ? `arma-dunya/${f}` : null; }
   return null;
 };
+export const logoUrl = ki => (ki === S.biz && K[ki]?.kendi ? null : logoYol(K[ki]?.kulup));    
 
 
 let tarB = ['', []];
 const ligTarif = () => { const an = K.map(k => `${k.kulup || ''}|${k.ad}|${k.desen}`).join() + S.biz + JSON.stringify(K[S.biz].arma || 0); if (tarB[0] !== an) tarB = [an, (o => [S.biz, ...K.keys()].filter((x, i) => !i || x !== S.biz).reduce((r, ki, i) => (r[ki] = o[i], r), []))(ayriSimge([S.biz, ...K.keys()].filter((x, i) => !i || x !== S.biz).map(ki => (ki === S.biz ? tarifTam(K[ki].arma, K[ki]) : kulupTarif(K[ki])))))]; return tarB[1]; };
  
-export const armaTarif = ki => { const k = K[ki], f = ki !== S.biz && k.kulup && FORMA_GERCEK[k.kulup] && FORMA_GERCEK[k.kulup].fm, iki = f && f.desen !== 'duz' && [f.govde, f.dr].every(x => x && x[0] === '#') && gozFark(f.govde, f.dr) >= 28; return { ...ligTarif()[ki], renk: iki ? [f.govde, f.dr] : [...k.renk], ad: k.ad }; };
+export const armaTarif = ki => { const k = K[ki], hr = ki !== S.biz && k.kulup && kulupKit(k.kulup), f = hr ? { desen: hr.p.desen, govde: hr.a, dr: hr.p.dr } : ki !== S.biz && k.kulup && FORMA_GERCEK[k.kulup] && FORMA_GERCEK[k.kulup].fm, iki = f && f.desen !== 'duz' && [f.govde, f.dr].every(x => x && x[0] === '#') && gozFark(f.govde, f.dr) >= 28; return { ...ligTarif()[ki], renk: iki ? [f.govde, f.dr] : [...k.renk], ad: k.ad }; };
 const ozB = new Map();
 export const ozgunUrl = (ki, w = 220) => { const T = armaTarif(ki), an = JSON.stringify([T, w]); let u = ozB.get(an); if (!u) { u = armaTuval(T, w).toDataURL('image/webp', .92); if (ozB.size > 240) ozB.delete(ozB.keys().next().value); ozB.set(an, u); } return u; };
 export const armaUrl = ki => logoUrl(ki) || ozgunUrl(ki);

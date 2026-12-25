@@ -1,9 +1,9 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=95791071350724';
-import { doku } from './doku.js?v=95791071350724';
-import { SEY } from './seyirci_tablo.js?v=95791071350724';
-import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=95791071350724';
+import * as T from '../varlik/three.module.min.js?v=49434346209524';
+import { doku } from './doku.js?v=49434346209524';
+import { SEY } from './seyirci_tablo.js?v=49434346209524';
+import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=49434346209524';
 const SIS = '.010, .016, .021', GUC = .75, ISIK = 'float katIsik(float kat, float oran) { return kat < .5 ? mix(1.4, .66, oran) : mix(.55, .34, oran); }\nfloat pus(float uz) { return 1. - exp(-max(0., uz - 18.) * .0062); }\n';
 const SON = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';                                  
 const ek = (g, ad, a, n, tip = Float32Array) => g.setAttribute(ad, new T.BufferAttribute(new tip(a), n));

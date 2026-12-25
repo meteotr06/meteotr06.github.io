@@ -1,10 +1,10 @@
 
 
-import { teklifiDenetle, pencereDurumu } from './transfer.js?v=95791071350724';
-import { pazarlikAc, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=95791071350724';
-import { ilgi, rizaGirdisi } from './riza.js?v=95791071350724';
-import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=95791071350724';
-import { harcanabilirKasa } from './sezonprimi.js?v=95791071350724';
+import { teklifiDenetle, pencereDurumu } from './transfer.js?v=49434346209524';
+import { pazarlikAc, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=49434346209524';
+import { ilgi, rizaGirdisi } from './riza.js?v=49434346209524';
+import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=49434346209524';
+import { harcanabilirKasa } from './sezonprimi.js?v=49434346209524';
 
 export const AYAR = { enAzFark: 3, omur: 2, enCokAcik: 4, haftaOlasilik: 0.3, pencereAdet: 2, sonHafta: 3, kucuk: 0.3, acilisAlt: 0.72, acilisUst: 0.92, kasaPayi: 0.6, unut: 8, enCokKayit: 24 };
 const hafta = lig => Number(lig && lig.oynananHafta) || 0, bul = (lig, id) => lig.takimlar.find(t => t.id === id), yuv = v => Math.floor(v * 20 + 1e-9) / 20;
@@ -97,7 +97,7 @@ export function reddet(lig, no) { const k = al_(lig, no); if (!k) return false; 
 
  
 export async function gelenTeklifSinamasi() {
-  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=95791071350724'), TM = await import('./transfer-masasi.js?v=95791071350724'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
+  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=49434346209524'), TM = await import('./transfer-masasi.js?v=49434346209524'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
   kur.transfer.yapayTeklif = true;    
   const M = ['KL', 'KL', 'STP', 'STP', 'STP', 'STP', 'SLB', 'SGB', 'SLB', 'DOS', 'DOS', 'OS', 'OS', 'OOS', 'SLK', 'SGK', 'SNT', 'SNT'], takim = (id, r, n = 18) => ({ id, ad: id, kasa: 60, kullanici: id === 'ben', kadro: M.slice(0, n).map((m, i) => ({ id: id + i, ad: id + ' ' + i, mevki: m, reyting: r + (i % 5), yas: 24 + (i % 6), deger: 3, ulke: 'U' + i, kulup: 'K' + i })) });
   const lig = (h = 0, tk = 1) => ({ kurulus: 'x' + tk, sezon: '2026-27', oynananHafta: h, fikstur: Array(34).fill({ maclar: [] }), sonuclar: [], takimlar: [takim('ben', 80), takim('r', 72), takim('q', 70), takim('z', 74, 17)] });

@@ -430,3 +430,15 @@ img.arma.logo, .oda-lig img.arma.logo, .oda-pazar img.arma.logo, .oda-merkez img
 @media (max-width: 380px) { .ikili.tk-sk button { font-size: 13.5px; } }    
 .tk-sec .fs.ak.kilit { position: relative; opacity: .55; cursor: not-allowed; filter: grayscale(.85); }
 .tk-sec .fs.ak.kilit small { position: absolute; left: 2px; right: 2px; bottom: 2px; font-size: 10px; line-height: 1.1; text-align: center; color: #e9eef6; background: rgba(8,12,18,.78); border-radius: 4px; padding: 1px 2px; }
+.tk-arma-b canvas#tkArmaB { width: 124px; }
+.tk-arma-b canvas.tk-arma-k { width: 28px; margin-top: 10px; filter: none; }
+.tk-as, .tk-as2 { display: flex; width: 100%; margin-top: 12px; } .tk-as button, .tk-as2 button { flex: 1; min-height: 44px; }
+.tk-hz { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.tk-hzb { min-width: 0; padding: 10px 4px; border-radius: 14px; background: rgba(255, 255, 255, .06); display: grid; place-items: center; transition: background .2s, transform .12s; }
+.tk-hzb:active { transform: scale(.96); } .tk-hzb:hover { background: rgba(255, 255, 255, .11); }
+.tk-hzb canvas { width: min(92px, 88%); height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
+.tk-hzb[aria-pressed=true] { background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 2px #fff; }
+.tk-hzk { display: flex; gap: 10px; margin-top: 12px; } .tk-form .tk-hzk .hap { flex: 1; margin-top: 0; } .tk-hzk .hap[disabled] { opacity: .35; }
+.tk-arma-b .tk-arma-g { width: 124px; height: 124px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .5)); } .tk-arma-b [hidden] { display: none; }
+.tk-form .tk-geri { margin-top: 10px; }
+@media (max-width: 500px) { .tk-arma-b canvas#tkArmaB, .tk-arma-b .tk-arma-g { width: 96px; height: auto; } }

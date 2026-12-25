@@ -1,9 +1,9 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=95791071350724';
-import { doku } from './doku.js?v=95791071350724';
-import { KEN } from './kenar_tablo.js?v=95791071350724';
-import { kenarYerleri } from './kenar_yer.js?v=95791071350724';
+import * as T from '../varlik/three.module.min.js?v=49434346209524';
+import { doku } from './doku.js?v=49434346209524';
+import { KEN } from './kenar_tablo.js?v=49434346209524';
+import { kenarYerleri } from './kenar_yer.js?v=49434346209524';
 const SIS = '.010, .016, .021', SON = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
  
 const SARI = [.55, .70, .045], TURUNCU = [.78, .20, .012], ONLUK = [.030, .115, .30], SIYAH = [.018, .019, .022];

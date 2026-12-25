@@ -1,14 +1,15 @@
 
 
-import * as I from '../kariyer-islem.js?v=95791071350724';
-import { UYARI_METNI } from '../../js/kayit-oku.js?v=95791071350724';
+import * as I from '../kariyer-islem.js?v=49434346209524';
+import { UYARI_METNI } from '../../js/kayit-oku.js?v=49434346209524';
+import { YAYIN } from '../yayin.js?v=49434346209524';
 export function kur(M, C) {
   let kutu = null, onceki = null; const k = C.kacis;
   const kapat = () => { const e = kutu; kutu = null; if (e) { e.classList.remove('acik'); setTimeout(() => e.remove(), 260); } };
   const yenile = () => { M.UI.yazma = true; location.replace('c.html'); };
   const kim = o => `${k(o.ad || 'Kariyer')} · ${k(String(o.sezon || ''))} · ${I.haftaAd(+o.hafta || 1)}`;
   function ciz(ad, alt, ic, is) {
-    if (!kutu) { document.querySelectorAll('.k-kart-kutu').forEach(e => e.remove()); kutu = document.createElement('div'); kutu.className = 'k-kart-kutu kr-kutu'; document.body.appendChild(kutu); }
+    if (!kutu || !kutu.isConnected) { document.querySelectorAll('.k-kart-kutu').forEach(e => e.remove()); kutu = document.createElement('div'); kutu.className = 'k-kart-kutu kr-kutu'; document.body.appendChild(kutu); }
     kutu.innerHTML = `<div class="k-perde" data-kapat></div><div class="k-kart" role="dialog" aria-modal="true" aria-label="${ad}"><div class="k-kart-bas"><span class="satir-orta"><span class="k-kart-ad">${ad}</span><span class="e13 ince">${alt}</span></span><button class="geri k-kapat" type="button" data-kapat aria-label="Kapat">${C.simge.kapat}</button></div>${ic}</div>`;
     kutu.onclick = e => { if (e.target.closest('[data-kapat]')) { kapat(); return; } const b = e.target.closest('[data-kr]'); if (b && !b.disabled) is(b.dataset.kr, b); };
     kutu.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); kapat(); } };
@@ -22,6 +23,8 @@ export function kur(M, C) {
   const yerine = () => (onceki ? ` Daha önce sakladığın kariyerin (${kim(onceki)}) yerini alır.` : '');
   async function is(kod) {
     if (kod === 'indir') { try { const ad = I.indir(); C.bildir('Kariyer dosyası indirildi', `${ad} · Başka cihazda “Dosyadan yükle” ile açılır.`, 6000); } catch (e) { console.error(e); C.bildir('Kariyer dosyası hazırlanamadı', 'Kariyerine dokunulmadı.', 5000); } return; }
+    if (kod === 'kur') { kapat(); window.OyunYukle.ac(); return; }
+    if (kod === 'guncel') { C.bildir('Güncelleme', await window.OyunYukle.denetle(), 5000); return; }
     if (kod === 'takim') { M.kaydet(); location.href = 'index.html?takim'; return; }
     if (kod === 'yukle') {
       let x; try { x = await I.dosyaSec(); } catch (e) { C.bildir('Kariyer yüklenmedi', e.message, 6000); return; } if (!x) return;
@@ -34,7 +37,7 @@ export function kur(M, C) {
     onceki = await I.oncekiBilgi(); const v = I.kariyerVar(), u = UYARI_METNI[M.kayitUyari];
     ciz('Kariyer', M.S.takimKuruldu ? kim({ ...M.S, ad: M.S.takim.ad }) : 'Henüz kariyer yok', `${u ? `<div class="kr-uyari" role="alert"><b>${u[0]}</b><p>${u[1]}</p></div>` : ''}<div class="cizgili">
       ${v ? satir('indir', 'Dosyaya kaydet', 'Yedek almak ya da başka cihaza taşımak için') : ''}${satir('yukle', 'Dosyadan yükle', 'Kaydettiğin kariyer dosyasını açar')}
-      ${v ? satir('takim', 'Takımı düzenle', 'Ad, renk, forma ve arma') : ''}${onceki ? satir('onceki', 'Önceki kariyer', kim(onceki)) : ''}${v ? satir('yeni', 'Yeni kariyer', 'Şimdiki kariyerin saklanır') : ''}</div>`, is);
+      ${v ? satir('takim', 'Takımı düzenle', 'Ad, renk, forma ve arma') : ''}${onceki ? satir('onceki', 'Önceki kariyer', kim(onceki)) : ''}${v ? satir('yeni', 'Yeni kariyer', 'Şimdiki kariyerin saklanır') : ''}${YAYIN && window.OyunYukle ? `${window.OyunYukle.kurulu() ? '' : satir('kur', 'Oyunu yükle', 'Ana ekranından açılır, internetsiz de çalışır')}${satir('guncel', 'Güncellemeyi denetle', `Sürüm ${C.surum}`)}` : ''}</div>`, is);
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-kariyer]')) ac(); });
   C.kariyer = { ac, kapat };

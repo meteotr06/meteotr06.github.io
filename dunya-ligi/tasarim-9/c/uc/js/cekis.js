@@ -1,7 +1,7 @@
 
 
-import { yakinGovde } from './duvar.js?v=95791071350724';
-import { hedefeVur, kalkis, falsoHizi, gecis, KALE, R, DT, adim, yeniTop, vur } from './fizik.js?v=95791071350724';
+import { yakinGovde } from './duvar.js?v=49434346209524';
+import { hedefeVur, kalkis, falsoHizi, gecis, KALE, R, DT, adim, yeniTop, vur } from './fizik.js?v=49434346209524';
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), ara = (a, b, t) => a + (b - a) * t;
 const yum = (t) => { t = kis(t, 0, 1); return t * t * (3 - 2 * t); };

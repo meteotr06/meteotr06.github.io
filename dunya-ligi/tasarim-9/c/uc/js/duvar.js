@@ -1,6 +1,6 @@
 
 
-import { coz, kapsuller, parmakYeri, bilekYeri, qx, qe, qv, top3, cik, kat, karis, bir, kis } from './iskelet.js?v=95791071350724';
+import { coz, kapsuller, parmakYeri, bilekYeri, qx, qe, qv, top3, cik, kat, karis, bir, kis } from './iskelet.js?v=49434346209524';
 export const KH = 1 / 120;
 const G = 9.81, X = [1, 0, 0], Y = [0, 1, 0], T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, L1 = (a, b, t) => a + (b - a) * t;
 const herm = (a, va, b, vb, T, t) => { const u = kis(t / T, 0, 1), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * T * va + (-2 * u3 + 3 * u2) * b + (u3 - u2) * T * vb; };

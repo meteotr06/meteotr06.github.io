@@ -1,6 +1,6 @@
 
 
-import { zar } from './cekis.js?v=95791071350724';
+import { zar } from './cekis.js?v=49434346209524';
 export const PANO = { z: -5.72, zUzak: 110.7, x: 38.2, boy: .95 }, DUVAR = { z: -8.5, zUzak: 113.5, x: 41.2 };
 export function kenarYerleri(tohum = 5) {
   const r = zar(tohum), s = (v, e) => v + (r() - .5) * 2 * e, L = [], ekle = (tur, x, z, yon) => L.push({ tur, x: +x.toFixed(2), z: +z.toFixed(2), yon, r: r() });

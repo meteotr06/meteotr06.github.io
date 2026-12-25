@@ -1,15 +1,16 @@
 
 
-import '../kayit-kapisi9.js?v=95791071350724';
-import * as M from '../motor.js?v=95791071350724';
-import { armaUrl, formaUrl, numara } from '../gorsel.js?v=95791071350724';
-import { macGoster } from './mac-c.js?v=95791071350724';
-import { transferGoster } from './transfer.js?v=95791071350724';
-import { para as paraYaz, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=95791071350724';  
-import { DISK, YAYIN } from '../yayin.js?v=95791071350724';
-import { kur as kariyerKur } from './kariyer-c.js?v=95791071350724';
-import { kur as kulupIciKur } from './kulup-ici.js?v=95791071350724';
-import '../disk-yedek.js?v=95791071350724';  
+import '../kayit-kapisi9.js?v=49434346209524';
+import * as M from '../motor.js?v=49434346209524';
+import { armaUrl, formaUrl, numara } from '../gorsel.js?v=49434346209524';
+import { macGoster } from './mac-c.js?v=49434346209524';
+import { transferGoster } from './transfer.js?v=49434346209524';
+import { para as paraYaz, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=49434346209524';  
+import { DISK, YAYIN } from '../yayin.js?v=49434346209524';
+import { kur as kariyerKur } from './kariyer-c.js?v=49434346209524';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=49434346209524';
+import { kur as kulupIciKur } from './kulup-ici.js?v=49434346209524';
+import '../disk-yedek.js?v=49434346209524';  
 
 const C = window.C;
 const K = M.K;
@@ -276,7 +277,7 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-kariyer>Takım ve kariyer</button></p>';  
-C.KUNYE = KUNYE;
+C.KUNYE = KUNYE; C.surum = '9.1';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
@@ -304,9 +305,10 @@ const ISKELET = {
     ${KUNYE}<div class="alt-bosluk"></div>` },
   kadro: { sinif: 'kadro', ust: 'ust', html: `<section class="kadro-bas" id="kadro-bas" aria-label="Kadro özeti"></section><section class="k-saha-kutu" id="k-saha" aria-label="İlk 11 sahada"></section><section class="bolum" id="k-liste" aria-label="Oyuncular"></section>
     <p class="kunye">Büyük sayı bugünkü gücü, küçük sayı normal gücü.</p>${KUNYE}<div class="alt-bosluk"></div>` },
-  transfer: { sinif: 'transfer', ust: 'ust', html: `<section class="kadro-bas" id="tr-bas" aria-label="Transfer özeti"></section><section class="bolum" id="tr-karar" aria-label="Bekleyen kararlar" hidden></section><section class="bolum" id="tr-oneri" aria-label="Yardımcının önerisi"><div class="bolum-bas"><span class="etiket">Sana en çok katacaklar</span></div><p class="tr-bos" role="status">Yardımcın kadroyu inceliyor.</p></section>
-    <section class="bolum" id="tr-piyasa" aria-label="Piyasa"><div class="bolum-bas"><span class="etiket" id="tr-say">Piyasa</span><span class="etiket">güç · bedeli</span></div><div id="tr-ust"></div><div id="tr-liste"></div></section>
+  transfer: { sinif: 'transfer', ust: 'ust', html: `<section class="kadro-bas" id="tr-bas" aria-label="Transfer özeti"></section><section class="bolum" id="tr-karar" aria-label="Bekleyen kararlar" hidden></section><section class="bolum tr-profil" id="tr-profil" aria-label="Seçilen oyuncu" hidden></section><section class="bolum" id="tr-oneri" aria-label="Yardımcının önerisi"><div class="bolum-bas"><span class="etiket">Sana en çok katacaklar</span></div><p class="tr-bos" role="status">Yardımcın kadroyu inceliyor.</p></section>
+    <section class="bolum" id="tr-piyasa" aria-label="Piyasa"><div class="bolum-bas"><span class="etiket" id="tr-say">Piyasa</span><span class="etiket" id="tr-sag">güç · bedeli</span></div><div id="tr-ust"></div><div id="tr-liste"></div></section>
     <p class="kunye">≈ işareti, bedelin ya da gücün tahmin olduğunu gösterir.</p>${KUNYE}<div class="alt-bosluk"></div>` },
+  ...(haritaVar() ? { forma: FORMA_ISKELET } : {}),
   mac: { sinif: 'mac', ust: 'ust', html: '<div id="mac"></div>' },
 };
 let temizlik = [];
@@ -338,15 +340,18 @@ function ac() {
   else if (r.ad === 'lig') is = C.lig();
   else if (r.ad === 'kadro') is = C.kadro();
   else if (r.ad === 'transfer') is = transferGoster(r.alt);
+  else if (r.ad === 'forma') is = formaGoster(r.alt);
   else is = macGoster(r.alt || 'onu');
   Promise.resolve(is).catch(C.hata).finally(() => { if (!acilisBitti) { acilisBitti = true; const a = document.getElementById('c-acilis'); if (a) { a.classList.add('git'); setTimeout(() => a.remove(), 400); } } });
 }
  
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]'); if (!a) return;
-  const h = a.getAttribute('href'); if (!/^(merkez|lig|kadro|transfer|mac)\.html/.test(h)) return;
+  const h = a.getAttribute('href'); if (!/^(merkez|lig|kadro|transfer|forma|mac)\.html/.test(h)) return;
   e.preventDefault(); C.yonlendir(h);
 });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-forma-git]'); if (b) C.yonlendir('forma.html#' + b.dataset.formaGit); });
+C.formaOdasi = haritaVar();  
 addEventListener('hashchange', ac);
  
 addEventListener('dl-arma', () => { if (oyunAcik && M.S.asama !== 'canli' && rotaOku().ad !== 'mac' && !document.querySelector('.k-kart-kutu.acik, .tr-geldi')) ac(); });    
@@ -354,15 +359,25 @@ addEventListener('dl-arma', () => { if (oyunAcik && M.S.asama !== 'canli' && rot
  
 (window.requestIdleCallback || setTimeout)(armalariAc);
  
-if (YAYIN && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('servis işçisi kurulamadı:', e));
+const OY = window.OyunYukle;
+if (YAYIN && OY) OY.basla({ id: 'dunya-ligi', ad: 'Dünya Ligi', surum: C.surum, renk: '#d8a94c', mesgul: () => M.S.asama === 'canli' || !!document.querySelector('.k-kart-kutu.acik') });
+if (YAYIN && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then((r) => { if (OY) OY.izle(r); }).catch((e) => console.warn('servis işçisi kurulamadı:', e));
+ 
+{
+  let yut = false; const acikKart = () => document.querySelector('.k-kart-kutu'), isaret = () => !!(history.state && history.state.kart);
+  if (isaret()) history.replaceState(null, '');
+  new MutationObserver(() => { const k = acikKart(); if (k && !isaret()) history.pushState({ kart: 1 }, ''); else if (!k && isaret()) { yut = true; history.back(); } }).observe(document.body, { childList: true });
+  addEventListener('popstate', () => { if (yut) { yut = false; return; } const k = [...document.querySelectorAll('.k-kart-kutu.acik')].pop(), b = k && k.querySelector('[data-kapat]'); if (b) b.click(); });
+}
 window.CB = { M, S: () => M.S, veri: () => C.motorVeri(), rota: rotaOku };
 const kariyerAc = kariyerKur(M, C); if (M.kayitUyari) setTimeout(kariyerAc, 900);  
 if (!M.S.takimKuruldu) {
    
   acilisYaz(`Yeni kariyer · ${K.length} takım · ${M.HAFTA_SAYI} hafta`);
   const a = document.getElementById('c-acilis');
-  a.classList.add('secim'); a.querySelector('.c-acilis-ic').insertAdjacentHTML('beforeend', `<div class="c-acilis-arma" role="img" aria-label="Ligdeki rakipler">${K.map((k, i) => (i === M.S.biz ? '' : `<img src="${C.armaUrl(i)}" alt="">`)).join('')}</div>
-    <div class="c-acilis-sec"><button class="ana" type="button" id="c-hazir"><span class="ana-yazi"><span class="ana-ad">Hazır takımla başla</span><span class="ana-alt">${C.kacis(K[M.S.biz].ad)} · ilk 11 gücü ${tr1(gucOf(M.S.biz))}</span></span><span class="ana-ok">${C.simge.ileri}</span></button><a class="c-acilis-bag" href="index.html?kur">Takımını kendin kur</a><button class="c-acilis-bag" type="button" data-kariyer>Kayıtlı kariyer aç</button></div>`);
+  a.classList.add('secim'); a.querySelector('#c-yeniden').hidden = true; a.querySelector('.c-acilis-ic').insertAdjacentHTML('beforeend', `<div class="c-acilis-arma" role="img" aria-label="Ligdeki rakipler">${K.map((k, i) => (i === M.S.biz ? '' : `<img src="${C.armaUrl(i)}" alt="">`)).join('')}</div>
+    <div class="c-acilis-sec"><button class="ana" type="button" id="c-hazir"><span class="ana-yazi"><span class="ana-ad">Hazır takımla başla</span><span class="ana-alt">${C.kacis(K[M.S.biz].ad)} · ilk 11 gücü ${tr1(gucOf(M.S.biz))}</span></span><span class="ana-ok">${C.simge.ileri}</span></button>${M.kayitUyari === 'kilit' ? '' : '<a class="c-acilis-bag" href="index.html?kur">Takımını kendin kur</a>'}<button class="c-acilis-bag" type="button" data-kariyer>Kayıtlı kariyer aç</button></div>`);
+  if (YAYIN && OY && !OY.kurulu()) { const y = document.createElement('button'); y.className = 'c-acilis-bag'; y.type = 'button'; y.textContent = 'Oyunu yükle'; a.querySelector('.c-acilis-sec').append(y); OY.dugme(y); }
   document.getElementById('c-hazir').addEventListener('click', () => { C.eylem.hazirTakim(); history.replaceState(null, '', '#merkez'); ac(); });
    
   if (DISK) fetch('/__yedek/son', { cache: 'no-store' }).then((r) => (r.status === 200 ? r.json() : null)).then((d) => {

@@ -17,12 +17,11 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "9",
+  "surum": "9.1",
   "tarih": "2026-12-25",
   "yeni": [
-   "Yeni Maç Gecesi arayüzü",
-   "3 boyutlu canlı maç"
-  ],
-  "yukle": false
+   "Telefona ve bilgisayara yükleme düğmesi",
+   "Kaydın silinmeden güncelleme"
+  ]
  }
 }

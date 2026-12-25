@@ -1,7 +1,7 @@
 
 
-import { karakter } from './kisilik.js?v=95791071350724';
-import { oynayanlar } from './mac-oynayan.js?v=95791071350724';
+import { karakter } from './kisilik.js?v=49434346209524';
+import { oynayanlar } from './mac-oynayan.js?v=49434346209524';
 
 export const BASAMAK = ['', 'Sıkıldı', 'Konuşmak istiyor', 'Ayrılmak istiyor'], RAHAT = 60, KAPTAN_HAK = 2;
 export const ESIK = 47; const SIRA = 14, PEN = 5;

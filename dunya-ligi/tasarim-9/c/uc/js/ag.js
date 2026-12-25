@@ -1,7 +1,7 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=95791071350724';
-import { KALE, arkaAg, R } from './fizik.js?v=95791071350724';
+import * as T from '../varlik/three.module.min.js?v=49434346209524';
+import { KALE, arkaAg, R } from './fizik.js?v=49434346209524';
 
 const DX = KALE.yari + KALE.direk, DY = KALE.ust + KALE.direk, GOZ = 0.12;
 

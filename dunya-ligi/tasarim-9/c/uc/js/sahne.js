@@ -1,10 +1,10 @@
  
-import * as T from '../varlik/three.module.min.js?v=95791071350724';
-import { KALE, R } from './fizik.js?v=95791071350724';
-import { agKur } from './ag.js?v=95791071350724';
-import { doku, dokularHazir } from './doku.js?v=95791071350724';
-import { tribunKur } from './tribun.js?v=95791071350724';
-import { kenarKur } from './kenar.js?v=95791071350724';
+import * as T from '../varlik/three.module.min.js?v=49434346209524';
+import { KALE, R } from './fizik.js?v=49434346209524';
+import { agKur } from './ag.js?v=49434346209524';
+import { doku, dokularHazir } from './doku.js?v=49434346209524';
+import { tribunKur } from './tribun.js?v=49434346209524';
+import { kenarKur } from './kenar.js?v=49434346209524';
 
 export const TON = { gece: 0x05090d, sis: 0x0a1319, vurgu: '#2CCBA6' };
 
@@ -107,7 +107,7 @@ function isiltiDokusu() {
   return new T.CanvasTexture(c);
 }
 
-export function sahneKur(tuval, { golge = 1024, yaprak = 13000 } = {}) {
+export function sahneKur(tuval, { golge = 1024, golgeSay = 4, yaprak = 13000 } = {}) {
   const ciz = new T.WebGLRenderer({ canvas: tuval, antialias: true, powerPreference: 'high-performance' }); ciz.toneMapping = T.ACESFilmicToneMapping; ciz.toneMappingExposure = 1.12; ciz.shadowMap.enabled = true; ciz.shadowMap.type = T.PCFSoftShadowMap; ciz.setClearColor(TON.gece); ciz.debug.checkShaderErrors = /[?&]denet/.test(location.search);
   const sahne = new T.Scene(); sahne.fog = new T.Fog(TON.sis, 45, 150);
   const kam = new T.PerspectiveCamera(48, 1, 0.08, 260);
@@ -116,7 +116,7 @@ export function sahneKur(tuval, { golge = 1024, yaprak = 13000 } = {}) {
    
   tuval.addEventListener('webglcontextrestored', () => { ortam(); golgeHep = true; });
   sahne.add(new T.HemisphereLight(0xb9cfe4, 0x26371a, 0.68));
-  const isik =     [[-46, 40, -34, 1, 2.75], [46, 40, -30, 1, 2.35], [-44, 40, 78, 1, 1.65], [46, 40, 74, 1, 1.65]].map(([x, y, z, g, guc]) => { const l = new T.DirectionalLight(0xf3f8ff, guc); l.userData.yon = new T.Vector3(x, y, z); l.position.set(x, y, z); if (g && golge) { l.castShadow = true; l.shadow.mapSize.set(golge, golge); const c = l.shadow.camera; c.near = 5; c.far = 150; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.shadow.radius = 3; } sahne.add(l, l.target); return l; });
+  const isik =     [[-46, 40, -34, 1, 2.75], [46, 40, -30, 1, 2.35], [-44, 40, 78, 1, 1.65], [46, 40, 74, 1, 1.65]].map(([x, y, z, g, guc], i) => { const l = new T.DirectionalLight(0xf3f8ff, guc); l.userData.yon = new T.Vector3(x, y, z); l.position.set(x, y, z); if (g && golge && i < golgeSay) { l.castShadow = true; l.shadow.mapSize.set(golge, golge); const c = l.shadow.camera; c.near = 5; c.far = 150; l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02; l.shadow.radius = 3; } sahne.add(l, l.target); return l; });
   const harita = doku('cim.webp', true, true), normal = doku('cim-n.webp', false, true);
   const saha = sahaKur(harita, normal), kale = kaleKur(), ag = agKur(), kale2 = new T.Group(), ag2 = agKur(), ld = levhaDokusu(), tribun = tribunKur(ld), yaprakA = yaprakKur(harita, yaprak); const kenar = kenarKur(tribun.U.kul.value); kale2.add(kaleKur(), ag2.grup); kale2.rotation.y = Math.PI; kale2.position.z = 105; sahne.add(saha, kale, kale2, ag.grup, tribun.grup, yaprakA, kenar.grup);
    
@@ -185,8 +185,9 @@ export function sahneKur(tuval, { golge = 1024, yaprak = 13000 } = {}) {
   S.kaydir = (x, y) => { if (x || y) kam.setViewOffset(W, H, W * x, H * y, W, H); else kam.clearViewOffset(); };
    
    
-  const golgeli = isik.filter((l) => l.castShadow); golgeli.forEach((l) => { l.shadow.autoUpdate = false; }); let golgeSira = 0, golgeHep = true;
-  S.golgeYeri = (x, z, yari = 13) => { golgeHep = true; for (const l of isik) { l.target.position.set(x, 0, z); l.position.set(x, 0, z).add(l.userData.yon); if (l.castShadow) { const c = l.shadow.camera; c.left = c.bottom = -yari; c.right = c.top = yari; c.updateProjectionMatrix(); } } };
+  const golgeli = isik.filter((l) => l.castShadow); golgeli.forEach((l) => { l.shadow.autoUpdate = false; }); let golgeSira = 0, golgeHep = true, gYer = null;
+   
+  S.golgeYeri = (x, z, yari = 13) => { if (!gYer || gYer[2] !== yari || Math.hypot(x - gYer[0], z - gYer[1]) > 3) golgeHep = true; gYer = [x, z, yari]; for (const l of isik) { l.target.position.set(x, 0, z); l.position.set(x, 0, z).add(l.userData.yon); if (l.castShadow) { const c = l.shadow.camera; c.left = c.bottom = -yari; c.right = c.top = yari; c.updateProjectionMatrix(); } } };
    
   S.ayakGolge = (L) => { let n = 0; for (const c of L) for (const [a, b] of [[12, 13], [20, 21]]) { if (n >= AYAK) break; const p = c.P[a], q = c.P[b], h = Math.max(0, Math.min(p[1] - .095, q[1])), yx = q[0] - p[0], yz = q[2] - p[2]; aM.compose(aP.set((p[0] + q[0]) / 2 + yx * .12, .007 + n * .0002, (p[2] + q[2]) / 2 + yz * .12), aQ.setFromAxisAngle(aY, Math.atan2(yx, yz)), aS.set(.34 + h * .5, 1, .60 + h * .4)); ayakG.setMatrixAt(n, aM); ayakA.array[n] = 1 * Math.max(0, 1 - h * 2.6); n++; } ayakG.count = n; ayakG.instanceMatrix.needsUpdate = ayakA.needsUpdate = true; };
   S.topYeri = (top, ek = 0) => { topM.position.set(top.p[0] + top.v[0] * ek, Math.max(R, top.p[1] + top.v[1] * ek), top.p[2] + top.v[2] * ek); topM.quaternion.set(top.q[0], top.q[1], top.q[2], top.q[3]); const h = Math.max(0, top.p[1] - R), b = R * 2.5 * (1 + h * 1.4); temas.position.set(top.p[0], 0.006, top.p[2]); temas.scale.set(b, b, 1); temas.material.uniforms.g.value = 0.85 / (1 + h * 5); const e = yaprakA.userData.ezik; e.set(top.p[0], top.p[2], 0, h < 0.05 ? 1 : 0); };

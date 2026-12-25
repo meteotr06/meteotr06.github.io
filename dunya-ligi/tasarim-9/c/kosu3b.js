@@ -1,6 +1,6 @@
  
-import { kosanKur, kosanAdim } from './uc/js/yuruyen.js?v=95791071350724';
-import { jest, jestPay, KOL8 } from './uc/js/jest.js?v=95791071350724';
+import { kosanKur, kosanAdim } from './uc/js/yuruyen.js?v=49434346209524';
+import { jest, jestPay, KOL8 } from './uc/js/jest.js?v=49434346209524';
 export function kosuSur(q, X, Z, dt, bak, hizli, kes) {
   if (!q.K || kes || Math.hypot(q.K.x - X, q.K.z - Z) > 7) { q.K = kosanKur(X, Z, Math.atan2(bak[0] - X, bak[1] - Z), (q.n * .37) % 1); q.hx = X; q.hz = Z; q.vx = q.vz = 0; return; }
   if (dt <= 0) return; const e = 1 - Math.exp(-dt / .12); q.vx += ((X - q.hx) / dt - q.vx) * e; q.vz += ((Z - q.hz) / dt - q.vz) * e; q.hx = X; q.hz = Z;

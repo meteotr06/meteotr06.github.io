@@ -1,6 +1,6 @@
 
 
-import { kaleciKur, kaleciAdim, KH, tutulanTop, gerekenSure } from './uc/js/kaleci.js?v=95791071350724';
+import { kaleciKur, kaleciAdim, KH, tutulanTop, gerekenSure } from './uc/js/kaleci.js?v=49434346209524';
 const kis = (v, a, b) => (v < a ? a : v > b ? b : v), EL = .40, G = 9.81;
  
 const zamanPayi = (p) => (1.3 - Math.sqrt(Math.max(0, 1.69 - 1.2 * p))) / .6;
@@ -11,7 +11,7 @@ export function kalBasla(o) {
   if (kur) {
      
     const c = Math.cos(don), n = Math.sin(don), ic = (X, Z) => [c * (X - o.x) - n * (Z - z), n * (X - o.x) + c * (Z - z)], a = ic(y.x0, y.z0), b = ic(y.x1, y.z1), pay = kis((a[1] - EL) / Math.max(.01, a[1] - b[1]), .15, 1), u = zamanPayi(pay);
-    S.T = u * y.T; S.X = a[0] + (b[0] - a[0]) * pay; S.Y = Math.max(.12, y.y(S.T)); S.k.emirli = true; S.k.emir = { x: S.X, y: S.Y }; S.k.varis = S.T;
+    S.T = u * y.T; S.X = a[0] + (b[0] - a[0]) * pay; S.Y = Math.max(.12, y.y(S.T));   S.k.oz.cabuk = kis(gerekenSure(S.X, S.Y) * 1.02 / Math.max(.2, S.T), S.k.oz.cabuk, 1.6); S.k.emirli = true; S.k.emir = { x: S.X, y: S.Y }; S.k.varis = S.T;
   }
   return S;
 }

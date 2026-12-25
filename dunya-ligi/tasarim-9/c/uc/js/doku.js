@@ -1,6 +1,6 @@
  
-import * as T from '../varlik/three.module.min.js?v=95791071350724';
-import { damga } from './surum.js?v=95791071350724';
+import * as T from '../varlik/three.module.min.js?v=49434346209524';
+import { damga } from './surum.js?v=49434346209524';
 const YOL = new URL('../varlik/', import.meta.url).href, ONCE = new Map(), BEKLE = [];
 const UA = navigator.userAgent, saf = /^((?!chrome|android|crios|edg).)*safari/i.test(UA) ? +(UA.match(/Version\/(\d+)/) || [0, 0])[1] : 99, ESKI = typeof createImageBitmap === 'undefined' || saf < 17;
  

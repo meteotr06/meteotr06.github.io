@@ -1,6 +1,6 @@
 
 
-import { coz, cevir, burulma, qx, qt, qe, qv, qara, top3, cik, kat, bir, boy, nokta, capraz, karis, kis, DUR, NO, BACAK, KOL, AVUC, parmakYeri, bilekYeri, UST } from './iskelet.js?v=95791071350724';
+import { coz, cevir, burulma, qx, qt, qe, qv, qara, top3, cik, kat, bir, boy, nokta, capraz, karis, kis, DUR, NO, BACAK, KOL, AVUC, parmakYeri, bilekYeri, UST } from './iskelet.js?v=49434346209524';
 const d2 = Math.PI / 180, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, L1 = (a, b, t) => a + (b - a) * t, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
 
  

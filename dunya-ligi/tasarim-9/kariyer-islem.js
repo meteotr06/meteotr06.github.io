@@ -1,16 +1,18 @@
 
 
-import * as M from './motor.js?v=95791071350724';
-import { DIS, DOSYA_SURUM, kariyerPaketi } from './kariyer-paket.js?v=95791071350724';
+import * as M from './motor.js?v=49434346209524';
+import { DIS, DOSYA_SURUM, kariyerPaketi } from './kariyer-paket.js?v=49434346209524';
 const { KAYIT, HAFTA_SAYI } = M, DURUM = 'dl7-durum-v1', iki = n => String(n).padStart(2, '0');
 export const depo = (kip, f) => new Promise((ok, no) => { const a = indexedDB.open('dl7', 1); a.onupgradeneeded = () => a.result.createObjectStore('kariyer'); a.onerror = () => no(a.error); a.onsuccess = () => { const t = a.result.transaction('kariyer', kip), r = f(t.objectStore('kariyer')); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = t.onabort = () => { a.result.close(); no(t.error); }; }; });
-const simdiki = () => ({ lig: localStorage.getItem(KAYIT), durum: localStorage.getItem(DURUM), ad: M.S.takim.ad, hafta: M.S.hafta, sezon: M.S.sezon, z: Date.now() });
+const depoda = () => ({ lig: localStorage.getItem(KAYIT), durum: localStorage.getItem(DURUM) });
+const simdiki = () => ({ ...(M.kayitMetni?.() || depoda()), ad: M.S.takim.ad, hafta: M.S.hafta, sezon: M.S.sezon, z: Date.now() });   
+const oncekiGeri = o => depo('readwrite', d => (o ? d.put(o, 'onceki') : d.delete('onceki'))).catch(e => console.error('önceki kariyer:', e));
  
 export const kariyerVar = () => !!M.S.takimKuruldu && M.kayitUyari !== 'kilit';
 export const haftaAd = h => (h > HAFTA_SAYI ? 'sezon sonu kupası' : `${h}. hafta`);
 export const oncekiBilgi = () => depo('readonly', s => s.get('onceki')).then(o => (o && o.lig ? o : null)).catch(() => null);
 const ascii = t => String(t ?? '').replace(/[çÇğĞıİöÖşŞüÜ]/g, c => ({ ç: 'c', Ç: 'C', ğ: 'g', Ğ: 'G', ı: 'i', İ: 'I', ö: 'o', Ö: 'O', ş: 's', Ş: 'S', ü: 'u', Ü: 'U' })[c]).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'kariyer';
-export function kariyerDosyasi() { M.kaydet(); return kariyerPaketi(); }
+export function kariyerDosyasi() { M.kaydet(); return kariyerPaketi(M.kayitMetni?.()); }
  
 export function indir() {
   const d = kariyerDosyasi(), t = new Date(d.z), ad = `dunya-ligi-${ascii(d.ad)}-${String(d.sezon).replace(/[^0-9-]/g, '')}-h${d.hafta}-${t.getFullYear()}${iki(t.getMonth() + 1)}${iki(t.getDate())}-${iki(t.getHours())}${iki(t.getMinutes())}.json`;
@@ -41,22 +43,23 @@ export const dosyaSec = () => new Promise((coz, at) => {
 const hata = (kod, e) => Object.assign(new Error(kod), { kod, asil: e });
  
 export async function yukle(A) {
-  if (kariyerVar()) try { M.kaydet(); const s = simdiki(); if (s.lig && s.durum) await depo('readwrite', d => d.put(s, 'onceki')); } catch (e) { throw hata('sakla', e); }
-  const once = { [KAYIT]: localStorage.getItem(KAYIT), [DURUM]: localStorage.getItem(DURUM) };
+  let o, saklandi = false;
+  if (kariyerVar()) try { o = await depo('readonly', d => d.get('onceki')); M.kaydet(); const s = simdiki(); if (s.lig && s.durum) { await depo('readwrite', d => d.put(s, 'onceki')); saklandi = true; } } catch (e) { throw hata('sakla', e); }
+  const once = Object.fromEntries([KAYIT, DURUM, ...Object.keys(A)].map(k => [k, localStorage.getItem(k)]));
   try { localStorage.removeItem(KAYIT); localStorage.removeItem(DURUM); for (const [k, v] of Object.entries(A)) localStorage.setItem(k, v); }
-  catch (e) { try { for (const k of [KAYIT, DURUM]) localStorage.removeItem(k); for (const [k, v] of Object.entries(once)) if (v != null) localStorage.setItem(k, v); } catch {   } throw hata('yer', e); }
+  catch (e) { try { for (const k of Object.keys(once)) localStorage.removeItem(k); for (const [k, v] of Object.entries(once)) if (v != null) localStorage.setItem(k, v); if (saklandi) await oncekiGeri(o); } catch {   } throw hata('yer', e); }
   localStorage.removeItem('dl7-yeni');
 }
 export async function yeniKariyer() {
   if (M.kayitUyari === 'kilit') throw hata('sakla');
-  M.kaydet(); const s = simdiki(); if (!s.lig || !s.durum) throw hata('sakla'); await depo('readwrite', d => d.put(s, 'onceki'));
-  const { nolar, ...t } = M.S.takim; localStorage.setItem('dl7-yeni', JSON.stringify(t)); localStorage.removeItem(KAYIT); localStorage.removeItem(DURUM); localStorage.removeItem('dl7-ipucu');
+  const o = await depo('readonly', d => d.get('onceki')); M.kaydet(); const s = simdiki(); if (!s.lig || !s.durum) throw hata('sakla'); await depo('readwrite', d => d.put(s, 'onceki'));
+  const { nolar, ...t } = M.S.takim; try { localStorage.setItem('dl7-yeni', JSON.stringify(t)); } catch (e) { await oncekiGeri(o); throw hata('yer', e); } localStorage.removeItem(KAYIT); localStorage.removeItem(DURUM); localStorage.removeItem('dl7-ipucu');
 }
  
 export async function oncekine() {
-  const o = await depo('readonly', s => s.get('onceki')); if (!o?.lig) throw hata('yok'); const var_ = kariyerVar(); if (var_) M.kaydet(); const s = simdiki();
+  const o = await depo('readonly', s => s.get('onceki')); if (!o?.lig) throw hata('yok'); const var_ = kariyerVar(); if (var_) M.kaydet(); const s = simdiki(), once = depoda();
   if (var_) { if (!s.lig || !s.durum) throw hata('sakla'); await depo('readwrite', d => d.put(s, 'onceki')); }
   try { localStorage.removeItem(KAYIT); localStorage.removeItem(DURUM); localStorage.setItem(KAYIT, o.lig); localStorage.setItem(DURUM, o.durum); }
-  catch (e) { try { for (const k of [KAYIT, DURUM]) localStorage.removeItem(k); if (s.lig) localStorage.setItem(KAYIT, s.lig); if (s.durum) localStorage.setItem(DURUM, s.durum); } finally { await depo('readwrite', d => d.put(o, 'onceki')); } throw hata('yer', e); }
+  catch (e) { try { for (const k of [KAYIT, DURUM]) localStorage.removeItem(k); if (once.lig) localStorage.setItem(KAYIT, once.lig); if (once.durum) localStorage.setItem(DURUM, once.durum); } finally { await depo('readwrite', d => d.put(o, 'onceki')); } throw hata('yer', e); }
   if (!var_) await depo('readwrite', d => d.delete('onceki')); localStorage.removeItem('dl7-yeni');
 }

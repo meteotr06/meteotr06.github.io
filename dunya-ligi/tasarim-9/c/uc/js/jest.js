@@ -1,9 +1,9 @@
 
 
-import { kosanKur, kosanPoz } from './kosu.js?v=95791071350724';
-import { yerel, qv, top3, kis } from './iskelet.js?v=95791071350724';
-import { kol } from './vuran.js?v=95791071350724';
-import { KARSILA } from './hareket.js?v=95791071350724';
+import { kosanKur, kosanPoz } from './kosu.js?v=49434346209524';
+import { yerel, qv, top3, kis } from './iskelet.js?v=49434346209524';
+import { kol } from './vuran.js?v=49434346209524';
+import { KARSILA } from './hareket.js?v=49434346209524';
 export const KOL8 = [6, 7, 8, 9, 14, 15, 16, 17];
 const K0 = kosanKur(0, 0, 0, 0), bir = (v) => { const n = Math.hypot(...v) || 1; return v.map((q) => q / n); }, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); };
 const iki = (f) => (t) => (G, k) => ({ sol: f(1, 'sol', G, k, t), sag: f(-1, 'sag', G, k, t) }), el = (p, kutup, yon, ic) => ({ p, kutup: bir(kutup), yon: bir(yon), ic: bir(ic) });
