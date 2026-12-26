@@ -10,7 +10,7 @@ export function akroKur(HAREKET) {
   /* s: { u, boy, gelen: fuzenin sag/sol yani (null: yok), ark: dusman arkada ve yakin, ustte: dusman yukarida, V } -> [ad, neden] */
   function oneri(s) {
     const L = []; if (s.gelen !== null && s.gelen !== undefined) L.push(["dalis", "füzeden kaç"], [s.gelen > 0 ? "donSag" : "donSol", "füzeden kaç"]); else if (s.ark) L.push(["yavas", "arkandaki geçsin"], ["fren", "arkandaki geçsin"], [s.yan > 0 ? "donSag" : "donSol", "arkandakinden kaç"]);
-    else if (s.savas && s.geride) L.push([s.ustte ? "yukari" : "donSag", "düşmana dön"]);
+    else if (s.kapan) L.push(["yoyo", "önüne düşme"]); else if (s.savas && s.geride) L.push([s.ustte ? "yukari" : "donSag", "düşmana dön"]);
     const G = ["halka", "ficiSag", "yukari", "tonoSag", "bicak", "dikey", "tonoSol"]; for (let i = 0; i < G.length; i++) { const k = G[i]; if (k !== sonAd) L.push([k, ""]); } if (s.boy > 1800) L.splice(L.length - 5, 0, ["dalis", ""]);
     for (const x of L) if (HAREKET.LISTE[x[0]] && olur(x[0], s.u, s.boy)) return x; return null;
   }

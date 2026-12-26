@@ -14,7 +14,8 @@
     gAzami: 9, gAsgari: -3,
     takimBoy: 1.86, kalkisHiz: 75,
     /* INIS TAKIMI: teker noktalari modelden (dingil arasi 4,0 m, iz 2,3 m). Yay: duruk cokme 12 cm. Sinirlar: tasarim dikey hizi 10 ft/sn = 3,05 m/sn (MIL-A-8862 kara ucagi); kirilma, sekme sonumu ve toprak surtunmesi oyun karari. */
-    duruk: 0.12, strok: 0.34, sonum: 3.6, sonumGeri: 8.5, dikKir: 6.5, dikPatla: 11, govdeBoy: 0.93, anaZ: 1.1, burunZ: -2.93, iz: 1.17
+    duruk: 0.12, strok: 0.34, sonum: 3.6, sonumGeri: 8.5, dikKir: 6.5, dikPatla: 25, dikParca: 11, siyir: { dik: 2.5, yy: 0.9, ib: 0.05, hiz: 75, sure: 1.5, hasar: 0.05 }, kopAlan: 0.171, kopCl: 0.0609, kopDum: 0.55, kopSur: 0.03, kayP: 0.20, kayT: 0.38,   /* siyirma ve kayma: oyun karari, kayP olculmus aluminyum degeri */
+    govdeBoy: 0.93, anaZ: 1.1, burunZ: -2.93, iz: 1.17
   };
   /* Sutunlar: hucum acisi -10..45 derece (5'er). cx ve cm satirlari: yukselis dumeni -24..24 (12'ser). cl, cn: kayma |0..30| (5'er), isareti kaymanin isareti. dl/dn: kayma -30..30 (10'ar), 20 derece kanatcik / 30 derece dumen icin.
      Itki lbf (F100-PW-200, ucaga takili): satir irtifa 0..50.000 ft (10.000'er), sutun Mach 0..1 (0,2'ser). */
@@ -121,6 +122,7 @@
        Tablonun "carpan" mi "eklenen katsayi" mi oldugu dogrulanamadi, carpan alindi: tekerler degerken tasima katsayisi 1'e yakin oldugu icin ikisi ayni sonucu verir (+%12); tasiyici cizgi kurami da ayni yukseklikte +%12,6 verir */
     yer: [[0, 0.229], [0.6, 0.105], [1, 0.034], [2, 0]]
   };
+  function kur(UCAK, AERO) {
   /* yerde ucarken kanat ucu girdabi zayiflar, enduklenen surukleme azalir. exp(-2,48 (2h/b)^0,768): Hurt'un ders kitabindaki uc deger (h/b 1: %1,4 · 0,25: %23,5 · 0,1: %47,6) bu bagintiyla 1 puan icinde tutuyor */
   function yerSur(h) { return h > 16 ? 0 : Math.exp(-2.48 * Math.pow(2 * Math.max(h, 0.5) / UCAK.b, 0.768)); }
   /* RUZGAR: u.ruz = ucagin oldugu yerdeki hava akimi (m/sn, dunya eksenleri); ruzgar.js verir, yoksa hava durgun. Kanat, motor, gostergeler ve ucus bilgisayari HAVAYA gore hizi gorur; tekerler, arazi ve carpma YERE gore hizi */
@@ -156,11 +158,11 @@
   var DR = Math.PI / 180;
   /* takili itki (N): guc 0 rolanti, 1 azami kuru, 2 tam art yakici. F100-PW-200 tablosu, F110-GE-129'un yayimlanan itkisine oranlanir (17.155 / 14.670 ve 29.000 / 23.830 lb). 1 Mach ustu: sesUstu; sabit hava aliginda dik sok kaybinin yarisi (ayar) */
   function itkiHesap(kuru, art, M, h) {
-    var a = tIt(AERO.idle, M, h) * 4.448, b = tIt(AERO.mil, M, h) * 4.448 * 1.169, c = tIt(AERO.max, M, h) * 4.448 * 1.217;
+    var a = tIt(AERO.idle, M, h) * 4.448 * (AERO.rolO || 1), b = tIt(AERO.mil, M, h) * 4.448 * (AERO.kuruO || 1.169), c = tIt(AERO.max, M, h) * 4.448 * (AERO.artO || 1.217);
     var T = art > 0 ? b + (c - b) * art : a + (b - a) * kuru; if (M > 1) { T *= tm(AERO.sesUstu, M); if (M > 1.3) T *= 1 - 0.14 * (M - 1.3) / 0.7; } return T;
   }
   /* normal kuvvet katsayisi (yukari +). flap: takim acikken arka kenar 20 derece iner (ayar: 13 derece hucumda ~134 knot; Code One: 125 knot + her 1.000 lb yuk icin 5) */
-  function cnZ(a, el, M, flap) { return -(t1(AERO.cz, a) - 0.19 * el / 25) * tm(AERO.sikisma, M) + 0.38 * flap; }
+  function cnZ(a, el, M, flap) { return -(t1(AERO.cz, a) - (AERO.cnEl || 0.19) * el / 25) * tm(AERO.sikisma, M) + 0.38 * flap; }
   /* g ve hucum siniri (NASA TP-1538): 15 dereceden sonra izin verilen g duser, 25 derecede 1 g. Takim acikken en cok 15 derece. Donen: [hucum acisi, g] */
   function sinir(Q, M, m, tk) {
     var f = function (a) { return Q * UCAK.S * cnZ(a, 0, M, tk) / (m * G); }, L = function (a) { return a < 15 ? UCAK.gAzami : a < 20.4 ? UCAK.gAzami - 0.322 * (a - 15) : UCAK.gAzami - 1.739 - 1.322 * (a - 20.4); }, x = -5, y = 25.2 - 10.2 * tk, i, o;
@@ -175,7 +177,7 @@
     var r = itkiHesap(0, 0, M, u.poz[1]), k = itkiHesap(1, 0, M, u.poz[1]); if (D <= k) return 0.8 * (0.05 + 0.95 * kis((D - r) / (k - r), 0, 1)); var e = itkiHesap(1, 1, M, u.poz[1]); return 0.8 + 0.2 * kis((D - k) / (e - k), 0, 1);
   }
   /* ucus bilgisayarinin izin verdigi azami yatis hizi (rad/sn): 324 derece/sn; 250 knot altinda ve 15 derece hucumun ustunde azalir; takim acikken 167 (Code One) */
-  function pSinir(u) { var V = hizH(u), Q = 0.5 * hava(u.poz[1]).ro * V * V, a = (u.alfa || 0) / DR; return (324 - 157 * (u.takimOran || 0)) * DR * kis(Q / 10130, 0.06, 1) * (a > 15 ? kis(1 - (a - 15) / 10 * 0.6, 0.4, 1) : 1); }
+  function pSinir(u) { var V = hizH(u), Q = 0.5 * hava(u.poz[1]).ro * V * V, a = (u.alfa || 0) / DR; return ((AERO.pEn || 324) - 157 * (u.takimOran || 0)) * DR * kis(Q / 10130, 0.06, 1) * (a > 15 ? kis(1 - (a - 15) / 10 * 0.6, 0.4, 1) : 1); }
 
   function yeni(o) {
     o = o || {};
@@ -200,7 +202,7 @@
     t.n += kis(hedef - t.n, -y * dt, y * dt); var ah = ck && t.n > 0.93 ? kis((u.gaz - 0.8) / 0.2, 0, 1) : 0; t.a += kis(ah - t.a, -dt / 0.35, dt / 1.1);
     var M = u.motor, soguk = M && M.devir < 70; if (soguk) t.n = 0.1657; var isi = soguk ? (M.ates ? 380 + 260 * Math.sin(Math.min(1, (M.devir - 18) / 40) * 2.2) : 20 + M.devir) : ck ? 480 + 430 * Math.pow(t.n, 2.2) + 25 * t.a : 60;
     t.devir = soguk ? M.devir : ck ? 70 + 31 * (t.n - 0.166) / 0.834 + 2 * t.a : Math.max(0, t.devir - dt * 8); t.ftit += (isi - t.ftit) * kis(dt / 0.7, 0, 1); t.yag += (kis(t.devir / 100, 0, 1.1) * 52 - t.yag) * kis(dt / 0.8, 0, 1);
-    var lh = !ck ? 1 : t.a > 0.02 ? 0.3 + 0.6 * t.a : t.n < 0.5 ? 0.85 : 0.85 - 0.77 * (t.n - 0.5) / 0.5; t.lule += kis(lh - t.lule, -dt * 0.9, dt * 0.9); return t;
+    var lh = !ck ? 1 : t.a > 0.02 ? 0.3 + 0.6 * t.a : (function (ac) { return t.n < 0.5 ? ac : ac - (ac - 0.08) * (t.n - 0.5) / 0.5; })(0.34 + 0.51 * kis(u.takimOran || 0, 0, 1)); /* takim acik rolantide lule acilir: itki az, fren kolay; .34 TAHMIN */ t.lule += kis(lh - t.lule, -dt * 0.9, dt * 0.9); return t;
   }
   var motorCalisir = function (u) { return !u.motor || u.motor.devir >= 70; };
   /* giris: pitch (+ burun yukari), roll (+ saga), yaw (+ saga) -1..1; gaz 0..1 (0,8 ustu art yakici); fren. zemin(x,z) -> yukseklik */
@@ -213,34 +215,37 @@
     /* motor: devir gecikmeli, itki devirle gelir; itki hiza ve irtifaya gore tablodan */
     motorAdim(u, gi, dt); var ck = motorCalisir(u), tb = turbin(u, dt), art = ck ? tb.a : 0, kuru = ck ? Math.pow(tb.n, 1 / 0.6) : 0, var_ = ck && u.yakit > 0;
     var M = V / H.ses, Q = 0.5 * H.ro * V * V, Th = var_ ? itkiHesap(kis((kuru - 0.05) / 0.95, 0, 1), art, M, u.poz[1]) : -600 * M;
-    u.itki += (Th - u.itki) * kis(dt / 0.15, 0, 1); var T = u.itki * (1 - 0.5 * kis((u.ias - 370) / 60, 0, 1)) * (1 - 0.3 * (u.hasar || 0)); u.itkiG = T;   /* 720 knot gosterge hizindan sonra itki kisilir: ucagin yayimlanan 800 knot siniri (ayar) */ u.art = art > 0.02 && u.yakit > 0; u.mach = M; u.ias = cas(M, H.p);
+    u.itki += (Th - u.itki) * kis(dt / 0.15, 0, 1); if (u.kirik) Th = 0, art = 0; var T = (u.kirik ? 0 : 1) * u.itki * (1 - 0.5 * kis((u.ias - 370) / 60, 0, 1)) * (u.hp ? 1 - 0.6 * u.hp.motor - (u.hp.motor >= 1 ? 0.4 : 0) : 1 - 0.3 * (u.hasar || 0)); if (u.hp && u.hp.motor > 0.7) art = 0; u.itkiG = T;   /* 720 knot gosterge hizindan sonra itki kisilir: ucagin yayimlanan 800 knot siniri (ayar) */ u.art = art > 0.02 && u.yakit > 0; u.mach = M; u.ias = cas(M, H.p);
     var oran = kis(itkiHesap(1, art, M, u.poz[1]) / itkiHesap(1, art, 0, 0), 0.05, 2), ak = var_ ? (Math.max(0.06, kuru) * U.yakitKuru + art * (U.yakitArt - U.yakitKuru)) * oran : u.motor && u.motor.ates && !ck ? 0.08 : 0; tb.ff = u.yakit > 0 ? ak : 0; u.yakit = Math.max(0, u.yakit - ak * dt);
     var ileri = dondur(u.q, [0, 0, -1]), yuk = dondur(u.q, [0, 1, 0]), sag = dondur(u.q, [1, 0, 0]);
     var ub = nok(va, ileri), vb = nok(va, sag), wb = -nok(va, yuk), alfa = V > 1 ? Math.atan2(wb, Math.max(ub, 0.1)) : 0, beta = V > 1 ? Math.asin(kis(vb / V, -1, 1)) : 0, al = alfa / DR, be = beta / DR, tk = u.takimOran;
     var p = u.p, qq = u.qq, rr = u.rr, V2 = Math.max(V, 20), cq = U.c * qq / (2 * V2), bv = U.b / (2 * V2), QS = Q * U.S, ab = Math.min(Math.abs(be), 30), sb = be < 0 ? -1 : 1;
     /* KUVVET katsayilari */
-    var CN = cnZ(al, u.el, M, tk) * (1 - beta * beta) - cq * t1(AERO.czq, al), CX = t2(AERO.cx, al, u.el / 12 + 2) + cq * t1(AERO.cxq, al), CY = -0.02 * be + 0.021 * u.ail / 20 + 0.086 * u.rud / 30 + bv * (t1(AERO.cyr, al) * rr + t1(AERO.cyp, al) * p);
+    var CN = cnZ(al, u.el, M, tk) * (1 - beta * beta) - cq * t1(AERO.czq, al), CX = t2(AERO.cx, al, u.el / 12 + 2) + cq * t1(AERO.cxq, al), CY = (AERO.cyB || -0.02) * be + (AERO.cyA === undefined ? 0.021 : AERO.cyA) * u.ail / 20 + (AERO.cyR || 0.086) * u.rud / 30 + bv * (t1(AERO.cyr, al) * rr + t1(AERO.cyp, al) * p);
     if (hy < 7) CN *= 1 + tm(AERO.yer, hy / U.c);
-    var CD = tm(AERO.cdMach, M) + tm(AERO.ucgenK, M) * CN * CN - (hy < 16 ? yerSur(hy) * CN * CN * U.S / (Math.PI * U.b * U.b) : 0) + 0.027 * tk + AERO.fren * u.frenO * (1 - 0.283 * tk) + (u.kopuk ? 0.11 : 0) + 0.012 * (u.hasar || 0); if (u.kopuk) CN *= 0.5;   /* hasar 0..1: vurulan ucak itki kaybeder, suruklemesi artar (oyun karari) */
+    var CD = tm(AERO.cdMach, M) + tm(AERO.ucgenK, M) * CN * CN - (hy < 16 ? yerSur(hy) * CN * CN * U.S / (Math.PI * U.b * U.b) : 0) + 0.027 * tk + AERO.fren * u.frenO * (1 - 0.283 * tk) + (u.kopuk ? (u.kopO < 1 ? U.kopSur : 0.11) : 0) + (u.hp ? 0.018 * (u.hp.sol + u.hp.sag) + 0.012 * u.hp.govde : 0.012 * (u.hasar || 0)); if (u.kopuk) CN *= u.kopO < 1 ? 1 - U.kopAlan : 0.5; if (u.hp) CN *= 1 - 0.14 * (u.hp.sol + u.hp.sag); if (u.agir && u.yerde) CN *= 0.25;   /* hasar 0..1: vurulan ucak itki kaybeder, suruklemesi artar (oyun karari) */
     var vh = V > 1 ? [va[0] / V, va[1] / V, va[2] / V] : ileri, a = [0, 0, 0];
     for (i = 0; i < 3; i++) a[i] = (ileri[i] * (T + QS * CX) + yuk[i] * QS * CN + sag[i] * QS * CY - vh[i] * QS * CD) / m;
     u.nz = nok(a, yuk) / G; a[1] -= G; u.alfa = alfa; u.beta = beta;
     /* UCUS BILGISAYARI: kol yuk (g) ve yatis hizi ister. Kol birakilinca burun oldugu yerde kalir (yercekimi bileseni kadar g) */
     var gDuz = yuk[1], gI = kis(gi.pitch || 0, -1, 1), ng = gI >= 0 ? gDuz + gI * (U.gAzami - gDuz) : gDuz + gI * (gDuz - U.gAsgari), nA = Math.max(QS * (cnZ(al + 1, u.el, M, tk) - cnZ(al - 1, u.el, M, tk)) / 2 / (m * G), 0.004);
     var sn = sinir(Q, M, m, tk), elD = u.elD = (u.elD === undefined ? u.el : u.elD) + (u.el - (u.elD === undefined ? u.el : u.elD)) * kis(dt / 0.4, 0, 1), nD = QS * cnZ(al, elD, M, tk) / (m * G), nF = u.nF = kis((u.nF || 0) + (u.nz - nD - (u.nF || 0)) * kis(dt / 0.6, 0, 1), -1, 1), aC = kis(al + (Math.min(ng, U.gAzami) - nD - nF) / nA, -8, sn[0]);   /* istenen g -> hucum acisi: hizli yunus titremesi g olcumune karismasin diye duruk tablo + yavas duzeltme */  u.stall = !u.yerde && Q > 1 && sn[1] < gDuz && ng > sn[1] && gI < 0.3;
-    var yolP = V > 5 ? nok(a, yuk) / V : 0, yolY = V > 5 ? nok(a, sag) / V : 0, kQ = kis(Math.sqrt(Q / 14000), 0.3, 1), fark = (aC - al) * DR, dA = 0.1 * QS * U.c / U.J[1], qI = (fark < 0 ? -1 : 1) * Math.min(3.2 * kQ * Math.abs(fark), Math.sqrt(0.9 * dA * Math.abs(fark)), 1.1) + yolP + kis((p * Math.cos(alfa) + rr * Math.sin(alfa)) * Math.tan(beta), -0.6, 0.6), pI = kis(gi.roll || 0, -1, 1) * pSinir(u) * Math.cos(alfa) * kis(1.6 - Math.abs(be) / 5, 0.3, 1), rI = p * Math.sin(alfa) + yolY + (beta + kis(gi.yaw || 0, -1, 1) * 5 * DR * kis(Q / 6000, 0, 1)) * 2.5;
+    var yolP = V > 5 ? nok(a, yuk) / V : 0, yolY = V > 5 ? nok(a, sag) / V : 0, kQ = kis(Math.sqrt(Q / 14000), 0.3, 1), fark = ((u.kontrolYok && !u.yerde ? 0.012 : aC) - al) * DR * (u.hp ? 1 - 0.45 * u.hp.kuyruk : 1), dA = 0.1 * QS * U.c / U.J[1], qI = (fark < 0 ? -1 : 1) * Math.min(3.2 * kQ * Math.abs(fark), Math.sqrt(0.9 * dA * Math.abs(fark)), 1.1) + yolP + kis((p * Math.cos(alfa) + rr * Math.sin(alfa)) * Math.tan(beta), -0.6, 0.6), sk = u.sok > 0 ? 1 - 0.75 * Math.min(1, u.sok * 1.6) : 1, pI = kis(gi.roll || 0, -1, 1) * sk * pSinir(u) * Math.cos(alfa) * kis(1.6 - Math.abs(be) / 5, 0.3, 1), rI = p * Math.sin(alfa) + yolY + (beta + kis(gi.yaw || 0, -1, 1) * 5 * DR * kis(Q / 6000, 0, 1)) * 2.5;
     if (u.yerde) {
       var qh, rh, betaY, zn = u.zn || [0, 1, 0], ib = nok(ileri, zn), pk = gI;   /* burun: hizliyken kolla tutulur (havayla frenleme), yavaslayinca kendi iner */
       qh = V > U.kalkisHiz * 0.85 ? (pk > 0.05 ? pk * 0.16 : -0.07 + pk * 0.15) : V > 42 && pk > 0.2 ? 0 : -0.2;
-      u.p = kis(nok(sag, zn) * 5, -1.2, 1.2); betaY = VY > 1 ? Math.asin(kis(nok(u.v, sag) / VY, -1, 1)) : 0; rh = (gi.yaw || 0) * kis(VY / 12, 0, 1) * 0.35 * kis(60 / Math.max(VY, 60), 0.2, 1) + betaY * 2.5 * kis(VY / 20, 0, 1) + (beta - betaY) * 0.22 * Q / 3920 * kis(VY / 20, 0, 1);   /* yan ruzgarda burun ruzgara doner: 0,22 lastik ve dumen katsayilarindan kestirildi (80 m/sn hizda 2,8 m/sn yan ruzgar: saniyede 0,45 derece) */
-      if (u.kirik) qh = -0.6; if (ib <= 0.002 && qh < 0) qh = ib < -0.004 ? kis(-ib * 6, 0, 1) : 0; if (ib > 0.24 && qh > 0) qh = 0;
+      u.p = kis((nok(sag, zn) + (u.kirikYan || 0) * 0.17) * 5, -1.2, 1.2); betaY = VY > 1 ? Math.asin(kis(nok(u.v, sag) / VY, -1, 1)) : 0; rh = (gi.yaw || 0) * kis(VY / 12, 0, 1) * 0.35 * kis(60 / Math.max(VY, 60), 0.2, 1) + betaY * 2.5 * kis(VY / 20, 0, 1) + (beta - betaY) * 0.22 * Q / 3920 * kis(VY / 20, 0, 1);   /* yan ruzgarda burun ruzgara doner: 0,22 lastik ve dumen katsayilarindan kestirildi (80 m/sn hizda 2,8 m/sn yan ruzgar: saniyede 0,45 derece) */
+      if (u.kirik) qh = -0.6; if (u.kirikYan) rh = rh * 0.3 + u.kirikYan * 0.3 * kis(VY / 50, 0, 1);   /* surten kanat ucagi kendi yanina cevirir */ if (ib <= 0.002 && qh < 0) qh = ib < -0.004 ? kis(-ib * 6, 0, 1) : 0; if (ib > 0.24 && qh > 0) qh = 0;
       u.qq = qh; u.rr = rh; var yak = function (x, y, h) { return x + kis(y - x, -h * dt, h * dt); }; u.el = yak(u.el, -gI * U.elEn, U.elHiz); u.ail = yak(u.ail, -(gi.roll || 0) * U.ailEn, U.ailHiz); u.rud = yak(u.rud, -(gi.yaw || 0) * U.rudEn, U.rudHiz);
     } else {
       /* MOMENT katsayilari, dumenler ortadayken */
       var cl0 = t2(AERO.cl, al, ab / 5) * sb + bv * (t1(AERO.clr, al) * rr + t1(AERO.clp, al) * p), cn0 = t2(AERO.cn, al, ab / 5) * sb + bv * (t1(AERO.cnr, al) * rr + t1(AERO.cnp, al) * p), cm0 = cq * t1(AERO.cmq, al), by = kis(be, -30, 30) / 10 + 3;
-      var J = U.J, la = t2(AERO.dlda, al, by) / 20, lr = t2(AERO.dldr, al, by) / 30, na = t2(AERO.dnda, al, by) / 20, nr = t2(AERO.dndr, al, by) / 30, Lb = QS * U.b, Mc = QS * U.c;
+      if (u.kopuk && u.kopO < 1) cl0 += u.kopuk * U.kopCl * CN / (1 - U.kopAlan);   /* eksik kanadin tasimasi: ucak o yana yatmak ister */
+      var J = U.J, la = t2(AERO.dlda, al, by) / 20 * (u.kopO < 1 ? U.kopDum : 1), lr = t2(AERO.dldr, al, by) / 30, na = t2(AERO.dnda, al, by) / 20 * (u.kopO < 1 ? U.kopDum : 1), nr = t2(AERO.dndr, al, by) / 30, Lb = QS * U.b, Mc = QS * U.c;
       /* istenen acisal ivmeler -> gereken moment -> dumen acisi */
-      var dp = kis((pI - p) * 6.5, -22, 22), dq = kis((qI - qq) * 7 * kQ, -dA, dA), drr = kis((rI - rr) * 6, -4, 4);
+      if (u.kontrolYok && !u.yerde) { u.kT = (u.kT || 0) + dt; pI = 0; rI -= kis(gi.yaw || 0, -1, 1) * 5 * DR * kis(Q / 6000, 0, 1) * 2.5; if (!(u.kopuk && !(u.kopO < 1))) { var kh = u.hp ? u.hp.sag - u.hp.sol : 0, ky = u.kYan || (u.kYan = Math.abs(kh) > 0.05 ? (kh > 0 ? 1 : -1) : u.p >= 0 ? 1 : -1), kb = kis(u.kT / 7, 0, 1), kq = kis(Q / 9000, 0.2, 1.2);
+          pI = ky * (0.25 + 1.75 * kb * kb + 0.35 * Math.sin(u.kT * 1.9)) * kq; qI += (0.16 * Math.sin(u.kT * 3.9 + 0.6)) * kb * kq; rI += 0.07 * Math.sin(u.kT * 3.1) * kb * kq; } }   /* KUMANDA YOK: yuzeyler bosta; ucak zayif kanada yatar, burnu sallanir */
+      if (u.sok > 0) u.sok = Math.max(0, u.sok - dt); var dp = kis((pI - p) * 6.5 * sk, -22, 22), dq = kis((qI - qq) * 7 * kQ, -dA, dA), drr = kis((rI - rr) * 6, -4, 4);
       var gL = (J[2] - J[1]) * qq * rr - J[3] * p * qq, gM = (J[0] - J[2]) * p * rr + J[3] * (p * p - rr * rr) + U.hMotor * rr, gN = (J[1] - J[0]) * p * qq + J[3] * qq * rr - U.hMotor * qq;
       var eI = 0, aI = 0, rI2 = 0; if (Q > 60) {
         var cI = (J[1] * dq + gM) / Mc - cm0, k, c0 = t1(AERO.cm[0], al), c1; for (k = 0; k < 4; k++) { c1 = t1(AERO.cm[k + 1], al); if (cI > c1 || k === 3) { eI = -24 + 12 * k + 12 * (c0 - cI) / Math.max(c0 - c1, 1e-3); break; } c0 = c1; }
@@ -250,34 +255,52 @@
       /* gercek dumen acisiyla olusan moment ve acisal ivme */
       var Lm = Lb * (cl0 + la * u.ail + lr * u.rud) - gL, Nm = Lb * (cn0 + na * u.ail + nr * u.rud) - gN, Mm = Mc * (cm0 + t2(AERO.cm, al, u.el / 12 + 2)) - gM, dd = J[0] * J[2] - J[3] * J[3];
       u.p += (J[2] * Lm + J[3] * Nm) / dd * dt; u.rr += (J[3] * Lm + J[0] * Nm) / dd * dt; u.qq += Mm / J[1] * dt;
+      if (u.hp && !u.kopuk) { u.p += (u.hp.sag - u.hp.sol) * 0.9 * kis(Q / 9000, 0, 1.3) * dt; u.rr += u.hp.kuyruk * 0.10 * Math.sin(u.zaman * 1.7) * kis(Q / 9000, 0, 1) * dt; }   /* zayif kanat az tasir: ucak o yana yatmak ister; bozuk kuyruk burnu saliniza sokar */
       if (V < 60) { var hf = kis(1 - V / 60, 0, 1) * dt * 1.5; u.p -= u.p * hf; u.rr -= u.rr * hf; }   /* cok yavasken tablolar gecersiz: donme sonumlenir (ayar) */
-      if (u.kopuk) u.p += (u.kopuk * 4.2 * kis(Q / 9000, 0.15, 1) - u.p) * kis(dt / 0.25, 0, 1);   /* tek kanat: tasiyan taraf kaldirir, ucak kopan yana durmadan doner */
+      if (u.kopuk && u.kopO < 1) { var kz = Math.abs(u.ail) > 0.97 * U.ailEn && u.p * u.kopuk > 0.15; u.kopT = kz ? (u.kopT || 0) + dt : 0; if (u.kopT > 0.25 && u.hp && u.zaman - (u.kopZ || -9) > 4) { u.kopZ = u.zaman; u.hp.haber.push({ p: "kopaz", kat: 1 }); } }
+      if (u.kopuk && !(u.kopO < 1)) u.p += (u.kopuk * 4.2 * kis(Q / 9000, 0.15, 1) - u.p) * kis(dt / 0.25, 0, 1);   /* tek kanat: tasiyan taraf kaldirir, ucak kopan yana durmadan doner */
       u.p = kis(u.p, -9, 9); u.qq = kis(u.qq, -3, 3); u.rr = kis(u.rr, -3, 3);
     }
     u.q = norm(carp(u.q, carp(carp(eksen([1, 0, 0], u.qq * dt), eksen([0, 1, 0], -u.rr * dt)), eksen([0, 0, 1], -u.p * dt))));
     for (i = 0; i < 3; i++) { u.v[i] += a[i] * dt; }
     temasAdim(u, gi, dt, zemin, VY);
     for (i = 0; i < 3; i++) u.poz[i] += u.v[i] * dt;
-    if (u.kirik) { var en = (zemin ? zemin(u.poz[0], u.poz[2]) : 0) + U.govdeBoy - 0.05; if (u.poz[1] < en) u.poz[1] = en; }
+    if (kok.HASAR) kok.HASAR.adim(u, dt);
+    if (u.kirik) { if (u.suda && V < 6) u.batis = Math.min(4.2, (u.batis || 0) + 0.12 * dt); var en = (zemin ? zemin(u.poz[0], u.poz[2]) : 0) + U.govdeBoy - 0.05 - (u.batis || 0); if (u.poz[1] < en) u.poz[1] = en; }
     return u;
   }
   /* YERE TEMAS: iki ana teker ayri ayri yaylanir (sekme buradan gelir), burun tekeri acidan. Tekersiz ya da kirik takim: govde ustunde kayar. Patlama yalniz cok sert carpmada. */
   function temasAdim(u, gi, dt, zemin, V) {
-    var U = UCAK, zm = function (x, z) { return zemin ? zemin(x, z) : 0; }, x = u.poz[0], z = u.poz[2], z0 = zm(x, z), e = 3; u.sus = u.sus || [0, 0, 0]; u.yerH = u.poz[1] - z0;
+    var U = UCAK, zm = function (x, z) { return zemin ? zemin(x, z) : 0; }, x = u.poz[0], z = u.poz[2], z0 = zm(x, z), e = 3; u.sus = u.sus || [0, 0, 0]; u.yerH = u.poz[1] - z0; if (u.suda && u.batis) { u.v[0] = u.v[1] = u.v[2] = 0; u.yerde = true; return; }
     if (u.poz[1] - z0 > 14) { u.yerde = false; u.sus[0] = u.sus[1] = u.sus[2] = 0; return; }
     var n = [zm(x - e, z) - zm(x + e, z), 2 * e, zm(x, z - e) - zm(x, z + e)], nl = Math.hypot(n[0], n[1], n[2]); n = [n[0] / nl, n[1] / nl, n[2] / nl]; u.zn = n;
     var acik = u.kirik ? 0 : kis((u.takimOran - 0.3) / 0.69, 0, 1), boy = U.govdeBoy + (U.takimBoy + U.duruk - U.govdeBoy) * acik, X = [0, 0, 0], N = [[0, -boy, U.burunZ], [-U.iz, -boy, U.anaZ], [U.iz, -boy, U.anaZ]], i;
     for (i = 0; i < 3; i++) { var k = dondur(u.q, N[i]); X[i] = Math.max(0, z0 - (n[0] * k[0] + n[2] * k[2]) / n[1] - (u.poz[1] + k[1])); }
     var ana = (X[1] + X[2]) / 2, dik = -nok(u.v, n), onceYer = u.yerde, degdi = X[0] > 0 || X[1] > 0 || X[2] > 0;
-    if (!degdi) { u.yerde = false; u.sus = X; return; }
+    if (!degdi) { u.yerde = false; if (u.siyT && u.zaman - u.siyZ > 3) u.siyT = 0; u.sus = X; return; }
     var yy = nok(dondur(u.q, [0, 1, 0]), n), ib = nok(dondur(u.q, [0, 0, -1]), n), su = gi.su && gi.su(x, z), pist = !gi.inilir || gi.inilir(x, z);
-    if (su) { u.kaza = "denize"; return; }
-    if (gi.vurul || dik > U.dikPatla || yy < 0.8 || ib < -0.22 || (acik < 0.99 && V > 125) || (!pist && V > 125)) { u.kaza = "yere"; u.kazaNe = dik > U.dikPatla ? "dik" : yy < 0.8 ? "yatik" : ib < -0.22 ? "burun" : acik < 0.99 ? "takimsiz" : pist ? "" : "toprak"; return; }
+    /* SU: yavas ve duz degen ucak kayar, durur, yavasca batar. Hizli ya da egik degen parcalanir */
+    if (su && !(u.suda || (dik < 5 && yy > 0.93 && ib > -0.05 && ib < 0.35 && V < 100) || (u.kirik && V < 80))) { u.kaza = "denize"; return; }
+    if (su && !u.suda) { u.suda = true; u.kirik = "su"; u.kirikNe = "su"; u.kirikDik = dik; u.kirikV = V; u.takim = false; u.takimOran = 0; acik = 0; if (kok.HASAR) kok.HASAR.yere(u, 0.4, 0); }
+    /* PATLAMA yalniz cakilmada */
+    if (gi.vurul || dik > U.dikPatla || (ib < -0.5 && dik > 8 && V > 60) || (yy < -0.2 && dik > 8)) { u.kaza = "yere"; u.kazaNe = dik > U.dikPatla ? "dik" : ib < -0.5 ? "burun" : "yatik"; return; }
+    /* SIYIRMA: tekersiz, yavasca inerek ve hizli degen ucak kivilcim sacar, ucmaya devam eder; uzarsa govde ustunde kaymaya doner */
+    var S = U.siyir; if (onceYer) u.siyT = u.siyT || 0; if (!u.kirik && !su && acik < 0.99 && dik < S.dik && yy > S.yy && ib > -S.ib && V > S.hiz && (u.siyT || 0) < S.sure) {
+      if (!u.siyT || u.zaman - u.siyZ > 1) u.siyN = (u.siyN || 0) + 1; u.siyT = (u.siyT || 0) + dt; u.siyZ = u.zaman; u.sus = X; u.yerde = false; if (kok.HASAR) kok.HASAR.boz(u, "govde", S.hasar * dt);
+      if (dik > 0) for (i = 0; i < 3; i++) u.v[i] += n[i] * dik; var ks = Math.max(0, 1 - (pist ? U.kayP : U.kayT) * G * dt / V); u.v[0] *= ks; u.v[2] *= ks; u.poz[1] = Math.max(u.poz[1], z0 + boy - 0.05); return; }
+    /* AGIR KIRILMA: eskiden hemen patlayan degmeler. Takim ve kanat gider, ucak surunur, depo delinir, yanabilir */
+    if (!u.agir && !u.suda && (dik > U.dikParca || yy < 0.8 || ib < -0.22 || (acik < 0.99 && V > 125) || (!pist && V > 125))) {
+      u.agir = Math.max(dik / U.dikParca, V / 125, (1 - yy) / 0.2 * 0.8, 1); u.kirikNe = dik > U.dikParca ? "dik" : yy < 0.8 ? "yatik" : ib < -0.22 ? "burun" : acik < 0.99 ? "takimsiz" : "toprak"; u.kirik = u.kirikNe === "takimsiz" ? "takimsiz" : "sert"; u.kirikDik = dik; u.kirikV = V; u.takim = false; u.takimOran = 0; acik = 0;
+      var egim = nok(dondur(u.q, [1, 0, 0]), n); u.kirikYan = u.kirikYan || (Math.abs(egim) > 0.02 ? (egim < 0 ? 1 : -1) : Math.sin(x * 0.37 + z * 0.21) < 0 ? -1 : 1); if (kok.HASAR) kok.HASAR.yere(u, u.agir, u.kirikYan); if (!onceYer) { u.temasDik = dik; u.temasNo = (u.temasNo || 0) + 1; } }
     if (!onceYer && !u.kirik) { u.temasDik = dik; u.temasNo = (u.temasNo || 0) + 1; }
     if (!u.kirik && (acik < 0.99 || dik > U.dikKir || yy < 0.9 || (X[0] > 0 && ib < -0.05 && dik > 3))) { u.kirik = acik < 0.99 ? "takimsiz" : "sert"; u.kirikNe = acik < 0.99 ? "takimsiz" : dik > U.dikKir ? "dik" : yy < 0.9 ? "yatik" : "burun"; u.kirikDik = dik; u.takim = false; u.takimOran = 0; }
+    /* TOPRAK: yumusak zemin tekerlegi yorar (sert degme + hizin karesi); 1'e varinca kirilir ve ucak o yana yatar */
+    if (!pist && !u.kirik && V > 12) { u.yorgun = (u.yorgun || 0) + dt * V * V / 4900 * 0.42 * (gi.toprakK || 1) + (onceYer ? 0 : Math.max(0, dik - 1.5) * 0.12);
+      if (u.yorgun >= 1) { u.kirik = u.kirikNe = "toprak"; u.kirikDik = dik; u.kirikYan = X[1] === X[2] ? (Math.sin(x * 0.37 + z * 0.21) < 0 ? -1 : 1) : X[1] > X[2] ? -1 : 1; u.kirikV = V; u.takim = false; u.takimOran = 0; } }
     u.yerde = true; u.sus = X; u.toprak = !pist;
+    if (u.kirikYan && !u.kopuk && u.kirikV > 50) { u.surtT = (u.surtT || 0) + dt; if (u.surtT > 0.6) u.kopuk = u.kirikYan; }   /* yere surten kanat hizliysa kopar */
     if (u.kirik) {   /* govde ustunde: sekmez, surtunur */
-      if (dik > 0) for (i = 0; i < 3; i++) u.v[i] += n[i] * dik * 0.9; var kf = Math.max(0, 1 - 0.38 * G * dt / Math.max(V, 0.05)); u.v[0] *= kf; u.v[2] *= kf; if (u.v[1] > 0) u.v[1] *= 0.8; if (V < 1) { u.v[0] = u.v[1] = u.v[2] = 0; } u.nz = 1; return;
+      if (dik > 0) for (i = 0; i < 3; i++) u.v[i] += n[i] * dik * 0.9; var kf = Math.max(0, 1 - (u.suda ? 1.1 : u.agir ? 0.6 : pist ? U.kayP : U.kayT) * G * dt / Math.max(V, 0.05)); if (u.agir) kf *= 1 - 0.10 * Math.max(0, V - 90) / 90 * dt;   /* parcalar koparken hiz daha cabuk duser */ u.v[0] *= kf; u.v[2] *= kf; if (u.v[1] > 0) u.v[1] *= 0.8; if (V < 1) { u.v[0] = u.v[1] = u.v[2] = 0; } u.nz = 1; return;
     }
     /* yay + sonum; strok bitince sert dayanir. Yalniz burun degdiyse yarim kuvvet */
     var c = dik > 0 ? U.sonum : U.sonumGeri, m = Math.max(ana, X[0] * 0.5), F = Math.max(0, G / U.duruk * m + c * dik * kis(m / 0.05, 0, 1) + (m > U.strok && dik > 0 ? (m - U.strok) * 1400 : 0)), yuk = kis(F / G, 0, 1.5);
@@ -290,5 +313,11 @@
     var i = dondur(u.q, [0, 0, -1]), s = dondur(u.q, [1, 0, 0]), y = dondur(u.q, [0, 1, 0]);
     return { yon: (Math.atan2(i[0], -i[2]) * 180 / Math.PI + 360) % 360, yunus: Math.asin(kis(i[1], -1, 1)) * 180 / Math.PI, yatis: Math.atan2(-s[1], y[1]) * 180 / Math.PI };
   }
-  kok.UCUS = { UCAK: UCAK, hava: hava, cas: cas, yeni: yeni, adim: adim, acilar: acilar, motorCalisir: motorCalisir, dondur: dondur, carp: carp, nSinir: nSinir, pSinir: pSinir, gazTut: gazTut, hizH: hizH, havaV: havaV, yerSur: yerSur, AERO: AERO, eksen: eksen, G: G };
+  return { UCAK: UCAK, hava: hava, cas: cas, yeni: yeni, adim: adim, acilar: acilar, motorCalisir: motorCalisir, dondur: dondur, carp: carp, nSinir: nSinir, pSinir: pSinir, gazTut: gazTut, hizH: hizH, havaV: havaV, yerSur: yerSur, AERO: AERO, eksen: eksen, G: G };
+  }
+  /* TIPLER: her ucak kendi sayilariyla ucar; bilinmeyen tip hata verir, F-16'ya dusmez */
+  var TIP = { f16: kur(UCAK, AERO) }, U0 = kok.UCUS = Object.assign({}, TIP.f16);
+  ["adim", "nSinir", "pSinir"].forEach(function (k) { U0[k] = function (u) { var t = TIP[u.tip || "f16"]; if (!t) throw new Error("bilinmeyen ucak: " + u.tip); return t[k].apply(null, arguments); }; });
+  U0.yeni = function (o) { var ad = o && o.tip || "f16"; if (!TIP[ad]) throw new Error("bilinmeyen ucak: " + ad); var u = TIP[ad].yeni.apply(null, arguments); if (ad !== "f16") u.tip = ad; return u; };
+  U0.TIP = TIP; U0.ekle = function (ad, UC, AE) { if (TIP[ad]) throw new Error("ucak zaten var: " + ad); return TIP[ad] = kur(UC, AE); };
 })(typeof window !== "undefined" ? window : this);

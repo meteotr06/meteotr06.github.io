@@ -6,7 +6,7 @@ export function telefonKur({ D, DOK, ara, sus }) {
   /* ---- tam ekran: oyunu baslatan dokunusla acilir, telefon kendiliginden yan doner (Android). Geri hareketiyle cikilir ---- */
   const istek = kok.requestFullscreen || kok.webkitRequestFullscreen, tamMi = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   async function tamEkran() { if (!dokunur || !istek || tamMi()) return; try { await istek.call(kok, { navigationUI: "hide" }); await screen.orientation.lock("landscape"); } catch (e) { /* izin yok ya da desteklenmiyor: oyun normal pencerede surer */ } }
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#basla,#havada,#bogazAc,#gosteriAc,#atisAc,[data-eg],#molaDevam,#yeniden")) tamEkran(); }, true);
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#basla,#havada,#akinAc,#bogazAc,#gosteriAc,#atisAc,[data-eg],#molaDevam,#yeniden")) tamEkran(); }, true);
   /* ---- telefon dik: oyun durur, "yan cevir" yazar; isteyen dik oynar ---- */
   const dikM = matchMedia("(orientation: portrait)"); let dikOyna = ara.get("dik") === "1";
   function cevirBak() { const g = dokunur && dikM.matches && !dikOyna && B.classList.contains("ucus"); if (g === !!D.cevir) return; D.cevir = g; B.classList.toggle("cevir", g); if (g) sus(); }

@@ -1,6 +1,6 @@
 /* OSM binalari: 1 km karolar, yakina gelince kurulur. (c) OpenStreetMap contributors (ODbL).
    Gercek bina verisi olmayan semtlerde binalar URETILIR: nerede ve ne sik oldugu uydu goruntusunden (veri/sehir.png: gercek verisi olan alanda ogrenilmis ortu tahmini), yeri ve boyu gercek verinin dagilimina gore rastgele. */
-import * as THREE from "three";
+import * as THREE from "three"; import { SEH_BINA } from "./sehirisik.js";
 export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }) {
   const dv = new DataView(tampon), say = dv.getUint32(4, true), karo = []; let o = 8; const gov = 8 + say * 12;
   for (let i = 0; i < say; i++) { karo.push({ kx: dv.getInt16(o, true), kz: dv.getInt16(o + 2, true), n: dv.getUint32(o + 4, true), yer: gov + dv.getUint32(o + 8, true), mesh: null, kutu: null }); o += 12; }
@@ -34,18 +34,18 @@ export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }
     /* duv: x = tur * 4096 + 1 + duvar boyunca pencere sirasi, y = kat. Pencere yeri duvarin kendi olcusunden gelir: dunya koordinatindan hesaplaninca (20 km) yuvarlama hatasi duvari karincalandiriyordu */
     vertexShader: `attribute vec4 renk; attribute float taban; attribute vec2 duv; varying vec3 vP, vL; varying vec4 vR; varying vec2 vD; varying float vT; uniform vec3 kamP; uniform float menzil;
       void main(){ vec4 p=modelMatrix*vec4(position,1.); float d=length(p.xz-kamP.xz), g=1.-smoothstep(menzil*.78,menzil,d); p.y=mix(taban-1.,p.y,g); vP=p.xyz; vL=vec3(position.x,p.y,position.z); vR=renk; vD=duv; vT=taban; p.y-=d*d/12742000.; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: ORTAK + `varying vec3 vP, vL; varying vec4 vR; varying vec2 vD; varying float vT; uniform sampler2D gurultu; uniform float catiM; uniform sampler2D binaG; uniform float binaGM;
+    fragmentShader: ORTAK + SEH_BINA + `varying vec3 vP, vL; varying vec4 vR; varying vec2 vD; varying float vT; uniform sampler2D gurultu; uniform float catiM; uniform sampler2D binaG; uniform float binaGM;
       float dik(vec2 f, vec2 w, float x0, float x1, float y0, float y1){ return smoothstep(x0-w.x,x0+w.x,f.x)*(1.-smoothstep(x1-w.x,x1+w.x,f.x))*smoothstep(y0-w.y,y0+w.y,f.y)*(1.-smoothstep(y1-w.y,y1+w.y,f.y)); }
       void main(){ vec3 e=vP-kamP; float L=length(e); vec3 V=e/L, n=normalize(cross(dFdx(vL),dFdy(vL))); if(dot(n,V)>0.) n=-n; vec3 c; float t=floor(vR.a*255.+.5)/255., h=vP.y-vT, tur=floor(vD.x/4096.);
-        vec3 uydu=pow(vR.rgb,vec3(2.2)); uydu.b=min(uydu.b,uydu.g*1.02); uydu.r=min(uydu.r,max(uydu.g*2.2,uydu.g)); uydu=mix(uydu,vec3(dot(uydu,vec3(.33)))*vec3(.98,1.07,.98),step(uydu.g,min(uydu.r,uydu.b))*.9);   /* uydu renginde mora kacan cati griye cekilir */ float g=texture2D(gurultu,vP.xz/19.).g;
-        bool kule=tur>3.5; if(kule&&n.y>.28) tur=0.; if(n.y>.28){ c=uydu*1.5*(.8+.4*g); if(n.y<.985&&tur<.5) c=mix(c,vec3(.40,.17,.10)*(.7+.6*g),.55); if(tur>.5&&tur<1.5) c=mix(c,vec3(.42,.43,.43),.45); else if(n.y>=.985) c=mix(c,vec3(mix(.40,.60,fract(t*31.7)))*(.85+.3*g),tur>1.5?.6:.4);   /* duz cati: beton, sap, cakil */
+        vec3 uydu=yerRenk(pow(vR.rgb,vec3(2.2))); uydu.b=min(uydu.b,uydu.g*1.02); uydu.r=min(uydu.r,max(uydu.g*2.2,uydu.g)); uydu=mix(uydu,vec3(dot(uydu,vec3(.33)))*vec3(.98,1.07,.98),step(uydu.g,min(uydu.r,uydu.b))*.9);   /* uydu renginde mora kacan cati griye cekilir */ float g=texture2D(gurultu,vP.xz/19.).g;
+        bool kule=tur>3.5; if(kule&&n.y>.28) tur=0.; if(n.y>.28){ c=uydu*1.5*(.8+.4*g); if(n.y<.985&&tur<.5) c=mix(c,vec3(.40,.17,.10)*(.7+.6*g),.55); if(tur>.5&&tur<1.5) c=mix(c,vec3(.42,.43,.43),.45); else if(n.y>=.985) c=mix(c,vec3(mix(.40,.60,fract(t*31.7)))*(.85+.3*g),tur>1.5?.6:.4);   /* duz cati: beton, sap, cakil */ if(n.y>=.985&&tur<.5){ float kz=smoothstep(1.24,1.55,uydu.r/max(uydu.g,.01)); c=mix(c,vec3(.33,.155,.095)*(.62+.75*g)*(.8+.4*fract(t*57.3)),kz*.78); }
            /* UZAK CATI ESYASI: depo, gunes enerjisi, merdiven kulesi 3 m'lik gozlere boyanir, golgesiyle. Yakinda yerini gercek bicimler alir (cati.js) */
            if(n.y>=.985&&tur<.5&&L>catiM*.8&&L<3400.){ vec2 z3=vL.xz*.34+fract(t*vec2(13.,29.)), hc=floor(z3), w3=fwidth(z3)*.8+.004; float r1=fract(sin(dot(hc,vec2(12.9898,78.233))+t*17.)*43758.5453), r2=fract(r1*91.7);
              if(r1>.66){ vec2 sk=clamp(-gunYon.xz/gunYon.y*.40,vec2(-.34),vec2(.34)), oo=fract(z3)-.5+sk*.5, by=vec2(.15+.10*r2,.20-.07*r2); vec2 e1=smoothstep(by+w3,by-w3,abs(oo)), e2=smoothstep(by+abs(sk)*.5+w3,by+abs(sk)*.5-w3,abs(oo-sk*.5)); float yo=smoothstep(catiM*.8,catiM,L)*(1.-smoothstep(2300.,3400.,L))*(1.-smoothstep(.35,.9,max(w3.x,w3.y)));
                c=mix(c,c*.46,e2.x*e2.y*yo); c=mix(c,r2<.34?vec3(.07,.085,.11):r2<.8?vec3(.62,.62,.60):vec3(.50,.45,.38),e1.x*e1.y*yo); } }
            c*=.9+.2*fract(t*57.); }
         else {
-          vec2 q=vec2(vD.x-tur*4096.-1.,vD.y), f=fract(q), w=fwidth(q)*.75+.0015; float net=(1.-smoothstep(.22,.62,max(w.x,w.y)))*step(0.,q.y), ay=dot(uydu,vec3(.33)); vec3 cam=mix(vec3(.045,.06,.075), gokAl(reflect(V,n),5.)*.35, .5); float u=fract(sin(dot(floor(q),vec2(12.9,78.2))+t*40.)*43758.5);
+          vec2 q=vec2(vD.x-tur*4096.-1.,vD.y), f=fract(q), w=fwidth(q)*.75+.0015; float ayri=tur<.5?step(2047.5,q.x):0.; if(ayri>.5) t=fract(t*.37+fract(sin(floor(q.x*.25)*127.1+t*311.7)*43758.5453)); float net=(1.-smoothstep(.22,.62,max(w.x,w.y)))*step(0.,q.y), ay=dot(uydu,vec3(.33)); vec3 cam=mix(vec3(.045,.06,.075), gokAl(reflect(V,n),5.)*.35, .5); float u=fract(sin(dot(floor(q),vec2(12.9,78.2))+t*40.)*43758.5);
           if(tur<.5){
             /* KONUT: Istanbul sivalari (krem, kirik beyaz, acik sari, somon, gri bej, az tugla ve acik mavi) */
             float s=fract(t*7.3), k=fract(t*13.7); vec3 a=mix(vec3(.55,.49,.40),vec3(.66,.63,.57),s); if(k>.80) a=mix(vec3(.62,.50,.30),vec3(.66,.57,.38),s); else if(k>.68) a=mix(vec3(.60,.41,.33),vec3(.62,.47,.40),s); else if(k>.60) a=vec3(.44,.45,.45); else if(k>.55) a=vec3(.44,.25,.18); else if(k>.51) a=vec3(.43,.51,.54); a=mix(a,vec3(ay)*1.5,.18)*(.93+.1*g);
@@ -68,7 +68,7 @@ export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }
                 } }
               else if(fract(t*19.3)>.45){ vec3 tb=u2<.3?vec3(.45,.08,.07):u2<.55?vec3(.08,.18,.34):u2<.8?vec3(.60,.58,.52):vec3(.10,.28,.18); e2=mix(e2,tb,dik(f,w,.05,.95,.82,.96)); if(u4>.5) e2=mix(e2,tb*1.25,dik(f,w,.02,.98,.68,.80)); }                                  /* dukkan: yazisiz tabela, kucuk tente */
               d=mix(d,e2,yk); }
-            c=mix(mix(a*.9,vec3(.17,.18,.19),.30),d,net);
+            c=mix(mix(a*.9,vec3(.17,.18,.19),.30),d,net); float de4=min(fract(q.x*.25),1.-fract(q.x*.25))*4.; c*=1.-.45*ayri*(1.-smoothstep(.03,.06+w.x,de4))*(1.-smoothstep(.1,.5,w.x));
           } else if(tur<1.5){
             /* HANGAR / DEPO / SANAYI: oluklu sac, ustte bant pencere, buyuk surgulu kapilar */
             float k=fract(t*7.3); vec3 a=k<.4?vec3(.56,.57,.57):k<.7?vec3(.62,.60,.55):k<.88?vec3(.36,.42,.48):vec3(.50,.52,.50); a*=.92+.12*g; float ol=fract(q.x*8.), wo=fwidth(q.x*8.); vec3 d=a*(1.-.13*smoothstep(.35,.5,abs(ol-.5))*(1.-smoothstep(.3,.8,wo)));
@@ -92,7 +92,7 @@ export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }
         float gg=bulutGolge(vP); /* onundeki binanin golgesi: duvarin gunese bakan dibinde yer golgedeyse alt katlar da golgede (ust sinir yaklasik) */
         if(n.y<.5&&L<binaGM*.95){ vec2 gy=normalize(gunYon.xz); float g3=textureLod(binaG,(vP.xz+gy*3.)/8000.,1.).r*.6+textureLod(binaG,(vP.xz+gy*9.)/8000.,1.).r*.4; gg*=1.-g3*(1.-smoothstep(4.,17.,h))*(1.-smoothstep(.7,.95,L/binaGM)); }
         c*=isikla(n,gg)*.95; if(n.y<.5) c*=.62+.38*smoothstep(0.,7.,h);   /* yerle temas koyulugu */
-        if(gece>0.&&n.y<.28&&(tur<3.5||kule)){ vec2 q=vec2(vD.x-tur*4096.-1.,vD.y), f=fract(q), w=fwidth(q)*.75+.0015; float net=(1.-smoothstep(.22,.62,max(w.x,w.y)))*step(0.,q.y), u=fract(sin(dot(floor(q),vec2(12.9,78.2))+t*40.)*43758.5453), pay=tur<.5?.30:tur<1.5?.06:.55, ya=step(u,pay*gece); vec3 sr=mix(vec3(1.,.66,.30),vec3(.92,.90,.80),step(.72,fract(u*37.7))); c+=mix(vec3(1.,.74,.42)*pay*gece*.055*step(0.,q.y),sr*ya*dik(f,w,.24,.76,.28,.80)*(.55+.6*fract(u*91.)),net)*1.9; }
+        c+=sehPencere(V,n,L,h,t,vD,vR.rgb,gunR*gg);
         gl_FragColor=vec4(sisle(c,vP),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -105,7 +105,7 @@ export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }
       const n = dv.getUint8(p), r = dv.getUint8(p + 1), g = dv.getUint8(p + 2), bl = dv.getUint8(p + 3), h = dv.getUint16(p + 4, true) / 10, f = dv.getUint8(p + 6), s = dv.getUint8(p + 7); p += 8;
       let ax = 0, az = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, alt = 1e9; const X = [], Z = [];
       for (let i = 0; i < n; i++) { const x = dv.getInt16(p, true) / 10, z = dv.getInt16(p + 2, true) / 10; p += 4; X.push(x); Z.push(z); ax += x; az += z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); alt = Math.min(alt, zemin(cx + x, cz + z)); }
-      ax /= n; az /= n; const t = zemin(cx + ax, cz + az), ust = Math.max(t, alt + 1) + h, ilk = P.length / 3, tur = f >> 3 & 3, kat = tur === 1 ? 1 : Math.max(1, Math.round((ust - t) / (tur === 2 ? 4.2 : 3.1))), kod = tur === 0 && kat >= 14 ? 4 : tur, en1 = tur === 1 ? 7 : tur === 2 ? 3 : 3.2, ek = (x, y, z, b) => { P.push(x, y, z); C.push(r, g, bl, s); T.push(t); DU.push(kod * 4096 + 1 + (b || 0), (y - t) * kat / (ust - t)); };
+      ax /= n; az /= n; const t = zemin(cx + ax, cz + az), ust = Math.max(t, alt + 1) + h, ilk = P.length / 3, tur = f >> 3 & 3, kat = tur === 1 ? 1 : Math.max(1, Math.round((ust - t) / (tur === 2 ? 4.2 : 3.1))), kod = tur === 0 && kat >= 14 ? 4 : tur, en1 = tur === 1 ? 7 : tur === 2 ? 3 : 3.2, blk = kod === 0 && kat < 9 && Math.abs(X.reduce((t, x, i) => t + x * Z[(i + 1) % n] - X[(i + 1) % n] * Z[i], 0)) / 2 > 400 ? 2048 : 0, ek = (x, y, z, b) => { P.push(x, y, z); C.push(r, g, bl, s); T.push(t); DU.push(kod * 4096 + 1 + blk + (b || 0), (y - t) * kat / (ust - t)); };
       KU.set([x0 + cx, x1 + cx, z0 + cz, z1 + cz, ust], b * 5); mx = Math.max(mx, ust); mn = Math.min(mn, alt); for (let j = Math.max(0, Math.floor((z0 + 500) / 25)); j <= Math.min(39, Math.floor((z1 + 500) / 25)); j++) for (let i = Math.max(0, Math.floor((x0 + 500) / 25)); i <= Math.min(39, Math.floor((x1 + 500) / 25)); i++) if (TE[j * 40 + i] < ust) TE[j * 40 + i] = ust;
       KO[b * 2] = ilk; KO[b * 2 + 1] = n;
       if (tur === 3 && h >= 40) {   /* KONTROL KULESI: ince govde, disa acilan boyun, camli kabin, cati, anten. Taban cizgisi gercek (OSM), bicim ve 45 m TAHMIN */
@@ -114,7 +114,9 @@ export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }
         continue; }
       for (let i = 0, bo = 0; i <= n; i++) { const j = i % n, l = (i + 1) % n; ek(X[j], alt - 1.5, Z[j], bo); ek(X[j], ust, Z[j], bo); bo += Math.max(1, Math.round(Math.hypot(X[l] - X[j], Z[l] - Z[j]) / en1)); }   /* kose 0 iki kez: son duvarin pencereleri de dogru sayilsin */
       for (let i = 0; i < n; i++) { const a = ilk + i * 2, c = a + 2; I.push(a, a + 1, c, c, a + 1, c + 1); }
-      if (f & 1 && ust - t < 21) { /* 7 kattan yuksek bloklarin catisi duzdur */ const y = Math.min(3.4, .28 * Math.min(x1 - x0, z1 - z0)); ek(ax, ust + y, az); const m = ilk + n * 2 + 2; for (let i = 0; i < n; i++) I.push(ilk + i * 2 + 1, m, ilk + ((i + 1) % n) * 2 + 1); }
+      /* kiremit: renk kizil, 12 koseden az, 1.000 m2'den kucuk ve ortasindan butun kenarlari gorunen bina */
+      let eg = f & 1; if (!eg && !tur && !(f & 2) && n <= 12 && ust - t < 21 && r > g * 1.13 && r > bl * 1.25 && (x1 - x0) * (z1 - z0) < 1500) { let art = 0, eks = 0, al = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n, c = (X[i] - ax) * (Z[j] - az) - (X[j] - ax) * (Z[i] - az); al += c; if (c > .5) art++; else if (c < -.5) eks++; } eg = Math.abs(al) / 2 < 1000 && (!art || !eks); }
+      if (eg && ust - t < 21) { /* 7 kattan yuksek bloklarin catisi duzdur */ const y = Math.min(3.4, .28 * Math.min(x1 - x0, z1 - z0)); ek(ax, ust + y, az); const m = ilk + n * 2 + 2; for (let i = 0; i < n; i++) I.push(ilk + i * 2 + 1, m, ilk + ((i + 1) % n) * 2 + 1); }
       else if (n === 4) I.push(ilk + 1, ilk + 5, ilk + 3, ilk + 1, ilk + 7, ilk + 5);
       else { const kn = v2.slice(0, n); for (let i = 0; i < n; i++) kn[i].set(X[i], Z[i]); for (const u of THREE.ShapeUtils.triangulateShape(kn, [])) I.push(ilk + u[0] * 2 + 1, ilk + u[2] * 2 + 1, ilk + u[1] * 2 + 1); }
       if (f & 2) { const R = .36 * Math.min(x1 - x0, z1 - z0), d0 = P.length / 3, A = 16, K = 5; for (let j = 0; j <= K; j++) for (let i = 0; i < A; i++) { const e = j / K * Math.PI / 2, q = i / A * Math.PI * 2; P.push(ax + Math.cos(q) * Math.cos(e) * R, ust + Math.sin(e) * R * .85, az + Math.sin(q) * Math.cos(e) * R); C.push(118, 124, 128, s); T.push(t); DU.push(1, 0); } for (let j = 0; j < K; j++) for (let i = 0; i < A; i++) { const a = d0 + j * A + i, c = d0 + j * A + (i + 1) % A; I.push(a, a + A, c, c, a + A, c + A); } }
@@ -142,5 +144,5 @@ export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }
     return false; }
   /* o noktadaki (25 m hucre) en yuksek cati; bina yoksa cok dusuk sayi */
   function tepe(x, z) { const kx = Math.floor(x / 1000), kz = Math.floor(z / 1000), L = cev.get(kx + "," + kz); let h = -1e9; if (L) for (const k of L) { if (!k.tepe) continue; if (k.kx === kx && k.kz === kz) h = Math.max(h, k.tepe[Math.min(39, Math.floor((z - kz * 1000) / 25)) * 40 + Math.min(39, Math.floor((x - kx * 1000) / 25))]); else if (x > k.uc[0] && x < k.uc[1] && z > k.uc[2] && z < k.uc[3]) for (let i = 0, T = k.tas; i < T.length; i += 5) if (T[i + 4] > h && x > T[i] && x < T[i + 1] && z > T[i + 2] && z < T[i + 3]) h = T[i + 4]; } return h; }
-  return { grup, guncelle, onkur, carp, tepe, karo, kur, menzil: U2.menzil, catiM: U2.catiM, sayi: karo.reduce((a, k) => a + k.n, 0) };
+  return { ortu: sehir ? ortu : null, sehirRenk: sehir && sehir.renk, grup, guncelle, onkur, carp, tepe, karo, kur, menzil: U2.menzil, catiM: U2.catiM, sayi: karo.reduce((a, k) => a + k.n, 0) };
 }

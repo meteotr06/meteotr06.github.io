@@ -6,7 +6,7 @@
 (function (kok) {
   "use strict";
   var F = kok.UCUS, G = F.G, R = Math.PI / 180, kis = function (x, a, b) { return x < a ? a : x > b ? b : x; }, aci = function (x) { return Math.atan2(Math.sin(x), Math.cos(x)); }, gec = function (x, a, b) { return kis((x - a) / (b - a), 0, 1); };
-  var A = { yatis: 75 * R, yatisSert: 82 * R, yatisAlt: 110 * R, duzelt: Math.PI, gEn: 8, gTus: 4.5, gUst: 55 * R, gAlt: -50 * R, kurtarG: 5, payKolay: 0.5, payGercek: 0.3, uyariSn: 3, inisK: 0.6, sikKolay: 40, sikGercek: 30 };
+  var A = { kopNis: 0.4, kopQ: 12100, yatis: 75 * R, yatisSert: 82 * R, yatisAlt: 110 * R, duzelt: Math.PI, gEn: 8, gTus: 4.5, gUst: 55 * R, gAlt: -50 * R, kurtarG: 5, payKolay: 0.5, payGercek: 0.3, uyariSn: 3, inisK: 0.6, sikKolay: 40, sikGercek: 30 };
   function yeni(kip) { return { kip: kip || "kolay", gama: null, gcas: false, pars: false, iptal: false, iptalT: 0, uyari: 0, bekle: 0, say: 0, kolOnce: 0, kurtarT: 0 }; }
   /* durus: yatis (sag +), tirmanma acisi, hiz, tasima siniri (g) */
   function durum(u) {
@@ -14,7 +14,7 @@
     /* mu: kaldirmanin, GIDILEN YONE gore yatisi. Burun dimdik asagi bakarken govde yatisi (yat) anlamsizca doner; kurtarma buna gore yapilir */
     var h = V > 1 ? [u.v[0] / V, u.v[1] / V, u.v[2] / V] : [0, 0, -1], hn = Math.hypot(h[0], h[2]), mu = Math.atan2(-s[1], y[1]);
     if (hn > 0.03) { var g = [-h[2] / hn, 0, h[0] / hn], w = [g[1] * h[2] - g[2] * h[1], g[2] * h[0] - g[0] * h[2], g[0] * h[1] - g[1] * h[0]]; mu = Math.atan2(y[0] * g[0] + y[2] * g[2], y[0] * w[0] + y[1] * w[1] + y[2] * w[2]); }
-    return { V: V, Q: q, mu: mu, yat: Math.atan2(-s[1], y[1]), gama: V > 1 ? Math.asin(kis(u.v[1] / V, -1, 1)) : 0, yuk: y[1], nEn: F.nSinir(u) * 0.97 };
+    return { V: V, Q: q, mu: mu, yat: Math.atan2(-s[1], y[1]), gama: V > 1 ? Math.asin(kis(u.v[1] / V, -1, 1)) : 0, yuk: y[1], nEn: u.kopuk && u.kopO < 1 ? Math.min(F.nSinir(u) * 0.97, Math.max(1.05, q / A.kopQ)) : F.nSinir(u) * 0.97 };   /* yarim kanat: kanatcigin dengeleyebildigi yuk; kopQ kanat76.mjs hesabindan (kanatcik payinin %75'i) */
   }
   /* istenen yatis ve yuk -> kol */
   function kol(u, d, yatT, n) {
@@ -74,7 +74,7 @@
       var kY = kopruSinir(u, d.V, c.ust); if (kY !== null && d.gama > kY - 0.06 && Math.abs(d.mu) < 75 * R && (u.poz[1] - c.yer(u.poz[0], u.poz[2]) > 14 || d.gama > 0)) o.pitch = Math.min(o.pitch, kol(u, { yat: d.mu, yuk: d.yuk }, 0, tut(d, d.mu, kis((kY - 0.01 - d.gama) * 1.5, -0.35, 0.35))).pitch);   /* ustte kopru: icine yukselme, altindan gec */
       o.roll = r.roll; o.yaw = 0; if (kolay) { o.gaz = d.V < 170 ? 1 : d.V > 290 ? 0.1 : o.gaz; } k.gama = d.gama; return o; }
     /* --- akrobasi: hareket.js kolu verir; kumandaya dokununca birakir --- */
-    if (c.har) { var H = kok.HAREKET, ne = H.neden(c.har, u, u.poz[1] - c.yer(u.poz[0], u.poz[2])); k.harNeden = ne; if (!ne) { k.har = H.basla(c.har, u); k.pars = false; } c.har = null; }
+    if (c.har) { var H = kok.HAREKET, ne = H.neden(c.har, u, u.poz[1] - c.yer(u.poz[0], u.poz[2])); k.harNeden = ne; if (!ne) { k.har = H.basla(c.har, u); k.har.zem = c.yer(u.poz[0], u.poz[2]); k.har.yer = c.yer; k.pars = false; } c.har = null; }
     if (k.har) { if (c.harBirak) k.har = null; else if (kok.HAREKET.adim(k.har, u, o, dt)) { k.harBitti = k.har.ad; k.harSay = (k.harSay || 0) + 1; k.har = null; k.gama = 0; } else { k.gama = d.gama; return o; } }
     /* --- toparlama --- */
     if (c.bas) { k.pars = true; k.kolOnce = guc; }
@@ -92,6 +92,9 @@
       var sg = [-vb[2], 0, vb[0]], sn = Math.hypot(sg[0], sg[2]) || 1; sg[0] /= sn; sg[2] /= sn; var yu = car(sg, vb), Ls = noktaC(Lk, sg), Ly = noktaC(Lk, yu), yk = Math.atan2(Ls, Ly), al = u.poz[1] - c.yer(u.poz[0], u.poz[2]); if (al < 400) yk = kis(yk, -80 * R, 80 * R);
       r = kol(u, d, yk, Math.min(Math.hypot(Ls, Ly) / G, d.nEn, A.gEn)); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; k.gama = d.gama; k.takipte = true; if (!c.gazBas) o.gaz = d.V < Tk.vh + kis((Tk.m - 380) * 0.09, -25, 60) ? 1 : 0.1; return o;   /* hizi dusmana uydurur: yanindan gecip one dusmez */
     } k.takipte = false;
+    /* --- NISAN UCUSU: o.nis3 dunyada istenen yon --- */
+    if (o.nis3 && o.nisYat) { o.pitch = 0; o.roll = o.nisYat; o.yaw = 0; k.nI = null; k.gama = d.gama; k.sonNis = true; return o; }   /* A/D: yatisi tus verir, birakinca nisan surer */
+    if (o.nis3 && kok.NISAN) { o.dt = dt; r = kok.NISAN.uc(k, u, d, o.nis3, o, { boy: u.poz[1] - c.yer(u.poz[0], u.poz[2]) }, kol); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; k.gama = d.gama; k.sonNis = true; return o; } k.nI = null;
     /* --- KOLAY ucus --- */
     var tr = o.tusR || 0, tp = o.tusP || 0, w = kis(1.7 * nx, -0.6, 0.6), sert = Math.max(gec(Math.abs(nx), 0.3, 0.5), Math.abs(tr) * Math.max(c.sertDon || 0, gec(tp, 0.3, 1))), ys = Math.min(k.enYat || 9, A.yatis + (A.yatisSert - A.yatis) * sert, ny < -0.002 ? 9 : Math.acos(1 / Math.max(1.1, 0.88 * Math.min(A.gEn, d.nEn)))),   /* yatis, irtifayi tutabilecegi kadar: g siniri yetmiyorsa daha az yatar */
        yatT = kis(tr * ys + Math.atan(d.V * w / G), -ys, ys), gd, tk = u.takimOran > 0.5;
@@ -120,5 +123,8 @@
     if (d.gama > ust + 0.02) n = Math.min(n, tut(d, d.yat, (ust - d.gama) * 1.2)); r = kol(u, d, yatT, Math.min(n, d.nEn)); o.pitch = r.pitch; o.roll = r.roll; o.yaw = (o.yaw || 0) * 0.5; if (d.V > 280 && Math.abs(d.yat) > 55 * R) o.gaz = Math.min(o.gaz, 0.72);   /* sert donuste cok hizliysa gaz kendiliginden kisilir: dar doner */
     return o;
   }
-  kok.KUMANDA = { A: A, yeni: yeni, uygula: function (k, u, o, dt, c) { o = uygula(k, u, o, dt, c); k.sonKol = { pitch: o.pitch, roll: o.roll }; return o; }, durum: durum, tahmin: tahmin };
+  kok.KUMANDA = { A: A, yeni: yeni, uygula: function (k, u, o, dt, c) { if (u.kopuk && u.kopO < 1 && k.kip === "kolay" && o.nis) o = Object.assign(o, { nis: [o.nis[0] * A.kopNis, o.nis[1]] }); o = uygula(k, u, o, dt, c);
+    /* KOLAY kipte yarim kanat: kanatcik sinira dayaninca cekme payi kisilir ki ucak savrulmasin (F-16 g sinirlayicisi gibi). GERCEK kipte bunu pilot yapar. */
+    if (u.kopuk && u.kopO < 1 && k.kip === "kolay" && !u.yerde && !u.kirik) { var az = Math.abs(u.ail) / F.UCAK.ailEn; k.kopG = kis((k.kopG === undefined ? 0.25 : k.kopG) + (az > 0.7 ? -(az - 0.7) * 6 : 0.12) * dt, 0, 1); o.pitch = kis(o.pitch, -0.15, k.kopG); o.roll = kis(o.roll, -0.45, 0.45); } else k.kopG = undefined;
+    k.sonKol = { pitch: o.pitch, roll: o.roll }; return o; }, durum: durum, tahmin: tahmin };
 })(typeof window !== "undefined" ? window : this);

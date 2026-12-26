@@ -1,4 +1,4 @@
-/* F-16 kokpit modeli: FlightGear (GPL-2.0 veya sonrasi). 23-25 Aralık 2026'da GÖKKUBBE için değiştirildi: biçim çevrildi, dokular uyarlandı, filo amblemi, kuyruk numarası, lastik markası, koltuktaki üretici logosu ve seri numarası ile rakibin ülke işaretleri silindi. Bkz. lisans.html. */
+/* F-16 kokpit modeli: FlightGear (GPL-2.0 veya sonrasi). 23-25 Aralık 2026'da GÖKKUBBE için değiştirildi: biçim çevrildi, dokular uyarlandı, filo amblemi, kuyruk numarası, lastik markası, koltuktaki üretici logosu ve seri numarası ile rakibin ülke işaretleri silindi, üst boya üç tona ayrıldı. Bkz. lisans.html. */
 /* F-16 kokpiti: gercek panel modeli (FlightGear, GPL-2.0+), oynayan ibreler, canli ekranlar, camda ucus gostergesi (HUD).
    HUD sonsuza odakli: isaret camin uzerine degil, pilotun baktigi YONE cizilir; bas oynasa da ufuk cizgisi gercek ufka oturur. */
 import * as THREE from "three";
