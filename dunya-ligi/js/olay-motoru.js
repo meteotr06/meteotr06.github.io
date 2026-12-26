@@ -1,7 +1,7 @@
 
 
-import { kondisyonAcikMi } from './kondisyon.js?v=49434346209524';
-import { uretec, tohumla } from './simulasyon.js?v=49434346209524';
+import { kondisyonAcikMi } from './kondisyon.js?v=143066390915068';
+import { uretec, tohumla } from './simulasyon.js?v=143066390915068';
 
 export const VARSAYILAN_OLAY = {
   acik: true,           

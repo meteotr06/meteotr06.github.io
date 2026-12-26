@@ -4,15 +4,15 @@
  
  
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=49434346209524';
-import { odulAyari } from './oduller.js?v=49434346209524';
-import { paraYaz } from './ekonomi.js?v=49434346209524';
-import { puanDurumu } from './lig.js?v=49434346209524';
-import { DIZILISLER } from './dizilis.js?v=49434346209524';
-import { haberSirala, haberKes } from './haber-masasi.js?v=49434346209524';
-import { macBeklentisi } from './gelenkutusu.js?v=49434346209524';
-import { haftaninHocaDegisimleri, HOCA_AYAR } from './rakip-hoca.js?v=49434346209524';
-import { haberKapisi } from './haber-kapisi.js?v=49434346209524';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=143066390915068';
+import { odulAyari } from './oduller.js?v=143066390915068';
+import { paraYaz } from './ekonomi.js?v=143066390915068';
+import { puanDurumu } from './lig.js?v=143066390915068';
+import { DIZILISLER } from './dizilis.js?v=143066390915068';
+import { haberSirala, haberKes } from './haber-masasi.js?v=143066390915068';
+import { macBeklentisi } from './gelenkutusu.js?v=143066390915068';
+import { haftaninHocaDegisimleri, HOCA_AYAR } from './rakip-hoca.js?v=143066390915068';
+import { haberKapisi } from './haber-kapisi.js?v=143066390915068';
 
 export const OZET_AYAR = { temizKaleKaleci: 2, temizKaleSavunma: 1, dizilis: { KL: 1, DEF: 4, OS: 4, FOR: 2 }, sonDakika: 85 };
 const DEF = new Set(['STP', 'SLB', 'SGB']), OS = new Set(['OS', 'DOS', 'SLK', 'SGK']);    

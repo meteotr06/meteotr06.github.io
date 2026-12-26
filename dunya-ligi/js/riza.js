@@ -16,10 +16,10 @@
  
  
 
-import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=49434346209524';
-import { fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=49434346209524';
-import { sozAyari } from './soz.js?v=49434346209524';
-import { karakter, kisilikKaynagi } from './kisilik.js?v=49434346209524';
+import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=143066390915068';
+import { fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=143066390915068';
+import { sozAyari } from './soz.js?v=143066390915068';
+import { karakter, kisilikKaynagi } from './kisilik.js?v=143066390915068';
 
 export const VARSAYILAN_RIZA = {
   hirsAgirligi: 1.0,      
@@ -104,9 +104,9 @@ export function ilgi(p) {
 
   let s = 0; const ned = [], ekle = (katki, metin, gorunur, bellek) => { s += katki; ned.push({ katki, metin, gorunur: !!gorunur, bellek: !!bellek }); };
   { const c = farkGuc * (k.hirs / 10) * d.hirsAgirligi * (farkGuc < 0 ? (Number.isFinite(Number(d.zayifHirsCarpani)) ? Number(d.zayifHirsCarpani) : 1) : 1);
-    ekle(c, farkGuc >= 0 ? 'Daha güçlü bir takımda oynamak istiyor.' : 'Daha zayıf bir takıma gitmek hırsına uymuyor.', Math.abs(farkGuc) > 0.4 && k.hirs >= 12); }
+    const kurgu = !/^(tm|dw)/.test(String(o.id)); ekle(c, farkGuc >= 0 ? (kurgu ? 'Daha güçlü bir takımda oynamak istiyor.' : 'Yeni takımın kadrosu şimdikinden güçlü.') : (kurgu ? 'Daha zayıf bir takıma gitmek hırsına uymuyor.' : 'Yeni takımın kadrosu şimdikinden zayıf.'), Math.abs(farkGuc) > 0.4 && k.hirs >= 12); }
    
-  if (sadakatBilinir(o)) { const c = -((k.sadakat - 10) / 5) * d.sadakatAgirligi; ekle(c, c < 0 ? 'Kulübüne bağlı; ayrılmak ona zor geliyor.' : 'Kulüp değiştirmekten çekinmiyor.', k.sadakat >= 15 || k.sadakat <= 5); }    
+  if (sadakatBilinir(o)) { const c = -((k.sadakat - 10) / 5) * d.sadakatAgirligi; if (/^(tm|dw)/.test(String(o.id))) s += c; else ekle(c, c < 0 ? 'Kulübüne bağlı; ayrılmak ona zor geliyor.' : 'Kulüp değiştirmekten çekinmiyor.', k.sadakat >= 15 || k.sadakat <= 5); }    
   if (pay !== null) s += Number(d.kayitliTabanEk) || 0;    
    
   const mr = p.lig && p.lig.moralDefteri && p.lig.moralDefteri.durumlar && p.lig.moralDefteri.durumlar[o.id] ? Number(p.lig.moralDefteri.durumlar[o.id].moral) : NaN;

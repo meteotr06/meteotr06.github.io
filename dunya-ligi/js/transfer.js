@@ -5,13 +5,13 @@
  
  
 
-import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=49434346209524';
-import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=49434346209524';
-import { harcanabilirKasa } from './sezonprimi.js?v=49434346209524';
-import { sakatlikKalanHafta } from './kondisyon.js?v=49434346209524';
-import { borcDurumu } from './borc.js?v=49434346209524';
-import { mevkiGrubu } from './veri.js?v=49434346209524';
-import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=49434346209524';
+import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=143066390915068';
+import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=143066390915068';
+import { harcanabilirKasa } from './sezonprimi.js?v=143066390915068';
+import { sakatlikKalanHafta } from './kondisyon.js?v=143066390915068';
+import { borcDurumu } from './borc.js?v=143066390915068';
+import { mevkiGrubu } from './veri.js?v=143066390915068';
+import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=143066390915068';
 
  
 const virgul = x => String(Math.round((Number(x) || 0) * 1000) / 1000).replace('.', ',');    
@@ -100,8 +100,11 @@ export function teklifiDenetle(teklif, lig, kurallar) {
   }
 
    
-  const yeniVeren = sonrakiKadro(veren, teklif.verilen, teklif.istenen);
-  const yeniAlan = sonrakiKadro(alan, teklif.istenen, teklif.verilen);
+   
+  const asil = o => !(o && o.altyapi), gencler = new Set([veren, alan].flatMap(t => t.kadro.filter(o => !asil(o)).map(o => o.id)));
+  if ([...(teklif.verilen || []), ...(teklif.istenen || [])].some(x => gencler.has(x && x.id ? x.id : x))) hatalar.push('Altyapıdan çağrılan oyuncu satılamaz; maçtan sonra altyapıya döner.');
+  const yeniVeren = sonrakiKadro(veren, teklif.verilen, teklif.istenen).filter(asil);
+  const yeniAlan = sonrakiKadro(alan, teklif.istenen, teklif.verilen).filter(asil);
 
   for (const [takim, kadro] of [[veren, yeniVeren], [alan, yeniAlan]]) {
     if (kadro.length > k.toplam) {

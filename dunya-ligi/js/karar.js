@@ -1,9 +1,9 @@
 
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=49434346209524';
-import { karakter } from './kisilik.js?v=49434346209524';
-import { dkHarita } from './soyunma.js?v=49434346209524';
-import { uretec, tohumla } from './simulasyon.js?v=49434346209524';
+import { gucCarpani, moralAcikMi } from './moral.js?v=143066390915068';
+import { karakter } from './kisilik.js?v=143066390915068';
+import { dkHarita } from './soyunma.js?v=143066390915068';
+import { uretec, tohumla } from './simulasyon.js?v=143066390915068';
 
 export const SIKLIK = { kapali: 0, az: 0.2, normal: 0.55 };    
 const YUK = 14, DUS = 7, yv = x => Math.round(x * 100) / 100;

@@ -63,8 +63,8 @@
  
  
 
-import { DIZILISLER, dizilisBul } from './dizilis.js?v=49434346209524';
-import { MEVKILER, mevkiAdi, mevkiGrubu } from './veri.js?v=49434346209524';
+import { DIZILISLER, dizilisBul } from './dizilis.js?v=143066390915068';
+import { MEVKILER, mevkiAdi, mevkiGrubu } from './veri.js?v=143066390915068';
 
 
 

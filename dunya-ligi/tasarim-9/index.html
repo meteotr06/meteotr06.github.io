@@ -19,15 +19,15 @@
 <link rel="preload" href="../fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/big-shoulders-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/plus-jakarta-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=49434346209524">
-<link rel="stylesheet" href="salon.css?v=49434346209524">
+<link rel="stylesheet" href="stil.css?v=143066390915068">
+<link rel="stylesheet" href="salon.css?v=143066390915068">
 
-<link rel="stylesheet" href="s1-ortak.css?v=49434346209524">
-<link rel="stylesheet" href="s1-merkez.css?v=49434346209524">
-<link rel="stylesheet" href="s1-kadro.css?v=49434346209524">
-<link rel="stylesheet" href="s1-mac.css?v=49434346209524">
-<link rel="stylesheet" href="s1-pazar.css?v=49434346209524">
-<link rel="stylesheet" href="s1-lig.css?v=49434346209524">
+<link rel="stylesheet" href="s1-ortak.css?v=143066390915068">
+<link rel="stylesheet" href="s1-merkez.css?v=143066390915068">
+<link rel="stylesheet" href="s1-kadro.css?v=143066390915068">
+<link rel="stylesheet" href="s1-mac.css?v=143066390915068">
+<link rel="stylesheet" href="s1-pazar.css?v=143066390915068">
+<link rel="stylesheet" href="s1-lig.css?v=143066390915068">
 </head>
 <body>
 <div id="gok" aria-hidden="true"></div>
@@ -44,11 +44,11 @@
 <script>
 {
   const p = new URLSearchParams(location.search), a = document.getElementById('acilis'), y = a.querySelector('p');
-  if (!p.has('eski')) document.head.insertAdjacentElement('beforeend', Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { './motor.js?v=49434346209524': './motor-asil.js?v=49434346209524' } }) }));
+  if (!p.has('eski')) document.head.insertAdjacentElement('beforeend', Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { './motor.js?v=143066390915068': './motor-asil.js?v=143066390915068' } }) }));
   try { if (p.has('sifirla') || !localStorage.getItem('dl7-lig-v1')) y.textContent = '18 takımlı lig kuruluyor'; } catch {   }
   const olmadi = () => { if (window.DL || !a.isConnected) return; a.classList.add('olmadi'); y.textContent = 'Oyun açılamadı. Kaydın duruyor.'; a.querySelector('button').hidden = false; };
   addEventListener('unhandledrejection', olmadi); addEventListener('error', e => { if (!e.target.tagName || e.target.tagName === 'SCRIPT') olmadi(); }, true);
 }</script>
-<script type="module" src="app.js?v=49434346209524"></script>
+<script type="module" src="app.js?v=143066390915068"></script>
 </body>
 </html>

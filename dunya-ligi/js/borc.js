@@ -29,9 +29,9 @@
  
  
 
-import { haftalikMaas, serbestSatisFiyati, fiyat } from './ekonomi.js?v=49434346209524';
-import { tdMaasi } from './teknikdirektor.js?v=49434346209524';
-import { mevkiGrubu } from './veri.js?v=49434346209524';
+import { haftalikMaas, serbestSatisFiyati, fiyat } from './ekonomi.js?v=143066390915068';
+import { tdMaasi } from './teknikdirektor.js?v=143066390915068';
+import { mevkiGrubu } from './veri.js?v=143066390915068';
 
 export const VARSAYILAN_BORC = {
   acik: true,
@@ -131,13 +131,13 @@ export function borcHaftasiniIsle(lig, kurallar) {
 
     let satilan = [];
     let guvenlik = 0;
-    while (borcDurumu(t, kurallar).kademe >= 3 && (t.kadro || []).length > 11
+    while (borcDurumu(t, kurallar).kademe >= 3 && (t.kadro || []).filter(x => !x.altyapi).length > 11
            && guvenlik++ < 10) {
-      const sirali = (t.kadro || []).slice()
+      const sirali = (t.kadro || []).filter(x => !x.altyapi)    
         .sort((x, y) => serbestSatisFiyati(y, e) - serbestSatisFiyati(x, e));
       
 
-      const enAzKl = Math.max(1, Number(((kurallar || {}).kadro || {}).enAzKaleci) || 1), say = g => t.kadro.filter(x => mevkiGrubu(x.mevki) === g).length;
+      const enAzKl = Math.max(1, Number(((kurallar || {}).kadro || {}).enAzKaleci) || 1), say = g => t.kadro.filter(x => !x.altyapi && mevkiGrubu(x.mevki) === g).length;
       const asgari = { KL: enAzKl, DEF: 3, OS: 2, FOR: 1 };
       const o = sirali.find(x => { const g = mevkiGrubu(x.mevki); return !(g in asgari) || say(g) > asgari[g]; });
       if (!o) break;

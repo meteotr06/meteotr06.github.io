@@ -881,7 +881,7 @@ button.tepsi-oneri:active { background: rgba(255, 255, 255, .08); }
 .kontroller.iki .kontrol { min-height: 62px; padding: 7px 10px 8px 12px; }
 .kontroller.iki .k-simge { top: 9px; right: 10px; } .kontroller.iki .k-simge svg { width: 18px; height: 18px; }
 .kontrol[data-oneri="1"]::after { content: ""; position: absolute; right: 9px; bottom: 17px; width: 10px; height: 10px; border-radius: 50%; background: var(--uyari); }
-.arac-cubuk { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.arac-cubuk { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
 .arac-cubuk button { min-width: 0; min-height: 50px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; background: rgba(255, 255, 255, .055); color: var(--metin-2);
   font: 600 var(--t-etiket)/1.1 var(--pj); transition: background .2s, color .2s, transform .1s; }
 .arac-cubuk button:active { transform: scale(.95); background: rgba(255, 255, 255, .14); }
@@ -911,7 +911,7 @@ button.tepsi-oneri:active { background: rgba(255, 255, 255, .08); }
 .dg-kume { display: flex; align-items: center; gap: 6px; padding: 6px 2px 2px; font: 700 var(--t-etiket)/1.3 var(--pj); color: var(--metin-2); } .dg-kume.uyari { color: var(--uyari); } .dg-kume svg { width: 15px; height: 15px; flex: none; }
 @media (max-height: 700px) and (max-aspect-ratio: 5/4) { .oneri-yer, .oneri-yer .ana { height: 54px; min-height: 54px; } .kontroller.iki .kontrol { min-height: 56px; padding-top: 5px; padding-bottom: 6px; } .arac-cubuk button { min-height: 46px; } .kontroller.iki, .arac-cubuk { margin-top: 6px; } .zaman { margin-bottom: 8px; } }
 @media (min-width: 640px) and (min-aspect-ratio: 5/4) and (max-width: 999px), (min-width: 640px) and (min-aspect-ratio: 5/4) and (max-height: 599px) {
-  .arac-cubuk { grid-template-columns: repeat(3, 1fr); } .arac-cubuk button { min-height: 46px; } .oneri-yer { flex: none; } .kontroller.iki .kontrol { min-height: 56px; padding: 5px 8px 6px 9px; }
+  .arac-cubuk { grid-template-columns: repeat(2, 1fr); } .arac-cubuk button { min-height: 46px; } .oneri-yer { flex: none; } .kontroller.iki .kontrol { min-height: 56px; padding: 5px 8px 6px 9px; }
 }
 @media (min-width: 640px) and (min-aspect-ratio: 5/4) and (max-height: 480px) {
   #c-degis { width: min(800px, 100vw); }
@@ -921,7 +921,7 @@ button.tepsi-oneri:active { background: rgba(255, 255, 255, .08); }
   #c-degis .dg-oto { grid-column: 2; grid-row: 2; align-self: end; }
   #c-degis .dg-govde > .ana { grid-column: 2; grid-row: 3; }
 }
-@media (min-width: 1000px) and (min-height: 600px) { .arac-cubuk { grid-template-columns: repeat(4, 1fr); } .arac-cubuk [data-k="olay"] { display: none; } .oneri-yer, .zaman { flex: none; } .arac-cubuk button:hover { background: rgba(255, 255, 255, .1); } }
+@media (min-width: 1000px) and (min-height: 600px) { .arac-cubuk { grid-template-columns: repeat(3, 1fr); } .arac-cubuk [data-k="olay"] { display: none; } .oneri-yer, .zaman { flex: none; } .arac-cubuk button:hover { background: rgba(255, 255, 255, .1); } }
 .k-oy { touch-action: none; -webkit-user-select: none; user-select: none; } .k-satir { -webkit-user-select: none; user-select: none; } .k-oy img, .k-satir img { -webkit-user-drag: none; }
 .k-tasi { display: flex; align-items: center; justify-content: space-between; gap: var(--b3); min-height: 44px; margin-bottom: 6px; color: var(--metin-2); font-size: var(--t-etiket); line-height: 1.35; }
 .k-tasi b { color: var(--metin); }

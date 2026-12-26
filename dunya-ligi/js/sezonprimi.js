@@ -23,7 +23,7 @@
  
  
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=49434346209524';
+import { gucCarpani, moralAcikMi } from './moral.js?v=143066390915068';
 
 export const VARSAYILAN_SEZON_PRIMI = {
   acik: true,

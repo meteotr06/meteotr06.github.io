@@ -47,8 +47,8 @@
  
  
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=49434346209524';
-import { uretec, tohumla } from './simulasyon.js?v=49434346209524';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=143066390915068';
+import { uretec, tohumla } from './simulasyon.js?v=143066390915068';
 
 
 

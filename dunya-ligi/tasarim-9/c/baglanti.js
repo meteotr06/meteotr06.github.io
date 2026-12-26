@@ -1,16 +1,16 @@
 
 
-import '../kayit-kapisi9.js?v=49434346209524';
-import * as M from '../motor.js?v=49434346209524';
-import { armaUrl, formaUrl, numara } from '../gorsel.js?v=49434346209524';
-import { macGoster } from './mac-c.js?v=49434346209524';
-import { transferGoster } from './transfer.js?v=49434346209524';
-import { para as paraYaz, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=49434346209524';  
-import { DISK, YAYIN } from '../yayin.js?v=49434346209524';
-import { kur as kariyerKur } from './kariyer-c.js?v=49434346209524';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=49434346209524';
-import { kur as kulupIciKur } from './kulup-ici.js?v=49434346209524';
-import '../disk-yedek.js?v=49434346209524';  
+import '../kayit-kapisi9.js?v=143066390915068';
+import * as M from '../motor.js?v=143066390915068';
+import { armaUrl, formaUrl, numara } from '../gorsel.js?v=143066390915068';
+import { macGoster } from './mac-c.js?v=143066390915068';
+import { transferGoster } from './transfer.js?v=143066390915068';
+import { para as paraYaz, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=143066390915068';  
+import { DISK, YAYIN } from '../yayin.js?v=143066390915068';
+import { kur as kariyerKur } from './kariyer-c.js?v=143066390915068';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=143066390915068';
+import { kur as kulupIciKur } from './kulup-ici.js?v=143066390915068';
+import '../disk-yedek.js?v=143066390915068';  
 
 const C = window.C;
 const K = M.K;
@@ -277,12 +277,11 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-kariyer>Takım ve kariyer</button></p>';  
-C.KUNYE = KUNYE; C.surum = '9.1';
+C.KUNYE = KUNYE; C.surum = '9.2';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
 const VERI_ATIF = `<div class="cizgili"><div class="satir"><span class="satir-orta"><span class="satir-ad">Oyuncu bilgileri</span><span class="satir-alt e13">${dis('https://github.com/dcaribou/transfermarkt-datasets', 'transfermarkt-datasets')} (CC0, 5 Eylül 2026). Bu listede olmayanlar ${dis('https://www.wikipedia.org/', 'Wikipedia')} kadrolarından (CC BY-SA 4.0), doğum tarihleri ${dis('https://www.wikidata.org/', 'Wikidata')} kayıtlarından (CC0).</span><span class="satir-alt e13">Oyuncu güçlerini oyun hesaplar; resmî bir puan değildir.</span></span></div>
-  <div class="satir"><span class="satir-orta"><span class="satir-ad">3B maç</span><span class="satir-alt e13">İnsan modelleri ve koşu kayıtları: ${dis('https://github.com/microsoft/Microsoft-Rocketbox', 'Microsoft Rocketbox')} (Copyright 2020 Microsoft, MIT), oyuna uyarlandı. Çim dokusu: ${dis('https://ambientcg.com/view?id=Grass004', 'ambientCG Grass004')} (CC0). Çizim: three.js (Copyright 2010-2024 Three.js Authors, MIT).</span></span><a class="e13 ince atif" href="c/uc/varlik/hareket-LISANS.txt" target="_blank" rel="noopener">MIT</a></div>
   <div class="satir"><span class="satir-orta"><span class="satir-ad">Yazı tipleri</span><span class="satir-alt e13">Big Shoulders: Copyright 2019 The Big Shoulders Project Authors. Plus Jakarta Sans: Copyright 2020 The Plus Jakarta Sans Project Authors.</span></span><a class="e13 ince atif" href="c/fonts/OFL.txt" target="_blank" rel="noopener">OFL 1.1</a></div></div>`;
 const ATIF = [[YAYIN ? 'Merkez, maç önü ve gol ekranı' : 'Merkez', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, aydınlatıldı, pano yazıları kapatıldı'],
   ['Akşam stadı', 'Signal Iduna Park, Dortmund, Germany (Unsplash)', 'Marvin Ronsdorf', 'Signal_Iduna_Park,_Dortmund,_Germany_(Unsplash).jpg', 'CC0 1.0', 'kırpıldı, yazılar kapatıldı'],

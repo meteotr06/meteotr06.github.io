@@ -1,15 +1,13 @@
 
 
-import * as M from '../motor.js?v=49434346209524';
-import { YAYIN } from '../yayin.js?v=49434346209524';
+import * as M from '../motor.js?v=143066390915068';
+import { YAYIN } from '../yayin.js?v=143066390915068';
  
-const yayinSec = () => M.S.gorunum === 'yayin' || (!YAYIN && M.S.gorunum !== '2b');
-import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=49434346209524';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=49434346209524';
-import { cizerAc } from './saha-ciz.js?v=49434346209524';
-import { ikiliCizer } from './saha3b.js?v=49434346209524';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=49434346209524';
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=49434346209524';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=143066390915068';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=143066390915068';
+import { cizerAc } from './saha-ciz.js?v=143066390915068';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=143066390915068';
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=143066390915068';
 
 const C = window.C;
 const K = M.K;
@@ -239,10 +237,21 @@ function planla(c) {
 const bosta = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 200);
 let formaIs = 0;
 function formaHazirla(c) { const no = ++formaIs, L = c.ol.filter((o) => o.tip === 'gol' && o.t > c.t), bir = () => { if (no !== formaIs || !ekranda() || !L.length) return; golForma(L.shift(), c); bosta(bir); }; bosta(bir); }
+let bekMod = '';
+function bekKart(mod, c) {
+  const kap = document.getElementById('saha-kap'); let e = document.getElementById('bek-kart'); if (mod === bekMod && (!mod || e)) return; bekMod = mod; if (!mod || !kap) { if (e) e.remove(); return; }
+  if (!document.getElementById('bek-stil')) { const st = document.createElement('style'); st.id = 'bek-stil'; st.textContent = `.bek-kart{position:absolute;z-index:3;left:50%;top:50%;width:min(420px,calc(100% - 24px));transform:translate(-50%,-50%);padding:16px 18px;border-radius:18px;background:#0B1116;box-shadow:0 0 0 1px rgba(255,255,255,.1);color:#E9EDF1}.bek-kart.yazi{padding:14px 16px;text-align:center}.bek-kart>p{margin:0;font-weight:600}.bek-iki{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:12px 0 0}.bek-iki div{min-width:0}.bek-iki b{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bek-iki img{width:22px;height:22px;object-fit:contain}.bek-iki span{display:block;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bek-cubuk{position:relative;height:4px;margin-top:14px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.bek-cubuk i{position:absolute;inset:0 65% 0 0;border-radius:2px;background:#E9EDF1;animation:bek-git 1.4s ease-in-out infinite alternate}@keyframes bek-git{to{transform:translateX(186%)}}@media (prefers-reduced-motion:reduce){.bek-cubuk i{animation:none;right:0;opacity:.5}}`; document.head.appendChild(st); }
+  if (!e) { e = document.createElement('div'); e.id = 'bek-kart'; e.setAttribute('role', 'status'); kap.appendChild(e); } e.className = 'bek-kart' + (mod === 'yazi' ? ' yazi' : '');
+  if (mod === 'yazi') { e.innerHTML = '<p>Saha görüntüsü gelmedi, maç yazıyla sürüyor</p>'; return; }
+  e.innerHTML = `<p>${c.t > 1 ? 'Saha yeniden kuruluyor' : 'Takımlar sahaya çıkıyor'}</p><div class="bek-cubuk"><i></i></div>`; if (c.t > 1) return;
+  Promise.resolve(M.sahaIz(.02)).then((r) => { if (!r || bekMod !== 'bekle' || !e.isConnected || e.querySelector('.bek-iki')) return; const ad = (o) => { const q = M.OYUNCU.get(o.id); return q ? C.soyad(q.ad) : ''; }, L = [c.ev, c.dep].map((ki) => r.m2.oyuncular.filter((o) => o.basladi && (o.takim === r.m2.ev) === (ki === c.ev)).map(ad).filter(Boolean)); if (L.some((l) => l.length !== 11)) return;
+    const k = document.createElement('div'); k.className = 'bek-iki'; k.innerHTML = [c.ev, c.dep].map((ki, i) => `<div><b><img src="${C.arma(ki)}" alt="">${C.kacis(K[ki].kisa || K[ki].ad)}</b>${L[i].map((x) => `<span>${C.kacis(x)}</span>`).join('')}</div>`).join(''); e.querySelector('p').after(k); }).catch(() => {});
+}
+
 function nabiz() {
   const c = M.S.canli, s = performance.now(), dt = Math.min(1000, s - saat.z); saat.z = s; if (!c || c.bitti || M.UI.perde || document.hidden || yuruyor) return;
   if (sira.acik) { sira.gecen += dt; if (sira.gecen > sira.tavan) { kayit('takildi'); siraBoz(); } return; }  
-  if (ekranda() && !sahne.hazir()) { if (saat.bek < 6000) { saat.bek += dt; return; } } else saat.bek = 0;  
+  if (ekranda() && !sahne.hazir()) { saat.bek += dt; bekKart(saat.bek > 60000 ? 'yazi' : saat.bek > 700 ? 'bekle' : '', c); if (saat.bek <= 60000) return; } else { saat.bek = 0; bekKart('', c); }  
   saat.kal -= dt; if (saat.kal <= 0) { planla(c); M.adim(true); }
   if (!sira.acik && saat.kal > 0 && saat.kal < 250) { clearTimeout(saat.T); saat.T = setTimeout(nabiz, saat.kal); }
 }
@@ -275,7 +284,7 @@ function canli() {
         </div>
         <div class="arac-cubuk" role="group" aria-label="Maç araçları">
           <button type="button" data-k="olay" aria-label="Olaylar ve istatistik">${C.simge.gazete}<span>Maç</span></button>
-          <button type="button" id="arac-gor"></button><button type="button" id="arac-ses"></button><button type="button" id="arac-hiz"></button>
+          <button type="button" id="arac-ses"></button><button type="button" id="arac-hiz"></button>
           <button type="button" data-k="atla">${C.simge.atla}<span>Atla</span></button>
         </div>
       </div>
@@ -300,13 +309,12 @@ function canli() {
   const cv = document.getElementById('c-tv');
   const kit = macKiti(c.ev, c.dep), bizL = K[biz].kadro.filter((p) => numara(p)), ilk = new Set(M.bizXI().map((x) => (x.p || x).id));
    
-  const tam = (u) => (u ? new URL(u, document.baseURI).href : null), uc3 = () => ({ takim: [c.ev, c.dep].map((ki, i) => { const on = new Set((c.puan || []).filter((x) => x.ki === ki).map((x) => x.id)),   L = K[ki].kadro.slice().sort((a, b) => (on.has(b.id) - on.has(a.id)) || (b.r || 0) - (a.r || 0)); return { forma: { ...kit[i], harT: haritaTuval(kit[i]) }, arma: tam(C.arma(ki)), renk: [kit[i].a, kit[i].b], kisi: L.map((p, j) => ({ id: p.id, no: numara(p) || j + 1, ad: C.soyad(p.ad), mevki: p.mevki, kl: p.mevki === 'KL', foto: M.DEKUPE.has(p.id) ? tam(M.fotoUrl(p)) : null })) }; }) });
-  cizer = ikiliCizer(cizerAc(cv, { c, biz, kit, renk: macRenk(c.ev, c.dep), gorunum: yayinSec() ? 'yayin' : 'ustten', bant: () => 6, etiket: document.getElementById('topcu'), kesme: document.getElementById('kesme'),
-    ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; }, sirt: bizL.sort((a, b) => ilk.has(b.id) - ilk.has(a.id)).map((p) => ({ id: p.id, no: numara(p), kl: p.mevki === 'KL' })) }), cv, { uc: uc3, yalniz2b: YAYIN, renk: macRenk(c.ev, c.dep).map((r) => (Array.isArray(r) ? r[0] : r)), etiket: document.getElementById('topcu'), ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; } });
+  cizer = cizerAc(cv, { c, biz, kit, renk: macRenk(c.ev, c.dep), gorunum: 'ustten', bant: () => 6, etiket: document.getElementById('topcu'), kesme: document.getElementById('kesme'),
+    ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; }, sirt: bizL.sort((a, b) => ilk.has(b.id) - ilk.has(a.id)).map((p) => ({ id: p.id, no: numara(p), kl: p.mevki === 'KL' })) });
   sahne = saha2bAc(cv, c, { dur: () => !!M.UI.perde || (golAcik && !(saat.plan && saat.plan.gercek)), cizer, an: anYaz }); if (Array.isArray(window.__anKayit)) window.__sahne = () => sahne && sahne.durum();
   cv.addEventListener('click', () => { if (oyAcik) { oyKapat(); return; } if (!sira.acik || M.UI.perde) return; sira.gec = true; sahne.gec(); });
   document.getElementById('oneri-ana').addEventListener('click', (e) => { const v = e.currentTarget.dataset.oyun; if (v) oyunUygula(v); });
-  C.temizle(() => { siraBoz(); dgAcik = oyAcik = false; soruKapat(); perdeKur(); golKapat(true); saha2bDur(); if (cizer) cizer.bit(); cizer = null; sahne = null; tribun(0); clearTimeout(bantZ); bantB = 0; const g = document.getElementById('gol-ekran'); if (g) g.remove(); });
+  C.temizle(() => { bekMod = ''; siraBoz(); dgAcik = oyAcik = false; soruKapat(); perdeKur(); golKapat(true); saha2bDur(); if (cizer) cizer.bit(); cizer = null; sahne = null; tribun(0); clearTimeout(bantZ); bantB = 0; const g = document.getElementById('gol-ekran'); if (g) g.remove(); });
    
   const tepsi = document.getElementById('c-tepsi'), dgT = document.getElementById('c-degis'), oyT = document.getElementById('c-oyun');
   const yerles = () => { const y = GENIS.matches, icte = tepsi.classList.contains('yanda'); if (y === icte) return; tepsi.classList.remove('acik'); tepsi.classList.toggle('yanda', y); (y ? k.querySelector('.canli-alt') : k).appendChild(tepsi); tepsi.setAttribute('aria-hidden', String(!y)); if (y) tepsiYaz(); };
@@ -323,15 +331,13 @@ function canli() {
   dgT.querySelector('#dg-govde').addEventListener('click', dgTik);
   document.getElementById('c-sakat').addEventListener('click', sakatTik);
    
-  const hizB = document.getElementById('arac-hiz'), gorB = document.getElementById('arac-gor'), sesB = document.getElementById('arac-ses'), atlaB = k.querySelector('[data-k="atla"]');
+  const hizB = document.getElementById('arac-hiz'), sesB = document.getElementById('arac-ses'), atlaB = k.querySelector('[data-k="atla"]');
   const aracYaz = () => {
-    const h = c.hiz || 1, y = yayinSec(), ses = sesAcik();
+    const h = c.hiz || 1, ses = sesAcik();
     hizB.dataset.hiz = h === 1 ? 2 : h === 2 ? 4 : 1; hizB.setAttribute('aria-label', `Maç hızı ${h} kat. Dokun: ${hizB.dataset.hiz} kat`); hizB.innerHTML = `<b class="arac-b">${h}×</b><span>Hız</span>`;
-    gorB.dataset.g = y ? 'ustten' : 'yayin'; gorB.setAttribute('aria-label', `Görünüm: ${y ? 'yayın kamerası' : 'üstten'}. Dokun: ${y ? 'üstten' : 'yayın kamerası'}`); gorB.innerHTML = `${C.simge.kamera}<span>${YAYIN ? (y ? '3B deneme' : '3B dene') : y ? 'Yayın' : 'Üstten'}</span>`;
     sesB.setAttribute('aria-pressed', String(ses)); sesB.setAttribute('aria-label', ses ? 'Stat sesi açık. Dokun: kapat' : 'Stat sesi kapalı. Dokun: aç'); sesB.innerHTML = `${ses ? C.simge.ses : C.simge.sessiz}<span>${ses ? 'Ses' : 'Sessiz'}</span>`;
   };
   hizB.addEventListener('click', () => { const cc = M.S.canli; if (!cc || cc.bitti) return; const e = cc.hiz || 1; cc.hiz = +hizB.dataset.hiz; if (sira.acik) { carpan *= oynaKat(e) / oynaKat(cc.hiz); sahne.hiz(carpan); } else saat.kal *= e / cc.hiz; M.basla(); aracYaz(); yan(hizB); });
-  gorB.addEventListener('click', () => { M.S.gorunum = gorB.dataset.g === 'yayin' ? 'yayin' : '2b'; M.kaydet(); if (cizer) cizer.gorunum(gorB.dataset.g); aracYaz(); yan(gorB); });
   sesB.addEventListener('click', () => { sesDegis(); aracYaz(); tribunYaz(); yan(sesB); });
    
   let atlaZ = 0; const atlaSil = () => { clearTimeout(atlaZ); delete atlaB.dataset.emin; atlaB.querySelector('span').textContent = 'Atla'; atlaB.setAttribute('aria-label', 'Sonuca atla: maç hemen biter'); }; atlaSil();

@@ -1,8 +1,8 @@
 
 
-import { S, rng, siradaki } from './motor.js?v=49434346209524';
-import * as M from './motor.js?v=49434346209524';
-import { $, E, az, ui } from './ekran.js?v=49434346209524';
+import { S, rng, siradaki } from './motor.js?v=143066390915068';
+import * as M from './motor.js?v=143066390915068';
+import { $, E, az, ui } from './ekran.js?v=143066390915068';
 
 const BATIS = [1079, 1116, 1149, 1183, 1214, 1237, 1233, 1202, 1153, 1104, 1066, 1057], SAAT = [1050, 1110, 1140, 1200, 1260, 1305], YAGMUR = [.35, .32, .28, .2, .12, .08, .04, .05, .1, .2, .28, .35], SIS = [.08, .08, .04, 0, 0, 0, 0, 0, 0, .04, .08, .08];
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'], HAVA = { acik: 'Açık hava', yagmur: 'Yağmurlu', sis: 'Sisli' };

@@ -140,6 +140,7 @@
      
     const yuvaOf = (id) => { const x = ilk.find((k) => k.p.id === id); return x ? x.y.mevkiYuvasi : null; };
     const kimlikYazi = (p) => `${p.numara ? `${p.numara} numara · ` : ""}${C.kacis(p.mevkiAd)} · ${p.yas} yaş · ${C.kacis(p.ulke)}`;
+    const altyapiHtml = (p) => { const M = window.CB && window.CB.M; return M && M.altyapidan && M.altyapidan(p.id) ? '<p class="k-durum">Altyapıdan çağrıldı. Eksiğin kapanınca altyapıya döner.</p>' : ""; };
     const kartHtml = (p, d, sec) => {
       const S = d.uzat && d.uzat.olur ? d.uzat.secenek : [], uz = S.find((q) => q.sure === sec) || S[0], m = yuvaOf(p.id);
       const ek = m && p.reytingYuvada !== p.reytingAnlik ? `<span><b class="ince">${p.reytingAnlik}</b><span class="e13 ince">kendi mevkisinde</span></span>` : "";
@@ -149,7 +150,8 @@
           ${p.sakat > 0 ? `<p class="k-durum uyari-yazi">Oynayamaz: ${yok(p)}</p>` : ""}
           <div class="k-olcekler">${olcek("Form", p.form, p.formAd)}${olcek("Moral", p.moral, p.moralAd)}${olcek("Kondisyon", p.kondisyon)}</div>
           ${sezonHtml(p, d)}
-          <dl class="tr-ozet">${d.sozlesme ? `<div><dt>Sözleşmesi</dt><dd>${C.kacis(C.yazi(d.sozlesme.yazi))}</dd></div>` : ""}<div><dt>Bugünkü bedeli</dt><dd>${C.kacis(C.yazi(d.bedel))}</dd></div></dl>
+          <dl class="tr-ozet">${d.sozlesme && !(window.CB && window.CB.M && window.CB.M.altyapidan && window.CB.M.altyapidan(p.id)) ? `<div><dt>Sözleşmesi</dt><dd>${C.kacis(C.yazi(d.sozlesme.yazi))}</dd></div>` : ""}<div><dt>Bugünkü bedeli</dt><dd>${C.kacis(C.yazi(d.bedel))}</dd></div></dl>
+          ${altyapiHtml(p)}
           ${sozHtml(d, uz && uz.sure)}
           ${p.sakat > 0 && !m ? "" : `<div class="tr-alt"><button class="k-tasi-ac" type="button" data-tasi>${m ? "Yerini değiştir" : "Sahaya al"}</button></div>`}
           ${uz ? `<div class="tr-alt"><button class="ana" type="button" data-uzat><span class="ana-yazi"><span class="ana-ad">Sözleşmeyi uzat</span><span class="ana-alt">${uz.yaz} yazına kadar · haftalık ${C.kacis(uz.maas)}</span></span><span class="ana-ok">${C.simge.ileri}</span></button></div>` : ""}` };

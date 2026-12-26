@@ -1,18 +1,18 @@
 
 
-import { ANLAYIS, HAT, K, MEVKI_AD, OYUNCU, PRES, ROL_GOL, S, TEMPO, UI, aiXI, basla, beklenen, bizXI, durum, esc, istatAn, kaydet, kirp, kisaAd, siradaki, skorAn, tr1 } from './motor.js?v=49434346209524';
-import * as M from './motor.js?v=49434346209524';
-import { IK } from './cizim.js?v=49434346209524';
-import { forma, klMi, macKiti, macRenk, numara } from './gorsel.js?v=49434346209524';
-import { sahneAc, sahneDur } from './macsahne.js?v=49434346209524';
-import { saha2bAc, saha2bDur } from './saha2b.js?v=49434346209524';
-import { adBoy, $, $$, E, EY, ITIS, az, canlandir, etkin, dil, foto, soyad, titre, ui, formHtml, puanR, sayfaAc, sayfaKapat, yak, tamAnlik, yokTur, yokUzun } from './ekran.js?v=49434346209524';
-import { duduk, kukreme, tribun, ah, islik } from './ses.js?v=49434346209524';
-import { ONCE, anlat } from './spiker.js?v=49434346209524';
-import { seritKur } from './mudahale.js?v=49434346209524';
-import { haritaCiz, haritaVar, macHarita } from './harita.js?v=49434346209524';
-import { ortam } from './ortam.js?v=49434346209524';
-import { golBirak, golHazirla, golSahnesi } from './golsahne.js?v=49434346209524';
+import { ANLAYIS, HAT, K, MEVKI_AD, OYUNCU, PRES, ROL_GOL, S, TEMPO, UI, aiXI, basla, beklenen, bizXI, durum, esc, istatAn, kaydet, kirp, kisaAd, siradaki, skorAn, tr1 } from './motor.js?v=143066390915068';
+import * as M from './motor.js?v=143066390915068';
+import { IK } from './cizim.js?v=143066390915068';
+import { forma, klMi, macKiti, macRenk, numara } from './gorsel.js?v=143066390915068';
+import { sahneAc, sahneDur } from './macsahne.js?v=143066390915068';
+import { saha2bAc, saha2bDur } from './saha2b.js?v=143066390915068';
+import { adBoy, $, $$, E, EY, ITIS, az, canlandir, etkin, dil, foto, soyad, titre, ui, formHtml, puanR, sayfaAc, sayfaKapat, yak, tamAnlik, yokTur, yokUzun } from './ekran.js?v=143066390915068';
+import { duduk, kukreme, tribun, ah, islik } from './ses.js?v=143066390915068';
+import { ONCE, anlat } from './spiker.js?v=143066390915068';
+import { seritKur } from './mudahale.js?v=143066390915068';
+import { haritaCiz, haritaVar, macHarita } from './harita.js?v=143066390915068';
+import { ortam } from './ortam.js?v=143066390915068';
+import { golBirak, golHazirla, golSahnesi } from './golsahne.js?v=143066390915068';
 
 const xiOf = ki => (ki === S.biz ? bizXI() : aiXI(ki));
  

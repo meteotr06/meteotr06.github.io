@@ -1,7 +1,7 @@
 
 
-import * as M from './motor.js?v=49434346209524';
-import { DIS, DOSYA_SURUM, kariyerPaketi } from './kariyer-paket.js?v=49434346209524';
+import * as M from './motor.js?v=143066390915068';
+import { DIS, DOSYA_SURUM, kariyerPaketi } from './kariyer-paket.js?v=143066390915068';
 const { KAYIT, HAFTA_SAYI } = M, DURUM = 'dl7-durum-v1', iki = n => String(n).padStart(2, '0');
 export const depo = (kip, f) => new Promise((ok, no) => { const a = indexedDB.open('dl7', 1); a.onupgradeneeded = () => a.result.createObjectStore('kariyer'); a.onerror = () => no(a.error); a.onsuccess = () => { const t = a.result.transaction('kariyer', kip), r = f(t.objectStore('kariyer')); t.oncomplete = () => { a.result.close(); ok(r.result); }; t.onerror = t.onabort = () => { a.result.close(); no(t.error); }; }; });
 const depoda = () => ({ lig: localStorage.getItem(KAYIT), durum: localStorage.getItem(DURUM) });

@@ -72,6 +72,7 @@ function sayi(x, varsayilan) {
 
  
 export function fiyat(oyuncu, ek) {
+  if (oyuncu && oyuncu.altyapi) return 0;    
   const e = ek || VARSAYILAN_EKONOMI;
   const r = Number(oyuncu && oyuncu.reyting) || 60;
   const taban = Number(e.fiyatTabanRey) || 60;

@@ -23,11 +23,13 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "9.1",
-  "tarih": "2026-12-25",
+  "surum": "9.2",
+  "tarih": "2026-12-26",
   "yeni": [
-   "Telefona ve bilgisayara yükleme düğmesi",
-   "Kaydın silinmeden güncelleme"
+   "Sakat ve cezalı çoğalınca altyapıdan genç oyuncular gelir",
+   "Kalecisiz maça çıkılmaz",
+   "Maç saati oyuncular sahaya çıkmadan başlamaz",
+   "Eski 3B maç kaldırıldı; yenisi hazırlanıyor"
   ]
  }
 }

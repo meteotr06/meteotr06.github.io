@@ -1,12 +1,12 @@
 
 
-import { teklifiDenetle, teklifiUygula, transferKasaEtkisi, yapayKadroEngeli, yapayHesap, kademeBul } from './transfer.js?v=49434346209524';
-import { pazarlikAc, pazarlikAnahtari, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=49434346209524';
-import { ilgi, iknaEt, rizaGirdisi, imzaPrimiHesapla, KADEME_AD, VARSAYILAN_RIZA } from './riza.js?v=49434346209524';
-import { sozAyari, sozKaydi, sozMetni, sozSayilari } from './soz.js?v=49434346209524';
-import { harcanabilirKasa } from './sezonprimi.js?v=49434346209524';
-import { piyasaMaasi } from './ekonomi.js?v=49434346209524';
-import { imzaSecenekleri, imzaSozlesmesiYaz } from './sozlesme.js?v=49434346209524';    
+import { teklifiDenetle, teklifiUygula, transferKasaEtkisi, yapayKadroEngeli, yapayHesap, kademeBul } from './transfer.js?v=143066390915068';
+import { pazarlikAc, pazarlikAnahtari, teklifYap, karsiTalep, sabirKademesi, VARSAYILAN_PAZARLIK } from './pazarlik.js?v=143066390915068';
+import { ilgi, iknaEt, rizaGirdisi, imzaPrimiHesapla, KADEME_AD, VARSAYILAN_RIZA } from './riza.js?v=143066390915068';
+import { sozAyari, sozKaydi, sozMetni, sozSayilari } from './soz.js?v=143066390915068';
+import { harcanabilirKasa } from './sezonprimi.js?v=143066390915068';
+import { piyasaMaasi } from './ekonomi.js?v=143066390915068';
+import { imzaSecenekleri, imzaSozlesmesiYaz } from './sozlesme.js?v=143066390915068';    
 
 const hafta = lig => Number(lig && lig.oynananHafta) || 0, r3 = x => Math.round(x * 1000) / 1000;
 const takimi = (lig, id) => lig.takimlar.find(t => t.kadro.some(o => o && o.id === id)) || null;
@@ -132,7 +132,7 @@ export const vazgec = lig => { delete lig.bekleyenAnlasma; };
 
  
 export async function transferMasasiSinamasi() {
-  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=49434346209524'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
+  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=143066390915068'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
   const M = ['KL', 'KL', 'STP', 'STP', 'STP', 'STP', 'SLB', 'SGB', 'SLB', 'DOS', 'DOS', 'OS', 'OS', 'OOS', 'SLK', 'SGK', 'SNT', 'SNT'], takim = (id, r) => ({ id, ad: id, kasa: 60, kullanici: id === 'ben', kadro: M.map((m, i) => ({ id: id + i, ad: id + ' ' + i, mevki: m, reyting: r + (i % 5), yas: 24 + (i % 6), deger: 3, ulke: 'U' + i, kulup: 'K' + i })) });
   const lig = () => ({ sezon: '2026-27', oynananHafta: 0, fikstur: Array(34).fill({ maclar: [] }), sonuclar: [], takimlar: [takim('ben', 74), takim('r', 74)] }), x = { oyuncuId: 'r13', verilenId: ['ben13'], nakit: 0 };
   let l = lig(); const i = ilkIstek(l, kur, masaTeklifi(l, x)); ok('sorunca istek gelir, sabır harcanmaz', i.tamam && Number.isFinite(i.talep) && !Object.keys(l.pazarliklar || {}).length, JSON.stringify(i));
@@ -144,7 +144,7 @@ export async function transferMasasiSinamasi() {
   l = lig(); let son = null; for (let n = 0; n < 6; n++) { son = teklifVer(l, kur, { oyuncuId: 'r13', verilenId: ['ben0'], nakit: 0 }); if (son.adim !== 'karsi') break; } ok('kötü teklifte görüşme kopar ya da reddedilir, sebep yazar', ['koptu', 'hata'].includes(son.adim) && !!son.sebep, son.adim + ': ' + son.sebep);
   l = lig(); teklifVer(l, kur, bol); l.oynananHafta = 1; ok('hafta değişince eski anlaşma düşer', bekleyen(l, kur) === null && !l.bekleyenAnlasma);
   {  
-    const EK = await import('./ekonomi.js?v=49434346209524'); l = lig(); const r2 = teklifVer(l, kur, bol); if (r2.adim === 'oyuncu' || r2.adim === 'imza') l.bekleyenAnlasma.ikna.r13 = { imzaPrimi: 0, rolSozu: false, maasZammi: 0.25 };
+    const EK = await import('./ekonomi.js?v=143066390915068'); l = lig(); const r2 = teklifVer(l, kur, bol); if (r2.adim === 'oyuncu' || r2.adim === 'imza') l.bekleyenAnlasma.ikna.r13 = { imzaPrimi: 0, rolSozu: false, maasZammi: 0.25 };
     const oz = imzaOzeti(l, kur), sc = oz && oz.sozlesme && oz.sozlesme.r13, uz = sc && sc.secenek[sc.secenek.length - 1];
     const red = imzala(l, kur, { bitis: { r13: 2099 } });
     ok('T8: sunulmayan bitiş: imza yok, iki kadro aynı, anlaşma duruyor', red.tamam === false && l.takimlar[0].kadro.some(o => o.id === 'ben13') && l.takimlar[1].kadro.some(o => o.id === 'r13') && !!l.bekleyenAnlasma, red.sebep);

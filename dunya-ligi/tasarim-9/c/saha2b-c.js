@@ -1,13 +1,13 @@
 
 
-import * as M from '../motor.js?v=49434346209524';
+import * as M from '../motor.js?v=143066390915068';
 
 const azMq = matchMedia('(prefers-reduced-motion: reduce)');
 const azSec = () => { try { return localStorage.getItem('dl7-hareket'); } catch { return null; } };
 const az = () => azSec() === 'sade' || (azSec() !== 'tam' && azMq.matches);
 
 const BOY = 105, EN = 68;
-import { sutYolu, sutZ } from '../../js/sut-yolu.js?v=49434346209524';  
+import { sutYolu, sutZ } from '../../js/sut-yolu.js?v=143066390915068';  
 const SAKIN = 1.6;  
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => x * x * (3 - 2 * x);
  
@@ -17,7 +17,7 @@ const ONEM = (e) => (e.tur === 'gol' ? 100 : e.tur === 'sut' ? 20 + 60 * (e.xg |
 let isci = null, isNo = 0, saklanan = { m2: null, h: null }; const bekler = new Map();
 const isciAc = () => {
   if (isci !== null) return isci; const dus = () => { isci = false; const L = [...bekler.values()]; bekler.clear(); L.forEach((f) => f(null)); };
-  try { isci = new Worker(new URL('./iz-isci.js?v=49434346209524', import.meta.url), { type: 'module' }); isci.onmessage = (e) => { const f = bekler.get(e.data.no); bekler.delete(e.data.no); if (f) f(e.data.hata ? null : e.data); }; isci.onerror = dus; } catch { dus(); } return isci;
+  try { isci = new Worker(new URL('./iz-isci.js?v=143066390915068', import.meta.url), { type: 'module' }); isci.onmessage = (e) => { const f = bekler.get(e.data.no); bekler.delete(e.data.no); if (f) f(e.data.hata ? null : e.data); }; isci.onerror = dus; } catch { dus(); } return isci;
 };
  
 const topOran = (k, uc) => (uc ? k * (1.3 - .3 * k) : k);  

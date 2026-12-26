@@ -1,9 +1,9 @@
 
 
-import * as M from '../motor.js?v=49434346209524';
-import { formaUrl, klMi, numara } from '../gorsel.js?v=49434346209524';
-import { aramaAnahtari } from '../../js/arama.js?v=49434346209524';
-import * as DK from './dunya-c.js?v=49434346209524';
+import * as M from '../motor.js?v=143066390915068';
+import { formaUrl, klMi, numara } from '../gorsel.js?v=143066390915068';
+import { aramaAnahtari } from '../../js/arama.js?v=143066390915068';
+import * as DK from './dunya-c.js?v=143066390915068';
 
 const C = window.C, K = M.K, P = M.pazar, TAKIP = 'dl7-takip-v1';
 const para = (v) => C.paraYaz(P.para(v)), y1 = (v) => Math.round(v * 10) / 10, y2 = (v) => Math.round(v * 100) / 100;
@@ -192,7 +192,7 @@ function masaCiz(basa) {
   const p = P.bul(m.id); if (!p) { kapat(); return; } const lg = ligde(p), b = lg ? P.bekleyen() : null, bk = b && b.t.istenen[0] && b.t.istenen[0].id === m.id ? b : null, ust = bas(p, `${C.kacis(mevki(p))} · ${C.kacis(kulup(p))} · güç ${guc(p)}`);
   let g, alt;
   if (m.kip === 'giden') {
-    const s = P.sinir(), L = K[M.S.biz].kadro.slice().sort((a, c) => (M.HAT[c.mevki] === M.HAT[p.mevki]) - (M.HAT[a.mevki] === M.HAT[p.mevki]) || a.reyting - c.reyting);
+    const s = P.sinir(), L = K[M.S.biz].kadro.filter((q) => !q.altyapi).sort((a, c) => (M.HAT[c.mevki] === M.HAT[p.mevki]) - (M.HAT[a.mevki] === M.HAT[p.mevki]) || a.reyting - c.reyting);
     g = `<p class="etiket">${lg ? 'Karşılığında kimi vereceksin?' : 'Yerine kim gidecek?'}</p><div class="cizgili tr-gidenler">${s.simdi < s.toplam ? '<button class="satir dokunur" type="button" data-is="ver" data-v=""><span class="satir-orta"><span class="satir-ad">Kimse gitmesin</span><span class="satir-alt e13">kadroda yer var</span></span></button>' : ''}${L.map((q) => `<button class="satir dokunur" type="button" data-is="ver" data-v="${C.kacis(q.id)}"><span class="satir-orta"><span class="satir-ad">${C.kacis(q.ad)}</span><span class="satir-alt e13">${C.kacis(mevki(q))} · ${yas(q)} yaş · bedeli ${para(P.fiyat(q))}</span></span><span class="guc"><b>${guc(q)}</b></span></button>`).join('')}</div>`; alt = ikincil('Masaya dön', 'giden');
   } else if (!lg) {
     const z = P.serbestOzet(p, m.birak), k = katki(p, m.birak);

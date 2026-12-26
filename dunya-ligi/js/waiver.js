@@ -11,12 +11,12 @@
  
  
 
-import { ulkeSiniri, kulupSiniri, eskiOyuncuEngeli } from './ulke.js?v=49434346209524';
-import { mevkiGrubu } from './veri.js?v=49434346209524';
-import { harcanabilirKasa } from './sezonprimi.js?v=49434346209524';
-import { borcDurumu } from './borc.js?v=49434346209524';
-import { tohumla, uretec } from './simulasyon.js?v=49434346209524';
-import { serbestAlisFiyati, serbestSatisFiyati } from './ekonomi.js?v=49434346209524';
+import { ulkeSiniri, kulupSiniri, eskiOyuncuEngeli } from './ulke.js?v=143066390915068';
+import { mevkiGrubu } from './veri.js?v=143066390915068';
+import { harcanabilirKasa } from './sezonprimi.js?v=143066390915068';
+import { borcDurumu } from './borc.js?v=143066390915068';
+import { tohumla, uretec } from './simulasyon.js?v=143066390915068';
+import { serbestAlisFiyati, serbestSatisFiyati } from './ekonomi.js?v=143066390915068';
 
  
 const virgul = x => String(Math.round((Number(x) || 0) * 1000) / 1000).replace('.', ',');    
@@ -85,7 +85,8 @@ export function oyuncuBirak(lig, takimId, oyuncuId, kurallar) {
   if (!o) return { tamam: false, sebep: 'Bu oyuncu kadronda değil.' };
 
   const k = kurallar.kadro;
-  const kalan = t.kadro.length - 1;
+  if (t.kadro.some(x => x.id === oyuncuId && x.altyapi)) return { tamam: false, sebep: 'Altyapıdan çağrılan oyuncu bırakılmaz; maçtan sonra altyapıya döner.' };    
+  const kalan = t.kadro.filter(x => !x.altyapi).length - 1;
   if (kalan < k.ilkOnbir) {
     return { tamam: false,
       sebep: `Kadron ${kalan} kişiye düşer, ilk 11 çıkmaz (en az ${k.ilkOnbir}).` };
@@ -120,12 +121,13 @@ export function talepYaz(lig, takimId, oyuncuId, birakilacakId, kurallar) {
     return { tamam: false, sebep: 'Transfer kilidi: borç yüzünden waiver talebi yazamazsın.' };
   }
 
-  const doluMu = t.kadro.length >= kurallar.kadro.toplam;
+  const doluMu = t.kadro.filter(x => !x.altyapi).length >= kurallar.kadro.toplam;
   if (doluMu && !birakilacakId) {
     return { tamam: false,
       sebep: `Kadron dolu (${t.kadro.length}/${kurallar.kadro.toplam}). `
            + 'Talebe bir de bırakacağın oyuncuyu eklemelisin.' };
   }
+  if (birakilacakId && t.kadro.some(x => x.id === birakilacakId && x.altyapi)) return { tamam: false, sebep: 'Altyapıdan çağrılan oyuncu bırakılmaz; maçtan sonra altyapıya döner.' };
   if (birakilacakId && !t.kadro.some(x => x.id === birakilacakId)) {
     return { tamam: false, sebep: 'Bırakmak istediğin oyuncu kadronda değil.' };
   }
@@ -308,6 +310,7 @@ export function serbestAl(lig, takimId, oyuncu, birakilacakId, kurallar, disSahi
   if (sahipliOyuncular(lig, disSahip).has(oyuncu.id)) {
     return { tamam: false, sebep: 'Bu oyuncu başka bir takımda.' };
   }
+  if (birakilacakId && t.kadro.some(x => x.id === birakilacakId && x.altyapi)) return { tamam: false, sebep: 'Altyapıdan çağrılan oyuncu bırakılmaz; maçtan sonra altyapıya döner.' };
   const gecici = birakilacakId
     ? t.kadro.filter(x => x.id !== birakilacakId)
     : t.kadro.slice();
@@ -377,6 +380,7 @@ export function serbestAl(lig, takimId, oyuncu, birakilacakId, kurallar, disSahi
 export function kadroyaSigarMi(oyuncu, kadro, kurallar) {
   const k = kurallar.kadro;
   const eo = eskiOyuncuEngeli(oyuncu); if (eo) return eo;    
+  kadro = kadro.filter(o => !(o && o.altyapi));    
   if (kadro.length >= k.toplam) {
     return `Kadro dolu (${kadro.length}/${k.toplam}); bırakacağın oyuncuyu da seç.`;
   }

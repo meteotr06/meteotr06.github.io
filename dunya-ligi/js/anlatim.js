@@ -1,7 +1,7 @@
  
  
 
-import { uretec, tohumla } from './simulasyon.js?v=49434346209524';
+import { uretec, tohumla } from './simulasyon.js?v=143066390915068';
 
 export const BANKA = {
   acilis: [

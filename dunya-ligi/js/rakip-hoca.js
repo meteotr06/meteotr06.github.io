@@ -1,8 +1,8 @@
 
 
-import { alinanPuan, beklenenPuan } from './beklenti.js?v=49434346209524';
-import { hocaAdiUret, HOCA_AD_PARCALARI, GERCEK_KISI } from './teknikdirektor.js?v=49434346209524';
-import { haberKapisi } from './haber-kapisi.js?v=49434346209524';
+import { alinanPuan, beklenenPuan } from './beklenti.js?v=143066390915068';
+import { hocaAdiUret, HOCA_AD_PARCALARI, GERCEK_KISI } from './teknikdirektor.js?v=143066390915068';
+import { haberKapisi } from './haber-kapisi.js?v=143066390915068';
 
 export const HOCA_AYAR = { acik: true, esik: -1.0, ustUste: 2, pencere: 6, enAz: 4, sezonEsik: -0.2, sezonEnAz: 8 };
 
