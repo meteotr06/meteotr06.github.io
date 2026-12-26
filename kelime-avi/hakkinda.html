@@ -23,7 +23,7 @@ details pre{white-space:pre-wrap;font:14px/1.45 Consolas,monospace;color:var(--s
 <p>Oyunda 19 mektup var. Sözlüğünde 1000 kelimenin anlamı yazıyor. Yapan: Babaoğlan.</p>
 <p>Bu oyun bir öğrenci çalışmasıdır. Millî Eğitim Bakanlığının aynı adı taşıyan bir projesi vardır, ama bu oyun Bakanlığın resmî uygulaması değildir.</p>
 <h2>Sürüm</h2>
-<p>Sürüm 6, 26 Aralık 2026. Yeni sürüm çıkınca oyun onu kendisi indirir. Oyunu güncelleyince bulduğun kelimeler silinmez.</p>
+<p>Sürüm 6.1, 26 Aralık 2026. Yeni sürüm çıkınca oyun onu kendisi indirir. Oyunu güncelleyince bulduğun kelimeler silinmez.</p>
 <p><button class="ince" id="bak">Güncellemeyi denetle</button></p><p id="bakS" role="status"></p>
 <h2>Öğretmenler için</h2>
 <p>Sınıfta nasıl oynanacağı ve yazdırılacak çalışma kâğıdı ayrı bir sayfada.</p>
@@ -61,7 +61,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
 </main><script>
-const SV="veri.js?s=951ef726",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
+const SV="veri.js?s=0332aecc",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
 const indi=w=>new Promise((r,h)=>{const b=()=>w.state==="redundant"?h():w.state!=="installing"&&r();w.addEventListener("statechange",b);b()});
 bk.onclick=async()=>{const g=S?await S.getRegistration().catch(()=>null):null;
  if(hz){const w=g&&g.waiting,ac=()=>location.href="./";bk.disabled=true;if(!w)return ac();S.addEventListener("controllerchange",ac);S.controller?.postMessage({birak:1});w.postMessage({gec:1});setTimeout(ac,7000);return}

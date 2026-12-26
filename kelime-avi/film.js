@@ -93,7 +93,7 @@ function arkadasAdim(dt){ if(!N.gor){ if(!N.v||SAHNELER[D.s].ad==="ev"||D.T-N.so
   else if(!N.soru&&N.konus>0&&D.T-N.konus>3.2){N.konus=null;N.hx=-4.35*(N.gy??N.yon)} else if(N.konus==null&&r===2){N.gor=0;N.son=D.T;levhaKal(N.v,SAHNELER[D.s].ad==="okul"?["yuru"]:[]);N.haz=0} }
 const arkSoru=()=>{const bu=new Set(BUTUR().map(w=>w.k)),L=BULUNANLAR().filter(w=>{const q=D.ogr[w.k];return q&&(VAKTI(q)||q.b===0&&!bu.has(w.k))});return L.length?L[Math.floor(Math.random()*L.length)]:null};          // tekrar gunu gelmis ya da onceki mektupta bilinmemis kelime
 function sorCiz(){const q=N.soru,ac=q?.sik,e=$("#kesSor");e.hidden=!ac;if(ac)e.innerHTML=q.sik.map((a,i)=>`<button data-ark="${i}" class="${q.c>=0?(a===q.dog?"d":"y"):""}">${a}</button>`).join("")}
-function arkCevap(i){const q=N.soru;if(!q?.sik||q.c>=0)return;q.c=i;const ok=q.sik[i]===q.dog;ogrYaz(q.w.k,ok);ses(ok?"dogru":"yanlis");N.konus=D.T;D.dokT=D.T;etiketKoy(0,1.86,ok?`Evet. ${q.dog}.`:`${adiyla(q.w.k)}: ${q.dog}.`,3,N);sorCiz()}
+function arkCevap(i){const q=N.soru;if(!q?.sik||q.c>=0)return;q.c=i;const ok=q.sik[i]===q.dog;ogrYaz(q.w.k,ok);ses(ok?"dogru":"yanlis");N.konus=D.T;D.dokT=D.T;etiketKoy(0,1.86,ok?`Evet. ${basBuyuk(q.dog)}.`:`${adiyla(q.w.k)}: ${q.dog}.`,3,N);sorCiz()}
 function arkadasDokun(){ if(N.konus!=null||Math.abs(N.bx)>3.4)return; ses("tik"); N.konus=-1; N.hx=N.bx+.45*N.yon }
 
 // ---------- tahmin: yeni bulunan kelimede anlam hemen soylenmez, once cumleden tahmin edilir. Yanlisin cezasi yok.

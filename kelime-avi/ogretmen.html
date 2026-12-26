@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="surum" content="veri.js?s=951ef726"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a09"><title>Dilimizin Zenginlikleri: Öğretmenler için</title><meta name="description" content="Dilimizin Zenginlikleri oyunuyla sınıfta kelime çalışması ve yazdırılacak çalışma kâğıdı."><link rel="icon" href="simge.png"><style>
+<html lang="tr"><head><meta charset="utf-8"><meta name="surum" content="veri.js?s=0332aecc"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a09"><title>Dilimizin Zenginlikleri: Öğretmenler için</title><meta name="description" content="Dilimizin Zenginlikleri oyunuyla sınıfta kelime çalışması ve yazdırılacak çalışma kâğıdı."><link rel="icon" href="simge.png"><style>
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff?s=a8e4ce2a) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff?s=a8e4ce2a) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff?s=a8e4ce2a) format("woff");font-style:italic;font-display:swap}
@@ -36,7 +36,7 @@ summary{cursor:pointer;padding:10px 0}small,.kucuk{font-size:18px;color:var(--so
 <p>Bir mektup seçin. Kâğıtta o mektuptan 8 kelime olur. İkinci sayfa cevaplardır.</p>
 <div class="sec"><select id="tur" aria-label="Mektup"></select><button class="ince" id="yeni">Başka kelimeler</button><button id="yazdir">Yazdır</button></div>
 <div class="kagit" id="k1"></div><div class="kagit" id="k2"></div>
-</main><script src="veri.js?s=951ef726"></script><script src="ekler.js?s=3e7ad611"></script><script src="havuz.js?s=f5299282"></script><script>
+</main><script src="veri.js?s=0332aecc"></script><script src="ekler.js?s=3e7ad611"></script><script src="havuz.js?s=f5299282"></script><script>
 const T=[SAHNELER.flatMap(s=>[{k:s.kelime,b:s.bugun,a:s.anlam,c:s.cumle},...EKLER[s.ad].map(e=>({k:e.k,b:e.bugun,a:e.anlam,c:e.cumle}))]),...HAVUZ.map(t=>t.kelime)], $=q=>document.querySelector(q);
 const kar=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}, bos=w=>(/<b>(.*?)<\/b>/.exec(w.c)?.[1]||"").toLocaleUpperCase("tr")===w.k;
 $("#tur").innerHTML=T.map((_,i)=>`<option value="${i}">${i+1}. mektup</option>`).join("");
