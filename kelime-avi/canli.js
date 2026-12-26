@@ -8,7 +8,7 @@ const CANLI=(()=>{ const MODEL={}, KAYNAK=new WeakMap(), SURUM_=()=>typeof SUR==
   const arasi=(a,b)=>{const c=dik(a,b),w=1+ic(a,b);if(w<1e-5)return[0,0,1,0];const l=Math.hypot(c[0],c[1],c[2],w);return[c[0]/l,c[1]/l,c[2]/l,w/l]};          // a yonunu b yonune ceviren en kisa donus
   const once=(Q,i,q)=>{const t=[0,0,0,0];qc(t,0,q,0,Q,i);Q[i]=t[0];Q[i+1]=t[1];Q[i+2]=t[2];Q[i+3]=t[3]};
   // ---- model dosyasi
-  const INEN={}, BOY={erkek:3161996,kiz:3005643}; let sonVeri=0;          // INEN: inen bayt, BOY: modelin toplam bayti
+  const INEN={}, BOY={erkek:3148888,kiz:2958353}; let sonVeri=0;          // INEN: inen bayt, BOY: modelin toplam bayti
   const veri=()=>{sonVeri=performance.now();try{gelT=sonVeri}catch(e){}};          // gelT (sahne.js): resimler de model inerken "baglanti kopuk" sanmasin
   async function indir(ad,u){ const c=new AbortController,t0=performance.now(),z=setInterval(()=>{let g=0;try{g=gelT}catch(e){}if(performance.now()-Math.max(t0,sonVeri,g)>25000)c.abort()},1000); let n=0;
     try{ const r=await fetch(u,{signal:c.signal}); if(!r.ok)throw Error(u); if(!r.body?.getReader){const b=await r.arrayBuffer();n=b.byteLength;INEN[ad]=(INEN[ad]||0)+n;veri();return b}
@@ -43,7 +43,8 @@ const CANLI=(()=>{ const MODEL={}, KAYNAK=new WeakMap(), SURUM_=()=>typeof SUR==
   function kisi(M,x=0,yon=1){ const K={M,x,yon,v:0,iv:0,hx:null,aci:yon>0?0:-180,av:0,ev:Math.random(),tb:Math.random()*8,c:yeniPoz(M),ayak:[0,1].map(()=>({m:"kilit",o:[0,0],a:0,y:null,u:0,kal:0})),egim:0,egv:0,dus:0,bak:[0,0],bv:[0,0],goz:[0,0],hb:null,kirp:2+Math.random()*3,kt:9,tut:0,tutV:0,tutEl:1,tutS:0,omuz:0,bosS:3+Math.random()*4,sak:[0,0],sakS:0,gul:.5,kas:0,kasH:0,kasS:4,kuy:null,ck:0,cv:0,ek:null,ekt:0,ekw:0,bosT:0,VMAX:1.28,ses:null,T:0}; return K }
   const DUR=20, AZAMI=4.2, YAV=3.9, ADIM=.76;          // ADIM: iki ayak arasi en cok bacak boyunun bu kadari
   // dt kadar yurut; donen {bas:[0|1..]} yere degen ayak
-  function adim(K,dt){ dt=Math.min(dt,.05);K.T+=dt; const M=K.M,c=K.c; let vh=0; const d=K.hx==null?0:K.hx-K.x, ad=Math.abs(d);
+  function adim(K,dt){ dt=Math.min(dt,.3); const n=Math.max(1,Math.ceil(dt/.05-.05)); if(n<2)return adimTek(K,dt); const b=[]; for(let i=0;i<n;i++)b.push(...adimTek(K,dt/n)); return b }          // uzun kare kucuk adimlara bolunur
+  function adimTek(K,dt){ dt=Math.min(dt,.055);K.T+=dt; const M=K.M,c=K.c; let vh=0; const d=K.hx==null?0:K.hx-K.x, ad=Math.abs(d);
     if(K.yurut){vh=K.yurut*K.VMAX;K.yon=Math.sign(vh)} else if(K.hx!=null){ if(ad<.012&&Math.abs(K.v)<.12){K.art=K.hx-K.x;K.hx=null;K.v=0} else {vh=Math.sign(d)*Math.min(K.VMAX,Math.sqrt(2*YAV*.82*Math.max(0,ad-.004)));if(ad>.10)K.yon=Math.sign(d)} }
     vh*=1-.85*yum((Math.abs((K.yon>0?0:-180)-K.aci)-30)/80);
     const a=vh*K.v>=0&&Math.abs(vh)>Math.abs(K.v)?AZAMI:YAV*1.7, dv=kis(vh-K.v,-a*dt,a*dt); const v0=K.v; K.v+=dv; K.x+=(v0+K.v)/2*dt; if(K.art){const z=K.hx==null&&!K.v?K.art*(1-Math.exp(-dt*11)):0;K.x+=z;K.art=z&&Math.abs(K.art)>1e-5?K.art-z:0} const iv=dv/dt; K.iv+=(iv-K.iv)*(1-Math.exp(-dt*14));

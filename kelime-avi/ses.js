@@ -72,7 +72,7 @@ const ara2=(a,b)=>a+(b-a)*Math.random();
 const uzakAdim=(X,n,g)=>{for(let i=0;i<n;i++)setTimeout(()=>{if(ORT)adimCal(g,X+(i*.06))},i*ara2(520,560))};
 const OLAY={          // [en az, en cok saniye, ne olur]
  metro:[[14,30,()=>uzakAdim(D.kx+ara2(-5,5),4+Math.floor(Math.random()*4),.24)],[26,60,()=>yerden(D.kx+ara2(-5,5),()=>kayit("tak",ara2(.05,.11),ara2(.55,.75)))]],
- okul:[[11,26,()=>yerden(D.kx-ara2(2,5),()=>kayit(Math.random()<.5?"carp":"tak",ara2(.05,.13),ara2(.8,1)))],[14,30,()=>uzakAdim(D.kx-ara2(2.5,6),4+Math.floor(Math.random()*4),.24)]],          // uzakta dolap kapagi, gecenler
+ okul:[[11,26,()=>yerden(D.kx-ara2(2,5),()=>kayit("tak",ara2(.05,.13),ara2(.8,1)))],[14,30,()=>uzakAdim(D.kx-ara2(2.5,6),4+Math.floor(Math.random()*4),.24)]],          // uzakta dolap kapagi, gecenler
  sokak:[[14,30,()=>uzakAdim(D.kx-ara2(3,6),4+Math.floor(Math.random()*3),.24)]],
  otobus:[[3,9,()=>OTO.h>.3&&yerden(D.kx+ara2(-3,3),()=>kayit("tak",ara2(.03,.08),ara2(1.2,1.5)))]],          // gevsek panel
  ev:[[24,55,()=>yerden(D.kx+ara2(-3,3),()=>kayit("tak",ara2(.03,.07),ara2(.4,.55)))]] };          // eski evin oturmasi

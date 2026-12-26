@@ -231,7 +231,7 @@ const EKLER={
    "k": "BÖRÜ",
    "bugun": "kurt",
    "anlam": "Sürüyle avlanan yırtıcı hayvan, kurt.",
-   "cumle": "Gece <b>börü</b> sürüye inince köpekler havladı.",
+   "cumle": "Gece <b>börü</b> sürüye dalınca köpekler havladı.",
    "tip": "afis",
    "x": 0.97,
    "y": 1.75,
@@ -452,21 +452,21 @@ const EKLER={
    ]
   },
   {
-   "id": "yas",
-   "k": "YAŞ",
-   "bugun": "gözyaşı",
-   "anlam": "Ağlarken gözden akan damla.",
-   "cumle": "Haberi duyan ninemin yanağından bir damla <b>yaş</b> süzüldü.",
-   "tip": "not",
-   "x": 0.46,
-   "y": 0.44,
-   "h": 0.2,
-   "kullanim": "“Yaş dökmek” ağlamak demektir. Türkülerde “gözyaşı” yerine tek başına geçer.",
-   "yanlis": [
-    "ter",
-    "ışık",
-    "boya"
-   ]
-  }
+ "id": "yas",
+ "k": "NİSYAN",
+ "bugun": "unutma",
+ "anlam": "Bir şeyin akıldan silinip gitmesi.",
+ "cumle": "Adları <b>nisyandan</b> kurtarmak için eski fotoğrafın arkasına yazdım.",
+ "tip": "not",
+ "x": 0.46,
+ "y": 0.44,
+ "h": 0.2,
+ "kullanim": "“İnsan nisyan ile maluldür.” sözü bugün de söylenir: İnsan unutmaya yatkındır.",
+ "yanlis": [
+  "kalabalık",
+  "kavga",
+  "yalan"
+ ]
+}
  ]
 };

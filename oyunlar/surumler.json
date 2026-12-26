@@ -11,12 +11,13 @@
   ]
  },
  "kelime-avi": {
-  "surum": "5",
-  "tarih": "2026-12-24",
+  "surum": "6",
+  "tarih": "2026-12-26",
   "yeni": [
-   "Yenilenen öğrenciler",
-   "Oyunun içinden güncelleme",
-   "Düzeltilen cümleler"
+   "Oyunun yeni adı: Dilimizin Zenginlikleri",
+   "Sözlükte artık 1000 kelime var",
+   "Oka basılı tutunca öğrenci yürüyor",
+   "Arkadaki insanlar her gelişinde aynı değil"
   ],
   "yukle": false
  },
