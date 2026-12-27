@@ -32,5 +32,16 @@
    "Açılış ekranı yeni, düğmeler dokununca hareket ediyor",
    "Futbolcular verdiğin sözü hatırlıyor, eski kaydın aynen sürüyor"
   ]
+ },
+ "insaat-yeni": {
+  "surum": "1",
+  "tarih": "2026-12-27",
+  "yeni": [
+   "Oyun ilk kez yayında",
+   "Kepçeye bin, kaz ve kamyona dök",
+   "Ne yapacağını oyun söylüyor",
+   "Bilgisayarda fareyle, telefonda parmakla"
+  ],
+  "yukle": false
  }
 }
