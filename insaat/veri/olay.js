@@ -1,0 +1,20 @@
+export const OLAY = {
+  camur: { ad: 'yağmur sonrası çamur', soz: 'Gece yağmur yağdı, toprak ağır ve yapışkan',
+    yogunluk: 2.08,
+    yigilma: 15,
+    kayma: .2,
+    yapisan: .12, bekle: 1.1, silk: .45 },
+  eski: { ad: 'toprakta eski su borusu', soz: 'Bu çukurun altından eski bir su borusu geçiyor',
+    derin: .75,
+    cap: .1,
+    ikaz: .5,
+    x: [5.7, 7.1],
+    gir: 8.2, tek: 3.0, kurek: 2, delik: 4, cik: 7.2,
+    yigin: [.7, -2.8],
+    bekler: [[9.0, 3.1], [10.1, 2.5]] },
+  beton: { ad: 'yolda beton kamyonu', soz: 'Mikser yola çıktı, çukuru yetiştir',
+    pay: 1.1,
+    bekleme: .35,
+    odul: 25, bekledi: 0, dondu: -25 },
+};
+export const SIRA = [[], ['camur'], ['eski'], ['beton']], SONRA = [['camur', 'beton'], ['eski'], ['camur'], ['eski', 'beton'], ['camur', 'eski'], ['beton']];

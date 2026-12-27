@@ -1,0 +1,23 @@
+export const SOZ = {
+  uzunAra: 'Son çukurdan beri {n} gün geçti, hoş geldin.',
+  cukurYarim: '{gun} çukur yarım kaldı, bu kez bitir.',
+  tabanYarim: '{gun} taban yarım kaldı, bu kez düzle.',
+  boruDegdi: '{gun} boruya değdin, dibe inince yavaşla.',
+  kamyonCarpti: '{gun} kamyona çarptın, kovayı yüksek tut.',
+  toprakSacti: '{gun} çevreye çok toprak saçtın, dikkat et.',
+  kamyonTasti: '{gun} kamyonu fazla doldurdun, erken yolla.',
+  temizdi: '{gun} çok temiz kazdın, böyle devam et.',
+  boruYakin: 'Boruya yaklaştın, yavaş ol.',
+  boruYineYakin: 'Boruya yaklaştın, geçen sefer değmiştin.',
+  kamyonaVurdu: 'Kamyona çarptın, kovayı biraz kaldır.',
+  kaldiginYer: 'Kaldığın yerden devam, çukur bıraktığın gibi.',
+  kaldiginDolu: 'Kaldığın yerden devam, kovan hâlâ dolu.',
+  boruDuzeldi: 'Bu kez boruya hiç değmedin, aferin.',
+  kamyonDuzeldi: 'Bu kez kamyona hiç çarpmadın, aferin.',
+  hizlandi: 'Bu işi geçen seferden {n} saniye erken bitirdin.',
+  camurdaTemiz: 'Çamurda bile temiz kazdın, eline sağlık.',
+  yineBoru: 'Yine boruya değdin, orada çok yavaş in.',
+  yineToprak: 'Yine çok toprak saçtın, yükü kasanın ortasına dök.',
+  yineKamyon: 'Yine kamyona çarptın, dönmeden önce kovayı kaldır.',
+};
+export const HAFIZA = { ara: 7  , erken: 10  , sac: .4, temiz: .95  , sus: 6   };

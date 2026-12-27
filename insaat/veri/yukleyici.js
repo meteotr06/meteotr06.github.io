@@ -1,0 +1,26 @@
+export const YUKLEYICI = {
+  kutle: 15230,
+  kovaHacim: 2.5,
+  kovaEn: 2.75,
+  on: 1.525, arka: 1.525,
+  iz: 1.96, teker: 0.74,
+  kir: 40,
+  mil: [-0.45, 1.95],
+  kol: 2.6,
+  agiz: 1.25, dip: 0.35,
+  kolAci: [-38, 49.8],
+  kovaAci: [-45, 45],
+  sure: { kaldir: 5.4, bosalt: 1.9, indir: 3.2, kivir: 2.4, kir: 3.0 },
+  hiz: { ileri: 1.94, geri: 1.94 },
+  devrilme: 9260,
+  tutunma: 0.55,
+  koparma: 133e3,
+  gevsek: 34e3,
+  yer: { x: -2.6, z: 1.6 },
+};
+export const YUKIS = {
+  ad: 'Artan toprak', arsa: { x0: -12, x1: 12.3, z0: -8.4, z1: 7.5 }, hucre: .12, yigin: { x: 5.2, z: 1.7, boy: 1.8, hacim: 20 }, kamyon: 2, enAz: 7,
+  sinir: { x0: -11.4, x1: 11.7, z0: -7.4, z1: 7.35 },
+  konteyner: [6.3, 6.1], engel: [[3.25, 9.35, 4.8, 7.4]],
+  cukur: { x0: 90, x1: 91, z0: 90, z1: 91, y: 0 }, boruPayi: { x0: 91, x1: 91, y: 0 }, boru: { x: 90 }, ayaklar: [],
+};

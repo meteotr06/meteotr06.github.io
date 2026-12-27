@@ -1,0 +1,2 @@
+{ "id": "./index.html", "name": "Çukurdan Çatıya", "short_name": "Çukurdan Çatıya", "description": "Paletli kepçeyle temel kaz, boru döşe.", "lang": "tr", "start_url": "./index.html", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#1b1814", "theme_color": "#1b1814",
+  "icons": [ { "src": "varlik/simge-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" }, { "src": "varlik/simge-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } ] }

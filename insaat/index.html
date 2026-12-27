@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b1814">
+<title>Çukurdan Çatıya</title>
+<link rel="icon" type="image/png" href="varlik/simge-192.png">
+<link rel="apple-touch-icon" href="varlik/simge-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="stil.css">
+<link rel="modulepreload" href="lib/three.module.min.js">
+</head>
+<body data-bayt="4861530">
+<canvas id="sahne" aria-label="Şantiye"></canvas>
+<div id="olcu" hidden>
+  <div><small>Çukur</small><b id="o-sekil">%0</b></div>
+  <div><small>Derinlik</small><b id="o-der">0,00</b><i>/ 1,30 m</i></div>
+  <div><small>Kamyon</small><b id="o-ton">0,0</b><i>/ 10 t</i></div>
+</div>
+<div id="ust" hidden>
+  <button id="b-ses" aria-label="Sesi aç" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="kapali" d="M15.5 9.5l5 5m0-5l-5 5"/><path class="acik" d="M15.5 9a4.5 4.5 0 010 6m2.5-8.5a8 8 0 010 11"/></svg></button>
+  <button id="b-yuru" aria-label="Makineyi yürüt" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="13" width="19" height="7" rx="3.5"/><circle cx="6.5" cy="16.5" r=".6"/><circle cx="12" cy="16.5" r=".6"/><circle cx="17.5" cy="16.5" r=".6"/><path d="M4 7.5h16M7 4.5l-3 3 3 3M17 4.5l3 3-3 3"/></svg></button>
+  <button id="b-menu" aria-label="Seçenekler"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<p id="ipucu" role="status"></p>
+<button id="yon" hidden></button>
+<div id="el" aria-hidden="true" hidden></div>
+<div id="yeni" role="status" hidden><span>Yeni sürüm hazır</span><button id="b-sonra">Sonra</button><button id="b-guncelle" class="asil">Güncelle</button></div>
+<p id="iner" role="status" hidden></p>
+<button id="b-bosalt" hidden>Boşalt<small id="b-bosalt-tus"></small></button>
+<button id="b-bitir" hidden>İşi bitir</button>
+<button id="b-korna" hidden>Kamyonu yolla</button>
+<div class="cubuk" id="c-sol" hidden><span></span></div><div class="cubuk" id="c-sag" hidden><span></span></div>
+<section id="menu" class="pano" hidden aria-label="Seçenekler">
+  <fieldset><legend>İş</legend><div class="sec" id="s-is"><button data-v="1">Temel çukuru</button><button data-v="2">Boru hendeği</button><button data-v="3">Yükleyici</button></div></fieldset>
+  <fieldset><legend>Kumanda</legend><div class="sec" id="s-kip"><button data-v="kolay">Kolay</button><button data-v="usta">Usta</button></div><p id="kip-acik"></p></fieldset>
+  <fieldset><legend>Görüş</legend><div class="sec" id="s-gorus"><button data-v="dis">Dışarıdan</button><button data-v="yan">Yandan</button><button data-v="kabin">Kabinden</button></div></fieldset>
+  <p id="g-sat"><span id="surum"></span><span id="g-not" role="status"></span><button id="b-denetle">Güncellemeyi denetle</button><a href="varlik/LISANS.txt" target="_blank" rel="noopener">Kaynaklar</a></p>
+  <div class="alt"><button id="m-bitir">İşi bitir</button><button id="m-bas">Baştan başla</button><button id="m-don" class="asil">Oyuna dön</button></div>
+</section>
+<section id="sonuc" class="pano" hidden aria-label="Sonuç">
+  <h1 id="s-bas"></h1><p id="s-alt"></p>
+  <div class="iki"><canvas id="s-harita" width="520" height="440" aria-label="Çukurun üstten ölçümü"></canvas><dl id="s-liste"></dl></div>
+  <p class="lejant"><span style="--r:#6f8f72">tam derinlikte</span><span style="--r:#b8762f">toprak kalmış</span><span style="--r:#3d6f8c">fazla kazılmış</span></p>
+  <div class="alt"><button id="s-don">Kazmaya dön</button><button id="s-tekrar" class="asil">Tekrar dene</button><button id="s-sira" class="asil" hidden></button></div>
+</section>
+<script>function acilmadi() { var y = document.getElementById("yukle").lastElementChild, b = document.createElement("button"); y.textContent = "Bir dosya inmedi. Bağlantını denetle."; b.textContent = "Yeniden dene"; b.className = "yeniden"; b.onclick = function () { location.reload(); }; y.after(b); }</script>
+<div id="yukle"><b>Çukurdan Çatıya</b><span>Makine ısınıyor</span></div>
+<script>(function () { var y = document.getElementById("yukle"), s = y.lastElementChild, top = +document.body.dataset.bayt, t = setInterval(function () { if (window.INSAAT && INSAAT.hazir || y.querySelector("button")) return clearInterval(t); var n = 0; performance.getEntriesByType("resource").forEach(function (e) { n += e.encodedBodySize || 0; }); var p = Math.floor(n / top * 100); s.textContent = p > 1 && p < 97 ? "İniyor, %" + p : "Makine ısınıyor"; }, 150); })();</script>
+<script type="module" src="js/ana.js" onerror="acilmadi()"></script>
+</body>
+</html>
