@@ -222,7 +222,7 @@ function donemOzeti(p) {
         : AY[d.bas] + "–" + AY[d.bit];
     const satirlar = donemler.map(function (d, i) {
         const fark = i === 0 ? "" :
-            `<span class="do-fark">−${para(donemler[i - 1].net - d.net)}</span>`;
+            `<span class="do-fark">${d.net > donemler[i - 1].net ? "+" : "−"}${para(Math.abs(donemler[i - 1].net - d.net))}</span>`;
         return `<div class="do-satir"><span class="do-ay">${ad(d)}</span>
                 <b class="do-tutar">${para(d.net)}</b>${fark}</div>`;
     }).join("");
