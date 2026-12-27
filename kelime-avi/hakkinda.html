@@ -64,7 +64,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
 </main><script>(()=>{const d=document.getElementById("mzD"),y=document.getElementById("mzY"),A="kelimeAviMuzik";let v=100;try{const k=localStorage.getItem(A);if(k!==null&&+k>=0&&+k<=100)v=+k}catch(e){}const yaz=()=>{y.textContent=+d.value?"%"+d.value:"kapalı";d.setAttribute("aria-valuetext",y.textContent)};d.value=v;yaz();d.oninput=()=>{yaz();try{localStorage.setItem(A,d.value)}catch(e){}}})();</script><script>
-const SV="veri.js?s=18466e7c",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
+const SV="veri.js?s=45875f9f",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
 const indi=w=>new Promise((r,h)=>{const b=()=>w.state==="redundant"?h():w.state!=="installing"&&r();w.addEventListener("statechange",b);b()});
 bk.onclick=async()=>{const g=S?await S.getRegistration().catch(()=>null):null;
  if(hz){const w=g&&g.waiting,ac=()=>location.href="./";bk.disabled=true;if(!w)return ac();S.addEventListener("controllerchange",ac);S.controller?.postMessage({birak:1});w.postMessage({gec:1});setTimeout(ac,7000);return}
