@@ -5,7 +5,7 @@ import { eksen } from './hareket.js';
 import { SINIR, HIZ, MAFSAL, KESIT, ileri, ters, kovaAlt, kesitNokta } from './kinematik.js';
 import { donusIvme, kolOrani, bomHiz, bomMoment, burunEsik, burunDusus } from './agirlik.js';
 import { paylas } from './hidrolik.js';
-import { Izgara, direnc } from './toprak.js';
+import { Izgara, direnc, TAN } from './toprak.js';
 import { Kamyon } from './kamyon.js';
 export const ADIM = 1 / 60;
 const KAZ = -110 * RAD, TASI = -192 * RAD, DOK = -35 * RAD, FMAX = M.kuvvet.kol;
@@ -35,6 +35,7 @@ export class Oyun {
   }
   yerles(a) { this.a = a; this.wa = 0; for (const k in this.iv) this.iv[k] = 0; this.f = ileri(this.q); this.t3c = this.f.t3 > .6 ? this.f.t3 - 2 * Math.PI : this.f.t3; this.c = this.t3c < -165 * RAD ? 1 : 0; this.Q = this.simdiki(); this.Qv = [0, 0]; this.Qh = null; this.komut.P = this.simdiki(); this.komut.donusHedef = a; }
   yerles2() { this.t3c = this.f.t3 > .6 ? this.f.t3 - 2 * Math.PI : this.f.t3; this.c = this.V > .1 ? 1 : 0; this.Q = this.simdiki(); this.Qv = [0, 0]; this.Qh = null; this.komut.P = this.simdiki(); this.komut.donusHedef = this.durma(); this.komut.sabit = true; }
+  kurut() { this.camur = null; this.zemin.tan = TAN; Object.assign(this.kamyon, { yog: undefined, tan: TAN }); this.kamyon.kasa.tan = TAN; }
   islat(c) { this.camur = c; this.yap = 0; const t = Math.tan(c.yigilma * RAD); this.zemin.tan = t; Object.assign(this.kamyon, { yog: c.yogunluk, tan: t }); this.kamyon.kasa.tan = t; }
   get Va() { return this.camur ? this.V * this.camur.yogunluk / TOPRAK.yogunluk : this.V; }
   cukurda(yol) { const C = this.is.cukur, B = this.is.boruPayi, z1 = yol ? 5.2 : C.z1 + .5, x1 = yol ? 10.5 : B.x1 + .4; for (const p of [this.f.T, this.f.B]) { const [x, z] = this.dunya(p[0]); if (x > C.x0 - .4 && x < x1 && z > C.z0 - .5 && z < z1) return true; } return false; }
@@ -56,7 +57,7 @@ export class Oyun {
   }
   tikanik(x, z, h) { const Y = this.is.yur, c = Math.cos(h), s = Math.sin(h); let t = 50 * (Math.max(0, Y.z0 - z) + Math.max(0, z - Y.z1) + Math.max(0, Y.x0 - x) + Math.max(0, x - Y.x1)); for (let u = -2.25; u <= 2.26; u += .25) for (const w of [-1.42, -1.19, -.96, .96, 1.19, 1.42]) { const X = x + u * c - w * s, Z = z + u * s + w * c, y = this.zemin.yuk(X, Z), m = 3 - .5 * Math.abs(u) - .3 * Math.abs(w); if (y < -.24 || Math.abs(u) < 1.9 && y > .38) t += m; for (const a of this.is.ayaklar) if (Math.abs(X - a[0]) < .85 && Math.abs(Z - a[1]) < .85) t += m; } return t; }
   yur(dt) {
-    const [i, d] = this.komut.yuru; this.yurEngel = ''; const pay = this.agir?.debi && this.hid ? this.hid.yuru : 1; let v = sinir(i, -1, 1) * .95 * (1 - .5 * Math.abs(sinir(d, -1, 1))) * pay, w = sinir(d, -1, 1) * .42 * pay; const kay = this.camur ? 1 - this.camur.kayma : 1; v *= kay; w *= kay; if ((v || w) && kovaAlt(this.f.B, this.f.t3) < this.engel(this.f.T[0], this.a, true)[0] - .17) { this.yurEngel = this.komut.kip === 'usta' ? 'kova' : 'bekle'; v = w = 0; }
+    const [i, d] = this.komut.yuru; this.yurEngel = ''; const pay = this.agir?.debi && this.hid ? this.hid.yuru : 1; let v = sinir(i, -1, 1) * .95 * (1 - .5 * Math.abs(sinir(d, -1, 1))) * pay, w = sinir(d, -1, 1) * .42 * pay; const kay = 1 - (this.camur ? this.camur.kayma : this.kaygan || 0); v *= kay; w *= kay; if ((v || w) && kovaAlt(this.f.B, this.f.t3) < this.engel(this.f.T[0], this.a, true)[0] - .17) { this.yurEngel = this.komut.kip === 'usta' ? 'kova' : 'bekle'; v = w = 0; }
     const v0 = this.vy, yon = Math.sign(this.vy || v), dm = this.vy * this.vy / 1.6 + Math.abs(this.vy) * .34 + .03; if (v * yon > 0 && !this.basar(this.mx, this.mz, this.mh)) { const e = this.basar(this.mx + yon * dm * Math.cos(this.mh), this.mz + yon * dm * Math.sin(this.mh), this.mh); if (e) { this.yurEngel = e; v = 0; } }
     const I = this.iv; _e.v = this.vy; _e.i = I.vy; this.vy = eksen(_e, v, v ? 1.0 : 1.4, M.valf.yuru, dt); I.vy = _e.i; _e.v = this.wy; _e.i = I.wy; this.wy = eksen(_e, w, .8, M.valf.yuru, dt); I.wy = _e.i; if (!this.vy && !this.wy) return;
     const h = sar(this.mh + this.wy * dt), x = this.mx + this.vy * Math.cos(h) * dt, z = this.mz + this.vy * Math.sin(h) * dt, e = this.basar(x, z, h);
@@ -140,7 +141,7 @@ export class Oyun {
     this.zemin.ak(); if (this.kamyon.durum === 'yukleniyor') this.kamyon.kasa.ak();
     if (this.kamyon.kasa.tasan.length) { for (const s of this.kamyon.kasa.tasan) this.kamyon.tasti += s[2]; if (this.kamyon.tasti > .35 && this.kamyon.ton() > 4) this.gonder = true;
       for (const [u, v, h] of this.kamyon.kasa.tasan) { const s = this.kamyon.dunya(u + Math.sign(u) * .1 * (Math.abs(u) > 2.1), v + Math.sign(v) * .22 * (Math.abs(v) > 1.1)); this.zemin.birak(s[0], s[1], h, .15); } this.kamyon.kasa.tasan.length = 0; }
-    const r = f.B[0], hedE = (.22 * (r - 6) / 3 + .75 * (this.V / M.kovaHacim) * r / 8 - .8 * Math.min(1, this.F / FMAX) + (I.t1 * .20 - I.ic * .06) * (1 + .5 * dolu)) * RAD, ww = 2 * Math.PI * .95;
+    const r = f.B[0], hedE = (.22 * (r - 6) / 3 + 1.15 * (this.V / M.kovaHacim) * r / 8 - .8 * Math.min(1, this.F / FMAX) + (I.t1 * .20 - I.ic * .06) * (1 + .5 * dolu)) * RAD, ww = 2 * Math.PI * .95;
     this.egimV += ((hedE - this.egim) * ww * ww - 2 * (G?.burun ? .46 - .03 * dolu : .2) * ww * this.egimV) * dt; this.egim += this.egimV * dt;
     if (G?.burun) this.burunAdim(f, f0, dt);
     this.yanV += ((-(this.wa - wOnce) / dt * .35 * RAD - this.yan) * ww * ww - 2 * .22 * ww * this.yanV) * dt; this.yan += this.yanV * dt;
@@ -161,8 +162,8 @@ export class Oyun {
       for (let i = 0; i <= n; i++) { const s = (i / n - .5) * (W - .02), k = Z.i(x + sx * s, z + sz * s); if (k >= 0 && Z.kes(k, y)) { b += Z.sonB; g += Z.sonG; km += Z.sonK; } } }
     const yon = Math.abs(dr) > 4e-4 ? Math.sign(dr) : 0, kk = direnc(y1); let th = 0, ks = 0;
     for (const s of [-.45, -.15, .15, .45]) { const [x, z] = this.dunya(f.T[0] + yon * .11, s), k = Z.i(x, z); if (k < 0) continue; const h = Z.h(k) - y1; if (h <= 0) continue; const gv = Math.min(h, Z.gv[k]); th += h / 4; ks += (gv * 35e3 + (h - gv) * kk) / 4; }
-    if (yon || dy < -1e-4) Fh = (yon ? ks * W : 0) + (dy < -4e-4 && th > 0 ? kk * W * .18 : 0);
-    if (dy < -4e-4 && th > 0) Fd = kk * W * .18; this.Fd = yaklas(this.Fd, Fd, FMAX * 6 * dt);
+    if (dy < -4e-4 && th > 0) Fd = ks / th * W * .18 * Math.min(1, th / .18) * -dy / Math.hypot(dr, dy);
+    if (yon || dy < -1e-4) Fh = (yon ? ks * W : 0) + (dy < -4e-4 && th > 0 ? kk * W * .18 : 0);   this.Fd = yaklas(this.Fd, Fd, FMAX * 6 * dt);
     this.Fh = Fh;   this.F = yaklas(this.F, Math.min(Fh, FMAX * 1.05), FMAX * 6 * dt);
     let V = b * TOPRAK.kabarma + g; if (V > 0) {
       this.kazilan += b; this.kesti = V; this.sonKes = [p1[0], y1, p1[1]];

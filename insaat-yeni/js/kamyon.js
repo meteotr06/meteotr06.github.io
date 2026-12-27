@@ -31,7 +31,7 @@ export class Kamyon {
     const once = this.durum;
     if (this.durum === 'yukleniyor') {
       const t = this.ton(); this.bekle = (!o.elle && t >= K.yuk * .88 || o.gonder) && t > .5 && !o.ustunde ? this.bekle + dt : 0;
-      if (this.bekle > .9) { this.durum = 'gidiyor'; this.giden += this.hacim; this.gidenler.push(t); o.gonder = false; }
+      if (this.bekle > (o.kamyonBekle || .9)) { this.durum = 'gidiyor'; this.giden += this.hacim; this.gidenler.push(t); o.gonder = false; }
     } else if (this.durum === 'gidiyor') { this.sur((this.tutuk = o.yolda && (this.s < 5 || !!o.onunde)) ? 0 : this.s < D2 ? 4 : 8, this.tutuk ? 2.6 : 1.25, dt); this.s += this.v * dt; if (this.s > D1 + 1.2) {
         this.eski = Object.assign(Object.create(Kamyon.prototype), { kasa: this.kasa, yog: this.yog, no: this.no, s: this.s, once: this.s, v: this.v, vi: this.vi, cok: this.cok, eg: this.eg, on: 0, durum: 'gidiyor' }); const s = this.sira; this.yeni(GERI); this.durum = 'sokakta'; this.on = s ? s.on : SIRA; this.v = s ? s.v : 0; this.sira = null; } }
     else if (this.durum === 'sokakta') { this.sur(Math.max(.30, Math.min(7, Math.sqrt(2 * 1.35 * Math.max(0, this.on - this.v * .38)))), 2.4, dt); this.on -= this.v * dt; if (this.on <= 0) { this.on = 0; this.v = this.vi = 0; this.durum = 'geri'; } }

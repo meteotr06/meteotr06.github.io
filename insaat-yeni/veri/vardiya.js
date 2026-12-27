@@ -1,5 +1,5 @@
 export const ISLER = [
-  { ad: 'İlk kamyon', soz: 'Beyaz çizginin içine basılı tut', tur: 'kamyon', hedef: 1, sure: 125 },
+  { ad: 'İlk kamyon', soz: 'Çizginin içine basılı tut', tur: 'kamyon', hedef: 1, sure: 125 },
   { ad: 'Derine in', soz: 'Aynı çukuru derinleştir', tur: 'cukur', hedef: .70, sure: 190 },
   { ad: 'Tabanı bitir', soz: 'Kalan toprağı al, taban düz çıksın', tur: 'cukur', hedef: .93, sure: 175 },
 ];

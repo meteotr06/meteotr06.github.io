@@ -1,6 +1,6 @@
 import { RAD, sinir } from './hesap.js';
 import { TOPRAK } from '../veri/makine.js';
-const TAN = Math.tan(TOPRAK.yigilma * RAD);
+export const TAN = Math.tan(TOPRAK.yigilma * RAD);
 const KOM = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [-1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, -1, Math.SQRT2]];
 export class Izgara {
   constructor(x0, z0, nx, nz, c, duvar = null) {

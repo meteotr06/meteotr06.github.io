@@ -1,3 +1,4 @@
+import { oku } from './yol.js';
 import * as T from '../../lib/three.module.min.js';
 const _i = new T.Matrix4(), _g = new T.Vector3(), _k = new T.Vector3();
 export class Seyrek {
@@ -14,4 +15,4 @@ export class Kademe {
 }
 export const uzaklik = (kam, a) => _k.setFromMatrixPosition(a.matrixWorld).distanceTo(_g.setFromMatrixPosition(kam.matrixWorld));
 export const kisaltilmis = (g, id) => { const y = new T.BufferGeometry(); for (const k in g.attributes) y.setAttribute(k, g.attributes[k]); y.setIndex(new T.BufferAttribute(id, 1)); y.boundingBox = g.boundingBox; y.boundingSphere = g.boundingSphere; return y; };
-export async function sadeYukle() { const b = await (await fetch(new URL('../../varlik/gercek/sade.bin', import.meta.url).href)).arrayBuffer(), n = new Uint32Array(b, 0, 1)[0], H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), L = {}; for (const k in H) L[k] = new (H[k].b === 2 ? Uint16Array : Uint32Array)(b, 4 + n + H[k].y, H[k].m); return L; }
+export async function sadeYukle() { const b = await oku('gercek/sade.bin'), n = new Uint32Array(b, 0, 1)[0], H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), L = {}; for (const k in H) L[k] = new (H[k].b === 2 ? Uint16Array : Uint32Array)(b, 4 + n + H[k].y, H[k].m); return L; }

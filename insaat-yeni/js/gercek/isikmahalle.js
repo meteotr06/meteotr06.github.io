@@ -1,3 +1,4 @@
+import { oku } from './yol.js';
 import * as T from '../../lib/three.module.min.js';
 import { UZAK, HACIM, GG } from './yuzey.js';
 const KATMAN = 31;
@@ -27,4 +28,4 @@ export class UzakGolge {
 export const birlestir = (eski, b) => { const { nx, ny, nz } = GG, W = 36 + nx * 3, Y = 11, Z = 138, d = new Uint16Array(W * Y * Z * 4), yk = T.DataUtils.toHalfFloat; if (eski.length !== 36 * Y * Z * 4) throw new Error('hacim boyu beklenmiyor'); if (b.length !== nx * ny * nz * 24) throw new Error('gokgor boyu beklenmiyor');
   for (let z = 0; z < Z; z++) for (let y = 0; y < Y; y++) d.set(eski.subarray((z * Y + y) * 144, (z * Y + y) * 144 + 144), (z * Y + y) * W * 4);
   for (let k = 0, i = 0; k < 6; k++) for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i += 4) { const q = (((z + (k / 3 | 0) * nz) * Y + y) * W + 36 + k % 3 * nx + x) * 4, f = Math.pow(2, b[i + 3] - 136); for (let c = 0; c < 3; c++) d[q + c] = yk(b[i + c] * f); d[q + 3] = 15360; } return { d, W, Y, Z }; };
-export async function gokGor(guc = 1) { const e = HACIM.value; if (!e) throw new Error('once hacim()'); if (e.image.width === 36) { const c = await fetch(new URL('../../varlik/gercek/gokgor.bin', import.meta.url).href); if (!c.ok) throw new Error('yok: gokgor.bin'); const { d, W, Y, Z } = birlestir(e.image.data, new Uint8Array(await c.arrayBuffer())), t = new T.Data3DTexture(d, W, Y, Z); t.format = T.RGBAFormat; t.type = T.HalfFloatType; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; HACIM.value = t; e.dispose(); } UZAK.gkA.value = guc; }
+export async function gokGor(guc = 1) { const e = HACIM.value; if (!e) throw new Error('once hacim()'); if (e.image.width === 36) { const { d, W, Y, Z } = birlestir(e.image.data, new Uint8Array(await oku('gercek/gokgor.bin'))), t = new T.Data3DTexture(d, W, Y, Z); t.format = T.RGBAFormat; t.type = T.HalfFloatType; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; HACIM.value = t; e.dispose(); } UZAK.gkA.value = guc; }

@@ -24,5 +24,5 @@ export const PARK = [[-17.6, 1], [-11.4, 1], [-1.6, -1], [4.6, 1], [11.2, 1], [2
 export const SANTIYE = { baraka: { x: -8.6, z: 5.7, w: 5.9, d: 2.35, h: 2.6 }, perde: 2.3,
   tugla: [[-3.9, 6.55], [-2.6, 6.6]], kum: [9.9, 6.0, 1.5], kalip: [-10.6, 1.0], tuvalet: [-11.2, 3.4], pano: [-1.52, -12.28] };
 export const YAYA = [{ yer: 'bizim', x: -13.0 }, { yer: 'karsi', x: -22.6 }];
-export const ISCI = [{ is: 'pano', yol: [[-9.3, 3.2], [-9.2, -1.7]] }, { is: 'olcum', dur: [9.75, -1.6], bak: [6.2, 0] }, { is: 'isaret', dur: [-10.9, -1.0], bak: [-12, -5] }];
+export const ISCI = [{ is: 'pano', yol: [[-9.3, 3.2], [-9.2, -1.7]] }, { is: 'olcum', dur: [9.75, -1.6], bak: [6.2, 0] }, { is: 'isaret', dur: [-8.0, -2.6], bak: [-12, -5] }];
 export const YONLER = { goz: [-5.4, 1.65, 3.0], fov: 62, bak: { acilis: [2.4, 1.10, -.7], dogu: [6, 1.6, .4], kuzey: [-4.0, 2.2, -8], bati: [-20, 2.4, -1.5], guney: [-3.6, 2.1, 12] }, gozu: { acilis: [11.0, 2.15, 3.5], bati: [-2.9, 1.65, 3.4], guney: [-4.4, 1.65, -2.6] }, aci: { acilis: 50 }, yuksek: { goz: [-19.5, 15.5, 21], bak: [1.5, 0, -1.5], fov: 48 } };

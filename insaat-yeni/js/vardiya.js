@@ -4,7 +4,8 @@ import { sinir } from './hesap.js';
 import { ADIM } from './oyun.js';
 import { OLAY } from '../veri/olay.js';
 import { Usta } from './usta.js';
-import { olayKur, kurekle, kurekSaati, acilan, yarin } from './olay.js';
+import { olayKur, olaylar, kurekle, kurekSaati, acilan, yarin } from './olay.js';
+import { havaKur, havaOlay, havaSoz, havaYarin } from './hava.js';
 export const kademeOrani = k => Math.max(KADEME.enAz, Math.pow(KADEME.oran, k));
 export const yukPuani = t => t <= P.yuk.azami ? sinir((t - P.yuk.bos) / (P.yuk.tam - P.yuk.bos), 0, 1) : sinir(1 - (t - P.yuk.azami) / P.yuk.tasma, 0, 1);
 export const surePuani = (t, hedef) => sinir(1 - (t - hedef) / (hedef * P.gec), 0, 1);
@@ -50,14 +51,15 @@ const GIRIS = {
 };
 const KAYIT = 2, SAKLA = ['kademe', 'en', 'no', 'puanlar', 'sn', 'toplam', 'ek', 'binildi', 'secim', 'sonuc', 'hal', 'once', 't', 'yukler', 'is', 'sekil0', 'kir0', 'boru0', 'gid0', 'beton', 'isT'];
 export class Vardiya {
-  constructor(o, { kademe = 0, en = null, usta = null, gun } = {}) {
+  constructor(o, { kademe = 0, en = null, usta = null, gun, hava = null } = {}) {
     this.usta = new Usta(usta, gun); this.anIs = { boru: 0, carp: 0 };
     this.o = o; o.elle = true; o.agir = { donus: true, kol: true, bom: true, burun: true, debi: true }; this.kademe = kademe; this.en = en; this.no = 0; this.puanlar = []; this.sn = []; this.toplam = 0; this.ek = false; this.binildi = false; this.secim = null; this.sonuc = null; this.ozet = null; this.tikali = 0;
-    this.olay = olayKur(o); this.beton = null; this.isT = 0; this.duyuru = null; this.hal = 'bin'; this.once = null; this.t = 0; this.olc = 0; this.yukler = []; this.is = this.isKur(0, false); this.olcule();
+    this.olay = hava ? olayKur(o, havaOlay(olaylar(o.tohum), hava)) : olayKur(o); this.ilkGun = !kademe && o.tohum <= 17; if (hava) havaKur(o, hava, this.ilkGun); this.beton = null; this.isT = 0; this.duyuru = null; this.hal = 'bin'; this.once = null; this.t = 0; this.olc = 0; this.yukler = []; this.is = this.isKur(0, false); this.olcule();
   }
   isKur(no, ek) { const i = ISLER[no], c = kademeOrani(this.kademe); return ek ? { ...i, ad: EK.ad, soz: EK.soz, sure: i.sure * c * EK.carpan } : { ...i, sure: i.sure * c }; }
+    havaDegis(ad) { this.olay = havaOlay(this.olay, ad); havaKur(this.o, ad, this.ilkGun); const s = ad === 'camur' ? OLAY.camur.soz : havaSoz(ad); if (s && this.hal !== 'bin') this.duyur(s, 4); }
   olcule() { const m = this.o.olcum(); this.sekil = m.sekil; this.kir = m.dokulen + m.fazla; }
-  basla() { this.is = this.isKur(this.no, this.ek); this.olcule(); this.sekil0 = this.sekil; this.t0 = this.o.t; this.kir0 = this.kir; this.boru0 = this.o.boruDegdi; this.gid0 = this.o.kamyon.gidenler.length; this.yukler = []; if (this.no === 0) for (const a of this.olay) if (a !== 'beton') this.duyur(OLAY[a].soz, 5); this.anIs = { boru: this.usta.an.boru, carp: this.usta.an.carp }; if (this.no === 0) { const s = this.usta.acilis(); if (s) this.duyur(s, 5); }
+  basla() { this.is = this.isKur(this.no, this.ek); this.olcule(); this.sekil0 = this.sekil; this.t0 = this.o.t; this.kir0 = this.kir; this.boru0 = this.o.boruDegdi; this.gid0 = this.o.kamyon.gidenler.length; this.yukler = []; if (this.no === 0) for (const a of this.olay) if (a !== 'beton') this.duyur(OLAY[a].soz, 5); if (this.no === 0 && havaSoz(this.o.havaAdi)) this.duyur(havaSoz(this.o.havaAdi), 5); this.anIs = { boru: this.usta.an.boru, carp: this.usta.an.carp }; if (this.no === 0) { const s = this.usta.acilis(); if (s) this.duyur(s, 5); }
     if (this.no === 1 && this.olay.includes('beton') && !this.beton) { const c = kademeOrani(this.kademe), B = OLAY.beton, yol = (ISLER[1].sure + ISLER[2].sure) * c * B.pay; this.beton = { hal: 'yolda', kalan: yol, omur: yol * B.bekleme }; this.duyur(B.soz, 6); } }
   duyur(soz, sn) { const y = { soz, sn }; if (this.duyuru && this.t === 0 && this.no === 0) { let q = this.duyuru; while (q.sonra) q = q.sonra; q.sonra = y; }   else this.duyuru = y; }
   mikser() { const b = this.beton; if (!b || b.hal === 'dondu' || !this.acik || this.hal === 'kurek' && !this.o.cukurda(!this.o.eski.t)) return; if (b.hal === 'yolda') { if ((b.kalan -= ADIM) <= 0) { b.hal = 'bekliyor'; b.kalan = b.omur; this.duyur('Mikser geldi, beton bekliyor', 4); } } else if ((b.kalan -= ADIM) <= 0) { b.hal = 'dondu'; b.kalan = 0; this.duyur('Beton bayatladı, mikser geri döndü', 5); } }
@@ -69,9 +71,9 @@ export class Vardiya {
     p.yarim = yarim; p.ek = this.ek ? (!yarim && this.gecen <= this.is.sure ? EK.odul : -EK.ceza) : 0; if (this.beton && this.no === ISLER.length - 1) { const B = OLAY.beton; p.beton = yarim && this.beton.hal === 'yolda' ? 'bekliyor' : this.beton.hal; p.ek += { yolda: B.odul, bekliyor: B.bekledi, dondu: B.dondu }[p.beton]; } p.toplam += p.ek; this.puanlar.push(p); this.sn.push(this.gecen); this.toplam += p.toplam; this.no++;
     this.sonuc = { ad: this.is.ad, ...p, saniye: this.gecen, hedef: this.is.sure, ton: this.yukler.reduce((a, b) => a + b, 0), soz: this.ustaDer(p), sirada: this.no < ISLER.length ? ISLER[this.no].ad : null, ekVar: !this.beton && !this.olay.includes('beton') && this.no === ISLER.length - 1 && !yarim && p.toplam >= EK.esik, ekAd: EK.ad };
   }
-  ustaDer(p) { const s = ustaSozu(p, this.is), A = this.usta.an; return this.usta.bitis({ no: this.no - 1, p, sn: this.gecen, iyi: s.startsWith('Tamam,'), camur: this.olay.includes('camur'), sonIs: this.no === ISLER.length, an: { boru: A.boru - this.anIs.boru, carp: A.carp - this.anIs.carp } }) || s; }
+  ustaDer(p) { const s = ustaSozu(p, this.is), A = this.usta.an; return this.usta.bitis({ no: this.no - 1, p, sn: this.gecen, iyi: s.startsWith('Tamam,'), camur: !!this.o.camur, sonIs: this.no === ISLER.length, an: { boru: A.boru - this.anIs.boru, carp: A.carp - this.anIs.carp } }) || s; }
   ustaOzet() { return this.usta.ozet(this.puanlar, this.sn, this.o.kamyon.gidenler); }
-  kapat() { const rekor = this.en === null || this.toplam > this.en; this.ozet = { yarim: !!this.puanlar.at(-1)?.yarim, toplam: this.toplam, en: this.en, rekor, ilk: this.en === null, kademe: this.toplam >= KADEME.esik ? this.kademe + 1 : this.kademe }; this.ozet.yarin = yarin(this.o.tohum ?? 17); this.ozet.zorlasti = kademeOrani(this.ozet.kademe) < kademeOrani(this.kademe); }
+  kapat() { const rekor = this.en === null || this.toplam > this.en; this.ozet = { yarim: !!this.puanlar.at(-1)?.yarim, toplam: this.toplam, en: this.en, rekor, ilk: this.en === null, kademe: this.toplam >= KADEME.esik ? this.kademe + 1 : this.kademe }; this.ozet.yarin = this.o.havaAdi ? havaYarin(this.o.tohum ?? 17) : yarin(this.o.tohum ?? 17); this.ozet.zorlasti = kademeOrani(this.ozet.kademe) < kademeOrani(this.kademe); }
   yaz() { const v = { s: KAYIT, gecen: this.t0 === undefined ? null : this.gecen }; for (const a of SAKLA) v[a] = this[a] ?? null; v.eski = this.o.eski ? { ...this.o.eski } : null; v.usta = { ...this.usta.yaz(), is: { ...this.anIs } }; return v; }
   static gecerli(v, tohum, KY = {}) { return !!v && v.s === KAYIT && GECIS[v.hal] !== undefined && v.hal !== 'bin' && v.hal !== 'son' && ISLER[Math.min(v.no, ISLER.length - 1)] !== undefined && tohum === (KY.tohum || 17) && Number.isFinite(v.toplam); }
   geri(v) { for (const a of SAKLA) this[a] = v[a]; if (v.eski) this.o.eski = { ...v.eski }; this.o.dikkat = this.hal === 'dur' || this.hal === 'kurek'; this.o.isci = this.hal === 'kurek' && this.o.eski.t > 0; if (v.gecen !== null) this.t0 = this.o.t - v.gecen; this.usta.oku(v.usta);   if (v.usta?.is) Object.assign(this.anIs, v.usta.is); this.olcule(); if (this.acik && this.hal !== 'dur' && this.hal !== 'kurek') this.duyur(this.usta.donus(this.o), 4); }
