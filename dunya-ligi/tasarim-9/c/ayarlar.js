@@ -1,7 +1,8 @@
 
 
-import * as SES from '../ses.js?v=24782894427543';
-import { YAYIN } from '../yayin.js?v=24782894427543';
+import { golAnAcik, golAnSec } from './gol-an.js?v=12477806266274';
+import * as SES from '../ses.js?v=12477806266274';
+import { YAYIN } from '../yayin.js?v=12477806266274';
 
 const AD = 'dl7-ayar', VARS = { yazi: 1, hareket: 0, para: 'yazi' };
 const oku = () => { try { const x = JSON.parse(localStorage.getItem(AD)) || {}; return { yazi: [1, 2, 3].includes(x.yazi) ? x.yazi : 1, hareket: x.hareket ? 1 : 0, para: x.para === 'rakam' ? 'rakam' : 'yazi', ...(x.sure > 0 ? { sure: Number(x.sure) } : {}) }; } catch { return { ...VARS }; } };
@@ -33,7 +34,7 @@ export function kur(M, C) {
   let kutu = null, kirli = false, logoSay = 0, fotoSay = 0, logoYazi = '';
   const logoDosyasi = () => { const g = document.createElement('input'); g.type = 'file'; g.hidden = true; g.id = 'ay-logo-dosya'; document.getElementById('ay-logo-dosya')?.remove(); document.body.append(g);
     g.onchange = async () => { const d = g.files[0]; g.remove(); if (!d) return; logoYazi = 'Yükleniyor'; if (kutu) ciz(); try { await LP.paketYaz(d); M.kaydet(); location.reload(); } catch (h) { logoYazi = h && h.message === 'Failed to fetch' ? 'Dosya okunamadı.' : (h && h.message) || 'Dosya okunamadı.'; if (kutu) ciz(); } }; g.click(); };
-  let LP = null; if (YAYIN) import('./logo-paketi.js?v=24782894427543').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
+  let LP = null; if (YAYIN) import('./logo-paketi.js?v=12477806266274').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
   C.paraRakam = paraRakam;
    
   if (M.MAC_SURE.includes(A.sure)) M.S.macSure = A.sure; else if (M.MAC_SURE.includes(M.S.macSure)) yaz({ sure: M.S.macSure });
@@ -44,12 +45,13 @@ export function kur(M, C) {
   function ciz() {
     kutu.querySelector('.ay-ic').innerHTML = dilim('Ses', 'ses', duzeyVar() ? DUZEY : [['0', 'Kapalı'], ['2', 'Açık']], sesOku()) + dilim('Yazı boyu', 'yazi', [[1, 'Normal'], [2, 'Büyük'], [3, 'En büyük']], A.yazi)
       + dilim('Maç kaç dakika sürsün', 'sure', M.MAC_SURE.map((d) => [d, d]), M.macSure()) + dilim('Para yazımı', 'para', [['yazi', '15 milyon ₺'], ['rakam', '15.000.000 ₺']], A.para)
-      + anahtar('Hareketi azalt', 'hareket', !!A.hareket) + anahtar('İpuçları', 'ipucu', ipucuAcik())
+      + anahtar('Hareketi azalt', 'hareket', !!A.hareket) + anahtar('Gerçek insanlı gol sahnesi (güçlü cihaz)', 'golan', golAnAcik()) + anahtar('İpuçları', 'ipucu', ipucuAcik())
       + `<div class="cizgili ay-git"><button class="satir dokunur" type="button" data-ay="kariyer"><span class="satir-orta"><span class="satir-ad">Kariyer ve yedek</span><span class="satir-alt e13">${C.kacis((M.S.takimKuruldu && C.kayitDurumu && C.kayitDurumu().yazi) || 'Kaydet, yükle, takımı düzenle')}</span></span><span class="ok-k">${C.simge.ileri}</span></button>
         ${YAYIN ? `<button class="satir dokunur" type="button" data-ay="logo"><span class="satir-orta"><span class="satir-ad">Gerçek logo ve fotoğraflar</span><span class="satir-alt e13" id="ay-logo" role="status">${logoYazi || (logoSay ? `${logoSay} logo${fotoSay ? `, ${fotoSay.toLocaleString('tr-TR')} fotoğraf` : ''} yüklü` : 'Dosyanı seç, yalnız bu cihazda durur')}</span></span><span class="ok-k">${C.simge.ileri}</span></button>${logoSay ? '<button class="satir dokunur" type="button" data-ay="logosil"><span class="satir-orta"><span class="satir-ad">Logo ve fotoğrafları kaldır</span></span></button>' : ''}` : ''}
         <button class="satir dokunur" type="button" data-kunye><span class="satir-orta"><span class="satir-ad">Kaynaklar ve lisanslar</span></span><span class="ok-k">${C.simge.ileri}</span></button></div>`;
   }
   function sec(kod, v) {
+    if (kod === 'golan') golAnSec(!golAnAcik());
     if (kod === 'ses') sesYaz(v);
     else if (kod === 'yazi') yaz({ yazi: +v });
     else if (kod === 'sure') { M.S.macSure = +v; yaz({ sure: +v }); M.kaydet(); kirli = true; }
@@ -72,5 +74,7 @@ export function kur(M, C) {
     kutu.getBoundingClientRect(); kutu.classList.add('acik'); kutu.querySelector('.k-kapat').focus({ preventScroll: true });
   }
   document.addEventListener('click', (e) => { if (e.target.closest('[data-ayarlar]')) ac(); });
+   
+  if (YAYIN && new URLSearchParams(location.search).has('logo')) { let n = 0; const z = setInterval(() => { if (++n > 80) clearInterval(z); if (!LP || document.getElementById('c-acilis') || !window.__hazir) return; clearInterval(z); if (logoSay) return; ac(); const y = kutu && kutu.querySelector('[data-ay="logo"]'); if (y) { y.scrollIntoView({ block: 'center' }); y.focus({ preventScroll: true }); } }, 250); }
   C.ayarlar = { ac, kapat, oku: () => ({ ...A, ses: sesOku(), sure: M.macSure(), ipucu: ipucuAcik() }) };
 }

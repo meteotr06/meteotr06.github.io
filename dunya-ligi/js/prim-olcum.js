@@ -7,10 +7,10 @@
  
  
 
-import { ligKur, kadroCek, haftaOynat, puanDurumu } from './lig.js?v=24782894427543';
-import { primSozVer, primAyari } from './prim.js?v=24782894427543';
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=24782894427543';
-import { uretec, tohumla } from './simulasyon.js?v=24782894427543';
+import { ligKur, kadroCek, haftaOynat, puanDurumu } from './lig.js?v=12477806266274';
+import { primSozVer, primAyari } from './prim.js?v=12477806266274';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=12477806266274';
+import { uretec, tohumla } from './simulasyon.js?v=12477806266274';
 
 const kopya = x => JSON.parse(JSON.stringify(x));
 

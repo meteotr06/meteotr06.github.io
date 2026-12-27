@@ -1,9 +1,9 @@
  
-import { K, S, durum, esc, etkiUygula, kaydet, kisaAd, ortMoral, tr1 } from './motor.js?v=24782894427543';
-import { IK } from './cizim.js?v=24782894427543';
-import { arma, forma, klMi, numara } from './gorsel.js?v=24782894427543';
-import { $, E, EY, canlandir, foto, sayfaAc, sayfaKapat, say, titre, dil } from './ekran.js?v=24782894427543';
-import { tik } from './ses.js?v=24782894427543';
+import { K, S, durum, esc, etkiUygula, kaydet, kisaAd, ortMoral, tr1 } from './motor.js?v=12477806266274';
+import { IK } from './cizim.js?v=12477806266274';
+import { arma, forma, klMi, numara } from './gorsel.js?v=12477806266274';
+import { $, E, EY, canlandir, foto, sayfaAc, sayfaKapat, say, titre, dil } from './ekran.js?v=12477806266274';
+import { tik } from './ses.js?v=12477806266274';
 
 const BAS = { basin: 'Gazeteciler', taraftar: 'Taraftarlar', personel: 'Teknik ekip', yonetim: 'Yönetim kurulu', saglik: 'Sağlık ekibi', oyuncu: 'Oyuncu' };
 

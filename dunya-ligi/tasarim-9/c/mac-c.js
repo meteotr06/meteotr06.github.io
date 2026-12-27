@@ -1,12 +1,13 @@
 
 
-import * as M from '../motor.js?v=24782894427543';
-import { YAYIN } from '../yayin.js?v=24782894427543';
-import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=24782894427543';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=24782894427543';
-import { cizerAc } from './saha-ciz.js?v=24782894427543';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=24782894427543';
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=24782894427543';
+import * as M from '../motor.js?v=12477806266274';
+import { YAYIN } from '../yayin.js?v=12477806266274';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=12477806266274';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=12477806266274';
+import { cizerAc } from './saha-ciz.js?v=12477806266274';
+import { golAnBit, golAnKur, golAnOynat, uyar } from './gol-an.js?v=12477806266274';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=12477806266274';
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=12477806266274';
 
 const C = window.C;
 const K = M.K;
@@ -192,6 +193,7 @@ function yuruyus(s) {
 }
 
  
+let golAnTaraf = -1;
 let sahne = null, cizer = null, golAcik = false;
  
 const GENIS = window.matchMedia('(min-width: 1000px) and (min-height: 600px)');
@@ -315,10 +317,12 @@ function canli() {
   cizer = cizerAc(cv, { c, biz, no: yerNo, kit, renk: macRenk(c.ev, c.dep), gorunum: 'ustten', bant: () => 6, etiket: document.getElementById('topcu'), kesme: document.getElementById('kesme'),
     ad: (id) => { const p = M.OYUNCU.get(id); return p ? C.soyad(p.ad) : ''; }, sirt: bizL.sort((a, b) => ilk.has(b.id) - ilk.has(a.id)).map((p) => ({ id: p.id, no: numara(p), kl: p.mevki === 'KL' })) });
   C.ses?.sar(cizer);
+   
+  golAnTaraf = bizS(c); golAnKur(() => { const b = bizS(c), r = 1 - b, tam = (u) => (u ? new URL(u, document.baseURI).href : null), ki = [c.ev, c.dep]; return { kit: [kit[b], kit[r], kit.kl[b], kit.kl[r]], arma: [tam(C.arma(ki[b])), tam(C.arma(ki[r]))] }; });
   sahne = saha2bAc(cv, c, { dur: () => !!M.UI.perde || (golAcik && !(saat.plan && saat.plan.gercek)), cizer, an: anYaz }); if (Array.isArray(window.__anKayit)) window.__sahne = () => sahne && sahne.durum();
   cv.addEventListener('click', () => { if (oyAcik) { oyKapat(); return; } if (!sira.acik || M.UI.perde) return; sira.gec = true; sahne.gec(); });
   document.getElementById('oneri-ana').addEventListener('click', (e) => { const v = e.currentTarget.dataset.oyun; if (v) oyunUygula(v); });
-  C.temizle(() => { bekMod = ''; siraBoz(); dgAcik = oyAcik = false; soruKapat(); perdeKur(); golKapat(true); saha2bDur(); if (cizer) cizer.bit(); cizer = null; sahne = null; tribun(0); clearTimeout(bantZ); bantB = 0; const g = document.getElementById('gol-ekran'); if (g) g.remove(); });
+  C.temizle(() => { golAnBit(); bekMod = ''; siraBoz(); dgAcik = oyAcik = false; soruKapat(); perdeKur(); golKapat(true); saha2bDur(); if (cizer) cizer.bit(); cizer = null; sahne = null; tribun(0); clearTimeout(bantZ); bantB = 0; const g = document.getElementById('gol-ekran'); if (g) g.remove(); });
    
   const tepsi = document.getElementById('c-tepsi'), dgT = document.getElementById('c-degis'), oyT = document.getElementById('c-oyun');
   const yerles = () => { const y = GENIS.matches, icte = tepsi.classList.contains('yanda'); if (y === icte) return; tepsi.classList.remove('acik'); tepsi.classList.toggle('yanda', y); (y ? k.querySelector('.canli-alt') : k).appendChild(tepsi); tepsi.setAttribute('aria-hidden', String(!y)); if (y) tepsiYaz(); };
@@ -478,7 +482,8 @@ async function anOyna(c, a, sonraki, no) {
     const yakin = a.tur !== 'atak', v = sahne.varis(o); sahneKur(yakin); atakYaz(c, o); tribunYaz(yakin ? .24 : .1);
     await sahne.oynat(o, { ...pen(dondur(o) ? 3.4 : yakin ? 6 : 5.2, yakin ? 2.5 : 2.1), kanca: [[v, goster()]] }); if (!surer()) return; if (gor.sn < o.sn) goster()();
     if (a.tur === 'gol') {
-      sira.gec = false; golAfisi(o, c); await bekle(a.dur, no); golKapat(!surer()); if (!surer()) return;
+      sira.gec = false; const gk = o.id && M.OYUNCU.get(o.id); if (uyar(o) && golAnTaraf === o.s && gk && numara(gk)) { golAcik = true; await golAnOynat(() => sira.gec || !surer(), { ad: C.soyad(gk.ad), no: numara(gk) }); golAcik = false; if (!surer()) return; sira.gec = false; }
+      golAfisi(o, c); await bekle(a.dur, no); golKapat(!surer()); if (!surer()) return;
       if (a.tekrar && !sira.gec && !document.hidden) { const kp = document.getElementById('saha-kap'); kp.dataset.tekrar = '1'; sahneKur(true, true); await sahne.oynat(o, { tekrar: true, once: 1.9, sonra: v + .6, ms: a.tekrar }); kp.dataset.tekrar = ''; if (surer()) sahneKur(true); }
       return;
     }

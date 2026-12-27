@@ -1,10 +1,10 @@
 
 
-import { K, OYUNCU, S, esc, kisaAd } from './motor.js?v=24782894427543';
-import * as M from './motor.js?v=24782894427543';
-import { arma, macRenk } from './gorsel.js?v=24782894427543';
-import { $, $$, E, EY, dil, foto, soyad, ui } from './ekran.js?v=24782894427543';
-import { tik } from './ses.js?v=24782894427543';
+import { K, OYUNCU, S, esc, kisaAd } from './motor.js?v=12477806266274';
+import * as M from './motor.js?v=12477806266274';
+import { arma, macRenk } from './gorsel.js?v=12477806266274';
+import { $, $$, E, EY, dil, foto, soyad, ui } from './ekran.js?v=12477806266274';
+import { tik } from './ses.js?v=12477806266274';
 
 const SUT = { gol: 'Gol', kurtaris: 'Kaleci kurtardı', direk: 'Direk', disari: 'Dışarı', sut0: 'Savunmadan döndü', penkacti: 'Penaltı kaçtı' };
 export const sutlar = (c, t = c.t) => c.ol.filter(o => SUT[o.tip] && o.x != null && o.t <= t);

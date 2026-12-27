@@ -1,11 +1,11 @@
 
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=24782894427543';
-import { karakter } from './kisilik.js?v=24782894427543';
-import { dkHarita } from './soyunma.js?v=24782894427543';
-import { uretec, tohumla } from './simulasyon.js?v=24782894427543';
-import { rakiplikleriHesapla, derbiMi } from './rakiplik.js?v=24782894427543';
-import { aniYaz, konusmaAnisi, guven } from './hatira.js?v=24782894427543';
+import { gucCarpani, moralAcikMi } from './moral.js?v=12477806266274';
+import { karakter } from './kisilik.js?v=12477806266274';
+import { dkHarita } from './soyunma.js?v=12477806266274';
+import { uretec, tohumla } from './simulasyon.js?v=12477806266274';
+import { rakiplikleriHesapla, derbiMi } from './rakiplik.js?v=12477806266274';
+import { aniYaz, konusmaAnisi, guven } from './hatira.js?v=12477806266274';
 
 
 

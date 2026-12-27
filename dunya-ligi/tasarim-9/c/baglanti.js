@@ -1,19 +1,19 @@
 
 
-import '../kayit-kapisi9.js?v=24782894427543';
-import './ayarlar.js?v=24782894427543';  
-import * as M from '../motor.js?v=24782894427543';
-import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=24782894427543';
-import { macGoster } from './mac-c.js?v=24782894427543';
-import './ses-bagla.js?v=24782894427543';
-import './hareket.js?v=24782894427543';
-import { transferGoster } from './transfer.js?v=24782894427543';
-import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=24782894427543';  
-import { DISK, YAYIN } from '../yayin.js?v=24782894427543';
-import { kur as kariyerKur } from './kariyer-c.js?v=24782894427543';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=24782894427543';
-import { kur as kulupIciKur } from './kulup-ici.js?v=24782894427543';
-import '../disk-yedek.js?v=24782894427543';  
+import '../kayit-kapisi9.js?v=12477806266274';
+import './ayarlar.js?v=12477806266274';  
+import * as M from '../motor.js?v=12477806266274';
+import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=12477806266274';
+import { macGoster } from './mac-c.js?v=12477806266274';
+import './ses-bagla.js?v=12477806266274';
+import './hareket.js?v=12477806266274';
+import { transferGoster } from './transfer.js?v=12477806266274';
+import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=12477806266274';  
+import { DISK, YAYIN } from '../yayin.js?v=12477806266274';
+import { kur as kariyerKur } from './kariyer-c.js?v=12477806266274';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=12477806266274';
+import { kur as kulupIciKur } from './kulup-ici.js?v=12477806266274';
+import '../disk-yedek.js?v=12477806266274';  
 
 const C = window.C;
 const K = M.K;
@@ -291,11 +291,12 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-ayarlar>Ayarlar</button></p>';  
-C.KUNYE = KUNYE; C.surum = '9.4.1';
+C.KUNYE = KUNYE; C.surum = '9.5';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
 const VERI_ATIF = `<div class="cizgili"><div class="satir"><span class="satir-orta"><span class="satir-ad">Oyuncu bilgileri</span><span class="satir-alt e13">${dis('https://github.com/dcaribou/transfermarkt-datasets', 'transfermarkt-datasets')} (CC0, 5 Eylül 2026). Güncel kulüpler ve bu listede olmayanlar ${dis('https://openfootballbase.org/', 'OpenFootballBase')} 2026-27 ile ${dis('https://www.wikipedia.org/', 'Wikipedia')} kadrolarından (CC BY-SA 4.0; oyunun kulüp adlarına bağlandı, aynı lisansla paylaşılır), doğum tarihleri ${dis('https://www.wikidata.org/', 'Wikidata')} kayıtlarından (CC0).</span><span class="satir-alt e13">Oyuncu güçlerini oyun hesaplar; resmî bir puan değildir.</span></span></div>
+  <div class="satir"><span class="satir-orta"><span class="satir-ad">Gol sahnesi</span><span class="satir-alt e13">İnsan modelleri ve sevinç hareketi: ${dis('https://github.com/microsoft/Microsoft-Rocketbox', 'Microsoft Rocketbox')} (MIT, Copyright 2020 Microsoft). Koşu ve vuruş: ${dis('http://mocap.cs.cmu.edu', 'CMU Graphics Lab Motion Capture Database')}. Kalecinin yan adımı: ${dis('https://www.ianxmason.com/100style/', 'The 100STYLE Dataset')}, Ian Mason (${dis('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}; kendi iskeletimize çevrildi, kısaltıldı, dalış eklendi). Çizim: three.js (MIT).</span></span></div>
   <div class="satir"><span class="satir-orta"><span class="satir-ad">Yazı tipleri</span><span class="satir-alt e13">Big Shoulders: Copyright 2019 The Big Shoulders Project Authors. Plus Jakarta Sans: Copyright 2020 The Plus Jakarta Sans Project Authors.</span></span><a class="e13 ince atif" href="c/fonts/OFL.txt" target="_blank" rel="noopener">OFL 1.1</a></div></div>`;
 const ATIF = [[YAYIN ? 'Merkez, maç önü ve gol ekranı' : 'Merkez', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, aydınlatıldı, pano yazıları kapatıldı'],
   ['Açılış', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, yazılar kapatıldı, saha karartılıp bulanıklaştırıldı'],
