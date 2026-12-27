@@ -1,6 +1,6 @@
 
 
-import { kadrodaKacSezon } from './kulup-tarihi.js?v=166540622014970';
+import { kadrodaKacSezon } from './kulup-tarihi.js?v=24782894427543';
 
 export const HARITA_AYAR = { kusakSiniri: [22, 29], kusakAdi: ['genç', 'orta', 'deneyimli'] };
 

@@ -1,6 +1,6 @@
 
 
-import { uretec, tohumla } from './simulasyon.js?v=166540622014970';
+import { uretec, tohumla } from './simulasyon.js?v=24782894427543';
 
 export const HAKEM_TIPLERI = [['titiz', 0.25, 1.2], ['dengeli', 0.5, 1], ['sakin', 0.25, 0.8]];
 export const hakemAcikMi = kurallar => !!((kurallar || {}).simulasyon || {}).hakemKimligi;

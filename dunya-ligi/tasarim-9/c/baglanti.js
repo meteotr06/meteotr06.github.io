@@ -1,19 +1,19 @@
 
 
-import '../kayit-kapisi9.js?v=166540622014970';
-import './ayarlar.js?v=166540622014970';  
-import * as M from '../motor.js?v=166540622014970';
-import { armaUrl, formaUrl, numara } from '../gorsel.js?v=166540622014970';
-import { macGoster } from './mac-c.js?v=166540622014970';
-import './ses-bagla.js?v=166540622014970';
-import './hareket.js?v=166540622014970';
-import { transferGoster } from './transfer.js?v=166540622014970';
-import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=166540622014970';  
-import { DISK, YAYIN } from '../yayin.js?v=166540622014970';
-import { kur as kariyerKur } from './kariyer-c.js?v=166540622014970';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=166540622014970';
-import { kur as kulupIciKur } from './kulup-ici.js?v=166540622014970';
-import '../disk-yedek.js?v=166540622014970';  
+import '../kayit-kapisi9.js?v=24782894427543';
+import './ayarlar.js?v=24782894427543';  
+import * as M from '../motor.js?v=24782894427543';
+import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=24782894427543';
+import { macGoster } from './mac-c.js?v=24782894427543';
+import './ses-bagla.js?v=24782894427543';
+import './hareket.js?v=24782894427543';
+import { transferGoster } from './transfer.js?v=24782894427543';
+import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=24782894427543';  
+import { DISK, YAYIN } from '../yayin.js?v=24782894427543';
+import { kur as kariyerKur } from './kariyer-c.js?v=24782894427543';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=24782894427543';
+import { kur as kulupIciKur } from './kulup-ici.js?v=24782894427543';
+import '../disk-yedek.js?v=24782894427543';  
 
 const C = window.C;
 const K = M.K;
@@ -29,7 +29,8 @@ const YUZ_HIZA = {};   const yuzHizaGeldi = YAYIN ? Promise.resolve() : fetch('y
 C.yuzHizaBekle = () => Promise.race([yuzHizaGeldi, new Promise((r) => setTimeout(r, 1200))]);
 const YUZ_YUV = new Set(FK.yuvarlak || []), YUZ_BOZUK = new Set(FK.bozuk || []), YUZ_ORTA = FK.orta || {};
 C.yuz = (p, sinif = '') => {
-  if (YAYIN || !p || !M.DEKUPE.has(p.id) || (YUZ_BOZUK.has(p.id) && (!YUZ_YUV.has(p.id) || /yuz-(gol|vit)/.test(sinif)))) return ''; const d = YUZ_ORTA[p.id], hz = /yuz-saha/.test(sinif) && YUZ_HIZA[p.id];
+  if (YAYIN) { const u = p && LOGO_PAKET && LOGO_PAKET.foto(p.id); if (!u) return ''; const h = /yuz-saha/.test(sinif) && LOGO_PAKET.hiza(p.id); return `<span class="yuz${sinif ? ' ' + sinif : ''}" aria-hidden="true"><img src="${u}" alt="" decoding="async" loading="lazy"${h ? ` style="--yb:${h[0]};--yx:${h[1]};--yy:${h[2]}"` : ''}></span>`; }  
+  if (!p || !M.DEKUPE.has(p.id) || (YUZ_BOZUK.has(p.id) && (!YUZ_YUV.has(p.id) || /yuz-(gol|vit)/.test(sinif)))) return ''; const d = YUZ_ORTA[p.id], hz = /yuz-saha/.test(sinif) && YUZ_HIZA[p.id];
   return `<span class="yuz${sinif ? ' ' + sinif : ''}" aria-hidden="true"><img src="${C.kacis(M.fotoUrl(p))}" alt="" decoding="async" loading="lazy"${hz ? ` style="--yb:${hz[0]};--yx:${hz[1]};--yy:${hz[2]}"` : d ? ` style="--kay:${(d / 2).toFixed(1)}%"` : ''}></span>`;
 };
  
@@ -290,7 +291,7 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-ayarlar>Ayarlar</button></p>';  
-C.KUNYE = KUNYE; C.surum = '9.4';
+C.KUNYE = KUNYE; C.surum = '9.4.1';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
@@ -306,7 +307,7 @@ document.addEventListener('click', (e) => {
   const el = document.createElement('div'); el.className = 'k-kart-kutu kunye-kutu';
   el.innerHTML = `<div class="k-perde" data-kapat></div><div class="k-kart" role="dialog" aria-modal="true" aria-label="Kaynaklar ve lisanslar"><div class="k-kart-bas"><span class="satir-orta"><span class="k-kart-ad">Kaynaklar ve lisanslar</span><span class="e13 ince">Fotoğraflar: Wikimedia Commons</span></span><button class="geri k-kapat" type="button" data-kapat aria-label="Kapat">${C.simge.kapat}</button></div>
     <div class="cizgili">${ATIF.map(([a, eser, yazar, sayfa, l, deg]) => `<div class="satir"><span class="satir-orta"><span class="satir-ad">${a}</span><span class="satir-alt e13">“<a class="atif" href="${WK}${sayfa}" target="_blank" rel="noopener noreferrer">${eser}</a>”, ${yazar}</span><span class="satir-alt e13">Uyarlandı: ${deg}</span></span><a class="e13 ince atif" href="${LS[l]}" target="_blank" rel="noopener noreferrer">${l}</a></div>`).join('')}</div>
-    <p class="e13 ince">CC BY-SA fotoğrafların uyarlanmış halleri de aynı lisansla paylaşılır. Formalar oyunun kendi çizimi. ${YAYIN ? 'Armalar oyunun kendi çizimidir; gerçek kulüp logosu kullanılmaz.' : 'Kulüp logosu yoksa oyunun kendi arması görünür.'}</p></div>`;
+    <p class="e13 ince">CC BY-SA fotoğrafların uyarlanmış halleri de aynı lisansla paylaşılır. Formalar oyunun kendi çizimi. ${YAYIN ? 'Armalar oyunun kendi çizimidir; gerçek logo ve fotoğraf yalnız senin yüklediğin dosyadan gelir.' : 'Kulüp logosu yoksa oyunun kendi arması görünür.'}</p></div>`;
   el.querySelector('.k-kart').insertAdjacentHTML('beforeend', VERI_ATIF);
   document.body.appendChild(el); el.getBoundingClientRect(); el.classList.add('acik'); el.querySelector('.k-kapat').focus({ preventScroll: true });
 });

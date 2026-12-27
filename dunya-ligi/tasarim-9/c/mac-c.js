@@ -1,12 +1,12 @@
 
 
-import * as M from '../motor.js?v=166540622014970';
-import { YAYIN } from '../yayin.js?v=166540622014970';
-import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=166540622014970';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=166540622014970';
-import { cizerAc } from './saha-ciz.js?v=166540622014970';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=166540622014970';
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=166540622014970';
+import * as M from '../motor.js?v=24782894427543';
+import { YAYIN } from '../yayin.js?v=24782894427543';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=24782894427543';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=24782894427543';
+import { cizerAc } from './saha-ciz.js?v=24782894427543';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=24782894427543';
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=24782894427543';
 
 const C = window.C;
 const K = M.K;

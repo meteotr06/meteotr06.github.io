@@ -1,6 +1,6 @@
 
 
-import { cal, tribun, tribunDurum, tribunSimdi, kukreme, ah, islik, duduk, sesAcik, sesDegis, sesDinle, sesHazir, sesKurulu } from '../ses.js?v=166540622014970';
+import { cal, tribun, tribunDurum, tribunSimdi, kukreme, ah, islik, duduk, sesAcik, sesDegis, sesDinle, sesHazir, sesKurulu } from '../ses.js?v=24782894427543';
 
 const C = window.C || (window.C = {}), BUYUK = .16;  
 const S = () => (window.CB && window.CB.S ? window.CB.S() : null);

@@ -1,9 +1,9 @@
 
 
-import * as M from '../motor.js?v=166540622014970';
-import { logoYol, kulupKit, FDESEN, FORMA_DESEN, formaYT, YAKA_TIP, DOKU_TIP, eskidenFm, formaP, pKit, depKit, depOneri, formaKucuk, formaTuval, armaUrl } from '../gorsel.js?v=166540622014970';
-import { SEKIL, ALAN, SIMGE, KENAR, HARF, kulupTarif, tarifTam, armaTuval } from '../armaci.js?v=166540622014970';
-import { logoHazirla } from './logo-yukle.js?v=166540622014970';
+import * as M from '../motor.js?v=24782894427543';
+import { logoYol, kulupKit, FDESEN, FORMA_DESEN, formaYT, YAKA_TIP, DOKU_TIP, eskidenFm, formaP, pKit, depKit, depOneri, formaKucuk, formaTuval, armaUrl } from '../gorsel.js?v=24782894427543';
+import { SEKIL, ALAN, SIMGE, KENAR, HARF, kulupTarif, tarifTam, armaTuval } from '../armaci.js?v=24782894427543';
+import { logoHazirla } from './logo-yukle.js?v=24782894427543';
 
 const PALET = [['Zümrüt', '#0B6E5B'], ['Yeşil', '#2E8B3A'], ['Altın', '#F2C14E'], ['Sarı', '#FFD800'], ['Turuncu', '#F57C00'], ['Kırmızı', '#C8102E'], ['Bordo', '#7B1E2B'], ['Pembe', '#E0457B'], ['Mor', '#6A1B9A'], ['Lacivert', '#12306B'], ['Gök', '#1FA4DB'], ['Beyaz', '#F5F7F7'], ['Siyah', '#14171A']];
 const CIFT = ['0B6E5B F2C14E', 'C8102E F5F7F7', '12306B FFD800', '14171A F2C14E', '7B1E2B 1FA4DB', '6A1B9A F5F7F7', 'F57C00 14171A', '1FA4DB F5F7F7', '2E8B3A F5F7F7', 'C8102E 12306B', 'E0457B 14171A', '7B1E2B F2C14E', 'F5F7F7 C8102E', 'FFD800 14171A', '12306B F57C00', '14171A E0457B'].map((x) => x.split(' ').map((h) => '#' + h));
@@ -22,13 +22,23 @@ const birimler = (s) => (typeof Intl !== 'undefined' && Intl.Segmenter ? [...new
 const yarimSil = (s) => Array.from(s).filter((c) => !(c.length === 1 && c >= '\uD800' && c <= '\uDFFF')).join('');
 export const kisaUret = (ad) => { const w = ad.trim().split(/\s+/).map((x) => birimler(x).filter((c) => /[\p{L}\p{N}]/u.test(c)).join('')).filter(Boolean); const k = w.length > 1 ? w.map((x) => birimler(x)[0]).join('') : (w[0] || ''); return (birimler(k).slice(0, 3).join('') || birimler(ad.trim()).slice(0, 3).join('')).toLocaleUpperCase('tr-TR'); };
 const kulupDesen = (c) => (c.elle ? c.desen : 0);
+ 
+const SOZ = { falcon: 'kartal şahin doğan= atmaca', lion: 'aslan arslan', wolf: 'kurt= kurtlar bozkurt', horse: 'at= atlı= kısrak süvari', bull: 'boğa manda', stag: 'geyik ceylan', fox: 'tilki', ram: 'koç= koçlar', ibex: 'keçi teke=', lynx: 'vaşak kaplan panter leopar', dolphin: 'yunus', whale: 'balina', octopus: 'ahtapot',
+  heron: 'balıkçıl leylek turna martı', swift: 'kırlangıç ebabil güvercin', bee: 'arı= arılar', phoenix: 'anka= zümrüt', griffin: 'ejder grifon', kule: 'kale= kaleli kule hisar burç', gate: 'kapı', bridge: 'köprü', riverarch: 'nehir ırmak dere= çay=', mountain: 'dağ= dağlı dağlar tepe zirve', valley: 'vadi ova= ovalı', wavesun: 'deniz dalga sahil kıyı',
+  capa: 'çapa liman', sail: 'yelken gemi= kaptan', lighthouse: 'fener', oak: 'orman meşe çınar ağaç', olive: 'zeytin', lotus: 'gül= çiçek lale nilüfer', sunburst: 'güneş', yildiz: 'yıldız', comet: 'gök= uzay', moonpeak: 'ay= hilal', snow: 'kar= buz', wind: 'rüzgar rüzgâr fırtına poyraz', simsek: 'şimşek yıldırım', torch: 'ateş alev meşale', tac: 'kral sultan şah= taç',
+  anvil: 'demir çelik örs', wheel: 'makine sanayi çark', book: 'okul kitap lise', compass: 'pusula yol=', key: 'anahtar' };
+const SOZ_L = Object.entries(SOZ).flatMap(([s, v]) => v.split(/\s+/).filter((x) => !x.endsWith('?')).map((x) => [x.replace('=', ''), x.endsWith('='), s])).sort((a, b) => b[0].length - a[0].length);
+export const addanSimge = (ad) => { for (const w of String(ad || '').toLocaleLowerCase('tr').split(/[^\p{L}]+/u)) { const b = w && SOZ_L.find(([x, tam]) => (tam ? w === x : w.startsWith(x))); if (b && SIMGE.some((x) => x[0] === b[2])) return b[2]; } return null; };
+ 
+const ONERI_K = [['kalkan', 'duz', 'altin'], ['yuvarlak', 'duz', 'beyaz'], ['yuvarlakDip', 'yarim', 'altin'], ['sivriDip', 'kusak', 'gumus'], ['omuzlu', 'cubuk', 'altin'], ['yuvarlak', 'halka', 'altin'], ['altigen', 'duz', 'gumus'], ['kavisli', 'v', 'beyaz']];
+export const adArmalari = (ad) => { const g = addanSimge(ad); return g && ONERI_K.map(([sekil, alan, kenar], i) => ({ sekil, alan, simge: g, kenar, harf: i % 2 ? 'duz' : 'klasik', n: i % 3 ? 5 : 7 })); };
 export const hazirArmalar = (sayfa) => Array.from({ length: 8 }, (_, i) => { const no = sayfa * 8 + i, h = HZ[no], v = h ? { sekil: h[0], alan: h[1], simge: h[2], kenar: h[3], harf: no % 3 ? 'klasik' : 'duz', n: no % 2 ? 7 : 5 } : kulupTarif({ kulup: 'hazir' + no, ad: '' }); if (!SIMGE.some((x) => x[0] === v.simge)) v.simge = SIMGE[(no * 7) % SIMGE.length][0]; return v; });
 let TUM = null, TUML = null; const jAl = (u) => fetch(u, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : r.status === 404 ? [] : null)).catch(() => null);
 const tumYukle = () => TUM || (TUM = Promise.all([jAl('gercek/kulup/tum.json'), jAl('gercek/kulup/tum-dunya.json')]).then(([a, b]) => { const L = [...(a || []), ...(b || [])]; L.tam = !!(a && b); if (L.tam) TUML = L; else TUM = null; return L; }));
 
 export function kur(_, C) {
   { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'c/takim-kur.css'; document.head.append(l); }
-  let t = null, el = null, kip = 'yeni', gercekMi = false, kisaElle = false, giyilen = null, giyAn = '', sayfa = 0, renkAc = false, ara = '', ulke = '', lig = null, ilkLig = null, bitince = null, mesgul = false, logoDosya = null, logoBeyaz = false, logoSil = true, dep_ = false, forAc = false, parcaS = 'govde', armaAc = false, armaS = 'sekil', gecmis = [];
+  let t = null, el = null, kip = 'yeni', gercekMi = false, kisaElle = false, giyilen = null, giyAn = '', sayfa = 0, renkAc = false, ara = '', ulke = '', lig = null, ilkLig = null, bitince = null, mesgul = false, logoDosya = null, logoBeyaz = false, logoSil = true, dep_ = false, forAc = false, parcaS = 'govde', armaAc = false, armaL = [], armaS = 'sekil', gecmis = [];
   const biz = () => M.S.biz, $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)], k = C.kacis;
   const uygula = (x) => Object.assign(M.K[biz()], { ad: x.ad, kisa: x.kisa, renk: [...x.renk], fm: x.fm ? { ...x.fm } : null, forma: x.forma, dep: x.dep || null, numara: x.numara || null, giy: x.giy || null, kulup: x.kulup || null, kendi: !!(x.kendi && x.kulup), arma: x.arma ? { ...x.arma } : null });
   const fmAl = () => (t.fm || (t.fm = eskidenFm(t.forma ?? 9)));
@@ -63,8 +73,8 @@ export function kur(_, C) {
     $('#tk2-renk').innerHTML = bas('Renk', `<button class="tk2-bag" type="button" data-tk="renkac" aria-expanded="${renkAc}">${renkAc ? 'Hazır renkler' : 'Başka renk'}</button>`) + (renkAc ? satir(0) + satir(1) : `<div class="tk2-cift">${CIFT.slice(0, 14).map((c, i) => `<button type="button" data-tk="cift:${i}" style="--a:${c[0]};--b:${c[1]}" aria-label="${c.map((h) => PALET.find((p) => p[1] === h)[0]).join(' ve ')}" aria-pressed="${renkAyni(c)}"></button>`).join('')}</div>`);
   }
   function armalar() {
-    const T = tarifTam(t.arma, t), L = hazirArmalar(sayfa), R = t.arma?.resim, kendiArma = !(t.kulup && !t.kendi) && !R;
-    $('#tk2-armalar').innerHTML = bas('Arma', '<button class="tk2-bag" type="button" data-tk="armasayfa">Başka 8 arma</button>') + `<div class="tk2-arma-iz">${L.map((x, i) => `<button type="button" data-tk="arma:${i}" aria-label="Hazır arma ${sayfa * 8 + i + 1}" aria-pressed="${kendiArma && ['sekil', 'alan', 'simge', 'kenar', 'harf', 'n'].every((a) => x[a] === T[a])}"><canvas data-hz="${i}" aria-hidden="true"></canvas></button>`).join('')}</div>
+    const T = tarifTam(t.arma, t), oneri = adArmalari(t.ad), L = armaL = (sayfa === 0 && oneri) || hazirArmalar(oneri ? sayfa - 1 : sayfa), R = t.arma?.resim, kendiArma = !(t.kulup && !t.kendi) && !R;
+    $('#tk2-armalar').innerHTML = bas('Arma', '<button class="tk2-bag" type="button" data-tk="armasayfa">Başka 8 arma</button>') + `${sayfa === 0 && oneri ? '<p class="e13 ince" id="tk2-oneri">Takımının adına göre</p>' : ''}<div class="tk2-arma-iz">${L.map((x, i) => `<button type="button" data-tk="arma:${i}" aria-label="Hazır arma ${sayfa * 8 + i + 1}" aria-pressed="${kendiArma && ['sekil', 'alan', 'simge', 'kenar', 'harf', 'n'].every((a) => x[a] === T[a])}"><canvas data-hz="${i}" aria-hidden="true"></canvas></button>`).join('')}</div>
       <div class="tk2-logo">${R ? `<img src="${k(R)}" alt="Senin logon">` : ''}<label class="tk2-logo-sec"><input type="file" id="tk2-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml">${R ? 'Başka resim seç' : 'Kendi logonu ekle'}</label>${R && logoDosya && logoBeyaz ? `<button class="tk2-bag" type="button" data-tk="logozemin">${logoSil ? 'Beyaz zemini geri getir' : 'Beyaz zemini sil'}</button>` : ''}${R ? '<button class="tk2-bag" type="button" data-tk="logokaldir">Kaldır</button>' : ''}</div><p id="tk2-logo-uyari" role="alert"></p>`;
      
     const b = ARMA_B.find((x) => x[0] === armaS); $('#tk2-armalar').insertAdjacentHTML('beforeend', `<button class="tk2-ac" type="button" data-tk="armaac" aria-expanded="${armaAc}"><span>Armanı kendin yap</span><i aria-hidden="true">${armaAc ? '−' : '+'}</i></button>${armaAc ? `<div class="tk2-cipler" role="group" aria-label="Armanın parçası">${ARMA_B.map(([a, ad]) => `<button type="button" data-tk="armab:${a}" aria-pressed="${a === armaS}">${ad}</button>`).join('')}</div><div class="tk2-serit tk2-arma-serit" role="group" aria-label="${b[1]}">${b[2].map(([v, ad]) => `<button type="button" data-tk="av:${v}" aria-pressed="${!R && T[armaS] === v}"><canvas data-av="${v}" aria-hidden="true"></canvas><span>${ad}</span></button>`).join('')}</div>` : ''}`);
@@ -117,7 +127,7 @@ export function kur(_, C) {
     if (ad === 'yuz') { dep_ = v === '1'; formalar(); $(`[data-tk="${a}"]`)?.focus({ preventScroll: true }); return; } if (ad === 'forac') { forAc = !forAc; formalar(); $('[data-tk="forac"]')?.focus({ preventScroll: true }); return; } if (ad === 'parca') { parcaS = v; formalar(); $(`[data-tk="${a}"]`)?.focus({ preventScroll: true }); return; }
     if (ad === 'armaac') { armaAc = !armaAc; armalar(); $('[data-tk="armaac"]')?.focus({ preventScroll: true }); return; } if (ad === 'armab') { armaS = v; armalar(); $(`[data-tk="${a}"]`)?.focus({ preventScroll: true }); return; }
     if (['cift', 'renk', 'desen', 'arma', 'yaka', 'doku', 'sayi', 'prenk', 'ddesen', 'doneri', 'dcift', 'av', 'logokaldir'].includes(ad)) sakla();
-    if (ad === 'renkac') { renkAc = !renkAc; renkler(); return; } if (ad === 'armasayfa') { sayfa = (sayfa + 1) % SAYFA; armalar(); return; }
+    if (ad === 'renkac') { renkAc = !renkAc; renkler(); return; } if (ad === 'armasayfa') { sayfa = (sayfa + 1) % (SAYFA + (adArmalari(t.ad) ? 1 : 0)); armalar(); return; }
     if (ad === 'logozemin') { await logoAl(logoDosya, !logoSil); if (t) $('[data-tk="logozemin"]')?.focus({ preventScroll: true }); return; }
     if (ad === 'logokaldir') { const { resim, ...kalan } = t.arma || {}; t.arma = Object.keys(kalan).length ? kalan : null; if (!t.arma) t.kendi = false; logoDosya = null; onizle(); armalar(); $('#tk2-logo').focus({ preventScroll: true }); return; }
     if (ad === 'tur') { gercekMi = v === '1'; if (!gercekMi && t.kulup) { t.kulup = null; onizle(); secimler(); } await kulupler(); return; }
@@ -125,7 +135,7 @@ export function kur(_, C) {
     if (ad === 'cift') t.renk = [...CIFT[+v]]; else if (ad === 'renk') t.renk[+v] = w; else if (ad === 'desen') { giyilen = null; t.fm = { ...fmAl(), desen: v }; }
     else if (ad === 'yaka') { giyilen = null; t.fm = { ...fmAl(), yt: v }; } else if (ad === 'doku') { giyilen = null; t.fm = { ...fmAl(), dk: +v }; } else if (ad === 'sayi') { giyilen = null; t.fm = { ...fmAl(), n: +v }; } else if (ad === 'prenk') { giyilen = null; t.fm = { ...fmAl(), [parcaS]: v === 'yok' ? null : v }; }
     else if (ad === 'doneri') { giyilen = null; t.dep = null; } else if (ad === 'ddesen') { giyilen = null; const q = depKit(biz()); t.dep = { a: q.a, b: q.b, ds: +v }; } else if (ad === 'dcift') { giyilen = null; const q = depKit(biz()), [x, y] = depCift()[+v]; t.dep = { a: x, b: y, ds: q.ds }; }
-    else if (ad === 'av') { const { resim, ...e_ } = t.arma || {}; t.arma = { ...tarifTam(e_, t), [armaS]: v }; t.kendi = !!t.kulup; logoDosya = null; } else if (ad === 'arma') { const vardi = !!t.arma?.resim; t.arma = { ...hazirArmalar(sayfa)[+v] }; t.kendi = !!t.kulup; if (vardi) { logoDosya = null; armalar(); } } else return;
+    else if (ad === 'av') { const { resim, ...e_ } = t.arma || {}; t.arma = { ...tarifTam(e_, t), [armaS]: v }; t.kendi = !!t.kulup; logoDosya = null; } else if (ad === 'arma') { const vardi = !!t.arma?.resim; t.arma = { ...armaL[+v] }; t.kendi = !!t.kulup; if (vardi) { logoDosya = null; armalar(); } } else return;
     onizle(); if (['yaka', 'doku', 'sayi', 'prenk', 'ddesen', 'doneri', 'dcift'].includes(ad)) formalar(); else if (ad === 'av') armalar(); else if ((ad === 'arma' && !armaAc) || (ad === 'desen' && !forAc)) $$(`[data-tk^="${ad}:"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tk === a))); else secimler();
     const y = $(`[data-tk="${a}"]`); if (y) y.focus({ preventScroll: true });
   }
@@ -150,7 +160,7 @@ export function kur(_, C) {
     t = { forma: 9, dep: null, numara: null, ...T0, renk: [...T0.renk] }; delete t.armaS; delete t.koyu; delete t.buyuk; if (t.fm) t.fm = { ...t.fm }; if (t.arma) t.arma = { ...t.arma }; t.dep = t.dep ? { ...t.dep } : null; t.numara = t.numara ? { ...t.numara } : null;
     kisaElle = kip !== 'yeni' && t.kisa !== kisaUret(t.ad) && t.ad !== 'Dünya XI'; gercekMi = !!t.kulup; giyilen = t.giy || null; giyAn = formaAn(); sayfa = 0; ara = ulke = ''; lig = ilkLig = M.ligKalibi(); renkAc = !CIFT.slice(0, 14).some(renkAyni) && kip !== 'yeni'; mesgul = false; logoDosya = null; logoBeyaz = false; logoSil = true; dep_ = forAc = armaAc = false; parcaS = 'govde'; armaS = 'sekil'; gecmis = [];
     { const T = tarifTam(t.arma, t); for (let s = 0; s < SAYFA && t.arma; s++) if (hazirArmalar(s).some((x) => ['sekil', 'alan', 'simge', 'kenar', 'harf', 'n'].every((a) => x[a] === T[a]))) sayfa = s; }
-    const LG = kip === 'yeni' && M.kalipDegisebilir() ? M.kaliplar() : []; if (LG.length && !LG.some((x) => x.k === lig)) lig = LG[0].k;
+    const LG = [];   if (LG.length && !LG.some((x) => x.k === lig)) lig = LG[0].k;
     el = document.createElement('div'); el.className = 'k-kart-kutu tk2'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', kip === 'yeni' ? 'Takımını kur' : 'Takımı düzenle');
     el.innerHTML = `<div class="tk2-vitrin"><img class="tk2-foto" src="c/stad/gece-stadi-dortmund.webp" alt=""><div class="tk2-sahne"><canvas id="tk2-forma" role="img" aria-label="Forman"></canvas><canvas id="tk2-dep" role="img" aria-label="Deplasman forman"></canvas><img id="tk2-arma" alt="Arman"></div><b id="tk2-adi" aria-live="polite"></b><div class="tk2-kucuk" aria-hidden="true"><span>Tabloda</span><img data-km="24" alt=""><img data-km="40" alt=""></div></div>
       <div class="tk2-bas"><button class="geri" type="button" data-kapat aria-label="${kip === 'yeni' ? 'Geri' : 'Vazgeç'}">${C.simge.geri}</button><h2>${kip === 'yeni' ? 'Takımını kur' : 'Takımı düzenle'}</h2><button class="tk2-bag" type="button" id="tk2-geri" data-tk="geri" disabled>Geri al</button>${kip === 'yeni' ? '<button class="tk2-bag" type="button" data-tk="hazir">Hazır takımla başla</button>' : ''}</div>
@@ -172,7 +182,7 @@ export function kur(_, C) {
       else if (d.dataset.ozel) { if (!d._sak) { d._sak = 1; sakla(); } t.renk[+d.dataset.ozel] = d.value.toUpperCase(); onizle(); d.closest('label').style.setProperty('--r', d.value); d.closest('label').classList.add('sec'); d.closest('.tk2-palet').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false')); }
       else if (d.id === 'tk2-ara') { ara = d.value; kulupler(); } else if (d.id === 'tk2-ulke') { ulke = d.value; kulupler(); }
     });
-    el.addEventListener('change', (e) => { if (!t) return; if (e.target.id === 'tk2-logo') { if (e.target.files[0]) logoAl(e.target.files[0], true); return; } if (e.target.id === 'tk2-ad') armalar(); if (e.target.dataset.ozel) { armalar(); formalar(); } });
+    el.addEventListener('change', (e) => { if (!t) return; if (e.target.id === 'tk2-logo') { if (e.target.files[0]) logoAl(e.target.files[0], true); return; } if (e.target.id === 'tk2-ad') { sayfa = 0; armalar(); } if (e.target.dataset.ozel) { armalar(); formalar(); } });
     onizle(); cancelAnimationFrame(bekle); vitrin(true); secimler(); kulupler(); document.documentElement.classList.add('tk2-acik'); el.getBoundingClientRect(); el.classList.add('acik'); el.querySelector('.geri').focus({ preventScroll: true });
   }
   C.takimKur = { ac, kapat, acikMi: () => !!el };

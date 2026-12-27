@@ -2,13 +2,13 @@
  
  
 
-import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=166540622014970';
-import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=166540622014970';
-import { VARSAYILAN_GELISIM } from './gelisim.js?v=166540622014970';
-import { VARSAYILAN_UYUM } from './uyum.js?v=166540622014970';
-import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=166540622014970';
-import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=166540622014970';
-import { veriTemizle } from './guvenli-veri.js?v=166540622014970';
+import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=24782894427543';
+import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=24782894427543';
+import { VARSAYILAN_GELISIM } from './gelisim.js?v=24782894427543';
+import { VARSAYILAN_UYUM } from './uyum.js?v=24782894427543';
+import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=24782894427543';
+import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=24782894427543';
+import { veriTemizle } from './guvenli-veri.js?v=24782894427543';
 
 
 

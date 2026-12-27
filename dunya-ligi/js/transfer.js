@@ -5,13 +5,13 @@
  
  
 
-import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=166540622014970';
-import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=166540622014970';
-import { harcanabilirKasa } from './sezonprimi.js?v=166540622014970';
-import { sakatlikKalanHafta } from './kondisyon.js?v=166540622014970';
-import { borcDurumu } from './borc.js?v=166540622014970';
-import { mevkiGrubu } from './veri.js?v=166540622014970';
-import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=166540622014970';
+import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=24782894427543';
+import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=24782894427543';
+import { harcanabilirKasa } from './sezonprimi.js?v=24782894427543';
+import { sakatlikKalanHafta } from './kondisyon.js?v=24782894427543';
+import { borcDurumu } from './borc.js?v=24782894427543';
+import { mevkiGrubu } from './veri.js?v=24782894427543';
+import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=24782894427543';
 
  
 const virgul = x => String(Math.round((Number(x) || 0) * 1000) / 1000).replace('.', ',');    

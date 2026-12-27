@@ -1,7 +1,8 @@
  
-import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=166540622014970';
-import { YAYIN } from './yayin.js?v=166540622014970';
-import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=166540622014970';
+import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=24782894427543';
+import { YAYIN } from './yayin.js?v=24782894427543';
+import { paketOku } from './c/logo-paketi.js?v=24782894427543';
+import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=24782894427543';
 
 const im = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -287,12 +288,14 @@ export const klMi = p => HAT[p.mevki] === 'KL';
 
 
 
+ 
+export const LOGO_PAKET = YAYIN ? await paketOku() : null;
 const [LOGO_TM, LOGO_W] = YAYIN ? [new Set(), new Set()] : await Promise.all([
   fetch('arma-gercek/liste.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).then(L => new Set(L.map(String))).catch(() => new Set()),
   fetch('arma-gercek/dunya.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : [])).then(L => new Set(L.map(x => `${x}.png`))).catch(() => new Set())]);    
  
 export const logoYol = kimlik => {
-  if (YAYIN) return null; const id = String(kimlik || '');
+  const id = String(kimlik || ''); if (YAYIN) return LOGO_PAKET ? LOGO_PAKET.logo(id) : null;
   if (/^\d+$/.test(id)) return LOGO_TM.has(id) ? `arma-gercek/${id}.webp` : null;
   if (id.startsWith('w-')) { const f = `${id.slice(2)}.png`; return LOGO_W.has(f) ? `arma-dunya/${f}` : null; }
   return null;
@@ -336,4 +339,4 @@ const gogusAn = ki => { const ys = '|y' + yildizSay(ki), u = logoUrl(ki); if (!u
 const yildizSay = (ki, o) => (o && o.yildiz != null ? o.yildiz : Math.min(5, Number(K[ki] && sampiyonluk(K[ki].id)) || 0));
 function yildizCiz(h, n, x, y) { const r = 8, ara = 20; h.save(); h.fillStyle = '#D9B24C'; h.strokeStyle = 'rgba(48,32,6,.6)'; h.lineWidth = 1.3; h.shadowColor = 'rgba(0,0,0,.3)'; h.shadowBlur = 1.5; h.shadowOffsetY = 1;
   for (let i = 0; i < n; i++) { const cx = x + (i - (n - 1) / 2) * ara; h.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; h.lineTo(cx + Math.cos(a) * q, y + Math.sin(a) * q); } h.closePath(); h.fill(); h.stroke(); } h.restore(); }
-if (!YAYIN || kendiLogo(S.biz)) await Promise.race([Promise.all(K.map((_, ki) => { const u = logoUrl(ki); return u ? logoYukle(u) : 0; })), new Promise(r => setTimeout(r, 1200))]).catch(() => 0);
+if (!YAYIN || LOGO_PAKET || kendiLogo(S.biz)) await Promise.race([Promise.all(K.map((_, ki) => { const u = logoUrl(ki); return u ? logoYukle(u) : 0; })), new Promise(r => setTimeout(r, 1200))]).catch(() => 0);

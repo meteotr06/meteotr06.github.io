@@ -1,7 +1,7 @@
 
 
-import * as KO9 from '../js/kayit-oku.js?v=166540622014970';  
-import * as ESKI from './motor.js?saf=166540622014970';  
+import * as KO9 from '../js/kayit-oku.js?v=24782894427543';  
+import * as ESKI from './motor.js?saf=24782894427543';  
 
 export const KOPRU = true;
  
@@ -54,10 +54,17 @@ const kimlikYaz = (t, c) => Object.assign(t, c ? { ad: c.ad, kisa: c.kisa, renk1
 const ayniKulup = (c, id) => !!(c && id && (c.id === id || c.tm === id));
  
 export const ayniKulupNo = (a, b) => !!(a && b && (a === b || ayniKulup(KULUP_BILGI.get(a), b) || ayniKulup(KULUP_BILGI.get(b), a)));
+
+
+function rastgeleRakip(n, benKulup) {
+  const H = new Map(); for (const v of Object.values(KULUP_KALIP)) if (!v.dunya) v.kulupler.forEach((c, i) => { const e = H.get(c.id), s = i / v.kulupler.length; if (!e || s < e.s) H.set(c.id, { c, s }); });
+  const L = [...H.values()].filter(x => !ayniKulup(x.c, benKulup)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+  return L.slice(0, n).sort((a, b) => a.s - b.s).map(x => x.c);
+}
 function kimlikPlani(takimlar, kalip, benKulup = S?.takim?.kulup) {
   const g = t => t.kadro.map(p => Number(p.reyting) || 0).sort((a, b) => b - a).slice(0, 11).reduce((a, b) => a + b, 0), rak = takimlar.filter(t => t.id !== BEN).sort((a, b) => g(b) - g(a));
   if (kalip === 'ozgun') return rak.map(t => [t, null]);
-  const v = KULUP_KALIP[kalip], C = [...v.kulupler, ...(v.yedek || [])].filter(c => !ayniKulup(c, benKulup)); return rak.map((t, i) => [t, v.dunya ? C[i] || null : C[i % C.length]]);
+  const v = KULUP_KALIP[kalip], C = (kalip === 'dunya' ? rastgeleRakip(rak.length, benKulup) : [...v.kulupler, ...(v.yedek || [])]).filter(c => !ayniKulup(c, benKulup)); return rak.map((t, i) => [t, v.dunya ? C[i] || null : C[i % C.length]]);
 }
 function kimlikVer(takimlar, kalip) { for (const [t, c] of kimlikPlani(takimlar, kalip)) { ozgunSakla(t); kimlikYaz(t, c); } }
 const kacis = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -118,7 +125,7 @@ let lig = null, bekleyen = null, ligKirli = false;
 const ki = id => kiB.get(id); let kiB = new Map();
 export const parlak = i => { const [a, b] = K[i].renk, v = lum(a) > lum(b) ? a : b; return lum(v) < .06 ? '#e9eef6' : v; };
 
-async function havuzAl() { return (await import('./c/havuz-isci.js?v=166540622014970')).havuzAl(DAMGA, VE, kur);  
+async function havuzAl() { return (await import('./c/havuz-isci.js?v=24782894427543')).havuzAl(DAMGA, VE, kur);  
   const y = await fetch(`../veri/oyuncular.json?v=${DAMGA}`); if (!y.ok) throw new Error('Oyuncu havuzu bulunamadı: veri/oyuncular.json');
   const h = await y.json(); h.oyuncular.forEach((o, i) => { if (!o.id) o.id = 'o' + i; }); if (h.oyuncular.length < 20000) throw new Error('Oyuncu havuzu eksik: ' + h.oyuncular.length);
   const m = await fetch(`../veri/havuz-yama.json?v=${DAMGA}`); if (m.ok) VE.yamayiUygula(h, await m.json());
@@ -1027,7 +1034,7 @@ const P = new URLSearchParams(location.search), SIFIRLA = KO9.sifirlanabilir(loc
   else { pencereIsle(); if (ligKirli) { gorunumKur(); mesajKur(); } }
   if (gecti || tazelendi) kaydet();  
 }
-export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=166540622014970').catch(() => null); if (r) r.kos(); }
+export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=24782894427543').catch(() => null); if (r) r.kos(); }
 
 
 export function taraftarOzet() {

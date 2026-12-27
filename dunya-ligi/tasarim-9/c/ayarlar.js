@@ -1,6 +1,7 @@
 
 
-import * as SES from '../ses.js?v=166540622014970';
+import * as SES from '../ses.js?v=24782894427543';
+import { YAYIN } from '../yayin.js?v=24782894427543';
 
 const AD = 'dl7-ayar', VARS = { yazi: 1, hareket: 0, para: 'yazi' };
 const oku = () => { try { const x = JSON.parse(localStorage.getItem(AD)) || {}; return { yazi: [1, 2, 3].includes(x.yazi) ? x.yazi : 1, hareket: x.hareket ? 1 : 0, para: x.para === 'rakam' ? 'rakam' : 'yazi', ...(x.sure > 0 ? { sure: Number(x.sure) } : {}) }; } catch { return { ...VARS }; } };
@@ -29,7 +30,10 @@ const sesYaz = (k) => { const ac = k !== '0'; if (ac && duzeyVar()) SES.sesDuzey
 const ipucuAcik = () => { try { return Array.isArray(JSON.parse(localStorage.getItem('dl7-ipucu'))); } catch { return false; } };
 
 export function kur(M, C) {
-  let kutu = null, kirli = false;
+  let kutu = null, kirli = false, logoSay = 0, fotoSay = 0, logoYazi = '';
+  const logoDosyasi = () => { const g = document.createElement('input'); g.type = 'file'; g.hidden = true; g.id = 'ay-logo-dosya'; document.getElementById('ay-logo-dosya')?.remove(); document.body.append(g);
+    g.onchange = async () => { const d = g.files[0]; g.remove(); if (!d) return; logoYazi = 'Yükleniyor'; if (kutu) ciz(); try { await LP.paketYaz(d); M.kaydet(); location.reload(); } catch (h) { logoYazi = h && h.message === 'Failed to fetch' ? 'Dosya okunamadı.' : (h && h.message) || 'Dosya okunamadı.'; if (kutu) ciz(); } }; g.click(); };
+  let LP = null; if (YAYIN) import('./logo-paketi.js?v=24782894427543').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
   C.paraRakam = paraRakam;
    
   if (M.MAC_SURE.includes(A.sure)) M.S.macSure = A.sure; else if (M.MAC_SURE.includes(M.S.macSure)) yaz({ sure: M.S.macSure });
@@ -42,6 +46,7 @@ export function kur(M, C) {
       + dilim('Maç kaç dakika sürsün', 'sure', M.MAC_SURE.map((d) => [d, d]), M.macSure()) + dilim('Para yazımı', 'para', [['yazi', '15 milyon ₺'], ['rakam', '15.000.000 ₺']], A.para)
       + anahtar('Hareketi azalt', 'hareket', !!A.hareket) + anahtar('İpuçları', 'ipucu', ipucuAcik())
       + `<div class="cizgili ay-git"><button class="satir dokunur" type="button" data-ay="kariyer"><span class="satir-orta"><span class="satir-ad">Kariyer ve yedek</span><span class="satir-alt e13">${C.kacis((M.S.takimKuruldu && C.kayitDurumu && C.kayitDurumu().yazi) || 'Kaydet, yükle, takımı düzenle')}</span></span><span class="ok-k">${C.simge.ileri}</span></button>
+        ${YAYIN ? `<button class="satir dokunur" type="button" data-ay="logo"><span class="satir-orta"><span class="satir-ad">Gerçek logo ve fotoğraflar</span><span class="satir-alt e13" id="ay-logo" role="status">${logoYazi || (logoSay ? `${logoSay} logo${fotoSay ? `, ${fotoSay.toLocaleString('tr-TR')} fotoğraf` : ''} yüklü` : 'Dosyanı seç, yalnız bu cihazda durur')}</span></span><span class="ok-k">${C.simge.ileri}</span></button>${logoSay ? '<button class="satir dokunur" type="button" data-ay="logosil"><span class="satir-orta"><span class="satir-ad">Logo ve fotoğrafları kaldır</span></span></button>' : ''}` : ''}
         <button class="satir dokunur" type="button" data-kunye><span class="satir-orta"><span class="satir-ad">Kaynaklar ve lisanslar</span></span><span class="ok-k">${C.simge.ileri}</span></button></div>`;
   }
   function sec(kod, v) {
@@ -60,6 +65,7 @@ export function kur(M, C) {
     kutu.onclick = (e) => {
       if (e.target.closest('[data-kapat]')) { kapat(); return; } const b = e.target.closest('[data-ay]'); if (!b) return; const kod = b.dataset.ay;
       if (kod === 'kariyer') { kutu = null; C.kariyer.ac(); return; }  
+      if (kod === 'logo') { if (LP) logoDosyasi(); return; } if (kod === 'logosil') { LP.paketSil().then(() => { M.kaydet(); location.reload(); }); return; }
       sec(kod, b.dataset.v); ciz(); const y = kutu.querySelector(`[data-ay="${kod}"]${b.dataset.v ? `[data-v="${b.dataset.v}"]` : ''}`); if (y) y.focus({ preventScroll: true });
     };
     kutu.onkeydown = (e) => { if (e.key === 'Escape') { e.stopPropagation(); kapat(); } };
