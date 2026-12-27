@@ -1,7 +1,7 @@
 
 
-import { formaUrl, kumasRenk } from '../gorsel.js?v=248282904463604';
-import { zeminGl } from './saha-zemin.js?v=248282904463604';
+import { formaUrl, kumasRenk } from '../gorsel.js?v=166540622014970';
+import { zeminGl } from './saha-zemin.js?v=166540622014970';
 
 const SW = 68, SL = 105, CX = SW / 2, PAY = 2.4, TAU = Math.PI * 2, DS = 20;
 const YUK = 110;
@@ -137,11 +137,20 @@ export function cizerAc(cv, o) {
    
   const sirtJeton = (p) => { const s = sirt.get(p.id); if (!s) return null; const h = jetBoy(); if (s.h !== h * dpr) { s.z = kucult(s.im, h * s.im.width / s.im.height * dpr, h * dpr); s.h = h * dpr; } return s.z; };
   const govde = (t, p) => { const ark = p.arka, ad = p.kl ? (ark ? 'klArka' : 'kl') : ark ? 'arka' : 'on'; if (ark && arka.has(p.id)) return arka.get(p.id); const im = t.ham[ad]; return im ? t.gov[ad] || (t.gov[ad] = kucult(im, 64, 80, GOVDE)) : null; };
+   
+  const roz = new Map(), rozet = (no) => { const h = jetBoy(), an = no + '|' + h + '|' + dpr; let z = roz.get(an); if (!z) { if (roz.size > 80) roz.clear(); const r = Math.max(8, h * .21); z = tuval(r * 2 * dpr + 2, r * 2 * dpr + 2); const q = z.getContext('2d'), c = z.width / 2; q.fillStyle = 'rgba(8,12,16,.86)'; q.beginPath(); q.arc(c, c, r * dpr, 0, 7); q.fill(); q.fillStyle = '#FFFFFF'; q.font = `800 ${Math.round(r * 1.3 * dpr)}px "Plus Jakarta Sans",system-ui,sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(String(no), c, c + r * .07 * dpr); roz.set(an, z); } return z; };
+   
+  const ayir = (L, dt) => {
+    const h = jetBoy() / U.k, en = h * .8, D = L.map(() => [0, 0]), sinir = h * .9, f = Math.min(1, dt / 170);
+    for (let tur = 0; tur < 8; tur++) { let var_ = false; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const p = L[i], q = L[j]; let dx = q.x + D[j][0] - p.x - D[i][0], dy = q.y + D[j][1] - p.y - D[i][1], m = Math.hypot(dx, dy); if (m >= en) continue; if (m < .05) { dx = .04 + i * .002; dy = .03 - j * .002; m = Math.hypot(dx, dy); } var_ = true; const it = (en - m) / m * .9, a = p.top ? 0 : q.top ? 1 : .5; D[i][0] -= dx * it * a; D[i][1] -= dy * it * a; D[j][0] += dx * it * (1 - a); D[j][1] += dy * it * (1 - a); } if (!var_) break; }
+    L.forEach((p, i) => { const k = kisi.get(p.id), m = Math.hypot(...D[i]), o = m > sinir ? sinir / m : 1; if (k.sx === undefined) k.sx = k.sy = 0; k.sx += (D[i][0] * o - k.sx) * f; k.sy += (D[i][1] * o - k.sy) * f; p.x += k.sx; p.y += k.sy; [p.a, p.d] = bak(p.x, p.y); k.cx = p.a; k.cy = p.d; });
+  };
   const figurU = (p) => {
     const t = T[p.s], n = izdU(p.x, p.y), h = jetBoy(), im = sirtJeton(p) || jeton(t, p.kl), w = im ? h * im.width / im.height : h * .86;
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(n.x, n.y + h * .46, h * .3, h * .085, 0, 0, 7); g.fill();  
     if (p.top) { g.beginPath(); g.arc(n.x, n.y, h * .68, 0, 7); g.strokeStyle = 'rgba(4,8,12,.55)'; g.lineWidth = 4; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2; g.stroke(); }
     if (im) g.drawImage(im, n.x - w / 2, n.y - h * .55, w, h); else { g.fillStyle = t.kt.a; g.beginPath(); g.arc(n.x, n.y, h * .4, 0, 7); g.fill(); }
+    const no = !sirt.has(p.id) && o.no ? o.no(p.id) : 0; if (no) { const z = rozet(no), b = z.width / dpr; g.drawImage(z, n.x - b / 2, n.y + h * .12 - b / 2, b, b); }
   };
   const golgeY = (L) => {
     const I = ISIK.map(([x, y]) => izdY(x, y, 0)); for (const p of L) { const n = izdY(p.x, p.y, 0); if (!n || n.y < -30 || n.y > H + 40) continue; const b = 1.05 * n.k * BUYUT; g.fillStyle = 'rgba(0,0,0,.14)';
@@ -173,7 +182,7 @@ export function cizerAc(cv, o) {
   const isaretL = [];
   const isaretCiz = (t) => {
     for (let i = isaretL.length - 1; i >= 0; i--) {
-      const m = isaretL[i], u = t - m.t0; if (u > 2800) { isaretL.splice(i, 1); continue; } const k = kisi.get(m.id); if (!k) continue; const n = yayinda() ? izG(k.x, k.y, 0) : { x: U.ox + k.x * U.k, y: U.oy + (DW - k.y) * U.k, k: U.k }; if (!n) continue;
+      const m = isaretL[i], u = t - m.t0; if (u > 2800) { isaretL.splice(i, 1); continue; } const k = kisi.get(m.id); if (!k) continue; const n = yayinda() ? izG(k.x, k.y, 0) : { x: U.ox + (k.cx ?? k.x) * U.k, y: U.oy + (DW - (k.cy ?? k.y)) * U.k, k: U.k }; if (!n) continue;
       const b = Math.min(1, u / 220), o = 1 - (1 - b) ** 3, h = 20 * (o + Math.sin(b * Math.PI) * .25), x = n.x, y = n.y - (yayinda() ? 1.95 * n.k * BUYUT : jetBoy() * .62) - h * .7 - (gorulenAd === m.id ? 24 : 2);
       g.save(); g.globalAlpha = Math.min(1, (2800 - u) / 400); g.translate(x, y); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
       if (m.tur === 'sari' || m.tur === 'kirmizi') { const w = h * .7; g.rotate(-.1); g.fillStyle = m.tur === 'sari' ? '#F7C81E' : '#E8352C'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 2.5); g.fill(); g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.4; g.stroke(); }
@@ -199,7 +208,7 @@ export function cizerAc(cv, o) {
       const v = g.createRadialGradient(W / 2, H * .52, Math.min(W, H) * .36, W / 2, H * .52, Math.max(W, H) * .74); v.addColorStop(0, 'rgba(4,7,10,0)'); v.addColorStop(1, 'rgba(4,7,10,.5)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
     } else {
       if (zemin) g.drawImage(zemin, 0, 0, W, H); else { g.fillStyle = ZEMIN; g.fillRect(0, 0, W, H); }
-      if (L) { izCiz(t); for (const p of L.slice().sort((a, b) => b.d - a.d || a.a - b.a)) figurU(p); const s = L.find((p) => p.top), u = s ? Math.hypot(s.a - bak(tx, ty)[0], s.d - td) : 9, f = Math.max(0, 1 - u / 2.6), h = jetBoy(); topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0), f * h * .3, f * h * .5); }  
+      if (L) { ayir(L, dt); izCiz(t); for (const p of L.slice().sort((a, b) => b.d - a.d || a.a - b.a)) figurU(p); const s = L.find((p) => p.top), u = s ? Math.hypot(s.a - bak(tx, ty)[0], s.d - td) : 9, f = Math.max(0, 1 - u / 2.6), h = jetBoy(); topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0), f * h * .3, f * h * .5); }  
     }
     if (!A) { g.fillStyle = 'rgba(233,237,241,.82)'; g.font = '600 15px "Plus Jakarta Sans",system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(ek.hazir ? '' : 'Takımlar yerlerini alıyor', W / 2, H / 2); }
     if (A && isaretL.length) isaretCiz(t); etiketYaz(L, t);

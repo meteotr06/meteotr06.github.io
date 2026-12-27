@@ -1,8 +1,8 @@
 
 
-import { macBeklentisi } from './gelenkutusu.js?v=248282904463604';
-import { macaHazirla } from './lig.js?v=248282904463604';
-import { macOnizleme } from './simulasyon.js?v=248282904463604';
+import { macBeklentisi } from './gelenkutusu.js?v=166540622014970';
+import { macaHazirla } from './lig.js?v=166540622014970';
+import { macOnizleme } from './simulasyon.js?v=166540622014970';
 
 export const BEKLENTI_AYAR = { pencere: 6, enAz: 4, esik: [-0.9, -0.4, 0.4, 0.9],
   ad: ['Zor günler', 'Beklentinin altında', 'Beklendiği gibi', 'Beklentinin üstünde', 'Sezonun sürprizi'] };
@@ -51,11 +51,11 @@ export function beklentiCumlesi(d) {
  
 export function sezonBeklentisi(lig, kurallar) {
   const p = puanKurali(kurallar); if (!p || !lig || !Array.isArray(lig.fikstur)) return null;
-  const T = new Map((lig.takimlar || []).filter(Boolean).map(t => [t.id, t])), hz = new Map(), puan = {};
+  const T = new Map((lig.takimlar || []).filter(Boolean).map(t => [t.id, t])), hz = new Map(), bellek = new Map(), puan = {};
   const hazir = id => { if (!hz.has(id)) hz.set(id, T.has(id) ? macaHazirla(lig, T.get(id), kurallar) : null); return hz.get(id); };
   for (const h of lig.fikstur) for (const m of (Array.isArray(h) ? h : (h && h.maclar)) || []) {
     if (!m) continue; const a = hazir(m.ev), b = hazir(m.dep); if (!a || !b) continue;
-    const o = macOnizleme(a, b, kurallar), sanal = { ev: m.ev, dep: m.dep, istatistik: { evGucBeklenen: o.evGucBeklenen, depGucBeklenen: o.depGucBeklenen } };
+    const o = macOnizleme(a, b, kurallar, bellek), sanal = { ev: m.ev, dep: m.dep, istatistik: { evGucBeklenen: o.evGucBeklenen, depGucBeklenen: o.depGucBeklenen } };
     for (const id of [m.ev, m.dep]) { const x = beklenenPuan(sanal, id, p); if (x !== null) puan[id] = (puan[id] || 0) + x; }
   }
   for (const id in puan) puan[id] = Math.round(puan[id] * 10) / 10;

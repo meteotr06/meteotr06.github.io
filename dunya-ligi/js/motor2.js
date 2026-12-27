@@ -1,10 +1,11 @@
 
 
 
-import { gecKati, GEC_DK } from './oyun-stili.js?v=248282904463604';
-import { planTemizle, siradakiKural } from './mac-plani.js?v=248282904463604';
-import { uretec, tohumla } from './simulasyon.js?v=248282904463604';
-import { egilimCarpani, kafaCarpani } from './oyuncu-egilim.js?v=248282904463604';
+import { gecKati, GEC_DK } from './oyun-stili.js?v=166540622014970';
+import { planTemizle, siradakiKural } from './mac-plani.js?v=166540622014970';
+import { uretec, tohumla } from './simulasyon.js?v=166540622014970';
+import { egilimCarpani, egilimVarMi, kafaCarpani } from './oyuncu-egilim.js?v=166540622014970';
+import { tarzKati } from './oyuncu-tarzi.js?v=166540622014970';
 
 export const BOY = 105, EN = 68;
 
@@ -41,6 +42,22 @@ export const SAYI2 = {
   top: 1.85, topSs: .75,   
 };
 
+
+
+export const KURAL1 = { tarz: 1, calimNit: 1.5, kapNit: 1.2, calimTaban: .0437,
+  
+
+  calimMevki: { KL: .1, STP: .31, SLB: .74, SGB: .74, DOS: .95, OS: .95, OOS: 1.71, SLK: 3.12, SGK: 3.12, SNT: 4.76 },
+  
+
+  ortaAc: .245, xgOrt: .0986, acikKat: .953,
+  
+
+  geriKat: 1.025, ondeKat: .965,
+  
+
+  stilOrt: { pas: .898, orta: 1.375, uzun: 1.146 } };
+
  
 const YERLER = [
   ['altiPas', 0.07, 0.337, 99.6, 104.2, 0, 8],
@@ -73,7 +90,7 @@ const KAPANIS = [['kotuPas', 52], ['kesme', 10], ['kapma', 10.4], ['uzaklastirma
 const DUR = { tac: 16.5, korner: 35, serbest: 21, autVurusu: 29, santra: 45, kart: 20, sakatlik: 70, degisiklik: 60, penalti: 75, ofsayt: 20 };
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
-const yuv = (x, n = 0) => { const k = 10 ** n; return Math.round(x * k) / k; };
+const yuv = (x, n = 0) => { const k = n === 0 ? 1 : n === 1 ? 10 : 10 ** n; return Math.round(x * k) / k; };
 
  
 export const bosIst = () => ({ dk: 0, gol: 0, asist: 0, sut: 0, isabet: 0, xg: 0, xa: 0, anahtarPas: 0, pas: 0, isabetliPas: 0, ileriPas: 0, uzunPas: 0,
@@ -93,19 +110,31 @@ export function tempoCek(tohum, k) {
   return 1;
 }
 
+ 
+const BIR_W = Object.freeze({ kod: null, yer: null, kafa: 1, duran: 1, hava: 1, calim: 1, orta: 1, kenar: 1, dok: 1, uzun: 0, kap: 1, faul: 1, cik: 1 });
+const yerB = new Map();
+function tarzAgirligi(o, yuva) {
+  const k = tarzKati(o, yuva && yuva.ad), w = Object.assign({}, k); if (!k.yer) return w;
+  let y = yerB.get(k.kod); if (!y) { const top = YERLER.reduce((a, z) => a + z[1] * z[2], 0), t2 = YERLER.reduce((a, z, i) => a + z[1] * z[2] * k.yer[i], 0); yerB.set(k.kod, y = k.yer.map(v => v * top / t2)); }
+  w.yer = y; return w;
+}
+ 
+const kartEg = (p, us) => egilimCarpani(p.o, 'kart', us) / (p.w.faul !== 1 && egilimVarMi(p.o) ? p.w.faul : 1);
+
 export function mac2(g) {
-  const S = Object.assign({}, SAYI2, g.sayi || {});
+  const S = Object.assign({}, SAYI2, Number(g.kural) >= 1 ? KURAL1 : null, g.sayi || {}), TZ = Number(S.tarz) > 0;
   const R = uretec(tohumla(String(g.tohum) + '|m2'));
   const gauss = () => Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(6.283185307 * R());
-  const sec = (liste, w) => { let t = 0; const a = liste.map(x => { const v = Math.max(0, w(x)); t += v; return v; }); if (!(t > 0)) return liste[0] || null;
-    let z = R() * t; for (let i = 0; i < liste.length; i++) { z -= a[i]; if (z <= 0) return liste[i]; } return liste[liste.length - 1]; };
+  const secA = [], secP = [];    
+  const sec = (liste, w) => { const n = liste.length; let t = 0; for (let i = 0; i < n; i++) { const v = Math.max(0, w(liste[i])); t += v; secA[i] = v; } if (!(t > 0)) return liste[0] || null;
+    let z = R() * t; for (let i = 0; i < n; i++) { z -= secA[i]; if (z <= 0) return liste[i]; } return liste[n - 1]; };
   const olay = [], olaylar = e => { olay.push(e); return e; };
 
    
   const kur = (t, yon) => {
     const yuva = t.yuvalar || varsayilanYuva(t.onbir);
     const oy = (o, y, basladi) => ({ o, id: o.id, ad: o.ad, m: MEVKI[o.mevki] ? o.mevki : 'OS', yon, yuva: y, basladi, girdi: basladi ? 0 : null, cikti: null, sari: false, atildi: false, sakat: null,
-      ax: kis((100 - y.y) / 100 * BOY * 0.92 + 5, 5, 92), ay: kis(y.x / 100 * EN, 3, 65), ist: bosIst(), isi: new Array(24).fill(0), tx: 0, ty: 0, tn: 0, puan: 0 });
+      ax: kis((100 - y.y) / 100 * BOY * 0.92 + 5, 5, 92), ay: kis(y.x / 100 * EN, 3, 65), ist: bosIst(), isi: new Array(24).fill(0), tx: 0, ty: 0, tn: 0, puan: 0, w: TZ ? tarzAgirligi(o, y) : BIR_W });
     const vy = t.yuvalar && t.yuvalar.some(y => !y) ? varsayilanYuva(t.onbir) : null;    
     const saha = t.onbir.map((o, i) => oy(o, yuva[i] || (vy && vy[i]) || { x: 50, y: 50, ad: o.mevki }, true));
     return { id: t.id, ad: t.ad, yon, saha, hepsi: saha.slice(), yedek: (t.yedek || []).map(o => oy(o, { x: 50, y: 50, ad: o.mevki }, false)), gol: 0, hak: 5, pencere: 3,
@@ -117,6 +146,12 @@ export function mac2(g) {
   if (Number(S.gucYayK) > 0 && Number(S.gucYayK) !== 1 && lam[0] > 0 && lam[1] > 0) { const top = lam[0] + lam[1], H = Number(S.gucYayH) > 0 ? Number(S.gucYayH) : 1, q = H * Math.pow(lam[0] / lam[1] / H, Number(S.gucYayK));     lam[0] = top * q / (1 + q); lam[1] = top / (1 + q); }
   if (Number(S.tempoK) > 0) { const tau = tempoCek(String(g.tohum) + '|tempo', Number(S.tempoK)); lam[0] *= tau; lam[1] *= tau; }    
   const ortG = t => { const l = t.saha.filter(p => p.m !== 'KL'); return l.reduce((s, p) => s + (Number(p.o.orta) || 50), 0) / Math.max(1, l.length); };
+   
+  if (TZ) {
+    const hat = {}, hep = T.flatMap(t => t.saha.concat(t.yedek)); for (const p of hep) { const q = hat[GRUP[p.m]] = hat[GRUP[p.m]] || [0, 0]; q[0] += Number(p.o.defans) || 50; q[1]++; }
+    for (const p of hep) { const h = hat[GRUP[p.m]]; p.nK = Math.pow(kis((Number(p.o.defans) || 50) * h[1] / h[0], .6, 1.6), S.kapNit); p.nC = Math.pow(kis(((Number(p.o.hiz) || 60) + (Number(p.o.hucum) || 50)) / 2, 20, 99) / 60, S.calimNit); p.w.kap *= p.nK; p.w.calim *= p.nC; }
+  }
+  const calimP = p => { if (!TZ) return .046; const t = T[p.yon]; if (t.calimL !== t.saha || t.calimN !== t.saha.length) { let a = 0, b = 0; for (const q of t.saha) { const k = MEVKI[q.m].dok * q.w.dok * S.calimMevki[q.m]; a += k * q.w.calim; b += k; } t.calimL = t.saha; t.calimN = t.saha.length; t.calimO = a > 0 ? a / b : 1; } return Math.min(.35, S.calimTaban * S.calimMevki[p.m] * p.w.calim / t.calimO); };
   let sonTop = [BOY / 2, EN / 2];
   const mutlak = (yon, x, y) => (yon === 0 ? [yuv(x, 1), yuv(y, 1)] : [yuv(BOY - x, 1), yuv(EN - y, 1)]);
 
@@ -149,11 +184,13 @@ export function mac2(g) {
    
   const yakin = (t, x, y, haric, w, savun) => {
     const k = savun ? 0.80 : 1, kay = savun ? (x - 40) * 0.30 : (x - 52) * 0.36;
-    return sec(T[t].saha.filter(p => p !== haric), p => {
-      const px = p.m === 'KL' ? (savun ? 6 : kis(8 + (x - 52) * .15, 5, 22)) : kis(p.ax * k + kay, 3, 103), py = p.ay + (y - 34) * 0.25;
-      const d2 = (px - x) ** 2 / 190 + (py - y) ** 2 / 150;
-      return Math.exp(-d2 / 2) * (w ? w(p) : 1) + 1e-5;
-    });
+     
+    const l = T[t].saha, klx = savun ? 6 : kis(8 + (x - 52) * .15, 5, 22), kayY = (y - 34) * 0.25; let n = 0, tp = 0;
+    for (let i = 0; i < l.length; i++) { const p = l[i]; if (p === haric) continue;
+      const dx = (p.m === 'KL' ? klx : kis(p.ax * k + kay, 3, 103)) - x, dy = p.ay + kayY - y, v = Math.max(0, Math.exp(-(dx * dx / 190 + dy * dy / 150) / 2) * (w ? w(p) : 1) + 1e-5);
+      tp += v; secA[n] = v; secP[n++] = p; }
+    if (!n) return null; if (!(tp > 0)) return secP[0];
+    let z = R() * tp; for (let i = 0; i < n; i++) { z -= secA[i]; if (z <= 0) return secP[i]; } return secP[n - 1];
   };
   const dokun = (p, x, y) => { p.ist.dokunus++; T[p.yon].ist.dokunus++; p.tx += x; p.ty += y; p.tn++; p.isi[kis(Math.floor(x / 105 * 6), 0, 5) * 4 + kis(Math.floor(y / 68 * 4), 0, 3)]++; };
   const art = (p, alan, n = 1) => { p.ist[alan] += n; T[p.yon].ist[alan] += n; };
@@ -164,13 +201,13 @@ export function mac2(g) {
     const ad = [0, 0, 0]; for (let i = 0; i < n; i++) ad[i < 3 ? i : Math.floor(R() * 3)]++; return w.map((d, i) => ({ d, n: ad[i], yapildi: false })); });
   const cikar = (t, p, q, neden) => {
     const tk = T[t]; p.cikti = dkHam(); tk.saha = tk.saha.filter(x => x !== p);
-    if (q) { q.girdi = dkHam(); q.yuva = p.yuva; q.ax = p.ax; q.ay = p.ay; tk.saha.push(q); tk.hepsi.push(q); tk.yedek = tk.yedek.filter(x => x !== q); tk.hak--; }
+    if (q) { q.girdi = dkHam(); q.yuva = p.yuva; q.ax = p.ax; q.ay = p.ay; if (TZ) { q.w = tarzAgirligi(q.o, q.yuva); q.w.kap *= q.nK; q.w.calim *= q.nC; }   tk.saha.push(q); tk.hepsi.push(q); tk.yedek = tk.yedek.filter(x => x !== q); tk.hak--; }
     if (g.etki && q && neden !== 'emir') g.etki(t, p.id, q.id, 0);    
     yaz('degisiklik', q || p, { giren: q ? q.ad : null, girenId: q ? q.id : null, cikan: p.ad, cikanId: p.id, neden, takim: tk.id }); say.deg[yari]++;
   };
    
   const mp = [g.plan && g.plan.ev, g.plan && g.plan.dep].map(planTemizle), mpD = mp.map(() => ({ calisti: [], sonDk: -99 })), mental = ['dengeli', 'dengeli'], mpR = [[], []];
-  const stl = [g.stil && g.stil[0], g.stil && g.stil[1]], pasK = stl.map(x => (x ? x.pas : 1)), ortaK = stl.map(x => (x ? x.orta : 1)), uzunK = stl.map(x => (x ? x.uzun : 1)), enK = stl.map(x => (x ? x.en : 1)), gecK = stl.map(x => (x && x.gecYed ? gecKati(x.gecYed) : null));    
+  const stl = [g.stil && g.stil[0], g.stil && g.stil[1]], stO = TZ ? S.stilOrt : { pas: 1, orta: 1, uzun: 1 }, pasK = stl.map(x => (x ? x.pas / stO.pas : 1)), ortaK = stl.map(x => (x ? x.orta / stO.orta : 1)), uzunK = stl.map(x => (x ? x.uzun / stO.uzun : 1)), enK = stl.map(x => (x ? x.en : 1)), gecK = stl.map(x => (x && x.gecYed ? gecKati(x.gecYed) : null));    
   const menKat = t => (mental[t] === 'hucum' ? S.planHucumKendi : mental[t] === 'savunma' ? S.planSavKendi : 1) * (mental[1 - t] === 'hucum' ? S.planHucumRakip : mental[1 - t] === 'savunma' ? S.planSavRakip : 1);
   const enZayif = l => l.slice().sort((a, b) => (Number(a.o.reyting) || 0) - (Number(b.o.reyting) || 0) || (String(a.id) < String(b.id) ? -1 : 1))[0] || null;
   const planCikan = (t, k) => { const l = T[t].saha.filter(p => p.m !== 'KL' && !p.atildi); if (k.cikanId) return T[t].saha.find(p => p.id === k.cikanId) || null; const gq = k.girenId && T[t].yedek.find(q => q.id === k.girenId), gr = k.cikanGrup || (gq && GRUP[gq.m]); return enZayif((gr ? l.filter(p => GRUP[p.m] === gr) : l).filter(p => p.girdi === 0)); };
@@ -218,7 +255,7 @@ export function mac2(g) {
       w.yapildi = true; T[t].pencere--;
       let oldu = 0;
       for (let i = 0; i < w.n && T[t].hak > 0; i++) {
-        const p = sec(T[t].saha.filter(x => x.girdi === 0 && !x.atildi), x => MEVKI[x.m].cik * (T[t].yedek.some(q => GRUP[q.m] === GRUP[x.m]) ? 1 : .42) * (x.sari ? 1.35 : 1) * (1.6 - kis((Number(x.o.reyting) || 60) / 100, .3, 1)));
+        const p = sec(T[t].saha.filter(x => x.girdi === 0 && !x.atildi), x => MEVKI[x.m].cik * x.w.cik * (T[t].yedek.some(q => GRUP[q.m] === GRUP[x.m]) ? 1 : .42) * (x.sari ? 1.35 : 1) * (1.6 - kis((Number(x.o.reyting) || 60) / 100, .3, 1)));
         if (!p || !MEVKI[p.m].cik) break; const q = yedekBul(t, p); if (!q) break;
         const fark = T[t].gol - T[1 - t].gol;
         cikar(t, p, q, p.sari && R() < .25 ? 'kartli' : fark < 0 && GRUP[q.m] === 'FOR' ? 'hucum' : fark > 0 && GRUP[q.m] !== 'FOR' ? 'skoru koru' : 'taze guc'); oldu++;
@@ -259,8 +296,8 @@ export function mac2(g) {
     
 
     const egK = S.egilimKart ?? S.gercekEgilim; let egR = 1;
-    if (egK > 0) { let sw = 0, sc = 0; for (const q of T[0].saha.concat(T[1].saha)) { if (q.m === 'KL') continue; const w = MEVKI[q.m].faul || 0; sw += w; sc += w * egilimCarpani(q.o, 'kart', egK); }
-      egR = egilimCarpani(yapan.o, 'kart', egK) / (sw > 0 && sc > 0 ? sc / sw : 1); const pe = pk * egR, carp = kartBirik0 > 0 ? pk / kartBirik0 : 0;
+    if (egK > 0) { let sw = 0, sc = 0; for (const q of T[0].saha.concat(T[1].saha)) { if (q.m === 'KL') continue; const w = (MEVKI[q.m].faul || 0) * q.w.faul; sw += w; sc += w * kartEg(q, egK); }
+      egR = kartEg(yapan, egK) / (sw > 0 && sc > 0 ? sc / sw : 1); const pe = pk * egR, carp = kartBirik0 > 0 ? pk / kartBirik0 : 0;
       if (pe > 1 && carp > 0) kartBirik += (pe - 1) / carp; }
     if (R() < pk * egR) {
       const ag = p => (S.kartMevki ? Number(S.kartMevki[p.m === 'OOS' ? 'OS' : GRUP[p.m]]) || 0 : MEVKI[p.m].kart) * (p.sari ? .5 : 1);
@@ -298,7 +335,7 @@ export function mac2(g) {
     if (asist && cins !== 'penalti') { art(asist, 'anahtarPas'); asist.ist.xa += xg; T[t].ist.xa += xg; }
     const [a, b] = mutlak(t, x, y); let e; sonTop = [a, b];
     const kendi = son === 'gol' && cins !== 'penalti' && R() < S.kendiKalesine;
-    if (son === 'blok') { blokcu = yakin(1 - t, BOY - x + 3, EN - y, null, q => MEVKI[q.m].kap + .2, true); art(blokcu, 'blok'); }
+    if (son === 'blok') { blokcu = yakin(1 - t, BOY - x + 3, EN - y, null, q => MEVKI[q.m].kap * q.w.kap + .2, true); art(blokcu, 'blok'); }
     if (son === 'kurtaris' && kl) art(kl, 'kurtaris');
     dokun(p, x, y);
     e = yaz('sut', p, { x: a, y: b, xg: yuv(px0(), 3), sonuc: son, cins, vucut: kafa ? 'kafa' : 'ayak', asistId: asist ? asist.id : null, digerId: son === 'blok' ? blokcu.id : son === 'kurtaris' && kl ? kl.id : null });
@@ -316,7 +353,7 @@ export function mac2(g) {
     const A = T[t], B = T[1 - t]; A.hucum++;
     let x = kis(bas.x, 1, 104), y = kis(bas.y, 1, 67);
     { const m0 = mutlak(t, x, y), uz = Math.hypot(m0[0] - sonTop[0], m0[1] - sonTop[1]); if (bas.tur === 'kazanma' || bas.tur === 'kaleci') { ilerle(uz / 15 + .25); if (bitti()) return null; } sonTop = m0; }
-    let p = bas.kisi && A.saha.includes(bas.kisi) ? bas.kisi : bas.tur === 'autVurusu' || bas.tur === 'kaleci' ? KL(t) : bas.tur === 'korner' || bas.tur === 'serbest' ? sec(A.saha.filter(q => q.m !== 'KL'), q => Math.pow(Number(q.o.orta) || 40, 3)) : yakin(t, x, y, null, q => MEVKI[q.m].dok);
+    let p = bas.kisi && A.saha.includes(bas.kisi) ? bas.kisi : bas.tur === 'autVurusu' || bas.tur === 'kaleci' ? KL(t) : bas.tur === 'korner' || bas.tur === 'serbest' ? sec(A.saha.filter(q => q.m !== 'KL'), q => Math.pow(Number(q.o.orta) || 40, 3)) : yakin(t, x, y, null, q => MEVKI[q.m].dok * q.w.dok);
     if (!p) return { t: 1 - t, tur: 'kazanma', x: BOY - x, y: EN - y };
     dokun(p, x, y);
     const w = bas.tur === 'korner' ? 4.2 : bas.tur === 'serbest' ? (x > 72 ? 2.2 : .9) : bas.tur === 'tac' ? (x > 80 ? 1.3 : .8) : x > 70 ? 1.9 : x > 45 ? 1.15 : .8;
@@ -329,7 +366,7 @@ export function mac2(g) {
     const penP = kis(pay * penPay / S.penaltiXg * (x > 30 ? 1.25 : 0), 0, .3);
     if (x > 30 && R() < penP) {
       const x2 = 94, y2 = kis(34 + gauss() * 8, 15, 53); ilerle(6 + R() * 8);
-      const q = yakin(t, x2, y2, null, z => MEVKI[z.m].sut + .1), d = yakin(1 - t, BOY - x2, EN - y2, null, z => MEVKI[z.m].faul, true);
+      const q = yakin(t, x2, y2, null, z => MEVKI[z.m].sut + .1), d = yakin(1 - t, BOY - x2, EN - y2, null, z => MEVKI[z.m].faul * z.w.faul, true);
       if (q !== p) pasYaz(p, q, x, y, x2, y2, true, 'ara'); dokun(q, x2, y2); faul(d, q, BOY - x2, EN - y2); yaz('penalti', q, { digerId: d.id }); dur(DUR.penalti);
       const at = sec(A.saha.filter(z => z.m !== 'KL'), z => Math.pow(Number(z.o.hucum) || 30, 6)); if (!at) return { t: 1 - t, tur: 'kazanma', x: 20, y: 34 };
       const s = sutCek(t, at, null, 94, 34, S.penaltiXg, 'penalti', false); if (s !== 'gol') at.ist.penaltiKacan++, A.ist.penaltiKacan++;
@@ -340,10 +377,10 @@ export function mac2(g) {
      
     if (p.m === 'KL' && (bas.tur === 'autVurusu' || bas.tur === 'kaleci') && A.saha.length > 1) {
       const uzunMu = R() < S.klUzun * uzunK[t], kx = uzunMu ? kis(52 + gauss() * 9, 38, 80) : kis(14 + R() * 16, 8, 32), ky = uzunMu ? kis(34 + gauss() * 15, 4, 64) : kis(34 + (R() < .5 ? -1 : 1) * (8 + R() * 20), 4, 64);
-      const iyi = sutVar || !uzunMu || R() < S.klUzunIyi, q = yakin(t, kx, ky, p, z => MEVKI[z.m].dok * (uzunMu && z.m === 'SNT' ? 3 : 1));
+      const iyi = sutVar || !uzunMu || R() < S.klUzunIyi, q = yakin(t, kx, ky, p, z => MEVKI[z.m].dok * (uzunMu ? z.w.hava : z.w.dok) * (uzunMu && z.m === 'SNT' ? 3 : 1));
       ilerle(sure(Math.hypot(kx - x, ky - y))); if (bitti()) return null;
       if (!iyi) {
-        pasYaz(p, null, x, y, kx, ky, false, 'uzun'); const d0 = yakin(1 - t, BOY - kx, EN - ky, null, z => MEVKI[z.m].kap + .15, true); const mm = mutlak(t, kx, ky);
+        pasYaz(p, null, x, y, kx, ky, false, 'uzun'); const d0 = yakin(1 - t, BOY - kx, EN - ky, null, z => MEVKI[z.m].kap * z.w.kap + .15, true); const mm = mutlak(t, kx, ky);
         if (R() < .55) { art(d0, 'hava'); art(d0, 'havaKazan'); if (q) art(q, 'hava'); yaz('hava', d0, { digerId: q && q.id, x: mm[0], y: mm[1] }); dokun(d0, BOY - kx, EN - ky); return { t: 1 - t, tur: 'kazanma', x: BOY - kx, y: EN - ky, kisi: d0 }; }
         art(d0, 'kesme'); yaz('kesme', d0, { x: mm[0], y: mm[1] }); dokun(d0, BOY - kx, EN - ky); return { t: 1 - t, tur: 'kazanma', x: BOY - kx, y: EN - ky, kisi: d0 };
       }
@@ -353,12 +390,21 @@ export function mac2(g) {
     }
     const oran = kis(Math.pow(ortG(A) / Math.max(20, ortG(B)), 1.1), .55, 1.8);
     let n = Math.floor(-Math.log(1 - R()) * (S.hucumPas * oran * pasK[t] + .18)); if (bas.tur === 'korner') n = Math.min(n, 1); n = Math.min(n, 18);
-    let hx, hy, yer = null, kafa = false, atan = null, kapan = null;
+    let hx, hy, yer = null, kafa = false, atan = null, kapan = null, duz = 1;
     if (sutVar) {
       yer = sec(YERLER, z => z[1] * (bas.tur === 'korner' && z[3] < 88 ? S.kornerDis : 1)); hx = yer[3] + R() * (yer[4] - yer[3]); const s2 = R() < .5 ? -1 : 1; hy = 34 + s2 * (yer[5] + R() * (yer[6] - yer[5]));
       kafa = hx > 92 && R() < S.kafaKutu * (bas.tur === 'korner' ? 3 : bas.tur === 'serbest' ? 2 : 1);
       n = Math.max(n, bas.tur === 'kazanma' && x > 60 ? 0 : 1);
-      atan = sec(A.saha.filter(q => q.m !== 'KL'), q => egilimCarpani(q.o, 'gol', S.egilimGol ?? S.gercekEgilim) * (kafa ? kafaCarpani(q.o, S.kafaBoy) : 1) * MEVKI[q.m].sut * (kafa && q.m === 'STP' ? S.kafaStp : 1) * Math.pow(Math.max(1, Number(q.o.hucum) || 1) / 60, S.sutUs) * (yer[0] === 'uzak' && GRUP[q.m] === 'OS' ? 1.8 : 1));
+      const sutPay = q => egilimCarpani(q.o, 'gol', S.egilimGol ?? S.gercekEgilim) * (kafa ? kafaCarpani(q.o, S.kafaBoy) : 1) * MEVKI[q.m].sut * (kafa && q.m === 'STP' ? S.kafaStp : 1) * Math.pow(Math.max(1, Number(q.o.hucum) || 1) / 60, S.sutUs) * (yer[0] === 'uzak' && GRUP[q.m] === 'OS' ? 1.8 : 1);
+      const saha = A.saha.filter(q => q.m !== 'KL');
+      if (!TZ) atan = sec(saha, sutPay);
+      else {
+        
+
+        const yi = YERLER.indexOf(yer), dT = bas.tur === 'korner' || bas.tur === 'serbest', kl = KL(1 - t), klH = Number(kl && kl.o.kaleci) || 40; let a0 = 0, a1 = 0, b0 = 0, b1 = 0;
+        atan = sec(saha, q => { const v = Math.max(0, sutPay(q)), u = v * (q.w.yer ? q.w.yer[yi] : 1) * (kafa ? q.w.kafa : 1) * (dT ? q.w.duran : 1), f = kis(1 + ((Number(q.o.hucum) || 55) - klH) / S.kaleciEtkisi, .44, 1.62); a0 += v; a1 += v * f; b0 += u; b1 += u * f; return u; });
+        if (a0 > 0 && b1 > 0) duz = kis((a1 / a0) / (b1 / b0), .85, 1.18);
+      }
        
       if (n === 1 && (p.m === 'STP' || p.m === 'KL') && bas.tur !== 'korner' && bas.tur !== 'serbest' && R() < S.yaraticiAra) n = 2;
       if (!atan) return { t: 1 - t, tur: 'kazanma', x: 30, y: 34 };
@@ -380,22 +426,23 @@ export function mac2(g) {
       const k = i / (n + (sutVar ? 0 : 1)), sonPas = sutVar && i === n;
        
       const geri = !sonPas && n >= 3 && i < n && k < .75 && R() < S.geriPas ? 6 + R() * 16 : 0;
-      const ac = !sonPas && x > 80 && Math.abs(y - 34) > 19 && R() < S.ortaAc * ortaK[t];    
-      const nx = sonPas ? hx : ac ? kis(95 + gauss() * 3, 88.6, 103) : kis(x0 + (hx - x0) * Math.pow(k, S.ilerleUs) - geri + gauss() * 6, 2, 103), ny = sonPas ? hy : ac ? kis(34 + gauss() * 6, 19, 49) : kis(y0 + (hy - y0) * k + gauss() * 11 * enK[t], 2, 66);
+      const ac = !sonPas && x > 80 && Math.abs(y - 34) > 19 && R() < S.ortaAc * ortaK[t] * p.w.orta;    
+      const uzT = !sonPas && !ac && p.w.uzun > 0 && x > 18 && x < 66 && R() < p.w.uzun;    
+      const nx = sonPas ? hx : uzT ? kis(x + 16 + R() * 16, 2, 96) : ac ? kis(95 + gauss() * 3, 88.6, 103) : kis(x0 + (hx - x0) * Math.pow(k, S.ilerleUs) - geri + gauss() * 6, 2, 103), ny = sonPas ? hy : uzT ? (y < 34 ? kis(y + 27 + R() * 12, 8, 62) : kis(y - 27 - R() * 12, 6, 60)) : ac ? kis(34 + gauss() * 6, 19, 49) : kis(y0 + (hy - y0) * k + gauss() * 11 * enK[t], 2, 66);
       const kenar = nx > 74 && Math.abs(ny - 34) > 17;    
-      const q = sonPas ? atan : yakin(t, nx, ny, p, z => (sutVar && i === n - 1 && z !== atan ? YARATICI[z.m] * Math.pow((Number(z.o.orta) || 50) / 60, 2) * egilimCarpani(z.o, 'asist', S.egilimAsist ?? S.gercekEgilim) : MEVKI[z.m].dok) * (.4 + (Number(z.o.orta) || 50) / 90) * (kenar ? (z.m === 'SLB' || z.m === 'SGB' ? S.bekKenar : z.m === 'SNT' ? S.sntKenar : 1) : 1));
+      const q = sonPas ? atan : yakin(t, nx, ny, p, z => (sutVar && i === n - 1 && z !== atan ? YARATICI[z.m] * Math.pow((Number(z.o.orta) || 50) / 60, 2) * egilimCarpani(z.o, 'asist', S.egilimAsist ?? S.gercekEgilim) : MEVKI[z.m].dok * z.w.dok) * (.4 + (Number(z.o.orta) || 50) / 90) * (kenar ? (z.m === 'SLB' || z.m === 'SGB' ? S.bekKenar : z.m === 'SNT' ? S.sntKenar : 1) * z.w.kenar : 1));
       ilerle(q && q !== p ? sure(Math.hypot(nx - x, ny - y)) : Math.max(sure(4), Math.hypot(nx - x, ny - y) / 6.5)); if (bitti()) return null;    
       if (q === p || !q) { x = nx; y = ny; continue; }
       const ortaMi = x > 80 && Math.abs(y - 34) > 19 && nx > 88 && Math.abs(ny - 34) < 16;
       if (ortaMi && !sutVar && R() > .10) {             
-        const df = yakin(1 - t, BOY - nx, EN - ny, null, z => MEVKI[z.m].kap + .15, true); pasYaz(p, null, x, y, nx, ny, false, 'orta');
+        const df = yakin(1 - t, BOY - nx, EN - ny, null, z => MEVKI[z.m].kap * z.w.kap + .15, true); pasYaz(p, null, x, y, nx, ny, false, 'orta');
         if (R() < .05) { kornerOldu(A); dur(DUR.korner); return { t, tur: 'korner', x: 104, y: ny < 34 ? 1 : 67 }; }
         art(df, 'uzaklastirma'); const mm = mutlak(t, nx, ny); yaz('uzaklastirma', df, { x: mm[0], y: mm[1] }); return R() < .4 ? { t, tur: 'kazanma', x: kis(nx - 20 - R() * 14, 20, 85), y: kis(ny + gauss() * 14, 3, 65) } : { t: 1 - t, tur: 'kazanma', x: BOY - kis(nx - 16, 8, 90), y: EN - ny };
       }
       pasYaz(p, q, x, y, nx, ny, true, 'kisa'); dokun(q, nx, ny);
       if (Math.hypot(nx - x, ny - y) > 28 && R() < S.havaUzun) { const rk = yakin(1 - t, BOY - nx, EN - ny, null, z => (GRUP[z.m] === 'DEF' ? 2 : .6), true); art(q, 'hava'); art(q, 'havaKazan'); art(rk, 'hava'); const mm = mutlak(t, nx, ny); yaz('hava', q, { digerId: rk.id, x: mm[0], y: mm[1] }); }
       onceki = p; p = q; x = nx; y = ny;
-      if (!sutVar && !sonPas && R() < .046) { const d = yakin(1 - t, BOY - x, EN - y, null, z => MEVKI[z.m].kap + .05, true), iyi = R() < kis(.555 + (Number(p.o.hucum) || 50) / 500 - (Number(d.o.defans) || 50) / 420, .25, .8);
+      if (!sutVar && !sonPas && R() < calimP(p)) { const d = yakin(1 - t, BOY - x, EN - y, null, z => MEVKI[z.m].kap * z.w.kap + .05, true), iyi = R() < kis(.555 + (Number(p.o.hucum) || 50) / 500 - (Number(d.o.defans) || 50) / 420, .25, .8);
         art(p, 'calim'); const [a, b] = mutlak(t, x, y); yaz('calim', p, { digerId: d.id, x: a, y: b, iyi: iyi ? 1 : 0 });
         if (iyi) { art(p, 'basariliCalim'); x = kis(x + 4 + R() * 6, 2, 103); ilerle(1.4); dokun(p, x, y); } else { ilerle(1); art(p, 'topKaybi'); art(d, 'kapma'); yaz('kapma', d, { digerId: p.id, x: mutlak(t, x, y)[0], y: mutlak(t, x, y)[1] }); if (sutVar) A.birik += S.xgOrt * xgk; return { t: 1 - t, tur: 'kazanma', x: BOY - x, y: EN - y, kisi: d }; } }
     }
@@ -405,7 +452,7 @@ export function mac2(g) {
       const duranTop = bas.tur === 'korner' || (bas.tur === 'serbest' && n <= 2);
       const cins = bas.tur === 'korner' ? 'korner' : duranTop ? 'serbest' : bas.tur === 'kazanma' && n <= 2 && bas.x < 40 && hx - bas.x > 53 && R() < S.kontraPay ? 'kontra' : 'acik';
       const asist = onceki && onceki !== atan && R() < (onceki.m === 'STP' || onceki.m === 'KL' ? S.asistStp : S.asistSay) ? onceki : null;    
-      const s = sutCek(t, atan, asist, hx, hy, kis(yerXg(yer) * (cins === 'kontra' ? S.kontraKat : cins === 'acik' ? S.acikKat : 1) * xgk * Math.exp(gauss() * .45 - .10125), .006, .8), cins, kafa);
+      const s = sutCek(t, atan, asist, hx, hy, kis(yerXg(yer) * (cins === 'kontra' ? S.kontraKat : cins === 'acik' ? S.acikKat : 1) * xgk * duz * Math.exp(gauss() * .45 - .10125), .006, .8), cins, kafa);
       if (s === 'gol') { dur(DUR.santra); return { t: 1 - t, tur: 'santra', x: 52.5, y: 34 }; }
       ilerle(2 + R() * 3);
       if (s === 'blok') { const z = R(); if (z < .28) { kornerOldu(A); dur(DUR.korner); return { t, tur: 'korner', x: 104, y: hy < 34 ? 1 : 67 }; } return z < .5 ? { t, tur: 'kazanma', x: kis(hx - 8 - R() * 10, 60, 98), y: kis(hy + gauss() * 10, 3, 65) } : { t: 1 - t, tur: 'kazanma', x: 14 + R() * 12, y: EN - hy }; }
@@ -414,7 +461,7 @@ export function mac2(g) {
     }
      
     { const uz = Math.hypot(hx - x, hy - y); if (uz > 46) { hx = x + (hx - x) * 46 / uz; hy = y + (hy - y) * 46 / uz; } }
-    const d = () => yakin(1 - t, BOY - hx, EN - hy, null, z => MEVKI[z.m].kap + .15, true);
+    const d = () => yakin(1 - t, BOY - hx, EN - hy, null, z => MEVKI[z.m].kap * z.w.kap + .15, true);
     const donus = (tur, kisi, ox = hx, oy = hy) => ({ t: 1 - t, tur, x: BOY - ox, y: EN - oy, kisi });
     const kotu = cins => pasYaz(p, null, x, y, hx, hy, false, cins);
     const yer2 = () => { const m = mutlak(t, hx, hy); return { x: m[0], y: m[1] }; };
@@ -422,11 +469,11 @@ export function mac2(g) {
       case 'kesme': { kotu('kisa'); const q = d(); art(q, 'kesme'); dokun(q, BOY - hx, EN - hy); yaz('kesme', q, yer2()); return donus('kazanma', q); }
       case 'kapma': { const q = d(); art(p, 'topKaybi'); art(q, 'kapma'); yaz('kapma', q, Object.assign({ digerId: p.id }, yer2())); sakatlikBak(t, p, true); return donus('kazanma', q); }
       case 'uzaklastirma': { if (bas.tur === 'korner' || R() < .55) kotu('orta'); else { art(p, 'topKaybi'); yaz('topKaybi', p, yer2()); } const q = d(); art(q, 'uzaklastirma'); yaz('uzaklastirma', q, yer2()); return R() < .38 ? { t, tur: 'kazanma', x: kis(hx - 22 - R() * 15, 20, 85), y: kis(hy + gauss() * 14, 3, 65) } : donus('kazanma', null, kis(hx - 18, 8, 90)); }
-      case 'havaKaybi': { kotu('uzun'); const q = d(), r = yakin(t, hx, hy, p, z => (z.m === 'SNT' ? 2.5 : 1)); art(q, 'hava'); art(q, 'havaKazan'); if (r) art(r, 'hava'); yaz('hava', q, Object.assign({ digerId: r && r.id }, yer2())); return donus('kazanma', q); }
+      case 'havaKaybi': { kotu('uzun'); const q = d(), r = yakin(t, hx, hy, p, z => (z.m === 'SNT' ? 2.5 : 1) * z.w.hava); art(q, 'hava'); art(q, 'havaKazan'); if (r) art(r, 'hava'); yaz('hava', q, Object.assign({ digerId: r && r.id }, yer2())); return donus('kazanma', q); }
       case 'tacRakip': kotu('kisa'); B.tac++; dur(DUR.tac); return donus('tac');
       case 'tacBizim': A.tac++; art(p, 'topKaybi', 0); dur(DUR.tac); return { t, tur: 'tac', x: hx, y: hy };
       case 'autVurusu': kotu('uzun'); B.autVurusu++; dur(DUR.autVurusu); return { t: 1 - t, tur: 'autVurusu', x: 6, y: 34 };
-      case 'faulKazan': { const q = yakin(1 - t, BOY - x, EN - y, null, z => MEVKI[z.m].faul, true); faul(q, p, BOY - x, EN - y); if (bitti()) return null; A.serbest++; dur(DUR.serbest); return { t, tur: 'serbest', x, y }; }
+      case 'faulKazan': { const q = yakin(1 - t, BOY - x, EN - y, null, z => MEVKI[z.m].faul * z.w.faul, true); faul(q, p, BOY - x, EN - y); if (bitti()) return null; A.serbest++; dur(DUR.serbest); return { t, tur: 'serbest', x, y }; }
       case 'faulYap': { const q = yakin(1 - t, BOY - x, EN - y, null, null, true); faul(p, q, x, y); B.serbest++; dur(DUR.serbest); return donus('serbest', null, x, y); }
       case 'ofsayt': { const q = yakin(t, hx, hy, p, z => MEVKI[z.m].sut + .05) || p; pasYaz(p, q, x, y, hx, hy, false, 'ara'); art(q, 'ofsayt'); yaz('ofsayt', q, yer2()); dur(DUR.ofsayt); return donus('serbest'); }
       case 'korner': { kotu('orta'); kornerOldu(A); dur(DUR.korner); return { t, tur: 'korner', x: 104, y: hy < 34 ? 1 : 67 }; }
@@ -444,7 +491,7 @@ export function mac2(g) {
   for (yari = 1; yari <= 2; yari++) {
     saat = 0; let bas = { t: yari - 1, tur: 'santra', x: 52.5, y: 34 }; yaz(yari === 1 ? 'basla' : 'ikinciYari', null);
     emirBak();
-    if (yari === 2) { for (let t = 0; t < 2; t++) if (oto[t] && R() < .22 && T[t].hak > 0) { const p = sec(T[t].saha, x => MEVKI[x.m].cik); const q = p && yedekBul(t, p); if (q) cikar(t, p, q, 'devre arasi'); } }
+    if (yari === 2) { for (let t = 0; t < 2; t++) if (oto[t] && R() < .22 && T[t].hak > 0) { const p = sec(T[t].saha, x => MEVKI[x.m].cik * x.w.cik); const q = p && yedekBul(t, p); if (q) cikar(t, p, q, 'devre arasi'); } }
     let g2 = 0;
     while (g2++ < 2000) {
       if (saat >= 45 * 60 && !uzatildi[yari]) uzatmaYaz();
@@ -508,12 +555,12 @@ export function baskiEgrisi(m) {
 export function kazanmaEgrisi(m, S = SAYI2) {
   const out = []; const gol = m.olaylar.filter(e => e.tur === 'gol').map(e => ({ d: e.yari === 1 ? Math.min(45, e.sn / 60) : 45 + e.sn / 60, t: e.takim === m.ev ? 0 : 1 })), kr = m.olaylar.filter(e => e.tur === 'kirmizi').map(e => ({ d: e.yari === 1 ? Math.min(45, e.sn / 60) : 45 + e.sn / 60, t: e.takim === m.ev ? 0 : 1 }));
   for (const x of gol) x.d = Math.min(x.d, 90 + m.uzatma[1]); for (const x of kr) x.d = Math.min(x.d, 90 + m.uzatma[1]);    
-  const poi = (l, k) => { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; }; const son = 90 + m.uzatma[1];
+  const poi = l => { let p = Math.exp(-l); const o = [p]; for (let i = 1; i < 9; i++) o.push(p *= l / i); return o; }; const son = 90 + m.uzatma[1];
   for (let d = 0; d <= son; d++) {
     const s = [0, 1].map(t => gol.filter(x => x.t === t && x.d <= d).length), k = [0, 1].map(t => kr.filter(x => x.t === t && x.d <= d).length), kalan = Math.max(0, (son - d) / 90);
     const c = t => { const net = k[t] - k[1 - t]; return net > 0 ? Math.pow(S.kirmiziGolKati, net) : net < 0 ? Math.pow(S.kirmiziRakipGolKati, -net) : 1; };
-    const LM = m.lamdaGuc || m.lamda, L = [0, 1].map(t => LM[t] * kalan * (1 + .18 * (d / 90)) * c(t)); let w = 0, b = 0, y = 0;
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const p = poi(L[0], i) * poi(L[1], j), f = s[0] + i - s[1] - j; if (f > 0) w += p; else if (f < 0) y += p; else b += p; }
+    const LM = m.lamdaGuc || m.lamda, L = [0, 1].map(t => LM[t] * kalan * (1 + .18 * (d / 90)) * c(t)); const P = L.map(poi); let w = 0, b = 0, y = 0;
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) { const p = P[0][i] * P[1][j], f = s[0] + i - s[1] - j; if (f > 0) w += p; else if (f < 0) y += p; else b += p; }
     const t = w + b + y, W = yuv(w / t * 100), Y = yuv(y / t * 100); out.push([W, 100 - W - Y, Y]);    
   } return out;
 }

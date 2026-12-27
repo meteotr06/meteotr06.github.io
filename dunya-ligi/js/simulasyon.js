@@ -3,9 +3,9 @@
  
  
 
-import { mevkiGrubu } from './veri.js?v=248282904463604';
-import { uyumuUygula } from './uyum.js?v=248282904463604';
-import { karakter } from './kisilik.js?v=248282904463604';    
+import { mevkiGrubu } from './veri.js?v=166540622014970';
+import { uyumuUygula } from './uyum.js?v=166540622014970';
+import { karakter } from './kisilik.js?v=166540622014970';    
 
  
 export function uretec(tohum) {
@@ -180,11 +180,10 @@ export function gucBeklenenHesapla(evG, depG, kurallar, ham) {
 }
 
  
-export function macOnizleme(evTakim, depTakim, kurallar) {
+export function macOnizleme(evTakim, depTakim, kurallar, bellek) {
   const s = kurallar.simulasyon;
-  const evSecilen = onbirSec(evTakim, kurallar), depSecilen = onbirSec(depTakim, kurallar);
-  const evOnbir = uyumuUygula(evSecilen, kurallar, undefined, evTakim._ogrenme);
-  const depOnbir = uyumuUygula(depSecilen, kurallar, undefined, depTakim._ogrenme);
+  const diz = t => { let x = bellek && bellek.get(t); if (!x) { const sc = onbirSec(t, kurallar); x = [sc, uyumuUygula(sc, kurallar, undefined, t._ogrenme)]; if (bellek) bellek.set(t, x); } return x; };
+  const [evSecilen, evOnbir] = diz(evTakim), [depSecilen, depOnbir] = diz(depTakim);
   const gerekli = (kurallar.kadro || {}).ilkOnbir || 11;
   const evG = takimGucu(evOnbir, s, gerekli), depG = takimGucu(depOnbir, s, gerekli);
   evG.hamOrt = hamReytingOrtalama(evSecilen); depG.hamOrt = hamReytingOrtalama(depSecilen);    
@@ -492,7 +491,7 @@ export async function simulasyonSinamasi(kurallar) {
 
   let kur = kurallar || null;
   if (!kur) {
-    try { kur = JSON.parse(JSON.stringify((await import('./kurallar.js?v=248282904463604')).VARSAYILAN_KURALLAR)); }
+    try { kur = JSON.parse(JSON.stringify((await import('./kurallar.js?v=166540622014970')).VARSAYILAN_KURALLAR)); }
     catch (e) { kur = null; }
   }
   if (!kur || !kur.simulasyon) {

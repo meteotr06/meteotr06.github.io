@@ -4,10 +4,13 @@ const MEVKI = { KL: 'Kaleci', SLB: 'Sol bek', STP: 'Stoper', SGB: 'Sağ bek', DO
 const buyuk = (s) => s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1), kucuk = (s) => s.charAt(0).toLocaleLowerCase('tr-TR') + s.slice(1);
 
 const BB = '\u00A0';  
+const rakamda = () => { const C = globalThis.C; return !!(C && C.paraRakam && C.paraRakam()); }, lira = (v) => `${Math.round(v * 1e6).toLocaleString('tr-TR')}${BB}₺`;
  
-export const para = (t) => String(t == null ? '' : t).replace(/([−+-]?)(\d+(?:\.\d{3})*)(?:,(\d+))?\s?₺M/g, (_, is, tam, ond) => {
-  const v = Number(tam.replace(/\./g, '') + '.' + (ond || '0')), k = (ond || '').replace(/0+$/, ''); if (!v) return `0${BB}₺`;
-  return is.replace('-', '−') + (v < 1 ? `${String(Math.round(v * 1e5) / 100).replace('.', ',')}${BB}bin${BB}₺` : `${tam}${k ? ',' + k : ''}${BB}milyon${BB}₺`);
+export const paraSayi = (n) => { const v = Number(n) || 0, m = Math.abs(v), is = v < 0 && Math.round(m * 1000) ? '−' : ''; return is + (rakamda() ? lira(m) : para(`${m.toFixed(m >= 10 ? 1 : m >= 1 ? 2 : 3).replace('.', ',')} ₺M`)); };
+ 
+export const para = (t) => String(t == null ? '' : t).replace(/(\d+) bin ₺/g, (y, n) => (rakamda() ? lira(n / 1000) : y)).replace(/([−+-]?)(\d+(?:\.\d{3})*)(?:,(\d+))?\s?₺M/g, (_, is, tam, ond) => {
+  const v = Number(tam.replace(/\./g, '') + '.' + (ond || '0')), k0 = (ond || '').length > 2 && v >= 1 ? v.toFixed(v >= 10 ? 1 : 2).split('.') : null, k = (k0 ? k0[1] : ond || '').replace(/0+$/, ''), T = k0 ? k0[0] : tam; if (!v) return `0${BB}₺`; if (rakamda() && (!ond || ond.length > 2)) return is.replace('-', '−') + lira(v);
+  return is.replace('-', '−') + (v < 1 ? `${String(Math.round(v * 1e5) / 100).replace('.', ',')}${BB}bin${BB}₺` : `${T}${k ? ',' + k : ''}${BB}milyon${BB}₺`);
 }).replace(/(\d)\smn\s€/g, `$1${BB}milyon${BB}€`);
 
  
@@ -57,12 +60,12 @@ const OKUNUS = { Arsenal: 'arsenel', Liverpool: 'livırpul', Chelsea: 'çelsi', 
 const HARF = { A: 'a', E: 'e', I: 'ı', 'İ': 'i', O: 'o', 'Ö': 'ö', U: 'u', 'Ü': 'ü' }, ROMA = { II: 'iki', III: 'üç', IV: 'dört', VI: 'altı', VII: 'yedi', XI: 'on bir', XII: 'on iki' };
 const BIRLER = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
 const sayiOku = (n) => { n = Math.abs(Math.trunc(Number(n))); return n === 0 ? 'sıfır' : n % 10 ? BIRLER[n % 10] : n % 100 ? ONLAR[(n % 100) / 10] : n % 1000 ? 'yüz' : n % 1e6 ? 'bin' : 'milyon'; };
-const DUZ = { 'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'å': 'o', 'ä': 'e', 'æ': 'e', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ø': 'ö', 'œ': 'ö', 'ú': 'u', 'ù': 'u', 'û': 'u' };
+const DUZ = { 'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'å': 'o', 'ä': 'e', 'æ': 'e', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', 'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ø': 'ö', 'œ': 'ö', 'ú': 'u', 'ù': 'u', 'û': 'u', 'ć': 'ç', 'č': 'ç', 'š': 'ş', 'ś': 'ş', 'ł': 'l', 'đ': 'd', 'ß': 's', 'ű': 'ü', 'ő': 'ö', 'ñ': 'n', 'ń': 'n', 'ň': 'n', 'ž': 'j', 'ź': 'z', 'ż': 'j', 'ř': 'r', 'ý': 'i', 'ė': 'e', 'ę': 'e', 'ě': 'e', 'ą': 'o', 'ă': 'a', 'ā': 'a', 'ē': 'e', 'ī': 'i', 'ū': 'u', 'ț': 'ts', 'ţ': 'ts', 'ș': 'ş' };
 const oku = (ad) => {
   if (OKUNUS[ad]) return OKUNUS[ad]; const s = String(ad).trim().split(/[\s-]+/).pop() || '';
   if (/^\d+$/.test(s)) return sayiOku(s); if (ROMA[s]) return ROMA[s];
   if (/^[A-ZÇĞİÖŞÜ]{2,4}$/.test(s) && !(s.length > 2 && /[AEIİOÖUÜ]/.test(s.slice(0, -1)) && !/^[^AEIİOÖUÜ]{2}/.test(s))) { const h = s.slice(-1); return HARF[h] || h.toLocaleLowerCase('tr-TR') + 'e'; }
-  return s.toLocaleLowerCase('tr-TR').replace(/[áàâãåäæéèêëíìîïóòôõøœúùû]/g, (x) => DUZ[x]).replace(/([^aeıioöuü])y$/, '$1i').replace(/[^a-zçğıöşü]/g, '');
+  return s.toLocaleLowerCase('tr-TR').replace(/[áàâãåäæéèêëíìîïóòôõøœúùûćčšśłđßűőñńňžźżřýėęěąăāēīūțţș]/g, (x) => DUZ[x]).replace(/([^aeıioöuü])y$/, '$1i').replace(/[^a-zçğıöşü]/g, '');
 };
 export const ek = (ad, tur) => {
   const o = oku(ad), U = o.match(/[aeıioöuü]/g), v = U ? U[U.length - 1] : 'e', son = o.slice(-1), unlu = /[aeıioöuü]/.test(son), sert = /[fstkçşhpx]/.test(son), kalin = /[aıou]/.test(v), dar = { a: 'ı', 'ı': 'ı', e: 'i', i: 'i', o: 'u', u: 'u', 'ö': 'ü', 'ü': 'ü' }[v], genis = kalin ? 'a' : 'e';

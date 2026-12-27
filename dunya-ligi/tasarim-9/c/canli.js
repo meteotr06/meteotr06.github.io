@@ -3,7 +3,7 @@
 const C = window.C || (window.C = {}), { EGRI, YAY, SURE } = C.hareket, mq = matchMedia('(prefers-reduced-motion: reduce)');
 const sade = () => document.hidden || (C.hareket && C.hareket.sade ? C.hareket.sade() : mq.matches), sayfa = () => document.body.dataset.sayfa || '', macta = () => sayfa() === 'mac';
  
-const ODA = ['merkez', 'kadro', 'mac'], burada = () => ODA.includes(sayfa());
+const ODA = ['merkez', 'kadro', 'mac', 'transfer', 'lig'], burada = () => ODA.includes(sayfa());
 if (!document.querySelector('link[href*="canli.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./canli.css', import.meta.url).href; document.head.appendChild(l); }
 
  
@@ -55,15 +55,13 @@ const cevir = () => { for (const e of document.querySelectorAll('.sahne-merkez :
   if (ad === 's') { flas(e.closest('.sahne'), 10); e.animate([{ transform: 'scale(1.09)' }, { transform: 'none' }], { duration: SURE.uzun, easing: YAY }); }
 } };
  
-let sayilan = new Set(); const gozde = new WeakMap(); const sifir = (t) => t.replace(/\d[\d.]*(?:,\d+)?/, (x) => x.replace(/\./g, '').replace(/\d/g, '0').replace(/^0+(?=0)/, ''));
-const sayGoz = new IntersectionObserver((L) => { for (const { target: e, isIntersecting: g } of L) if (g) { sayGoz.unobserve(e); const t = e.textContent, k = gozde.get(e); if (e.isConnected && !sade() && sayfa() === 'merkez' && !sayilan.has(k)) { sayilan.add(k); C.hareket.say(e, sifir(t), t, { ms: 560 }); } } });
-const izle = (e, k) => { if (sayilan.has(k) || gozde.has(e)) return; gozde.set(e, k); sayGoz.observe(e); };  
-const sayac = () => { if (sayilan.size > 3 || sade() || !document.querySelector('#c-ana .sahne-merkez')) return;
-  document.querySelectorAll('#c-ana .hedef-alt .beyaz, #c-ana .esles-satir .e13, #c-ana .satir-ad').forEach((e) => { const t = e.textContent; if (e.childElementCount) return; if (e.matches('.satir-ad')) { if (/^Kasa [−-]?\d/.test(t)) izle(e, 'kasa'); return; } if (e.matches('.beyaz')) { if (/^\d+ puan$/.test(t)) izle(e, 'puan'); return; }
-    const g = 'guc' + [...document.querySelectorAll('#c-ana .esles-satir')].indexOf(e.closest('.esles-satir')); if (sayilan.has(g)) return;
-    const m = /güç \d+(?:,\d+)?$/.exec(t); if (!m) return; const s = document.createElement('span'); s.textContent = m[0]; e.replaceChildren(t.slice(0, m.index), s); izle(s, g); }); };
+let sayildi = false; const sifir = (t) => t.replace(/\d[\d.]*(?:,\d+)?/, (x) => x.replace(/\./g, '').replace(/\d/g, '0').replace(/^0+(?=0)/, ''));
+const sayGoz = new IntersectionObserver((L) => { for (const { target: e, isIntersecting: g } of L) if (g) { sayGoz.unobserve(e); const t = e.textContent; if (e.isConnected && !sade() && sayfa() === 'merkez') C.hareket.say(e, sifir(t), t, { ms: 560 }); } });
+const sayac = () => { if (sayildi || sade() || !document.querySelector('#c-ana .sahne-merkez')) return; sayildi = true;
+  document.querySelectorAll('#c-ana .hedef-alt .beyaz, #c-ana .esles-satir .e13, #c-ana .satir-ad').forEach((e) => { const t = e.textContent; if (e.childElementCount) return; if (e.matches('.satir-ad')) { if (/^Kasa [−-]?\d/.test(t)) sayGoz.observe(e); return; } if (e.matches('.beyaz')) { if (/^\d+ puan$/.test(t)) sayGoz.observe(e); return; }
+    const m = /güç \d+(?:,\d+)?$/.exec(t); if (!m) return; const s = document.createElement('span'); s.textContent = m[0]; e.replaceChildren(t.slice(0, m.index), s); sayGoz.observe(s); }); };
 
-let sonSayfa = '', bekle = 0; const tara = () => { bekle = 0; if (macta()) return; if (sayfa() !== sonSayfa) { sonSayfa = sayfa(); gorulen.clear(); sayilan = new Set(); cizgi(); } const kok = document.getElementById('c-ana'); if (!kok) return; if (sayfa() === 'kadro') { profil(); kartlar(); } else kisi = ''; if (sayfa() === 'merkez') { salin(); cevir(); sayac(); } if (birakilan) otur(); for (const e of document.querySelectorAll(`#c-ana :is(${BOLUM}, ${CUBUK}), .k-kart-kutu :is(${BOLUM}, ${CUBUK})`)) { const a = anahtar(e); if (gorulen.has(a)) continue; gorulen.add(a); goz.observe(e); } for (const k of [...gorulen]) if (gorulen.size > 1500) gorulen.delete(k); };
+let sonSayfa = '', bekle = 0; const tara = () => { bekle = 0; if (macta()) return; if (sayfa() !== sonSayfa) { sonSayfa = sayfa(); gorulen.clear(); sayildi = false; cizgi(); } const kok = document.getElementById('c-ana'); if (!kok) return; if (sayfa() === 'kadro') { profil(); kartlar(); panel(); } else { kisi = ''; if (burada()) { kartlar(); panel(); } } if (sayfa() === 'merkez') { salin(); cevir(); sayac(); } if (birakilan) otur(); for (const e of document.querySelectorAll(`#c-ana :is(${BOLUM}, ${CUBUK}), .k-kart-kutu :is(${BOLUM}, ${CUBUK})`)) { const a = anahtar(e); if (gorulen.has(a)) continue; gorulen.add(a); goz.observe(e); } for (const k of [...gorulen]) if (gorulen.size > 1500) gorulen.delete(k); };
 new MutationObserver(() => { if (!bekle) bekle = requestAnimationFrame(tara); }).observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['data-sayfa', 'class'] });
 
  
@@ -74,11 +72,13 @@ let kisi = '', boylar = []; const profil = () => {
 };
 
  
-let kalkis = null; addEventListener('pointerdown', (e) => { const o = !e.button && sayfa() === 'kadro' && e.target.closest && e.target.closest('#k-saha [data-id], #k-liste [data-id]'), g = o && o.querySelector('.k-karo .yuz, .k-karo, .yuz'); kalkis = g ? { g, r: g.getBoundingClientRect(), z: performance.now() } : null; }, { capture: true, passive: true });
+let kalkis = null; addEventListener('pointerdown', (e) => { const o = !e.button && burada() && !macta() && e.target.closest && e.target.closest(sayfa() === 'kadro' ? '#k-saha [data-id], #k-liste [data-id]' : '#c-ana [data-id], #c-ana [data-oyuncu], #c-ana .t-satir, #c-ana .satir, #c-ana button'), g = o && o.querySelector('.k-karo .yuz, .k-karo, .yuz'); kalkis = g ? { g, r: g.getBoundingClientRect(), z: performance.now() } : null; }, { capture: true, passive: true });
 const kopya = (e) => { const k = e.cloneNode(true), A = [e, ...e.querySelectorAll('*')], K = [k, ...k.querySelectorAll('*')]; A.forEach((x, i) => { const s = getComputedStyle(x); for (const n of s) if (!n.startsWith('--')) K[i].style.setProperty(n, s.getPropertyValue(n)); K[i].removeAttribute('id'); if (x.tagName === 'CANVAS') K[i].getContext('2d').drawImage(x, 0, 0); }); return k; };
  
 const yeri = (e) => { const kutu = e.closest('.k-kart-kutu'); if (!kutu) return e.getBoundingClientRect(); let x = 0, y = 0; for (let p = e; p && p !== kutu; p = p.offsetParent) { x += p.offsetLeft - p.scrollLeft; y += p.offsetTop - p.scrollTop; } const k = kutu.getBoundingClientRect(); return { left: x + k.left, top: y + k.top, width: e.offsetWidth, height: e.offsetHeight, bottom: y + k.top + e.offsetHeight }; };
 const kartlar = () => document.querySelectorAll('.k-kart-kutu').forEach((q) => { const k = q.querySelector('.k-kart'); if (!k || !q.classList.contains('acik')) { q._cn = 0; return; } if (q._cn) return; q._cn = 1; if (sade()) return; C.hareket.kart(k); uc(k.querySelector('.k-kart-bas .yuz')); });
+ 
+let panelKisi = ''; const panel = () => { const p = [...document.querySelectorAll('.oyuncu-kat, #c-ana .k-pr-bas')].find((e) => e.querySelector('.k-pr-yuz, .ok-yuz')); const y = p && p.querySelector('.k-pr-yuz, .ok-yuz'), ad = p ? ((p.querySelector('.k-pr-ad, .ok-ad, h1, h2') || p).textContent || '').slice(0, 60) : ''; if (ad === panelKisi) return; panelKisi = ad; if (y && kalkis && !sade()) uc(y); };
 const uc = (y) => {
   const b = kalkis; kalkis = null; if (!b || !y || performance.now() - b.z > 1500) return false; const r = yeri(y), o = b.r; if (!r.width || !o.width || r.bottom < 0 || r.top > innerHeight) return false;
   const s = Math.min(1, o.width / r.width), dx = o.left + o.width / 2 - r.left - r.width / 2, dy = o.top - r.top + (o.height - r.height) / 2, kap = document.createElement('div'); kap.className = 'cn-uc'; kap.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; const k = kopya(y); k.style.margin = '0'; k.style.position = 'relative'; k.style.inset = 'auto'; kap.append(k); document.body.append(kap);

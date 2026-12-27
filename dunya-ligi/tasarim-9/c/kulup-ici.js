@@ -1,4 +1,8 @@
  
+import { kur as akisKur } from './dunya-akis.js?v=166540622014970';
+import { kur as odaKur } from './kulup-odasi.js?v=166540622014970';
+import { kur as torenKur } from './sezon-toreni.js?v=166540622014970';
+import { satilikIsle } from '../../js/satilik.js?v=166540622014970';
 const C = window.C;
 export function kur(M) {
   const k = C.kacis, s1 = (v) => Math.max(0, v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), onda = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -60,6 +64,24 @@ export function kur(M) {
         C.bildir(`${C.soyad(r.cikan.ad)} dinleniyor`, `Yerine ${C.soyad(r.giren.ad)}. Risk %${yz(r.once)} → %${yz(r.sonra)}, ilk 11 gücü ${s1(g0)} → ${s1(g1)}.`, 4600); ciz(); yenile(); }); };
     ciz();
   }
-  C.kulupIci = { gelisim, soyunma, risk, kapat };
+  C.kulupIci = { gelisim, soyunma, risk, kapat, oda: () => C.kulupOdasi && C.kulupOdasi.ac(), kasa: () => C.kulupOdasi && C.kulupOdasi.ac('kasa'), toren: () => C.sezonToreni() };
+   
+  const hazir = Promise.all([akisKur, odaKur, torenKur].map((f) => Promise.resolve().then(() => f(M)).catch((e) => console.warn('kulüp bölümü açılamadı', e))));
+  
+
+  const TOREN = 'dl9-toren', merkezde = () => !C.rota || C.rota().ad === 'merkez', sezonAn = () => { const l = M._ic.lig(); return `${(l && l.kurulus) || ''}|${(l && l.sezon) || ''}`; };
+  let goruldu = ''; const gordu = () => { let v = goruldu; try { v = localStorage.getItem(TOREN) || v; } catch {   } return v === sezonAn(); };
+  const isaretle = () => { goruldu = sezonAn(); try { localStorage.setItem(TOREN, goruldu); } catch {   } };
+  function girisler() {
+    const gk = document.querySelector('#kulup .gk-ac');
+    if (gk && !document.querySelector('#kulup [data-kulup="oda"]')) gk.insertAdjacentHTML('beforebegin', `<button class="satir dokunur" type="button" data-kulup="oda"><span class="satir-simge">${C.simge.gazete}</span><span class="satir-orta"><span class="satir-ad">Kulüp odası</span><span class="satir-alt e13">Kasa dökümü, kupa ağacı, eski sezonlar, başarımlar</span></span><span class="ok-k">${C.simge.ileri}</span></button>`);
+    if (M.S.asama !== 'sezonsonu') return;
+    const sh = document.querySelector('#sahne-ic .sahne-alt-blok'); if (sh && !document.querySelector('#sahne-ic [data-kulup="toren"]')) sh.insertAdjacentHTML('beforeend', '<button class="tr-ikincil" type="button" data-kulup="toren">Sezon törenini aç</button>');
+    if (!gordu()) hazir.then(() => { if (M.S.asama === 'sezonsonu' && merkezde() && !gordu() && !document.querySelector('.k-kart-kutu.acik, .tr-geldi') && C.sezonToreni && C.sezonToreni()) isaretle(); });
+  }
+  const asilMerkez = C.merkez; if (asilMerkez) C.merkez = async (...a) => {
+     
+    try { if (M.S.asama !== 'canli') satilikIsle(M._ic.lig(), M._ic.kur); } catch (e) { console.warn('Satış listesi', e); }
+    const r = await asilMerkez(...a); try { girisler(); } catch (e) { console.warn('Merkez girişleri', e); } return r; };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-kulup]'); if (b && C.kulupIci[b.dataset.kulup]) C.kulupIci[b.dataset.kulup](); });
 }

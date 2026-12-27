@@ -1,0 +1,31 @@
+ 
+.ko-kart { align-content: start; }
+.ko-kart section { min-width: 0; }
+.ko-kart h3.etiket { margin: 0 0 4px; }
+.ko-arma { width: 34px; height: 40px; object-fit: contain; flex: none; }
+.ko-dilim { margin-top: 0; }
+.ko-dilim button { min-width: 0; min-height: 48px; padding: 0 4px; }
+.ko-rakam { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.ko-rakam b { font: 800 var(--t-sahne)/1.05 var(--bs); overflow-wrap: anywhere; }
+.ko-toplam { display: flex; align-items: baseline; justify-content: space-between; gap: var(--b3); padding: 11px 0; border-top: 1px solid var(--cizgi-2); font-weight: 700; }
+.ko-toplam b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ko-sayi { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ko-kart .cizgili .tr-ozet { margin: 0 0 8px 34px; }
+.ko-kart .cizgili .tr-ozet > div { padding: 5px 0; }
+.ko-bos { margin: 0; color: var(--metin-2); line-height: 1.5; }
+.ko-tur { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 8px; }
+.ko-mac { min-width: 0; padding: 10px 12px; border: 1px solid var(--cizgi); border-radius: var(--k); background: var(--yuzey-2); display: grid; gap: 6px; align-content: start; }
+.ko-mac small:empty { display: none; }
+.ko-tk { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ko-tk img { width: 20px; height: 24px; object-fit: contain; flex: none; }
+.ko-tk span { flex: 1; min-width: 0; font-size: var(--t-etiket); line-height: 1.3; overflow-wrap: anywhere; }
+.ko-tk b { font: 800 20px/1 var(--bs); }
+.ko-tk.biz span { font-weight: 800; }
+.ko-tk.giden { color: var(--metin-2); }
+.ko-tk.giden img { opacity: .55; }
+.ko-tur-ad { flex: none; width: 44px; color: var(--metin-2); }
+.ko-sira { flex: none; width: 44px; font: 800 24px/1 var(--bs); }
+.ko-nok { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--cizgi-2); }
+.ko-nok.var { border: 0; color: var(--vurgu); }
+.ko-nok svg { width: 22px; height: 22px; }
+.ko-nok.var svg { fill: currentColor; }

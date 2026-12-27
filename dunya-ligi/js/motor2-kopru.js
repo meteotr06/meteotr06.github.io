@@ -1,12 +1,12 @@
 
 
-import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=248282904463604';
-import { uyumuUygula } from './uyum.js?v=248282904463604';
-import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=248282904463604';
-import { dizilisBul } from './dizilis.js?v=248282904463604';
-import { yapayPlan } from './mac-plani.js?v=248282904463604';
-import { mac2 } from './motor2.js?v=248282904463604';
-import { stilKati } from './oyun-stili.js?v=248282904463604';
+import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=166540622014970';
+import { uyumuUygula } from './uyum.js?v=166540622014970';
+import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=166540622014970';
+import { dizilisBul } from './dizilis.js?v=166540622014970';
+import { yapayPlan } from './mac-plani.js?v=166540622014970';
+import { mac2 } from './motor2.js?v=166540622014970';
+import { stilKati } from './oyun-stili.js?v=166540622014970';
 
 
 
@@ -80,8 +80,10 @@ export function macOynat2(evTakim, depTakim, kurallar, tohum, sakatRisk, nuks) {
    
   const insan = t => t.id === 'ben' || t.kullanici === true, fark = (Number(i1.evGucBeklenen) - Number(i1.depGucBeklenen)) * 5 || 0;
   const planOf = (t, f) => (s.macPlani === false ? undefined : insan(t) ? t.macPlani : s.yapayPlan ? yapayPlan([tohum, t.id].join('|'), f) : undefined), plan = { ev: planOf(evTakim, fark), dep: planOf(depTakim, -fark) };
+   
+  const mk = Number(s.macKurali) >= 1 ? 1 : 0;
   const emir = [evTakim, depTakim].some(t => Array.isArray(t.canliEmir) && t.canliEmir.length) ? { ev: evTakim.canliEmir, dep: depTakim.canliEmir } : undefined;
-  const m = mac2({ plan, emir, stil: st || undefined, etki: emir && degisiklikEtkisi(evTakim, depTakim, kurallar), ev: girdi(evTakim, m1.evOnbir), dep: girdi(depTakim, m1.depOnbir), lamda: { ev: i1.evBeklenen * DONUS, dep: i1.depBeklenen * DONUS }, lamdaGuc: { ev: i1.evGucBeklenen * DONUS, dep: i1.depGucBeklenen * DONUS }, tohum, sayi, risk: sakatRisk || undefined, nuks: nuks || undefined });
+  const m = mac2({ kural: mk, plan, emir, stil: st || undefined, etki: emir && degisiklikEtkisi(evTakim, depTakim, kurallar), ev: girdi(evTakim, m1.evOnbir), dep: girdi(depTakim, m1.depOnbir), lamda: { ev: i1.evBeklenen * DONUS, dep: i1.depBeklenen * DONUS }, lamdaGuc: { ev: i1.evGucBeklenen * DONUS, dep: i1.depGucBeklenen * DONUS }, tohum, sayi, risk: sakatRisk || undefined, nuks: nuks || undefined });
   const kr = m.olaylar.some(e => e.tur === 'kirmizi'); const ist = Object.assign({}, i1, { evSut: m.takim.ev.sut, depSut: m.takim.dep.sut, uzatmaDk: m.uzatma[1], macDakika: 90, motor: 2,
     evKorner: m.takim.ev.korner, depKorner: m.takim.dep.korner, evFaul: m.takim.ev.faul, depFaul: m.takim.dep.faul });    
   const ma = m.oyuncular.find(o => o.id === m.macinAdami); if (ma) ist.macAdami = { oyuncuId: ma.id, ad: ma.ad, takim: ma.takim, puan: ma.puan };    

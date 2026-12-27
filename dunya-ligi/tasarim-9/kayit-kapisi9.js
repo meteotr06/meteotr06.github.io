@@ -1,5 +1,7 @@
 
 
+import { bekciKur, haberVer, kopyaSor, sayfayaBagla, zsiz } from './c/kayit-bekcisi.js?v=166540622014970';  
+import { YAYIN } from './yayin.js?v=166540622014970';
 const KAYIT = 'dl7-lig-v1', DURUM = 'dl7-durum-v1', NO = 'dl9-kayit-no', ANA = [KAYIT, DURUM];
 const METIN = {
   ilerledi: ['Bu kariyer başka bir pencerede ilerledi.', 'Kaldığın yerden devam etmek için yenile.'],
@@ -34,7 +36,6 @@ function kur() {
   let bilinen = oku(), kilitli = false, sebep = '', reddedilen = 0, artis = 0, kilitZamani = 0, sonArtis = 0;
 
    
-  const zsiz = s => { try { const o = JSON.parse(s); if (o && typeof o === 'object' && !Array.isArray(o)) { delete o.z; return JSON.stringify(o); } } catch {   } return s; };
   const ayni = (k, a, b) => a === b || (k === DURUM && typeof a === 'string' && typeof b === 'string' && zsiz(a) === zsiz(b));
 
    
@@ -94,22 +95,23 @@ function kur() {
     bayat() { bak(); return kilitli; }    
   };
   window.DL_KAPI = api;
+  let idb = null; try { idb = window.indexedDB || null; } catch { idb = null; }
+  const B = bekciKur({ yaz: (k, v) => ilk.yaz.call(LS, k, v), sil: k => ilk.sil.call(LS, k), al, idb, bayat: () => { bak(); return kilitli; }, degisti: artir, haber: haberVer, sor: kopyaSor });
+  sayfayaBagla(B, { yayin: YAYIN });
 
    
   P.setItem = function setItem(k, v) {
     if (this !== LS || arguments.length < 2) return ilk.yaz.apply(this, arguments);
     const a = String(k); if (!ANA.includes(a)) return ilk.yaz.apply(this, arguments);
     if (!guncel()) { reddet(); return; }    
-    const s = String(v), once = al(a);
-    ilk.yaz.call(LS, a, s);    
-    if (!ayni(a, once, s)) artir();
+    if (B.yaz(a, String(v))) artir();    
   };
   P.removeItem = function removeItem(k) {
     if (this !== LS || arguments.length < 1) return ilk.sil.apply(this, arguments);
     const a = String(k); if (!ANA.includes(a)) return ilk.sil.apply(this, arguments);
     if (!guncel()) { reddet(); return; }
     if (al(a) === null) return;    
-    ilk.sil.call(LS, a); artir();
+    B.sil(a); artir();
   };
   return api;
 }

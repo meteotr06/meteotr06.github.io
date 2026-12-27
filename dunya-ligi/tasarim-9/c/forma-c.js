@@ -1,9 +1,9 @@
 
 
-import * as M from '../motor.js?v=248282904463604';
-import { formaKucuk, formaTuval, haritaVar, kendiKit, kulupFormaTuval, kulupKit, logoYol, numara } from '../gorsel.js?v=248282904463604';
-import { kulupListesi, tabloAc } from './dunya-c.js?v=248282904463604';
-import { aramaAnahtari } from '../../js/arama.js?v=248282904463604';
+import * as M from '../motor.js?v=166540622014970';
+import { formaKucuk, formaTuval, haritaVar, kendiKit, kulupFormaTuval, kulupKit, logoYol, numara } from '../gorsel.js?v=166540622014970';
+import { kulupListesi, tabloAc } from './dunya-c.js?v=166540622014970';
+import { aramaAnahtari } from '../../js/arama.js?v=166540622014970';
 
 const C = window.C, BEN = 'ben', biz = () => M.K[M.S.biz], giyilen = () => biz().giy || null;
 export { haritaVar };
@@ -98,7 +98,7 @@ export async function formaGoster(alt) {
   const giydir = (id) => { giy(id); yazi(); don(() => kareler()); sahne.classList.remove('giydi'); void sahne.offsetWidth; sahne.classList.add('giydi'); };
   $('#fo-giy').onclick = () => {
     const k = L[i]; if (!k) return; const ben = k.id === BEN;
-    if (ben && !giyilen()) { M.kaydet(); location.href = 'index.html?takim'; return; }
+    if (ben && !giyilen()) { M.kaydet(); C.takimKur.ac('duzenle'); return; }
     if (!ben && giyilen() === k.id) { C.git('kadro.html'); return; } giydir(ben ? null : k.id);
   };
   C.temizle(() => { kapali = true; goz?.disconnect(); clearTimeout(bekle); clearTimeout(ara); document.removeEventListener('keydown', tus); const a = $('#c-ana'); if (a) a.onclick = null; });

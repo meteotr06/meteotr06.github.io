@@ -1,7 +1,7 @@
 
 
-import { karakter, kisilikEtiketleri } from '../js/kisilik.js?v=248282904463604';
-import { YAYIN } from './yayin.js?v=248282904463604';
+import { karakter, kisilikEtiketleri } from '../js/kisilik.js?v=166540622014970';
+import { YAYIN } from './yayin.js?v=166540622014970';
 
 const VERI = await (await fetch('../tasarim-6/veri.json', { cache: 'no-store' })).json();
  

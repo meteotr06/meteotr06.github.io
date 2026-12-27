@@ -1,11 +1,17 @@
 
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=248282904463604';
-import { karakter } from './kisilik.js?v=248282904463604';
-import { dkHarita } from './soyunma.js?v=248282904463604';
-import { uretec, tohumla } from './simulasyon.js?v=248282904463604';
-import { aniYaz, konusmaAnisi, guven } from './hatira.js?v=248282904463604';
+import { gucCarpani, moralAcikMi } from './moral.js?v=166540622014970';
+import { karakter } from './kisilik.js?v=166540622014970';
+import { dkHarita } from './soyunma.js?v=166540622014970';
+import { uretec, tohumla } from './simulasyon.js?v=166540622014970';
+import { rakiplikleriHesapla, derbiMi } from './rakiplik.js?v=166540622014970';
+import { aniYaz, konusmaAnisi, guven } from './hatira.js?v=166540622014970';
 
+
+
+export const CESIT = { kural: 2, kisiKod: 2, istekAra: 3, istekPay: 0.25 };
+ 
+const YENI_TUR = new Set(['derbi', 'derbiSonra', 'dolu', 'donusSans', 'gencSans', 'gencYuk', 'ikinciMac', 'kaptanSoz', 'kaptanYedek', 'kaptanYeni', 'rakipDip', 'revir', 'sabir']);
 export const SIKLIK = { kapali: 0, az: 0.2, normal: 0.55 };    
 const YUK = 14, DUS = 7, yv = x => Math.round(x * 100) / 100;
 
@@ -39,7 +45,12 @@ export function durumOku(lig, ek) {
       gol: gol[o.id] || 0, son3: mac.slice(-3).filter(x => x.dk[o.id] > 0).length, sonDk: son ? son.dk[o.id] || 0 : 0, kacti: mac.length >= 2 && !(mac[mac.length - 1].dk[o.id] > 0) && !(mac[mac.length - 2].dk[o.id] > 0) };
   });
   const kd = (lig.kasaDefteri || []).slice(-1)[0], hr = kd && (kd.hareket || []).find(x => x.takim === 'ben');
-  return { h, kalan: (lig.fikstur || []).length - h, N: tab.length, K, kasa: Number(ben.kasa) || 0, gider: Math.max(.2, Number(hr && hr.gider) || .5), son, sonRakip: son ? ad(son.r) : '',
+   
+  let drb = false, sonDrb = false; try { const R = rid || son ? rakiplikleriHesapla(lig) : null; drb = !!rid && derbiMi(lig, 'ben', rid, R); sonDrb = !!son && derbiMi(lig, 'ben', son.r, R); } catch {   }
+  const bn = puan.get('ben') || { p: 0 }, us = h && sira('ben') > 1 ? tab[sira('ben') - 2] : null, ilk = rid ? mac.filter(x => x.r === rid).pop() : null;
+  const kpt = lig.soyunma && lig.soyunma.sezon === (lig.sezon || null) ? lig.soyunma.kaptan || null : null;
+  return { puanFark: us ? { ust: puan.get(us).p - bn.p, ad: ad(us) } : null, ilkMac: ilk ? { a: ilk.a, y: ilk.y, s: ilk.s } : null,
+    yeniler: (ben.kadro || []).filter(o => o && Number(o.katildigiHafta) > h - 6 && (o.katildigiSezon || null) === (lig.sezon || null)).map(o => o.id), derbi: drb, sonDerbi: sonDrb, kaptan: kpt, h, kalan: (lig.fikstur || []).length - h, N: tab.length, K, kasa: Number(ben.kasa) || 0, gider: Math.max(.2, Number(hr && hr.gider) || .5), son, sonRakip: son ? ad(son.r) : '',
     galSeri: seri(x => x.s === 'G'), yenSeri: seri(x => x.s === 'M'), galsiz: seri(x => x.s !== 'G'), gyeme: seri(x => !x.y), golsuz: seri(x => !x.a), sira: h ? sira('ben') : 0, rakip: rid ? ad(rid) : '', rs: rid && h ? sira(rid) : 0, ev: !!(gel && gel.ev === 'ben'),
     kondOrt: K.length ? K.reduce((t, o) => t + o.kond, 0) / K.length : 100, kir, kac, donen: [], ...(ek || {}) };
 }
@@ -124,6 +135,33 @@ export const KARARLAR = [
   T('donus', 'oyuncu', d => !!(d.o = d.K.find(o => d.donen.includes(o.id) && sag(o))), d => `${d.o.ad} döndü`, () => 'Sakatlığı geçti, hemen oynamak istiyor. Sağlık ekibi bir hafta ek çalışma öneriyor.',
     C('Hazırsan oyna', ['moral', 'o', 9, 3], ['kond', 'o', -4]), C('Bir hafta daha çalış', ['kond', 'o', 12], ['moral', 'o', -4, 2]), { once: 1 }),
    
+  T('derbi', 'taraftar', d => d.h >= 3 && d.derbi && !!d.rakip, d => `${d.rakip} ile hesap var`, d => `Bu iki takımın maçları sert geçiyor. Taraftar ${d.ev ? 'maçtan önce antrenmana gelip takımı görmek' : 'takımı otobüste uğurlamak'} istiyor.`,
+    C('Taraftarla buluşalım', ['moral', 'hirs+', 7, 1], ['moral', 'sadik+', 5, 1], ['kond', 'hepsi', -2]), C('Kapıları kapatıp çalışalım', ['moral', 'prof+', 6, 1], ['kond', 'hepsi', 2], ['moral', 'sadik+', -3, 1]), { once: 1 }),
+  T('derbiSonra', 'basin', d => d.sonDerbi && d.son && d.son.s !== 'B', d => (d.son.s === 'G' ? `${d.sonRakip} yenildi` : `${d.sonRakip} maçı kaybedildi`), d => `Skor ${d.son.a}-${d.son.y}. Gazeteciler rakip için söyleyeceğini bekliyor.`,
+    C('Saygılı konuşurum', ['moral', 'mizac+', 5, 2], ['moral', 'prof+', 2, 2]), C('Hak eden konuşur', ['moral', 'hirs+', 6, 2], ['moral', 'mizac+', -3, 2]), { once: 1 }),
+  T('ikinciMac', 'personel', d => d.h >= 17 && !!d.ilkMac && d.ilkMac.s === 'M', d => `${d.rakip} ile ikinci maç`, d => `İlk maçı ${d.ilkMac.a}-${d.ilkMac.y} kaybettiniz. Ekibin o maçı takıma izletmek istiyor.`,
+    C('İzleyelim, ders alalım', ['moral', 'prof+', 7, 1], ['moral', 'mizac+', -4, 1]), C('Eski defteri kapatın', ['moral', 'mizac+', 5, 1], ['moral', 'prof+', -2, 1]), { once: 1 }),
+  T('gencSans', 'oyuncu', d => d.h >= 4 && !!(d.o = bul(d.K, o => o.yas <= 21 && !o.son3 && sag(o) && o.mevki !== 'KL', o => o.guc)), d => `${d.o.ad} şans bekliyor`, d => `${d.o.yas} yaşında, son üç maçta süre almadı. Altyapı hocası oynamaya hazır olduğunu söylüyor.`,
+    C('Bu hafta oynatacağım', ['moral', 'o', 6, 1], ['bahis', { tip: 'oyna', iyi: [['moral', 'o', 9, 4], ['moral', 'genc', 3, 2]], kotu: [['moral', 'o', -10, 3]] }]), C('Önce antrenmanda pişsin', ['kond', 'o', 6], ['moral', 'tecrube', 2, 2], ['moral', 'o', -3, 2])),
+  T('gencYuk', 'saglik', d => !!(d.o = bul(d.K, o => o.yas <= 20 && o.son3 === 3 && sag(o) && o.kond < 90, o => 100 - o.kond)), d => `${d.o.ad} için yük uyarısı`, d => `${d.o.yas} yaşında, son üç maçın hepsinde oynadı, kondisyonu %${Math.round(d.o.kond)}. Doktor bir ara dinlenmesini istiyor.`,
+    C('Doktoru dinliyorum', ['kond', 'o', 12], ['moral', 'o', -4, 2]), C('Formdayken durmaz', ['moral', 'o', 6, 2], ['kond', 'o', -3])),
+  T('donusSans', 'saglik', d => !!(d.o = d.K.find(o => d.donen.includes(o.id) && sag(o) && o.kond < 92)), d => `${d.o.ad} için plan`, d => `Sakatlıktan döndü, kondisyonu %${Math.round(d.o.kond)}. Fizyoterapist ayrı çalışmasını öneriyor.`,
+    C('Takımla çalışsın', ['moral', 'o', 8, 2], ['kond', 'o', -3]), C('Ayrı program yapsın', ['kond', 'o', 10], ['moral', 'o', -3, 2]), { once: 1 }),
+  T('revir', 'saglik', d => d.K.filter(o => o.sakat).length >= 3 && d.kasa > d.gider * 2, d => `Revirde ${d.K.filter(o => o.sakat).length} oyuncu var`, () => 'Sağlık ekibi sakatlıklar için ek cihaz kiralamak istiyor. Kalan oyuncuların yükü de azalır.',
+    C('Kiralayın', ['kasa', -.4], ['kond', 'hepsi', 5]), C('Eldekiyle idare edelim', ['moral', 'prof+', 3, 2], ['kond', 'hepsi', -1])),
+  T('kaptanYedek', 'kaptan', d => !!d.kaptan && !!(d.o = d.K.find(o => o.id === d.kaptan && o.kacti && sag(o))), d => `Kaptan ${d.o.ad} iki maçtır yok`, () => 'Son iki maçta oynamadı. Soyunma odası kaptanın yerini soruyor.',
+    C('Kaptanım o, değişmez', ['moral', 'o', 8, 3], ['moral', 'sadik+', 3, 2], ['moral', 'hirs+', -3, 2]), C('Formayı hak eden giyer', ['moral', 'hirs+', 5, 2], ['moral', 'o', -7, 3]), { once: 1 }),
+  T('kaptanYeni', 'kaptan', d => d.h >= 3 && !!d.kaptan && !!(d.o = bul(d.K, o => o.id === d.kaptan && o.son3 >= 2, () => 1)) && d.K.some(o => d.yeniler.includes(o.id)), d => `${d.o.ad} yemek düzenlemek istiyor`, d => `Kaptan, yeni gelen ${d.K.filter(o => d.yeniler.includes(o.id)).length} oyuncu için bir akşam yemeği öneriyor. Ertesi günkü çalışma kısa sürer.`,
+    C('Güzel fikir', ['moral', 'hepsi', 3, 3], ['moral', 'o', 3, 2], ['kond', 'hepsi', -2]), C('Çalışma kısalmasın', ['moral', 'prof+', 4, 2], ['kond', 'hepsi', 1], ['moral', 'o', -2, 1])),
+  T('kaptanSoz', 'kaptan', d => d.h >= 6 && !!d.kaptan && d.yenSeri >= 2 && !!(d.o = d.K.find(o => o.id === d.kaptan && sag(o))), d => `Kaptan ${d.o.ad} söz almak istiyor`, d => `Üst üste ${d.yenSeri} yenilgiden sonra maç öncesi son konuşmayı kendisi yapmak istiyor.`,
+    C('Söz senin', ['moral', 'o', 6, 2], ['moral', 'sadik+', 5, 2], ['moral', 'sadik-', -4, 2]), C('Bu hafta ben konuşacağım', ['moral', 'mizac+', 5, 2], ['moral', 'hirs+', 3, 1], ['moral', 'o', -4, 2])),
+  T('dolu', 'taraftar', d => d.ev && d.galSeri >= 2, () => 'Tribün seni istiyor', d => `${d.galSeri} maçtır kazanıyorsunuz. Taraftar maçtan sonra takımın tribüne gelmesini istiyor.`,
+    C('Maçtan sonra gideriz', ['moral', 'sadik+', 5, 3], ['kond', 'xi', -2]), C('Dinlenmek daha önemli', ['kond', 'xi', 3], ['moral', 'sadik+', -3, 2])),
+  T('sabir', 'taraftar', d => d.ev && d.galsiz >= 3 && d.kasa > d.gider * 2, () => 'Taraftarın sabrı azalıyor', d => `${d.galsiz} maçtır galibiyet yok. Yönetim bu maç için bedava çocuk bileti öneriyor.`,
+    C('Tribün dolsun', ['kasa', -.25], ['moral', 'hepsi', 4, 1]), C('Sessiz bir maç daha iyi', ['moral', 'mizac+', 5, 1], ['moral', 'sadik+', -3, 1])),
+  T('rakipDip', 'basin', d => d.h >= 8 && d.puanFark && d.puanFark.ust > 0 && d.puanFark.ust <= 3 && d.sira > 1, d => `Bir üst sıra ${d.puanFark.ust} puan ötede`, d => `${d.sira}. sıradasınız, üstünüzdeki takım ${d.puanFark.ad}. Gazeteciler gözünün orada olup olmadığını soruyor.`,
+    C('Bu hafta geçeriz', ['bahis', { iyi: [['moral', 'hepsi', 4, 2]], kotu: [['moral', 'hirs+', -5, 2]] }]), C('Tabloya bakmıyorum', ['moral', 'mizac+', 3, 2], ['moral', 'prof+', 2, 2])),
+   
   T('huzurSure', 'oyuncu', () => true, d => `${d.o.ad} konuşmak istiyor`, d => `Son ${d.nd.mac} maçın ${d.nd.oyn ? d.nd.oyn + ' tanesinde' : 'hiçbirinde'} ${d.nd.oyn ? 'oynadı' : 'oynamadı'}. ${d.hf} haftadır mutsuz, daha çok süre istiyor.${KEZ(d)}`,
     C('Sıradaki maçta oynatırım', ['moral', 'o', 6, 1], ['bahis', { tip: 'oyna', iyi: [['moral', 'o', 9, 3]], kotu: [['moral', 'o', -12, 4], ['moral', 'sadik+', -3, 2]] }]), C('Sıranı bekle', ['moral', 'o', -4, 2], ['moral', 'prof+', 1, 1]), { zincir: true }),
   T('huzur', 'oyuncu', () => true, d => `${d.o.ad} konuşmak istiyor`, d => (d.nd.kod === 'sonuc' ? `Son ${d.nd.mac} maçta ${d.nd.g ? d.nd.g + ' galibiyet var' : 'galibiyet yok'}. Takımın gidişinden ${d.hf} haftadır mutsuz.` : `Morali ${d.nd.moral}, ${d.hf} haftadır böyle. Seni dinlemek istiyor.`) + KEZ(d),
@@ -138,7 +176,12 @@ export const KARARLAR = [
   T('son5', 'personel', d => d.kalan === 5, () => 'Son beş hafta', d => `${d.sira}. sıradasınız ve beş maç kaldı. Ekibin takıma nasıl yaklaşacağını soruyor.`,
     C('Her maç final', ['moral', 'hirs+', 7, 3], ['moral', 'mizac+', -3, 2]), C('Keyif alarak oynayalım', ['moral', 'mizac+', 4, 3], ['moral', 'hirs-', 2, 3], ['moral', 'hirs+', -2, 2]), { once: 1 }),
 ];
-const TUR_AD = { basin: 'Gazeteciler', yonetim: 'Yönetim', taraftar: 'Taraftarlar', saglik: 'Sağlık ekibi', personel: 'Teknik ekip' };
+const TUR_AD = { basin: 'Gazeteciler', yonetim: 'Yönetim', taraftar: 'Taraftarlar', saglik: 'Sağlık ekibi', personel: 'Teknik ekip', kaptan: 'Kaptan' };
+ 
+export const KONU = { galseri: 'seri', galsiz: 'seri', golsuz: 'seri', agir: 'seri', fark: 'seri', prim: 'seri', kale: 'seri', derbi: 'derbi', derbiSonra: 'derbi', ikinciMac: 'derbi', zor: 'derbi', genc: 'genç', abi: 'genç', gencSans: 'genç', donus: 'dönüş', donusSans: 'dönüş', kaptan: 'kaptan', kaptanYedek: 'kaptan', kaptanYeni: 'kaptan', kaptanSoz: 'kaptan',
+  hedef: 'basın', lider: 'basın', alt: 'basın', kolay: 'basın', yari: 'basın', golcu: 'basın', kirmizi: 'basın', rakipDip: 'basın', bilet: 'taraftar', tribun: 'taraftar', acik: 'taraftar', tepki: 'taraftar', deplasman: 'taraftar', dolu: 'taraftar', sabir: 'taraftar', beslenme: 'sağlık', yuk: 'sağlık', izin: 'sağlık', gencYuk: 'sağlık', revir: 'sağlık',
+  zemin: 'kulüp', zemin2: 'kulüp', reklam: 'kulüp', ozelmac: 'kulüp', kamp: 'kulüp', forma: 'süre', penalti: 'süre', yedekler: 'süre', huzur: 'soyunma', huzurSure: 'soyunma', ayril: 'soyunma', video: 'ekip', tempo: 'ekip', son5: 'ekip' };
+const konusu = kod => KONU[kod] || 'kulüp';
 
  
 const NIT = { 'hirs+': k => k.hirs >= YUK, 'hirs-': k => k.hirs <= DUS, 'prof+': k => k.profesyonellik >= YUK, 'prof-': k => k.profesyonellik <= DUS, 'mizac+': k => k.mizac >= YUK, 'sadik+': k => k.sadakat >= YUK, 'sadik-': k => k.sadakat <= DUS };
@@ -151,11 +194,16 @@ export function kimler(d, kime, o) {
 
 function defter(lig) {
   const D = lig.kararDefteri = lig.kararDefteri || { siklik: 'normal' };
-  if (D.sezon !== (lig.sezon || null) || !D.etki) Object.assign(D, { sezon: lig.sezon || null, hafta: -1, acik: null, bahis: [], zincir: [], gecmis: [], etki: [] });
+  if (D.sezon !== (lig.sezon || null) || !D.etki) Object.assign(D, { sezon: lig.sezon || null, hafta: -1, acik: null, bahis: [], zincir: [], gecmis: [], etki: [], kural: CESIT.kural });
   return D;
 }
 const bak = kod => KARARLAR.find(x => x.kod === kod), haftasi = lig => Number(lig.oynananHafta) || 0;
 
+ 
+function istekSirasi(D, ist, h) {
+  if (D.kural !== CESIT.kural) return true; const g = D.gecmis, I = g.filter(x => konusu(x.kod) === 'soyunma');
+  return g.filter(x => x.kod === ist.kod && x.o === ist.o).length < CESIT.kisiKod && !I.some(x => h - x.hafta < CESIT.istekAra) && I.length < Math.max(1, Math.floor((g.length + 1) * CESIT.istekPay));
+}
  
 export function haftaninKarari(lig, kurallar, ek) {
   const yok = { acik: null, biten: [] }; if (!lig || !(lig.takimlar || []).some(t => t && t.id === 'ben')) return yok;
@@ -169,16 +217,17 @@ export function haftaninKarari(lig, kurallar, ek) {
   D.bahis = D.bahis.filter(x => x.hafta >= h);
   const p = D.siklik in SIKLIK ? SIKLIK[D.siklik] : SIKLIK.normal; if (!p || !moralAcikMi(kurallar) || h < 1 || d.kalan < 1) return { acik: null, biten };
   const od = lig.olayDefteri; if (od && od.sezon === (lig.sezon || null) && (od.gecmis || []).some(x => x.hafta === h)) return { acik: null, biten };    
-  const r = uretec(tohumla(['karar', lig.sezon, h, lig.macTuzu || ''].join('|'))), z = D.zincir.find(x => x.hafta <= h), zar = r(), ist = d.istek && d.K.some(o => o.id === d.istek.o) ? d.istek : null; if (!z && !ist && zar >= p) return { acik: null, biten };
+  const r = uretec(tohumla(['karar', lig.sezon, h, lig.macTuzu || ''].join('|'))), z = D.zincir.find(x => x.hafta <= h), zar = r(), ist = d.istek && d.K.some(o => o.id === d.istek.o) && istekSirasi(D, d.istek, h) ? d.istek : null; if (!z && !ist && zar >= p) return { acik: null, biten };
   let sec = null;
   if (ist) sec = { x: bak(ist.kod), v: { ...d, ...ist.v, o: d.K.find(o => o.id === ist.o) } };    
   else if (z) { D.zincir = D.zincir.filter(x => x !== z); sec = { x: bak(z.kod), v: d }; }
   else {
     const cikti = new Set(D.gecmis.map(x => x.kod)), son2 = D.gecmis.slice(-2).map(x => x.tur), kisi = new Set(D.gecmis.filter(x => h - x.hafta < 8 && x.o).map(x => x.o)), L = [];
     for (const x of KARARLAR) {
-      if (x.zincir || cikti.has(x.kod)) continue; const v = { ...d }; let ok = false; try { ok = !!x.kos(v); } catch (e) { console.error('karar kosulu:', x.kod, e); }
+      if (x.zincir || cikti.has(x.kod) || (D.kural !== CESIT.kural && YENI_TUR.has(x.kod))) continue; const v = { ...d }; let ok = false; try { ok = !!x.kos(v); } catch (e) { console.error('karar kosulu:', x.kod, e); }
       if (ok && !(v.o && kisi.has(v.o.id))) L.push({ x, v, w: (son2.includes(x.tur) ? .35 : 1) * (x.once ? 3 : 1) });
     }
+    if (D.kural === CESIT.kural) { const n = {}; for (const g of D.gecmis) n[konusu(g.kod)] = (n[konusu(g.kod)] || 0) + 1; const son = D.gecmis.length ? konusu(D.gecmis[D.gecmis.length - 1].kod) : null; for (const q of L) { const k = konusu(q.x.kod); q.w *= (k === son ? .2 : 1) / Math.pow(1 + (n[k] || 0), 2); } }    
     let a = r() * L.reduce((t, q) => t + q.w, 0); sec = L.find(q => (a -= q.w) < 0) || null;
   }
   if (!sec || !sec.x) return { acik: null, biten };
@@ -212,7 +261,7 @@ function isle(lig, d, E, o, h, sonuc) {
 export function kararVer(lig, i, ek) {
   const D = lig && lig.kararDefteri, a = D && D.acik, x = a && bak(a.kod), s = x && x.sec[i]; if (!s || a.hafta !== haftasi(lig)) return null;
   const ozet = isle(lig, durumOku(lig, ek), s.e.map(e => (e[0] === 'bahis' ? ['bahis', { ...e[1], kod: a.kod, ad: s.ad }] : e)), a.o, a.hafta), k = D.gecmis.filter(q => q.kod === a.kod).pop();
-  if (k) k.sec = i; D.acik = null; return { ad: s.ad, ozet };
+  if (k) { k.sec = i; k.ad = s.ad; k.baslik = a.baslik; k.ozet = ozet; } D.acik = null;     return { ad: s.ad, ozet };
 }
 export function siklikYaz(lig, s) { if (!(s in SIKLIK)) return false; const D = defter(lig); D.siklik = s; if (s === 'kapali') D.acik = null; return true; }
 

@@ -1,0 +1,21 @@
+ 
+.ay-ic { display: grid; gap: 14px; }
+.ay-kalem .dilim { margin-top: 8px; }
+.ay-kalem .dilim button { min-height: 48px; padding: 6px 4px; font-size: var(--t-etiket); line-height: 1.2; }
+.ay-ad, .ay-kalem > span > b { font-weight: 600; }
+.ay-git { border-top: 1px solid var(--cizgi); }
+.ay-git .satir { width: 100%; text-align: left; min-height: 56px; }
+html[data-yazi="2"] { --t-etiket: 14.5px; --t-govde: 17.5px; --t-sahne: 34px; }
+html[data-yazi="3"] { --t-etiket: 16px; --t-govde: 19px; --t-sahne: 36px; }
+html[data-yazi="3"] .vit-alt, html[data-yazi="3"] .vit-ad { white-space: normal; overflow: visible; }
+html[data-yazi="2"] .mo-kad-bas small, html[data-yazi="3"] .mo-kad-bas small { font-size: 13px; white-space: nowrap; }
+html[data-yazi] :is(.k-oy, .k-yd, .mo-oy) .k-oy-alt { width: max-content; min-width: 60px; max-width: 98px; } html[data-yazi] :is(.k-oy, .k-yd, .mo-oy) .k-oy-ad { letter-spacing: -.02em; }
+@media (min-width: 1000px) { html[data-yazi] :is(.k-oy, .k-yd, .mo-oy) .k-oy-alt { min-width: 74px; max-width: 116px; } }
+html[data-para="rakam"] #tr-oneri .vit { container-type: inline-size; padding-left: 7px; padding-right: 7px; }
+html[data-para="rakam"] #tr-oneri .vit-alt { font-size: min(var(--t-etiket), 13.6cqi); letter-spacing: -.02em; white-space: nowrap; overflow: visible; text-overflow: clip; }
+html[data-hareket="az"] *, html[data-hareket="az"] *::before, html[data-hareket="az"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+html:is([data-yazi="2"], [data-yazi="3"]) .t-bas .sut.pc { font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+@media (max-width: 760px) { html:is([data-yazi="2"], [data-yazi="3"]) .k-ust { flex-wrap: wrap; } }
+html[data-yazi] .lig .t-satir button.t-ad { min-height: 44px; }
+@media (max-width: 699px) { html[data-yazi] .mo-kad-bas { grid-template-columns: auto auto; justify-content: space-between; gap: 6px; } }
+@media (max-width: 389px) { html:is([data-yazi="2"], [data-yazi="3"]) .lig .t-satir button.t-ad { white-space: normal; line-height: 1.15; } }

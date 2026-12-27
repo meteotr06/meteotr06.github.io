@@ -47,8 +47,8 @@
  
  
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=248282904463604';
-import { uretec, tohumla } from './simulasyon.js?v=248282904463604';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=166540622014970';
+import { uretec, tohumla } from './simulasyon.js?v=166540622014970';
 
 
 
@@ -364,11 +364,13 @@ export function tabanAl(oyuncu) {
 
 
 
-export function potansiyel(oyuncu, kurallar) {
-  const g = gelisimKurallari(kurallar);
+export function potansiyel(oyuncu, kurallar, hazir) {
+  const g = hazir ? hazir.g : gelisimKurallari(kurallar);
   const taban = tabanAl(oyuncu);
   const r = uretec(tohumla('potansiyel|' + String(oyuncu.id)))();
-  const bant = potansiyelBandi(taban.yas, g, oyuncu.mevki === 'KL');
+  const kl = oyuncu.mevki === 'KL', an = (kl ? 'k' : 's') + taban.yas;
+  let bant = hazir ? hazir.bant.get(an) : undefined;
+  if (bant === undefined) { bant = potansiyelBandi(taban.yas, g, kl); if (hazir) hazir.bant.set(an, bant); }
   const pay = Math.pow(r, sayi(g.sapmaEgimi, 1.6));
   return yuvarla(Math.min(sayi(g.reytingTavan, 94), taban.reyting + bant * pay), 2);
 }
@@ -795,7 +797,7 @@ export function sahipsizSezon(o, d) {
 }
 
 export function giydir(oyuncular, lig, kurallar) {
-  const g = gelisimKurallari(kurallar);
+  const g = gelisimKurallari(kurallar), hazir = { g, bant: new Map() };
    
    
    
@@ -827,7 +829,7 @@ export function giydir(oyuncular, lig, kurallar) {
        
       kayittanGiydir(o, {
         taban, yas: taban.yas, reytingHam: taban.reyting, hizHam: taban.hiz,
-        potansiyel: potansiyel(o, kurallar), sezonSayisi: 0,
+        potansiyel: potansiyel(o, kurallar, hazir), sezonSayisi: 0,
       }, g);
       havuzHali++;
       continue;

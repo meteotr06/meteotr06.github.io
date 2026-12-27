@@ -1,10 +1,10 @@
 
 
-import { DIZ, K, S, beklenen, bizXI, esc, siradaki, tr1 } from './motor.js?v=248282904463604';
-import * as M from './motor.js?v=248282904463604';
-import { $, $$, E, EY, soyad, titre, yon } from './ekran.js?v=248282904463604';
-import { TX, TY, adCoz, canliMi, fazSec, kararlar, tahta, tahtaYenile, tebesir } from './kadro.js?v=248282904463604';
-import { tik } from './ses.js?v=248282904463604';
+import { DIZ, K, S, beklenen, bizXI, esc, siradaki, tr1 } from './motor.js?v=166540622014970';
+import * as M from './motor.js?v=166540622014970';
+import { $, $$, E, EY, soyad, titre, yon } from './ekran.js?v=166540622014970';
+import { TX, TY, adCoz, canliMi, fazSec, kararlar, tahta, tahtaYenile, tebesir } from './kadro.js?v=166540622014970';
+import { tik } from './ses.js?v=166540622014970';
 
 const T = M.stil, IKONLAR = {  
   topa: '<circle cx="6" cy="17" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="18" cy="17" r="2"/><path d="M7.4 14.8 10.9 9M13.1 9l3.5 5.8M8.6 17h6.6"/>',

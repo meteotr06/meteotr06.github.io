@@ -1,13 +1,13 @@
 
 
-import * as M from '../motor.js?v=248282904463604';
+import * as M from '../motor.js?v=166540622014970';
 
 const azMq = matchMedia('(prefers-reduced-motion: reduce)');
 const azSec = () => { try { return localStorage.getItem('dl7-hareket'); } catch { return null; } };
 const az = () => azSec() === 'sade' || (azSec() !== 'tam' && azMq.matches);
 
 const BOY = 105, EN = 68;
-import { sutYolu, sutZ } from '../../js/sut-yolu.js?v=248282904463604';  
+import { sutYolu, sutZ } from '../../js/sut-yolu.js?v=166540622014970';  
 const SAKIN = 1.6;  
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => x * x * (3 - 2 * x);
  
@@ -17,7 +17,7 @@ const ONEM = (e) => (e.tur === 'gol' ? 100 : e.tur === 'sut' ? 20 + 60 * (e.xg |
 let isci = null, isNo = 0, saklanan = { m2: null, h: null }; const bekler = new Map();
 const isciAc = () => {
   if (isci !== null) return isci; const dus = () => { isci = false; const L = [...bekler.values()]; bekler.clear(); L.forEach((f) => f(null)); };
-  try { isci = new Worker(new URL('./iz-isci.js?v=248282904463604', import.meta.url), { type: 'module' }); isci.onmessage = (e) => { const f = bekler.get(e.data.no); bekler.delete(e.data.no); if (f) f(e.data.hata ? null : e.data); }; isci.onerror = dus; } catch { dus(); } return isci;
+  try { isci = new Worker(new URL('./iz-isci.js?v=166540622014970', import.meta.url), { type: 'module' }); isci.onmessage = (e) => { const f = bekler.get(e.data.no); bekler.delete(e.data.no); if (f) f(e.data.hata ? null : e.data); }; isci.onerror = dus; } catch { dus(); } return isci;
 };
  
 const topOran = (k, uc) => (uc ? k * (1.3 - .3 * k) : k);  
@@ -83,7 +83,7 @@ export function saha2bAc(cv, c, o) {
     if (e.tur === 'sut' && sn > e.sn) zS = sutZ(sutYolu(e, e.takim === iz.m2.ev), sn - e.sn); } return zS; };
    
   const ileri = (yr, sn) => { const k = cv.clientWidth < cv.clientHeight ? .5 : .6; let x = 0, y = 0; for (const u of [.5, 1, 1.5]) { const q = an(yr, sn + k * u).top; x += q[0] / 3; y += q[1] / 3; } return [x, y]; };
-  const ciz = () => { const A = simdi(); if (A) cizim = A; o.cizer.kare(A, { hazir: !!iz, z: A && !A.topSil ? topZ(seg.yr, seg.sn) : 0, sn: seg ? seg.sn : 0, yr: seg ? seg.yr : 1, ucan: !!(A && A.ucan), vur: seg ? Vr[seg.yr - 1] : [], ileri: A ? ileri(seg.yr, seg.sn) : null }); };
+  const ciz = () => { const A = simdi(); if (A) cizim = A; o.cizer.kare(A, { hazir: !!iz, z: A && !A.topSil ? topZ(seg.yr, seg.sn) : 0, sn: seg ? seg.sn : 0, yr: seg ? seg.yr : 1, ucan: !!(A && A.ucan), vur: seg ? Vr[seg.yr - 1] : [], olay: seg && Ev ? Ev[seg.yr] : [], ileri: A ? ileri(seg.yr, seg.sn) : null }); };
    
   const segKur = (s) => { const e = seg; s.kanca = (s.kanca || []).sort((a, b) => a[0] - b[0]); s.sn = s.a; seg = s; if (e && e.bitince) { const f = e.bitince; e.bitince = null; f(false); } };
    

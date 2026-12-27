@@ -1,7 +1,7 @@
  
-import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=248282904463604';
-import { YAYIN } from './yayin.js?v=248282904463604';
-import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=248282904463604';
+import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=166540622014970';
+import { YAYIN } from './yayin.js?v=166540622014970';
+import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=166540622014970';
 
 const im = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -297,7 +297,10 @@ export const logoYol = kimlik => {
   if (id.startsWith('w-')) { const f = `${id.slice(2)}.png`; return LOGO_W.has(f) ? `arma-dunya/${f}` : null; }
   return null;
 };
-export const logoUrl = ki => (ki === S.biz && K[ki]?.kendi ? null : logoYol(K[ki]?.kulup));    
+const KL_ = /^data:image\/(?:webp|png);base64,[A-Za-z0-9+/]+=*$/; let klB = ['', null];
+ 
+const kendiLogo = ki => { const r = ki === S.biz && K[ki] && K[ki].arma && K[ki].arma.resim; if (!r) return null; if (klB[0] !== r) klB = [r, typeof r === 'string' && r.length <= 60000 && KL_.test(r) ? r : null]; return klB[1]; };
+export const logoUrl = ki => kendiLogo(ki) || (ki === S.biz && K[ki]?.kendi ? null : logoYol(K[ki]?.kulup));    
 
 
 let tarB = ['', []];
@@ -333,4 +336,4 @@ const gogusAn = ki => { const ys = '|y' + yildizSay(ki), u = logoUrl(ki); if (!u
 const yildizSay = (ki, o) => (o && o.yildiz != null ? o.yildiz : Math.min(5, Number(K[ki] && sampiyonluk(K[ki].id)) || 0));
 function yildizCiz(h, n, x, y) { const r = 8, ara = 20; h.save(); h.fillStyle = '#D9B24C'; h.strokeStyle = 'rgba(48,32,6,.6)'; h.lineWidth = 1.3; h.shadowColor = 'rgba(0,0,0,.3)'; h.shadowBlur = 1.5; h.shadowOffsetY = 1;
   for (let i = 0; i < n; i++) { const cx = x + (i - (n - 1) / 2) * ara; h.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r; h.lineTo(cx + Math.cos(a) * q, y + Math.sin(a) * q); } h.closePath(); h.fill(); h.stroke(); } h.restore(); }
-if (!YAYIN) await Promise.race([Promise.all(K.map((_, ki) => { const u = logoUrl(ki); return u ? logoYukle(u) : 0; })), new Promise(r => setTimeout(r, 1200))]).catch(() => 0);
+if (!YAYIN || kendiLogo(S.biz)) await Promise.race([Promise.all(K.map((_, ki) => { const u = logoUrl(ki); return u ? logoYukle(u) : 0; })), new Promise(r => setTimeout(r, 1200))]).catch(() => 0);

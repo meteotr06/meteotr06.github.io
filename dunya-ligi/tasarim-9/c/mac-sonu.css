@@ -1,0 +1,27 @@
+ 
+.ms-ic { align-items: center; text-align: center; gap: 8px; }
+.ms-ic .sahne-ust { align-self: center; }
+.ms-sonuc { margin: 0; }
+.ms-skor { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; max-width: 720px; }
+.ms-takim { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.ms-takim img { width: 58px; height: 66px; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .55)); }
+.ms-takim b { font: 700 var(--t-govde)/1.2 var(--pj); overflow-wrap: break-word; max-width: 100%; }
+.ms-sayi { display: flex; align-items: center; gap: 8px; font: 800 64px/1 var(--bs); font-variant-numeric: tabular-nums; } .ms-sayi i { font-style: normal; font-size: 40px; opacity: .6; }
+.ms-uc .satir { min-height: 60px; } .ms-uc .satir-ad, .ms-uc .satir-alt { overflow-wrap: anywhere; }
+.satir-simge.iyi { color: var(--g); } .satir-simge.kotu { color: var(--uyari); }
+.ms-ac .satir { width: 100%; text-align: left; } .ms-ac .ok-k { transition: transform .2s var(--egri); } .ms-ac .ok-k.acik { transform: rotate(180deg); }
+.ms-puan[hidden] { display: none; }
+@media (min-width: 1000px) {
+  body[data-hal="son"] #mac:has(.ms-uc) { grid-template-rows: none; grid-auto-rows: auto; }
+  body[data-hal="son"] #mac > .ms-uc { grid-column: 1; grid-row: 2; }
+  body[data-hal="son"] #mac:has(.ms-uc) > .mo-yildiz { grid-row: 3; }
+  body[data-hal="son"] #mac:has(.ms-uc) > .mo-gol { grid-row: 4; }
+  body[data-hal="son"] #mac:has(.ms-uc) > .mo-ist { grid-row: 2 / span 3; }
+  body[data-hal="son"] #mac > .ms-ac { grid-column: 1; grid-row: 5; }
+  body[data-hal="son"] #mac > .ms-puan { grid-column: 1; grid-row: 6; }
+  body[data-hal="son"] #mac:has(.ms-uc) > .kunye { grid-row: 7; } body[data-hal="son"] #mac:has(.ms-uc) > .alt-bosluk { grid-row: 8; }
+  body[data-hal="son"] #mac:has(.ms-uc):not(:has(.mo-ist)) > .mo-gol { grid-column: 2; grid-row: 2 / span 3; }  
+  body[data-hal="son"] #mac:not(:has(.mo-ist)) > .ms-uc { grid-row: 2 / span 3; align-self: stretch; display: grid; } body[data-hal="son"] #mac:not(:has(.mo-ist)) > .ms-uc .cizgili { display: grid; grid-auto-rows: minmax(60px, 124px); } body[data-hal="son"] #mac:not(:has(.mo-ist)) > .ms-uc .satir { min-height: 60px; }
+  body[data-hal="son"] #mac:not(:has(.mo-ist)):not(:has(.mo-gol)) > .ms-uc { grid-column: 1 / -1; }
+  .ms-takim { flex-direction: row; justify-content: flex-end; gap: 16px; } .ms-takim.sag { flex-direction: row-reverse; } .ms-takim b { font-size: 20px; } .ms-takim img { width: 70px; height: 80px; } .ms-sayi { font-size: 84px; }
+}

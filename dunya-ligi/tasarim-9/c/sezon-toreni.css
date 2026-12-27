@@ -1,0 +1,26 @@
+ 
+.st-toren .tr-geldi-foto { height: 100%; object-position: 50% 30%; filter: saturate(.8); }
+.st-toren .tr-geldi-perde { background: linear-gradient(180deg, rgba(8, 12, 16, .5) 0%, rgba(8, 12, 16, .74) 45%, rgba(8, 12, 16, .94) 100%); }
+.st-toren .tr-geldi-ic { width: min(520px, 100%); margin: auto; display: grid; gap: 18px; }
+.st-toren .st-arma { width: 76px; height: 90px; object-fit: contain; margin: 0 0 12px; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55)); }
+.st-bas { margin: 4px 0 8px; font: 800 clamp(48px, 15vw, 76px)/.95 var(--bs); text-transform: uppercase; overflow-wrap: anywhere; }
+.st-alt { margin: 0; font-size: var(--t-govde); line-height: 1.45; }
+.st-yildiz { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: end; gap: 14px; height: 118px; margin-top: 18px; border-radius: 14px; overflow: hidden; background: linear-gradient(100deg, rgba(96, 116, 130, .55), rgba(14, 20, 26, .82) 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.st-yuz { position: relative; height: 118px; } .st-yuz .yuz.yuz-vit { top: 4px; height: 114px; z-index: 0; }
+.st-y-ad { display: grid; gap: 1px; padding: 0 14px 14px 0; min-width: 0; } .st-y-ad small { font: 600 13px/1.3 var(--pj); color: #C6CFD8; } .st-y-ad b { font: 800 30px/1 var(--bs); overflow-wrap: anywhere; } .st-y-ad > span { font: 700 15px/1.3 var(--pj); }
+.st-yol { margin: 14px 0 0; padding: 12px 14px 10px; border-radius: 14px; background: rgba(8, 12, 16, .8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.st-yol figcaption, .st-yol-alt { display: flex; justify-content: space-between; gap: 10px; font: 600 13px/1.3 var(--pj); color: var(--metin-2); } .st-yol figcaption b { color: var(--metin); }
+.st-yol svg { display: block; width: 100%; height: auto; margin: 8px 0 4px; overflow: visible; } .st-yol path { fill: none; } .st-yol .alan { fill: rgba(61, 214, 140, .1); } .st-yol .iz { stroke: var(--g); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .st-yol circle { fill: var(--g); } .st-yol .son { fill: #fff; }
+.st-toren[data-durum="son"] .st-yol .iz, .st-toren[data-durum="kacti"] .st-yol .iz { stroke: var(--uyari); } .st-toren[data-durum="son"] .st-yol .alan, .st-toren[data-durum="kacti"] .st-yol .alan { fill: rgba(245, 192, 74, .1); } .st-toren[data-durum="son"] .st-yol circle:not(.son), .st-toren[data-durum="kacti"] .st-yol circle:not(.son) { fill: var(--uyari); }
+.st-sag { padding: 8px 18px 18px; border-radius: 18px; background: rgba(9, 13, 18, .9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 60px rgba(0, 0, 0, .45); }
+.st-toren .tr-ozet { margin: 0 0 12px; } .st-toren .tr-ozet dd { overflow-wrap: anywhere; } .st-toren .tr-ozet dt { color: #B9C4CE; }
+.st-not { margin: 0 0 14px; color: #C6CFD8; line-height: 1.45; }
+.st-toren .ana { width: 100%; }
+.st-toren .tr-ikincil { margin-top: 8px; }
+.st-toren[data-durum="sampiyon"] .st-bas, .st-toren[data-durum="cifte"] .st-bas, .st-toren[data-durum="kupa"] .st-bas { color: #F3D27A; }
+@media (min-width: 1000px) { .st-toren .tr-geldi-ic { width: min(1080px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 44px; align-items: center; } .st-toren .st-arma { width: 92px; height: 108px; } .st-bas { font-size: 84px; } .st-yildiz { height: 150px; grid-template-columns: 146px minmax(0, 1fr); } .st-yuz { height: 150px; } .st-yuz .yuz.yuz-vit { height: 146px; } .st-y-ad b { font-size: 38px; } .st-sag { padding: 10px 24px 24px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .st-toren.acik .st-arma { animation: st-in .5s var(--egri) both; } .st-toren.acik .st-bas { animation: st-in .5s .12s var(--egri) both; } .st-toren.acik .st-alt { animation: st-in .4s .24s var(--egri) both; } .st-toren.acik .st-yildiz { animation: st-in .5s .38s var(--egri) both; } .st-toren.acik .st-yol { animation: st-in .4s .55s var(--egri) both; } .st-toren.acik .st-yol .iz { stroke-dasharray: 1; animation: st-iz 1.6s .7s ease-out both; }
+  .st-toren.acik .tr-ozet > div { animation: st-in .3s var(--egri) both; animation-delay: calc(.3s + var(--i, 0) * .09s); }
+  @keyframes st-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } } @keyframes st-iz { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
