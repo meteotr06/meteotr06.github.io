@@ -55,7 +55,7 @@
     [/^Uzakta kaldın/, "Uzakta kaldın, hızlan", "gaz", I], [/^Çok hızlısın/, "Çok hızlısın, yavaşla", "yavas", I], [/^Yavaşladın|^Çok yavaşladın|^Çok yavaş: /, "Çok yavaşsın, hızlan", "gaz", I], [/^Hızın düştü/, "Dönüşü geniş tut", "", I],
     [/^(Sağa|Sola) yat: işaret/, function (m, k) { return k[1] + " yat"; }, function (m, k) { return k[1] === "Sağa" ? "sag" : "sol"; }, I], [/^Şimdi çek/, "Şimdi çek", "burunYukari", I], [/^İşarete dön|[:,] işarete dön/, "İşarete dön", "", I], [/^Düşmanı bul/, "İşareti izle", "", I], [/^Isı tuzağıyla kurtuldu/, "Düşman tuzakla kurtuldu", "", B],
     [/^Füze ısı tuzağına kandı|^Füzeden kaçtın/, "Füzeden kurtuldun", "", Y], [/^Isı tuzağı bitti/, "Isı tuzağı bitti", "", B],
-    [/^Telsiz, (Gölge|Pençe|Demir): (.+)$/, function (m, k) { return k[1] + ": " + k[2]; }, "", B],   /* hatirlayan rakip (ani.js): sozu kesilmez */
+    [/^(?:Telsiz, )?(Gölge|Pençe|Demir|Atmaca|Doğan|Kartal): (.+)$/, function (m, k) { return k[1] + ": " + k[2]; }, "", B],   /* hatirlayan rakip (ani.js): sozu kesilmez */
     [/^Telsiz: (\S+) (.+) yaklaşıyor/, function (m, k) { return (k[1] === "füze" ? "Füze " : "İHA ") + k[2].charAt(0).toLocaleLowerCase("tr") + k[2].slice(1) + " yaklaşıyor"; }, "", B], [/^(.+) ulaştı: savunma %?(\d+)/, function (m, k) { return k[1] + " ulaştı"; }, "", T, function (m, k) { return "%" + k[2]; }],
     [/^Pilot kaçmak/, "Pilot kaçmak üzere", "", I, /(\d+)/], [/^Kaçıyor/, "Kaçıyor! Son atış", "", I], [/^(\d+)\. düşman geliyor: ([^ ]+)(.*yaklaşık)?/, function (m, k) { return k[1] + ". düşman geliyor"; }, "", B, function (m, k) { return k[2] + (k[3] ? " · yaklaşık" : ""); }],
     /* dalga basliklari (akin.js) */

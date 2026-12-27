@@ -112,3 +112,8 @@ body.dokunmatik #kask{width:min(50vw,calc(100vw - 370px))}body.dokunmatik .isare
 
 #kumSor{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(5,10,16,.86)}#kumSor[hidden]{display:none}#kumSor>div{width:min(440px,calc(100vw - 32px));display:grid;gap:12px}#kumSor h2{margin:0 0 6px;font-size:24px}#kumSor button{display:grid;gap:4px;min-height:72px;padding:12px 18px;text-align:left}#kumSor button b{font-size:18px}#kumSor button span{font-size:var(--en);font-weight:400}#kumSor p{margin:4px 0 0;font-size:var(--en);opacity:.8}
 body.ucus #kumSor{display:none}
+
+/* TAKIM (79) */
+.dostAd{position:fixed;left:0;top:0;z-index:4;pointer-events:none;font-size:16px;font-weight:600;color:#c9f5d4;background:#081018c4;padding:1px 8px;border-radius:4px;border-bottom:2px solid #59d67f;will-change:transform}
+.dostAd[hidden],#ekipTus[hidden]{display:none!important}
+#ekipTus{right:calc(max(12px,env(safe-area-inset-right)) + 116px);top:var(--ust);width:86px;height:48px;border-radius:6px;font-size:15px;z-index:5;--im:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 4l5 9-5-2-5 2zM17 10l4.500 8-4.500-1.800L12.500 18z'/%3E%3C/svg%3E")}

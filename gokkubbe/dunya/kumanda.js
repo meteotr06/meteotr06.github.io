@@ -64,7 +64,7 @@
     else if (k.say <= 0 || (!k.gcas && k.uySay <= 0)) {
       /* ne siklikta bakilir: pay ne kadar genisse o kadar seyrek (ters donup cekince pay saniyede birkac yuz metre erir); en sik 1/10 sn, en seyrek 0,3 sn. Telefonda hesap yuku boyle dusuk kalir */
       var boy = u.poz[1] - c.yer(u.poz[0], u.poz[2]), sinir = kis(boy * 0.5, 8, kolay ? A.sikKolay : A.sikGercek), uzak = boy > 1700 + 5 * Math.max(0, -u.v[1]), ara = function (en) { return kis((en - sinir) / (6 * d.V), 0.1, 0.3); }, en;
-      if (k.gcas) { k.say = 0.05; k.kurtarT += 0.05; var kS = kopruSinir(u, d.V, c.ust); if (d.gama > (kS === null ? 0.03 : Math.min(0.03, kS - 0.02)) && Math.abs(d.mu) < 0.35 && tahmin(u, d, kolay ? 1.6 : 1, c.yer) > sinir) { k.gcas = false; k.gama = kS === null ? Math.max(d.gama, 0.03) : Math.min(Math.max(d.gama, 0), Math.max(0, kS)); } }
+      if (k.gcas) { k.say = 0.05; k.kurtarT += 0.05; var kS = kopruSinir(u, d.V, c.ust); if (d.gama > (kS === null ? 0.03 : Math.min(0.03, kS - 0.02)) && Math.abs(d.mu) < 0.35 && tahmin(u, d, kolay ? 1.6 : 1, c.yer) > sinir) { k.gcas = false; k.kurB = kolay; k.gama = kS === null ? (kolay ? 0.02 : Math.max(d.gama, 0.03)) : Math.min(Math.max(d.gama, 0), Math.max(0, kS));   /* KOLAY: kurtarmanin tirmanma acisi tutulmaz; alcak donuste ucak 400-500 m kendiliginden yukseliyordu */ } }
       else if (k.say <= 0) { en = uzak ? 1e4 : tahmin(u, d, kolay ? A.payKolay : A.payGercek, c.yer, k.sonKol); if (en < sinir && k.har) en = harEn(); k.say = ara(en); if (en < sinir) { k.gcas = true; k.kurG = tahmin(u, d, 0, c.yer, null) < 10 ? 8 : 0;   /* gec kalindiysa (hareket ortasinda kol birakildi) 5 g yetmez, sonuna kadar cekilir */ k.say = 0.05; k.pars = false; k.kurtarT = 0; k.kez = (k.kez || 0) + 1; } }
       /* uyari: 1, 2 ve 3 sn sonraya sirayla bakar */
       if (k.gcas) { k.uyari = 1; k.uy = null; k.uySay = 0; }
@@ -111,7 +111,8 @@
     if (Math.abs(ny) > 0.002) { gd = 1.5 * ny; k.gama = d.gama; } else {
       /* birakinca burun oldugu yerde durur, yarim saniye sonra saniyede 6 derece ufka doner (yaklasmada donmez) */
       if (Math.abs(tp) > 0.02) k.gama = null; else if (k.gama === null) { k.gama = d.gama; k.bos = 0; } else if (!tk && (k.bos = (k.bos || 0) + dt) > 0.5) k.gama -= kis(k.gama, -6 * R * dt, 6 * R * dt);
-      gd = k.gama === null ? 0 : kis((k.gama - d.gama) * 1.4, -0.12, 0.12);
+      if (Math.abs(tr) < 0.3 || tp <= 0) k.kurB = false;   /* sert donus tuslari hic birakilmadiysa kurtarmadan sonra yeniden duz ucus acisina doner */
+      gd = k.gama === null ? k.kurB ? kis((0.02 - d.gama) * 1.4, -0.12, 0.12) : 0 : kis((k.gama - d.gama) * 1.4, -0.12, 0.12);
     }
     /* INISTE YUMUSAK KOL: imlec kamerayla birlikte kaydigi icin sert kazanc ucagi iner cikar sallar. Olculdu (sonolc.py, 12 yaklasma): dikey hiz oynamasi 2,43 -> 1,14, en hizli alcalma 16 -> 7 m/sn (inis.js sapSn 6 ile birlikte) */
     if (tk) gd *= A.inisK;
@@ -123,7 +124,7 @@
     }
     if (yatT * d.yat < 0 && Math.abs(yatT - d.yat) > 170 * R) yatT = 0;   /* bir yandan obur yana ters donerek degil, duzden gecer */
     if (Math.abs(d.yat) > Math.max(85 * R, Math.abs(yatT) + 8 * R)) n = kis(d.yuk, 0, 1);   /* ters kalmissa once kanat duzelir */
-    else if (tp) { var en = tp > 0 ? A.gTus : 2.2; n = kis(n + tp * en * (tp > 0 ? gec(ust - d.gama, -0.02, 0.2) : gec(d.gama - alt, 0, 0.25)), -1.2, A.gEn); }
+    else if (tp && !(k.kurB && tp > 0 && d.gama > 0.03)) { var en = tp > 0 ? A.gTus : 2.2; n = kis(n + tp * en * (tp > 0 ? gec(ust - d.gama, -0.02, 0.2) : gec(d.gama - alt, 0, 0.25)), -1.2, A.gEn); }
     /* alcak gorevde (c.taban) suya inmesin: tabana yaklastikca inis acisi kapanir */
     if (c.taban) { var bt = u.poz[1] - c.yer(u.poz[0], u.poz[2]), gT = kis((c.taban - bt) / (1.2 * d.V), -0.5, 0.12); if (d.gama < gT) n = Math.max(n, tut(d, d.yat, (gT - d.gama) * 1.6));
       /* koprunun altinda: tabliyeye tirmanmasin (c.tavan) */ if (c.tavan) { var gU = kis((c.tavan - bt) / (1.5 * d.V), -0.12, 0.5); if (d.gama > gU) { var yS = Math.min(ys, A.yatisSert), aT = kis(kis(d.V * w / G, -Math.tan(yS), Math.tan(yS)) + Math.tan(tr * Math.min(ys, A.yatis)), -5, 5), vT = Math.max(-1.8, Math.cos(d.gama) + d.V * (gU - d.gama) * 1.6 / G); yatT = kis(Math.atan2(aT, Math.max(0.15, vT)), -ys, ys); n = Math.min(n, kis(aT * Math.sin(d.yat) + vT * Math.cos(d.yat), -1.5, A.gEn)); } } }   /* eski hali yatikken -1,5 g itiyordu: ucak 80 derece yatik durup donmuyor, kopru kulesine kayiyordu */

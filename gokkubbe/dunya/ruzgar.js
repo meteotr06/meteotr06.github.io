@@ -17,7 +17,7 @@
     return [sw / Math.pow(k, 0.4) * az, sw * az, Math.max(30, f / Math.pow(k, 1.2) / FT), Math.max(15, f / FT)];
   }
   /* ucarken kolay/gercek degisirse ruzgar bir anda sicramaz: saniyede 0,4 m/sn */
-  function kip(R, kolay) { R.hizH = kolay ? A.kolay : A.gercek; R.payH = kolay ? A.payKolay : 1; }
+  function kip(R, kolay, o) { R.hizH = o ? o.hiz : kolay ? A.kolay : A.gercek; R.payH = o ? o.pay : kolay ? A.payKolay : 1; }   /* o: havanin kendi ruzgari (havadurum.js) */
   /* havada baslayan ucak zaten hava akiminin icindedir */
   function kat(R, u, yerden) { var w = duz(R, yerden); u.v[0] += R.d[0] * w; u.v[2] += R.d[2] * w; u.ruz = [R.d[0] * w, 0, R.d[2] * w]; }
   function adim(R, u, yerden, dt) {

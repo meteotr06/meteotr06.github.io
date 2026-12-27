@@ -123,7 +123,7 @@ export function binaKur(tampon, { UN, ORTAK, zemin, menzil, sehir, engel, suda }
           c*=.60+.40*smoothstep(-.5,7.,h); }
         float gg=bulutGolge(vP); /* onundeki binanin golgesi: duvarin gunese bakan dibinde yer golgedeyse alt katlar da golgede (ust sinir yaklasik) */
         if(n.y<.5&&L<binaGM*.95){ vec2 gy=normalize(gunYon.xz); float g3=textureLod(binaG,(vP.xz+gy*3.)/8000.,1.).r*.6+textureLod(binaG,(vP.xz+gy*9.)/8000.,1.).r*.4; gg*=1.-g3*(1.-smoothstep(4.,17.,h))*(1.-smoothstep(.7,.95,L/binaGM)); }
-        c*=isikla(n,gg)*.95; if(n.y<.5) c*=.62+.38*smoothstep(0.,7.,h);   /* yerle temas koyulugu */
+        c=karla(c,n.y); c*=isikla(n,gg)*.95; if(n.y<.5) c*=.62+.38*smoothstep(0.,7.,h);   /* yerle temas koyulugu */
         c+=sehPencere(V,n,L,h,t,vD,vR.rgb,gunR*gg);
         gl_FragColor=vec4(sisle(c,vP),1.);
         #include <tonemapping_fragment>

@@ -14,8 +14,8 @@ const TABLO = {
 let D = null, DOK = false, ara = new URLSearchParams(location.search); const oku = () => { try { return localStorage.getItem(AD) || ""; } catch (e) { return ""; } }, yaz = (x) => { try { localStorage.setItem(AD, x); } catch (e) { /* gizli pencere */ } };
 /* kayit bicimi: "hafif" (oyuncu secti) ya da "oto:dengeli" (kendiliginden, son bulundugu yer) */
 let secim = "oto", kademe = "guzel", ilkMi = true; { const q = ara.get("kalite") || oku(), m = /^(?:(oto):)?(hafif|dengeli|guzel)$/.exec(q); if (m) { secim = m[1] ? "oto" : m[2]; kademe = m[2]; ilkMi = false; } }
-/* ilk acilis: telefonda bellege, bilgisayarda cekirdek sayisina gore. Bellegi soylemeyen tarayici (iPhone) Dengeli'den baslar. deviceMemory en cok 8 der */
-const ilkKademe = (tel) => { const b = navigator.deviceMemory, c = navigator.hardwareConcurrency || 4; return tel ? (b >= 8 ? "guzel" : b && b <= 3 ? "hafif" : "dengeli") : (c <= 2 || (b && b <= 3) ? "hafif" : c <= 4 || (b && b <= 4) ? "dengeli" : "guzel"); };
+/* ilk acilis: telefonda bellege (4 GB ve alti Hafif: giris seviyesi telefon 8 cekirdekli olsa da yavas), bilgisayarda cekirdek sayisina gore. Bellegi soylemeyen tarayici (iPhone) Dengeli'den baslar. deviceMemory en cok 8 der */
+const ilkKademe = (tel) => { const b = navigator.deviceMemory, c = navigator.hardwareConcurrency || 4; return tel ? (b >= 8 ? "guzel" : b && b <= 4 ? "hafif" : "dengeli") : (c <= 2 || (b && b <= 3) ? "hafif" : c <= 4 || (b && b <= 4) ? "dengeli" : "guzel"); };
 const ayar = () => TABLO[kademe][DOK ? "telefon" : "pc"];
 
 /* ---- ayni boyali parcalar tek parca: kose noktalari ucagin eksenine tasinmis kopya. Oynayan parca (lule yapragi) yalniz yeri degisince yeniden yazilir; gorunurlugu asil parcadan okunur ---- */

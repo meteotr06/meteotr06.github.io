@@ -309,8 +309,8 @@
     /* yay + sonum; strok bitince sert dayanir. Yalniz burun degdiyse yarim kuvvet */
     var c = dik > 0 ? U.sonum : U.sonumGeri, m = Math.max(ana, X[0] * 0.5), F = Math.max(0, G / U.duruk * m + c * dik * kis(m / 0.05, 0, 1) + (m > U.strok && dik > 0 ? (m - U.strok) * 1400 : 0)), yuk = kis(F / G, 0, 1.5);
     for (i = 0; i < 3; i++) u.v[i] += n[i] * F * dt; u.nz += F / G;
-    /* tekerler: ileri yonde yuvarlanma/fren, yanda tutunma; ikisi de teker yuku kadar */
-    var il = dondur(u.q, [0, 0, -1]), iy = Math.hypot(il[0], il[2]) || 1, fx = il[0] / iy, fz = il[2] / iy, vi = u.v[0] * fx + u.v[2] * fz, sx = u.v[0] - fx * vi, sz = u.v[2] - fz * vi, sl = Math.hypot(sx, sz), fr = (u.fren ? 0.42 : 0.02) + (pist ? 0 : 0.1), kd = kis(0.7 * G * yuk * dt / Math.max(sl, 1e-6), 0, 1), dv = Math.min(Math.abs(vi), fr * G * yuk * dt);
+    /* tekerler: ileri yonde yuvarlanma/fren, yanda tutunma; ikisi de teker yuku kadar. u.tutus: islak ya da karli pist (havadurum.js), kuruda 1 */
+    var il = dondur(u.q, [0, 0, -1]), iy = Math.hypot(il[0], il[2]) || 1, fx = il[0] / iy, fz = il[2] / iy, vi = u.v[0] * fx + u.v[2] * fz, sx = u.v[0] - fx * vi, sz = u.v[2] - fz * vi, sl = Math.hypot(sx, sz), tu = pist ? u.tutus || 1 : 1, fr = (u.fren ? 0.42 * tu : 0.02) + (pist ? 0 : 0.1), kd = kis(0.7 * tu * G * yuk * dt / Math.max(sl, 1e-6), 0, 1), dv = Math.min(Math.abs(vi), fr * G * yuk * dt);
     vi -= Math.sign(vi) * dv; if (V < 0.4 && u.itki < 12000) { vi = 0; kd = 1; } u.v[0] = fx * vi + sx * (1 - kd); u.v[2] = fz * vi + sz * (1 - kd);
   }
   function acilar(u) {

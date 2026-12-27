@@ -16,8 +16,8 @@
     L.sort(function (a, c) { return c[0] - a[0]; }); return L.length && L[0][0] >= 0.25 ? L[0][1] : "Temiz savaş. Sıradaki hedef: bu süreyi geç.";
   }
   /* rekor: { kolay: sn, gercek: sn }. Tek ucusta kazanilmadiysa yazilmaz. Donen: { L, yazi, yeni } */
-  function rekor(L, kip, t, tek) { L = L && typeof L === "object" ? L : {}; var e = +L[kip] || 0, ad = kip === "kolay" ? "Kolay uçuştaki" : "Gerçek uçuştaki", N = {}; for (var k in L) N[k] = L[k];
-    if (!tek) return { L: N, yeni: false, yazi: (e ? ad + " en iyi süren: " + sn(e) + ". " : "") + "Devam ederek kazandın: rekor için üçünü tek uçuşta düşür." };
+  function rekor(L, kip, t, tek) { L = L && typeof L === "object" ? L : {}; var e = +L[kip] || 0, ad = (/_takim$/.test(kip) ? "Takımla " : "") + (/^kolay/.test(kip) ? "kolay uçuştaki" : "gerçek uçuştaki"); ad = ad.charAt(0).toUpperCase() + ad.slice(1); var N = {}; for (var k in L) N[k] = L[k];
+    if (!tek) return { L: N, yeni: false, yazi: (e ? ad + " en iyi süren: " + sn(e) + ". " : "") + "Devam ederek kazandın: rekor için hepsini tek uçuşta düşür." };
     if (!e || Math.round(t) < e) { N[kip] = Math.max(1, Math.round(t)); return { L: N, yeni: true, yazi: e ? "Yeni rekor! Önceki: " + sn(e) + "." : "İlk süren yazıldı. Şimdi onu geç." }; }
     return { L: N, yeni: false, yazi: ad + " en iyi süren: " + sn(e) + "." }; }
   kok.HEDEF = { yeni: yeni, olay: olay, dustu: dustu, hedef: hedef, rekor: rekor, sn: sn };
