@@ -42,7 +42,7 @@
   function duzBurun(u, duzle) { var d = kok.KUMANDA.durum(u), V = Math.max(60, d.V), v = [u.v[0] / V, u.v[1] / V, u.v[2] / V], U = F.UCAK, y0 = duzle && Math.abs(v[1]) < 0.25 ? v[1] * 0.2 : v[1], a1 = kis((U.kutleBos + u.yakit) * G / (Math.max(1500, d.Q) * U.S) / 0.0631 / 57.2958 - S.a0, 0, 0.35), b = [v[0] - a1 * v[1] * v[0], y0 + a1 * (1 - v[1] * v[1]), v[2] - a1 * v[1] * v[2]], l = boy(b) || 1; return [b[0] / l, b[1] / l, b[2] / l]; }
   /* KLAVYE. (1) Tus basiliyken nisan burnun en cok ~30 derece onunde gider. (2) Tus birakilinca nisan, ucagin donusu bitirince zaten bakacagi yere gelir (burnun oturacagi yer + donus hizi x toparlanma suresi); kisa dokunusun ince ayari (az) silinmez.
      (3) ISARETTE DURAK: tus isaretin oldugu yana basiliyken donus isarete yetisince nisan "durak" sn orada bekler; tus hala basiliysa surer. Tusa basildiginda isaret obur yandaysa ya da zaten ondeyse karismaz. Sayilar AYAR. ax, ay: -1, 0, 1; hd: isaretin yonu ya da null. Doner: elin bu adimda surecegi eksenler. Sinama: motor/birak78.mjs */
-  var T = { lim: 0.866, sure: 0.55, az: 0.09, durak: 1, yakin: 0.175, kur: 0.035 };
+  var T = { lim: 0.866, sure: 0.55, az: 0.09, durak: 1, yakin: 0.175, kur: 0.035, tut: 1.2 };
   function tus(s, u, ax, ay, hd, dt) {
     var k = [ax, ay], k1 = s.k1 || [0, 0], V = Math.max(60, boy(u.v)), b = F.dondur(s.q, [0, 0, -1]), E = [F.dondur(s.q, [1, 0, 0]), F.dondur(s.q, [0, 1, 0])], h = duzBurun(u); s.k1 = k; s.lim = T.lim; s.dr = s.dr || [0, 0]; s.ok = s.ok || [0, 0];
     var bh = nok(h, b), bn = nok(s.n, b), bt = hd ? nok(hd, b) : 0; if (bh < 0.2 || bn < 0.2) { s.dr = [0, 0]; s.ok = [0, 0]; return [1, 1]; }
@@ -54,6 +54,9 @@
       if (s.dr[j] > 0) { s.dr[j] -= dt; if (!A || Math.abs(A[j] - H[j]) > 0.5 || k[j] && k1[j] && k[j] !== k1[j]) s.dr[j] = 0; else { el[j] = 0; d[j] = A[j] - M[j]; continue; } }
       if (!k[j] && k1[j]) { var f = M[j] - H[j], en = Math.max(T.az, f * w[j] > 0 ? Math.abs(w[j]) : 0); if (Math.abs(f) > en) d[j] = (f > 0 ? en : -en) - f; el[j] = 0; }
     }
+    /* DIKEY BIRAKIS: burun donusu bitirip durana kadar nisan onunla gider, sonra orada kalir; hucum acisi kapanirken burun geri dusmez. Tus, durak ya da burnun geri donmesi bitirir (oyun karari, 27 Ara) */
+    var bu = F.dondur(u.q, [0, 0, -1]), N1 = Math.atan2(nok(bu, E[1]), Math.max(0.2, nok(bu, b))); if (k[1] || s.dr[1] > 0) s.tut = 0; else if (k1[1]) { s.tut = k1[1]; s.tutT = T.tut; s.tutN = N1; } else if (s.tut && ((s.tutT -= dt) <= 0 || (N1 - s.tutN) * s.tut < -0.004)) s.tut = 0;
+    if (s.tut) { if ((N1 - s.tutN) * s.tut > 0) s.tutN = N1; if ((N1 - M[1] - d[1]) * s.tut > 0) d[1] = N1 - M[1]; }
     /* isarete oturuldu: obur eksende tus yoksa ve yakinsa o da duzelir */ for (j = 0; j < 2; j++) if (s.dr[j] > 0 && A && !k[1 - j] && !(s.dr[1 - j] > 0) && Math.abs(A[1 - j] - M[1 - j]) < T.yakin) d[1 - j] = A[1 - j] - M[1 - j];
     if (d[0] || d[1]) { var n = F.dondur(F.eksen(E[1], -d[0]), F.dondur(F.eksen(E[0], d[1]), s.n)), l = boy(n) || 1; s.n = [n[0] / l, n[1] / l, n[2] / l]; } return el;
   }

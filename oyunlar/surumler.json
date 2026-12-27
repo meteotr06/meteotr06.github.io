@@ -1,13 +1,13 @@
 {
  "gokkubbe": {
-  "surum": "78.1",
+  "surum": "78.2",
   "tarih": "2026-12-27",
   "yeni": [
-   "Kalkış düzeltildi: yukarı ok ya da fareyi ileri itmek burnu kaldırıyor",
-   "W ve S yerde de havada da yalnız hızı ayarlıyor",
-   "Fare artık pistte tıklamadan da çalışıyor",
-   "Uçuş dersindeki yazılar tuşlarla aynı şeyi söylüyor",
-   "Kolay ve gerçek uçuşta kumandalar aynı yönde"
+   "Kamera artık uçağın burnunu izliyor",
+   "Burun bıraktığın yerde kalıyor",
+   "Ses hızını geçince sarsıntı, buhar konisi ve rüzgâr",
+   "Ayarlarda akıcılık seçeneği",
+   "Yazılar daha büyük ve okunur"
   ]
  },
  "kelime-avi": {
