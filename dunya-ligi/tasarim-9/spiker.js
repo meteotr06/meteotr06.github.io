@@ -1,7 +1,7 @@
 
 
-import * as M from './motor.js?v=143066390915068';
-import { K, OYUNCU, istatAn, kisaAd } from './motor.js?v=143066390915068';
+import * as M from './motor.js?v=248282904463604';
+import { K, OYUNCU, istatAn, kisaAd } from './motor.js?v=248282904463604';
 
 const B = M.ANLATIM || {};
 

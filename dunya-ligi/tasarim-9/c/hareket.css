@@ -1,0 +1,6 @@
+ 
+button, a[href], [role="button"], [role="switch"], .dokunur, summary { touch-action: manipulation; }
+html.hk-sade *, html.hk-sade *::before, html.hk-sade *::after { animation: none !important; transition: none !important; }
+.c-ses { width: 40px; margin-right: -6px; color: var(--metin-2); }
+@media (max-width: 430px) { body.c-sesli .ust { gap: 4px; } body.c-sesli .sekme { padding: 0 2px; min-width: 40px; } }
+@media (max-width: 345px) { body.c-sesli .sekme { letter-spacing: .02em; } }

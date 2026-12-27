@@ -1,6 +1,6 @@
 
 
-import { tohumla, uretec } from './simulasyon.js?v=143066390915068';
+import { tohumla, uretec } from './simulasyon.js?v=248282904463604';
 
 export const KUPA = Object.freeze({ penaltiBasari: 0.75, penaltiGuc: 0.03, gucOlcek: 20, uzatmaPay: 30 / 90, seriAtis: 5, seriBasiEnAz: 8 });
 

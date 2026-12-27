@@ -1,9 +1,10 @@
 
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=143066390915068';
-import { karakter } from './kisilik.js?v=143066390915068';
-import { dkHarita } from './soyunma.js?v=143066390915068';
-import { uretec, tohumla } from './simulasyon.js?v=143066390915068';
+import { gucCarpani, moralAcikMi } from './moral.js?v=248282904463604';
+import { karakter } from './kisilik.js?v=248282904463604';
+import { dkHarita } from './soyunma.js?v=248282904463604';
+import { uretec, tohumla } from './simulasyon.js?v=248282904463604';
+import { aniYaz, konusmaAnisi, guven } from './hatira.js?v=248282904463604';
 
 export const SIKLIK = { kapali: 0, az: 0.2, normal: 0.55 };    
 const YUK = 14, DUS = 7, yv = x => Math.round(x * 100) / 100;
@@ -162,7 +163,7 @@ export function haftaninKarari(lig, kurallar, ek) {
   D.hafta = h; D.acik = null; const d = durumOku(lig, ek), biten = []; if (!d) return yok;
   for (const b of D.bahis.filter(x => x.hafta < h)) {
     const s = d.son, p = d.K.find(o => o.id === b.o); if (!s || (b.tip === 'oyna' && !p)) continue;
-    const iyi = b.tip === 'oyna' ? s.dk[b.o] > 0 : s.s === 'G', ozet = isle(lig, d, iyi ? b.iyi : b.kotu, b.o, h);
+    const iyi = b.tip === 'oyna' ? s.dk[b.o] > 0 : s.s === 'G', ozet = isle(lig, d, iyi ? b.iyi : b.kotu, b.o, h, true); if (b.tip === 'oyna') aniYaz(lig, b.o, 'soz', { h: b.hafta, iyi });    
     biten.push({ kod: b.kod, iyi, baslik: iyi ? 'Sözün tuttu' : 'Sözün tutmadı', metin: (b.tip === 'oyna' ? `${p.ad} ${iyi ? 'söz verdiğin gibi oynadı.' : 'söz verdiğin maçta oynamadı.'}` : `“${b.ad}” demiştin. ${d.sonRakip} maçı ${s.a}-${s.y} bitti.`) + ' ' + ozet.join('. ') + (ozet.length ? '.' : '') });
   }
   D.bahis = D.bahis.filter(x => x.hafta >= h);
@@ -182,17 +183,19 @@ export function haftaninKarari(lig, kurallar, ek) {
   }
   if (!sec || !sec.x) return { acik: null, biten };
   const { x, v } = sec, o = v.o ? v.o.id : null;
-  D.acik = { kod: x.kod, tur: x.tur, hafta: h, kim: x.tur === 'oyuncu' && v.o ? v.o.ad : TUR_AD[x.tur] || 'Kulüp', o, baslik: x.baslik(v), metin: x.metin(v), sec: x.sec.map(s => s.ad) };
+  D.acik = { kod: x.kod, tur: x.tur, hafta: h, kim: x.tur === 'oyuncu' && v.o ? v.o.ad : TUR_AD[x.tur] || 'Kulüp', o, baslik: x.baslik(v), metin: x.metin(v) + (ist && o ? konusmaAnisi(lig, o, x.kod) : ''), sec: x.sec.map(s => s.ad) };
   D.gecmis.push({ kod: x.kod, tur: x.tur, hafta: h, o, sec: null }); return { acik: D.acik, biten, istek: !!ist };
 }
 
  
 const KIM = { hepsi: 'Bütün takım', SNTd: 'Öbür forvetler', 'hirs+': 'Hırslılar', 'hirs-': 'Sakin oyuncular', 'prof+': 'Profesyoneller', 'prof-': 'Rahatına düşkünler', 'mizac+': 'Duygusallar', 'sadik+': 'Kulübe bağlılar', 'sadik-': 'Kulübe uzak duranlar', genc: 'Gençler', tecrube: 'Tecrübeliler', xi: 'Son maçta oynayanlar', yedek: 'Yedekler', KL: 'Kaleciler', STP: 'Savunmacılar', OS: 'Orta sahalar', SNT: 'Hücum oyuncuları' };
 const im = v => (v > 0 ? '+' : '−') + String(Math.abs(v)).replace('.', ',');
-function isle(lig, d, E, o, h) {
+function isle(lig, d, E, o, h, sonuc) {
   const D = lig.kararDefteri, t = [], def = (lig.kondisyonDefteri || {}).oyuncu || {}, kayit = [], ad = a => (a === 'o' ? (d.K.find(x => x.id === o) || {}).ad || '' : KIM[a]);
-  for (const [tur, a, b, c] of E) {
-    if (tur === 'moral') { const ids = kimler(d, a, o); if (!ids.length) continue; kayit.push({ ids, d: b, mac: c }); t.push(`${ad(a)}${a === 'o' || a === 'hepsi' ? '' : ` (${ids.length} oyuncu)`}: moral ${im(b)}, ${c} maç`); }
+  const gv = o && !sonuc ? guven(lig, o) : { k: 1, not: '' };    
+  for (const [tur, a, b0, c] of E) {
+    const b = tur === 'moral' && a === 'o' && b0 > 0 ? Math.max(1, Math.round(b0 * gv.k)) : b0;
+    if (tur === 'moral') { const ids = kimler(d, a, o); if (!ids.length) continue; kayit.push({ ids, d: b, mac: c }); t.push(`${ad(a)}${a === 'o' || a === 'hepsi' ? '' : ` (${ids.length} oyuncu)`}: moral ${im(b)}, ${c} maç${b !== b0 && gv.not ? ` (${gv.not})` : ''}`); }
     else if (tur === 'kond') {
       let n = 0, top = 0; for (const id of kimler(d, a, o)) { const k = def[id]; if (!k) continue; const e = Number.isFinite(Number(k.kondisyon)) ? Number(k.kondisyon) : 100; k.kondisyon = Math.max(Math.min(30, e), Math.min(100, yv(e + b))); top += k.kondisyon - e; n++; }
       if (n) t.push(`${ad(a)}: kondisyon ${Math.abs(top / n) < .05 ? 'zaten tam' : (a === 'o' ? '' : 'ort. ') + im(Math.round(top / n * 10) / 10)}`);

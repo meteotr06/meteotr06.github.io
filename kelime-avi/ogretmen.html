@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="surum" content="veri.js?s=3d6dec24"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a09"><title>Dilimizin Zenginlikleri: Öğretmenler için</title><meta name="description" content="Dilimizin Zenginlikleri oyunuyla sınıfta kelime çalışması ve yazdırılacak çalışma kâğıdı."><link rel="icon" href="simge.png"><style>
+<html lang="tr"><head><meta charset="utf-8"><meta name="surum" content="veri.js?s=18466e7c"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a09"><title>Dilimizin Zenginlikleri: Öğretmenler için</title><meta name="description" content="Dilimizin Zenginlikleri oyunuyla sınıfta kelime çalışması ve yazdırılacak çalışma kâğıdı."><link rel="icon" href="simge.png"><style>
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff?s=a8e4ce2a) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff?s=a8e4ce2a) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff?s=a8e4ce2a) format("woff");font-style:italic;font-display:swap}
-:root{--koyu:#0b0a09;--krem:#ece4d2;--soluk:#b3a992;--cizgi:rgba(236,228,210,.28)}
+:root{--koyu:#0b0a09;--krem:#ece4d2;--soluk:#d8d0be;--cizgi:rgba(236,228,210,.28)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b0a09;color:var(--krem);font:20px/1.5 "Kelime Serif",Georgia,"Times New Roman",serif}
 main{max-width:660px;margin:auto;padding:20px 22px 64px}
@@ -21,7 +21,7 @@ summary{cursor:pointer;padding:10px 0}small,.kucuk{font-size:18px;color:var(--so
 .kagit{background:#fff;color:#1c1c1c;padding:26px 26px 30px;margin-top:16px;font:17px/1.45 "Kelime Serif",Georgia,serif;overflow-x:auto}
 .kagit h3{font-size:24px;line-height:1.25}.kagit h4{font-size:18px;margin:18px 0 6px}.kagit table{border-collapse:collapse;width:100%;min-width:480px}.kagit th,.kagit td{border:1.2px solid #777;padding:7px 9px;text-align:left;vertical-align:top}.kagit th{background:#eee}.kagit td:first-child{font-weight:700;width:22%}.kagit .bosluklu td{height:44px}
 .kagit .kutu{border:1.2px solid #777;padding:9px 12px;font-weight:700;line-height:1.7}.kagit ol{padding-left:22px}.kagit li{margin-top:9px}.kagit li::marker{color:#1c1c1c}.kagit .ciz{border-bottom:1.2px solid #777;height:34px}.kagit .b{display:inline-block;min-width:96px;border-bottom:1.6px solid #333}
-@media(max-width:600px){.kagit table{min-width:0;font-size:15px}.kagit th,.kagit td{padding:6px;overflow-wrap:break-word}}@media print{@page{size:A4;margin:14mm}body{background:#fff}main{max-width:none;padding:0}main>*:not(.kagit){display:none!important}.kagit{box-shadow:none;padding:0;margin:0;border-radius:0;overflow:visible}.kagit+.kagit{break-before:page}}</style></head><body><main><a class="geri" href="./"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Oyuna dön</a>
+@media(max-width:600px){.kagit table{min-width:0;font-size:17px}.kagit th,.kagit td{padding:6px;overflow-wrap:break-word}}@media print{@page{size:A4;margin:14mm}body{background:#fff}main{max-width:none;padding:0}main>*:not(.kagit){display:none!important}.kagit{box-shadow:none;padding:0;margin:0;border-radius:0;overflow:visible}.kagit+.kagit{break-before:page}}</style></head><body><main><a class="geri" href="./"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Oyuna dön</a>
 <h1>Öğretmenler için</h1>
 <p>Dilimizin Zenginlikleri, bugün az kullanılan kelimelerin anlamını cümle içinde tahmin ettiren kısa bir oyundur. Hesap istemez, reklam göstermez, tahtadan açılır. Öğrencilerin telefonuna gerek yoktur.</p>
 <h2>Bir derste nasıl oynanır?</h2>
@@ -36,7 +36,7 @@ summary{cursor:pointer;padding:10px 0}small,.kucuk{font-size:18px;color:var(--so
 <p>Bir mektup seçin. Kâğıtta o mektuptan 8 kelime olur. İkinci sayfa cevaplardır.</p>
 <div class="sec"><select id="tur" aria-label="Mektup"></select><button class="ince" id="yeni">Başka kelimeler</button><button id="yazdir">Yazdır</button></div>
 <div class="kagit" id="k1"></div><div class="kagit" id="k2"></div>
-</main><script src="veri.js?s=3d6dec24"></script><script src="ekler.js?s=3e7ad611"></script><script src="havuz.js?s=f5299282"></script><script>
+</main><script src="veri.js?s=18466e7c"></script><script src="ekler.js?s=3e7ad611"></script><script src="havuz.js?s=f5299282"></script><script>
 const T=[SAHNELER.flatMap(s=>[{k:s.kelime,b:s.bugun,a:s.anlam,c:s.cumle},...EKLER[s.ad].map(e=>({k:e.k,b:e.bugun,a:e.anlam,c:e.cumle}))]),...HAVUZ.map(t=>t.kelime)], $=q=>document.querySelector(q);
 const kar=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L}, bos=w=>(/<b>(.*?)<\/b>/.exec(w.c)?.[1]||"").toLocaleUpperCase("tr")===w.k;
 $("#tur").innerHTML=T.map((_,i)=>`<option value="${i}">${i+1}. mektup</option>`).join("");

@@ -1,13 +1,14 @@
 
 
-import { karakter } from './kisilik.js?v=143066390915068';
-import { oynayanlar } from './mac-oynayan.js?v=143066390915068';
+import { karakter } from './kisilik.js?v=248282904463604';
+import { oynayanlar } from './mac-oynayan.js?v=248282904463604';
 
 export const BASAMAK = ['', 'Sıkıldı', 'Konuşmak istiyor', 'Ayrılmak istiyor'], RAHAT = 60, KAPTAN_HAK = 2;
 export const ESIK = 47; const SIRA = 14, PEN = 5;
 const benT = lig => (lig.takimlar || []).find(t => t && t.id === 'ben'), haf = lig => Number(lig.oynananHafta) || 0;
  
-export const dkHarita = (m, taraf) => { const d = m && m[taraf + 'Dakika']; if (d && typeof d === 'object') return d; const o = {}; for (const id of oynayanlar(m, taraf) || []) o[id] = 90; return o; };
+import { dkHarita } from './soyunma-dk.js?v=248282904463604'; import { aniYaz } from './hatira.js?v=248282904463604';
+export { dkHarita };
  
 const maclar = lig => (lig.sonuclar || []).filter(m => m && (m.ev === 'ben' || m.dep === 'ben')).sort((a, b) => a.hafta - b.hafta).map(m => { const tr = m.ev === 'ben' ? 'ev' : 'dep', e = m[tr + 'EksikId']; return { dk: dkHarita(m, tr), g: m.ev === 'ben' ? m.evGol > m.depGol : m.depGol > m.evGol, eks: new Set(Array.isArray(e) ? e : []) }; });
 
@@ -53,7 +54,7 @@ export function haftayiIsle(lig, moralAl, sorulur) {
 export function soruldu(lig, id) { const x = lig.soyunma && lig.soyunma.kisi && lig.soyunma.kisi[id]; if (x) x.sor = 0; }
 export function kaptanYap(lig, id) {
   const D = defter(lig), H = hiyerarsi(lig); if (!H || !H.oyn || !(id in H.oyn)) return { tamam: false, sebep: 'Oyuncu kadroda değil.' }; if (H.kaptan === id) return { tamam: false, sebep: 'Zaten kaptan.' };
-  if (H.hak <= 0) return { tamam: false, sebep: `Kaptan bir sezonda en çok ${KAPTAN_HAK} kez değişir.` }; const eski = H.kaptan; D.kaptan = id; D.degisim = (D.degisim || 0) + 1; return { tamam: true, eski, yeni: id };
+  if (H.hak <= 0) return { tamam: false, sebep: `Kaptan bir sezonda en çok ${KAPTAN_HAK} kez değişir.` }; const eski = H.kaptan; D.kaptan = id; D.degisim = (D.degisim || 0) + 1; aniYaz(lig, id, 'kaptan'); if (eski) aniYaz(lig, eski, 'kaptanAlindi'); return { tamam: true, eski, yeni: id };
 }
 
 

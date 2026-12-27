@@ -1,7 +1,7 @@
 
 
-import { karakter, kisilikEtiketleri } from '../js/kisilik.js?v=143066390915068';
-import { YAYIN } from './yayin.js?v=143066390915068';
+import { karakter, kisilikEtiketleri } from '../js/kisilik.js?v=248282904463604';
+import { YAYIN } from './yayin.js?v=248282904463604';
 
 const VERI = await (await fetch('../tasarim-6/veri.json', { cache: 'no-store' })).json();
  
@@ -35,7 +35,7 @@ const parlak = ki => { const [a, b] = K[ki].renk; const v = lum(a) > lum(b) ? a 
 function ikiRenk(ev, dep) { const a = parlak(ev); let b = parlak(dep); if (renkFark(a, b) < 120) { const [x, y] = K[dep].renk; const diger = b === x ? y : x; b = lum(diger) > .06 && renkFark(a, diger) >= 120 ? diger : (renkFark(a, '#e9eef6') >= 120 ? '#e9eef6' : '#ff6b6b'); } return [a, b]; }
 
 const ULKE = { Turkey: 'Türkiye', Nigeria: 'Nijerya', Brazil: 'Brezilya', Germany: 'Almanya', France: 'Fransa', Spain: 'İspanya', Portugal: 'Portekiz', Netherlands: 'Hollanda', Belgium: 'Belçika', Italy: 'İtalya', England: 'İngiltere', Argentina: 'Arjantin', Uruguay: 'Uruguay', Colombia: 'Kolombiya', Senegal: 'Senegal', "Cote d'Ivoire": 'Fildişi Sahili', Ghana: 'Gana', Morocco: 'Fas', Croatia: 'Hırvatistan', Serbia: 'Sırbistan', Poland: 'Polonya', Sweden: 'İsveç', Norway: 'Norveç', Denmark: 'Danimarka', Switzerland: 'İsviçre', Austria: 'Avusturya', Greece: 'Yunanistan', Albania: 'Arnavutluk', Kosovo: 'Kosova', 'Bosnia-Herzegovina': 'Bosna-Hersek', Georgia: 'Gürcistan', Ukraine: 'Ukrayna', Russia: 'Rusya', Czechia: 'Çekya', Slovakia: 'Slovakya', Slovenia: 'Slovenya', Hungary: 'Macaristan', Romania: 'Romanya', Bulgaria: 'Bulgaristan', Japan: 'Japonya', 'Korea, South': 'Güney Kore', Mexico: 'Meksika', Chile: 'Şili', Peru: 'Peru', Ecuador: 'Ekvador', Venezuela: 'Venezuela', Paraguay: 'Paraguay', Cameroon: 'Kamerun', Mali: 'Mali', Gabon: 'Gabon', 'DR Congo': 'Kongo DC', Congo: 'Kongo', Algeria: 'Cezayir', Tunisia: 'Tunus', Egypt: 'Mısır', Guinea: 'Gine', 'The Gambia': 'Gambiya', 'North Macedonia': 'Kuzey Makedonya', Montenegro: 'Karadağ', Iceland: 'İzlanda', Ireland: 'İrlanda', Scotland: 'İskoçya', Wales: 'Galler', Finland: 'Finlandiya', Israel: 'İsrail', Azerbaijan: 'Azerbaycan', Uzbekistan: 'Özbekistan', Iran: 'İran', 'United States': 'ABD', Canada: 'Kanada', Australia: 'Avustralya', Jamaica: 'Jamaika', Angola: 'Angola', 'Cape Verde': 'Yeşil Burun', Mozambique: 'Mozambik', Zambia: 'Zambiya', Zimbabwe: 'Zimbabve', Kenya: 'Kenya', 'South Africa': 'Güney Afrika', 'Burkina Faso': 'Burkina Faso', Togo: 'Togo', Benin: 'Benin', Lithuania: 'Litvanya', Latvia: 'Letonya', Estonia: 'Estonya', Belarus: 'Belarus', Moldova: 'Moldova', Armenia: 'Ermenistan', Kazakhstan: 'Kazakistan', Cyprus: 'Kıbrıs', Luxembourg: 'Lüksemburg', 'Curacao': 'Curaçao', Suriname: 'Surinam', Haiti: 'Haiti', 'Northern Ireland': 'Kuzey İrlanda', 'Equatorial Guinea': 'Ekvator Ginesi', 'Guinea-Bissau': 'Gine-Bissau', Liberia: 'Liberya', 'Sierra Leone': 'Sierra Leone', Sudan: 'Sudan', Libya: 'Libya', Iraq: 'Irak', Syria: 'Suriye', Lebanon: 'Lübnan', Jordan: 'Ürdün', 'Saudi Arabia': 'Suudi Arabistan', Qatar: 'Katar', China: 'Çin' };
-const ulke = u => ULKE[u] || u || '—';
+const ulke = u => ULKE[u] || u || 'ülkesi bilinmiyor';
 const MEVKI_AD = { KL: 'Kaleci', STP: 'Stoper', SLB: 'Sol bek', SGB: 'Sağ bek', DOS: 'Defansif orta saha', OS: 'Orta saha', SLK: 'Sol kanat', SGK: 'Sağ kanat', SNT: 'Santrfor' };
 const HAT = { KL: 'KL', STP: 'DEF', SLB: 'DEF', SGB: 'DEF', DOS: 'OS', OS: 'OS', SLK: 'HUC', SGK: 'HUC', SNT: 'HUC' };
 const HAT_RENK = { KL: '#f2c14e', DEF: '#4ea8ff', OS: '#2bd47d', HUC: '#ff6b6b' };

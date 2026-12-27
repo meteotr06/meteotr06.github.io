@@ -14,22 +14,23 @@
   "surum": "7",
   "tarih": "2026-12-27",
   "yeni": [
+   "Yazılar daha koyu ve büyük, rahat okunuyor",
+   "Boşluk doldurma soruları düzeltildi",
    "Metroda ışıkların titrediği kısa bir sahne (Karakter ekranından kapatılabilir)",
    "Yeni bölüm: Arayan Var",
-   "Mektuplar gerçek kâğıda benziyor",
-   "İlk kelimeyi bulmak daha kolay",
    "Eski kaydın aynen duruyor"
   ],
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "9.2",
-  "tarih": "2026-12-26",
+  "surum": "9.3",
+  "tarih": "2026-12-27",
   "yeni": [
-   "Sakat ve cezalı çoğalınca altyapıdan genç oyuncular gelir",
-   "Kalecisiz maça çıkılmaz",
-   "Maç saati oyuncular sahaya çıkmadan başlamaz",
-   "Eski 3B maç kaldırıldı; yenisi hazırlanıyor"
+   "Yeni açılış ekranı, daha canlı",
+   "Düğmeler ve kartlar dokununca hareket ediyor",
+   "Altyapıdan oyuncu çağırabilirsin",
+   "Futbolcular yaşadıklarını hatırlıyor",
+   "Eski kaydın aynen sürer"
   ]
  }
 }

@@ -49,6 +49,12 @@ h1{font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.01em;margin:3
 a:focus-visible{outline:3px solid #8fb8ff;outline-offset:3px}
 footer{margin-top:34px;color:#96948c;font-size:14px}
 footer a{color:#c4c2ba}
+.tanitim{display:flex;gap:16px;margin:0 0 34px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tanitim figure{flex:0 0 min(62vw,250px);margin:0;scroll-snap-align:start}
+.tanitim video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:10px;background:#000;object-fit:cover;transition:transform .2s}
+@media(hover:hover){.tanitim video:hover{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.tanitim video{transition:none}}
+.tanitim video:focus-visible{outline:3px solid #8fb8ff;outline-offset:3px}
+.tanitim figcaption{padding-top:10px;font-weight:600}.tanitim span{color:#a9a79f;font-weight:400;font-size:15px}
 </style>
 </head>
 <body>
@@ -57,6 +63,10 @@ footer a{color:#c4c2ba}
 <main>
 <h1>Oyunlar</h1>
 <p class="alt">Hemen tarayıcıda oyna ya da telefonuna, bilgisayarına yükle. Ücretsiz, üyelik istemez.</p>
+<section class="tanitim" aria-label="Tanıtım videoları">
+<figure><video controls playsinline muted preload="none" width="540" height="960" poster="tanitim-dunya-ligi.webp" aria-label="Dünya Ligi tanıtım videosu"><source src="tanitim-dunya-ligi.mp4" type="video/mp4"></video><figcaption>Dünya Ligi <span>30 saniye</span></figcaption></figure>
+<figure><video controls playsinline muted preload="none" width="540" height="960" poster="tanitim-kelime-avi.webp" aria-label="Dilimizin Zenginlikleri tanıtım videosu"><source src="tanitim-kelime-avi.mp4" type="video/mp4"></video><figcaption>Dilimizin Zenginlikleri <span>39 saniye</span></figcaption></figure>
+</section>
 <div class="oyunlar">
 <article class="oyun" data-id="gokkubbe" data-ad="GÖKKUBBE">
 <a class="resim" href="/gokkubbe/" tabindex="-1" aria-hidden="true"><img src="gokkubbe.webp" width="1200" height="600" alt="GÖKKUBBE: İstanbul üstünde uçan savaş uçağı"></a>

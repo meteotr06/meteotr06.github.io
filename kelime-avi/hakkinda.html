@@ -3,7 +3,7 @@
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff?s=a8e4ce2a) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff?s=a8e4ce2a) format("woff");font-weight:700;font-display:swap}
 @font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff?s=a8e4ce2a) format("woff");font-style:italic;font-display:swap}
-:root{--koyu:#0b0a09;--krem:#ece4d2;--soluk:#b3a992;--cizgi:rgba(236,228,210,.28)}
+:root{--koyu:#0b0a09;--krem:#ece4d2;--soluk:#d8d0be;--cizgi:rgba(236,228,210,.28)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b0a09;color:var(--krem);font:20px/1.5 "Kelime Serif",Georgia,"Times New Roman",serif}
 main{max-width:660px;margin:auto;padding:20px 22px 64px}
@@ -17,7 +17,7 @@ button.ince,.dugme.ince{background:none;color:var(--krem);border-color:var(--ciz
 button:hover,.dugme:hover,.geri:hover{border-color:var(--krem)}
 button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
 summary{cursor:pointer;padding:10px 0}small,.kucuk{font-size:18px;color:var(--soluk)}ol+p{margin-top:12px}
-details pre{white-space:pre-wrap;font:14px/1.45 Consolas,monospace;color:var(--soluk);border:1px solid var(--cizgi);padding:14px}#silS{margin-top:10px;font-weight:700}</style></head><body><main><a class="geri" href="./"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Oyuna dön</a>
+details pre{white-space:pre-wrap;font:17px/1.45 Consolas,monospace;color:var(--soluk);border:1px solid var(--cizgi);padding:14px}#silS{margin-top:10px;font-weight:700}</style></head><body><main><a class="geri" href="./"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Oyuna dön</a>
 <h1>Dilimizin Zenginlikleri</h1>
 <p>Eskiden çok kullanılan, bugün az bilinen kelimeleri gerçek yerlerde aratan ücretsiz bir oyun. Dedenin mektubunda anlamadığın kelimeler var. Onları metroda, okulda, sokakta, otobüste ve evde bulup öğreniyorsun.</p>
 <p>Oyunda 19 mektup var. Sözlüğünde 1000 kelimenin anlamı yazıyor. Yapan: Babaoğlan.</p>
@@ -33,7 +33,7 @@ details pre{white-space:pre-wrap;font:14px/1.45 Consolas,monospace;color:var(--s
 <p>Sözlükte “TDK’ye sor” düğmesine ya da klavyenin arama tuşuna basarsan yazdığın kelime Türk Dil Kurumunun sözlük sitesine (sozluk.gov.tr) gönderilir ve cevap oradan gelir. “Son sorduğun” satırındaki bir kelimeye dokununca o kelime yeniden sorulur. Bunların dışında hiçbir şey gönderilmez.</p>
 <p>Site GitHub üzerinde yayınlanır. GitHub, güvenlik için sitelerine girenlerin IP adresini kaydeder.</p>
 <h2>Kaydımı sakla</h2><p>Telefon değiştirirsen ya da tarayıcının verilerini silersen bulduğun kelimeler kaybolur. Kaydını kopyala, kendine gönder; yeni telefonda buraya yapıştırıp geri yükle.</p>
-<p><button id="kKop">Kaydımı kopyala</button></p><p><label for="kYaz">Kopyaladığın kayıt</label><textarea id="kYaz" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" style="display:block;width:100%;box-sizing:border-box;font-size:16px;margin-top:6px"></textarea></p><p><button id="kYuk">Geri yükle</button></p><p id="kS" role="status"></p>
+<p><button id="kKop">Kaydımı kopyala</button></p><p><label for="kYaz">Kopyaladığın kayıt</label><textarea id="kYaz" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" style="display:block;width:100%;box-sizing:border-box;font-size:17px;margin-top:6px"></textarea></p><p><button id="kYuk">Geri yükle</button></p><p id="kS" role="status"></p>
 <h2>Kaydın</h2>
 <p>Tarayıcının geçmişini silersen oyundaki ilerlemen de silinir. iPhone’da oyunu uzun süre açmazsan tarayıcı, kaydı kendisi silebilir. Bunu istemiyorsan oyunu en baştan ana ekrana ekle ve hep oradan aç.</p>
 <p><button class="ince" id="sil">Kayıtları sil</button></p><p id="silS" role="status"></p>
@@ -64,7 +64,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
 </main><script>(()=>{const d=document.getElementById("mzD"),y=document.getElementById("mzY"),A="kelimeAviMuzik";let v=100;try{const k=localStorage.getItem(A);if(k!==null&&+k>=0&&+k<=100)v=+k}catch(e){}const yaz=()=>{y.textContent=+d.value?"%"+d.value:"kapalı";d.setAttribute("aria-valuetext",y.textContent)};d.value=v;yaz();d.oninput=()=>{yaz();try{localStorage.setItem(A,d.value)}catch(e){}}})();</script><script>
-const SV="veri.js?s=3d6dec24",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
+const SV="veri.js?s=18466e7c",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
 const indi=w=>new Promise((r,h)=>{const b=()=>w.state==="redundant"?h():w.state!=="installing"&&r();w.addEventListener("statechange",b);b()});
 bk.onclick=async()=>{const g=S?await S.getRegistration().catch(()=>null):null;
  if(hz){const w=g&&g.waiting,ac=()=>location.href="./";bk.disabled=true;if(!w)return ac();S.addEventListener("controllerchange",ac);S.controller?.postMessage({birak:1});w.postMessage({gec:1});setTimeout(ac,7000);return}

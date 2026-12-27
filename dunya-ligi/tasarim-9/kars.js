@@ -1,10 +1,10 @@
  
-import { HAT, K, MEVKI_AD, OYUNCU, S, anlik, bizXI, esc, kisaAd } from './motor.js?v=143066390915068';
-import * as M from './motor.js?v=143066390915068';
-import { IK } from './cizim.js?v=143066390915068';
-import { arma } from './gorsel.js?v=143066390915068';
-import { $, E, EY, canlandir, dil, foto, sayfaAc, titre } from './ekran.js?v=143066390915068';
-import { tik } from './ses.js?v=143066390915068';
+import { HAT, K, MEVKI_AD, OYUNCU, S, anlik, bizXI, esc, kisaAd } from './motor.js?v=248282904463604';
+import * as M from './motor.js?v=248282904463604';
+import { IK } from './cizim.js?v=248282904463604';
+import { arma } from './gorsel.js?v=248282904463604';
+import { $, E, EY, canlandir, dil, foto, sayfaAc, titre } from './ekran.js?v=248282904463604';
+import { tik } from './ses.js?v=248282904463604';
 
 const kl = p => p.mevki === 'KL', bul = id => OYUNCU.get(id) || M.pazar?.bul(id) || null, biz = p => OYUNCU.has(p.id) && p.ki === S.biz;
 const EKS = { saha: [['Güç', 'reyting'], ['Hız', 'hiz'], ['Hücum', 'hucum'], ['Orta saha', 'orta'], ['Savunma', 'defans']], kl: [['Kalecilik', 'kaleci'], ['Hız', 'hiz'], ['Savunma', 'defans'], ['Orta saha', 'orta']] };

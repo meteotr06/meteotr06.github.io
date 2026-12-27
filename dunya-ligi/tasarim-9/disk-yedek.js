@@ -1,9 +1,9 @@
 
 
-import { S, UI } from './motor.js?v=143066390915068';
-import { DISK } from './yayin.js?v=143066390915068';
-import { kariyerPaketi } from './kariyer-paket.js?v=143066390915068';  
-import { kapiBayat } from './kayit-kapisi9.js?v=143066390915068';
+import { S, UI } from './motor.js?v=248282904463604';
+import { DISK } from './yayin.js?v=248282904463604';
+import { kariyerPaketi } from './kariyer-paket.js?v=248282904463604';  
+import { kapiBayat } from './kayit-kapisi9.js?v=248282904463604';
 
 const DURUM = 'dl7-durum-v1', EN_SIK = 60000, BAKIS = 15000;
 let sonGiden = null, sonZaman = 0, gidiyor = false, hata = 0;

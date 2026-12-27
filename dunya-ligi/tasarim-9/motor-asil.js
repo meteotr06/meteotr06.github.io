@@ -1,13 +1,13 @@
 
 
-import * as KO9 from '../js/kayit-oku.js?v=143066390915068';  
-import * as ESKI from './motor.js?saf=143066390915068';  
+import * as KO9 from '../js/kayit-oku.js?v=248282904463604';  
+import * as ESKI from './motor.js?saf=248282904463604';  
 
 export const KOPRU = true;
  
 const DAMGA = /\?v=(\d+)/.exec(await (await fetch('../js/motor2-kopru.js', { cache: 'no-store' })).text())[1];
 const al = ad => import(`../js/${ad}.js?v=${DAMGA}`);
-const [L, KU, VE, DI, UY, MO, KO, CE, ME, BE, GK, HO, MK, SI, TA, PR, AN, KI, KB, EK, SZ, GE, M2, MD, TM, TR, AR, WA, YT, DT, SO, GT, OS, RK, AL, SP, RZ, KR, SD, HP, AT, KP, HS, SL, KS, OT, OE, LD, YA] = await Promise.all(['lig', 'kurallar', 'veri', 'dizilis', 'uyum', 'moral', 'kondisyon', 'ceza', 'merkez', 'beklenti', 'gelenkutusu', 'hafta-ozeti', 'motor2-kopru', 'simulasyon', 'tavir', 'prim', 'antrenman', 'kisilik', 'kabuk-ciz', 'ekonomi', 'sezon-zinciri', 'gelisim', 'motor2', 'mac-depo', 'transfer-masasi', 'transfer', 'arama', 'waiver', 'yapay-transfer', 'deger-takvimi', 'soz', 'gelen-teklif', 'oyun-stili', 'rakiplik', 'anlatim', 'sezonprimi', 'riza', 'karar', 'soyunma', 'haftaplan', 'artirma', 'kupa', 'hastalik', 'sozlesme', 'keskinlik', 'oyuncu-tarzi', 'oyuncu-egilim', 'lig-duzeltme', 'altyapi'].map(al));
+const [L, KU, VE, DI, UY, MO, KO, CE, ME, BE, GK, HO, MK, SI, TA, PR, AN, KI, KB, EK, SZ, GE, M2, MD, TM, TR, AR, WA, YT, DT, SO, GT, OS, RK, AL, SP, RZ, KR, SD, HP, AT, KP, HS, SL, KS, OT, OE, LD, YA, HA] = await Promise.all(['lig', 'kurallar', 'veri', 'dizilis', 'uyum', 'moral', 'kondisyon', 'ceza', 'merkez', 'beklenti', 'gelenkutusu', 'hafta-ozeti', 'motor2-kopru', 'simulasyon', 'tavir', 'prim', 'antrenman', 'kisilik', 'kabuk-ciz', 'ekonomi', 'sezon-zinciri', 'gelisim', 'motor2', 'mac-depo', 'transfer-masasi', 'transfer', 'arama', 'waiver', 'yapay-transfer', 'deger-takvimi', 'soz', 'gelen-teklif', 'oyun-stili', 'rakiplik', 'anlatim', 'sezonprimi', 'riza', 'karar', 'soyunma', 'haftaplan', 'artirma', 'kupa', 'hastalik', 'sozlesme', 'keskinlik', 'oyuncu-tarzi', 'oyuncu-egilim', 'lig-duzeltme', 'altyapi', 'hatira'].map(al));
 export const ANLATIM = AL.BANKA;  
 const kopya = x => JSON.parse(JSON.stringify(x));
 const kur = kopya(KU.VARSAYILAN_KURALLAR), BEN = 'ben';
@@ -226,13 +226,15 @@ function mesajKur(kalan) {
 }
  
 const donenler = () => { const h = Number(lig.oynananHafta) || 0, ad = new Set(GK.kutuyuAl(lig).filter(i => i.tur === 'iyilesme' && i.hafta === h && i.sezon === lig.sezon).map(i => String(i.baslik).replace(/ iyileşti$/, ''))); return { donen: benT().kadro.filter(p => ad.has(p.ad)).map(p => p.id) }; };
-function kararIsle() { if (S.asama !== 'hazirlik') return; const D = lig.kararDefteri, h = Number(lig.oynananHafta) || 0, acik = (D?.siklik || 'normal') !== 'kapali'; let sd = { istek: null };
+function kararIsle() { if (S.asama !== 'hazirlik') return; HA.hatiraIsle(lig, kur); const D = lig.kararDefteri, h = Number(lig.oynananHafta) || 0, acik = (D?.siklik || 'normal') !== 'kapali'; let sd = { istek: null };
   if (MO.moralAcikMi(kur)) { const ilk = lig.soyunma?.hafta !== h, dur = (hz = { an: '' }, hazir().G.moralDefteri || {}).durumlar || {}; sd = SD.haftayiIsle(lig, id => Number((dur[id] || {}).moral) || RAHAT_M, acik);
     if (ilk) { const H = SD.hiyerarsi(lig), ust = new Set([H.kaptan, ...H.lider]), L = Object.entries(lig.soyunma.kisi).filter(([, x]) => x.b === 3).flatMap(([id]) => [[[id], -2, 1], ...(ust.has(id) ? [[benT().kadro.map(p => p.id).filter(i => i !== id), -1, 1]] : [])]); if (L.length) KR.etkiEkle(lig, L); hz = { an: '' }; } }
   const k = KR.haftaninKarari(lig, kur, { ...donenler(), istek: sd.istek }); if (k.istek) SD.soruldu(lig, k.acik.o); if (!D || k.acik || k.biten.length) ligKirli = true; if (k.biten.length) GK.kutuyaEkle(lig, k.biten.map(b => ({ tur: 'kulup', gonderen: 'Soyunma odası', onem: 3, hafta: h, baslik: b.baslik, metin: b.metin }))); }
 const RAHAT_M = 60;
  
  
+ 
+export const hatira = (id) => HA.anilar(lig, id).reverse().map((e) => ({ kod: e.kod, iyi: e.iyi, metin: HA.aniMetni(lig, e) })).filter((x) => x.metin);
 export const altyapidan = (id) => !!benT()?.kadro.some((p) => p.id === id && p.altyapi);
 export const soyunma = { hal: () => SD.hiyerarsi(lig), kisi: () => { const v = new Set(benT().kadro.map(p => p.id)); return Object.fromEntries(Object.entries(lig.soyunma?.kisi || {}).filter(([id]) => v.has(id))); }, AD: SD.BASAMAK, ESIK: SD.ESIK, RAHAT: SD.RAHAT, gecmis: () => lig.soyunma?.gecmis || [], kaptanYap(id) { const r = SD.kaptanYap(lig, id); if (r.tamam) { KR.etkiEkle(lig, [[[r.yeni], 6, 3], ...(r.eski ? [[[r.eski], -6, 3]] : [])]); kadroDegisti(); } return r; } };
  
@@ -858,7 +860,7 @@ const P = new URLSearchParams(location.search), SIFIRLA = KO9.sifirlanabilir(loc
   else { pencereIsle(); if (ligKirli) { gorunumKur(); mesajKur(); } }
   if (gecti || tazelendi) kaydet();  
 }
-export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=143066390915068').catch(() => null); if (r) r.kos(); }
+export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=248282904463604').catch(() => null); if (r) r.kos(); }
 
 
 export function taraftarOzet() {

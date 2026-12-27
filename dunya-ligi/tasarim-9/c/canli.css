@@ -1,0 +1,15 @@
+ 
+.cn-isik { position: fixed; z-index: 2000; overflow: hidden; pointer-events: none; contain: strict; }
+.cn-isik i { position: absolute; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .16) 45%, transparent 70%); }
+.cn-isik.koyu i { background: radial-gradient(circle, rgba(10, 15, 20, .22) 0%, rgba(10, 15, 20, .1) 45%, transparent 70%); }
+.cn-cizgi { position: fixed; z-index: 60; height: 2px; border-radius: 2px; background: var(--vurgu, #fff); pointer-events: none; transform-origin: 0 50%; }
+.cn-fl { position: absolute; z-index: -1; width: 7px; height: 7px; margin: -3px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0 22%, rgba(226, 240, 255, .5) 38%, transparent 70%); }
+.esles-arma img, .k-kart .yuz, .k-kart img.forma { touch-action: manipulation; }
+.esles-arma { perspective: 700px; } .esles-arma img { cursor: pointer; pointer-events: auto; will-change: transform; }
+.esles-cizgi { animation: cn-cizgi 5s 1.2s ease-in-out infinite; }
+@keyframes cn-cizgi { 0%, 74%, 100% { opacity: 1; scale: 1; } 82% { opacity: .35; scale: 1 .7; } 90% { opacity: 1; scale: 1 1.12; } }
+@media (hover: hover) { .dokunur { transition: background .18s; } .ana .ana-ok svg { transition: transform .22s cubic-bezier(.2, .7, .2, 1); } .ana:hover .ana-ok svg { transform: translateX(4px); } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .k-oy, .k-yd { transition: translate .18s cubic-bezier(.2, .7, .2, 1); } .k-oy:hover, .k-yd:hover { translate: 0 -4px; } }
+@media (prefers-reduced-motion: reduce) { .esles-cizgi { animation: none; } }
+.cn-uc { position: fixed; z-index: 1500; pointer-events: none; will-change: transform; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .45)); }
+.cn-h { display: inline-block; clip-path: inset(0 -.05em); } .cn-h b { display: inline-block; position: relative; font: inherit; color: inherit; } .cn-h b::before { content: attr(data-o); position: absolute; left: 0; top: -100%; }

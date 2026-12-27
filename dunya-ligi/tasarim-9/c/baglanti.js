@@ -1,16 +1,16 @@
 
 
-import '../kayit-kapisi9.js?v=143066390915068';
-import * as M from '../motor.js?v=143066390915068';
-import { armaUrl, formaUrl, numara } from '../gorsel.js?v=143066390915068';
-import { macGoster } from './mac-c.js?v=143066390915068';
-import { transferGoster } from './transfer.js?v=143066390915068';
-import { para as paraYaz, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=143066390915068';  
-import { DISK, YAYIN } from '../yayin.js?v=143066390915068';
-import { kur as kariyerKur } from './kariyer-c.js?v=143066390915068';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=143066390915068';
-import { kur as kulupIciKur } from './kulup-ici.js?v=143066390915068';
-import '../disk-yedek.js?v=143066390915068';  
+import '../kayit-kapisi9.js?v=248282904463604';
+import * as M from '../motor.js?v=248282904463604';
+import { armaUrl, formaUrl, numara } from '../gorsel.js?v=248282904463604';
+import { macGoster } from './mac-c.js?v=248282904463604';
+import { transferGoster } from './transfer.js?v=248282904463604';
+import { para as paraYaz, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=248282904463604';  
+import { DISK, YAYIN } from '../yayin.js?v=248282904463604';
+import { kur as kariyerKur } from './kariyer-c.js?v=248282904463604';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=248282904463604';
+import { kur as kulupIciKur } from './kulup-ici.js?v=248282904463604';
+import '../disk-yedek.js?v=248282904463604';  
 
 const C = window.C;
 const K = M.K;
@@ -21,10 +21,13 @@ const tr1 = (x) => x.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximum
 
 const FK = YAYIN ? {} : await fetch('foto-kes.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
  
+ 
+const YUZ_HIZA = {};   const yuzHizaGeldi = YAYIN ? Promise.resolve() : fetch('yuz-hiza.json').then((r) => (r.ok ? r.json() : {})).then((v) => { Object.assign(YUZ_HIZA, v); }).catch(() => {});
+C.yuzHizaBekle = () => Promise.race([yuzHizaGeldi, new Promise((r) => setTimeout(r, 1200))]);
 const YUZ_YUV = new Set(FK.yuvarlak || []), YUZ_BOZUK = new Set(FK.bozuk || []), YUZ_ORTA = FK.orta || {};
 C.yuz = (p, sinif = '') => {
-  if (YAYIN || !p || !M.DEKUPE.has(p.id) || (YUZ_BOZUK.has(p.id) && (!YUZ_YUV.has(p.id) || /yuz-(gol|vit)/.test(sinif)))) return ''; const d = YUZ_ORTA[p.id];
-  return `<span class="yuz${sinif ? ' ' + sinif : ''}" aria-hidden="true"><img src="${C.kacis(M.fotoUrl(p))}" alt="" decoding="async" loading="lazy"${d ? ` style="--kay:${(d / 2).toFixed(1)}%"` : ''}></span>`;
+  if (YAYIN || !p || !M.DEKUPE.has(p.id) || (YUZ_BOZUK.has(p.id) && (!YUZ_YUV.has(p.id) || /yuz-(gol|vit)/.test(sinif)))) return ''; const d = YUZ_ORTA[p.id], hz = /yuz-saha/.test(sinif) && YUZ_HIZA[p.id];
+  return `<span class="yuz${sinif ? ' ' + sinif : ''}" aria-hidden="true"><img src="${C.kacis(M.fotoUrl(p))}" alt="" decoding="async" loading="lazy"${hz ? ` style="--yb:${hz[0]};--yx:${hz[1]};--yy:${hz[2]}"` : d ? ` style="--kay:${(d / 2).toFixed(1)}%"` : ''}></span>`;
 };
  
  
@@ -131,6 +134,12 @@ const pazarOku = () => {
   return { karar: g.length + (bp ? 1 : 0), ilk: anlas || (g[0] ? yaz(g[0]) : ''), son };
 };
  
+let fizikV = null;
+C.fizik = async (id) => {
+  if (YAYIN) return ''; fizikV = fizikV || fetch('gercek/oyuncu-ek.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const x = (await fizikV)?.o?.[id]; return x ? [['sağ ayaklı', 'sol ayaklı', 'iki ayağını da kullanır'][x[1]] || '', x[0] ? `${x[0]} cm` : ''].filter(Boolean).join(' · ') : '';
+};
+ 
 C.oyuncuDosya = (id) => {
   const p = M.OYUNCU.get(id); if (!p) return null;
   const L = M.macPuanlari(id), o = M.sezonPuani(id), sz = M.sozlesme(p), u = sz && sz.kalan <= 1 ? (M.S.asama === 'canli' ? { olur: false, sebep: 'Maç bitince uzatabilirsin.' } : M.uzatmaIstegi(p)) : null;
@@ -148,7 +157,9 @@ const tasiBak = (a, b) => {
   return { xi, ids, i, j };
 };
 const yeniGuc = (t) => M.guc(t.xi.map((s, n) => { const p = t.ids[n] ? M.OYUNCU.get(t.ids[n]) : null; return { ...s, p, k: p ? M.uyum(s.slot, p.mevki, n, p) : 0 }; }), M.anlikHam);
-C.tasiOnizle = (a, b) => { const t = tasiBak(a, b); return t.ids ? { once: tr1(M.guc(t.xi, M.anlikHam)), sonra: tr1(yeniGuc(t)) } : t; };
+ 
+const kisiGuc = (xi, ids, id) => { const p = M.OYUNCU.get(id), n = ids.indexOf(id); return n < 0 ? M.anlik(p) : Math.round(M.anlikHam(p) * M.uyum(xi[n].slot, p.mevki, n, p)); };
+C.tasiOnizle = (a, b) => { const t = tasiBak(a, b); if (!t.ids) return t; const e = t.xi.map((s) => (s.p ? s.p.id : null)); return { once: tr1(M.guc(t.xi, M.anlikHam)), sonra: tr1(yeniGuc(t)), eski: { [a]: kisiGuc(t.xi, e, a), [b]: kisiGuc(t.xi, e, b) }, yeni: { [a]: kisiGuc(t.xi, t.ids, a), [b]: kisiGuc(t.xi, t.ids, b) } }; };
 C.tasi = (a, b) => {
   const t = tasiBak(a, b); if (!t.ids) return { tamam: false, sebep: t.olmaz };
   const once = tr1(M.guc(t.xi, M.anlikHam)), eski = M.S.elle && M.S.elle.diz === M.S.takt.diz ? M.S.elle.ids : null;
@@ -277,13 +288,15 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-kariyer>Takım ve kariyer</button></p>';  
-C.KUNYE = KUNYE; C.surum = '9.2';
+C.KUNYE = KUNYE; C.surum = '9.3';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
-const VERI_ATIF = `<div class="cizgili"><div class="satir"><span class="satir-orta"><span class="satir-ad">Oyuncu bilgileri</span><span class="satir-alt e13">${dis('https://github.com/dcaribou/transfermarkt-datasets', 'transfermarkt-datasets')} (CC0, 5 Eylül 2026). Bu listede olmayanlar ${dis('https://www.wikipedia.org/', 'Wikipedia')} kadrolarından (CC BY-SA 4.0), doğum tarihleri ${dis('https://www.wikidata.org/', 'Wikidata')} kayıtlarından (CC0).</span><span class="satir-alt e13">Oyuncu güçlerini oyun hesaplar; resmî bir puan değildir.</span></span></div>
+const VERI_ATIF = `<div class="cizgili"><div class="satir"><span class="satir-orta"><span class="satir-ad">Oyuncu bilgileri</span><span class="satir-alt e13">${dis('https://github.com/dcaribou/transfermarkt-datasets', 'transfermarkt-datasets')} (CC0, 5 Eylül 2026). Güncel kulüpler ve bu listede olmayanlar ${dis('https://openfootballbase.org/', 'OpenFootballBase')} 2026-27 ile ${dis('https://www.wikipedia.org/', 'Wikipedia')} kadrolarından (CC BY-SA 4.0; oyunun kulüp adlarına bağlandı, aynı lisansla paylaşılır), doğum tarihleri ${dis('https://www.wikidata.org/', 'Wikidata')} kayıtlarından (CC0).</span><span class="satir-alt e13">Oyuncu güçlerini oyun hesaplar; resmî bir puan değildir.</span></span></div>
+  <div class="satir"><span class="satir-orta"><span class="satir-ad">3B maç</span><span class="satir-alt e13">İnsan modelleri ve koşu kayıtları: ${dis('https://github.com/microsoft/Microsoft-Rocketbox', 'Microsoft Rocketbox')} (Copyright 2020 Microsoft, MIT), oyuna uyarlandı. Şut, pas ve yerden kalkma: ${dis('http://mocap.cs.cmu.edu', 'mocap.cs.cmu.edu')} (The database was created with funding from NSF EIA-0196217). Topsuz koşu, dönüş ve duruş: ${dis('https://www.ianxmason.com/100style/', '100STYLE')} (Ian Mason, CC BY 4.0), oyuna uyarlandı. Çim dokusu: ${dis('https://ambientcg.com/view?id=Grass004', 'ambientCG Grass004')} (CC0). Çizim: three.js (Copyright 2010-2024 Three.js Authors, MIT).</span></span><a class="e13 ince atif" href="c/uc/varlik/hareket-LISANS.txt" target="_blank" rel="noopener">MIT</a></div>
   <div class="satir"><span class="satir-orta"><span class="satir-ad">Yazı tipleri</span><span class="satir-alt e13">Big Shoulders: Copyright 2019 The Big Shoulders Project Authors. Plus Jakarta Sans: Copyright 2020 The Plus Jakarta Sans Project Authors.</span></span><a class="e13 ince atif" href="c/fonts/OFL.txt" target="_blank" rel="noopener">OFL 1.1</a></div></div>`;
 const ATIF = [[YAYIN ? 'Merkez, maç önü ve gol ekranı' : 'Merkez', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, aydınlatıldı, pano yazıları kapatıldı'],
+  ['Açılış', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, yazılar kapatıldı, saha karartılıp bulanıklaştırıldı'],
   ['Akşam stadı', 'Signal Iduna Park, Dortmund, Germany (Unsplash)', 'Marvin Ronsdorf', 'Signal_Iduna_Park,_Dortmund,_Germany_(Unsplash).jpg', 'CC0 1.0', 'kırpıldı, yazılar kapatıldı'],
   ['Maçın çimi ve tribünü', 'Estádio Nilton Santos 2017', 'Phill ad', 'Est%C3%A1dio_Nilton_Santos_2017.jpg', 'CC BY-SA 4.0', 'kırpıldı, renklendirildi, yazı ve armalar kapatıldı']];
 document.addEventListener('click', (e) => {
@@ -351,7 +364,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-forma-git]'); if (b) C.yonlendir('forma.html#' + b.dataset.formaGit); });
 C.formaOdasi = haritaVar();  
-addEventListener('hashchange', ac);
+addEventListener('hashchange', () => (C.hareket ? C.hareket.gecis(ac) : ac()));
  
 addEventListener('dl-arma', () => { if (oyunAcik && M.S.asama !== 'canli' && rotaOku().ad !== 'mac' && !document.querySelector('.k-kart-kutu.acik, .tr-geldi')) ac(); });    
 

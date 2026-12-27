@@ -59,7 +59,7 @@
   };
   const ZEMIN = [10, 15, 20];
    
-  C.okunurRenk = (hex, hedef = 6.5) => {
+  C.okunurRenk = (hex, hedef = 7.7) => {
     let [h, s, l] = rgbHsl(hexRgb(hex)); s = Math.min(s, 0.62);
     let rgb = hslRgb([h, s, l]);
     for (let i = 0; i < 60 && C.kontrast(rgb, ZEMIN) < hedef; i++) { l = Math.min(0.92, l + 0.012); rgb = hslRgb([h, s, l]); }

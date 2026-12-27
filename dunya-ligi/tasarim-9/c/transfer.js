@@ -1,9 +1,9 @@
 
 
-import * as M from '../motor.js?v=143066390915068';
-import { formaUrl, klMi, numara } from '../gorsel.js?v=143066390915068';
-import { aramaAnahtari } from '../../js/arama.js?v=143066390915068';
-import * as DK from './dunya-c.js?v=143066390915068';
+import * as M from '../motor.js?v=248282904463604';
+import { formaUrl, klMi, numara } from '../gorsel.js?v=248282904463604';
+import { aramaAnahtari } from '../../js/arama.js?v=248282904463604';
+import * as DK from './dunya-c.js?v=248282904463604';
 
 const C = window.C, K = M.K, P = M.pazar, TAKIP = 'dl7-takip-v1';
 const para = (v) => C.paraYaz(P.para(v)), y1 = (v) => Math.round(v * 10) / 10, y2 = (v) => Math.round(v * 100) / 100;
@@ -16,6 +16,10 @@ let sz = { kaynak: 'lig', hat: '', q: '', sirala: 'guc', yeter: false, bicim: 'k
 
  
 const ligde = (p) => M.OYUNCU.has(p.id);
+ 
+let KDS = null, KDP = null; const kdKume = (y) => new Set(y.split(' '));
+const kdSoz = (id) => (!KDS ? '' : KDS.d.has(id) ? '<b>Doğrulandı</b> · iki kaynak aynı kulübü yazıyor' : KDS.k.has(id) ? 'Kayıtlı kulüp' : 'Kulübü doğrulanmadı · başka kulübe geçmiş olabilir');
+const kdAc = () => KDP || (KDP = fetch('c/kulup-durum.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (!j) return; KDS = { d: kdKume(j.d), k: kdKume(j.k) }; for (const e of document.querySelectorAll('[data-kdurum]')) e.innerHTML = kdSoz(e.dataset.kdurum); }).catch(() => { KDP = null; }));
 const kulup = (p) => (ligde(p) ? K[p.ki].ad : p.kulup && p.kulup !== 'Serbest' ? p.kulup : 'kulübü yok');
 const guc = (p) => `${p.reytingTahmini ? '≈' : ''}${p.reyting}`, yas = (p) => `${p.yasTahmini ? '≈' : ''}${p.yas}`;
 const mevki = (p) => C.MEVKI[p.mevki] || p.mevki;
@@ -144,7 +148,9 @@ function kartIc(id, genis_) {
   const kapaliYaz = lg && !d.acik && !suren, son = ben ? '' : M.S.asama === 'canli' ? '<p class="k-durum e13 uyari-yazi">Maç sürüyor. Transfer maç bitince yapılır.</p>' : lg && !d.acik && !suren ? `<p class="k-durum e13 uyari-yazi">Transfer dönemi kapalı. ${C.kacis(kapaliYazi(d))}</p>` : ana(suren ? 'Görüşmeye dön' : lg ? 'Teklif ver' : 'Kadroya kat', suren ? 'anlaşma bu hafta sonuna kadar' : lg ? `${kulup(p)} ile masaya otur` : `alış bedeli ${para(fiyat(p))}`, 'masa');
   const alt = `${C.kacis(mevki(p))} · ${C.kacis(kulup(p))} · ${yas(p)}\u00a0yaş · ${C.kacis(M.ulke(p.ulke))}`, yildiz = ben ? '' : `<button class="geri tr-yildiz" type="button" data-is="takip" aria-pressed="${tk}" aria-label="${tk ? 'Takipten çıkar' : 'Takibe al'}">${C.simge.yildiz}</button>`, sz_ = p.ad.trim().split(/\s+/), so = C.soyad(p.ad), on = p.ad.trim().endsWith(so) ? p.ad.trim().slice(0, -so.length).trim() : sz_.length > 1 ? sz_[0] : '';
   const ust_ = genis_ ? `<div class="k-pr-bas"><span class="k-pr-yuz">${C.yuz(p, 'yuz-vit') || simgeSol(p)}</span><span class="k-pr-ad">${on ? `<small>${C.kacis(on)}</small>` : ''}<b>${C.kacis(so)}</b><span class="e13 ince">${alt}</span></span>${yildiz}</div>` : bas(p, alt, yildiz);
+  if (!lg && p.kulup && p.kulup !== 'Serbest') kdAc();
   return { p, html: `${ust_}
+    ${!lg && p.kulup && p.kulup !== 'Serbest' ? `<p class="k-durum e13 ince" data-kdurum="${C.kacis(p.id)}">${kdSoz(p.id)}</p>` : ''}
     <div class="k-kart-guc"><span><b>${guc(p)}</b><span class="e13 ince">normal gücü</span></span>${ben ? '' : `<span><b>${para(ist ?? fiyat(p)).split(/\s/)[0]}</b><span class="e13 ince">${ist != null ? 'istedikleri' : lg ? 'bugünkü bedeli' : 'alış bedeli'} (${para(ist ?? fiyat(p)).split(/\s/).slice(1).join(' ')})</span></span><span><b class="${k.f > 0 ? 'iyi-yazi' : ''}">${fark(k.f)}</b><span class="e13 ince">ilk 11’e katkısı</span></span>`}</div>
     ${i ? `<p class="tr-soz"><b>${C.kacis(P.ilgiAd(i.kademe))}.</b> ${i.sebepler.map(C.kacis).join(' ')}${ist != null ? ` Bugünkü bedeli ${para(fiyat(p))}.` : ''}</p>` : ''}
     <div class="tr-ayni"><p class="etiket">${tam.length ? 'Kadronda aynı mevki' : `Kadronda ${C.kacis(C.kucuk(mevki(p)))} yok · aynı bölge`}</p><ol>${G.join('') || '<li><span>Bu bölgede oyuncun yok</span></li>'}</ol></div>

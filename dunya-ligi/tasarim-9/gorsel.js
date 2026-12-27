@@ -1,7 +1,7 @@
  
-import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=143066390915068';
-import { YAYIN } from './yayin.js?v=143066390915068';
-import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=143066390915068';
+import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=248282904463604';
+import { YAYIN } from './yayin.js?v=248282904463604';
+import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=248282904463604';
 
 const im = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
@@ -48,6 +48,13 @@ const FORMA_GERCEK = await fetch('forma-2627.json', { cache: 'no-cache' }).then(
 
  
 const HRT = (YAYIN ? null : await fetch('forma-harita.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)) || { F: {}, K: {} };
+ 
+const VEK = (YAYIN ? null : await fetch('forma-vektor.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)) || {}, vekB = new Map();
+function vekOku(an, arka, W, H, kol = 0) {  
+  const k = `${an}|${arka ? 1 : 0}|${W}|${kol}`; if (vekB.has(k)) return vekB.get(k); const v = VEK[an], [, g] = tuval(W, H), renk = h => css(kumasRenk(h)); g.setTransform(arka ? -W / 540 : W / 540, 0, 0, H / 624, arka ? W : 0, 0);
+  for (const [r, yol, on] of v.c) { if (on === 1 ? arka : on === 2 ? !kol : on === 3 && !arka) continue; if (Array.isArray(r)) { const q = g.createLinearGradient(0, r[2], 0, r[3]); q.addColorStop(0, renk(r[0])); q.addColorStop(1, renk(r[1])); g.fillStyle = q; } else g.fillStyle = renk(r); g.fill(new Path2D(yol)); }
+  const d = g.getImageData(0, 0, W, H).data; if (vekB.size > 40) vekB.delete(vekB.keys().next().value); vekB.set(k, d); return d;
+}
 const HW = 38, HH = 53, harC = new Map();
 function harCoz(an) {
   if (harC.has(an)) return harC.get(an); const f = HRT.F[an]; let o = null;
@@ -66,7 +73,8 @@ function harBuyuk(an, S) {
   const o = { W, Y, d }; if (harB.size > 70) harB.delete(harB.keys().next().value); harB.set(k, o); return o;
 }
  
-export function kulupKit(id, dep = 0) { const an = (HRT.K[id] || [])[dep ? 1 : 0], H = an && harCoz(an); if (!H) return null; const f = H.f; return pKit({ desen: FDESEN[f.d | 0] ? FDESEN[f.d | 0][0] : 'duz', n: f.n || 5, govde: f.r[0], dr: f.b || f.r[1] || f.y || f.r[0], kol: f.k || null, yaka: f.y || f.r[0], manset: f.s || f.k || f.y || f.r[0], yan: null, yt: f.v ? 'v' : 'bisiklet', dk: 0, harita: an, ...(f.so ? { sort: f.so } : {}), ...(f.co ? { corap: f.co } : {}) }); }
+const vekAna = vk => (typeof vk.c[0][0] === 'string' ? vk.c[0][0] : vk.c[0][0][0]);
+export function kulupKit(id, dep = 0) { const an = (HRT.K[id] || [])[dep ? 1 : 0], va = `${id}|${dep ? 1 : 0}`, vk = VEK[va], H = (an && harCoz(an)) || (vk ? { f: { r: [vekAna(vk)] } } : null); if (!H) return null;   const f = vk ? { ...H.f, y: vk.y || H.f.y, s: vk.s || null, k: null, v: vk.v || 0, so: vk.so || (vk ? null : H.f.so), co: vk.co || (vk ? null : H.f.co) } : H.f; return pKit({ desen: FDESEN[f.d | 0] ? FDESEN[f.d | 0][0] : 'duz', n: f.n || 5, govde: f.r[0], dr: f.b || f.r[1] || f.y || f.r[0], kol: f.k || null, yaka: f.y || f.r[0], manset: f.s || f.k || f.y || f.r[0], yan: null, yt: f.v ? 'v' : 'bisiklet', dk: 0, harita: an || null, ...(vk ? { vek: va } : {}), ...(f.so ? { sort: f.so } : {}), ...(f.co ? { corap: f.co } : {}) }); }
  
 export function kulupFormaUrl(id, dep = 0, w = 200) { const kt = kulupKit(id, dep); if (!kt) return null; const an = `kf|${id}|${dep}|${w}`; if (onbellek.has(an)) return onbellek.get(an); const [c, g] = tuval(FW, FH); g.drawImage(govdeCiz(kt, 0, FW, FH), 0, 0); yakaCiz(g, kt, kt.p.yt); orguUygula(g); const h = Math.round(FH * w / FW), [s, z] = tuval(w, h); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0, w, h); const u = s.toDataURL('image/webp', .9); if (onbellek.size > 260) onbellek.delete(onbellek.keys().next().value); onbellek.set(an, u); return u; }
  
@@ -83,7 +91,7 @@ export async function kulupFormaTuval(cv, id, { w = FW, dep = 0, arka = false, n
   const y = Math.round(FH * w / FW), z = cv.getContext('2d'); if (cv.width !== w || cv.height !== y) { cv.width = w; cv.height = y; } z.clearRect(0, 0, w, y); z.imageSmoothingQuality = 'high'; z.drawImage(c, 0, 0, w, y);
 }
  
-export function haritaTuval(kt) { const an = kt && kt.p && kt.p.harita, b = an && harBuyuk(an, 8); if (!b) return null; const [c, g] = tuval(b.W, b.Y), d = g.createImageData(b.W, b.Y); for (let i = 0, j = 0; j < d.data.length; i += 3, j += 4) { d.data[j] = b.d[i]; d.data[j + 1] = b.d[i + 1]; d.data[j + 2] = b.d[i + 2]; d.data[j + 3] = 255; } g.putImageData(d, 0, 0); return c; }
+export function haritaTuval(kt) { const an = kt && kt.p && kt.p.harita; if (kt && kt.p && VEK[kt.p.vek]) { const o = vekOku(kt.p.vek, 0, 540, 624), [c, g] = tuval(304, 604 * 304 / 300 | 0), [q, z] = tuval(540, 624); z.putImageData(new ImageData(new Uint8ClampedArray(o), 540, 624), 0, 0); g.imageSmoothingQuality = 'high'; g.drawImage(q, 120, 14, 300, 596, 0, 0, c.width, c.height); return c; } const b = an && harBuyuk(an, 8); if (!b) return null; const [c, g] = tuval(b.W, b.Y), d = g.createImageData(b.W, b.Y); for (let i = 0, j = 0; j < d.data.length; i += 3, j += 4) { d.data[j] = b.d[i]; d.data[j + 1] = b.d[i + 1]; d.data[j + 2] = b.d[i + 2]; d.data[j + 3] = 255; } g.putImageData(d, 0, 0); return c; }
  
 const dokunulmadi = k => !k.fm || JSON.stringify(k.fm) === JSON.stringify(eskidenFm(k.forma ?? 9));
 export function kit(ki, kl = false) {
@@ -99,7 +107,7 @@ export const YAKA_TIP = [['bisiklet', 'Bisiklet yaka'], ['v', 'V yaka'], ['polo'
 const adTohum = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return (h ^ (h >>> 13)) >>> 0; };
 export const formaYT = (ki, kt) => ekParca(ki, kt);
 const ekParca = (ki, kt) => { const p = kt.p || {}, k = K[ki], kay = p.harita || (k && ki !== S.biz && k.kulup && FORMA_GERCEK[k.kulup]); if (kay || !k) return { yt: p.yt || 'bisiklet', dk: p.dk || 0 }; const h = adTohum(`${k.kulup || ''}|${k.ad}`); return { yt: p.yt || ['bisiklet', 'v', 'bisiklet', 'polo', 'v'][h % 5], dk: p.dk != null ? p.dk : (h >>> 5) % 5 }; };
-const parcaKit = kt => kt.p || { desen: ESKI_DS[kt.ds] || 'duz', n: 5, govde: kt.a, dr: kt.b, kol: kt.ds === 9 ? kt.b : null, yaka: kt.b, manset: kt.b, yan: null };
+export const parcaKit = kt => kt.p || { desen: ESKI_DS[kt.ds] || 'duz', n: 5, govde: kt.a, dr: kt.b, kol: kt.ds === 9 ? kt.b : null, yaka: kt.b, manset: kt.b, yan: null };
 const KALECI = ['#c8dc3a', '#f07d2e', '#25a7b8', '#8f9aa3', '#c9418a', '#7b5bd0'];
  
 const PAY = { 1: .56, 3: .51, 4: .28, 6: .51, 7: .52 }, labB = {};
@@ -138,12 +146,13 @@ export function macRenk(ev, dep) {
  
 const katB = {}, KAT = (ar, W, H) => katB[[ar, W]] || (katB[[ar, W]] = (() => {
   const t = W === FW ? kumas[ar] : oku(TABAN, ar * FW, 0, FW, FH, W, H), p = W === FW ? parca[ar] : oku(PARCA, ar * FW, 0, FW, FH, W, H), n = W * H;
-  const ss = new Float32Array(n), ek = new Float32Array(n), al = new Uint8Array(n), kl = new Uint8Array(n), yk = new Uint8Array(n), mn = new Uint8Array(n), yn = new Uint8Array(n), dx = new Float32Array(n), dy = new Float32Array(n), ix = [];
+  const ss = new Float32Array(n), ek = new Float32Array(n), al = new Uint8Array(n), kl = new Uint8Array(n), yk = new Uint8Array(n), mn = new Uint8Array(n), yn = new Uint8Array(n), dx = new Float32Array(n), dy = new Float32Array(n), ex = new Float32Array(n), ey = new Float32Array(n), ix = [];
   const bw = Math.max(8, Math.round(W / 9)), bh = Math.max(8, Math.round(H * bw / W)), [bc, bg] = tuval(bw, bh); bg.imageSmoothingQuality = 'high'; bg.drawImage(TABAN, ar * FW, 0, FW, FH, 0, 0, bw, bh);
   const [, ug] = tuval(W, H); ug.imageSmoothingQuality = 'high'; ug.drawImage(bc, 0, 0, W, H); const L = ug.getImageData(0, 0, W, H).data, r = Math.max(1, Math.round(W / 60)), KUV = 12;    
   for (let i = 0; i < n; i++) { const j = i * 4; if (!t[j + 3]) continue; const s = t[j] / 255 * 1.15; ss[i] = Math.pow(s, 1.25); ek[i] = Math.max(0, s - .93) * 140 + 5 * (1 - s); al[i] = t[j + 3]; kl[i] = p[j]; yk[i] = p[j + 1]; mn[i] = p[j + 2]; ix.push(i);
     const x = i % W, y = (i / W) | 0, xa = Math.max(0, x - r), xb = Math.min(W - 1, x + r), ya = Math.max(0, y - r), yb = Math.min(H - 1, y + r);
-    dx[i] = (L[(y * W + xb) * 4] - L[(y * W + xa) * 4]) / 255 * KUV; dy[i] = (L[(yb * W + x) * 4] - L[(ya * W + x) * 4]) / 255 * KUV; }
+    dx[i] = (L[(y * W + xb) * 4] - L[(y * W + xa) * 4]) / 255 * KUV; dy[i] = (L[(yb * W + x) * 4] - L[(ya * W + x) * 4]) / 255 * KUV;
+      const o0 = i * 4, al4 = (k) => (t[k * 4 + 3] > 200 ? L[k * 4] : L[o0]); ex[i] = (al4(y * W + xb) - al4(y * W + xa)) / 255 * KUV; ey[i] = (al4(yb * W + x) - al4(ya * W + x)) / 255 * KUV; }
   
 
   const bant = W * .052, y0 = Math.round(H * .3), y1 = Math.round(H * .34), EL = new Float32Array(H).fill(NaN), ER = new Float32Array(H).fill(NaN), YS = Math.max(2, Math.round(H / 90)), kap = (sat, x) => (x < 0 || x >= W ? 0 : Math.min(1, t[(sat + x) * 4 + 3] / 255) * (1 - p[(sat + x) * 4] / 255));
@@ -155,7 +164,7 @@ const katB = {}, KAT = (ar, W, H) => katB[[ar, W]] || (katB[[ar, W]] = (() => {
    
   const px = new Float32Array(n), py = new Float32Array(n), sk = W / FW, orta = FW / 2; { let h0 = 0; const HW = new Float32Array(H); for (let y = 0; y < H; y++) if (EL[y] === EL[y]) { HW[y] = (ER[y] - EL[y]) / 2 / sk; h0 = h0 || HW[y]; } for (let y = 0; y < H; y++) if (!HW[y]) HW[y] = h0; { let yl = H - 1; while (yl > 0 && EL[yl] !== EL[yl]) yl--; const yb = Math.max(1, yl - Math.round(34 * sk)); for (let y = yb; y < H; y++) HW[y] = HW[yb]; } for (let t_ = 0; t_ < 3; t_++) for (let y = 1; y < H - 1; y++) HW[y] = (HW[y - 1] + HW[y] + HW[y + 1]) / 3;
     const ux = -.249, uy = .968, SIN = Math.asin(.93); for (const i of ix) { const x = (i % W) / sk + dx[i], yy = (i / W) | 0, y = yy / sk + dy[i], g = x < orta ? -1 : 1; if (p[i * 4] > 127 || p[i * 4 + 2] > 127) { const X = (g < 0 ? x : FW - x) - 100, Y = y - 80; px[i] = orta + g * (150 - (X * uy - Y * ux) * 1.0); py[i] = 80 + X * ux + Y * uy; } else { const u = Math.max(-1, Math.min(1, (x - orta) / HW[yy])); px[i] = orta + 150 * Math.asin(u * .93) / SIN; py[i] = y; } } }
-  return { ss, ek, al, kl, yk, mn, yn, px, py, ix: Int32Array.from(ix) }; })());
+  return { ss, ek, al, kl, yk, mn, yn, px, py, ex, ey, ix: Int32Array.from(ix) }; })());
  
  
 const GOVDEDE = new Set(['bant', 'v', 'kusak', 'orta', 'ikiz', 'kenar']);
@@ -201,13 +210,14 @@ const kar = (o, R, w) => { o[0] += (R[0] - o[0]) * w; o[1] += (R[1] - o[1]) * w;
 const DOKU = [null, (x, y) => (((y + Math.abs(((x + 1e4) % 44) - 22) * .8) % 22 + 22) % 22 < 11 ? 1 : -1), (x, y) => (((x + y * .6 + 1e4) % 26) < 13 ? 1 : -1), x => (((x + 1e4) % 15) < 3 ? 1.3 : -.3), (x, y) => { const a = Math.floor(y / 26), u = ((x + (a % 2) * 15 + 1e4) % 30) / 30, v = y / 26 - a; return Math.abs(u - .5) * 2 < v ? 1 : -1; }];
 function govdeCiz(kt, arka, W = FW, H = FH, ek_ = null) {
   const P = { ...parcaKit(kt), ...ek_ }, an = JSON.stringify(P) + arka + W; if (govde.has(an)) return govde.get(an);
-  const [c, g] = tuval(W, H), d = g.createImageData(W, H), o = d.data, { ss, ek, al, ix, kl, yk, mn, yn, px, py } = KAT(arka, W, H), dok = DOKU[P.dk | 0], az = 1 / 255, B = P.harita ? harBuyuk(P.harita, Math.max(2, Math.min(10, Math.round(9 * W / FW)))) : null, m = MASKE(B ? { desen: 'duz', n: 5 } : P, arka, W, H);
+  const [c, g] = tuval(W, H), d = g.createImageData(W, H), o = d.data, { ss, ek, al, ix, kl, yk, mn, yn, px, py, ex, ey } = KAT(arka, W, H), dok = DOKU[P.dk | 0], az = 1 / 255, VT = P.vek && VEK[P.vek] ? [vekOku(P.vek, arka, W, H), vekOku(P.vek, arka, W, H, 1)] : null, vx = W / FW, B = P.harita && !VT ? harBuyuk(P.harita, Math.max(2, Math.min(10, Math.round(9 * W / FW)))) : null, m = MASKE(B || VT ? { desen: 'duz', n: 5 } : P, arka, W, H);
   const G = kumasRenk(P.govde), D = kumasRenk(P.dr || P.govde), KL = P.kol ? kumasRenk(P.kol) : null, Y = kumasRenk(P.yaka || P.govde), M = kumasRenk(P.manset || P.yaka || P.govde), YN = P.yan ? kumasRenk(P.yan) : null, v = [0, 0, 0];
   for (let k = 0; k < ix.length; k++) { const i = ix[k], j = i * 4, q = m[i] / 255; v[0] = G[0] + (D[0] - G[0]) * q; v[1] = G[1] + (D[1] - G[1]) * q; v[2] = G[2] + (D[2] - G[2]) * q;
+    if (VT) {   const fx = Math.max(0, Math.min(W - 1.001, i % W + ex[i] * vx)), fy = Math.max(0, Math.min(H - 1.001, ((i / W) | 0) + ey[i] * vx)), x = fx | 0, y = fy | 0, a = fx - x, b = fy - y, t = (y * W + x) * 4, u = t + W * 4, q = Math.max(kl[i], mn[i]) / 255, A = VT[0], C = VT[1], ara = (S, h) => (S[t + h] * (1 - a) + S[t + 4 + h] * a) * (1 - b) + (S[u + h] * (1 - a) + S[u + 4 + h] * a) * b;   for (let h = 0; h < 3; h++) { const p = ara(A, h); v[h] = q ? p + (ara(C, h) - p) * q : p; } }
     if (B && kl[i] < 255) {  
       const X = (px[i] - 120) / 300, Y0 = (py[i] - 14) / 596, ya = arka && Math.abs(X - .5) < .27 ? Math.max(Y0, .3) : Y0;
       { const t = (Math.max(0, Math.min(B.Y - 1, (ya * B.Y) | 0)) * B.W + Math.max(0, Math.min(B.W - 1, ((arka ? 1 - X : X) * B.W) | 0))) * 3; v[0] = B.d[t]; v[1] = B.d[t + 1]; v[2] = B.d[t + 2]; } }
-    if (YN && yn[i]) kar(v, YN, yn[i] / 255); if (KL && kl[i]) kar(v, KL, B ? Math.min(1, kl[i] / 70) : kl[i] / 255);   if (mn[i]) kar(v, M, mn[i] / 255); if (yk[i]) kar(v, Y, yk[i] / 255);
+    if (YN && yn[i]) kar(v, YN, yn[i] / 255); if (KL && kl[i]) kar(v, KL, B ? Math.min(1, kl[i] / 70) : kl[i] / 255);   if (mn[i] && !(VT && !VEK[P.vek].s)) kar(v, M, mn[i] / 255); if (yk[i]) kar(v, Y, yk[i] / 255);
     const z = ss[i] * (dok && !yk[i] && !mn[i] ? 1 + .045 * dok(px[i], py[i]) : 1), e = ek[i], gz = z < 1 ? (1 - z) * .55 : 0;  
     o[j] = v[0] * z * (1 - gz * (1 - v[0] * az)) + e; o[j + 1] = v[1] * z * (1 - gz * (1 - v[1] * az)) + e; o[j + 2] = v[2] * z * (1 - gz * (1 - v[2] * az)) + e; o[j + 3] = al[i]; }
   g.putImageData(d, 0, 0); if (govde.size > 60) govde.delete(govde.keys().next().value); govde.set(an, c); return c;
