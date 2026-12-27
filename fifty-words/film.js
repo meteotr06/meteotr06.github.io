@@ -283,7 +283,11 @@ window.HAZIR=(async()=>{ const k=kayitOku(); Object.assign(D,{tur:k.tur,toh:k.to
  
   const d=n=>{requestAnimationFrame(d);const g=kadans(n);if(!g)return;try{const u=g>400?.067:Math.min(.3,g/1000),k=Math.max(1,Math.ceil(u/.05-.05));if(k>1)KAD.p=u/k;for(let i=0;i<k;i++)adim(u/k);ciz()}catch(e){if(!D.hata)console.error(e);D.hata=(D.hata||0)+1;D.hataM=String(e?.stack||e)}}; requestAnimationFrame(d); return true })();
 // ---------- uygulama gibi yukleme ve servis iscisi bu surumde yok
-const YUK={kurulu:()=>false}, cevrimdisi=()=>{};
+const YUK={kurulu:()=>navigator.standalone===true||["standalone","fullscreen","minimal-ui"].some(m=>matchMedia(`(display-mode:${m})`).matches)},
+  cevrimdisi=()=>{try{navigator.serviceWorker?.controller?.postMessage({hepsi:(canliMi()?[...CANLI_DOS("erkek"),...CANLI_DOS("kiz")]:[...KARELER(OYUNCU[KISI_AD()],NITELIK),...KARELER(OYUNCU[ARKADAS_AD()],NITELIK,ARKS)]).map(ADR)})}catch(e){}};
+// internetsiz acilis: oyun cihazda saklanir. Ana ekrana eklenmisse butun yerler de iner. Yeni surum ancak oyuncu sayfaya dokunmadan once gecer, oyun ortasinda sayfa yenilenmez
+if(navigator.serviceWorker&&/^https?:$/.test(location.protocol)){ const N=navigator.serviceWorker; let gec=0,dok=0; for(const o of["pointerdown","keydown"])addEventListener(o,()=>{dok=1},{capture:true,once:true}); N.addEventListener("controllerchange",()=>{if(gec)location.reload()});
+  addEventListener("load",()=>setTimeout(()=>N.register("sw.js",{scope:"./"}).then(r=>{ const bak=w=>{if(w?.state==="installed"&&N.controller&&!dok&&!gec){gec=1;w.postMessage({gec:1})}},izle=w=>w?.addEventListener("statechange",()=>bak(w)); bak(r.waiting); izle(r.installing); r.addEventListener("updatefound",()=>izle(r.installing)); if(YUK.kurulu())setTimeout(cevrimdisi,9000) }).catch(()=>{}),1200)) }
 // kart sade acilir: kullanim notu ve Turkcesi bir dokunus geride, ikisinden yalniz biri acik durur
 const TRK=w=>`<b>${w.trk}</b><span class="cv">${w.cev}</span>`, kartEk=ac=>{for(const[b,p]of[["#m2b","#m2"],["#m4b","#m4"]]){const on=b===ac&&$(p).hidden;$(p).hidden=!on;$(b).setAttribute("aria-expanded",on)}$("#m4b").textContent=$("#m4").hidden?MT.turkce:MT.turkceKapat};
 for(const b of["#m2b","#m4b"])$(b).addEventListener("click",()=>{kartEk(b);ses("tik",.6);panelSig();const p=$(b==="#m2b"?"#m2":"#m4");if(!p.hidden)p.scrollIntoView({block:"nearest"})});
