@@ -21,7 +21,7 @@ function canliBak(K,C){ const ana=K===D, gz=ana&&SAHNEDE.has(D.faz), e=gz?K.sec|
   if(Math.abs(C.v)>.35){C.hb=e&&Math.abs(e.x-K.bx)<1.4?bakYon(K,C,e.x,e.y).map((q,i)=>q*(i?.7:.45)):[C.gez?.[0]*.35||4,-3];C.gezT=T+1.2;return}
   C.yz=e?0:1; if(e){const q=bakYon(K,C,e.x,e.y);C.hb=[Math.max(-66,Math.min(66,q[0]-20*(C.ac||0))),q[1]];return} if(N.gor&&(ana?N.soru:N.konus!=null)){const o=ana?N:D,f=(o.bx-K.bx)*C.yon;C.hb=[f>0?-8:46,ana?1:-1];return}
   if(T>(C.gezT||0)){C.gezT=T+2.6+Math.random()*4.2;const L=[[4,-2],[22,-4],[34,-1],[-6,2],[-30,5],[12,-8],[16,0]];let n=Math.floor(Math.random()*L.length);if(L[n]===C.gez)n=(n+1)%L.length;C.gez=L[n]} C.hb=C.gez||[10,-2] }
-function canliIler(K,C,dt,g){ canliBak(K,C); const b=CANLI.adim(C,dt); C.P=D.P||0; if(g&&b.length)for(const _ of b)if(Math.abs(C.v)>.25)adimCal(g*(.7+.3*Math.min(1,Math.abs(C.v)/1.28)),C.x); return b }
+function canliIler(K,C,dt,g){ canliBak(K,C); C.telH=K===D?telHal():0; if(C.telH===2)C.hb=[10,-24]; const b=CANLI.adim(C,dt); C.P=D.P||0; if(g&&b.length)for(const _ of b)if(Math.abs(C.v)>.25)adimCal(g*(.7+.3*Math.min(1,Math.abs(C.v)/1.28)),C.x); return b }
 // yuru.js'teki yAdim ile ayni sozlesme: 0 yuruyor ya da duruyor, 1 durmak uzere, 2 vardi
 function canliAdim(K,dt,g=.5){ const C=canliHal(K); if(!C)return 0; if(K.hx!=null&&(!K.yur||K.yur.h!==K.hx||K.yur.e!==K.sec))K.yur={canli:1,q:[],i:0,h:K.hx,e:K.sec}; if(!K.yur){if(C.yon!==K.yon)C.yon=K.yon;return 0} if(C.hx==null&&K.hx==null){K.yur=null;return 0}
   C.x=K.bx; C.hx=K.hx; canliIler(K,C,dt,g); K.bx=C.x; if(C.hx!=null){K.yon=C.yon;return Math.abs(C.hx-C.x)<.16&&Math.abs(C.v)<.75?1:0}

@@ -11,14 +11,14 @@
   ]
  },
  "kelime-avi": {
-  "surum": "6.1",
-  "tarih": "2026-12-26",
+  "surum": "7",
+  "tarih": "2026-12-27",
   "yeni": [
-   "Kelime cevaplarında yazım düzeltmesi",
-   "Oyunun yeni adı: Dilimizin Zenginlikleri",
-   "Sözlükte artık 1000 kelime var",
-   "Oka basılı tutunca öğrenci yürüyor",
-   "Arkadaki insanlar her gelişinde aynı değil"
+   "Metroda ışıkların titrediği kısa bir sahne (Karakter ekranından kapatılabilir)",
+   "Yeni bölüm: Arayan Var",
+   "Mektuplar gerçek kâğıda benziyor",
+   "İlk kelimeyi bulmak daha kolay",
+   "Eski kaydın aynen duruyor"
   ],
   "yukle": false
  },

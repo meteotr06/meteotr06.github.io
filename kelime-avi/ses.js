@@ -11,7 +11,8 @@ const SAHNEDE=new Set(["gir","plan","merak","panel","kes","yakin"]);
 
 // Gercek kayitlar (varlik/gs_*.mp3; kaynaklari Hakkinda sayfasinda, uretimi kaynak/ses_gercek.py). Kisa olanlar ilk dokunusta, ortam o yere girince, muzik sirasi gelince iner.
 const GS=a=>"varlik/gs_"+a+".mp3", KISA=["tik","dogru","dogru2","besli","bitti","yanlis","kagit","gecis","adim","tak","saat"], YERK={metro:["metro","trengel","trengit"],sokak:["otodur"],otobus:["otogit","otodur"],ev:["otodur"]}, DON={metro:40,otogit:17,otodur:6};
-const MUZ={menu:{g:1.15,ara:[4,7]},yer:{g:.62,ara:[38,70]},gerilim:{g:1.25},son:{g:1.1,ara:[8,12]}};          // ara: parca bitince kac saniye sessizlik
+const MUZ={menu:{d:"menu",g:1.15,ara:[4,7]},yer:{d:"yer",g:.62,ara:[38,70]},mektup:{d:"son",g:.8,ara:[8,12]},gerilim:{d:"gerilim",g:1.25},son:{d:"son",g:1.1,ara:[8,12]}}, MGEC=1.8;          // d: varlik/gs_<d>.mp3, parca degisince yalniz bu ad degisir. MGEC: gecis suresi (sn)
+const MDUZ=(()=>{try{const v=localStorage.getItem("kelimeAviMuzik");return v===null||!(+v>=0&&+v<=100)?1:+v/100}catch(e){return 1}})();          // Hakkinda sayfasindaki tek duzey ayari          // ara: parca bitince kac saniye sessizlik
 const ADRS=u=>SUR(ADR(u));
 const SES={acik:(()=>{try{return localStorage.getItem("kelimeAviSes")!=="0"}catch(e){return true}})(),b:{},x:null,muzik:null,h:null};
 // ---------- ses yolu.  arayuz: kuru -> cikis.  dunya: oda yankisi + yon + uzaklik -> cikis.  ortam: yerin surekli sesi -> cikis
@@ -22,11 +23,11 @@ function odaSesi(ad){ const A=SES.x,o=ODA[ad],R=A.sampleRate,n=Math.ceil(R*o.t),
     o.il.forEach((m,j)=>{const q=Math.round(R*(m+c*1.7+Math.random())/1000);if(q<n)d[q]+=(j%2?-1:1)*1.6/(1+j*.55)})} return b }
 function yol(){ if(SES.h)return SES.h; const A=SES.x,g=(k,h)=>{const n=A.createGain();n.gain.value=k;n.connect(h);return n},S=A.createDynamicsCompressor();
   S.threshold.value=-4;S.knee.value=3;S.ratio.value=20;S.attack.value=.003;S.release.value=.15; const son=g(.8,A.destination); S.connect(son);      // yalniz tepe sinirlayici; .8: sinirlayicinin kendi yukseltmesini geri alir
-  const yanki=A.createConvolver(),yv=g(0,S); yanki.connect(yv); return SES.h={S,yanki,yv,gon:g(1,yanki),kuru:g(1,S),ortam:g(1,S),muzik:g(1,S),ger:g(1,S),oda:null} }
+  const yanki=A.createConvolver(),yv=g(0,S); yanki.connect(yv); return SES.h={S,yanki,yv,gon:g(1,yanki),kuru:g(1,S),ortam:g(1,S),muzik:g(MDUZ,S),ger:g(1,S),oda:null} }
 function odaKur(ad){ const h=yol(); if(h.oda===ad||!ODA[ad])return; h.oda=ad; h.yanki.buffer=odaSesi(ad); h.yv.gain.value=ODA[ad].p }
 let YERX=null; const yerden=(X,f)=>{const o=YERX;YERX=X;try{return f()}finally{YERX=o}};          // icinde calan her ses X metrede duyulur
 function dunya(g=1,X=YERX){ const A=SES.x,h=yol(),v=A.createGain(),w=A.createGain(),u=X==null?0:X-(D.kx||0),y=1/(1+Math.max(0,Math.abs(u)-.8)*.45); v.gain.value=g*y; w.gain.value=g*Math.sqrt(y);          // uzaklasinca dogrudan ses cok, yanki az kisilir
-  const p=A.createStereoPanner?.(); if(p){p.pan.value=Math.min(.8,Math.max(-.8,u/2.6));v.connect(p).connect(h.kuru)}else v.connect(h.kuru); w.connect(h.gon); const gir=A.createGain(); gir.connect(v); gir.connect(w); return gir }
+  const p=A.createStereoPanner?.(); if(p){p.pan.value=Math.min(.8,Math.max(-.8,u/2.6));v.connect(p).connect(h.kuru)}else v.connect(h.kuru); w.connect(h.gon); const gir=A.createGain(),ob=Math.abs(u)-1.5; let c=gir; if(ob>0){c=A.createBiquadFilter();c.type="lowpass";c.Q.value=.5;c.frequency.value=16000/(1+ob*.55);gir.gain.value=1+Math.min(ob,6)*.08;gir.connect(c)} c.connect(v); c.connect(w); return gir }
 function cal(b,g=1,hiz=1,h){ if(!SES.acik||!SES.x||!b)return; const k=SES.x.createBufferSource(),v=SES.x.createGain(); k.buffer=b;k.playbackRate.value=hiz;v.gain.value=g;k.connect(v).connect(h||yol().kuru);k.start();return k }
 function ses(ad,g=1){ if(ad==="adim")return adimCal(g); return cal(SES.b[ad],g) }
 const kayit=(ad,g=1,hiz=1,bas=0,sur=0)=>{ if(!SES.acik||!SES.x||!SES.b[ad])return; const k=SES.x.createBufferSource(),v=SES.x.createGain();k.buffer=SES.b[ad];k.playbackRate.value=hiz;v.gain.value=g;k.connect(v).connect(dunya());k.start(SES.x.currentTime+bas);if(sur){const t=SES.x.currentTime+bas;v.gain.setValueAtTime(g,t+sur*.4);v.gain.linearRampToValueAtTime(0,t+sur);k.stop(t+sur+.02)}return k };          // odanin icinde, YERX yerinde
@@ -38,14 +39,14 @@ async function kayitAl(ad){ const L=(YERK[ad]||[]).filter(a=>!(a in SES.b)); if(
   for(const k in YERK)if(k!==ad)for(const a of YERK[k])if(SES.b[a]&&!YERK[ad].includes(a))delete SES.b[a]; if(n&&ORT?.ad===ad){ORT.ad="";ortam()} }          // bellekte tek yerin ortam kaydi durur
 // ---- muzik: menude, yerlerde (arada uzun sessizlik), korkuda ve sonda ayri parca. Bellekte yalniz calan parca ile gerilim durur.
 const MZ={ad:null,k:null,v:null,b:{},n:0,zor:null};
-async function muzAl(ad){ if(MZ.b[ad])return MZ.b[ad]; const O=window.OfflineAudioContext||window.webkitOfflineAudioContext; let q; const ham=await(await fetch(ADRS(GS(ad)))).arrayBuffer(); try{q=await new O(2,1,32000).decodeAudioData(ham.slice(0))}catch(e){q=await SES.x.decodeAudioData(ham)} return MZ.b[ad]=q }          // 32 kHz: bellek ucte bir az
-function muzKes(sn=1.1){ clearTimeout(MZ.z); if(MZ.k){const k=MZ.k,v=MZ.v,t=SES.x.currentTime;k.onended=null;v.gain.cancelScheduledValues(t);v.gain.setTargetAtTime(0,t,sn/3);k.stop(t+sn*1.6);MZ.k=MZ.v=null} }
-async function muzCal(ad,bekle=0,git=2.4){ const n=++MZ.n; muzKes(ad==="gerilim"?.5:1.6); MZ.ad=ad; for(const a in MZ.b)if(a!==ad&&a!=="gerilim")delete MZ.b[a]; if(!ad){delete MZ.b.gerilim;return} let b; try{b=await muzAl(ad)}catch(e){MZ.ad=null;return}
+async function muzAl(ad){ const d=MUZ[ad].d; if(MZ.b[d])return MZ.b[d]; const O=window.OfflineAudioContext||window.webkitOfflineAudioContext; let q; const ham=await(await fetch(ADRS(GS(d)))).arrayBuffer(); try{q=await new O(2,1,32000).decodeAudioData(ham.slice(0))}catch(e){q=await SES.x.decodeAudioData(ham)} return MZ.b[d]=q }          // 32 kHz: bellek ucte bir az
+function muzKes(sn=1.1){ clearTimeout(MZ.z); if(MZ.k){const k=MZ.k,v=MZ.v,t=SES.x.currentTime;k.onended=null;v.gain.cancelScheduledValues(t);v.gain.setValueAtTime(v.gain.value,t);v.gain.linearRampToValueAtTime(0,t+sn);k.stop(t+sn+.05);MZ.k=MZ.v=null} }
+async function muzCal(ad,bekle=0,git=MGEC){ const n=++MZ.n; muzKes(ad==="gerilim"?.5:MGEC); MZ.ad=ad; for(const a in MZ.b)if(a!==MUZ[ad]?.d&&a!=="gerilim")delete MZ.b[a]; if(!ad){delete MZ.b.gerilim;return} let b; try{b=await muzAl(ad)}catch(e){MZ.ad=null;return}
   const bas=()=>{ if(MZ.n!==n||!SES.acik)return; const A=SES.x,t=A.currentTime,k=A.createBufferSource(),v=A.createGain(),h=yol(); k.buffer=b; v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(MUZ[ad].g,t+git); k.connect(v).connect(ad==="gerilim"?h.ger:h.muzik); k.start(t); MZ.k=k; MZ.v=v; k.onended=()=>{ if(MZ.n!==n)return; MZ.k=MZ.v=null; const r=MUZ[ad].ara; if(r)MZ.z=setTimeout(bas,1000*(r[0]+(r[1]-r[0])*Math.random())) } };
   if(MZ.n===n)MZ.z=setTimeout(bas,bekle*1000) }
-function muzik(){ if(!SES.x)return; const yer=SAHNEDE.has(D.faz),ist=!SES.acik?null:MZ.zor||(yer?"yer":D.faz==="mektup"&&typeof HEPSI==="function"&&HEPSI()===TOPLAM()?"son":"menu"); if(ist===MZ.ad)return; muzCal(ist,ist==="yer"?(MZ.ad==="gerilim"?22:3):0,ist==="gerilim"?3.6:2.4); }
+function muzik(){ if(!SES.x)return; const yer=SAHNEDE.has(D.faz),ist=!SES.acik?null:MZ.zor||(yer?"yer":D.faz==="mektup"&&typeof YENIOLUR==="function"&&YENIOLUR()?"son":D.faz==="mektup"?"mektup":"menu"); if(ist===MZ.ad)return; muzCal(ist,ist==="yer"?(MZ.ad==="gerilim"?22:3):0,ist==="gerilim"?3.6:MGEC); }
 const gerilim=v=>{ MZ.zor=v?"gerilim":null; if(!v)muzKes(.12); muzik() };          // korku: ac -> yavasca yukselir; kapat -> bir anda susar, 22 sn sonra yerin muzigi doner
-const kis2=k=>{if(!SES.h||!SES.x)return;for(const n of[SES.h.ortam,SES.h.muzik])n.gain.setTargetAtTime(k,SES.x.currentTime,.15)};          // kelime okunurken ortam kisilir: soyle() cagirir
+const kis2=k=>{if(!SES.h||!SES.x)return;for(const[n,d]of[[SES.h.ortam,1],[SES.h.muzik,MDUZ]])n.gain.setTargetAtTime(k*d,SES.x.currentTime,.15)};          // kelime okunurken ortam kisilir: soyle() cagirir
 
 // ---------- o anda uretilen kisa sesler (dosya yok); hepsi odanin icinde, YERX yerinde duyulur
 const ton=(f,bas,sure,g=.15,tip="sine",f2)=>{ if(!SES.acik||!SES.x)return; const t=SES.x.currentTime+bas,o=SES.x.createOscillator(),v=SES.x.createGain();o.type=tip;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+sure);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.006);v.gain.exponentialRampToValueAtTime(.0004,t+sure);o.connect(v).connect(dunya());o.start(t);o.stop(t+sure+.04) };
