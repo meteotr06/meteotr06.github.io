@@ -7,7 +7,7 @@ const havaT=()=>HV.zor||(HV.ayar?HV.t:"acik"), havaK=()=>!["acik","gunes"].inclu
 function havaSec(){ if(!HV.no++&&!D.ana&&!D.bul.size){HV.kal=1;return} if(HV.kal-->0)return; if(!HV.torba.length){const L=HVL.filter(a=>a!==HV.t);while(L.length)HV.torba.push(L.splice(Math.random()*L.length|0,1)[0]);HV.torba.push(HV.t)} HV.t=HV.torba.shift(); HV.kal=Math.random()*2|0 }
 const hvTuval=(w,h)=>{const k=document.createElement("canvas");k.width=w;k.height=h;return k}, hvS=()=>AZ?40:D.P||D.T, hvAz=()=>HVZ||KAL.k<1?.45:1;
 // zayif telefon (dokunmatik ve bellegi 4 GB ya da az): hava bastan hafif: damla ve kar yariya yakin, sis 4 yerine 2 obek. Bellegini soylemeyen cihazda yavaslama gorulunce azalir
-const HVZ=(()=>{try{return matchMedia("(pointer:coarse)").matches&&(navigator.deviceMemory??8)<=4}catch(e){return false}})();
+const HVZ=(()=>{return typeof ZAYIF!=="undefined"&&ZAYIF})();
 // goz karari ile olculen renkler: [on katman carpani, arka katman tulu (r,g,b,ust,alt)]
 const HVR={bulut:[[226,232,240],[196,205,216,.42,.12]],yagmur:[[206,214,226],[168,180,194,.55,.24]],kar:[[228,235,246],[214,222,232,.55,.26]],sis:[[230,234,238],[214,219,222,.80,.50]]};
 // yumusak leke (sis obegi, kar tanesi)
@@ -16,9 +16,9 @@ const hvLeke=()=>HV.im.leke??=(()=>{const k=hvTuval(64,64),g=k.getContext("2d"),
 const hvCam=()=>HV.im.cam??=(()=>{const k=hvTuval(940,300),g=k.getContext("2d");for(let i=0;i<330;i++){const X=rnd(i*3+1)*940,Y=rnd(i*5+2)*300,r=.9+Math.pow(rnd(i*7+3),3)*3.4,q=g.createLinearGradient(0,Y-r,0,Y+r);q.addColorStop(0,"rgba(40,48,58,.42)");q.addColorStop(.55,"rgba(150,162,174,.22)");q.addColorStop(1,"rgba(246,250,255,.72)");g.fillStyle=q;g.beginPath();g.ellipse(X,Y,r*.86,r,0,0,7);g.fill()}return k})();
 // yere uyan resimler bir kez hazirlanir: c carpim (islak tas, ayak izi), e ustune (islak parlama ya da kar)
 function hvPisir(s){ const t=havaT(),a=s.ad+":"+t; if(HV.im.ad===a)return; HV.im.c=HV.im.e=null; HV.im.ad=a; if(!yas())return;
-  if(s.ad==="sokak"&&s.yakin){ const W=940,H=280,k=hvTuval(W,H),g=k.getContext("2d",{willReadFrequently:true}); g.drawImage(s.yakin,0,1080,2820,840,0,0,W,H); let I; try{I=g.getImageData(0,0,W,H)}catch(e){return} const p=I.data, GR=[]; for(let i=0;i<48*15;i++)GR.push(rnd(i*13+5)); const gur=(u,v)=>{const X=u/30,Y=v/30,i=X|0,j=Y|0,f=yum(X-i),q=yum(Y-j),A=(m,n)=>GR[(n%15)*48+m%48];return(A(i,j)*(1-f)+A(i+1,j)*f)*(1-q)+(A(i,j+1)*(1-f)+A(i+1,j+1)*f)*q};
+  if(s.ad==="sokak"&&s.yakin){ const W=940,H=280,k=hvTuval(W,H),g=k.getContext("2d",{willReadFrequently:true}); const yo=s.yakin.width/2820; g.drawImage(s.yakin,0,1080*yo,2820*yo,840*yo,0,0,W,H); let I; try{I=g.getImageData(0,0,W,H)}catch(e){return} const p=I.data, GR=[]; for(let i=0;i<48*15;i++)GR.push(rnd(i*13+5)); const gur=(u,v)=>{const X=u/30,Y=v/30,i=X|0,j=Y|0,f=yum(X-i),q=yum(Y-j),A=(m,n)=>GR[(n%15)*48+m%48];return(A(i,j)*(1-f)+A(i+1,j)*f)*(1-q)+(A(i,j+1)*(1-f)+A(i+1,j+1)*f)*q};
     // duvarin yerdeki bulanik yansimasi (yagmurda)
-    const y=hvTuval(94,28),z=y.getContext("2d",{willReadFrequently:true}); let Y_=null; if(t==="yagmur"){z.translate(0,28);z.scale(1,-1);if(s.uzak)z.drawImage(s.uzak,0,340,2820,840,0,0,94,28);z.drawImage(s.yakin,0,340,2820,840,0,0,94,28);Y_=z.getImageData(0,0,94,28).data}
+    const y=hvTuval(94,28),z=y.getContext("2d",{willReadFrequently:true}); let Y_=null; if(t==="yagmur"){z.translate(0,28);z.scale(1,-1);for(const b of[s.uzak,s.yakin])if(b){const o=b.width/2820;z.drawImage(b,0,340*o,2820*o,840*o,0,0,94,28)};Y_=z.getImageData(0,0,94,28).data}
     // ince gurultu yatay uzar (yere egik bakiyoruz); kenar duvarin dibinden baslar: solda sokagin zemini, sagda kaldirim
     for(let v_=0;v_<H;v_++)for(let u_=0;u_<W;u_++){ const u=u_*1.5,v=v_*1.5,i=(v_*W+u_)*4,al=p[i+3]/255,b=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255,bas=kis((v-(u<456?9:49))/(t==="kar"?7:14),0,1); if(!bas||!al){p[i+3]=0;continue}
       const n=gur(u*.8%1410,v*2.2%420)*.5+gur(u*2.9%1410,v*7%420)*.3+gur(u*9%1410,v*21%420)*.2, der=v/420; if(t==="kar"){ const dip=Math.exp(-Math.max(0,v-49)/26)*.34,o=yum((n-.36+dip+(b-.42)*.95)/.26),ton=.93+.07*n; p[i]=242*ton;p[i+1]=246*ton;p[i+2]=252*ton; p[i+3]=255*al*o*bas*(.90-.12*der) }

@@ -47,14 +47,16 @@ function devam(){ if(D.faz==="panel"&&D.t>.5){ const V=D.v; if(!GEZI.every(a=>V.
 // ekran hizina uyum. T: ekranin bir karesi (ms), n: kac ekran karesinde bir cizilir, p: bu cizimde ilerleyen sure (sn), en: iki cizim arasi en az sure
 const KAD={T:1e3/60,n:1,son:0,ham:0,L:[],p:1/60,en:11};
 // soru ve kart ekraninda arkadaki resim durur: acilis hareketi bitince saniyede 30 cizim yeter, telefon isinmaz
-const DURGUN={merak:1.6,yakin:.95,panel:.95,hatirla:.95,mektup:.95}, KADN=()=>D.kapa==null&&D.t>(DURGUN[D.faz]??1e9)?Math.max(KAD.n,Math.ceil(33/KAD.T-.04)):KAD.n;
+const DURGUN={merak:1.6,yakin:.95,panel:.95,hatirla:.95,mektup:.95}, DOKZ={t:0,z:matchMedia("(pointer:coarse)").matches}, DINGIN=()=>{ if(!DOKZ.z||performance.now()-DOKZ.t<1800||D.t<2)return false; const f=D.faz; return f==="kes"?!D.yur&&D.hx==null&&!CG.q&&!ARN.on&&!KRK.an&&!KRK.kam&&D.evG==null&&!(D.ip&&D.T-D.ip.t<2):f==="yol"?D.git<0:f==="kisi"||f==="sozluk" },          // DINGIN: telefonda dokunulmuyor ve kimse yurumuyorsa saniyede 30 kare yeter (pil, isinma)
+  KADN=()=>D.kapa==null&&D.t>(DURGUN[D.faz]??1e9)||DINGIN()?Math.max(KAD.n,Math.ceil(33/KAD.T-.04)):KAD.n;
 // zayif ekran karti: kare araligi uzun kalirsa resim biraz daha az noktayla cizilir, yuruyus akici kalir. Fayda etmezse (ekran zaten yavassa) geri alinir
 const KAL={k:1,L:[],t0:0,ara:0,dur:0,bek:6e4,say:0};          // dur: bu ana dek deneme yok; bek: bosa giden denemeden sonraki ara
 function kaliteBak(u){ if(KAL.dur>performance.now()||document.hidden||D.faz!=="kes"||D.t<1.5||u>400){KAL.L=[];return 0} KAL.L.push(u); const top=KAL.L.reduce((a,b)=>a+b,0); if(KAL.L.length<(top>1300?9:28))return 0;
   const L=KAL.L.sort((a,b)=>a-b).slice(0,-Math.ceil(KAL.L.length*.12)),T=L.reduce((a,b)=>a+b,0)/L.length; KAL.L=[]; if(KAL.ara){KAL.ara=0;return 0}
   if(KAL.t0){const kotu=T>KAL.t0*.92;KAL.t0=0;if(kotu){KAL.k/=.75;KAL.dur=performance.now()+KAL.bek;KAL.bek=Math.min(KAL.bek*2,48e4);KAL.say=0;boyut();return 1}} if(T<23||DPR*.75<.68){KAL.say=0;return 0} if(++KAL.say<2)return 0; KAL.t0=T;KAL.k*=.75;KAL.ara=1;KAL.say=1;boyut();return 1 }
 function kadans(n){ const g=n-KAD.ham,u=n-KAD.son; KAD.ham=n; if(g>3&&g<60){KAD.L.push(g);if(KAD.L.length>23){const T=KAD.L.sort((a,b)=>a-b)[12];KAD.L=[];if(Math.abs(T/KAD.T-1)>.06){KAD.T=T;KAD.n=Math.max(1,Math.ceil(KAD.en/T-.04))}}}
-  const kn=KADN(); if(u<(kn-.5)*KAD.T)return 0; {const a=kn*KAD.T;KAD.p=Math.min(.067,kis(Math.round(u/a),1,4)*(Math.abs(a*.06-1)<.03?1/60:a/1000))} KAD.son=n; kaliteBak(u); return u }
+  const kn=KADN(); if(u<(kn-.5)*KAD.T)return 0; {const a=kn*KAD.T;KAD.p=Math.min(.067,kis(Math.round(u/a),1,4)*(Math.abs(a*.06-1)<.03?1/60:a/1000))} KAD.son=n; if(kn>KAD.n)KAL.L=[];else kaliteBak(u); return u }          // bilerek seyrek cizilen kare yavaslik sayilmaz
+for(const a of["pointerdown","pointermove","keydown","wheel"])addEventListener(a,()=>{DOKZ.t=performance.now()},{passive:true,capture:true});
 function adim(dt){ const p=KAD.p; D.T+=dt; D.P=(D.P||0)+p; D.t+=D.faz==="gir"||D.faz==="yol"?p:dt; if(D.tBekle!=null)D.tBekle+=dt; const f=D.faz;
   if(f==="yol"&&D.git>=0){ if(D.kap<0&&D.hz===D.hedef&&D.t-D.git>1.15){D.kap=D.t;ses("gecis",.7)} if(D.kap>=0&&D.t-D.kap>.06){D.s=D.hedef;D.mx=null;D.evG=null;D.bx=DURX;D.yon=1;D.yur=null;D.hx=null;D.bosT=D.T;if(D.ana>D.s)kesBasla();else if(SERBEST(D.s))araBasla();else{D.girT0=D.T;git("gir")}} }
   else if(f==="gir"&&D.t>=yGir(D.v,BAKIS()).n+.75)git("plan"); if(D.evG!=null&&(D.T-D.evG>7||D.faz!=="kes")){D.evG=null;evIsik();D.ara=D.T}
@@ -321,7 +323,7 @@ window.HAZIR=(async()=>{ const k=kayitOku(); Object.assign(D,{tur:k.tur,toh:k.to
   try{await yukle()}catch(e){D.acilmadi=1;yaz("#gitD","Açılmadı. Yeniden dene.");throw e}
   sesGoster(); kapakAl(SAHNELER[D.dur||0].ad).then(q=>{if(q&&!$("#hRes").dataset.a)$("#mobil").style.setProperty("--arka",`url("${q.src}")`)}); if(!HEPSI()&&D.gor.gordu!==D.tur){D.gor.gordu=D.tur;kaydet();git("mektup")} else if(!D.kisi)git("kisi"); D.hazir=1; arayuz(); adresIsi(); setTimeout(()=>{const A=window.AudioContext||window.webkitAudioContext;if(A&&SES.acik&&!SES.x)try{SES.x=new A()}catch(e){}},900);          // ses aygiti bos anda acilir, ilk dokunusta beklenmez
  
-  const d=n=>{requestAnimationFrame(d);const g=kadans(n);if(!g)return;try{const u=g>400?.067:Math.min(.3,g/1000),k=Math.max(1,Math.ceil(u/.05-.05));if(k>1)KAD.p=u/k;for(let i=0;i<k;i++)adim(u/k);ciz()}catch(e){if(!D.hata)console.error(e);D.hata=(D.hata||0)+1;D.hataM=String(e?.stack||e)}}; requestAnimationFrame(d); return true })();
+  const d=n=>{requestAnimationFrame(d);if(document.hidden)return;const g=kadans(n);if(!g)return;try{const u=g>400?.067:Math.min(.3,g/1000),k=Math.max(1,Math.ceil(u/.05-.05));if(k>1)KAD.p=u/k;for(let i=0;i<k;i++)adim(u/k);ciz()}catch(e){if(!D.hata)console.error(e);D.hata=(D.hata||0)+1;D.hataM=String(e?.stack||e)}}; requestAnimationFrame(d); return true })();
 // ---------- uygulama gibi yukleme. Tarayici izin verince (Android, bilgisayar) kendi penceresi acilir; iPhone izin vermez, yolu yazilir.
 const YUK={o:null,ios:/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,kurulu:()=>navigator.standalone===true||["standalone","fullscreen","minimal-ui"].some(m=>matchMedia(`(display-mode:${m})`).matches)};
 // Guncelleme (K-123). Oyun cihazdaki surumle hemen acilir. Yeni surum arkada eksiksiz inince ana ekranda "Yeni sürüm hazır" ve "Güncelle" cikar; yerdeyken, soruda hicbir sey kesilmez. Ana ekranda bekleyen oyun arkadan one gelince kendisi gecer. Kayda dokunulmaz.
