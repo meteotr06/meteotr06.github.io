@@ -1398,3 +1398,18 @@ html[data-sade] *::after {
    ================================================================== */
 a          { color: var(--vurgu); }
 a:visited  { color: var(--vurgu2); }
+
+/* ==== TELEFON OKUNURLUGU (27.12.2026) ====
+   Yalniz dar ekran: ikincil yazi en az 12, govde en az 14, dokunma hedefi 44. */
+@media (max-width: 599px) {
+  /* etiket 12 px'e buyudu: tablo sutunu kesilmesin diye yan bosluk daralir */
+  th, td { padding-left: 4px; padding-right: 4px; }
+  th { letter-spacing: 0; }
+  .reklam-etiket, th, .rehber-etiket, .grup-cip i, .ana-tahmin .atb, .varlik-kart .baslik,
+  .ayar-baslik, .secenek span, .veri-hucre .etiket, .bant-etiket { font-size: .75rem; }
+  p.kucuk, p.ipucu, ul.kucuk, footer p, footer p.kucuk, code.d-islem, p.eylem-notu { font-size: .875rem; }
+  footer p.kucuk a { display: inline-block; padding: 11px 4px; }
+  input::placeholder { font-size: .875rem; }
+  .uyari button, .kurulum-ust button, .aralik-dugmeler button, .eylem-cubugu button { min-height: 44px; }
+  .kurulum-ust button { min-width: 44px; }
+}

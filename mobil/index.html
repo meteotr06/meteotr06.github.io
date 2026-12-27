@@ -420,6 +420,25 @@
   .diger-uyg > a span, .diger-izgara > a span { display: none; }
   .diger-uyg > a b, .diger-izgara > a b { font-size: 13px; font-weight: 500; }
 }
+/* ==== TELEFON OKUNURLUGU (27.12.2026) ====
+   Yalniz dar ekran: ikincil yazi en az 12, govde en az 14, dokunma hedefi 44. */
+@media (max-width: 599px) {
+  .mini b, .detay div b, .reklam .etiket { font-size:12px; }
+  .mini small { font-size:12px !important; }   /* satir ici 10px'i ezer */
+  .aqi-alt, h2 small, .detay div span.kucuk, .saat-kart .v, .gun .ols,
+  .yagis-siniri, .sic-ic .ad { font-size:12px; }
+  /* SVG viewBox 320 birim; 360 genislikte 0,96 olcekle cizilir: 12,6 -> 12,1 px */
+  #grafikKap svg text { font-size:12.6px; }
+  .bilgi { font-size:14px; }
+  .bilgi a { display:inline-block; padding:11px 6px; }
+  .yenile { display:inline-flex; align-items:center; min-height:44px; min-width:44px; margin:-12px 0 -12px 8px; }
+  .yagis-bildir-dugme { min-height:44px; min-width:88px; }
+  .grafik-sekme { min-height:44px; }
+  .grafik-sekmeler { gap:8px; }
+  .leaflet-bar a { width:44px !important; height:44px !important; line-height:44px !important; }
+  .diger-uyg > a { padding:13px 15px; margin:0 8px 8px 0; min-height:44px !important; }
+  #araKutu { padding-left:10px; padding-right:10px; min-width:0; }
+}
 </style>
 </head>
 <body>

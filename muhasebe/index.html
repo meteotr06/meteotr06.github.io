@@ -451,6 +451,20 @@ select{appearance:none;}
   .diger-uyg > a span, .diger-izgara > a span { display: none; }
   .diger-uyg > a b, .diger-izgara > a b { font-size: 13px; font-weight: 500; }
 }
+/* ==== TELEFON OKUNURLUGU (27.12.2026) ====
+   Yalniz dar ekran: ikincil yazi en az 12, govde en az 14, dokunma hedefi 44. */
+@media (max-width: 599px) {
+  .kart .b, .altmenu button { font-size:12px; }
+  p.kucuk { font-size:14px !important; }
+  p.kucuk a { display:inline-block; padding:11px 4px; }
+  #renk-panel button { min-width:44px; min-height:44px; font-size:18px; }
+  .diger-uyg > a { padding:13px 15px; margin:0 8px 8px 0; min-height:44px; }
+  .satir .kat, .satir .alt { white-space:normal; overflow-wrap:anywhere; }
+  .davet button { min-height:44px; min-width:44px; }
+  .anlatim { padding:0 14px; }
+  /* cok buyuk tutar 12 px'te de sigmazsa kartlar alt alta (bkz. ozetCiz) */
+  .kartlar.dar { grid-template-columns:minmax(0,1fr); }
+}
 </style>
 </head>
 <body>
@@ -950,7 +964,16 @@ function ozetCiz(){
   netEl.textContent=(net>0?"+":"")+para(net);
   netEl.className="d "+(net>=0?"gelir":"gider");
   document.getElementById("k-net-b").textContent = net>=0?"KÂR":"ZARAR";
-  ["k-gelir","k-gider","k-net"].forEach(id=>sigdir(document.getElementById(id)));
+  /* Dar ekranda yazi 12 px'in altina inmez; o boyda da sigmayan tutar
+     KIRPILMAZ: uc kart alt alta dizilir ve sayi tam boyda yazilir. */
+  const kutular=["k-gelir","k-gider","k-net"].map(id=>document.getElementById(id));
+  const dizi=kutular[0].closest(".kartlar"), dar=window.innerWidth<600;
+  dizi.classList.remove("dar");
+  kutular.forEach(el=>sigdir(el, 16, dar?12:9.5));
+  if(dar && kutular.some(el=>{ const r=document.createRange(); r.selectNodeContents(el);
+      return r.getBoundingClientRect().width > el.clientWidth; })){
+    dizi.classList.add("dar"); kutular.forEach(el=>sigdir(el, 16, 12));
+  }
 }
 function hareketleriCiz(){
   let hs=suzulmus(), el=document.getElementById("hareket-liste");

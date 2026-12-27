@@ -637,3 +637,25 @@ body.sade .gelismis { display: none !important; }
     text-decoration: underline;
     text-underline-offset: 2px;
 }
+
+/* ==== TELEFON OKUNURLUGU (27.12.2026) ====
+   Yalniz dar ekran: ikincil yazi en az 12, govde en az 14, dokunma hedefi 44. */
+@media (max-width: 599px) {
+  /* etiket 12 px'e buyudu: tablo sutunu kesilmesin diye yan bosluk daralir */
+  th, td { padding-left: 4px; padding-right: 4px; }
+  th { letter-spacing: 0; }
+  .ana-tahmin .atb, .ayar-baslik, .secenek span, th, .veri-hucre .etiket, .bant-etiket,
+  .varlik-kart .bayrak { font-size:12px; }
+  p.kucuk, p.ipucu, footer p, .kurulum-adim { font-size:14px; }
+  /* sabit birimli SVG yazilari */
+  #tahminGrafik svg text, #detayGrafik svg text, #makroGrafik svg text { font-size:12.5px; }
+  /* dar ayrinti penceresinde uc tarih ust uste biniyor: ortadaki gizlenir */
+  #detayGrafik svg text:nth-last-of-type(2) { display:none; }
+  #ayarCihaz { font-size:14px; }
+  .kaydirac-satir input[type=range] { min-height:44px; }
+  .etiket-dugme { min-height:44px; }
+  .secim-etiketleri { gap:8px; }
+  .analiz-bolum p.kucuk a, footer a { display:inline-block; padding:12px 6px; min-width:44px; }
+  .arac-serit { flex-wrap:wrap; }
+  .arac-serit #arama { flex:1 1 100%; }
+}
