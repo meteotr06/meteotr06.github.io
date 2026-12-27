@@ -11,7 +11,7 @@ const TURKCE=false, WRD=n=>`${n} word${n===1?"":"s"}`, MT={
  hakkinda:"About", sozluk:"Words", tekrar:"Review", karakter:"Character", oyna:"Play", menu:"Menu", araKutu:"Search for a word", araAd:"Search the words", bulduklarim:"My words", hepsi:"All words", kiminle:"Who do you want to walk with? You can change this later.",
  yolaCik:"Start the trip", tamam:"OK", cantaVar:"Bag: yes", cantaYok:"Bag: no", kiz:"Girl", erkek:"Boy",
  // genel iletiler
- yukleniyor:"Loading…", yuzde:n=>`Loading… ${n}%`, acilmadi:"It did not open. Try again", yoldayim:"On my way…", dogru:"Correct!", yanlis:"Not quite. This is the answer.", buSefer:"Correct this time!",
+ yukleniyor:"Loading…", yuzde:n=>`Loading… ${n}%`, acilmadi:"It did not open. Try again.", yoldayim:"On my way…", dogru:"Correct!", yanlis:"Not quite. This is the answer.", buSefer:"Correct this time!",
  kayitsiz:"This browser cannot save your game. If you close the page, you will start again.", agKisi:"There is no internet. This character is not ready, but you can play with the other one.", agYok:"There is no internet. Connect and try again.",
  once:(yer,k)=>k?`First, find the word “${k}” ${yer}.`:`First, find 3 words ${yer}.`, saat:"It is ",
  // yerlerde
