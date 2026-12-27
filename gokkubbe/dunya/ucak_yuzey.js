@@ -2,7 +2,7 @@
    Iki govdede de calisir (calisma kopyasi: ust/alt/orta/kuy atlaslari; yayin paketi: tek f16 atlasi): leke DOKU YERINE degil, UCAK YERINE gore konur (metre; burun -z, yukari +y, sag kanat +x), atlasin acilimina bakmaz.
    ucak.js'in malzemeleri degistirilmez, ustune eklenir: kesik kanat, esneme, golge oldugu gibi calisir. Yeni dosya inmez; leke dokusu burada uretilir.
    Miktarlar OYUN KARARI (gozle), olculmus boya degeri degil. Adres ayari: ?ucakyuz=0 kapali | 1 telefon | 2 tam */
-import * as THREE from "three";
+import { CATLAK, catU } from "./kokpit.js"; import * as THREE from "three";
 
 /* ---- leke dokusu (tekrarlanan kare). R: genis leke, G: akinti (v boyunca uzun), B: ince toz, A: dokulmus boya benegi ---- */
 function lekeDokusu(n) {
@@ -50,11 +50,15 @@ const BOYA = (tam, n) => `
   ${tam
     ? `vec3 dpx = dFdx(vYp), dpy = dFdy(vYp); float kv = (dot(dFdx(yn), dpx) + dot(dFdy(yn), dpy)) / max(dot(dpx, dpx) + dot(dpy, dpy), 1e-9), ke = smoothstep(7., 26., kv) * (1. - smoothstep(.012, .05, ypx)) * smoothstep(.30, .62, k1.a * .7 + k1.b * .3) * yAy.w;`
     : `float ke = 0.;`}
-  diffuseColor.rgb *= (1. - clamp(yc * 1.5 * yAy.x, 0., .6)) * (1. + yama * .10 * yAy.x) * (1. + (k1.r - .5) * .12 * yAy.y);
+  /* bayrak ve kokart: parlak gunes altinda ton esleme kirmiziyi pembeye ceviriyordu; boyanin kendisi doygun ve koyu tutulur (Turk bayragi kirmizisi) */
+  float kz = smoothstep(.15, .33, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)) * step(diffuseColor.g, diffuseColor.r * .62);
+  /* gri boya: gercek F-16 grileri (FS 36118 / 36270) gun isiginda %10-25 yansitir; doku bundan acikti, gunes altinda kum rengine doyuyordu (kisma orani gozle) */
+  diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.70, .735, .77), vec3(.36, .002, .008), kz * .86); yKiz = kz;
+  diffuseColor.rgb *= (1. - clamp(yc * 2.1 * yAy.x, 0., .68)) * (1. + yama * .10 * yAy.x) * (1. + (k1.r - .5) * .12 * yAy.y);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.034, .029, .023), clamp(kir * .55, 0., .55));
   diffuseColor.rgb *= mix(vec3(1.), vec3(1.05, .93, .80), is * .55 * yAy.y);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34, .35, .36), ke * .5);
-  roughnessFactor = clamp(roughnessFactor * (.86 + .20 * (k1.b - .5) * yAy.x) + (yama * .20 + yc * .25) * yAy.x + kir * .30 - ke * .16, .24, .96);
+  roughnessFactor = clamp(roughnessFactor * (.86 + .20 * (k1.b - .5) * yAy.x) + (yama * .20 + yc * .25) * yAy.x + kir * .30 - ke * .16 - .10 * (1. - kir), .24, .96);
   metalnessFactor = clamp(metalnessFactor + ke * .35, 0., 1.);
 }
 #endif`;
@@ -78,15 +82,17 @@ const KOR = (ic) => `
 const ISIK = `
 #if NUM_DIR_LIGHTS > 0
 {
-  float yc = dot(normal, directLight.direction), yf = pow(1. - saturate(dot(normal, geometryViewDir)), 5.); vec3 yg = directLight.color * RECIPROCAL_PI * yAy.z;
-  reflectedLight.directSpecular += yg * (yf * .50 * smoothstep(0., .45, yc) + .05 * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 9.) * saturate(yc));
+  /* goz (ve kamera) isigin rengine uyar: gunesin sarisi ve gogun mavisi gri sacta yarisi kadar kalir */
+  vec3 yG = pow(max(yGun, vec3(.02)) / max(dot(yGun, vec3(.3, .59, .11)), .02), vec3(-.76)), yH = pow(max(yGok, vec3(.02)) / max(dot(yGok, vec3(.3, .59, .11)), .02), vec3(-.60)); reflectedLight.directDiffuse *= yG * mix(.60, .82, yKiz); { float gr = (1. - yKiz) * .55; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * vec3(.97, 1., 1.04), gr); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.04), gr); } reflectedLight.directSpecular *= mix(vec3(1.), yG, .7) * (1. - .85 * yKiz); reflectedLight.indirectSpecular *= 1. - .6 * yKiz; reflectedLight.indirectDiffuse *= yH; reflectedLight.indirectSpecular *= mix(vec3(1.), yH, .5);
+  float yc = dot(normal, directLight.direction), yf = pow(1. - saturate(dot(normal, geometryViewDir)), 5.); vec3 yg = directLight.color * mix(vec3(1.), yG, .7) * RECIPROCAL_PI * yAy.z * (1. - .95 * yKiz);
+  reflectedLight.directSpecular += yg * (yf * .75 * smoothstep(0., .45, yc) + (.035 * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 9.) + .16 * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 60.)) * saturate(yc));
   reflectedLight.indirectDiffuse *= mix(vec3(1.), mix(vec3(.90, .92, .97), vec3(1.05, 1., .95), smoothstep(-.35, .55, yc)), min(yAy.z, 1.));
 }
 #endif`;
 
 /* ---- kanopi: keskin gok yansimasi (gok haritasinin kendisi), ince altin kaplama, gunesin camdaki izi ---- */
-const CAM_KOSE = `varying vec3 vW; varying vec3 vN; void main(){ vec4 p = modelMatrix * vec4(position, 1.); vW = p.xyz; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * p; }`;
-const CAM_PARCA = `varying vec3 vW; varying vec3 vN; uniform sampler2D gok; uniform sampler2D ufuk; uniform vec3 gunYon; uniform vec3 gunR; uniform vec4 ay;
+const CAM_KOSE = `varying vec3 vW; varying vec3 vN; varying vec3 vY; void main(){ vY = position; vec4 p = modelMatrix * vec4(position, 1.); vW = p.xyz; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * p; }`;
+const CAM_PARCA = `varying vec3 vW; varying vec3 vN; varying vec3 vY; ${CATLAK} uniform sampler2D gok; uniform sampler2D ufuk; uniform vec3 gunYon; uniform vec3 gunR; uniform vec4 ay;
 void main(){
   vec3 v = normalize(cameraPosition - vW), n = normalize(vN); if (dot(n, v) < 0.) n = -n; float c = clamp(dot(n, v), 0., 1.); vec3 r = reflect(-v, n);
   float F = .11 + .89 * pow(1. - c, 5.); vec2 u = vec2(atan(r.z, r.x) / 6.2831853 + .5, asin(clamp(r.y, -1., 1.)) / 3.14159265 + .5);
@@ -94,7 +100,8 @@ void main(){
   float s = dot(r, gunYon), p = max(s, 0.); vec3 par = gunR * (pow(p, 2600.) * 60. + pow(p, 320.) * 3.2 + pow(p, 26.) * .16) * ay.y;
   /* altin kaplama: dik bakista sicak, siyirmada renksiz */ vec3 k = mix(vec3(1., .84, .56), vec3(1.), smoothstep(.1, .6, F));
   float a = .13 + .10 * pow(1. - c, 2.); vec3 ton = vec3(.050, .038, .016) * dot(y, vec3(.6)); vec3 o = (e * F * k + par * (F + .10)) * ay.z + ton * a;
-  gl_FragColor = vec4(o, clamp(a + F * .75 * ay.z + dot(par, vec3(.02)), 0., 1.));
+  vec2 ct = catlak(vY); o += vec3(.80, .86, .92) * ct.x * (dot(y, vec3(.5)) + gunR * .30);
+  gl_FragColor = vec4(o, clamp(max(a + F * .75 * ay.z + dot(par, vec3(.02)), ct.y), 0., 1.));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -127,9 +134,9 @@ export function yuzeyKur(F, { UN, az = false, kademe, iz = true } = {}) {
 
   const tur = (n, m) => /nozzle|^motor$/.test(n.name) || n.name === "lule" ? 2 : m.map && m.roughnessMap ? 1 : 0;
   const ekKur = (t, m) => { const kizgin = /kor/.test(String(m.ilk || "")), T = "|yuz" + K + t + (kizgin ? "k" : ""); const f = (s) => {
-    s.uniforms.yAy = yAy; s.uniforms.yLu = yLu; s.uniforms.yLeke = { value: leke }; s.uniforms.yKor = kor;
+    s.uniforms.yAy = yAy; s.uniforms.yLu = yLu; s.uniforms.yLeke = { value: leke }; s.uniforms.yKor = kor; s.uniforms.yGun = gunR; s.uniforms.yGok = gokR;
     s.vertexShader = tak(tak(s.vertexShader, "#include <common>", KOSE_BAS), "#include <begin_vertex>", "vYp = position; vYn = normal;");
-    let p = tak(s.fragmentShader, "#include <common>", "varying vec3 vYp; varying vec3 vYn; uniform vec4 yAy; uniform vec4 yLu; uniform float yKor; uniform sampler2D yLeke;");
+    let p = tak(s.fragmentShader, "#include <common>", "varying vec3 vYp; varying vec3 vYn; uniform vec4 yAy; uniform vec4 yLu; uniform float yKor; uniform sampler2D yLeke; uniform vec3 yGun; uniform vec3 yGok; float yKiz = 0.;");
     if (t === 1) p = tak(p, "#include <metalnessmap_fragment>", BOYA(tam, N)); if (t === 2) p = tak(tak(p, "#include <metalnessmap_fragment>", LULE), "#include <emissivemap_fragment>", KOR(!kizgin));
     s.fragmentShader = tak(p, "#include <aomap_fragment>", ISIK); }; f.T = T; return f; };
   /* asil islevin metni anahtardir (ucak.js: "kes" + o.toString()): sarilan islev ayni metni ve kendi adini verir ki baska malzemenin programi kullanilmasin */
@@ -139,7 +146,7 @@ export function yuzeyKur(F, { UN, az = false, kademe, iz = true } = {}) {
     const ek = ekKur(tur(n, m), m), ad = m.customProgramCacheKey(); if (m.ilk) m.ilk = sar(m.ilk, ek); m.onBeforeCompile = sar(m.onBeforeCompile, ek); m.customProgramCacheKey = () => ad + ek.T; m.needsUpdate = true; });
 
   /* ---- kanopi ---- */
-  const cam = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { gok: UN.gok, ufuk: UN.ufuk, gunYon: UN.gunYon, gunR, ay: { value: new THREE.Vector4(az ? 3 : 1.5, 1, 1, 0) } }, vertexShader: CAM_KOSE, fragmentShader: CAM_PARCA }), eskiCam = F.cam.map((n) => n.material);
+  const cam = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { cat: catU, gok: UN.gok, ufuk: UN.ufuk, gunYon: UN.gunYon, gunR, ay: { value: new THREE.Vector4(az ? 3 : 1.5, 1, 1, 0) } }, vertexShader: CAM_KOSE, fragmentShader: CAM_PARCA }), eskiCam = F.cam.map((n) => n.material);
   for (const n of F.cam) n.material = cam; B.makeEmpty(); for (const n of F.cam) { n.geometry.computeBoundingBox(); B.union(B1.copy(n.geometry.boundingBox).applyMatrix4(n.matrix)); }
   const kutu = B.isEmpty() ? null : { o: [(B.min.x + B.max.x) / 2, B.min.y, (B.min.z + B.max.z) / 2], r: [(B.max.x - B.min.x) / 2, B.max.y - B.min.y, (B.max.z - B.min.z) / 2] }, KAT = F.cam.length ? F.cam[0].layers : null;
   /* camdaki gunes: kubbede yari yon vektorunun degdigi nokta. Tek kucuk kare, toplamali */

@@ -11,9 +11,9 @@
     var k = kolay ? 0 : 1, t = Math.min(4, tur - 1), dz = function (n) { return Math.min(5, n + k + Math.min(2, t)); };
     /* ILK TUR (3 dakika): suru, 11. saniyede arkadan pilot; alcaktan seyir fuzesi; sonda avci */
     if (tur === 1) return [
-      { ad: "İHA'ları köprüden önce düşür", g: [["iha", 4, 2300, 420]], g2: [["iha", 2, 3000, 420]], g2Sn: 24, p: dz(2), uzak: 1500, arka: true, pGec: 11, sn: 55 },
-      { ad: "Seyir füzesi alçaktan geliyor: yetiş", g: [["seyir", 2, 4200, 90]], p: dz(2), uzak: 1500, arka: true, pGec: 9, sn: 45 },
-      { ad: "Son dalga: avcı pilot", p: dz(3), p2: dz(2), uzak: 3600, g2: [["iha", 2, 3000, 420]], g2Sn: 20, sn: 75 }];
+      { ad: "İHA'ları köprüden önce düşür", g: [["iha", 4, 2300, 420]], g2: [["iha", 2, 3000, 420]], g2Sn: 24, p: kolay ? 1 : dz(2), uzak: 1500, arka: true, pGec: kolay ? 20 : 8, sn: 55 },
+      { ad: "Seyir füzesi alçaktan geliyor: yetiş", g: [["seyir", 2, 4200, 90]], p: kolay ? 1 : dz(2), uzak: 1500, arka: true, pGec: 1, sn: 45 },
+      { ad: "Son dalga: avcı pilot", p: kolay ? 2 : dz(3), p2: kolay ? 1 : dz(2), uzak: 3600, g2: [["iha", 2, 3000, 420]], g2Sn: 20, sn: 75 }];
     return [
       { ad: "İHA sürüsü geliyor", g: [["iha", 4 + t, 2300, 420]] },
       { ad: "Düşman uçağı: arkana geçirme", p: dz(2), uzak: 3600 },
@@ -45,8 +45,20 @@
     var hz = A.ger.avciHiz, T2 = Math.min(4, m / (hz + boy(u.v))), g = [D[0] + u.v[0] * T2, D[1] + u.v[1] * T2, D[2] + u.v[2] * T2], is = Math.atan2(g[0], -g[2]), f = Math.atan2(Math.sin(is - d.yon), Math.cos(is - d.yon)), w = d.gecti ? 0 : kis(f * 1.6, -0.35, 0.35), vy = d.gecti ? 0 : kis(g[1] / Math.max(1, T2), -45, 45);
     d.yon += w * dt; d.yat += (Math.atan(w * hz / 9.8) - d.yat) * Math.min(1, dt * 3); d.v = [Math.sin(d.yon) * hz, d.v[1] + (vy - d.v[1]) * Math.min(1, dt * 2), -Math.cos(d.yon) * hz]; for (j = 0; j < 3; j++) d.poz[j] += d.v[j] * dt; d.poz[1] = Math.max(d.poz[1], yer(d.poz[0], d.poz[2]) + 40); d.en = Math.min(d.en, m);
     if (m < 14 && !d.gecti) { s.olay.push({ tur: "avciCarp", poz: d.poz.slice(), v: d.v.slice() }); kok.SAVAS.vur(sv, "oy", s.kolay ? 12 : 22, u.poz, d.poz); return true; } if (!d.gecti && m > d.en + 25 && d.en < 700) { d.gecti = true; if (d.en < 160) { s.olay.push({ tur: "avciGecti", m: d.en, poz: d.poz.slice() }); gerildi(s, "gecis"); } } return d.gecti && m > 900 || d.t > 28; }
+  /* eve donen pilot ne zaman sahneden cikar: oyuncu onu onunde goruyorken ya da fuzesi pesindeyken asla */
+  function gozdenUzak(sv, u) { var k = sv.kz, D = fark(sv.ra.poz, u.poz), m = boy(D), c = (D[0] * u.v[0] + D[1] * u.v[1] + D[2] * u.v[2]) / (m * boy(u.v) || 1), ss = sv.zaman - (sv.sonSal || 0); if (!k || k.kip === "gecis" || pesinde(sv, c, m) || sv.gelen) return false; return c < 0.3 && m > 1500 && (ss > 2 && ss < 7 || ss > 12) || sv.zaman - k.cekT > 3 && m > 1200 && (c < 0 || sv.zaman - k.cekT > 6); }   /* gorunmuyorsa: atisini yapti ya da artik saldiramayacak */
+  function pesinde(sv, c, m) { return c > 0.7 && m < 4200 || sv.fuzeler.some(function (f) { return f.hedef === "ra" && !f.hd && !f.kor; }); }
+  function gorunurde(sv, u) { var D = fark(sv.ra.poz, u.poz), m = boy(D); return pesinde(sv, (D[0] * u.v[0] + D[1] * u.v[1] + D[2] * u.v[2]) / (m * boy(u.v) || 1), m); }
+  function esGirer(s, u, sv) { if (s.esI !== s.i) { s.esI = s.i; s.esN = 0; } var D = fark(sv.ra.poz, u.poz), m = boy(D), c = (D[0] * u.v[0] + D[1] * u.v[1] + D[2] * u.v[2]) / (m * boy(u.v) || 1); return s.esN < 4 && sv.can.ra > 0 && s.pilotT > 12 && sv.zaman - (sv.sonSal || 0) > 12 && m > 1500 && sv.can.ra >= 100 && !sv.gelen && !(sv.kz && sv.kz.kip === "gecis") && !(c > 0.5 && m < 2600) && !pesinde(sv, c, m); }
+  /* GELIS: her pilotun bir huyu ve huyuna gore gelis yonu var; ayni tur iki kez ayni baslamaz. Kendi zari: dalgalarin zar sirasi bozulmaz */
+  var HUY = ["temkinli", "saldirgan", "usta"], GELIS = { temkinli: ["yan", "on"], saldirgan: ["arka", "on"], usta: ["ust", "arka"] };
+  function gelZar(s) { if (!s.gz) { s.gz = s.r * 7 % 2147483646 + 1; for (var i = 0; i < 4; i++) s.gz = (s.gz * 48271) % 2147483647; } s.gz = (s.gz * 48271) % 2147483647; return s.gz / 2147483647; }
+  function gelis(s) { var a = gelZar(s), b = gelZar(s), c = gelZar(s); s.huy = s.huy === undefined ? Math.floor(a * 3) : (s.huy + (a < 0.5 ? 1 : 2)) % 3; var h = HUY[s.huy], g = GELIS[h][b < 0.6 ? 0 : 1]; if (g === s.sonG) g = GELIS[h][b < 0.6 ? 1 : 0]; s.sonG = g; return { kisi: h, gelis: g, yan: c < 0.5 ? -1 : 1 }; }
+  /* gelis yonunu SAVAS.yeniRakip'in anladigi yere cevirir: burnu oyuncunun birkac saniye sonraki yerine donuk */
+  function konum(o, u, yer) { var i = kok.UCUS.dondur(u.q, [0, 0, -1]), b = Math.atan2(i[0], -i[2]), G = { arka: [Math.PI, 1400, 0], on: [0.12, 3400, 60], yan: [1.35, 2300, 150], ust: [2.3, 1700, 550] }[o.gelis || (o.arka ? "arka" : "on")], a = b + G[0] * (o.yan || 1), x = u.poz[0] + Math.sin(a) * G[1], z = u.poz[2] - Math.cos(a) * G[1], n = 5, dx = u.poz[0] + u.v[0] * n - x, dz = u.poz[2] + u.v[2] * n - z;
+    return { karsi: G[1], poz: [x, Math.max(900, yer(x, z) + 600, Math.min(2600, u.poz[1] + G[2])), z], yon: Math.atan2(dx, -dz) * 57.2958 }; }
   function gerilim(s, u, sv, yer) { if (s.i < 0 || s.ara > 0 || s.sehir <= 0) return; if (s.gerT === undefined) s.gerT = s.t;
-    if (sv.gelen || s.pB > 0 && s.pB < 0.5 || sv.mermiler.some(function (b) { return b.kim === "ra" && !b.yerden; })) { if (s.t - s.gerT > 2) gerildi(s, "saldiri"); s.gerT = s.t; return; }
+    if (sv.gelen || s.pB > 0 && s.pB < 0.5 || sv.zaman - (sv.yakT || -99) < 1) { if (s.t - s.gerT > 2) gerildi(s, "saldiri"); s.gerT = s.t; return; }
     /* telsiz: korunan yere 1.600 m kalan hedef bir kez bildirilir */ for (var i = 0; i < s.H.length; i++) { var d = s.H[i]; if (!d.ek && !d.dendi) { var l = Math.hypot(d.h[0] - d.poz[0], d.h[1] - d.poz[2]); if (l < (d.tip === "seyir" ? 2600 : 1600)) { d.dendi = true; s.olay.push({ tur: "telsiz", tip: d.tip, ad: d.h[2], m: l }); if (s.t - s.gerT > 2) gerildi(s, "telsiz"); s.gerT = s.t; } } }
     if (s.t < 20 || s.t - s.gerT < A.ger.sus || s.H.some(function (d) { return d.ek && !(d.t > 12); }) || s.t - (s.ekT || -99) < A.ger.ara + 8) return; s.ekT = s.t; s.ekN = (s.ekN || 0) + 1; if (s.ekN % 2 || !bot(s, u, yer)) avci(s, u, yer); }
   function adim(s, u, sv, dt, yer) {
@@ -60,16 +72,18 @@
       if (d.can <= 0) { s.H.splice(k, 1); vuruldu(s, d.tip, d.poz, d.v); }
       else if (l < 60) { s.H.splice(k, 1); s.kacan++; s.sehir = Math.max(0, s.sehir - A.zarar[d.tip]); s.seri = 0; s.olay.push({ tur: "gecti", tip: d.tip, ad: d.h[2], poz: d.poz.slice() }); }
     }
-    if (s.pilotVar && sv.can.ra <= 0) { s.pilotVar = false; s.pilot++; if ((s.D[s.i] || {}).p2 && s.p2i !== s.i) { s.p2i = s.i; s.pB = 6; }   /* onu dusunce kanat arkadasi arkadan gelir */ vuruldu(s, "pilot", sv.ra.poz, sv.ra.v); }
+    if (s.pilotVar && sv.can.ra <= 0) { s.pilotVar = false; s.pilot++; if ((s.D[s.i] || {}).p2 && s.p2i !== s.i) { s.p2i = s.i; s.pB = 3; }   /* onu dusunce kanat arkadasi arkadan gelir */ vuruldu(s, "pilot", sv.ra.poz, sv.ra.v); }
+    if (s.pilotVar && esGirer(s, u, sv)) { s.esN++; s.esS = (s.pS || A.pilotSn) - s.pilotT; s.pilotVar = false; s.pB = 0.01; s.esG = true; s.olay.push({ tur: "pilotKacti", es: true }); }
     if (s.sehir <= 0) { s.bitti = true; s.kazandi = false; s.olay.push({ tur: "bitti" }); return; }
     var D1 = s.D[s.i] || {}, pS = s.pS || A.pilotSn, onT = s.pilotT || 0; s.pilotT = s.pilotVar ? onT + dt : 0;
-    if (s.pilotVar && onT <= pS - 20 && s.pilotT > pS - 20) s.olay.push({ tur: "pilotSon" }); if (s.pilotVar && onT <= pS && s.pilotT > pS) { s.olay.push({ tur: "pilotKacar" }); sv.kacar = true; }
-    if (s.pilotVar && s.pilotT > pS && (s.pilotT > pS + 14 || boy(fark(sv.ra.poz, u.poz)) > 5000)) { s.pilotVar = false; s.pilotT = 0; s.kactiP = (s.kactiP || 0) + 1; s.olay.push({ tur: "pilotKacti" }); }
-    if (s.pB > 0 && (s.pB -= dt) <= 0) { s.pilotVar = true; s.pilotT = 0; s.pS = D1.sn || A.pilotSn; var iki = s.p2i === s.i && D1.p2; s.olay.push({ tur: "pilot", duzey: iki ? D1.p2 : D1.p, uzak: iki ? 1500 : D1.uzak, arka: !!iki || !!D1.arka, i: s.i }); } if (s.gB > 0 && (s.gB -= dt) <= 0) D1.g2.forEach(function (g) { dogur(s, g[0], g[1], g[2], g[3], u, yer); }); var so = s.D[s.i + 1], cak = s.pilotT > pS - 5 && !(s.gB > 0) && so && !so.p;   /* pilot uzun surerse siradaki dalga beklemez, ustune gelir */
+    if (s.pilotVar && onT <= pS - 20 && s.pilotT > pS - 20) s.olay.push({ tur: "pilotSon" }); if (s.pilotVar && onT <= pS - 12 && s.pilotT > pS - 12) { sv.kacar = true; s.kacH = false; } if (s.pilotVar && sv.kacar) { var gd = !(kok.KARAR && kok.KARAR.acikMi()) || !!sv.kz && sv.kz.cekT !== undefined; if (gd !== s.kacH) { s.kacH = gd; s.olay.push({ tur: gd ? "pilotKacar" : "pilotDondu" }); } }
+    if (s.pilotVar && s.pilotT > pS - 12 && (s.pilotT > pS + 14 && !gorunurde(sv, u) || s.pilotT > pS + 45 || gozdenUzak(sv, u) || boy(fark(sv.ra.poz, u.poz)) > 5000)) { s.pilotVar = false; s.pilotT = 0; s.kactiP = (s.kactiP || 0) + 1; s.yokT = 3; s.olay.push({ tur: "pilotKacti" }); }
+    /* yedek pilot: dalgada pilot dustu ya da kacti, IHA'lar suruyorsa 5 sn sonra bir pilot daha gelir (dalga basina en cok 2) */ if (!s.pilotVar && D1.p && !(s.pB > 0) && !(s.ara > 0)) { s.yokT = (s.yokT || 0) + dt; if (s.yedI !== s.i) { s.yedI = s.i; s.yedN = 0; } if (s.yokT > 5 && s.yedN < 2 && s.H.some(function (d) { return !d.ek; })) { s.yedN++; s.yokT = 0; s.pB = 0.01; } } else s.yokT = 0;
+    if (s.pB > 0 && (s.pB -= dt) <= 0) { s.pilotVar = true; s.pilotT = 0; s.pS = D1.sn || A.pilotSn; var iki = s.p2i === s.i && D1.p2; s.olay.push({ tur: "pilot", duzey: iki ? D1.p2 : D1.p, uzak: iki ? 1500 : D1.uzak, arka: !!iki || !!D1.arka, i: s.i }); Object.assign(s.olay[s.olay.length - 1], gelis(s), { es: !!s.esG }); if (s.esG) { s.esG = false; s.pS = Math.max(30, s.esS); } } if (s.gB > 0 && (s.gB -= dt) <= 0) D1.g2.forEach(function (g) { dogur(s, g[0], g[1], g[2], g[3], u, yer); }); var so = s.D[s.i + 1], cak = s.pilotT > pS - 5 && !(s.gB > 0) && so && !so.p;   /* pilot uzun surerse siradaki dalga beklemez, ustune gelir */
     if (s.i >= 0 && !s.H.some(function (d) { return !d.ek; }) && !(s.pB > 0) && !(s.gB > 0 && s.pilotVar) && (!s.pilotVar || cak) && s.ara <= 0) { s.ara = A.ara; s.olay.push({ tur: "temiz", i: s.i }); if (s.i >= s.D.length - 1) { s.bitti = true; s.kazandi = true; s.puan += Math.round(s.sehir) * 10; s.olay.push({ tur: "bitti" }); return; } }
-    if (s.ara > 0 && (s.ara -= dt) <= 0) { s.i++; var D = s.D[s.i]; s.olay.push({ tur: "dalga", i: s.i, ad: D.ad }); (D.g || []).forEach(function (g) { dogur(s, g[0], g[1], g[2], g[3], u, yer); }); s.gB = D.g2 ? D.g2Sn : 0; s.pB = D.p ? D.pGec || 0.01 : 0; }
+    if (s.ara > 0 && (s.ara -= dt) <= 0) { s.i++; var D = s.D[s.i]; s.olay.push({ tur: "dalga", i: s.i, ad: D.ad }); (D.g || []).forEach(function (g) { dogur(s, g[0], g[1], g[2], g[3], u, yer); }); s.gB = D.g2 ? D.g2Sn : 0; s.pB = D.p ? (D.pGec || 0.01) + (D.pGec > 2 ? 4 * gelZar(s) - 2 : 0) : 0; }
   }
   function vuruldu(s, tip, poz, v) { s.seri = s.seriT > 0 ? s.seri + 1 : 1; s.seriT = A.seriSn; s.enSeri = Math.max(s.enSeri, s.seri); s.vurulan++; var kat = Math.min(5, s.seri), p = A.puan[tip] * kat; s.puan += p; s.olay.push({ tur: "vuruldu", tip: tip, puan: p, kat: kat, poz: poz.slice(), v: (v || [0, 0, 0]).slice() }); }
   function rutbe(s) { var p = s.puan / (s.D.reduce(function (a, d) { return a + (d.p ? A.puan.pilot : 0) + (d.g || []).reduce(function (b, g) { return b + g[1] * A.puan[g[0]]; }, 0); }, 0) + 1000); return !s.kazandi ? "Hat düştü" : p > 2.4 ? "Efsane" : p > 1.7 ? "As pilot" : p > 1.1 ? "Usta" : "Savunmacı"; }
-  kok.AKIN = { A: A, yeni: yeni, adim: adim, rutbe: rutbe, dalgalar: dalgalar };
+  kok.AKIN = { A: A, konum: konum, yeni: yeni, adim: adim, rutbe: rutbe, dalgalar: dalgalar };
 })(typeof window !== "undefined" ? window : this);

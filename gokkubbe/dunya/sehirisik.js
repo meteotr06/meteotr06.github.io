@@ -5,7 +5,7 @@
 import * as THREE from "three";
 const bos = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat); bos.needsUpdate = true;
 /* sehA: x pencere, y lamba ve isik kubbesi, z kopru, w gunes parlamasi (0 = kapali). sehR: yakin lambalarin menzili (otesini zemin boyasi cizer) */
-export const SEH_UN = { sehG: { value: 0 }, sehK: { value: 0 }, sehA: { value: new THREE.Vector4(1, 1, 1, 1) }, sehR: { value: 2600 }, sehD: { value: bos }, sehH: { value: bos } };
+export const SEH_UN = { sehG: { value: 0 }, sehK: { value: 0 }, sehA: { value: new THREE.Vector4(1.8, 1.7, 1, 1) }, sehR: { value: 2600 }, sehD: { value: bos }, sehH: { value: bos } };
 
 /* ---- var olan golgelendiricilere eklenen parcalar ---- */
 export const SEH_BAS = `
@@ -46,7 +46,7 @@ vec3 sehPencere(vec3 V,vec3 n,float L,float h,float t,vec2 d,vec3 re,vec3 gun){
       l1+=ren*ic*pen*on; }
     /* uzakta pencere bir noktadan kucuk: once dortlu obekler, sonra binanin ortalamasi */
     float n2=sehK>1.5?1.-smoothstep(.22,.62,max(w.x*.25,w.y*.5)):0.; vec3 uz=ort*(.45+1.1*fract(t*57.3)); if(n2>0.&&net<1.){ float g=sehS(floor(q/vec2(4.,2.))+t*37.); g*=g*g; uz=mix(uz,ort*(.12+6.2*g*g),n2); }
-    e=mix(uz,l1,net)*1.15*sehA.x; e+=vec3(1.,.47,.17)*.026*exp(-h*.15)*sehG*sehA.y; }   /* sokak lambasinin duvar dibine vuran isigi */
+    e=mix(uz,l1,net)*1.15*sehA.x; e+=vec3(1.,.50,.19)*(.30*re+.022)*exp(-h*.17)*sehG*sehA.y; }   /* sokak lambasinin duvar dibine vuran isigi */
   if(sehA.w>0.&&gun.r>.25&&L<9000.&&tur!=1.) e+=sehParla(V,n,net>.5?c:floor(q/vec2(4.,2.)),t,gun)*mix(.35,cam,net)*sehA.w;
   return e; }
 `;
@@ -54,7 +54,7 @@ vec3 sehPencere(vec3 V,vec3 n,float L,float h,float t,vec2 d,vec3 re,vec3 gun){
 export const SEH_UZAK = SEH_BAS + `
 vec3 sehUzak(vec3 n,vec3 p,float h,float L,vec3 V,vec3 re,vec3 gun){ vec2 q=vec2(dot(p.xz,vec2(-n.z,n.x))/6.4,h/3.1), w=fwidth(q)*.75+.0015; if(sehK<.5||n.y>.5) return vec3(0.);
   float t=fract(dot(re,vec3(7.1,13.7,5.3))), net=1.-smoothstep(.25,.7,max(w.x,w.y)), ev=.40*mix(.45,1.,smoothstep(.3,1.,sehG))*smoothstep(0.,.25,sehG); vec2 c=floor(q); vec3 e=vec3(0.);
-  if(sehG>0.){ float a=sehS(mod(c,997.)), g=sehS(mod(floor(q*.25),991.)+3.); vec3 ort=vec3(1.,.48,.17)*ev*.075, l1=sehTon(fract(a*71.3))*step(a,ev)*sehKut(fract(q),w,vec4(.2,.8,.25,.8))*.42, l2=ort*mix(1.,.12+6.2*g*g*g*g*g*g,1.-smoothstep(.25,.7,max(w.x,w.y)*.25)); e=mix(l2,l1,net)*1.15*sehA.x+vec3(1.,.47,.17)*.022*exp(-h*.15)*sehG*sehA.y; }
+  if(sehG>0.){ float a=sehS(mod(c,997.)), g=sehS(mod(floor(q*.25),991.)+3.); vec3 ort=vec3(1.,.48,.17)*ev*.075, l1=sehTon(fract(a*71.3))*step(a,ev)*sehKut(fract(q),w,vec4(.2,.8,.25,.8))*.42, l2=ort*mix(1.,.12+6.2*g*g*g*g*g*g,1.-smoothstep(.25,.7,max(w.x,w.y)*.25)); e=mix(l2,l1,net)*1.15*sehA.x+vec3(1.,.50,.19)*(.22*re+.02)*exp(-h*.17)*sehG*sehA.y; }
   if(sehA.w>0.&&gun.r>.25) e+=sehParla(V,n,mod(floor(q*.5),997.),t,gun)*.30*sehA.w;
   return e; }
 `;
@@ -63,8 +63,9 @@ export const SEH_YER = SEH_BAS + `
 float sehU(int a,int b,int c){ uint h=(uint(a)*374761393u)^(uint(b)*668265263u)^(uint(c)*2147483586u); h=(h^(h>>13u))*1274126177u; return float(h^(h>>16u))/4294967296.; }
 /* P araligiyla dizili, r0 yaricapli isik; noktadan kucuk kalinca ortalamasina doner (titremez) */
 float sehDizi(float x,float fw,float P,float r0){ float r=max(r0,fw*.7); return mix(exp(-x*x/(r*r))*r0/r,r0*1.7725/P,smoothstep(.26,.55,r/P)); }
-vec3 sehYer(vec2 p,float L,vec2 gx,vec2 gy,float kara){
-  if(sehG<.02||sehK<.5||sehA.y<=0.||kara<=0.||L<sehR*.70||max(abs(p.x),abs(p.y))>30600.) return vec3(0.); float yg=textureLod(sehD,(p+30720.)/61440.,0.).r; if(yg<.02) return vec3(0.);
+vec3 sehYer(vec2 p,float L,vec2 gx,vec2 gy,float kara,vec3 zr){
+  if(sehG<.02||sehK<.5||sehA.y<=0.||kara<=0.||max(abs(p.x),abs(p.y))>30600.) return vec3(0.); float yg=textureLod(sehD,(p+30720.)/61440.,0.).r; if(yg<.02) return vec3(0.);
+  vec3 ya=vec3(0.); if(L<sehR*.98){ float s=textureLod(gurultu,p/310.,0.).r, m=textureLod(gurultu,p/47.,0.).g; ya=clamp(zr*3.4-.12,0.,1.15)*mix(vec3(1.,.50,.17),vec3(1.,.68,.38),smoothstep(.45,.62,s))*.072*(.45+1.1*m)*smoothstep(.02,.35,yg)*(1.-smoothstep(sehR*.70,sehR*.98,L))*kara*smoothstep(.10,.45,sehG)*sehA.y; if(L<sehR*.70) return ya; }   /* yakinda: lambalarin arasindaki yayilan isik; gucu OYUN KARARI */
   ivec2 I=ivec2(floor(p/250.)); float ac=sehU(I.x>>1,I.y>>1,1)*1.5707963+(sehU(I.x,I.y,2)-.5)*.3, ca=cos(ac), sa=sin(ac); vec2 e=p-(vec2(I)*250.+125.); float y=e.x*ca+e.y*sa, v=e.y*ca-e.x*sa, fy=abs(gx.x*ca+gx.y*sa)+abs(gy.x*ca+gy.y*sa), fv=abs(gx.y*ca-gx.x*sa)+abs(gy.y*ca-gy.x*sa);
   /* her sokagin parlakligi ayri (kimi cok sonuk): gozun gordugu cizgi olsun, esit nokta tarlasi degil */
   int si=int(floor((v+177.5)/39.)), sj=int(floor((y+49.)/102.)); float b1=sehU(I.x*37+si,I.y*41,73), b2=sehU(I.x*43+sj,I.y*47,74); b1=b1<.45?.10:.35+b1; b2=b2<.25?.20:.55+b2;
@@ -72,8 +73,8 @@ vec3 sehYer(vec2 p,float L,vec2 gx,vec2 gy,float kara){
   vec3 r=(sehU(I.x>>2,I.y>>2,72)<.60?vec3(1.,.42,.11):vec3(1.,.66,.36))*a*.93*bl;
   /* ana caddeler: kivrilan, daha parlak ve kesintisiz iki dizi */
   vec2 k=p+(textureLod(gurultu,p/9000.,0.).rg-.5)*1700., fk=abs(gx)+abs(gy); float c=max(sehDizi(mod(k.x,940.)-470.,fk.x,940.,8.)*(.40+.60*sehDizi(mod(k.y,30.)-15.,fk.y,30.,6.)),sehDizi(mod(k.y,1270.)-635.,fk.y,1270.,8.)*(.40+.60*sehDizi(mod(k.x,30.)-15.,fk.x,30.,6.)));
-  r+=vec3(1.,.62,.30)*c*1.55+vec3(1.,.46,.16)*.009*bl;
-  return r*smoothstep(.02,.35,yg)*(.55+.45*yg)*smoothstep(sehR*.70,sehR*.98,L)*kara*smoothstep(.10,.45,sehG)*mix(.7,1.,sehG)*sehA.y; }
+  r+=mix(vec3(1.,.60,.26),vec3(.92,1.,.86),step(.62,sehU(int(floor(k.x/940.)),int(floor(k.y/1270.)),75)))*c*2.3+vec3(1.,.46,.16)*.009*bl;
+  return ya+r*smoothstep(.02,.35,yg)*(.55+.45*yg)*smoothstep(sehR*.70,sehR*.98,L)*kara*smoothstep(.10,.45,sehG)*mix(.7,1.,sehG)*sehA.y; }
 `;
 /* kopru: tabliye, akan far ve stoplar, kuleye alttan vuran isik, askilar. K: kopru.js KOPRULER */
 export const sehKopruGLSL = (K) => { const ek = (k) => { const x = k.B[0] - k.A[0], z = k.B[1] - k.A[1], l = Math.hypot(x, z); return `vec2(${(x / l).toFixed(5)},${(z / l).toFixed(5)})`; }; return SEH_BAS + `
@@ -164,7 +165,7 @@ export function sehirIsikKur({ UN, bina, kopruler, zemin, suda, az = false, kade
   function guncelle(kam, Rr, sinir = az ? .6 : 1) {
     const s = elle ?? (UN.gece ? UN.gece.value : 0); if (SEH_UN.sehG.value !== s) SEH_UN.sehG.value = s; const ac = s > .02 && SEH_UN.sehK.value > .5; mesh.visible = ac; if (!ac) return 0; const p = kam.position; U.sehP.value = 2 * Math.tan(kam.fov * Math.PI / 360) / Rr.domElement.height;
     if (Math.hypot(p.x - hx, p.z - hz) > 600) hale(p.x, p.z);
-    const t0 = performance.now(); do { if (!is) is = isBul(p.x, p.z); if (!is) break; const c = is.it.next(); if (c.done) { if (is.k) sokL.set(is.k, { m: is.m, L: c.value }); else kiyL.set(is.ad, c.value); is = null; kirli = true; } } while (performance.now() - t0 < sinir || sinir >= 900);
+    const t0 = performance.now(); do { if (is && is.k && is.k.mesh !== is.m) is = null; if (!is) is = isBul(p.x, p.z); if (!is) break; const c = is.it.next(); if (c.done) { if (is.k) sokL.set(is.k, { m: is.m, L: c.value }); else kiyL.set(is.ad, c.value); is = null; kirli = true; } } while (performance.now() - t0 < sinir || sinir >= 900);
     if ((kirli && (!is || Math.hypot(p.x - ox, p.y - oy, p.z - oz) > 40)) || Math.hypot(p.x - ox, p.y - oy, p.z - oz) > 120) doldur(p.x, p.y, p.z); return performance.now() - t0; }
   /* { gece: 0..1 ya da null (kendiliginden), pencere, lamba, kopru, parlama: 0..2, su: true/false, kademe: 0..2 } */
   function ayarla(o) { const a = SEH_UN.sehA.value; if ("gece" in o) elle = o.gece; if ("pencere" in o) a.x = o.pencere; if ("lamba" in o) a.y = o.lamba; if ("kopru" in o) a.z = o.kopru; if ("parlama" in o) a.w = o.parlama; if ("su" in o) U.sehSu.value = o.su ? 1 : 0; if ("kademe" in o) SEH_UN.sehK.value = o.kademe; }

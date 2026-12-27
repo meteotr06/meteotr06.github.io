@@ -1,0 +1,21 @@
+GÖKKUBBE · SES KAYITLARININ KÜNYESİ (26.12.2026)
+
+motor.mp3, gecis.mp3
+  Saab J 35 Draken: motor çalıştırma ve taksi; iki geçiş. Work With Sounds / Torsten Nilsson, ses kaydı Rune Malmberg.
+  Lisans: CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+  Kaynak: commons.wikimedia.org, WWS_SaabJ35DDrakenstartengineandtaxiing.ogg ve WWS_SaabJ35DDraken8211passingtwotimes.ogg
+  Değişiklik: kırpıldı, mp3'e çevrildi. F-16'nın emiş, lüle ve art yakıcı katmanları ile bütün uçakların pes uğultusu bu kayıtlardan kurulur.
+
+tyemis.mp3 (engine-intake.wav), lule.mp3 (engine-exhaust.wav), art.mp3 (reheat.wav), tutus.mp3 (reheat-ignite.wav)
+  FlightGear FGAddon, Eurofighter Typhoon paketi, "Eurofighter Typhoon Sound Suite, By Algernon".
+  Lisans: GNU GPL sürüm 2 (paketin README dosyası). https://sourceforge.net/p/flightgear/fgaddon/
+  Değişiklik: kırpıldı, düzeyi düzlendi, 22.050 Hz mp3 yapıldı. art.mp3 aynı baytlarla F-4 paketinde de var.
+
+f4emis.mp3 (engine-turbine.wav), top.mp3 (gunfire.wav)
+  FlightGear FGAddon, McDonnell F-4 Phantom II paketi (Emmanuel Baranger, Paolo Amoroso, Manuel ACE).
+  Lisans: GNU GPL sürüm 2 (paketin COPYING dosyası). https://sourceforge.net/p/flightgear/fgaddon/
+  Değişiklik: kırpıldı, pes ucu kesildi, 22.050 Hz mp3 yapıldı.
+
+Paketler bu altı sesin ilk kez hangi uçakta ya da nerede kaydedildiğini yazmıyor: veri yok.
+
+Geri kalan bütün sesler (rüzgâr, patlama, isabet, kopma, su, sürtünme, mermi, uyarılar, telsiz tıkırtısı, nefes) oyunun içinde üretilir: © 2026 GÖKKUBBE, GNU GPL sürüm 2 veya sonrası.

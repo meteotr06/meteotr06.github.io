@@ -24,9 +24,9 @@ export function agacKur({ UN, ORTAK, zemin, yogunluk, foto, kutu, menzil, ara, r
         ${msaa || golge ? "gl_FragColor.a=a;" : ""}
       }` }), mal = malzeme(false), malG = malzeme(true);
   const rast = (a, b, k) => { const s = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
-  function kur(i, j) {
+  function* kur(i, j) {
     const V = [], ox = i * HUC + HUC / 2, oz = j * HUC + HUC / 2, n = Math.round(HUC / ara); let mn = 1e9, mx = -1e9;
-    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const x = i * HUC + (a + rast(i * n + a, j * n + b, 1)) * ara, z = j * HUC + (b + rast(i * n + a, j * n + b, 2)) * ara; if (rast(i * n + a, j * n + b, 3) > yogunluk(x, z)) continue; const y = zemin(x, z) - .3; V.push(x - ox, y, z - oz, 6.5 + 12 * Math.pow(rast(i * n + a, j * n + b, 4), 1.7)); mn = Math.min(mn, y); mx = Math.max(mx, y); }
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { if (a % 8 === 0) yield; const x = i * HUC + (a + rast(i * n + a, j * n + b, 1)) * ara, z = j * HUC + (b + rast(i * n + a, j * n + b, 2)) * ara; const za = rast(i * n + a, j * n + b, 3); if (za > yogunluk(x, z, za)) continue; const y = zemin(x, z) - .3; V.push(x - ox, y, z - oz, 6.5 + 12 * Math.pow(rast(i * n + a, j * n + b, 4), 1.7)); mn = Math.min(mn, y); mx = Math.max(mx, y); }
     if (!V.length) return { mesh: null }; const g = new THREE.InstancedBufferGeometry(); g.setAttribute("position", poz); g.setIndex(I); g.setAttribute("yer", new THREE.InstancedBufferAttribute(new Float32Array(V), 4)); g.instanceCount = V.length / 4; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, (mn + mx) / 2, 0), HUC * .72 + (mx - mn) / 2 + 20);
     const m = new THREE.Mesh(g, mal); m.position.set(ox, 0, oz); m.matrixAutoUpdate = false; m.updateMatrix(); grup.add(m); if (!malG) return { mesh: m };
     const gg = new THREE.InstancedBufferGeometry(); gg.setAttribute("position", poz); gg.setIndex(IG); gg.setAttribute("yer", g.getAttribute("yer")); gg.instanceCount = g.instanceCount; gg.boundingSphere = g.boundingSphere; const mg = new THREE.Mesh(gg, malG); mg.position.copy(m.position); mg.matrixAutoUpdate = false; mg.updateMatrix(); mg.renderOrder = -1; grup.add(mg); return { mesh: m, golge: mg };   /* renderOrder: duman ve izler hep ustune cizilsin */
@@ -34,7 +34,15 @@ export function agacKur({ UN, ORTAK, zemin, yogunluk, foto, kutu, menzil, ara, r
   function guncelle(px, py, pz, sinir) {
     const M = U2.menzil.value, i0 = Math.floor((px - M) / HUC), i1 = Math.floor((px + M) / HUC), j0 = Math.floor((pz - M) / HUC), j1 = Math.floor((pz + M) / HUC), gor = py < M * 1.5; let y = 0; const t0 = performance.now();
     for (const [k, h] of hucreler) if (!gor || h.i < i0 - 1 || h.i > i1 + 1 || h.j < j0 - 1 || h.j > j1 + 1) { for (const m of [h.mesh, h.golge]) if (m) { grup.remove(m); m.geometry.dispose(); } hucreler.delete(k); }
-    if (gor) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + "," + j; if (hucreler.has(k)) continue; const d = Math.hypot(Math.max(0, Math.abs(px - (i + .5) * HUC) - HUC / 2), Math.max(0, Math.abs(pz - (j + .5) * HUC) - HUC / 2)); if (d > M) continue; if (y++ >= sinir || (sinir < 900 && performance.now() - t0 > 2)) return; hucreler.set(k, { i, j, ...kur(i, j) }); }
+    if (!gor) { guncelle.is = guncelle.L = null; return; } const uz = (i, j) => Math.hypot(Math.max(0, Math.abs(px - (i + .5) * HUC) - HUC / 2), Math.max(0, Math.abs(pz - (j + .5) * HUC) - HUC / 2)), icte = (s) => s.i >= i0 - 1 && s.i <= i1 + 1 && s.j >= j0 - 1 && s.j <= j1 + 1 && !hucreler.has(s.k);
+    if (sinir >= 900) { for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const k = i + "," + j; if (hucreler.has(k) || uz(i, j) > M) continue; const it = kur(i, j); let r; while (!(r = it.next()).done); hucreler.set(k, { i, j, ...r.value }); } guncelle.is = guncelle.L = null; return; }
+    /* baslanan hucre once biter; siradaki en yakin eksik hucredir. Eksikler listesi ucak ceyrek hucre ilerleyince yenilenir (her karede butun hucrelere bakilmaz) */
+    const pay = sinir === 3 ? 2 : sinir;   /* 3: dunya.js'in eski cagrisi (2 ms); yukle.js ucarken ms olarak pay verir */
+    for (;;) {
+      let s = guncelle.is; if (s && !icte(s)) s = guncelle.is = null;
+      if (!s) { if (!guncelle.L || Math.hypot(px - guncelle.x, pz - guncelle.z) > HUC / 4) { const L = guncelle.L = []; guncelle.x = px; guncelle.z = pz; for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = uz(i, j); if (d <= M) { const k = i + "," + j; if (!hucreler.has(k)) L.push({ i, j, k, d }); } } L.sort((a, b) => b.d - a.d); }
+        while ((s = guncelle.L.pop()) && !icte(s)); if (!s) return; s.it = kur(s.i, s.j); guncelle.is = s; }
+      let r; while (!(r = s.it.next()).done) if (performance.now() - t0 > pay) return; guncelle.is = null; hucreler.set(s.k, { i: s.i, j: s.j, ...r.value }); if (performance.now() - t0 > pay * .7) return; }
   }
   return { grup, guncelle, menzil: U2.menzil, sayi: () => { let n = 0; for (const h of hucreler.values()) if (h.mesh) n += h.mesh.geometry.instanceCount; return n; } };
 }

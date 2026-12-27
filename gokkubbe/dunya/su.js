@@ -98,7 +98,7 @@ vec3 suRengi(vec2 q,vec2 uv,float w0,float L,vec3 V,vec2 gx,vec2 gy,float gg){
       n1=n1*.55+SU_T(rq.yx/vec2(5.3,4.1)+vec2(t*.05,-t*.23),rx.yx/vec2(5.3,4.1),ry.yx/vec2(5.3,4.1)).g*.45;
 #endif
       float es=mix(.60,.47,clamp(par*.35,0.,1.)); K=mix(1.,.28+3.9*smoothstep(es,es+.11,n1),kes); }
-    par*=K; par=mix(.32,.10,GE)/max(max(GU.r,max(GU.g,GU.b)),.05)*log(1.+par*1.5); c+=GU*par*gg*suA.x; }
+    par*=K; par=mix(.32,.10,GE)/max(max(GU.r,max(GU.g,GU.b)),.05)*2.2*(1.-exp(-.5*log(1.+par*1.5))); c+=GU*par*gg*suA.x; }
 #ifndef DIS
   if(GE>0.&&suA.w>0.) c+=suGece(q,V,L,mS,vec2(eg2.x*1.1,eg*.55),ky)*GE*smoothstep(.30,1.,GE)*suA.w;
 #endif

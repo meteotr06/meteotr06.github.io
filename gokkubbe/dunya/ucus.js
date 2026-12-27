@@ -204,12 +204,15 @@
     t.devir = soguk ? M.devir : ck ? 70 + 31 * (t.n - 0.166) / 0.834 + 2 * t.a : Math.max(0, t.devir - dt * 8); t.ftit += (isi - t.ftit) * kis(dt / 0.7, 0, 1); t.yag += (kis(t.devir / 100, 0, 1.1) * 52 - t.yag) * kis(dt / 0.8, 0, 1);
     var lh = !ck ? 1 : t.a > 0.02 ? 0.3 + 0.6 * t.a : (function (ac) { return t.n < 0.5 ? ac : ac - (ac - 0.08) * (t.n - 0.5) / 0.5; })(0.34 + 0.51 * kis(u.takimOran || 0, 0, 1)); /* takim acik rolantide lule acilir: itki az, fren kolay; .34 TAHMIN */ t.lule += kis(lh - t.lule, -dt * 0.9, dt * 0.9); return t;
   }
+  /* DENEY F-16'SI (NF-16D MATV, 1993-94): luleden cikan itki 17 dereceye kadar sapar (Code One; f-16.net). Kol uzunlugu 4,6 m: YAKLASIK (agirlik merkezinden luleye). sapma icin gereken an verilir, sinirda kalir */
+  var VEK = 17 * DR, VKOL = 4.6;
+  function vekAci(Q, M, m, tk, ist) { var f = function (a) { return Q * UCAK.S * cnZ(a, 0, M, tk) / (m * G); }, x = 0, y = Math.min(ist, 83), i, o; var gE = UCAK.gAzami * 0.86;   /* burun hizla acilirken yuk hedefi gecer: pay */ if (f(Math.min(y, 32)) <= gE) return y; y = 32; for (i = 0; i < 12; i++) { o = (x + y) / 2; if (f(o) > gE) y = o; else x = o; } return x; }
   var motorCalisir = function (u) { return !u.motor || u.motor.devir >= 70; };
   /* giris: pitch (+ burun yukari), roll (+ saga), yaw (+ saga) -1..1; gaz 0..1 (0,8 ustu art yakici); fren. zemin(x,z) -> yukseklik */
   function adim(u, gi, dt, zemin) {
     if (u.kaza) return u;
     var U = UCAK, H = hava(u.poz[1]), m = U.kutleBos + u.yakit, va = havaV(u), V = Math.hypot(va[0], va[1], va[2]), VY = Math.hypot(u.v[0], u.v[1], u.v[2]), hy = u.yerH === undefined ? 1e3 : Math.max(0, u.yerH), i;   /* V: havaya gore, VY: yere gore hiz */
-    u.zaman += dt; if (gi.gaz !== undefined) u.gaz = kis(gi.gaz, 0, 1); u.fren = !!gi.fren; u.frenO = kis((u.frenO || 0) + (u.fren ? 0.5 : -0.5) * dt, 0, 1);   /* hava freni 2 saniyede acilir ve kapanir (FlightGear F-16) */
+    u.zaman += dt; if (gi.gaz !== undefined) u.gaz = kis(gi.gaz, 0, 1); u.fren = !!gi.fren; u.frenO = kis((u.frenO || 0) + (u.fren ? 0.5 : -0.5) * (gi.frenG > 1 ? 3 : 1) * dt, 0, 1); u.frenG = gi.frenG || 1; /* KOLAY kipte fren 3 kat cabuk acilir, 2 kat tutar: OYUN KARARI, gercek kipte 1 */   /* hava freni 2 saniyede acilir ve kapanir (FlightGear F-16) */
    
     u.takimOran = kis(u.takimOran + (u.takim ? dt / 6.5 : -dt / 7.5), 0, 1);
     /* motor: devir gecikmeli, itki devirle gelir; itki hiza ve irtifaya gore tablodan */
@@ -223,13 +226,13 @@
     /* KUVVET katsayilari */
     var CN = cnZ(al, u.el, M, tk) * (1 - beta * beta) - cq * t1(AERO.czq, al), CX = t2(AERO.cx, al, u.el / 12 + 2) + cq * t1(AERO.cxq, al), CY = (AERO.cyB || -0.02) * be + (AERO.cyA === undefined ? 0.021 : AERO.cyA) * u.ail / 20 + (AERO.cyR || 0.086) * u.rud / 30 + bv * (t1(AERO.cyr, al) * rr + t1(AERO.cyp, al) * p);
     if (hy < 7) CN *= 1 + tm(AERO.yer, hy / U.c);
-    var CD = tm(AERO.cdMach, M) + tm(AERO.ucgenK, M) * CN * CN - (hy < 16 ? yerSur(hy) * CN * CN * U.S / (Math.PI * U.b * U.b) : 0) + 0.027 * tk + AERO.fren * u.frenO * (1 - 0.283 * tk) + (u.kopuk ? (u.kopO < 1 ? U.kopSur : 0.11) : 0) + (u.hp ? 0.018 * (u.hp.sol + u.hp.sag) + 0.012 * u.hp.govde : 0.012 * (u.hasar || 0)); if (u.kopuk) CN *= u.kopO < 1 ? 1 - U.kopAlan : 0.5; if (u.hp) CN *= 1 - 0.14 * (u.hp.sol + u.hp.sag); if (u.agir && u.yerde) CN *= 0.25;   /* hasar 0..1: vurulan ucak itki kaybeder, suruklemesi artar (oyun karari) */
+    var CD = tm(AERO.cdMach, M) + tm(AERO.ucgenK, M) * CN * CN - (hy < 16 ? yerSur(hy) * CN * CN * U.S / (Math.PI * U.b * U.b) : 0) + 0.027 * tk + AERO.fren * (u.frenG || 1) * u.frenO * (1 - 0.283 * tk) + (u.kopuk ? (u.kopO < 1 ? U.kopSur : 0.11) : 0) + (u.hp ? 0.018 * (u.hp.sol + u.hp.sag) + 0.012 * u.hp.govde : 0.012 * (u.hasar || 0)); if (u.kopuk) CN *= u.kopO < 1 ? 1 - U.kopAlan : 0.5; if (u.hp) CN *= 1 - 0.14 * (u.hp.sol + u.hp.sag); if (u.agir && u.yerde) CN *= 0.25;   /* hasar 0..1: vurulan ucak itki kaybeder, suruklemesi artar (oyun karari) */
     var vh = V > 1 ? [va[0] / V, va[1] / V, va[2] / V] : ileri, a = [0, 0, 0];
     for (i = 0; i < 3; i++) a[i] = (ileri[i] * (T + QS * CX) + yuk[i] * QS * CN + sag[i] * QS * CY - vh[i] * QS * CD) / m;
     u.nz = nok(a, yuk) / G; a[1] -= G; u.alfa = alfa; u.beta = beta;
     /* UCUS BILGISAYARI: kol yuk (g) ve yatis hizi ister. Kol birakilinca burun oldugu yerde kalir (yercekimi bileseni kadar g) */
     var gDuz = yuk[1], gI = kis(gi.pitch || 0, -1, 1), ng = gI >= 0 ? gDuz + gI * (U.gAzami - gDuz) : gDuz + gI * (gDuz - U.gAsgari), nA = Math.max(QS * (cnZ(al + 1, u.el, M, tk) - cnZ(al - 1, u.el, M, tk)) / 2 / (m * G), 0.004);
-    var sn = sinir(Q, M, m, tk), elD = u.elD = (u.elD === undefined ? u.el : u.elD) + (u.el - (u.elD === undefined ? u.el : u.elD)) * kis(dt / 0.4, 0, 1), nD = QS * cnZ(al, elD, M, tk) / (m * G), nF = u.nF = kis((u.nF || 0) + (u.nz - nD - (u.nF || 0)) * kis(dt / 0.6, 0, 1), -1, 1), aC = kis(al + (Math.min(ng, U.gAzami) - nD - nF) / nA, -8, sn[0]);   /* istenen g -> hucum acisi: hizli yunus titremesi g olcumune karismasin diye duruk tablo + yavas duzeltme */  u.stall = !u.yerde && Q > 1 && sn[1] < gDuz && ng > sn[1] && gI < 0.3;
+    var sn = sinir(Q, M, m, tk), elD = u.elD = (u.elD === undefined ? u.el : u.elD) + (u.el - (u.elD === undefined ? u.el : u.elD)) * kis(dt / 0.4, 0, 1), nD = QS * cnZ(al, elD, M, tk) / (m * G), nF = u.nF = kis((u.nF || 0) + (u.nz - nD - (u.nF || 0)) * kis(dt / 0.6, 0, 1), -1, 1), aC = kis(al + (Math.min(ng, U.gAzami) - nD - nF) / nA, -8, sn[0]);   /* istenen g -> hucum acisi: hizli yunus titremesi g olcumune karismasin diye duruk tablo + yavas duzeltme */  if (gi.vek !== undefined && !u.yerde) aC = vekAci(Q, M, m, tk, gi.vek); u.stall = gi.vek === undefined && !u.yerde && Q > 1 && sn[1] < gDuz && ng > sn[1] && gI < 0.3;
     var yolP = V > 5 ? nok(a, yuk) / V : 0, yolY = V > 5 ? nok(a, sag) / V : 0, kQ = kis(Math.sqrt(Q / 14000), 0.3, 1), fark = ((u.kontrolYok && !u.yerde ? 0.012 : aC) - al) * DR * (u.hp ? 1 - 0.45 * u.hp.kuyruk : 1), dA = 0.1 * QS * U.c / U.J[1], qI = (fark < 0 ? -1 : 1) * Math.min(3.2 * kQ * Math.abs(fark), Math.sqrt(0.9 * dA * Math.abs(fark)), 1.1) + yolP + kis((p * Math.cos(alfa) + rr * Math.sin(alfa)) * Math.tan(beta), -0.6, 0.6), sk = u.sok > 0 ? 1 - 0.75 * Math.min(1, u.sok * 1.6) : 1, pI = kis(gi.roll || 0, -1, 1) * sk * pSinir(u) * Math.cos(alfa) * kis(1.6 - Math.abs(be) / 5, 0.3, 1), rI = p * Math.sin(alfa) + yolY + (beta + kis(gi.yaw || 0, -1, 1) * 5 * DR * kis(Q / 6000, 0, 1)) * 2.5;
     if (u.yerde) {
       var qh, rh, betaY, zn = u.zn || [0, 1, 0], ib = nok(ileri, zn), pk = gI;   /* burun: hizliyken kolla tutulur (havayla frenleme), yavaslayinca kendi iner */
@@ -244,8 +247,8 @@
       var J = U.J, la = t2(AERO.dlda, al, by) / 20 * (u.kopO < 1 ? U.kopDum : 1), lr = t2(AERO.dldr, al, by) / 30, na = t2(AERO.dnda, al, by) / 20 * (u.kopO < 1 ? U.kopDum : 1), nr = t2(AERO.dndr, al, by) / 30, Lb = QS * U.b, Mc = QS * U.c;
       /* istenen acisal ivmeler -> gereken moment -> dumen acisi */
       if (u.kontrolYok && !u.yerde) { u.kT = (u.kT || 0) + dt; pI = 0; rI -= kis(gi.yaw || 0, -1, 1) * 5 * DR * kis(Q / 6000, 0, 1) * 2.5; if (!(u.kopuk && !(u.kopO < 1))) { var kh = u.hp ? u.hp.sag - u.hp.sol : 0, ky = u.kYan || (u.kYan = Math.abs(kh) > 0.05 ? (kh > 0 ? 1 : -1) : u.p >= 0 ? 1 : -1), kb = kis(u.kT / 7, 0, 1), kq = kis(Q / 9000, 0.2, 1.2);
-          pI = ky * (0.25 + 1.75 * kb * kb + 0.35 * Math.sin(u.kT * 1.9)) * kq; qI += (0.16 * Math.sin(u.kT * 3.9 + 0.6)) * kb * kq; rI += 0.07 * Math.sin(u.kT * 3.1) * kb * kq; } }   /* KUMANDA YOK: yuzeyler bosta; ucak zayif kanada yatar, burnu sallanir */
-      if (u.sok > 0) u.sok = Math.max(0, u.sok - dt); var dp = kis((pI - p) * 6.5 * sk, -22, 22), dq = kis((qI - qq) * 7 * kQ, -dA, dA), drr = kis((rI - rr) * 6, -4, 4);
+          pI = ky * (0.25 + 1.75 * kb * kb + 0.35 * Math.sin(u.kT * 1.9)) * kq; qI += (0.16 * Math.sin(u.kT * 3.9 + 0.6)) * kb * kq; rI += 0.07 * Math.sin(u.kT * 3.1) * kb * kq; pI += kis(gi.el || 0, -1, 1) * 0.8 * kq; qI += kis(gi.elp || 0, -1, 1) * 0.10 * kq; } }   /* KUMANDA YOK: yuzeyler bosta; ucak zayif kanada yatar, burnu sallanir */
+      if (u.sok > 0) u.sok = Math.max(0, u.sok - dt); var vk = gi.vek !== undefined && T > 0, vM = vk ? T * Math.sin(VEK) * VKOL : 0, dp = kis((pI - p) * 6.5 * sk, -22, 22), dq = kis((qI - qq) * 7 * (vk ? Math.max(kQ, 0.7) : kQ), -dA - vM / J[1], dA + vM / J[1]), drr = kis((rI - rr) * 6, -4, 4);
       var gL = (J[2] - J[1]) * qq * rr - J[3] * p * qq, gM = (J[0] - J[2]) * p * rr + J[3] * (p * p - rr * rr) + U.hMotor * rr, gN = (J[1] - J[0]) * p * qq + J[3] * qq * rr - U.hMotor * qq;
       var eI = 0, aI = 0, rI2 = 0; if (Q > 60) {
         var cI = (J[1] * dq + gM) / Mc - cm0, k, c0 = t1(AERO.cm[0], al), c1; for (k = 0; k < 4; k++) { c1 = t1(AERO.cm[k + 1], al); if (cI > c1 || k === 3) { eI = -24 + 12 * k + 12 * (c0 - cI) / Math.max(c0 - c1, 1e-3); break; } c0 = c1; }
@@ -254,11 +257,12 @@
       u.el = eyl(u.el, eI, U.elEn, U.elHiz); u.ail = eyl(u.ail, aI, U.ailEn, U.ailHiz); u.rud = eyl(u.rud, rI2, U.rudEn, U.rudHiz);
       /* gercek dumen acisiyla olusan moment ve acisal ivme */
       var Lm = Lb * (cl0 + la * u.ail + lr * u.rud) - gL, Nm = Lb * (cn0 + na * u.ail + nr * u.rud) - gN, Mm = Mc * (cm0 + t2(AERO.cm, al, u.el / 12 + 2)) - gM, dd = J[0] * J[2] - J[3] * J[3];
+      if (vk) { var vy = kis(J[1] * dq - Mm, -vM, vM), vs = kis(J[2] * drr - J[3] * dp - Nm, -vM, vM), vt = Math.hypot(vy, vs); if (vt > vM) { vy *= vM / vt; vs *= vM / vt; } Mm += vy; Nm += vs; u.vekA = [vy / Math.max(1, T * VKOL), vs / Math.max(1, T * VKOL)]; for (i = 0; i < 3; i++) a[i] += (-yuk[i] * vy - sag[i] * vs) / (VKOL * m); } else u.vekA = null;   /* kuyrugu asagi iten itki kaldirmadan calar */
       u.p += (J[2] * Lm + J[3] * Nm) / dd * dt; u.rr += (J[3] * Lm + J[0] * Nm) / dd * dt; u.qq += Mm / J[1] * dt;
       if (u.hp && !u.kopuk) { u.p += (u.hp.sag - u.hp.sol) * 0.9 * kis(Q / 9000, 0, 1.3) * dt; u.rr += u.hp.kuyruk * 0.10 * Math.sin(u.zaman * 1.7) * kis(Q / 9000, 0, 1) * dt; }   /* zayif kanat az tasir: ucak o yana yatmak ister; bozuk kuyruk burnu saliniza sokar */
       if (V < 60) { var hf = kis(1 - V / 60, 0, 1) * dt * 1.5; u.p -= u.p * hf; u.rr -= u.rr * hf; }   /* cok yavasken tablolar gecersiz: donme sonumlenir (ayar) */
       if (u.kopuk && u.kopO < 1) { var kz = Math.abs(u.ail) > 0.97 * U.ailEn && u.p * u.kopuk > 0.15; u.kopT = kz ? (u.kopT || 0) + dt : 0; if (u.kopT > 0.25 && u.hp && u.zaman - (u.kopZ || -9) > 4) { u.kopZ = u.zaman; u.hp.haber.push({ p: "kopaz", kat: 1 }); } }
-      if (u.kopuk && !(u.kopO < 1)) u.p += (u.kopuk * 4.2 * kis(Q / 9000, 0.15, 1) - u.p) * kis(dt / 0.25, 0, 1);   /* tek kanat: tasiyan taraf kaldirir, ucak kopan yana durmadan doner */
+      if (u.kopuk && !(u.kopO < 1)) u.p += (u.kopuk * 4.2 * (1 + 0.35 * u.kopuk * kis(gi.el || 0, -1, 1)) * kis(Q / 9000, 0.15, 1) - u.p) * kis(dt / 0.25, 0, 1);   /* tek kanat: tasiyan taraf kaldirir, ucak kopan yana durmadan doner */
       u.p = kis(u.p, -9, 9); u.qq = kis(u.qq, -3, 3); u.rr = kis(u.rr, -3, 3);
     }
     u.q = norm(carp(u.q, carp(carp(eksen([1, 0, 0], u.qq * dt), eksen([0, 1, 0], -u.rr * dt)), eksen([0, 0, 1], -u.p * dt))));

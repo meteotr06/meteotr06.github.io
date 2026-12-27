@@ -7,7 +7,7 @@ const D2 = Math.PI / 180;
 /* alanlar isik.js'teki SAAT ile ayni. hava: [alcak pusun yogunlugu 1/m, 1 / alcak pusun kalinligi 1/m, gunes yonunde pusun parlamasi, gunes ya da ay yuvarlagi] */
 export const HAVA_SAAT = {
   altin: { ad: "Altın saat", yuk: 7, az: 295, gunR: [1.75, .88, .34], gokR: [.082, .100, .148], pus: 1 / 24000, gok: 1, gece: 0, isik: 0xffb377, guc: 3.6, yer: [.20, .155, .12], poz: 1.05, dolgu: 4.2, hava: [1 / 20000, 1 / 290, .12, 26] },
-  gece: { ad: "Gece", yuk: 14, az: 290, gunR: [.105, .130, .185], gokR: [.024, .034, .060], pus: 1 / 24000, gok: 1, gece: 1, isik: 0xa8bee8, guc: 2.6, yer: [.080, .062, .048], poz: 1.05, dolgu: 7, hava: [1 / 18000, 1 / 260, .40, 1.7] }
+  gece: { ad: "Gece", yuk: 14, az: 290, gunR: [.105, .130, .185], gokR: [.024, .034, .060], pus: 1 / 24000, gok: 1, gece: 1, isik: 0xa8bee8, guc: 2.6, yer: [.080, .062, .048], poz: 1.17, dolgu: 7, hava: [1 / 18000, 1 / 260, .40, 1.7] }
 };
 /* ORTAK icindeki sisle() yerine gecer. havaP sifirken eski sisle ile ayni sonucu verir (ogle, ikindi, gun batimi degismez) */
 export const HAVA_GLSL = `
@@ -68,7 +68,7 @@ export function havaGok(h0, ad, kucuk = false) {
   /* kaba izgara: ufka yakin satirlar sik */
   const A = 128, C = 40, K = new Float32Array((A + 1) * (C + 1) * 3), O = [0, 0, 0], T = gecir(0, g[1], bm, [0, 0, 0]), ck = gc ? [.0060, .0075, .0095] : [.0085 + .012 * T[0], .0100 + .010 * T[1], .0125 + .008 * T[2]]; let top = 0, ag = 0;
   for (let j = 0; j <= C; j++) { const el = Math.PI / 2 * Math.pow(j / C, 1.7); for (let i = 0; i <= A; i++) { const lo = (i / A - .5) * 2 * Math.PI; gokIsi([Math.cos(el) * Math.cos(lo), Math.sin(el), Math.cos(el) * Math.sin(lo)], g, bm, ck, O); const o = (j * (A + 1) + i) * 3; K[o] = O[0]; K[o + 1] = O[1]; K[o + 2] = O[2]; if (i < A && j < C) { const w = Math.cos(el) * Math.pow((j + .5) / C, .7); top += (O[0] * .2126 + O[1] * .7152 + O[2] * .0722) * w; ag += w; } } }
-  const olc = (gc ? .032 : .235) * S.gok / (top / ag), tm = Math.max(T[0], .02), gr = gc ? [.80, .92, 1.12] : [1, Math.pow(T[1] / tm, .80), Math.pow(T[2] / tm, .80)], alt = S.yer.map(yh), PA = [0, 0, 0], cx = new Float32Array(W), cz = new Float32Array(W); for (let x = 0; x < W; x++) { const l = ((x + .5) / W - .5) * 2 * Math.PI; cx[x] = Math.cos(l); cz[x] = Math.sin(l); }
+  const olc = (gc ? .021 : .235) * S.gok / (top / ag), tm = Math.max(T[0], .02), gr = gc ? [.80, .92, 1.12] : [1, Math.pow(T[1] / tm, .80), Math.pow(T[2] / tm, .80)], alt = S.yer.map(yh), PA = [0, 0, 0], cx = new Float32Array(W), cz = new Float32Array(W); for (let x = 0; x < W; x++) { const l = ((x + .5) / W - .5) * 2 * Math.PI; cx[x] = Math.cos(l); cz[x] = Math.sin(l); }
   const mu0 = (x) => cx[x] * g[0] + cz[x] * g[2], ADIM = [3, 8, 17, 32, 56].map((x) => x * W / 2048), AG = [.22, .34, .50, .55, .45], al = (x, y) => y < 0 || y >= H2 ? 0 : YU[(y | 0) * W + ((((x | 0) + kay) % W + W) % W)];
   for (let y = 0; y < H; y++) {
     const el = (.5 - (y + .5) / H) * Math.PI; if (y >= H2) { for (let x = 0; x < W; x++) { const o = (y * W + x) * 4; out[o] = alt[0]; out[o + 1] = alt[1]; out[o + 2] = alt[2]; out[o + 3] = bir; } continue; }
@@ -78,12 +78,12 @@ export function havaGok(h0, ad, kucuk = false) {
       if (gc) { PA[0] *= .72; PA[1] *= .90; PA[2] *= 1.12; }   /* ay isigi goze soguk gorunur */
       else { const m = Math.max(0, ce * cx[x] * g[0] + se * g[1] + ce * cz[x] * g[2]), w = Math.min(1, .34 * m * m + .55 * Math.pow(m, 12) + .42 * kb2 * (.35 + .65 * m)); PA[0] *= 1 + .16 * w; PA[1] *= 1 - .15 * w - .05 * kb2; PA[2] *= 1 - .54 * w; const l = .3 * PA[0] + .59 * PA[1] + .11 * PA[2]; if (l > .42) { const k = (.42 + (l - .42) / (1 + (l - .42) * 1.9)) / l; PA[0] *= k; PA[1] *= k * (1 - .10 * (1 - k)); PA[2] *= k * (1 - .35 * (1 - k)); }   /* gunesin cevresi beyaza patlamaz, turuncu kalir */ if (mu0(x) < 0) { const k = -mu0(x) * kb2 * (1 - kb1) * .30; PA[0] *= 1 + k; PA[2] *= 1 + k * .35; } }   /* gunes yani altin, karsisi gul rengi (karsi alacakaranlik kusagi) */
       /* gece: sehrin gokteki isik kubbesi (sodyum ve beyaz lamba karisik) */
-      if (gc) { PA[0] += kb1 * .061 + kb2 * .016 + .0042; PA[1] += kb1 * .035 + kb2 * .017 + .0085; PA[2] += kb1 * .016 + kb2 * .024 + .0165;   /* yon yon degisen payi sehirisik.js: sehHale ekler */  }
+      if (gc) { PA[0] += kb1 * .036 + kb2 * .010 + .0028; PA[1] += kb1 * .021 + kb2 * .010 + .0055; PA[2] += kb1 * .011 + kb2 * .014 + .0110;   /* yon yon degisen payi sehirisik.js: sehHale ekler */  }
       const mu = ce * cx[x] * g[0] + se * g[1] + ce * cz[x] * g[2], xk = ((x + kay) % W + W) % W, s = y * W + xk; let b = B[s] * .92; if (mu > .996) b *= 1 - Math.min(1, (mu - .996) / .0025);
       if (b > .004) { /* BULUT: gunese dogru komsu noktalarin kalinligi toplanir. Kenarda yol kisa: isik gecer, kenar parlar; govde kendi golgesinde kalir */
         const X0 = -cz[x] * g[0] + cx[x] * g[2], Y0 = -(ce * g[1] - se * (cx[x] * g[0] + cz[x] * g[2])), m0 = Math.hypot(X0, Y0) || 1, X = X0 / m0 / Math.max(.25, ce), Y = Y0 / m0, m = Math.acos(Math.min(1, Math.max(-1, mu))) * W / (2 * Math.PI); let t = 0; for (let n = 0; n < 5; n++) if (ADIM[n] < m) t += al(x + X * ADIM[n], y + Y * ADIM[n]) * AG[n];
         const pr = P[s], ge = Math.exp(-2.1 * t), ince = 1 - b * b * .75, on = Math.pow(Math.max(0, mu), 5), gu = (.06 + .94 * ge) * (.42 + .46 * pr * pr) * (gc ? .10 : .92) * (.72 + 1.55 * on * (.35 + ince)), or = (.34 + .52 * pr) * (1 - (.42 + .33 * on) * b * (1 - ge));
-        for (let c = 0; c < 3; c++) { const cb = gr[c] * gu + PA[c] * or + (gc ? [.050, .036, .026][c] * kb3 : [.010, .012, .020][c]); PA[c] = PA[c] * (1 - b) + (cb * uf + PA[c] * (1 - uf)) * b; } }
+        for (let c = 0; c < 3; c++) { const cb = gr[c] * gu + PA[c] * or + (gc ? [.030, .022, .017][c] * kb3 : [.010, .012, .020][c]); PA[c] = PA[c] * (1 - b) + (cb * uf + PA[c] * (1 - uf)) * b; } }
       const o = (y * W + x) * 4; out[o] = yh(PA[0]); out[o + 1] = yh(PA[1]); out[o + 2] = yh(PA[2]); out[o + 3] = bir;
     }
   }

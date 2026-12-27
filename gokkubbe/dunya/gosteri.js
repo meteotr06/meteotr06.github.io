@@ -48,6 +48,17 @@
     return { p: Math.max(1, Math.round(4 * tz + 3 * yr + (el ? 3 : 0))), tz: tz, yr: yr, el: el, dh: dh, yk: yk };
   }
   function sonraki(g) { g.no++; g.ht = 0; g.d = null; if (g.no >= LISTE.length) g.bitT = g.t; }
+  /* bir andaki ucusu hareketin olcusune ekler */
+  function olc(d, u, dt, a, gam, yol, V, agl, al) {
+    var vH = u.v[0] * d.H[0] + u.v[2] * d.H[1], vN = -u.v[0] * d.H[1] + u.v[2] * d.H[0], ts = Math.atan2(u.v[1], vH); d.yan = Math.max(d.yan, Math.abs(vN) / V); var hizT = dt > 0 ? sar(ts - d.tet) / dt : 0; d.tet += hizT * dt; d.tMax = Math.max(d.tMax, d.tet); d.tMin = Math.min(d.tMin, d.tet);
+    if (Math.abs(gam) < 1.05) { d.top += sar(yol - d.son); d.son = yol; }
+    d.don += (u.p || 0) * dt; var yt = Math.abs(a.yatis);
+    if (yt > 150 && Math.abs(gam) < 0.35) { d.ters += dt; if (gam > -0.16) d.tersN = (d.tersN || 0) + dt; }
+    if (yt > 135 && gam > 0.45 && gam < 1.15) d.tersTir += dt; if (agl < 150 && V > 265 && yt < 15) { d.alcak += dt; if (Math.abs(gam) < 0.09) d.alcN = (d.alcN || 0) + dt; d.vEn = Math.max(d.vEn, V); } if (al > 15 && V < 130 && Math.abs(gam) < 0.25) { d.asili += dt; d.vAz = Math.min(d.vAz, V); }
+    if (yt > 65 && yt < 115 && Math.abs(gam) < 0.35 && Math.abs(u.p || 0) < 0.9) { if (!d.yanT) d.yanDon = d.top; d.yanT += dt; if (Math.abs(d.top - d.yanDon) < 0.5) d.yanB = Math.max(d.yanB, d.yanT); } else d.yanT = 0;
+    if (gam > 1.2) { if (d.dikH === undefined) d.dikH = u.poz[1]; if (Math.abs(hizT) < 0.07) d.dik += dt; } d.dikTop = Math.max(d.dikTop, d.dikH !== undefined ? u.poz[1] - d.dikH : 0);   /* halkanin dik parcasi sayilmaz: orada yol acisi hizla doner */
+    var ad = Math.abs(d.don) * D; for (var i = 0; i < 3; i++) if (Math.abs(ad - 90 * (i + 1)) < 22 && Math.abs(u.p || 0) < 0.8) d.durT[i] += dt;
+  }
   /* yardim: "Akrobasi" dugmesiyle yapilan hareket suruyor mu */
   function adim(g, u, dt, yardim) {
     if (g.bitti) return g; var a = F.acilar(u), V = Math.hypot(u.v[0], u.v[1], u.v[2]) || 1, gam = Math.asin(kis(u.v[1] / V, -1, 1)), yol = Math.atan2(u.v[0], -u.v[2]), duz = duzMu(u, a, gam), L = LISTE[g.no], agl = u.poz[1] - A.yer, al = (u.alfa || 0) * D, surer = !!L && (L.k === "hizli" && agl < 150 && V > 265 || L.k === "yavas" && al > 13 && V < 135), uz = Math.hypot(u.poz[0] - A.orta[0], u.poz[2] - A.orta[1]), d = g.d, r;
@@ -57,14 +68,7 @@
       if (!d) { if (duz && !yardim && !surer) g.sonD = ac(u, yol); else { g.sonD = g.sonD || ac(u, yol); d = g.d = g.sonD; g.sonD = null; g.duzT = 0; } }
       if (d) {
         d.t += dt; d.h = u.poz[1]; d.uz += uz * dt; if (yardim) d.oto += dt; d.g = Math.max(d.g, u.nz || 1); d.gMax = Math.max(d.gMax, Math.abs(gam) * D);
-        var vH = u.v[0] * d.H[0] + u.v[2] * d.H[1], vN = -u.v[0] * d.H[1] + u.v[2] * d.H[0], ts = Math.atan2(u.v[1], vH); d.yan = Math.max(d.yan, Math.abs(vN) / V); var hizT = dt > 0 ? sar(ts - d.tet) / dt : 0; d.tet += hizT * dt; d.tMax = Math.max(d.tMax, d.tet); d.tMin = Math.min(d.tMin, d.tet);
-        if (Math.abs(gam) < 1.05) { d.top += sar(yol - d.son); d.son = yol; }
-        d.don += (u.p || 0) * dt; var yt = Math.abs(a.yatis);
-        if (yt > 150 && Math.abs(gam) < 0.35) d.ters += dt;
-        if (yt > 135 && gam > 0.45 && gam < 1.15) d.tersTir += dt; if (agl < 150 && V > 265 && yt < 15) { d.alcak += dt; d.vEn = Math.max(d.vEn, V); } if (al > 15 && V < 130 && Math.abs(gam) < 0.25) { d.asili += dt; d.vAz = Math.min(d.vAz, V); }
-        if (yt > 65 && yt < 115 && Math.abs(gam) < 0.35 && Math.abs(u.p || 0) < 0.9) { if (!d.yanT) d.yanDon = d.top; d.yanT += dt; if (Math.abs(d.top - d.yanDon) < 0.5) d.yanB = Math.max(d.yanB, d.yanT); } else d.yanT = 0;
-        if (gam > 1.2) { if (d.dikH === undefined) d.dikH = u.poz[1]; if (Math.abs(hizT) < 0.07) d.dik += dt; } d.dikTop = Math.max(d.dikTop, d.dikH !== undefined ? u.poz[1] - d.dikH : 0);   /* halkanin dik parcasi sayilmaz: orada yol acisi hizla doner */
-        var ad = Math.abs(d.don) * D; for (var i = 0; i < 3; i++) if (Math.abs(ad - 90 * (i + 1)) < 22 && Math.abs(u.p || 0) < 0.8) d.durT[i] += dt;
+        olc(d, u, dt, a, gam, yol, V, agl, al);
         /* bitti mi: 0,35 sn duz ucus. Sekiz cizmenin ortasinda da kisa sure duz ucilir: orada bitmez */
         var yari = L.k === "sekiz" && d.tMax * D > 200 && d.tMin * D > -15 && Math.abs(d.tet * D - 180) < 40; if (yari) d.yariT = (d.yariT || 0) + dt;
         g.duzT = duz && !yardim && !surer && !(yari && d.yariT < 14) ? g.duzT + dt : 0;
@@ -85,5 +89,23 @@
     g.oran = Math.min(1, g.no / LISTE.length); g.alt = "Hareket " + Math.min(g.no + 1, LISTE.length) + "/" + LISTE.length + " · " + g.top + " puan";
     return g;
   }
-  kok.GOSTERI = { A: A, LISTE: LISTE, yeni: yeni, adim: adim, tani: tani };
+  /* ---- SERBEST UCUS VE SAVAS: ayni taniyici, sirasiz. adim() hareket bitince bir kez {k, ad, puan} verir. Puan yalniz temizlik: 1..10 (basladigin yone ve yukseklige donme, tamlik). Ayni hareket iki kez yazilmaz ---- */
+  var EK = { yarim: "Yarım halka", dalis: "Ters dalış" }, ONCE = ["burgu", "sekiz", "dikey", "halka", "cikis", "ters", "dort", "tono", "hizli", "yarim", "dalis", "bicak", "tam", "yavas"], ADLAR = {}; LISTE.forEach(function (l) { ADLAR[l.k] = l.ad; }); for (var ek in EK) ADLAR[ek] = EK[ek];
+  function serbestYeni() { return { d: null, son: null, duzT: 0, sabT: 0, yvT: 0, kil: "", sonK: "", sonT: -99, t: 0, cikti: { k: "", ad: "", puan: 0 } }; }
+  function yarimMi(d) { var T = d.tMax * D, B = d.tMin * D, yk = Math.abs(sar(d.son - d.yol)) * D, dh = d.h - d.h0; if (yk < 140 || d.yan > 0.6) return ""; return T > 140 && T < 250 && dh > 250 ? "yarim" : B < -140 && B > -250 && dh < -250 ? "dalis" : ""; }
+  /* yer: ucagin altindaki zemin (m) */
+  function serbestAdim(s, u, dt, yer) {
+    if (!(dt > 0)) return null; s.t += dt; var a = F.acilar(u), V = Math.hypot(u.v[0], u.v[1], u.v[2]) || 1, gam = Math.asin(kis(u.v[1] / V, -1, 1)), yol = Math.atan2(u.v[0], -u.v[2]), agl = u.poz[1] - (yer || 0), al = (u.alfa || 0) * D, duz = duzMu(u, a, gam), d = s.d, i, n, k = "", yt = Math.abs(a.yatis), yvs = al > 13 && V < 135, surer = agl < 150 && V > 265 && yt < 15 || yvs && s.yvT < 4 && !(d && d.asili > 12) || !!d && d.asili > 0.3 && d.asili <= 3 && V < 138 && al > 7;   /* yavas geciste hucum acisi salinir: gecis yarida bolunmez */
+    if (s.kil && (s.kil === "yavas" ? V > 140 : agl > 220 || V < 240)) s.kil = "";   /* ayni gecis iki kez yazilmaz: once o ucustan cikilir */
+    s.yvT = yvs && al <= 15 ? s.yvT + dt : yvs ? 0 : Math.max(0, s.yvT - dt);   /* cok yuksekte yavas ve agir ucus: kayit sonsuza dek acik kalmaz */
+    if (!d) { if (duz && !surer) { s.son = ac(u, yol); return null; } d = s.d = s.son || ac(u, yol); s.son = null; s.duzT = 0; }
+    d.t += dt; d.h = u.poz[1]; d.g = Math.max(d.g, u.nz || 1); d.gMax = Math.max(d.gMax, Math.abs(gam) * D); olc(d, u, dt, a, gam, yol, V, agl, al); if (s.kil === "yavas") d.asili = 0; else if (s.kil === "hizli") d.alcak = 0;
+    var yari = d.tMax * D > 200 && d.tMin * D > -15 && Math.abs(d.tet * D - 180) < 40; if (yari) d.yariT = (d.yariT || 0) + dt; var sakin = Math.abs((u.nz || 1) - 1) < 0.95, yum = Math.abs(a.yatis) < 35 && Math.abs(gam) < 14 / D && Math.abs(u.p || 0) < 0.15; /* elle ucan oyuncu hareketi 20-30 derece yatik bitirebilir: yarim hizla sayilir; hala cekiyorsa hareket surer */ s.duzT = (duz || yum) && sakin && !surer && !(yari && d.yariT < 1.6) ? s.duzT + (duz ? dt : dt * 0.5) : 0;
+    /* sabit tirmanis ya da dalis da hareketin sonudur: yoksa kayit acik kalir, sonraki hareket onun icinde kaybolurdu */ s.sabT = yt < 35 && Math.abs(gam) < 0.61 && Math.abs(u.p || 0) < 0.15 && Math.abs((u.nz || 1) - Math.cos(gam)) < 0.3 && !surer && !(yari && d.yariT < 1.6) ? s.sabT + dt : 0;
+    if (s.duzT <= 0.35 && s.sabT <= 0.9) { if (d.t > 100 && Math.abs(gam) < 0.5 && yt < 60 && Math.abs(u.p || 0) < 0.3 && !surer || d.t > 160) { s.d = null; s.son = ac(u, yol); s.sabT = 0; } return null; }
+    n = tani(d).filter(function (x) { return x === "ters" ? d.tersN > 4 : x === "hizli" ? d.alcN > 3 : true; }); s.sabT = 0;   /* ters cevirip dalisa gecmek "ters ucus", alcaktan bir an gecmek "alcak gecis" degildir */ var ya = yarimMi(d); if (ya) n.push(ya); s.d = null; s.son = ac(u, yol); for (i = 0; i < ONCE.length && !k; i++) if (n.indexOf(ONCE[i]) >= 0) k = ONCE[i]; if (!k) return null;
+    if (k === s.sonK && s.t - s.sonT < 1.2) return null; s.sonK = k; s.sonT = s.t; if (k === "yavas" || k === "hizli") s.kil = k;
+    var p, r, c = s.cikti; if (EK[k]) p = kis((40 - Math.abs(Math.abs(sar(d.son - d.yol)) * D - 180)) / 34, 0, 1) * 0.6 + kis((0.5 - d.yan) / 0.4, 0, 1) * 0.4; else { r = puanla({ kolay: true }, d, k); p = r.tz; } c.k = k; c.ad = ADLAR[k]; c.puan = Math.max(1, Math.round(10 * p)); return c;
+  }
+  kok.GOSTERI = { serbest: { yeni: serbestYeni, adim: serbestAdim, ad: ADLAR },  A: A, LISTE: LISTE, yeni: yeni, adim: adim, tani: tani };
 })(typeof window !== "undefined" ? window : this);

@@ -2,7 +2,7 @@
    1) oneri: durumuna uyan, SU AN yapilabilen hareket (kisa R ya da telefonda dugmeye dokun)  2) yone cek (telefon) / iki kez bas (klavye)  3) sira: hareket surerken istenen ardina eklenir  4) seri: ard arda bitenler sayilir */
 export const YONLER = ["tonoSag", "donSag", "dalis", "donSol", "tonoSol", "fren", "halka", "yukari"];   /* 0 derece = sag, saat yonunde */
 /* menudeki kisa aciklama: yalniz olcumde ise yarayan harekete yazilir */
-export const FAYDA = { dalis: "füzeden kaç", donSag: "füzeden kaç", donSol: "füzeden kaç", tam: "füzeden kaç", yavas: "arkandaki geçsin", fren: "arkandaki geçsin" };
+export const FAYDA = { dalis: "füzeden kaç", donSag: "füzeden kaç", donSol: "füzeden kaç", tam: "füzeden kaç", yavas: "arkandaki geçsin", fren: "arkandaki geçsin", kestirme: "uzaktakine yetiş", sarkan: "arkasına geç", makas: "öne fırlat", capraz: "az hızla geri dön", zikzak: "nişanını boz", kuba: "ters yöne", sandel: "dönerken yüksel", burun: "hızın düşer", kobra: "hızın düşer", jdon: "dar yerde geri dön" };
 export const CIFT = { KeyA: "tonoSol", KeyD: "tonoSag", KeyS: "halka", KeyW: "dalis", KeyQ: "ficiSol", KeyE: "ficiSag" };
 export function akroKur(HAREKET) {
   const sira = []; let once = { k: "", bas: -9, bir: -9, kisa: false }, seri = 0, sonT = -9, say = 0, sonAd = "", onAd = "", onT = -9;

@@ -3,7 +3,8 @@
    HUD sonsuza odakli: isaret camin uzerine degil, pilotun baktigi YONE cizilir; bas oynasa da ufuk cizgisi gercek ufka oturur. */
 import * as THREE from "three";
 import { binOku, zincir, camMal, resimAl } from "./ucak.js";
-export const GOZ = [0, .845, -4.03];
+export const HUD_PAR = { value: 1 }, HUD_KOYU = { value: 0 };
+export const GOZ = [0, .885, -4.03];
 /* puturlu mat boya icin ucuz uc boyutlu gurultu */
 const PUTUR = `varying vec3 vOP; float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
@@ -27,42 +28,40 @@ function kapakKur() {
   const G = new THREE.BufferGeometry(); G.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); G.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); G.setAttribute("color", new THREE.Float32BufferAttribute(C, 4)); /* 8 bitlik renk koyu tonlari yesile yuvarliyordu */ G.setIndex(I); G.computeBoundingSphere(); return G;
 }
 /* KABIN CAMI ICERIDEN: neredeyse gorunmez; kenara dogru cok hafif gok yansimasi, gunese bakinca parilti ve ince cizikler (cizik ancak gunese dik durunca parlar, o yuzden gunesin cevresinde halka gibi dizilir) */
+/* CATLAK: kanopi kirilgan cam degil, saydam plastiktir (polikarbonat): mermi delik acar, cevresi beyazlar, delikten isinsal catlaklar yurur; tuz buz olmaz. cat[i]: gozden catlaga yon ve boy (radyan) */
+export const catU = { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) };
+export const CATLAK = `uniform vec4 cat[4]; float ch(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+vec2 catlak(vec3 yer){ vec3 d=normalize(yer-vec3(0.,.885,-4.03)); vec2 o=vec2(0.); for(int i=0;i<4;i++){ vec4 k=cat[i]; vec3 e=normalize(k.xyz+vec3(1e-5)), t1=normalize(cross(e,vec3(.02,1.,.03))), t2=cross(e,t1); vec2 q=vec2(dot(d,t1),dot(d,t2))/max(k.w,.001); float px=length(fwidth(q)), r=length(q); if(k.w<.01||dot(d,e)<.3||r>1.2) continue; float I=float(i)*7.3, a=atan(q.y,q.x); vec2 v=vec2(0.);
+  for(int j=0;j<2;j++){ float N=j==0?13.:9., J=I+float(j)*31., A=(a/6.28318+.5)*N+float(j)*.37, kd=mod(floor(A),N), h=ch(vec2(kd,J)), g=ch(vec2(kd+19.,J)), dl=j==0?.20+.70*h*h*h:.16+.20*h, b=j==0?0.:.07+.12*g, t=r*(12.+6.*g)+h*3., f=floor(t);
+    float kir=(mix(ch(vec2(f+kd*7.,J+5.)),ch(vec2(f+1.+kd*7.,J+5.)),fract(t))-.5)*.030, u=abs((fract(A)-.5-(g-.5)*.62)*6.28318*r/N+kir*smoothstep(0.,.25,r)), s0=clamp(1.-r/dl,0.,1.), w0=.0050*s0+.0005, w=w0+px*.75;
+    float c=(1.-smoothstep(w*.25,w,u))*min(1.,w0/w*1.5)*step(j==0?.12:.42,h)*smoothstep(b-.005,b+.02,r)*step(.0001,s0); v+=c*vec2((.30+.70*ch(vec2(kd+3.,J+9.)))*1.15,.55); }
+  float dk=.036+.010*sin(a*3.+I)+.008*sin(a*7.+I*2.)+.005*sin(a*13.), ic=smoothstep(dk-px,dk+px,r), bz=exp(-pow((r-dk)/.040,2.))*.85*(.45+.55*ch(floor(q*70.)))+exp(-r*9.)*.20, hl=(1.-smoothstep(0.,.004+px,abs(r-(.095+.012*sin(a*4.+I)+.01*sin(a*9.)))))*step(.55,ch(vec2(floor((a/6.28318+.5)*11.),I)))*.35;
+  o+=(v+vec2(hl*.6+bz,hl*.4+bz*.85))*ic; } return min(o,vec2(1.2,.92)); }`;
 export function camIcMal(az, U) {
-  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: U, vertexShader: "varying vec3 vP, vG, vN; void main(){ vP=position; vG=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz; vN=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `varying vec3 vP, vG, vN; uniform vec3 gun; float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...U, cat: catU }, vertexShader: "varying vec3 vP, vG, vN; void main(){ vP=position; vG=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz; vN=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader: `varying vec3 vP, vG, vN; uniform vec3 gun; ${CATLAK} float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       void main(){ vec3 d=normalize(vP-vG); float c=dot(d,gun), var=smoothstep(-.12,.12,gun.y); float f=pow(1.-abs(dot(normalize(vN),d)),3.); float p=max(c,0.), g=pow(p,900.)*.30+pow(p,70.)*.06+pow(p,9.)*.018; float s=0.;
       ${az ? "" : `vec2 q=vec2(atan(vP.x,vP.y-.62)*.45,vP.z), gc=vec2(dFdx(c),dFdy(c)); gc/=max(length(gc),1e-7); float px=length(fwidth(q));
       for(int i=0;i<3;i++){ float b=i==0?26.:i==1?15.:9.; vec2 r=q*b+float(i)*7.3, k=floor(r), e=fract(r)-.5; float h=h21(k), a=h*3.1416, h2=h21(k+17.7); vec2 n=vec2(-sin(a),cos(a)), t=vec2(cos(a),sin(a)); e+=(vec2(h2,fract(h2*7.))-.5)*.3; float u=dot(e,n)+.10*dot(e,t)*dot(e,t)*(h2-.5); vec2 gu=vec2(dFdx(u),dFdy(u)); gu/=max(length(gu),1e-7); float w=max(.00028*b,px*b*.75); s+=smoothstep(w,0.,abs(u))*smoothstep(.27,.10,abs(dot(e,t)))*pow(abs(dot(gu,gc)),30.)*min(1.,.0005*b/w)*step(h2,.75); }`}
-      vec3 isik=vec3(1.,.95,.84)*(g+s*pow(p,7.)*.42)*var; vec3 gok=vec3(.62,.74,.86)*f*.10; gl_FragColor=vec4(isik+gok, f*.07+.01); }` });
+      vec3 isik=vec3(1.,.95,.84)*(g+s*pow(p,7.)*.42)*var; vec3 gok=vec3(.62,.74,.86)*f*.10; vec2 ct=catlak(vP); /* catlak gunese bakinca parlar */ gl_FragColor=vec4(isik+gok+vec3(.66,.72,.78)*ct.x*(.05+.95*var)*(.62+1.1*pow(p,4.)), max(f*.07+.01,ct.y)); }` });
 }
 const YES = "#7dff9a", kis = (x, a, b) => x < a ? a : x > b ? b : x, R = 180 / Math.PI, KT = 1.943844, FT = 3.28084;
-const tuval = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }), t = new THREE.CanvasTexture(c)   /* islemcide cizilen tuval: ekran kartina kopyasi 15 ms yerine 1 ms */; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return { c, g, t, w, h }; };
-export async function kokpitKur({ az }) {
-  const yukle = (ad) => new Promise((ok, h) => resimAl("veri/f16/" + ad, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = az ? 2 : 8; ok(t); }, h));
-  const bas = await binOku("f16_ic.bin"), grup = new THREE.Group(), hare = [], dok = {}, lamba = {}, parca = { gazkolu: [], kol: [] };
-  await Promise.all([...new Set(bas.filter((g) => g.d && !g.ad.startsWith("ekran")).map((g) => g.d))].map(async (d) => { dok[d] = await yukle(d === "ic" ? (az ? "ic_k.webp" : "ic.webp") : "ic_" + d + ".webp"); }));
-  /* isik kapanmasi (alfa kanali) yalniz ortam isigina uygulanir; gunes golgeyle gelir */
+export const tuval = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }), t = new THREE.CanvasTexture(c)   /* islemcide cizilen tuval: ekran kartina kopyasi 15 ms yerine 1 ms */; t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return { c, g, t, w, h }; };
+/* ---- ORTAK PARCALAR: F-16, F-4 ve Typhoon kokpiti ayni HUD'u, ayni ekran cizimlerini ve ayni malzemeyi kullanir ---- */
+export function malKur(az, dok = {}) {
   const mal = {}, malzeme = (d, c, kl) => { const k = d + c + (kl ? "k" : ""); if (mal[k]) return mal[k]; const m = mal[k] = new THREE.MeshStandardMaterial({ map: d ? dok[d] : null, vertexColors: true, roughness: .62, metalness: .04, side: c ? THREE.DoubleSide : THREE.FrontSide, envMapIntensity: 1.7 }); if (d) m.alphaTest = .4;
     m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOP = position;"); s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\n" + PUTUR).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - .17 + .36 * asin1, .28, .95);").replace("#include <color_fragment>", "diffuseColor.rgb *= vColor.rgb; diffuseColor.rgb = pow(diffuseColor.rgb, vec3(.66)) * .9 + .022;" + (kl ? " diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(.33))), diffuseColor.rgb, .28) * vec3(.62,.66,.60);" : "") + (az ? " float asin1 = .5 * n3(vOP * 21.) + .5 * n3(vOP * 57.); diffuseColor.rgb *= .91 + .18 * asin1;" : " float asin1 = .4 * n3(vOP * 17.) + .35 * n3(vOP * 47.) + .25 * n3(vOP * 119.), ptr = n3(vOP * 430.), pk = clamp(1.15 - length(fwidth(vOP)) * 300., 0., 1.); diffuseColor.rgb *= .90 + .20 * asin1 + (.30 * ptr - .15) * pk;")).replace("#include <aomap_fragment>", "reflectedLight.indirectDiffuse *= .12 + .88 * vColor.a; reflectedLight.indirectSpecular *= vColor.a * vColor.a * .5; reflectedLight.directDiffuse *= .35 + .65 * vColor.a;"); }; m.customProgramCacheKey = () => "kokpit" + (kl ? 1 : 0); return m; };
-  const HB = Math.round(kis(innerHeight * Math.min(devicePixelRatio || 1, 2) * .5, 320, 900));   /* camin ekrandaki boyuna yakin: yazi keskin kalir */
-  const E = { mfd1: tuval(512, 512), mfd2: tuval(512, 512), ded: tuval(384, 128), pfd: tuval(256, 80), rwr: tuval(256, 256), alt: tuval(256, 256), hud: tuval(HB, HB) }, goz = { value: new THREE.Vector3(...GOZ) }, HX = .15, HY0 = -.262, HY1 = .055;
-  E.hud.t.generateMipmaps = false; E.hud.t.minFilter = THREE.LinearFilter;
-  const hudM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { t: { value: E.hud.t }, goz }, vertexShader: "varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `varying vec3 vP; uniform sampler2D t; uniform vec3 goz; void main(){ vec3 d=vP-goz; vec2 a=vec2(d.x,d.y)/max(-d.z,.05); vec2 u=vec2(a.x/${(2 * HX).toFixed(3)}+.5,(a.y-(${HY0}))/${(HY1 - HY0).toFixed(3)}); vec4 c=texture2D(t,u); vec2 e=vec2(.0042,.0); float ha=max(max(texture2D(t,u+e).a,texture2D(t,u-e).a),max(texture2D(t,u+e.yx).a,texture2D(t,u-e.yx).a)); float al=max(min(1.,c.a*1.1)*.92, ha*.5); gl_FragColor=vec4(vec3(.10,1.,.32)*c.a*c.g+vec3(.002,.012,.006), al*(1.-.03)+.03); }` });
-  for (const g of bas) {
-    let m;
-    if (g.ad.startsWith("ekran_")) { const k = g.ad.slice(6), P = g.geo.attributes.position, U = g.geo.attributes.uv; g.geo.computeBoundingBox(); const b = g.geo.boundingBox; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) - b.min.x) / (b.max.x - b.min.x), (P.getY(i) - b.min.y) / (b.max.y - b.min.y));
-      m = k === "hud" ? hudM : new THREE.MeshStandardMaterial({ color: 0x050607, roughness: .22, emissive: 0xffffff, emissiveMap: E[k].t, emissiveIntensity: k === "alt" ? .16 : 1.05, envMapIntensity: .35, side: THREE.DoubleSide }); }
-    else if (g.ad.startsWith("lamba_")) m = lamba[g.ad.slice(6)] = new THREE.MeshStandardMaterial({ map: dok.ic, color: 0x3c3c3c /* sonuk lamba koyu durur, yaninca parlar */, emissive: 0xffffff, emissiveMap: dok.ic, emissiveIntensity: 0, roughness: .5, side: THREE.DoubleSide });
-    else if (g.ad === "hudcam") m = camMal({ color: 0x2a4a38, opacity: .025, specularIntensity: .10 }); else if (g.s) m = camMal({ color: 0x8fa89c, opacity: .06, specularIntensity: .5 });
-    else m = malzeme(g.d, g.c || g.ad.startsWith("serit") ? 1 : 0, g.ad === "koltuk");
-    if (g.ad === "serit_aoa") { m = m.clone(); m.map = m.map.clone(); m.onBeforeCompile = mal[Object.keys(mal)[0]].onBeforeCompile; g.serit = m.map; }
-    const n = new THREE.Mesh(g.geo, m); n.matrixAutoUpdate = false; n.castShadow = !g.s && !g.ad.startsWith("ekran_hud"); n.receiveShadow = !g.s; n.renderOrder = g.ad === "ekran_hud" ? 6 : g.s ? 5 : 0; n.name = g.ad || g.d; grup.add(n); if (g.z.length) hare.push([n, g.z]); if (parca[g.ad]) parca[g.ad].push(n);
-  }
-  { const n = new THREE.Mesh(kapakKur(), malzeme("", 1)); n.name = "esik"; n.matrixAutoUpdate = false; n.castShadow = n.receiveShadow = true; grup.add(n); }
-  const D = {};
-  function guncelle(d) { Object.assign(D, d); for (const [n, z] of hare) { zincir(z, D, n.matrix); n.matrixWorldNeedsUpdate = true; } }
-
+  return { mal, malzeme };
+}
+export function hudMalKur(doku, goz, HX, HY0, HY1) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { t: { value: doku }, goz, par: HUD_PAR, koyu: HUD_KOYU }, vertexShader: "varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    fragmentShader: `varying vec3 vP; uniform sampler2D t; uniform vec3 goz; uniform float par; uniform float koyu; void main(){ vec3 d=vP-goz; vec2 a=vec2(d.x,d.y)/max(-d.z,.05); vec2 u=vec2(a.x/${(2 * HX).toFixed(3)}+.5,(a.y-(${HY0}))/${(HY1 - HY0).toFixed(3)}); vec4 c=texture2D(t,u); vec2 e=vec2(.0042,.0); float ha=max(max(texture2D(t,u+e).a,texture2D(t,u-e).a),max(texture2D(t,u+e.yx).a,texture2D(t,u-e.yx).a)); float al=max(min(1.,c.a*1.1)*.92, ha*.5); gl_FragColor=vec4(vec3(.10,1.,.32)*c.a*c.g*min(par,1.)+vec3(.002,.012,.006), 1.-(1.-al)*(1.-max(.03,koyu))); }` });
+}
+export function tusBulKur(TUS) {
+  function tusBul(k, y, pay = 0) { let en = null, ee = 1e9; for (const t of TUS) { const d = [t[1] - k.x, t[2] - k.y, t[3] - k.z], s = d[0] * y.x + d[1] * y.y + d[2] * y.z; if (s < .1) continue; const uz = Math.sqrt(Math.max(0, d[0] * d[0] + d[1] * d[1] + d[2] * d[2] - s * s)), r = t[4] + (t[5] ? s * pay : 0); if (uz > r) continue; const e = uz / r + (t[5] ? 0 : .35); if (e < ee) { ee = e; en = t; } } return en; }
+  return tusBul;
+}
+export function ekranKur({ az, E, HX, HY0, HY1 }) {
   /* ---- ekran cizimleri ---- */
   const yz = (g, s, x, y, b, hiza, renk) => { g.font = `600 ${b}px "Consolas","Roboto Mono",monospace`; g.textAlign = hiza || "center"; g.textBaseline = "middle"; if (renk) g.fillStyle = renk; g.fillText(s, x, y); };
   /* arkasindaki cizgiler silinerek yazilir: yatista ufuk ve yunuslama cizgileri rakamin icinden gecmesin */
@@ -82,8 +81,8 @@ export async function kokpitKur({ az }) {
     g.restore();
     /* hiz (sol) ve irtifa (sag) seridi */
     const oy = h * .36, sol = w * (az ? .20 : .285), sag = w * (az ? .775 : .648), bir = 2.35 * S, kt = Math.max(0, o.kt), ft = o.ft; g.save(); g.beginPath(); g.rect(0, h * .17, w, h * .38); g.clip();
-    for (let k = Math.floor((kt - 90) / 10) * 10; k <= kt + 90; k += 10) { if (k < 0) continue; const y = oy - (k - kt) * bir, m = k % 50 === 0; if (Math.abs(y - oy) < 34 * S && m) { cz(() => { g.moveTo(sol, y); g.lineTo(sol + 18 * S, y); }); continue; } cz(() => { g.moveTo(sol, y); g.lineTo(sol + (m ? 18 : 10) * S, y); }); if (m && !az && Math.abs(y - oy) > 86 * S) yzs(g, k / 10, sol - 10 * S, y, B, "right"); }
-    for (let k = Math.floor((ft - 900) / 100) * 100; k <= ft + 900; k += 100) { if (k < -200) continue; const y = oy - (k - ft) * bir * .1, m = k % 500 === 0; cz(() => { g.moveTo(sag, y); g.lineTo(sag - (m ? 18 : 10) * S, y); }); if (k % 1000 === 0 && !az && Math.abs(y - oy) > 86 * S) yzs(g, (k / 1000).toFixed(1).replace(".", ","), sag + 10 * S, y, B, "left"); }
+    for (let k = Math.floor((kt - 90) / 10) * 10; k <= kt + 90; k += 10) { if (k < 0) continue; const y = oy - (k - kt) * bir, m = k % 50 === 0; if (Math.abs(y - oy) < 34 * S && m) { cz(() => { g.moveTo(sol, y); g.lineTo(sol + 18 * S, y); }); continue; } cz(() => { g.moveTo(sol, y); g.lineTo(sol + (m ? 18 : 10) * S, y); }); if (m && !az && !o.metrik && Math.abs(y - oy) > 86 * S) yzs(g, k / 10, sol - 10 * S, y, B, "right"); }
+    for (let k = Math.floor((ft - 900) / 100) * 100; k <= ft + 900; k += 100) { if (k < -200) continue; const y = oy - (k - ft) * bir * .1, m = k % 500 === 0; cz(() => { g.moveTo(sag, y); g.lineTo(sag - (m ? 18 : 10) * S, y); }); if (k % 1000 === 0 && !az && !o.metrik && Math.abs(y - oy) > 86 * S) yzs(g, (k / 1000).toFixed(1).replace(".", ","), sag + 10 * S, y, B, "left"); }
     g.restore(); const yk = (az ? 40.3 : 47) * S, kutu = (x, y, w1, s, b) => { g.clearRect(x, y - yk, w1, 2 * yk); g.strokeRect(x, y - yk, w1, 2 * yk); yz(g, s, x + w1 / 2, y + 1 * S, b); }; if (az) { kutu(sol - 180 * S, oy, 170 * S, Math.round(kt), B * 1.1); kutu(sag + 6 * S, oy, 218 * S, Math.round(ft / 10) * 10, B * .92); } else { kutu(sol - 197 * S, oy, 187 * S, Math.round(kt), B * 1.22); const s = (Math.round(ft / 10) * 10).toLocaleString("tr-TR"); kutu(sag + 8 * S, oy, 284 * S, s, B * (s.length > 5 ? .95 : 1.12)); }
     /* yon seridi */
     const yy = h * (az ? .905 : o.takim ? .045 : .715), yb = 13 * S, yk0 = !az && o.takim ? .362 : .33, yB = B * (az ? .92 : KU); g.save(); g.beginPath(); { g.rect(w * yk0, yy - 50 * S, w * (1 - 2 * yk0), 145 * S); } g.clip(); for (let k = Math.floor((o.yon - 16) / 5) * 5; k <= o.yon + 16; k += 5) { const x = cx + (k - o.yon) * yb, m = k % 10 === 0; cz(() => { g.moveTo(x, yy); g.lineTo(x, yy + (m ? 15 : 8) * S); }); if (m && Math.abs(x - cx) < w * (.5 - yk0) - yB * .56) yzs(g, String(((k + 360) % 360) / 10 | 0).padStart(2, "0"), x, yy + 50 * S, yB); } g.restore(); cz(() => { g.moveTo(cx, yy - 3 * S); g.lineTo(cx, yy - 20 * S); });
@@ -107,7 +106,17 @@ export async function kokpitKur({ az }) {
   }
   const kose = (g, L, c) => { g.fillStyle = c; L.forEach(([s, x, y, h]) => { yz(g, s, x, y, 21, h); }); };
   /* sol ekran: radar (yatay: yon ±60 derece, dikey: uzaklik) */
+  /* normal bakis: dusmanin yeri, uzakligi, menzil. Yazi 1080p'de en az 12 piksel (tuvalde 48). Ayrinti G ve Y bakisinda */
+  function radarSade(o) {
+    const { g, w, h, t } = E.mfd1, m = 20, U = 84, A = 92, H = h - U - A, W = w - 2 * m, k = !!o.hedef && o.hedef.kilit > 0; g.fillStyle = "#020504"; g.fillRect(0, 0, w, h);
+    yz(g, "RADAR", m + 26, 46, 50, "left", "#9fd6e8"); yz(g, o.menzil + " km", w - m - 72, 46, 50, "right", "#9fd6e8");
+    g.fillStyle = "#06151b"; g.fillRect(m, U, W, H); g.strokeStyle = "#1d5a70"; g.lineWidth = 5; g.beginPath(); g.moveTo(w / 2, U); g.lineTo(w / 2, U + H); g.moveTo(m, U + H / 2); g.lineTo(m + W, U + H / 2); g.stroke();
+    const tx = w / 2 + Math.sin(o.zaman * 1.7) * W / 2; g.strokeStyle = "#2f9fc8"; g.lineWidth = 6; g.beginPath(); g.moveTo(tx, U + H); g.lineTo(tx, U + H - 34); g.stroke();
+    if (o.hedef && o.hedef.b[2] > 0) { const a = Math.atan2(o.hedef.b[0], o.hedef.b[2]) * R, x = w / 2 + a / 60 * W / 2, y = U + H - o.uzak / 1000 / o.menzil * H; if (Math.abs(a) < 60 && y > U) { g.save(); g.beginPath(); g.rect(m, U, W, H); g.clip(); g.fillStyle = g.strokeStyle = k ? "#ffd84a" : "#fff"; g.lineWidth = 8; g.fillRect(x - 17, y - 17, 34, 34); const p = o.hedef.bakis / R; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(p) * 56, y - Math.cos(p) * 56); g.stroke(); if (k) { g.beginPath(); g.arc(x, y, 38, 0, 7); g.stroke(); } g.restore(); } }
+    yz(g, o.hedef ? (o.uzak / 1000).toFixed(1).replace(".", ",") + " km" : "HEDEF YOK", w / 2, h - 42, 66, "center", k ? "#ffd84a" : "#fff"); t.needsUpdate = true;
+  }
   function radarCiz(o) {
+    if (!o.detay) return radarSade(o);
     const { g, w, h, t } = E.mfd1; g.fillStyle = "#020504"; g.fillRect(0, 0, w, h); g.strokeStyle = "#3fd0ff"; g.lineWidth = 2; const m = 58, W = w - 2 * m, H = h - 2 * m;
     kose(g, [["RADAR", w * .5, 18], ["TARA", w * .24, 18], [o.hedef && o.hedef.kilit > 0 ? "KİLİT" : "", w * .77, 18], [o.menzil + "", 26, h * .30], ["±6", 24, h * .52], ["km", 26, h * .355], ["HAVA", w * .5, h - 16]], "#d8f4ff");
     g.strokeStyle = "#1f6f8c"; g.beginPath(); for (let i = 1; i < 4; i++) { g.moveTo(m, m + H * i / 4); g.lineTo(m + 10, m + H * i / 4); g.moveTo(m + W, m + H * i / 4); g.lineTo(m + W - 10, m + H * i / 4); g.moveTo(m + W * i / 4, m + H); g.lineTo(m + W * i / 4, m + H - 10); } g.stroke(); g.strokeStyle = "#3fd0ff"; g.strokeRect(m, m, W, H);
@@ -121,13 +130,13 @@ export async function kokpitKur({ az }) {
   function motorSade(o) {
     const { g, w, h, t } = E.mfd2, T = o.tb, iv = o.ivme * KT, ar = iv > .6 ? 1 : iv < -.6 ? -1 : 0, rn = ar > 0 ? "#37c76a" : ar < 0 ? "#f0a030" : "#3b5662"; g.fillStyle = "#020504"; g.fillRect(0, 0, w, h);
     /* ust bant: ok + hizdaki degisim */
-    g.fillStyle = rn; g.fillRect(20, 20, w - 40, 112); g.fillStyle = "#04110a"; if (ar) { g.beginPath(); const y = 76, k = 34 * ar; g.moveTo(84, y - k); g.lineTo(84 + 40, y + k * .8); g.lineTo(84 - 40, y + k * .8); g.closePath(); g.fill(); } yz(g, ar ? (ar > 0 ? "+" : "−") + Math.abs(iv).toFixed(0) + " kt/sn" : "HIZ SABİT", ar ? 306 : w / 2, 80, 62, "center", ar ? "#04110a" : "#e6f4fa");
+    g.fillStyle = rn; g.fillRect(20, 20, w - 40, 112); g.fillStyle = "#04110a"; if (ar) { g.beginPath(); const y = 76, k = 34 * ar; g.moveTo(84, y - k); g.lineTo(84 + 40, y + k * .8); g.lineTo(84 - 40, y + k * .8); g.closePath(); g.fill(); } yz(g, !ar ? "HIZ SABİT" : o.metrik ? (ar > 0 ? "HIZLANIYOR" : "YAVAŞLIYOR") : (ar > 0 ? "+" : "−") + Math.abs(iv).toFixed(0) + " kt/sn", ar ? 306 : w / 2, 80, ar && o.metrik ? 52 : 62, "center", ar ? "#04110a" : "#e6f4fa");
     /* devir */
     const x = 166, y = 316, r = 122, a0 = Math.PI * .75, a1 = Math.PI * 2.25, ac = (q) => a0 + (a1 - a0) * kis(q, 0, 1), cl = T.devir >= 104 ? "#ff6a50" : "#ffffff"; g.lineCap = "butt"; g.lineWidth = 26; g.strokeStyle = "#17323c"; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); g.strokeStyle = "#c33426"; g.beginPath(); g.arc(x, y, r, ac(104 / 110), a1); g.stroke(); g.strokeStyle = T.a > .02 ? "#ff8b2e" : "#46d37a"; g.beginPath(); g.arc(x, y, r, a0, ac(T.devir / 110)); g.stroke();
-    yz(g, Math.round(T.devir), x, y - 2, 104, "center", cl); yz(g, "DEVİR %", x, y + 82, 38, "center", "#9fd6e8");
+    yz(g, Math.round(T.devir), x, y - 2, 104, "center", cl); yz(g, "DEVİR %", x, y + 88, 48, "center", "#9fd6e8");
     /* itki sutunu: ust besinci art yakici, cizgi gaz kolunun yeri */
     const gx = 410, g0 = 164, gH = 250, gy = (q) => g0 + gH * (1 - q), it = kis(o.itkiOran, 0, 1); g.fillStyle = "#17323c"; g.fillRect(gx - 38, g0, 76, gH); g.fillStyle = "#4a2008"; g.fillRect(gx - 38, g0, 76, gH * .2); g.fillStyle = T.a > .02 ? "#ff8b2e" : "#46d37a"; g.fillRect(gx - 38, gy(it), 76, gH * it); g.fillStyle = "#fff"; g.fillRect(gx - 54, gy(o.gaz) - 5, 108, 10);
-    yz(g, "İTKİ", gx, g0 + gH + 30, 38, "center", "#9fd6e8"); yz(g, Math.round(o.itkiKN) + " kN", gx, g0 + gH + 70, 42, "center", "#fff"); if (o.frenAc > .03) yz(g, "FREN AÇIK", x, 484, 42, "center", "#ffc36b"); t.needsUpdate = true;
+    yz(g, "İTKİ", gx, g0 + gH + 30, 48, "center", "#9fd6e8"); yz(g, Math.round(o.itkiKN) + " kN", gx, g0 + gH + 76, 48, "center", "#fff"); if (o.frenAc > .03) yz(g, "FREN AÇIK", x, 484, 48, "center", "#ffc36b"); t.needsUpdate = true;
   }
   /* sag ekran: MOTOR sayfasi (oyun karari: gercek ucakta bu degerler yuvarlak gostergelerdedir, onlar da calisir) */
   function motorCiz(o) {
@@ -144,14 +153,43 @@ export async function kokpitKur({ az }) {
   }
   function kucukCiz(o) {
     saatCiz(o.ft);
-    { const { g, w, h, t } = E.ded; g.fillStyle = "#010301"; g.fillRect(0, 0, w, h); const c = "#b9e65a"; o.ded.forEach((s, i) => yz(g, s, 92, 24 + i * 40, 30, "left", c)); t.needsUpdate = true; }
+    { const { g, w, h, t } = E.ded; g.fillStyle = "#010301"; g.fillRect(0, 0, w, h); const c = "#b9e65a"; if (o.detay) o.ded.forEach((s, i) => yz(g, s, 92, 24 + i * 40, 30, "left", c)); else { const s = o.ded[0].trim(), i = s.lastIndexOf(" ", s.length - 4), A = i > 0 ? [s.slice(0, i).trim(), s.slice(i + 1)] : [s, o.ded[1]]; yz(g, A[0], 236, 34, 50, "center", c); yz(g, A[1], 236, 94, 54, "center", c); } t.needsUpdate = true; }
     { const { g, w, h, t } = E.pfd; g.fillStyle = "#010301"; g.fillRect(0, 0, w, h); yz(g, "YAKIT " + Math.round(o.yakit) + " KG", w / 2, 26, 27, "center", "#b9e65a"); yz(g, o.dk > 99 ? "" : Math.floor(o.dk) + " DK", w / 2, 58, 26, "center", "#b9e65a"); t.needsUpdate = true; }
     { const { g, w, h, t } = E.rwr; g.fillStyle = "#010301"; g.fillRect(0, 0, w, h); g.strokeStyle = "#2f8f4a"; g.lineWidth = 2.5; for (const r of [34, 74, 112]) { g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(128, 116); g.lineTo(128, 140); g.moveTo(116, 128); g.lineTo(140, 128); g.stroke(); if (o.hedef) { const a = Math.atan2(o.hedef.b[0], o.hedef.b[2]), r = o.uzak < 3000 ? 52 : 92; yz(g, "16", 128 + Math.sin(a) * r, 128 - Math.cos(a) * r, 34, "center", "#7dff9a"); } if (o.gelen && o.zaman % .4 < .26) { const a = Math.atan2(o.gelen[0], o.gelen[2]), x = 128 + Math.sin(a) * 62, y = 128 - Math.cos(a) * 62; g.strokeStyle = "#ff5a3c"; g.beginPath(); g.arc(x, y, 22, 0, 7); g.stroke(); yz(g, "M", x, y, 34, "center", "#ff5a3c"); } t.needsUpdate = true; }
   }
+  return { hudCiz, radarCiz, motorCiz, kucukCiz };
+}
+export async function kokpitKur({ az }) {
+  const yukle = (ad) => new Promise((ok, h) => resimAl("veri/f16/" + ad, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = az ? 2 : 8; ok(t); }, h));
+  const bas = await binOku("f16_ic.bin"), grup = new THREE.Group(), hare = [], dok = {}, lamba = {}, parca = { gazkolu: [], kol: [] };
+  await Promise.all([...new Set(bas.filter((g) => g.d && !g.ad.startsWith("ekran")).map((g) => g.d))].map(async (d) => { dok[d] = await yukle(d === "ic" ? (az ? "ic_k.webp" : "ic.webp") : "ic_" + d + ".webp"); }));
+  /* isik kapanmasi (alfa kanali) yalniz ortam isigina uygulanir; gunes golgeyle gelir */
+  const { mal, malzeme } = malKur(az, dok);
+  const HB = Math.round(kis(innerHeight * Math.min(devicePixelRatio || 1, 2) * .5, 320, 900));   /* camin ekrandaki boyuna yakin: yazi keskin kalir */
+  const E = { mfd1: tuval(512, 512), mfd2: tuval(512, 512), ded: tuval(384, 128), pfd: tuval(256, 80), rwr: tuval(256, 256), alt: tuval(256, 256), hud: tuval(HB, HB) }, goz = { value: new THREE.Vector3(...GOZ) }, HX = .15, HY0 = -.262, HY1 = .055;
+  E.hud.t.generateMipmaps = false; E.hud.t.minFilter = THREE.LinearFilter;
+  const hudM = hudMalKur(E.hud.t, goz, HX, HY0, HY1);
+  /* goz 4 cm yukselince cam da yukselir: camin ve iki direginin y > 0,745 bolumu 1,34 kat uzar, tabani oynamaz (ayar) */
+  for (const g of bas) if (g.ad === "ekran_hud" || g.ad === "hudcam" || !g.ad) { const P = g.geo.attributes.position; let n = 0; for (let i = 0; i < P.count; i++) { const y = P.getY(i), z = P.getZ(i); if (y > .745 && y < .9 && Math.abs(P.getX(i)) < .095 && z > -4.73 && z < -4.51) { P.setY(i, .745 + (y - .745) * 1.34); n++; } } if (n) g.geo.computeBoundingSphere(); }
+  for (const g of bas) { if (window.YUKLE) await window.YUKLE.nefes();
+    let m;
+    if (g.ad.startsWith("ekran_")) { const k = g.ad.slice(6), P = g.geo.attributes.position, U = g.geo.attributes.uv; g.geo.computeBoundingBox(); const b = g.geo.boundingBox; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) - b.min.x) / (b.max.x - b.min.x), (P.getY(i) - b.min.y) / (b.max.y - b.min.y));
+      m = k === "hud" ? hudM : new THREE.MeshStandardMaterial({ color: 0x050607, roughness: .22, emissive: 0xffffff, emissiveMap: E[k].t, emissiveIntensity: k === "alt" ? .16 : 1.05, envMapIntensity: .35, side: THREE.DoubleSide }); }
+    else if (g.ad.startsWith("lamba_")) m = lamba[g.ad.slice(6)] = new THREE.MeshStandardMaterial({ map: dok.ic, color: 0x3c3c3c /* sonuk lamba koyu durur, yaninca parlar */, emissive: 0xffffff, emissiveMap: dok.ic, emissiveIntensity: 0, roughness: .5, side: THREE.DoubleSide });
+    else if (g.ad === "hudcam") m = camMal({ color: 0x2a4a38, opacity: .025, specularIntensity: .10 }); else if (g.s) m = camMal({ color: 0x8fa89c, opacity: .06, specularIntensity: .5 });
+    else m = malzeme(g.d, g.c || g.ad.startsWith("serit") ? 1 : 0, g.ad === "koltuk");
+    if (g.ad === "serit_aoa") { m = m.clone(); m.map = m.map.clone(); m.onBeforeCompile = mal[Object.keys(mal)[0]].onBeforeCompile; g.serit = m.map; }
+    const n = new THREE.Mesh(g.geo, m); n.matrixAutoUpdate = false; n.castShadow = !g.s && !g.ad.startsWith("ekran_hud"); n.receiveShadow = !g.s; n.renderOrder = g.ad === "ekran_hud" ? 6 : g.s ? 5 : 0; n.name = g.ad || g.d; grup.add(n); if (g.z.length) hare.push([n, g.z]); if (parca[g.ad]) parca[g.ad].push(n);
+  }
+  { const n = new THREE.Mesh(kapakKur(), malzeme("", 1)); n.name = "esik"; n.matrixAutoUpdate = false; n.castShadow = n.receiveShadow = true; grup.add(n); }
+  const D = {};
+  function guncelle(d) { Object.assign(D, d); for (const [n, z] of hare) { zincir(z, D, n.matrix); n.matrixWorldNeedsUpdate = true; } }
+
+  const { hudCiz, radarCiz, motorCiz, kucukCiz } = ekranKur({ az, E, HX, HY0, HY1 });
   /* DOKUNULAN TUSLAR ve GOSTERGE ADLARI: [ad, x, y, z, yaricap (m), is]. Yerler modelden olculdu (kokpit eksenleri, m). is yoksa yalniz ad gosterilir. */
   const TUS = [["Tekerlek kolu", -.267, .309, -4.658, .042, "teker"], ["İniş farı", -.328, .275, -4.61, .02, "far"], ["Kornayı sustur", -.366, .271, -4.615, .013, "sustur"], ["Hava freni", -.421, .242, -4.576, .018, "fren"], ["Motoru çalıştır (JFS)", -.431, .155, -4.372, .02, "jfs"], ["Uyarıyı söndür", -.197, .655, -4.659, .018, "uyari"], ["Radar menzili", -.156, .481, -4.754, .07, "menzil"], ["Motor sayfası", .158, .481, -4.754, .07, "sayfa"],
     ["Hız saati", -.042, .448, -4.723, .03], ["Yükseklik saati", .042, .448, -4.723, .03], ["Yapay ufuk", 0, .357, -4.70, .038], ["Hücum açısı", -.062, .364, -4.695, .022], ["Tırmanma hızı", .062, .364, -4.695, .022], ["Pusula", 0, .292, -4.637, .034], ["Yakıt", .054, .284, -4.626, .032], ["Yağ basıncı", .249, .527, -4.755, .014], ["Lüle açıklığı", .254, .493, -4.739, .019], ["Motor devri", .258, .447, -4.717, .024], ["Türbin sıcaklığı", .273, .396, -4.693, .024], ["Toplam yakıt", .351, .348, -4.701, .028], ["Yakıt ekranı", .309, .293, -4.644, .03], ["Hidrolik basıncı", .396, .29, -4.63, .024], ["Radar uyarısı", -.14, .59, -4.77, .036], ["Bilgi ekranı", .13, .66, -4.66, .04], ["Yedek ufuk", .115, .597, -4.70, .025]];
   /* isin (kokpit ekseninde kalkis ve yon) hangi tusa degiyor: once is yapanlar, sonra en yakini. pay: parmak icin acisal genisleme */
-  function tusBul(k, y, pay = 0) { let en = null, ee = 1e9; for (const t of TUS) { const d = [t[1] - k.x, t[2] - k.y, t[3] - k.z], s = d[0] * y.x + d[1] * y.y + d[2] * y.z; if (s < .1) continue; const uz = Math.sqrt(Math.max(0, d[0] * d[0] + d[1] * d[1] + d[2] * d[2] - s * s)), r = t[4] + (t[5] ? s * pay : 0); if (uz > r) continue; const e = uz / r + (t[5] ? 0 : .35); if (e < ee) { ee = e; en = t; } } return en; }
+  const tusBul = tusBulKur(TUS);
   return { TUS, tusBul, grup, guncelle, hudCiz, radarCiz, motorCiz, kucukCiz, lamba, goz, E, D, serit: bas.filter((g) => g.serit).map((g) => g.serit) };
 }

@@ -1,0 +1,18 @@
+GÖKKUBBE · uçak dosyalarının künyesi (26.12.2026)
+Hepsi GNU GPL sürüm 2 altında (lisans metni: dunya/GPL-2.0.txt). Biçim ve boya GÖKKUBBE için 25-26 Aralık 2026'da değiştirildi. Üretme betikleri: uret/3_govde.py, uret/3_f16.py, uret/typhoon_tablo.py.
+
+veri/f4_dis.bin(.gz) · veri/ucaklar/f4_u.bin(.gz)
+  Asıl model: McDonnell F-4 Phantom II, Emmanuel Baranger; FlightGear FGAddon, GPL v2 (pakette COPYING).
+  Değişen: parçalar sadeleşti, lüle, ışık ve koltuk eklendi, ön teker 6 cm indirildi, pilot ve füzeler aşağıdaki F-16 modelinden alındı.
+veri/ucaklar/f4_boya.jpg · f4_boya_k.jpg · f4_orm.jpg · f4_orm_k.jpg
+  Bizim boyamız: üç tonlu orman deseni bu oyun için üretildi. Asıl modelin dokuları, birlik ve ülke işaretleri kullanılmadı.
+veri/typhoon_dis.bin(.gz) · veri/ucaklar/typhoon_u.bin(.gz) · typhoon.js
+  Asıl model: Eurofighter Typhoon, Maverick Alex; uçuş dosyası Detlef Faber; eklemeler AlMurSi, Algernon; FlightGear FGAddon, GPL v2 (README: "released under the terms of the GPLv2").
+  Değişen: 0,985 kat ölçek (kanat açıklığı 10,95 metreye yaklaştı), sadeleşme, lüle, askı ve pilot.
+veri/ucaklar/typhoon_boya.jpg · typhoon_boya_k.jpg · typhoon_orm.jpg · typhoon_orm_k.jpg
+  Bizim boyamız. İspanya ve İtalya boyaları dahil asıl dokular kullanılmadı.
+veri/ucaklar/f16_u.bin(.gz)
+  Asıl model: FlightGear F-16 (GPL-2.0 veya sonrası), dunya/lisans.html'deki künye geçerli. Uzaktan görünen hafif gövde.
+veri/f16/boya_g.jpg · boya_g_k.jpg
+  Bizim gösteri boyamız; zemini aynı FlightGear F-16'nın panel çizgileri (GPL-2.0 veya sonrası). Hiçbir gösteri ekibinin düzeni, adı ya da amblemi değildir. Dikey kuyruktaki Türk bayrağı asıl dokudan kalmıştır.
+f4.js: NASA TM-2003-212145 ve NASA CR-2144 (kamuya açık raporlar).

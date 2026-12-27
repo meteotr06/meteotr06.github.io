@@ -70,6 +70,7 @@
       if (k.gcas) { k.uyari = 1; k.uy = null; k.uySay = 0; }
       else if (k.uySay <= 0) { k.uy = k.uy || [1e4, 1e4, 1e4]; if (uzak) { k.uy = null; k.uySay = 0.5; k.uyari = 0; } else { k.uyi = ((k.uyi || 0) + 1) % 3; k.uy[k.uyi] = tahmin(u, d, A.uyariSn * (k.uyi + 1) / 3, c.yer, k.sonKol); k.uySay = kis((Math.min(k.uy[0], k.uy[1], k.uy[2]) - sinir) / (6 * d.V), 0.1, 0.3); k.uyari = k.uy[0] < sinir ? 1 : k.uy[1] < sinir ? 2 / 3 : k.uy[2] < sinir ? 1 / 3 : 0; if (k.uyari && k.har && harEn() >= sinir) k.uyari = 0; } }
     }
+    o.vek = undefined;   /* hucum siniri yalniz hareket surerken kalkar */
     if (k.gcas) { k.har = null; var pc = o.pitch; r = kurtar(u, d, k.kurG); o.pitch = !kolay && Math.abs(d.mu) < 60 * R ? Math.max(r.pitch, pc) : r.pitch;   /* pilot daha sert cekiyorsa onunki gecer */
       var kY = kopruSinir(u, d.V, c.ust); if (kY !== null && d.gama > kY - 0.06 && Math.abs(d.mu) < 75 * R && (u.poz[1] - c.yer(u.poz[0], u.poz[2]) > 14 || d.gama > 0)) o.pitch = Math.min(o.pitch, kol(u, { yat: d.mu, yuk: d.yuk }, 0, tut(d, d.mu, kis((kY - 0.01 - d.gama) * 1.5, -0.35, 0.35))).pitch);   /* ustte kopru: icine yukselme, altindan gec */
       o.roll = r.roll; o.yaw = 0; if (kolay) { o.gaz = d.V < 170 ? 1 : d.V > 290 ? 0.1 : o.gaz; } k.gama = d.gama; return o; }
@@ -82,7 +83,7 @@
       k.kolOnce = Math.min(k.kolOnce, guc); if (guc > k.kolOnce + 0.25 || (Math.abs(d.yat) < 4 * R && Math.abs(d.gama) < 1.5 * R)) { k.pars = false; k.gama = Math.abs(d.gama) < 0.05 ? 0 : d.gama; }
       else { var gy = Math.abs(d.yat) > 60 * R; r = kol(u, d, 0, gy ? kis(d.yuk, 0, 1) : kis(Math.cos(d.gama) - d.V * d.gama * 1.1 / G, -0.8, Math.min(A.kurtarG, d.nEn))); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; return o; }
     }
-    if (!kolay) {
+    if (!kolay && !o.nis3) {
       /* KALKIS YARDIMI (oyun karari): yere 300 m'den yakinken yatis 55 dereceye (teker yere degecek kadar alcakta 10, 25 m'de 50) yumusakca yaslanir: sinira yaklastikca donme hizi azalir, gecildiyse yavasca geri gelir. Yalniz kola dokunur, ucagin fizigine degil */
       k.yard = Math.max(0, (k.yard || 0) - dt); if (kalkis && !(k.iptalT > 0)) { var hb0 = u.poz[1] - c.yer(u.poz[0], u.poz[2]) - 2.4, hk = kis((400 - hb0) / 100, 0, 1) * (u.takim ? 1 : kis((45 - k.kalkT) / 5, 0, 1)), yn = d.yat < 0 ? -1 : 1, tv = kis((kis(10 + 1.8 * hb0, 10, 55) * R - Math.abs(d.yat)) * 0.9, -0.35, 1); if (hk > 0 && o.roll * yn > tv) { if (o.roll * yn > 0.2) k.yard = 0.7; o.roll += (yn * tv - o.roll) * hk; } if (hb0 < 25 && u.ias > 75 && u.v[1] < 0.5) o.pitch = Math.max(o.pitch, kis(0.1 - 0.15 * u.v[1], 0, 0.6)); }   /* teker kesildikten hemen sonra burun yere itilmez */
       return o; }
@@ -93,8 +94,14 @@
       r = kol(u, d, yk, Math.min(Math.hypot(Ls, Ly) / G, d.nEn, A.gEn)); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; k.gama = d.gama; k.takipte = true; if (!c.gazBas) o.gaz = d.V < Tk.vh + kis((Tk.m - 380) * 0.09, -25, 60) ? 1 : 0.1; return o;   /* hizi dusmana uydurur: yanindan gecip one dusmez */
     } k.takipte = false;
     /* --- NISAN UCUSU: o.nis3 dunyada istenen yon --- */
-    if (o.nis3 && o.nisYat) { o.pitch = 0; o.roll = o.nisYat; o.yaw = 0; k.nI = null; k.gama = d.gama; k.sonNis = true; return o; }   /* A/D: yatisi tus verir, birakinca nisan surer */
-    if (o.nis3 && kok.NISAN) { o.dt = dt; r = kok.NISAN.uc(k, u, d, o.nis3, o, { boy: u.poz[1] - c.yer(u.poz[0], u.poz[2]) }, kol); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; k.gama = d.gama; k.sonNis = true; return o; } k.nI = null;
+    if (o.nis3 && o.nisYat && !o.sabit) { o.pitch = 0; o.roll = o.nisYat; o.yaw = 0; k.nI = null; k.gama = d.gama; k.sonNis = true; return o; }   /* A/D: yatisi tus verir, birakinca nisan surer */
+    if (o.nis3 && kok.NISAN) { o.dt = dt; var n3 = o.nis3;
+      /* YUMUSAK TABAN (Kolay, fare nisani): nisan suya ya da yere bakarken ucak dalabilecegi kadar dalar, 33 m'yi hedefler (yavasken 10 m kadar altina sarkar); nisan yerinde kalir. 2.1: koruma payindan biraz genis tepki suresi, 34: 3,5 g ile duzelme (oyun karari) */
+      if (o.sabit && kolay && !u.takim) { var bA = u.poz[1] - Math.max(c.yer(u.poz[0], u.poz[2]), c.yer(u.poz[0] + u.v[0] * 1.5, u.poz[2] + u.v[2] * 1.5)), dA = bA - 33, qA = d.V * d.V / 68, pA = d.V * 2.1, aA = dA > 0 ? -(Math.sqrt(pA * pA + 4 * qA * dA) - pA) / (2 * qA) : kis(-dA / (1.5 * d.V), 0, 0.1), eA = Math.asin(kis(n3[1], -1, 1)), hA = Math.hypot(n3[0], n3[2]);
+        if (bA < 600 && eA < aA) { var iA = hA > 0.05 ? n3 : F.dondur(u.q, [0, 0, -1]), lA = Math.hypot(iA[0], iA[2]) || 1; n3 = [iA[0] / lA * Math.cos(aA), Math.sin(aA), iA[2] / lA * Math.cos(aA)]; } }
+      /* alcak gorev: nisan tabanin altini ya da kopru altinda tavanin ustunu gosterse de ucak oraya gitmez; yon aynen izlenir */
+      if (c.taban) { var b3 = u.poz[1] - c.yer(u.poz[0], u.poz[2]), a3 = kis((c.taban - b3) / (1.2 * d.V), -0.5, 0.12), u3 = c.tavan ? kis((c.tavan - b3) / (1.5 * d.V), -0.12, 0.5) : 1.5, e3 = Math.asin(kis(n3[1], -1, 1)), h3 = Math.hypot(n3[0], n3[2]); if (e3 < a3 || e3 > u3) { var y3 = kis(e3, a3, Math.max(a3, u3)), i3 = h3 > 0.05 ? n3 : F.dondur(u.q, [0, 0, -1]), l3 = Math.hypot(i3[0], i3[2]) || 1; n3 = [i3[0] / l3 * Math.cos(y3), Math.sin(y3), i3[2] / l3 * Math.cos(y3)]; } }
+      k.hizAz = false; var cs = { boy: u.poz[1] - c.yer(u.poz[0], u.poz[2]) }; r = o.sabit ? kok.NISAN.sur(k, u, d, n3, o, cs, o.sert) : kok.NISAN.uc(k, u, d, n3, o, cs, kol); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; k.gama = d.gama; k.sonNis = true; return o; } k.nI = null;
     /* --- KOLAY ucus --- */
     var tr = o.tusR || 0, tp = o.tusP || 0, w = kis(1.7 * nx, -0.6, 0.6), sert = Math.max(gec(Math.abs(nx), 0.3, 0.5), Math.abs(tr) * Math.max(c.sertDon || 0, gec(tp, 0.3, 1))), ys = Math.min(k.enYat || 9, A.yatis + (A.yatisSert - A.yatis) * sert, ny < -0.002 ? 9 : Math.acos(1 / Math.max(1.1, 0.88 * Math.min(A.gEn, d.nEn)))),   /* yatis, irtifayi tutabilecegi kadar: g siniri yetmiyorsa daha az yatar */
        yatT = kis(tr * ys + Math.atan(d.V * w / G), -ys, ys), gd, tk = u.takimOran > 0.5;

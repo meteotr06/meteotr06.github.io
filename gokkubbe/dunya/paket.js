@@ -3,8 +3,9 @@ const sakla = new Map();
 const iste = async (yol) => { const r = await fetch(yol); if (!r.ok) throw new Error(yol + " " + r.status); return r.arrayBuffer(); };
 const ac = async (b) => { const u = new Uint8Array(b, 0, 2); return u[0] === 31 && u[1] === 139 ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b; };   /* sunucu kendisi acip verdiyse oldugu gibi */
 export const acar = typeof DecompressionStream === "function";
-/* ayni dosya iki kez istenirse (iki ucak) bir kez iner */
-export function getir(ad) { if (!sakla.has(ad)) sakla.set(ad, acar ? iste("veri/" + ad + ".gz").then(ac) : iste("veri/" + ad)); return sakla.get(ad); }
+/* ayni dosya iki kez istenirse (iki ucak) bir kez iner. Icerigi ayni olan iki ad da (f16_dis.bin ile f16_dis_k.bin) bir kez: surum.json'daki ozetler karsilastirilir */
+const tekAd = (ad) => { const k = ad.replace(/\.bin$/, "_k.bin"); try { return OZET["veri/" + k + ".gz"] && OZET["veri/" + k + ".gz"] === OZET["veri/" + ad + ".gz"] ? k : ad; } catch (e) { return ad; } };
+export function getir(ad) { ad = tekAd(ad); if (!sakla.has(ad)) sakla.set(ad, acar ? iste("veri/" + ad + ".gz").then(ac) : iste("veri/" + ad)); return sakla.get(ad); }
 export const unut = () => sakla.clear();
 
 /* bina.paket -> bina.bin ile ayni bayt dizisi */

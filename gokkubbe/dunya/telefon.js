@@ -1,7 +1,12 @@
 /* TELEFON: tam ekran ve yan tutus, "yan cevir" ekrani, titresim ve oyunun kendi hiz olcumu.
    Olcum hicbir yere gonderilmez, yalniz duraklatma ekraninda yazar. Ev agindan (http) acilinca tarayicinin vermedigi seyler: ekrani uyanik tutma, telefonu egerek ucma, servis iscisi; oyun hicbirini istemez.
+   1.0: oynarken yukleme (yukle.js), goruntu kademesi (kalite.js) ve kayit dosyasi (kayit.js) buradan baglanir; her cizilen karenin sonunda (hizAdim) is alirlar.
    iPhone'da sayfaya tam ekran ve titresim yoktur: Safari'de Paylas > Ana Ekrana Ekle ile acilirsa adres cubugu gorunmez. Titresim sureleri oyun karari. */
+import { bagla as yukleBagla } from "./yukle.js"; import { bagla as kaliteBagla } from "./kalite.js"; import { bagla as kayitBagla } from "./kayit.js";
 export function telefonKur({ D, DOK, ara, sus }) {
+  yukleBagla(D, DOK); kaliteBagla(D, DOK); kayitBagla(D);
+  /* ---- arka plana gecince: ucus molaya alinir, ses susar. dunya.js bunu visibilitychange ile yapar; telefonda sekme dondurulurken yalniz bu iki olay gelebilir. Geri gelince mola ekrani durur, oyun kendiliginden baslamaz ---- */
+  for (const o of ["pagehide", "freeze"]) (o === "freeze" ? document : window).addEventListener(o, () => { if (D.u && !D.u.kaza && !(D.G0 && D.G0.bitti) && !D.mola && D.molaAc) D.molaAc(); sus(); });
   const $ = (q) => document.querySelector(q), B = document.body, kok = document.documentElement, dokunur = ara.has("dokun") || (DOK && matchMedia("(pointer:coarse)").matches && !navigator.webdriver), oku = (a) => { try { return localStorage.getItem(a); } catch (e) { return null; } }, yaz = (a, d) => { try { localStorage.setItem(a, d); } catch (e) {} };
   /* ---- tam ekran: oyunu baslatan dokunusla acilir, telefon kendiliginden yan doner (Android). Geri hareketiyle cikilir ---- */
   const istek = kok.requestFullscreen || kok.webkitRequestFullscreen, tamMi = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -21,7 +26,7 @@ export function telefonKur({ D, DOK, ara, sus }) {
   }
   /* ---- hiz olcumu: dakika dakika. Isinan telefon yavaslar: ilk ve son dakikanin farkindan gorulur ---- */
   const H = D.hiz = { dk: [], t: 0, n: 0, top: 0, kare: 0, en: 0, uzun: 0, atla: true };
-  function hizAdim(sn, ucusta, oran) { if (!ucusta || document.hidden || sn > 5) { H.atla = true; return; } if (H.atla) { H.atla = false; return; } H.t += sn; H.n++; H.top += sn; H.kare++; if (sn > H.en) H.en = sn; if (sn > .1) H.uzun++; if (H.t >= 60) { H.dk.push([+(H.n / H.t).toFixed(1), +oran.toFixed(2)]); H.t = H.n = 0; } }
+  function hizAdim(sn, ucusta, oran) { if (oran !== undefined) { window.KALITE.olc(sn, ucusta, oran); window.KALITE.adim(); window.YUKLE.adim(sn); } if (!ucusta || document.hidden || sn > 5) { H.atla = true; return; } if (H.atla) { H.atla = false; return; } H.t += sn; H.n++; H.top += sn; H.kare++; if (sn > H.en) H.en = sn; if (sn > .1) H.uzun++; if (H.t >= 60) { H.dk.push([+(H.n / H.t).toFixed(1), +oran.toFixed(2)]); H.t = H.n = 0; } }
   const s1 = (x) => x.toFixed(2).replace(".", ",");
   function ozet(oran) { const L = H.dk, a = []; if (H.top > 3) a.push(`Kare hızı ${Math.round(H.kare / H.top)} · en uzun takılma ${s1(H.en)} saniye${H.uzun > 1 ? ` (${H.uzun} kez)` : ""}`); if (L.length > 1) a.push(`1. dakika ${Math.round(L[0][0])}, ${L.length}. dakika ${Math.round(L[L.length - 1][0])} kare`); a.push(`Yükleme ${s1((D.olcum.yukleme || 0) / 1000)} saniye · görüntü %${Math.round(oran * 100)}`); let g = ""; try { const c = D.R.getContext(), k = c.getExtension("WEBGL_debug_renderer_info"); g = k ? String(c.getParameter(k.UNMASKED_RENDERER_WEBGL)).replace(/^ANGLE \([^,]*, |\)$/g, "").replace(/ ?(\(0x| Direct3D|, ?OpenGL|, D3D).*$/, "").trim().slice(0, 40) : ""; } catch (e) {} if (g) a.push(g); return a; }
   const ozetYaz = (oran) => { const e = $("#molaHiz"); e.replaceChildren(...(DOK || ara.has("olc") ? ozet(oran) : []).map((x) => { const p = document.createElement("div"); p.textContent = x; return p; })); };
