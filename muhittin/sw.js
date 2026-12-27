@@ -1,5 +1,5 @@
 // Uygulama şifreli pakette durur (paket.enc). Anahtar yalnız bu cihazda; yoksa kilit sayfası açılır.
-const SURUM = 'c59240a90ded', KASA = 'muhittin-kilit-' + SURUM; let dosya = null;
+const SURUM = 'd294dd9afc65', KASA = 'muhittin-kilit-' + SURUM; let dosya = null;
 const anahtar = () => new Promise((t) => { const q = indexedDB.open('muhittin-kilit', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onerror = () => t(null); q.onsuccess = () => { const d = q.result, s = d.transaction('k').objectStore('k').get('a'); s.onsuccess = () => { d.close(); t(s.result || null); }; s.onerror = () => { d.close(); t(null); }; }; });
 const paket = async () => { const c = await caches.open(KASA), v = await c.match('paket.enc'); if (v) return v; const r = await fetch('paket.enc?' + SURUM, { cache: 'reload' }); if (r.ok) await c.put('paket.enc', r.clone()); return r; };
 async function coz() {
