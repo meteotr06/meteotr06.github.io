@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a09"><title>Fifty Words: For teachers</title><link rel="icon" href="simge.png"><style>
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff) format("woff");font-style:italic;font-display:swap}
+:root{--koyu:#0b0a09;--krem:#ece4d2;--soluk:#b3a992;--cizgi:rgba(236,228,210,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0a09;color:var(--krem);font:20px/1.5 "Kelime Serif",Georgia,"Times New Roman",serif}
+main{max-width:660px;margin:auto;padding:20px 22px 64px}
+.geri{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 10px;border:1px solid var(--cizgi);border-radius:2px;color:var(--krem);text-decoration:none}
+.geri svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:42px;line-height:1.1;margin:30px 0 14px;text-wrap:balance}
+h2{font-size:25px;line-height:1.25;margin:36px 0 8px;padding-top:18px;border-top:1px solid var(--cizgi)}
+p+p{margin-top:10px}a{color:var(--krem);text-underline-offset:3px}ol,ul{padding-left:24px}li{margin-top:8px}li::marker{color:var(--soluk)}
+button,.dugme{display:inline-block;cursor:pointer;font:700 19px/1.25 "Kelime Serif",Georgia,serif;min-height:50px;padding:12px 20px 13px;border:1px solid var(--krem);border-radius:2px;background:var(--krem);color:#1c1611;text-decoration:none}
+button.ince,.dugme.ince{background:none;color:var(--krem);border-color:var(--cizgi)}
+button:hover,.dugme:hover,.geri:hover{border-color:var(--krem)}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+summary{cursor:pointer;padding:10px 0}small,.kucuk{font-size:18px;color:var(--soluk)}ol+p{margin-top:12px}
+.sec{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0 18px}select{font:19px "Kelime Serif",Georgia,serif;min-height:50px;padding:0 14px;border-radius:2px;border:1px solid var(--cizgi);background:var(--koyu);color:var(--krem);max-width:100%}
+.kagit{background:#fff;color:#1c1c1c;padding:26px 26px 30px;margin-top:16px;font:17px/1.45 "Kelime Serif",Georgia,serif;overflow-x:auto}
+.kagit h3{font-size:24px;line-height:1.25}.kagit h4{font-size:18px;margin:18px 0 6px}.kagit table{border-collapse:collapse;width:100%;min-width:480px}.kagit th,.kagit td{border:1.2px solid #777;padding:7px 9px;text-align:left;vertical-align:top}.kagit th{background:#eee}.kagit td:first-child{font-weight:700;width:22%}.kagit .bosluklu td{height:44px}
+.kagit .kutu{border:1.2px solid #777;padding:9px 12px;font-weight:700;line-height:1.7}.kagit ol{padding-left:22px}.kagit li{margin-top:9px}.kagit li::marker{color:#1c1c1c}.kagit .ciz{border-bottom:1.2px solid #777;height:34px}.kagit .b{display:inline-block;min-width:96px;border-bottom:1.6px solid #333}
+@media(max-width:600px){.kagit table{min-width:0;font-size:15px}.kagit th,.kagit td{padding:6px;overflow-wrap:break-word}}@media print{@page{size:A4;margin:14mm}body{background:#fff}main{max-width:none;padding:0}main>*:not(.kagit){display:none!important}.kagit{box-shadow:none;padding:0;margin:0;border-radius:0;overflow:visible}.kagit+.kagit{break-before:page}}</style></head><body><main><a class="geri" href="index.html"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Back to the game</a>
+<h1>For teachers</h1>
+<p>Fifty Words is a short game. Students read a word in a sentence and choose the right meaning. Words are A2–B1. The game needs no account, shows no ads and works on the class board, so students do not need their phones.</p>
+<h2>How to play in one lesson</h2>
+<ol><li><b>The letter.</b> Open the game on the board. Read the letter together and ask the class about the red words. Does anyone know them?</li>
+<li><b>Looking for words.</b> Go to the metro. Students take turns and tap the words on the things they see. When the answers appear, students first talk to a partner, and then they raise their hands.</li>
+<li><b>The end.</b> Give out the worksheet below. At the end, ask some students to read their sentences.</li></ol>
+<h2>Worksheet</h2>
+<p>Choose a letter. The worksheet has 8 words from that letter, and the answers are on the second page.</p>
+<div class="sec"><select id="tur" aria-label="Letter"></select><button class="ince" id="yeni">Other words</button><button id="yazdir">Print</button></div>
+<div class="kagit" id="k1"></div><div class="kagit" id="k2"></div>
+</main><script src="havuz.js"></script><script>
+const $=q=>document.querySelector(q), kar=L=>{L=[...L];for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
+$("#tur").innerHTML=HAVUZ.map((_,i)=>`<option value="${i}">Letter ${i+1}</option>`).join("");
+function kur(){ const K=kar(HAVUZ[+$("#tur").value].kelime).slice(0,8),C=K.slice(0,6);
+  $("#k1").innerHTML=`<h3>Fifty Words: worksheet</h3><p class="kutu">${kar(K).map(w=>w.k.toLowerCase()).join(" · ")}</p><h4>1. Read the meaning. Write the correct word from the box.</h4><table class="bosluklu"><tr><th>Meaning</th><th>Word</th></tr>${K.map(w=>`<tr><td>${w.a}</td><td></td></tr>`).join("")}</table>
+   <h4>2. Complete the sentences with words from the box. There are ${K.length-C.length} extra words.</h4><ol>${kar(C).map(w=>`<li>${w.c.replace(/<b>.*?<\/b>/,'<span class="b">&nbsp;</span>')}</li>`).join("")}</ol>
+   <h4>3. Choose one of the words and write your own sentence.</h4><div class="ciz"></div><div class="ciz"></div>`;
+  $("#k2").innerHTML=`<h3>Answers</h3><table><tr><th>Word</th><th>Meaning</th><th>Example sentence</th></tr>${K.map(w=>`<tr><td>${w.k.toLowerCase()}</td><td>${w.a}</td><td>${w.c}</td></tr>`).join("")}</table>` }
+$("#tur").onchange=kur;$("#yeni").onclick=kur;$("#yazdir").onclick=()=>print();kur();
+</script></body></html>

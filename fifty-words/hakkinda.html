@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a09"><title>Fifty Words: About</title><link rel="icon" href="simge.png"><style>
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_duz.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_kalin.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Kelime Serif";src:url(varlik/yazi_egik.woff) format("woff");font-style:italic;font-display:swap}
+:root{--koyu:#0b0a09;--krem:#ece4d2;--soluk:#b3a992;--cizgi:rgba(236,228,210,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0a09;color:var(--krem);font:20px/1.5 "Kelime Serif",Georgia,"Times New Roman",serif}
+main{max-width:660px;margin:auto;padding:20px 22px 64px}
+.geri{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 10px;border:1px solid var(--cizgi);border-radius:2px;color:var(--krem);text-decoration:none}
+.geri svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:42px;line-height:1.1;margin:30px 0 14px;text-wrap:balance}
+h2{font-size:25px;line-height:1.25;margin:36px 0 8px;padding-top:18px;border-top:1px solid var(--cizgi)}
+p+p{margin-top:10px}a{color:var(--krem);text-underline-offset:3px}ol,ul{padding-left:24px}li{margin-top:8px}li::marker{color:var(--soluk)}
+button,.dugme{display:inline-block;cursor:pointer;font:700 19px/1.25 "Kelime Serif",Georgia,serif;min-height:50px;padding:12px 20px 13px;border:1px solid var(--krem);border-radius:2px;background:var(--krem);color:#1c1611;text-decoration:none}
+button.ince,.dugme.ince{background:none;color:var(--krem);border-color:var(--cizgi)}
+button:hover,.dugme:hover,.geri:hover{border-color:var(--krem)}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:3px}
+summary{cursor:pointer;padding:10px 0}small,.kucuk{font-size:18px;color:var(--soluk)}ol+p{margin-top:12px}
+details pre{white-space:pre-wrap;font:14px/1.45 Consolas,monospace;color:var(--soluk);border:1px solid var(--cizgi);padding:14px}#silS{margin-top:10px;font-weight:700}</style></head><body><main><a class="geri" href="index.html"><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg>Back to the game</a>
+<h1>Fifty Words</h1>
+<p>In this game, you look for fifty English words in real places. Your pen friend is on a train trip and writes to you, but you do not know some of the words. You find them in the metro, at school, in the street, on the bus and at home.</p>
+<p>There are two letters and 50 words. For each word, you can read a simple meaning, an example sentence and a note about how to use it.</p>
+<p>This game is a student project. Artificial intelligence helped to make it.</p>
+<h2>For teachers</h2>
+<p>There is a page about how to play in class, with a worksheet that you can print.</p>
+<p><a class="dugme ince" href="ogretmen.html">Open the teacher page</a></p>
+<h2>Your privacy</h2>
+<p>The game does not ask for your name, your school or your email, and it does not collect any information about you. There are no ads and no cookies. The words you find stay only in the browser on this device.</p>
+<h2>Your saved game</h2>
+<p>If you clear your browser history, you will lose your saved game too.</p>
+<p><button class="ince" id="sil">Delete my saved game</button></p><p id="silS" role="status"></p>
+<h2>Good to know</h2>
+<ul><li>On a computer, you walk with the arrow keys. Press Enter to look at the nearest thing, and press 1, 2, 3 or 4 to answer a question. When you put letters in order, you can use the letter keys. Press Esc to go back.</li><li>If your device has an English voice, you can listen to the words and their meanings.</li><li>If “reduce motion” is on in your device, things move less in the game too.</li></ul>
+<h2>Sources</h2>
+<ul><li>The meanings, notes and sentences were written for this game.</li><li>Students and their movements: Microsoft Rocketbox, MIT licence.</li><li>Photos of the views and the light outside the windows: Poly Haven, CC0.</li><li>The places were made with Blender.</li><li>Font: Linux Libertine, Philipp H. Poll. Licence: <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. The game uses only some letters of the font, and the font has a new name here.</li><li>Music: “SCP-x6x (Hopes)” and “Blue Feather”, Kevin MacLeod (incompetech.com). Licence: <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a>. The songs are shorter here.</li><li>Sounds of the metro, the bus, the clock and the steps: Joseph Sardin, BigSoundBank.com, CC0. The other sounds were made for this game.</li></ul>
+<details><summary>Microsoft Rocketbox licence text</summary><pre>MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+</main><script>
+let bir=0;const b=document.getElementById("sil"),s=document.getElementById("silS");
+b.onclick=()=>{if(!bir){bir=1;b.textContent="Yes, delete it";s.textContent="You will lose all the words you found, and you cannot get them back. Are you sure?";return}
+ try{for(const a of Object.keys(localStorage))if(a.startsWith("fiftyWords"))localStorage.removeItem(a);s.textContent="Your saved game is deleted. The game will start again from the beginning.";b.hidden=true}catch(e){s.textContent="It was not deleted. Your browser settings do not let us do this."}};
+</script></body></html>
