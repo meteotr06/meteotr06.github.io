@@ -1,2 +1,2 @@
-damga=hava-durumu-20261227-184401
-kod_ozeti=54cc08d11187
+damga=hava-durumu-20261227-192706
+kod_ozeti=154f04d0e490

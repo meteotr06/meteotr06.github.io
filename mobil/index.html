@@ -278,7 +278,7 @@
   .aqi-alt { color:var(--yazi3); font-size:11px; margin-top:2px; }
 
   h2 { font-size:14px; margin:18px 0 8px; display:flex; align-items:baseline; gap:8px; }
-  h2 small { color:var(--yazi3); font-weight:400; font-size:11px; }
+  h2 small { color:var(--yazi2); font-weight:400; font-size:11px; }
 
   .saatlik { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px;
              scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
@@ -389,7 +389,7 @@
   .reklam .etiket { font-size:9px; color:var(--yazi3); letter-spacing:.5px;
                     display:block; margin-bottom:4px; text-transform:uppercase; }
 
-  .bilgi { color:var(--yazi3); font-size:12px; text-align:center; margin-top:18px; line-height:1.6; }
+  .bilgi { color:var(--yazi2); font-size:12px; text-align:center; margin-top:18px; line-height:1.6; }
   .yukleniyor { text-align:center; color:var(--yazi2); padding:30px; font-size:14px; }
   .hata { background:#d6454522; color:#ff8a8a; border-radius:12px; padding:14px;
           font-size:13px; text-align:center; }
@@ -697,7 +697,8 @@ const TUM_YERLER = [
 ];
 
 /* ---- havaya göre arka plan (temanın üstüne "tint") ---- */
-const ACIK_TEMA = () => window.matchMedia("(prefers-color-scheme: light)").matches;
+/* Once kullanicinin secimi, sonra cihaz. Yalniz cihaza bakinca koyu telefonda acik renk secili iken zemin koyu, basliklar koyu kaliyordu (27.12.2026). */
+const ACIK_TEMA = () => { const t = document.documentElement.getAttribute("data-tema"); return t ? t === "acik" : window.matchMedia("(prefers-color-scheme: light)").matches; };
 const ZEMIN = {
   koyu: { gunes:["#123a5c","#0f1620"], gunes_gece:["#0d1b33","#0a0f18"],
           gunes_bulut:["#1a3550","#0f1620"], bulut:["#1e2a36","#0f1620"],
@@ -714,6 +715,7 @@ function geceMi(simdi, dogus, batis){
   return s < dk(dogus) || s > dk(batis);
 }
 function arkaPlanUygula(kat, gece){
+  arkaPlanUygula.son = [kat, gece];
   const pal = ZEMIN[ACIK_TEMA() ? "acik" : "koyu"];
   const anahtar = (gece && (kat==="gunes" || kat==="gunes_bulut")) ? "gunes_gece"
                 : (pal[kat] ? kat : "bulut");
@@ -1576,6 +1578,7 @@ try { new Guncelle(); } catch (e) {}
     if (renk === 'mavi')    kok.removeAttribute('data-renk'); else kok.setAttribute('data-renk', renk);
     var t = document.querySelector('meta[name="theme-color"]');
     if (t) t.setAttribute('content', getComputedStyle(kok).getPropertyValue('--arka').trim() || '#0f1620');
+    if (typeof arkaPlanUygula === 'function' && arkaPlanUygula.son) arkaPlanUygula.apply(null, arkaPlanUygula.son);   /* renk degisince zemin de hemen degisir */
   }
   uygula();
 
