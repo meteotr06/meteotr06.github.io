@@ -88,7 +88,7 @@ function ayarCiz() {
   const doldur = (k, L, y) => { $(k).replaceChildren(...(L.length ? L : [bos(y)])); $(k + '-say').textContent = L.length || ''; };
   doldur('l-kisi', Object.entries(d.kisi).map(([a, n]) => satir(`${a[0].toLocaleUpperCase('tr') + a.slice(1)} · 0${n.slice(2)}`, yenile((k) => delete k.kisi[a]))), '“Annemin numarası 5…” diye söyle.'); doldur('l-not', d.not.map((n, i) => satir(n.y, yenile((k) => k.not.splice(i, 1)))), '“Not al …” diye söyle.'); doldur('l-ders', Object.entries(d.ders).map(([a, b]) => satir(`${a} → ${b}`, yenile((k) => delete k.ders[a]))), '“Film gecesi dersem YouTube aç” diye öğret.');
 }
-function ayar(a) { $('ayar-yuzu').hidden = $('perde').hidden = !a; $('temizle').textContent = 'Kişileri, notları ve öğrettiklerimi sil'; delete $('temizle').dataset.emin; if (a) { agiz.hazirla(); ayarCiz(); $('ayar-yuzu').scrollTop = 0; } (a ? $('tamam') : $('ayar')).focus({ preventScroll: true }); }
+function ayar(a) { $('ayar-yuzu').hidden = $('perde').hidden = !a; $('temizle').textContent = 'Kayıtlı her şeyi sil'; delete $('temizle').dataset.emin; if (a) { agiz.hazirla(); ayarCiz(); $('ayar-yuzu').scrollTop = 0; } (a ? $('tamam') : $('ayar')).focus({ preventScroll: true }); }
 $('ayar').onclick = () => ayar(true); $('tamam').onclick = $('perde').onclick = () => ayar(false); document.onkeydown = (e) => { if (e.key === 'Escape' && !$('ayar-yuzu').hidden) ayar(false); };
 addEventListener('muhittin-ayar', uygula); window.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (!$('ayar-yuzu').hidden) ayarCiz(); });
 $('a-ses').onchange = (e) => { if (!e.target.checked) agiz.sus(); ayarKoy('ses', e.target.checked); }; for (const k of ['titre', 'hareket']) $('a-' + k).onchange = (e) => ayarKoy(k, e.target.checked);
