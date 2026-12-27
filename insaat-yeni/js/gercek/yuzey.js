@@ -32,8 +32,8 @@ const HGL = `precision highp sampler3D; uniform sampler3D hacT; uniform highp sa
     n=nb>0.?n*inversesqrt(nb):-az; if(dot(n,cameraPosition-p)<0.) n=-n; vec3 m=vec3(dot(n,ax),dot(n,ay),min(dot(n,az),-.12)); vec2 eg=-m.xy/m.z; eg*=min(1.,4./max(length(eg),1e-4)); /* yüzeyin eğimi: yan örnek, yüzeyin orada olması gereken derinlikle karşılaştırılır */
     vec3 q=(uzM*vec4(p+n*uzK.z*sqrt(1.-min(m.z*m.z,1.)),1.)).xyz; if(q.x<0.||q.x>1.||q.y<0.||q.y>1.||q.z<0.||q.z>1.) return yk; q.z-=uzK.w;
     vec3 yc=c.xyz/c.w, yb=min(yc,1.-yc)*uzY.xyz; float w=smoothstep(.3,1.8,min(yb.x,min(yb.y,yb.z))), don=6.2831*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), top=0., say=0.;
-    for(int i=0;i<8;i++){ float r=sqrt((float(i)+.5)/8.)*.36, t=don+float(i)*2.39996; vec2 o=vec2(cos(t),sin(t))*r; float d=texture2D(uzT,q.xy+o*uzE.xy).r; if(d<q.z+dot(eg,o)/uzE.z&&(w<.999||d<uzE.w)){ top+=d; say+=1.; } }
-    if(say<.5) return mix(1.,yk,w); if(say>7.5&&(w<.001||w>.999)) return 0.;
+    for(int i=0;i<8;i++){ if(float(i)>=max(4.,uzK.y*.5)) break; float r=sqrt((float(i)+.5)/max(4.,min(8.,uzK.y*.5)))*.36, t=don+float(i)*2.39996; vec2 o=vec2(cos(t),sin(t))*r; float d=texture2D(uzT,q.xy+o*uzE.xy).r; if(d<q.z+dot(eg,o)/uzE.z&&(w<.999||d<uzE.w)){ top+=d; say+=1.; } }
+    if(say<.5) return mix(1.,yk,w); if(say>max(4.,min(8.,uzK.y*.5))-.5&&(w<.001||w>.999)) return 0.;
     float ac=clamp((q.z-top/say)*uzE.z*.0088,uzY.w,.36), a=0., b=0., s=0.; if(tkG<.5) ac=uzY.w; for(int i=0;i<16;i++){ if(float(i)>=uzK.y) break; float r=sqrt((float(i)+.5)/uzK.y)*ac, t=don+float(i)*2.39996; vec2 o=vec2(cos(t),sin(t))*r; float d=texture2D(uzT,q.xy+o*uzE.xy).r; s+=1.; if(d<q.z+dot(eg,o)/uzE.z){ a+=1.; b+=step(d,uzE.w); } }
     return mix(1.-a/s,min(yk,1.-b/s),w); }`;
 const HAVA_GL = `if(hvI>0.||hvK>0.){ vec3 hvn=inverseTransformDirection(normal,viewMatrix); float yuk=clamp(hvn.y,0.,1.); if(hvI>0.){ float w=hvI*mix(.45,1.,yuk); material.diffuseColor*=mix(1.,.66,w); material.roughness=mix(material.roughness,max(.16,material.roughness*.42),w*mix(.55,1.,yuk)); }

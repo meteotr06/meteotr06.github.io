@@ -1,6 +1,6 @@
 import * as T from '../../lib/three.module.min.js';
 import { HAVA } from '../../veri/hava.js';
-import { HAVU, YAG } from './yuzey.js';
+import { HAVU, YAG, hacimli } from './yuzey.js';
 import { ortak } from '../malzeme.js';
 import { ruzgarYonu } from './yasam.js';
 import { zar } from '../hesap.js';
@@ -16,6 +16,12 @@ export function yagis(kar, n) {
     fragmentShader: kar ? 'varying vec2 u; varying float a; void main(){ float d=dot(u,u); if(d>1.) discard; gl_FragColor=vec4(vec3(.44,.455,.475),a*smoothstep(1.,.25,d)); }' : 'varying vec2 u; varying float a; void main(){ gl_FragColor=vec4(vec3(.42,.44,.47),clamp(a,0.,1.)*max(0.,1.-u.x*u.x)*smoothstep(1.,.3,abs(u.y))); /* ince üçgende u.x kenarın dışına taşar: eksi pay siyah nokta yapıyordu */ }' });
   const ag = new T.Mesh(g, m); ag.frustumCulled = false; ag.renderOrder = 40; return ag;
 }
+const MIL = [['kepce', [1.49, 1.67, -.92], [-.12, .83, 0], .54, 52, 104], ...['kamyon', 'kamyon2'].flatMap(k => [.78, -.10].map(z => [k, [4.45, 1.90, z], [-.31, .88, 0], .60, 80, 88]))];
+function silecekler(s) {
+  const m = hacimli(new T.MeshStandardMaterial({ color: '#141518', roughness: .55 })), kutu = (a, b, c, y, x) => new T.BoxGeometry(a, b, c).translate(x, y, 0);
+  return MIL.map(([ad, yer, yk, boy, yat, sup]) => { const g = new T.Group(), y = new T.Vector3(...yk).normalize(), x = new T.Vector3(y.y, -y.x, 0), z = new T.Vector3(0, 0, 1), kol = new T.Group(); for (const q of [kutu(.014, boy * .62, .016, boy * .31, .030), kutu(.022, boy * .70, .011, boy * .65, .014), kutu(.034, .05, .05, 0, .014)]) kol.add(new T.Mesh(q, m)); g.add(kol); g.matrixAutoUpdate = false; g.matrix.makeBasis(x, y, z).setPosition(...yer); s[ad].ust.add(g); return { kol, yat: yat * Math.PI / 180, sup: sup * Math.PI / 180 }; });
+}
+export const silme = (t, kar) => { const T0 = kar ? 3.4 : 1.7, f = t % T0 / 1.5; return f >= 1 ? 0 : .5 - .5 * Math.cos(2 * Math.PI * f); };
 export class HavaGor {
   constructor(s, ad, { hafif = false } = {}) { this.s = s; this.gun0 = s.gun.intensity; this.gr0 = s.gun.color.clone(); this.or0 = s.sc.environmentIntensity; this.rz0 = ortak.ruzgar.value; this.yag0 = YAG.yag.value; this.hafif = hafif; this.kur(ad); }
   kur(ad) {
@@ -26,5 +32,5 @@ export class HavaGor {
     if (H.yagis) { const kar = H.yagis === 'kar', y = this.y = yagis(kar, Math.round((kar ? 6000 : 6500) * (this.hafif ? .4 : 1))), v = kar ? .55 : 1.5; y.material.uniforms.hiz.value.set(ruzgarYonu[0] * v * H.ruzgar, kar ? -1.15 : -8.2, ruzgarYonu[1] * v * H.ruzgar); s.sc.add(y); }
     if (s.par) { s.par.tozK = H.toz; s.par.ruz = H.ruzgar > 1.2 ? [ruzgarYonu[0] * 1.1 * (H.ruzgar - .8), ruzgarYonu[1] * 1.1 * (H.ruzgar - .8)] : null; }
   }
-  adim(t) { this.s.gok.material.uniforms.za.value = t; if (this.y) { const u = this.y.material.uniforms; u.za.value = t % 3600; u.px.value = 1.5 * Math.tan(this.s.kam.fov * Math.PI / 360) / (this.s.yuks || 720); } }
+  adim(t) { if (this.y && !this.sil) this.sil = silecekler(this.s); if (this.sil) { const k = this.y ? silme(t, this.H.yagis === 'kar') : 0; for (const q of this.sil) q.kol.rotation.x = q.yat - q.sup * k; } this.s.gok.material.uniforms.za.value = t; if (this.y) { const u = this.y.material.uniforms; u.za.value = t % 3600; u.px.value = 1.5 * Math.tan(this.s.kam.fov * Math.PI / 360) / (this.s.yuks || 720); } }
 }
