@@ -7,13 +7,14 @@
   /* KUMANDA EKIBI nisani Gercek ucusta da acinca bu satir "" yapilir, ayarlardaki uyari kalkar */
   var NISAN_GERCEK = "";
   /* KUMANDA EKIBI W ve S'yi pistte, egitimde ve gercek ucusta da gaza baglarsa bu satir true yapilir: butun tus yazilari birlikte duzelir */
-  var W_HER = false;
+  var tekDuz = function () { try { return !!window.DUNYA.tekDuz(); } catch (e) { return false; } };
 
   /* ---- tuslar ---- */
   function klv() { try { return window.DUNYA.KL.kum === "klavye"; } catch (e) { return false; } }
+  function ok(y) { return y ? "↑" : "↓"; }
   function tus(ne, d) {
-    if (ne && klv() && !(d && d.dok)) { var kt = { fare: "Oklar", ates: "Boşluk", fuze: "F", sol: "←", sag: "→", yana: "← / →" }[ne]; if (kt) return kt; }
-    if (!ne) return ""; d = d || {}; if (d.dok) return ""; var ws = d.nisan || W_HER;
+    if (ne && klv() && !(d && d.dok)) { var trs = window.DUNYA.KL.ters, kt = { burunYukari: ok(!trs), burunAsagi: ok(trs), fare: "Oklar", ates: "Boşluk", fuze: "F", sol: "←", sag: "→", yana: "← / →" }[ne]; if (kt) return kt; }
+    if (!ne) return ""; d = d || {}; if (d.dok) return ""; var ws = d.nisan || tekDuz();
     switch (ne) {
       case "gaz": return ws ? "W" : "Fare tekerleği ↑"; case "yavas": return ws ? "S" : "Fare tekerleği ↓"; case "hiz": return ws ? "W / S" : "Fare tekerleği"; case "ates": return "Sol tık"; case "fuze": return "Sağ tık"; case "tuzak": return d.nisan ? "E" : "B";
       case "sert": return d.nisan ? "Q" : "A / D"; case "burunYukari": return ws ? "" : "S"; case "burunAsagi": return ws ? "" : "W"; case "sol": return "A"; case "sag": return "D"; case "yana": return "A / D";
@@ -41,7 +42,7 @@
     [/^Görüşün kararıyor/, "Dönüşü gevşet", "", I],
     /* motor, kalkis */
     [/^Gaz ver$/, "Gaz ver", "gaz", I], [/^Erken gaz/, "Motoru yeniden çalıştır", "motor", I], [/otoru çalıştır/, "Motoru çalıştır", "motor", I], [/^Motor dönüyor/, "Motor dönüyor, bekle", "", B, /(%\d+)/], [/^Motor canlanıyor/, "Motor canlanıyor, bekle", "", B, /(%\d+)/], [/motor ateşlensin/, "Gaz ver", "gaz", I], [/^Motor hazır/, "Tam gaz ver", "gaz", I],
-    [/^(Shift: hızlan, X: yavaşla|W \/ S: hızlan)/, "Hızlan ya da yavaşla", "hiz", I], [/^(Shift: hızlan|Hızlan) ·/, "Hızlan", "gaz", I, /· (.+?)(?: km\/sa)?$/], [/^S: burnu kaldır|^Parmağını (yukarı|aşağı) çek: burnu kaldır/, function (m, k) { return k[1] ? "Parmağını " + k[1] + " çek" : "Burnu kaldır"; }, "burunYukari", I],
+    [/^(Shift: hızlan, X: yavaşla|W \/ S: hızlan)/, "Hızlan ya da yavaşla", "hiz", I], [/^(Shift: hızlan|Hızlan) ·/, "Hızlan", "gaz", I, /· (.+?)(?: km\/sa)?$/], [/^(?:S|Yukarı ok|Aşağı ok|Fareyi ileri it|Fareyi geri çek): burnu kaldır|^Parmağını (yukarı|aşağı) çek: burnu kaldır/, function (m, k) { return k[1] ? "Parmağını " + k[1] + " çek" : "Burnu kaldır"; }, "burunYukari", I],
     [/ekerlekleri topla/, "Tekerlekleri topla", "teker", I], [/^Burnu hafif yukarıda/, "Burnu hafif yukarıda tut", "", I], [/önce 400 metreye/, "400 metreye tırman", "", I], [/^Yavaşça tırman/, "Yavaşça tırman", "", I], [/^Kalkış yardımı/, "Kalkış yardımı açık", "", B], [/^Kanatları düzelt/, "Kanatları düzelt", "yana", I],
     [/toparla|^Toparla/, "Uçağı toparla", "toparla", I], [/^Toparlanıyor|^Uçak toparlanıyor/, "Uçak toparlanıyor", "", B], [/T'ye bas|Toparla'ya bas/, "Uçağı toparla", "toparla", I],
     /* onarim, yer */
@@ -105,12 +106,12 @@
 
   /* ---- tus listesi: durum = "kalkis" | "ucus" | "inis" | "hepsi"; d.nisan yoksa pist ve gercek ucus tuslari ---- */
   function tuslar(durum, d) {
-    d = d || {}; var ws = d.nisan || W_HER;
+    d = d || {}; var ws = d.nisan || tekDuz();
     if (d.dok) return { baslik: "Kumanda", L: [["Yönlendir", "Solda parmağını sürükle"], ["Gaz", "Sağdaki çubuk"], ["Etrafa bak", "Sağda parmağını sürükle"], ["Yakınlaştır", "Sağa iki kez dokun, basılı tut"], ["Akrobasi", "Düğmeye dokun ya da bir yöne çek"]] };
-    if (durum === "kalkis") return { baslik: "Kalkış", L: [["Motoru çalıştır", "Z"], ["Gaz", ws ? "W" : "Fare tekerleği ↑"], ["Burnu kaldır", klv() ? "Ok tuşu" : ws ? "Fareyi geri çek" : "S"], ["Sağa, sola dön", "D, A"], ["Tekerlekleri topla", "U"]] };
+    if (durum === "kalkis") return { baslik: "Kalkış", L: [["Motoru çalıştır", "Z"], ["Gaz", ws ? "W" : "Fare tekerleği ↑"], ["Burnu kaldır", (window.DUNYA && window.DUNYA.kaldirYaz ? window.DUNYA.kaldirYaz() : "S")], ["Sağa, sola dön", "D, A"], ["Tekerlekleri topla", "U"]] };
     if (durum === "inis") return { baslik: "İniş", L: [["Yavaşla", ws ? "S" : "Fare tekerleği ↓"], ["Tekerlekleri aç", "U"], ["Yönlendir", klv() ? "Ok tuşları" : "Fare"], ["Hızlan", ws ? "W" : "Fare tekerleği ↑"], ["Yerde fren", ws ? "S" : "Fare tekerleği ↓"]] };
     var L = d.nisan ? [["Yönlendir", "Fare ya da ok tuşları"], ["Ateş", "Sol tık ya da Boşluk"], ["Füze", "Sağ tık ya da F"], ["Hızlan, yavaşla", "W, S"], ["Sert dönüş", "Q"], ["Isı tuzağı", "E"], ["Yuvarlan", "A, D"], ["Etrafa bak", "C basılı"], ["Hedefe bak", "Tab basılı"], ["Akrobasi", "R"], ["Duraklat", "Esc"]]
-      : [["Yönlendir", W_HER ? "Fare ya da ok tuşları" : "Fare ya da W, A, S, D"], ["Ateş", "Sol tık ya da Boşluk"], ["Füze", "Sağ tık ya da F"], ["Hızlan, yavaşla", ws ? "W, S" : "Fare tekerleği"], ["Isı tuzağı", "B"], ["Uçağı toparla", "T"], ["Etrafa bak", "C basılı"], ["Hedefe bak", "Tab basılı"], ["Akrobasi", "R"], ["Duraklat", "Esc"]];
+      : [["Yönlendir", ws ? "Fare ya da ok tuşları" : "Fare ya da W, A, S, D"], ["Ateş", "Sol tık ya da Boşluk"], ["Füze", "Sağ tık ya da F"], ["Hızlan, yavaşla", ws ? "W, S" : "Fare tekerleği"], ["Isı tuzağı", "B"], ["Uçağı toparla", "T"], ["Etrafa bak", "C basılı"], ["Hedefe bak", "Tab basılı"], ["Akrobasi", "R"], ["Duraklat", "Esc"]];
     /* KLAVYE LISTESI */ if (klv()) { var kl = { "Yönlendir": "Ok tuşları ya da A, D", "Ateş": "Boşluk", "Füze": "F" }; L = L.filter(function (x) { return x[0] !== "Yuvarlan"; }).map(function (x) { return [x[0], kl[x[0]] || x[1]]; }); }
     return { baslik: "Uçuş", L: L };
   }

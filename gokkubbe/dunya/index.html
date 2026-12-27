@@ -20,7 +20,7 @@ e.textContent=(en<99?"Yükleniyor · %"+en:"Şehir kuruluyor")+(a>.3?" · "+a.to
    Bu sayfanin kendisi eskiyse hicbir sey yuklenmeden bir kez yenilenir. Sayfa acikken yeni surum cikarsa yalniz menu, mola ve sonuc ekraninda "Yeni surum hazir" yazar; kendiliginden yenilenmez (K-123).
    GUNCELLE: once yalniz degisen dosyalar iner, hepsi tamamsa sayfa yenilenir; yarim kalirsa eski surum calismayi surdurur. Ayarlar ve ilerleme tarayicida kalir, dokunulmaz.
    TELEFONA YUKLEME: guvenli adreste (https) servis iscisi (sw.js) oyunu telefonda saklar, internetsiz de acilir. Guvenli olmayan adreste ve gomulu cercevede tarayici buna izin vermez: o bolum sessizce atlanir. */
-const SURUM = "78", KOK = new URL(".", document.baseURI).href, UST = new URL("..", KOK).href; let OZET = {}; const ISTENEN = new Set();
+const SURUM = "78.1", KOK = new URL(".", document.baseURI).href, UST = new URL("..", KOK).href; let OZET = {}; const ISTENEN = new Set();
 window.DAMGA = (u) => { if (typeof u !== "string" || /^(data|blob):/.test(u)) return u; const h = new URL(u, KOK).href; if (h.includes("?")) return u; const a = h.startsWith(KOK) ? h.slice(KOK.length) : h.startsWith(UST) ? "../" + h.slice(UST.length) : "", o = OZET[a]; if (o) ISTENEN.add(a); return o ? h + "?d=" + o : u; };
 /* obur parcalarin DOM'suz dosyalari: surum.json'da yoksa hic istenmez, oyun onlarsiz da acilir */
 const EKPARCA = ["typhoon", "yaris", "ilkders", "sefer", "ucaklar"];   /* kalite.js ve kayit.js birer modul: onlari telefon.js cagirir */

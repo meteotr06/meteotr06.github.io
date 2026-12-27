@@ -1,13 +1,13 @@
 {
  "gokkubbe": {
-  "surum": "78",
+  "surum": "78.1",
   "tarih": "2026-12-27",
   "yeni": [
-   "Klavye ya da fareyle uçmayı sen seçiyorsun",
-   "Tuşu bırakınca uçak düzeliyor, W ve S hızı ayarlıyor",
-   "Vurulan uçak hemen patlamıyor, yere kadar uçabiliyorsun",
-   "İlk uçuşta kısa bir uçuş dersi var",
-   "Bilgisayarı zorlanınca görüntü kendiliğinden hafifliyor"
+   "Kalkış düzeltildi: yukarı ok ya da fareyi ileri itmek burnu kaldırıyor",
+   "W ve S yerde de havada da yalnız hızı ayarlıyor",
+   "Fare artık pistte tıklamadan da çalışıyor",
+   "Uçuş dersindeki yazılar tuşlarla aynı şeyi söylüyor",
+   "Kolay ve gerçek uçuşta kumandalar aynı yönde"
   ]
  },
  "kelime-avi": {
