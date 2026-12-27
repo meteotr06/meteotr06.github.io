@@ -8,7 +8,7 @@
     acik:    { ad: "Açık", ruz: [1.5, 4], pay: [0.3, 0.8], yon: 30, gor: [0, 0], tut: [1, 1], kil: [1, 1], men: [1, 1], kap: 0, gun: 1 },
     parcali: { ad: "Parçalı bulut", ruz: [2, 5.5], pay: [0.4, 1], yon: 30, gor: [0, 0], tut: [1, 1], kil: [1, 1], men: [1, 1], kap: 0, gun: 1, bulut: 1 },
     kapali:  { ad: "Kapalı", ruz: [2.2, 6.5], pay: [0.4, 1], yon: 15, gor: [32000, 26000], tut: [1, 1], kil: [1, 1], men: [1, 1], kap: 0.94, gun: 0.12, isik: 0.85, tavan: [1900, 2500] },
-    yagmur:  { ad: "Yağmur", ruz: [2.5, 8], pay: [0.5, 1.1], yon: 5, gor: [13000, 8000], tut: [0.8, 0.62], kil: [0.9, 0.75], men: [0.95, 0.85], kap: 1, gun: 0.05, isik: 0.62, tavan: [1700, 2600], yag: 1, islak: 1 },
+    yagmur:  { ad: "Yağmur", ruz: [2.5, 8], pay: [0.5, 1.1], yon: 5, gor: [13000, 8000], tut: [0.8, 0.62], kil: [0.9, 0.75], men: [0.95, 0.85], kap: 1, gun: 0.05, isik: 0.62, isikG: 0.44, duz: 0.5, tavan: [1700, 2600], yag: 1, islak: 1 },
     sis:     { ad: "Sis", ruz: [0.5, 1], pay: [0.2, 0.5], yon: 30, gor: [4200, 2200], tut: [0.92, 0.85], kil: [0.9, 0.7], men: [0.9, 0.75], kap: 0.55, gun: 0.45, isik: 0.95, sis: 260, islak: 0.25 },
     kar:     { ad: "Kar", ruz: [2.2, 6.5], pay: [0.4, 1], yon: 10, gor: [7500, 4200], tut: [0.68, 0.42], kil: [0.9, 0.75], men: [0.95, 0.85], kap: 1, gun: 0.06, isik: 0.95, tavan: [1500, 2300], kar: 1 },
     firtina: { ad: "Fırtına", ruz: [4, 9.5], pay: [0.8, 1.3], yon: 350, gor: [11000, 6000], tut: [0.78, 0.58], kil: [0.85, 0.65], men: [0.9, 0.8], kap: 1, gun: 0.03, isik: 0.42, tavan: [1600, 3200], yag: 1.5, islak: 1, sim: 1, sars: 1 }

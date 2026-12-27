@@ -230,9 +230,9 @@ export function simgeKur({ UN, ORTAK, zemin }) {
   const dizi = new Uint32Array(enCok), ix = new THREE.BufferAttribute(dizi, 1); ix.setUsage(THREE.DynamicDrawUsage); g.setIndex(ix); g.setDrawRange(0, 0);
   /* yakinlik kademesi. Esik OYUN KARARI: bilgisayarda 2,4 km, telefonda 1,1 km (buyuk yapida biraz uzar); gecis titremesin diye %8 pay */
   let sonX = 1e9, sonY = 0, sonZ = 0;
-  function kademe(p) { if (Math.hypot(p.x - sonX, p.y - sonY, p.z - sonZ) < 40) return; sonX = p.x; sonY = p.y; sonZ = p.z; const tel = UN.sehK ? UN.sehK.value === 1 : false; let deg = false;
-    for (const { O: o } of SIMGE) { const d = Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z), M = (tel ? 1100 : 2400) * (.75 + Math.min(.6, o.R / 100)) * (o.yak === 1 ? 1.08 : 1), y = d < M ? 1 : 0; if (y !== o.yak) { o.yak = y; deg = true; } }
-    if (!deg) return; let n = 0; for (const { O: o } of SIMGE) for (const q of o.yak ? [o.IX[1], o.IX[2]] : [o.IX[0], o.IX[1]]) { dizi.set(q, n); n += q.length; } g.setDrawRange(0, n); ix.clearUpdateRanges(); ix.addUpdateRange(0, n); ix.needsUpdate = true; }
+  function kademe(p) { if (Math.hypot(p.x - sonX, p.y - sonY, p.z - sonZ) < 40) return; sonX = p.x; sonY = p.y; sonZ = p.z; const tel = UN.sehK ? UN.sehK.value === 1 : false; let deg = false; const al = window.KALITE ? window.KALITE.ayar().alcak || 0 : 0;
+    for (const { O: o } of SIMGE) { const d = Math.hypot(p.x - o.x, p.y - o.y, p.z - o.z), M = (tel ? 1100 : 2400) * (.75 + Math.min(.6, o.R / 100)) * (o.yak === 1 ? 1.08 : 1), y = d < M ? 1 : al && d > al * (o.yak === 2 ? .95 : 1) && o.ust - o.y < 90 ? 2 : 0; if (y !== o.yak) { o.yak = y; deg = true; } }
+    if (!deg) return; let n = 0; for (const { O: o } of SIMGE) for (const q of o.yak === 2 ? [] : o.yak ? [o.IX[1], o.IX[2]] : [o.IX[0], o.IX[1]]) { dizi.set(q, n); n += q.length; } g.setDrawRange(0, n); ix.clearUpdateRanges(); ix.addUpdateRange(0, n); ix.needsUpdate = true; }
   const mal = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...UN },
     vertexShader: `attribute vec4 renk; attribute vec4 duv; varying vec3 vP, vN, vR; varying float vK; varying vec4 vU; uniform vec3 kamP; void main(){ vP=position; vN=normal; vR=renk.rgb; vK=renk.a*255./16.; vU=duv; vec3 p=position; float d=length(p.xz-kamP.xz); p.y-=d*d/12742000.; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
     fragmentShader: ORTAK + SIMGE_BOYA + `
