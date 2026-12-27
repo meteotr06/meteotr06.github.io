@@ -1,5 +1,5 @@
 // Yalnız kendi dosyalarını saklar. Ağ varsa yenisi, yoksa saklanan açılır.
-const KASA = 'muhittin-telefon-1', L = ['./', 'index.html', 'telefon.css', 'ek.css', 'uyg.js', 'kulak.js', 'beyin.js', 'simge.svg', 'simge-180.png', 'simge-512.png', 'uygulama.json'];
+const KASA = 'muhittin-telefon-2', L = ['./', 'index.html', 'telefon.css', 'ek.css', 'uyg.js', 'kulak.js', 'beyin.js', 'ayar.js', 'simge.svg', 'simge-180.png', 'simge-512.png', 'uygulama.json'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(KASA).then((c) => c.addAll(L.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((K) => Promise.all(K.filter((k) => k.startsWith('muhittin-telefon-') && k !== KASA).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

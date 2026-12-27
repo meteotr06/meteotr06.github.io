@@ -5,3 +5,23 @@
 .ornek button,.onun,.senin{animation:gel .28s var(--cik) both}.ornek button:nth-of-type(2){animation-delay:.06s}.ornek button:nth-of-type(3){animation-delay:.12s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-height:780px) and (orientation:portrait){body:not([data-dolu]) #yuz{height:24vh}.ornek .soz{padding-bottom:4px}}
+
+body[data-hal=dinliyor]{--renk:var(--limon)}body[data-hal=hazir]{--renk:color-mix(in srgb,var(--limon) 78%,#20242c)}
+body[data-durgun] *{animation:none!important;transition:none!important}
+body[data-yazi="1"] #akis{zoom:1.14}body[data-yazi="2"] #akis{zoom:1.3}
+.kisa{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:340px}.secenek .yan:disabled{opacity:.45}.secenek .dugme~.yan,.secenek .yan~.yan{background:var(--kutu);color:var(--yazi);font-weight:400}
+.sayac{display:flex;flex-direction:column;align-items:center}.sayac small{font-size:15px;font-weight:400;color:var(--soluk)}.sayac button{min-height:44px;padding:0 22px;border-radius:22px;background:var(--kutu);font-size:16px;font-weight:600;color:var(--yazi)}
+#ayar-yuzu{gap:0;max-height:92%;padding-top:0}#ayar-yuzu h2{font-size:14px;font-weight:600;color:var(--limon);padding:22px 0 4px}
+#ayar-yuzu .satir span{flex:1;min-width:0}#ayar-yuzu .satir>input[type=text],#ayar-yuzu select{width:48%;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:#1c2430;color:var(--yazi);font-size:16px}#kisa-form input{flex:1;min-width:0;min-height:44px;padding:0 14px;border:0;border-radius:14px;background:#1c2430;font-size:16px}
+#ayar-yuzu input[type=range]{width:52%;height:44px;accent-color:var(--limon)}#dene{align-self:flex-start}
+#a-yazi,#a-renk{display:flex;gap:4px}#a-yazi button{width:44px;height:44px;border-radius:14px;font-size:15px}#a-yazi button:nth-child(2){font-size:19px}#a-yazi button:nth-child(3){font-size:24px}#a-yazi button[aria-pressed=true]{background:var(--yazi);color:#10151d}
+#a-renk{gap:0}#a-renk button{width:36px;height:44px;display:grid;place-items:center}#a-renk button::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--r)}#a-renk button[aria-pressed=true]::before{box-shadow:0 0 0 3px #12171f,0 0 0 5px var(--yazi)}
+#ayar-yuzu details{border-bottom:1px solid var(--cizgi)}#ayar-yuzu summary{display:flex;align-items:center;gap:8px;min-height:56px;cursor:pointer;list-style:none}#ayar-yuzu summary::-webkit-details-marker{display:none}#ayar-yuzu summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--soluk);border-width:0 2px 2px 0;transform:rotate(45deg)}#ayar-yuzu details[open] summary::after{transform:rotate(225deg)}#ayar-yuzu summary b{color:var(--soluk);font-weight:400}
+#ayar-yuzu ul{list-style:none;padding:0 0 10px}#ayar-yuzu li{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--yazi)}#ayar-yuzu li span{flex:1;min-width:0;overflow-wrap:anywhere}#ayar-yuzu li button{min-height:44px;padding:0 6px;color:var(--mercan)}#ayar-yuzu li.bos{color:var(--soluk);padding:4px 0 8px}
+#kisa-form{display:flex;gap:8px;padding-bottom:14px}#kisa-form button{min-height:44px;padding:0 16px;border-radius:14px;background:var(--limon);color:#10151d;font-weight:600}#ayar-yuzu details .not{padding-bottom:14px}
+#ayar-yuzu .ikinci{margin-top:14px;flex:none}#tamam{position:sticky;bottom:0;flex:none;margin-top:16px;box-shadow:0 0 0 20px #12171f}
+.kutular{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px}.ornek .kutular button{min-height:76px;padding:10px 0 8px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;text-align:center}.kutular svg{color:var(--limon)}
+.kisa button{font-size:16px;min-height:44px}.ornek .soz{padding-bottom:4px}
+@media (max-height:780px) and (orientation:portrait){body:not([data-dolu]) #yuz{height:21vh}.ornek .yol-not{font-size:14px;padding-top:2px}}
+@media (orientation:landscape) and (max-height:500px){.kutular{grid-template-columns:repeat(8,1fr);width:min(620px,100%)}.ornek .kutular button{min-height:60px;font-size:13px}}
+.ornek{align-self:stretch}.kisa{max-width:100%}body[data-yazi='2'] .kutular button{font-size:13px;min-height:66px}body[data-yazi='2'] .kutular{gap:6px}

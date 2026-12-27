@@ -42,9 +42,10 @@ export class Kulak {          // bildir: { ara(yazi), soz(yazi), sessiz(), dustu
 }
 
 export class Agiz {
+  static tercih = { hiz: 1.04, kalin: 1, ad: '' };          // ayarlardan gelir
   constructor() { this.no = 0; this.konusuyor = false; this.vur = 0; this.dedi = ''; this.bitti = -9e9; this.duzey = this.duzey.bind(this); }
   static sesler() { return window.speechSynthesis?.getVoices() || []; }
-  static sec() { const L = Agiz.sesler().filter((v) => /^tr/i.test(v.lang)); return L.find((v) => /Ahmet/i.test(v.name)) || L.find((v) => /\b(male|erkek|cem|tolga)\b/i.test(v.name)) || L.find((v) => v.localService) || L[0] || null; }
+  static sec() { const L = Agiz.sesler().filter((v) => /^tr/i.test(v.lang)); return (Agiz.tercih.ad && L.find((v) => v.name === Agiz.tercih.ad)) || L.find((v) => /Ahmet/i.test(v.name)) || L.find((v) => /\b(male|erkek|cem|tolga)\b/i.test(v.name)) || L.find((v) => v.localService) || L[0] || null; }
   static yok() { return !window.speechSynthesis || Agiz.sesler().length > 0 && !Agiz.sec(); }          // telefonda Türkçe ses kurulu değil: yabancı sesle okutulmaz
   hazirla() { if (window.speechSynthesis && !this.acildi) { this.acildi = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'tr-TR'; speechSynthesis.speak(u); } }          // telefon sesi ilk kez yalnız dokunuşla açar
   soyle(soz, bitti, sessiz) {          // sessiz: telefon okumaya hiç başlamadıysa bir kez çağrılır
@@ -54,7 +55,7 @@ export class Agiz {
     const sira = () => {
       if (no !== this.no) return; clearTimeout(bekci); if (++i >= L.length) return son();
       const u = this.u = new SpeechSynthesisUtterance(L[i].replace(/re[ğg]is/gi, 'reyis')); let gecti = false; const gec = () => { if (!gecti) { gecti = true; sira(); } };
-      u.lang = 'tr-TR'; if (ses) u.voice = ses; u.rate = 1.04; u.onstart = u.onboundary = () => { duyuldu = true; this.vur = performance.now(); }; u.onend = gec; u.onerror = son;
+      u.lang = 'tr-TR'; if (ses) u.voice = ses; u.rate = Agiz.tercih.hiz; u.pitch = Agiz.tercih.kalin; u.onstart = u.onboundary = () => { duyuldu = true; this.vur = performance.now(); }; u.onend = gec; u.onerror = son;
       bekci = setTimeout(gec, 5000 + L[i].length * 170); speechSynthesis.speak(u);          // olay gelmezse de sıra ilerler
     }; sira();
   }

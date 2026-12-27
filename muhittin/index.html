@@ -38,10 +38,27 @@
 <noscript><p>Muhittin’in çalışması için tarayıcıda JavaScript açık olmalı.</p></noscript>
 <div id="perde" hidden></div>
 <section id="ayar-yuzu" role="dialog" aria-modal="true" aria-label="Ayarlar" hidden>
+  <h2>Ses</h2>
   <label class="satir"><span>Cevapları sesli söyle<small id="a-ses-not"></small></span><input type="checkbox" id="a-ses"></label>
-  <p class="not">Bu Muhittin bilgisayarsız çalışır. Konuştuğun, telefonunun konuşma hizmetinde (Google ya da Samsung) yazıya çevrilir. Kişilerin, notların ve öğrettiklerin yalnız bu telefonda durur. Hava, kur ve bilgi soruları ilgili siteye sorulur.</p>
-  <p class="not">Bilgiler: open-meteo.com, frankfurter.dev, Vikipedi (CC BY-SA)</p>
-  <button id="temizle" class="ikinci">Kişileri ve notları sil</button>
+  <label class="satir" id="a-sesadi-satir" hidden><span>Konuşan ses</span><select id="a-sesadi"></select></label>
+  <label class="satir"><span>Hız</span><input type="range" id="a-hiz" min="0.7" max="1.4" step="0.02"></label>
+  <label class="satir"><span>Kalından inceye</span><input type="range" id="a-kalin" min="0.5" max="1.5" step="0.05"></label>
+  <button id="dene" class="devam" type="button">Sesi dene</button>
+  <h2>Görünüm</h2>
+  <div class="satir"><span>Yazı boyu</span><div id="a-yazi" role="group" aria-label="Yazı boyu"><button type="button" value="0">A</button><button type="button" value="1" aria-label="Büyük">A</button><button type="button" value="2" aria-label="En büyük">A</button></div></div>
+  <div class="satir"><span>Renk</span><div id="a-renk" role="group" aria-label="Renk"></div></div>
+  <label class="satir"><span>Hareketler<small>Kapatınca pil az gider</small></span><input type="checkbox" id="a-hareket"></label>
+  <label class="satir"><span>Süre dolunca titreşim</span><input type="checkbox" id="a-titre"></label>
+  <h2>Sana göre</h2>
+  <label class="satir"><span>Sana ne diyeyim</span><input type="text" id="a-hitap" maxlength="20" autocomplete="off"></label>
+  <label class="satir"><span>Şehrin</span><input type="text" id="a-sehir" maxlength="30" autocomplete="off" placeholder="Hava için"></label>
+  <details><summary>Açılıştaki düğmeler</summary><ul id="l-kisa"></ul><form id="kisa-form"><label class="gizli" for="kisa-yeni">Yeni düğme</label><input type="text" id="kisa-yeni" maxlength="60" autocomplete="off" placeholder="Dolar kaç lira"><button type="submit">Ekle</button></form></details>
+  <details><summary>Kişiler <b id="l-kisi-say"></b></summary><ul id="l-kisi"></ul></details>
+  <details><summary>Notlar <b id="l-not-say"></b></summary><ul id="l-not"></ul></details>
+  <details><summary>Bana öğrettiklerin <b id="l-ders-say"></b></summary><ul id="l-ders"></ul></details>
+  <details><summary>Gizlilik ve kaynaklar</summary><p class="not">Bu Muhittin bilgisayarsız çalışır. Konuştuğun, telefonunun konuşma hizmetinde (Google ya da Samsung) yazıya çevrilir. Kişilerin, notların ve öğrettiklerin yalnız bu telefonda durur. Hava, kur ve bilgi soruları ilgili siteye sorulur; bilmediği sözleri de Vikipedi’de arar.</p><p class="not">Bilgiler: open-meteo.com, frankfurter.dev, Vikipedi (CC BY-SA)</p></details>
+  <button id="ilk" class="ikinci" type="button">Ayarları ilk hâline getir</button>
+  <button id="temizle" class="ikinci" type="button">Kişileri, notları ve öğrettiklerimi sil</button>
   <button id="tamam" class="ana">Tamam</button>
 </section>
 <script type="module" src="uyg.js"></script>
