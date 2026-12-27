@@ -2,59 +2,68 @@
 <html lang="tr" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="robots" content="noindex,nofollow">
-<meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#05070b">
-<title>Kilitli</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muhittin">
+<meta name="format-detection" content="telephone=no">
+<title>Muhittin</title>
 <link rel="icon" href="simge.svg">
-<style>
-*{box-sizing:border-box}html{background:#05070b;color:#f3f5f8;font:17px/1.45 system-ui,sans-serif}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-left))}
-main{width:min(100%,360px);text-align:center}
-svg{width:132px;height:132px;display:block;margin:0 auto 22px}
-h1{font-size:26px;line-height:1.2;margin:0 0 8px}p{margin:0 0 22px;color:#aeb6c3}
-form{display:none;gap:10px}main.kapali form{display:grid}
-input,button{font:inherit;min-height:52px;border-radius:14px;width:100%;padding:0 16px}
-input{background:#10151e;border:1px solid #3a4352;color:inherit}button{background:#d7ec4c;border:0;color:#10140a;font-weight:650}
-:focus-visible{outline:3px solid #d7ec4c;outline-offset:3px}
-</style>
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="manifest" href="uygulama.json">
+<link rel="stylesheet" href="telefon.css">
+<link rel="stylesheet" href="ek.css">
 </head>
-<body>
-<main id="m">
-  <svg viewBox="0 0 120 120" fill="none" stroke="#d7ec4c" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke-width="3" opacity=".55"/><path d="M42 56v-9a18 18 0 0 1 36 0v9" stroke-width="6" stroke-linecap="round"/><rect x="34" y="55" width="52" height="36" rx="9" fill="#d7ec4c" stroke="none"/></svg>
-  <h1 id="b">Açılıyor</h1><p id="y" role="status">Bir saniye.</p>
-  <form id="f"><input id="g" aria-label="Kilit bağlantısı" placeholder="Bağlantını yapıştır" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Aç</button></form>
+<body data-hal="hazir">
+<header>
+  <h1>MUHİTTİN</h1>
+  <button id="ayar" class="simge" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
+<main id="sohbet">
+  <p id="selam"></p>
+  <div id="yuz"><i id="isi" aria-hidden="true"></i><canvas id="kure" aria-hidden="true"></canvas></div>
+  <p id="durum" role="status">Buradayım</p>
+  <section id="akis" aria-label="Yazışma" aria-live="polite"></section>
+  <footer>
+    <div id="sira"><button id="surekli" type="button" aria-pressed="false"><i aria-hidden="true"></i>Sürekli sohbet</button><button id="kur" type="button" hidden>Ana ekrana ekle</button></div>
+    <form id="yaz">
+      <label class="gizli" for="yazi">Muhittin’e yaz</label>
+      <textarea id="yazi" rows="1" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Yaz ya da konuş"></textarea>
+      <button id="mik" type="submit" data-is="konus" aria-label="Konuş"><svg class="s-mik" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><svg class="s-ok" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="s-bitir" viewBox="0 0 24 24"><rect x="7.5" y="7.5" width="9" height="9" rx="2"/></svg></button>
+    </form>
+  </footer>
 </main>
-<noscript><p>Açılması için tarayıcıda JavaScript açık olmalı.</p></noscript>
-<script>
-const $ = (i) => document.getElementById(i), DB = () => new Promise((t, r) => { const q = indexedDB.open('muhittin-kilit', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => t(q.result); q.onerror = () => r(q.error); });
-const oku = async () => { const d = await DB(); return new Promise((t, r) => { const q = d.transaction('k').objectStore('k').get('a'); q.onsuccess = () => { d.close(); t(q.result || null); }; q.onerror = () => r(q.error); }); };
-const yaz = async (k) => { const d = await DB(); return new Promise((t, r) => { const x = d.transaction('k', 'readwrite'); x.objectStore('k').put(k, 'a'); x.oncomplete = () => { d.close(); t(); }; x.onerror = () => r(x.error); }); };
-const kapali = (b, y) => { $('b').textContent = b; $('y').textContent = y; $('m').className = 'kapali'; };
-const cevir = (s) => { const m = /(?:#k=|^)([\w-]{43})$/.exec(s.trim()); return m && Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/') + '='), (c) => c.charCodeAt(0)); };
-const acar = async (k) => { const r = await fetch('paket.enc', { cache: 'no-cache' }); if (!r.ok) throw Error('ag'); const b = await r.arrayBuffer(); try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)); return true; } catch { return false; } };
-const gir = async () => {
-  if (!('serviceWorker' in navigator)) return kapali('Bu tarayıcıda açılmıyor', 'Chrome ile aç.');
-  const n = +sessionStorage.kapi || 0; if (n > 2) return kapali('Açılamadı', 'Sekmeyi kapatıp yeniden aç.'); sessionStorage.kapi = n + 1;
-  const r = await navigator.serviceWorker.register('sw.js'); await r.update().catch(() => {}); const w = r.installing || r.waiting;
-  if (w) await new Promise((t) => { const b = () => /activated|redundant/.test(w.state) && t(); w.addEventListener('statechange', b); b(); setTimeout(t, 20000); }); else await navigator.serviceWorker.ready;
-  r.active?.postMessage('kilit'); location.reload();
-};
-const dene = async (ham) => {
-  const k = await crypto.subtle.importKey('raw', ham, 'AES-GCM', false, ['decrypt']);          // cihazda dışarı verilemez biçimde durur
-  if (!await acar(k)) return kapali('Bu bağlantı uymadı', 'Bağlantının tamamını kopyaladığından emin ol.');
-  await yaz(k); navigator.storage?.persist?.().catch(() => {}); await gir();
-};
-const hata = () => kapali('Bağlanamadım', 'İnternetini açıp yeniden dene.');
-(async () => {
-  const h = location.hash; if (h) history.replaceState(null, '', location.pathname);          // anahtar adres çubuğunda ve geçmişte kalmasın
-  const ham = h && cevir(h); if (ham) return dene(ham);
-  const k = await oku(); if (k && await acar(k)) return gir();
-  kapali('Bu sayfa kilitli', h || k ? 'Bağlantı artık geçerli değil. Yenisini yapıştır.' : 'Yalnız sahibinin bağlantısıyla açılır.');
-})().catch(hata);
-$('f').addEventListener('submit', (e) => { e.preventDefault(); const h = cevir($('g').value); $('g').value = ''; delete sessionStorage.kapi; h ? dene(h).catch(hata) : kapali('Bu bağlantı uymadı', 'Bağlantının tamamını yapıştır.'); });
-</script>
+<noscript><p>Muhittin’in çalışması için tarayıcıda JavaScript açık olmalı.</p></noscript>
+<section id="gece" role="dialog" aria-modal="true" aria-label="Başucu saati" hidden><b id="g-saat"></b><p id="g-soz" role="status"></p><small id="g-not">Telefon şarjda, bu ekran açık kalsın. Ses düzeyini de aç.</small><div><button id="g-on" type="button" hidden>10 dakika daha</button><button id="g-kapat" type="button">Vazgeç</button></div></section>
+<div id="perde" hidden></div>
+<section id="ayar-yuzu" role="dialog" aria-modal="true" aria-label="Ayarlar" hidden>
+  <p id="ana-not" class="not">Beni ana ekranına koymak için tarayıcının üç noktasına bas, “Ana ekrana ekle”yi seç.</p>
+  <h2>Ses</h2>
+  <label class="satir"><span>Cevapları sesli söyle<small id="a-ses-not"></small></span><input type="checkbox" id="a-ses"></label>
+  <label class="satir" id="a-sesadi-satir" hidden><span>Konuşan ses</span><select id="a-sesadi"></select></label>
+  <label class="satir"><span>Hız</span><input type="range" id="a-hiz" min="0.7" max="1.4" step="0.02"></label>
+  <label class="satir"><span>Kalından inceye</span><input type="range" id="a-kalin" min="0.5" max="1.5" step="0.05"></label>
+  <button id="dene" class="devam" type="button">Sesi dene</button>
+  <h2>Görünüm</h2>
+  <div class="satir"><span>Yazı boyu</span><div id="a-yazi" role="group" aria-label="Yazı boyu"><button type="button" value="0">A</button><button type="button" value="1" aria-label="Büyük">A</button><button type="button" value="2" aria-label="En büyük">A</button></div></div>
+  <div class="satir"><span>Renk</span><div id="a-renk" role="group" aria-label="Renk"></div></div>
+  <label class="satir"><span>Hareketler<small>Kapatınca pil az gider</small></span><input type="checkbox" id="a-hareket"></label>
+  <label class="satir"><span>Süre dolunca titreşim</span><input type="checkbox" id="a-titre"></label>
+  <h2>Sana göre</h2>
+  <label class="satir"><span>Sana ne diyeyim</span><input type="text" id="a-hitap" maxlength="20" autocomplete="off"></label>
+  <label class="satir"><span>Şehrin</span><input type="text" id="a-sehir" maxlength="30" autocomplete="off" placeholder="Hava için"></label>
+  <details><summary>Açılıştaki düğmeler</summary><ul id="l-kisa"></ul><form id="kisa-form"><label class="gizli" for="kisa-yeni">Yeni düğme</label><input type="text" id="kisa-yeni" maxlength="60" autocomplete="off" placeholder="Örnek: fıkra anlat"><button type="submit">Ekle</button></form></details>
+  <details><summary>Kişiler <b id="l-kisi-say"></b></summary><ul id="l-kisi"></ul></details>
+  <details><summary>Notlar <b id="l-not-say"></b></summary><ul id="l-not"></ul></details>
+  <details><summary>Bana öğrettiklerin <b id="l-ders-say"></b></summary><ul id="l-ders"></ul></details>
+  <details><summary>Gizlilik ve kaynaklar</summary><p class="not">Bu Muhittin bilgisayarsız çalışır. Konuştuğun, telefonunun konuşma hizmetinde (Google ya da Samsung) yazıya çevrilir. Kişilerin, notların ve öğrettiklerin yalnız bu telefonda durur. Hava, kur ve bilgi soruları ilgili siteye sorulur; bilmediği sözleri de Vikipedi’de arar.</p><p class="not">Bilgiler: open-meteo.com, frankfurter.dev, Vikipedi (CC BY-SA)</p></details>
+  <button id="ilk" class="ikinci" type="button">Ayarları ilk hâline getir</button>
+  <button id="temizle" class="ikinci" type="button">Kişileri, notları ve öğrettiklerimi sil</button>
+  <div id="alt"><button id="tamam" class="ana">Tamam</button></div>
+</section>
+<script type="module" src="uyg.js"></script>
 </body>
 </html>

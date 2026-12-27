@@ -1,0 +1,351 @@
+// Telefonda tek başına çalışan Muhittin'in beyni: kurallar ve hesap. Ağ yalnız hava, kur ve ansiklopedi için kullanılır. Kişiler, notlar ve düzeltmeler yalnız bu telefonda durur.
+import { sozleAyar, oku as ayarOku } from './ayar.js';
+export const kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[’'`´]/g, "'").replace(/[.!?,;:…]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+// Gündelik yazım: harf eksikleri, kısaltmalar, bitişik soru ekleri. Yalnız komutu anlamak için; kaydedilen söz kullanıcının yazdığı gibi kalır
+const HARF = { ac: 'aç', acsana: 'aç', açsana: 'aç', açsan: 'aç', açıver: 'aç', kac: 'kaç', bugun: 'bugün', yarin: 'yarın', dk: 'dakika', dak: 'dakika', dakka: 'dakika', dakkaya: 'dakika', sn: 'saniye', cal: 'çal', nbr: 'naber', slm: 'selam', mrb: 'merhaba', nasil: 'nasıl', nasilsin: 'nasılsın', nasılsn: 'nasılsın', sagol: 'sağol', tesekkurler: 'teşekkürler', tşk: 'teşekkürler', arasana: 'ara', yazsana: 'yaz', kursana: 'kur', kapa: 'kapat', kis: 'kıs', goster: 'göster', muzik: 'müzik', sarki: 'şarkı', şarki: 'şarkı', fotograf: 'fotoğraf', simdi: 'şimdi', havasi: 'havası', olcak: 'olacak', yagmur: 'yağmur', ne_kadar: 'ne kadar', nekadar: 'ne kadar', buyut: 'büyüt', kucult: 'küçült', yavas: 'yavaş', hizli: 'hızlı', konus: 'konuş', turkiye: 'türkiye' };
+export function anla(s) {
+  let y = s.replace(/^(?:hey |ya |hadi |abi |lan |oğlum )?muhittin(?:im)?,? (?=\S)(?!ayar)/, '').replace(/^(?:hadi|lütfen|ya|bi|bir zahmet) (?=\S)/, '').split(' ').map((k) => HARF[k] || k).join(' ');
+  y = y.replace(/(^|\s)(aç|çal|ara|yaz|kur|söyle|göster|kapat|kıs|bul|oku|tut|anlat|çevir)(?:ar|er|ır|ir|ur|r|y?[ae]bilir)? ?m[ıiuü]s[ıiuü]n[ıiuü]?z?(?=\s|$)/g, '$1$2').replace(/ (?:lütfen|hadi|artık|bakalım|bakayım|ya|be|reğis|muhittin|la|abi)$/, '');
+  return y.replace(/yarım saat/g, '30 dakika').replace(/çeyrek saat/g, '15 dakika').trim();
+}
+const rasgele = (n) => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const DEPO = 'muhittin-telefon', BOS = { kisi: {}, not: [], ders: {}, sehir: null, sayac: { tam: 0, bilmedi: 0 } };
+export function depo() { try { return { ...structuredClone(BOS), ...JSON.parse(localStorage.getItem(DEPO) || '{}') }; } catch { return structuredClone(BOS); } }
+export function yaz(d) { try { localStorage.setItem(DEPO, JSON.stringify(d)); return true; } catch { return false; } }
+
+const paket = (p, web) => `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${p};${web ? 'S.browser_fallback_url=' + encodeURIComponent(web) + ';' : ''}end`;
+const YOK = (n) => 'S.browser_fallback_url=' + encodeURIComponent((globalThis.location?.origin || '') + (globalThis.location?.pathname || '/') + '?yok=' + n) + ';';
+const eylem = (a, ek = '') => `intent:#Intent;action=${a};${ek}${YOK(/ALARM/.test(a) ? 'alarm' : /TIMER/.test(a) ? 'sure' : /CAMERA/.test(a) ? 'kamera' : 'ayar')}end`;
+// ad kalıbı, görünen ad, Android adresi, düz site adresi
+export const UYG = [
+  [/whats ?ap|vatsap|watsap|(^|\s)wp(\s|$)/, 'WhatsApp', 'https://wa.me/', 'https://wa.me/'],
+  [/youtube müzik|yt music/, 'YouTube Müzik', 'https://music.youtube.com/', 'https://music.youtube.com/'],
+  [/you ?tube|yutub|yutup/, 'YouTube', 'https://www.youtube.com/', 'https://www.youtube.com/'],
+  [/insta/, 'Instagram', 'https://www.instagram.com/', 'https://www.instagram.com/'],
+  [/tik ?tok/, 'TikTok', 'https://www.tiktok.com/', 'https://www.tiktok.com/'],
+  [/spoti(fy|fay)|spotifay/, 'Spotify', 'https://open.spotify.com/', 'https://open.spotify.com/'],
+  [/discord|diskort/, 'Discord', 'https://discord.com/app', 'https://discord.com/app'],
+  [/telegram/, 'Telegram', paket('org.telegram.messenger', 'https://web.telegram.org/'), 'https://web.telegram.org/'],
+  [/^google(yi|ı|i)? /, 'Google', 'https://www.google.com/', 'https://www.google.com/'],
+  [/harita|maps/, 'Haritalar', 'https://www.google.com/maps', 'https://www.google.com/maps'],
+  [/g ?mail|e-?posta|mailler/, 'Gmail', paket('com.google.android.gm', 'https://mail.google.com/'), 'https://mail.google.com/'],
+  [/play store|oyun mağazası/, 'Play Store', 'https://play.google.com/store', 'https://play.google.com/store'],
+  [/eba\b/, 'EBA', 'https://www.eba.gov.tr/', 'https://www.eba.gov.tr/'],
+  [/e-?okul/, 'e-Okul', 'https://eokulyd.meb.gov.tr/', 'https://eokulyd.meb.gov.tr/'],
+  [/kamera|fotoğraf çek|resim çek|selfie/, 'Kamera', eylem('android.media.action.STILL_IMAGE_CAMERA'), ''],
+  [/internetim (yok|gitti|çekmiyor)|kablosuz|wi-?fi|vay ?fay|vifi|internet ayar|^internet(i|e)? (aç|kapat|gir)/, 'Wi-Fi ayarı', eylem('android.settings.WIFI_SETTINGS'), ''],
+  [/bluetooth|bulutut/, 'Bluetooth ayarı', eylem('android.settings.BLUETOOTH_SETTINGS'), ''],
+  [/uçak modu/, 'Uçak modu ayarı', eylem('android.settings.AIRPLANE_MODE_SETTINGS'), ''],
+  [/konum|gps/, 'Konum ayarı', eylem('android.settings.LOCATION_SOURCE_SETTINGS'), ''],
+  [/depolama|hafıza|yer kalmadı/, 'Depolama ayarı', eylem('android.settings.INTERNAL_STORAGE_SETTINGS'), ''],
+  [/bildirim/, 'Bildirim ayarı', eylem('android.settings.NOTIFICATION_SETTINGS'), ''],
+  [/klavye/, 'Klavye ayarı', eylem('android.settings.INPUT_METHOD_SETTINGS'), ''],
+  [/mobil veri|hücresel/, 'Mobil veri ayarı', eylem('android.settings.DATA_ROAMING_SETTINGS'), ''],
+  [/yüklü uygulamalar|uygulama ayar/, 'Uygulama ayarları', eylem('android.settings.APPLICATION_SETTINGS'), ''],
+  [/metin okuma|konuşma sesi/, 'Metin okuma ayarı', eylem('com.android.settings.TTS_SETTINGS'), ''],
+  [/ses ayar|(sesi|zili) (aç|kıs|kapat|fulle|yükselt|azalt|düşür|artır)/, 'Ses ayarı', eylem('android.settings.SOUND_SETTINGS'), ''],
+  [/ekran ayar|parlakl|karanlık mod|koyu mod/, 'Ekran ayarı', eylem('android.settings.DISPLAY_SETTINGS'), ''],
+  [/pil|şarj/, 'Pil ayarı', eylem('android.intent.action.POWER_USAGE_SUMMARY'), ''],
+  [/ayarlar/, 'Ayarlar', eylem('android.settings.SETTINGS'), ''],
+  [/dünya ligi|futbol/, 'Dünya Ligi', '/dunya-ligi/', '/dunya-ligi/'],
+  [/gök ?kubbe|uçak oyunu/, 'GÖKKUBBE', '/gokkubbe/', '/gokkubbe/'],
+  [/inşaat|kepçe|çukurdan/, 'Çukurdan Çatıya', '/insaat-yeni/', '/insaat-yeni/'],
+  [/galeri|fotoğraflar/, 'Google Fotoğraflar', 'https://photos.google.com/', 'https://photos.google.com/'],
+  [/takvim/, 'Takvim', 'https://calendar.google.com/', 'https://calendar.google.com/'],
+  [/çeviri|translate/, 'Google Çeviri', 'https://translate.google.com/?sl=auto&tl=tr', 'https://translate.google.com/?sl=auto&tl=tr'],
+  [/dilimizin zenginlikleri|kelime avı|türkçe oyun/, 'Dilimizin Zenginlikleri', '/kelime-avi/', '/kelime-avi/'],
+  [/hesap (makinesi|araçları)/, 'Hesap Araçları', '/hesap/', '/hesap/'],
+  [/hava durumu uygulama/, 'Hava Durumu', '/mobil/', '/mobil/'],
+  [/repertuar|akor/, 'Repertuar', '/repertuar/', '/repertuar/'],
+  [/oyunlar(ımız|ı)?\b/, 'Oyunlar', '/oyunlar/', '/oyunlar/'],
+];
+const OYUN = { minecraft: 'com.mojang.minecraftpe', roblox: 'com.roblox.client', pubg: 'com.tencent.ig', 'brawl stars': 'com.supercell.brawlstars', 'clash royale': 'com.supercell.clashroyale', efootball: 'jp.konami.pesam' };          // başka uygulamayı doğrudan açtıramıyoruz: mağaza sayfasında “Aç” düğmesi var
+
+const SAYI = { sıfır: 0, bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10, yirmi: 20, otuz: 30, kırk: 40, elli: 50, altmış: 60, yetmiş: 70, seksen: 80, doksan: 90 };
+export function rakam(s) {          // "yirmi beş" -> 25, "iki yüz on" -> 210
+  const L = s.split(' '), c = []; let top = null, bin = 0;
+  const bos = () => { if (top !== null) { c.push(String(bin + top)); top = null; bin = 0; } };
+  for (let i = 0; i < L.length; i++) {
+    const k = L[i];
+    if (/^\d+(?:,\d+)?$/.test(k) && /^(yüz|bin|milyon|milyar|buçuk)$/.test(L[i + 1] || '') && (L[i + 1] !== 'buçuk' || /^(bin|milyon|milyar)$/.test(L[i + 2] || ''))) top = +k.replace(',', '.');
+    else if (k === 'buçuk' && top !== null && /^(bin|milyon|milyar)$/.test(L[i + 1] || '')) top += .5;
+    else if (k in SAYI) top = (top ?? 0) + SAYI[k];
+    else if (k === 'yüz') top = top ? Math.floor(top / 100) * 100 + (top % 100 || 1) * 100 : 100;
+    else if (k === 'bin') { bin += (top || 1) * 1000; top = 0; }
+    else if (k === 'milyar') { bin += (top || 1) * 1e9; top = 0; }
+    else if (k === 'milyon') { bin += (top || 1) * 1e6; top = 0; }
+    else { bos(); c.push(k); }
+  } bos(); return c.join(' ');
+}
+export const sayiYaz = (n) => (Number.isFinite(n) ? new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 6 }).format(Number(n.toPrecision(12))) : null);
+
+export function hesap(s) {          // eval yok: küçük çözümleyici. null = hesap değil, NaN = sıfıra bölme
+  let y = rakam(s).replace(/(\d)\.(?=\d{3}(?:\D|$))/g, '$1').replace(/(\d),(\d)/g, '$1.$2').replace(/(\d) ?x ?(?=\d)/g, '$1 * ');
+  let m = y.match(/(?:yüzde|%) ?(\d+(?:\.\d+)?)/); const t = y.match(/(\d+(?:\.\d+)?) ?(?:'?[nysdt]?[iıuüae]n?|lira(?:nın)?|tl(?:'?nin)?)? *(?:sayısının )?(?:yüzde|%)/);
+  if (m && /indirim|zam|kdv|fazlası|eksiği/.test(y)) {
+    const N = t || y.replace(m[0], ' ').match(/(\d+(?:\.\d+)?)/); if (!N) return null; const n = +N[1], p = +m[1] / 100;
+    if (/kdv/.test(y)) { if (/kdv ?dahil \d/.test(y)) return /kdv ?'?siz|hariç/.test(y) ? n / (1 + p) : /kdv ?'?(si|sini|tutarı)(?=\s|$)/.test(y) ? n - n / (1 + p) : null; return /kdv ?'?(si|sini|tutarı)(?=\s|$)/.test(y) ? n * p : /dahil|ekle|hariç/.test(y) ? n * (1 + p) : null; }
+    if (/(kaç|ne kadar) (lira )?indirim|indirim (tutarı|miktarı)|zam (tutarı|miktarı)/.test(y)) return n * p; return Number((n * (1 + (/indirim|eksiği/.test(y) ? -p : p))).toPrecision(12));
+  }
+  if (m && t) return +t[1] * +m[1] / 100;
+  if ((m = y.match(/(\d+(?:\.\d+)?)(?: ?'?[ıiuü]n)? karekökü|karekök (\d+(?:\.\d+)?)/))) return Math.sqrt(+(m[1] || m[2]));
+  if ((m = y.match(/(\d+(?:\.\d+)?)(?: ?'?[ıiuünysae]+)? karesi/))) return (+m[1]) ** 2;
+  y = y.replace(/çarpı|kere|\bx\b|×/g, '*').replace(/bölü|÷/g, '/').replace(/artı/g, '+').replace(/eksi/g, '-').replace(/üzeri|üssü/g, '^').replace(/kaç(?: eder| yapar)?|eder|yapar|hesapla|nedir|sonucu|=/g, ' ').trim();
+  if (!/^[\d.+\-*/^() ]+$/.test(y) || !/\d *[+\-*/^] *[\d(-]/.test(y)) return null;
+  const T = y.match(/\d+(?:\.\d+)?|[+\-*/^()]/g); let i = 0;
+  const temel = () => { const k = T[i++]; if (k === '(') { const v = topla(); if (T[i++] !== ')') throw 0; return v; } if (k === '-') return -us(); if (k == null || isNaN(k)) throw 0; return +k; };
+  const us = () => { const a = temel(); if (T[i] === '^') { i++; return a ** us(); } return a; };
+  const carp = () => { let a = us(); while (T[i] === '*' || T[i] === '/') { const o = T[i++], b = us(); a = o === '*' ? a * b : b === 0 ? NaN : a / b; } return a; };
+  const topla = () => { let a = carp(); while (T[i] === '+' || T[i] === '-') { const o = T[i++], b = carp(); a = o === '+' ? a + b : a - b; } return a; };
+  try { const v = topla(); return i === T.length ? v : null; } catch { return null; }
+}
+
+const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const tarih = (d) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }).format(d);
+export const saatYaz = (d) => String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0');
+const HAVA = { 0: 'açık', 1: 'az bulutlu', 2: 'parçalı bulutlu', 3: 'kapalı', 45: 'sisli', 48: 'sisli', 51: 'çiseli', 53: 'çiseli', 55: 'çiseli', 61: 'hafif yağmurlu', 63: 'yağmurlu', 65: 'kuvvetli yağmurlu', 71: 'hafif karlı', 73: 'karlı', 75: 'yoğun karlı', 77: 'karlı', 80: 'sağanaklı', 81: 'sağanaklı', 82: 'kuvvetli sağanaklı', 85: 'karlı', 86: 'karlı', 95: 'gök gürültülü', 96: 'dolulu fırtınalı', 99: 'dolulu fırtınalı' };
+async function al(u) { const k = new AbortController(), z = setTimeout(() => k.abort(), 8000); try { const r = await fetch(u, { signal: k.signal, referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(z); } }
+const AGYOK = 'Şu an internete ulaşamadım. Bağlantına bakıp bir daha söyle.';
+
+async function hava(s) {
+  const d = depo(), m = s.match(/([a-zçğıöşüâ]+)(?:'?[dt][ea])(?:ki)? (?:(?:yarın|bugün|haftaya|öbür gün|bu hafta|hafta sonu|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar) )?hava/); let sehir = m && !/^(bugün|şu|ora|bura|dışarı)/.test(m[1]) ? m[1] : d.sehir;
+  if (!sehir) return { soz: 'Hangi şehirdesin? Söylersen aklımda tutarım.', bekle: 'sehir' };
+  const g = (await al('https://geocoding-api.open-meteo.com/v1/search?count=1&language=tr&countryCode=TR&name=' + encodeURIComponent(sehir))).results?.[0];
+  if (!g) return { soz: `${sehir} diye bir yer bulamadım. Şehri bir daha söyler misin?`, bekle: 'sehir' };
+  const sade = (x) => kucuk(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i'); if (!d.sehir && sade(g.name) === sade(sehir)) { d.sehir = g.name; yaz(d); }
+  const h = await al(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=9`);
+  const D = h.daily, R = Math.round, kaynak = 'open-meteo.com', bugun = new Date().getDay(), ad = (k) => HAVA[k] || 'değişken', gunAd = (n) => n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : GUN[(bugun + n) % 7];
+  if (/bu hafta|haftalık|hafta boyu/.test(s) && !/sonu/.test(s)) return { soz: `${g.name} için yedi gün burada.`, liste: [0, 1, 2, 3, 4, 5, 6].map((n) => `${gunAd(n)}: ${ad(D.weather_code[n])}, ${R(D.temperature_2m_min[n])} ile ${R(D.temperature_2m_max[n])} derece`), kaynak };
+  const i = havaGunu(s, bugun), y = D.precipitation_probability_max[i], ek = y == null ? '' : ` Yağış ihtimali yüzde ${y}.`;
+  return { soz: i ? `${g.name} ${i === 1 ? 'yarın' : i === 7 ? 'haftaya bugün' : gunAd(i).toLocaleLowerCase('tr')} ${ad(D.weather_code[i])}. En yüksek ${R(D.temperature_2m_max[i])}, en düşük ${R(D.temperature_2m_min[i])} derece.${ek}` : `${g.name} şu an ${R(h.current.temperature_2m)} derece ve ${ad(h.current.weather_code)}. Bugün en yüksek ${R(D.temperature_2m_max[0])}, en düşük ${R(D.temperature_2m_min[0])}.${ek}`, kaynak };
+}
+export function havaGunu(s, bugun) { if (/öbür gün|ertesi gün/.test(s)) return 2; if (/yarın/.test(s)) return 1; if (/hafta sonu/.test(s)) return bugun === 6 || bugun === 0 ? 0 : 6 - bugun; const n = GUN.map((x) => x.toLocaleLowerCase('tr')).reduce((a, x, i) => new RegExp('(^|\\s)' + x + '(?=\\s|$|\'|y[ıi]|s[ıi]|n)').test(s) ? i : a, -1); if (n >= 0) return (n - bugun + 7) % 7 || (/bugün/.test(s) ? 0 : 7); return /haftaya/.test(s) ? 7 : 0; }
+const PARA = [[/^dolar/, 'USD', 'dolar'], [/^(euro|avro)/, 'EUR', 'euro'], [/^sterlin/, 'GBP', 'sterlin']];
+async function kur(s) {
+  const y = rakam(s).replace(/(\d)\.(?=\d{3}(?:\D|$))/g, '$1').replace(/(\d),(\d)/g, '$1.$2'), W = y.split(' '), L = []; W.forEach((k, i) => { const p = PARA.find(([r]) => r.test(k)); if (p) L.push({ p, n: +(/^\d/.test(W[i - 1] || '') ? W[i - 1] : 0) }); }); if (!L.length) L.push({ p: PARA[0], n: 0 });
+  const dun = /(^|\s)dün/.test(s), g0 = new Date(); g0.setDate(g0.getDate() - 1); const O = []; for (const { p } of L) O.push(await al(`https://api.frankfurter.dev/v1/${dun ? `${g0.getFullYear()}-${String(g0.getMonth() + 1).padStart(2, '0')}-${String(g0.getDate()).padStart(2, '0')}` : 'latest'}?base=${p[1]}&symbols=TRY`));
+  const o = O[0], g = tarih(new Date(o.date + 'T12:00')).replace(/ \d{4}/, ''), kaynak = 'frankfurter.dev (Avrupa Merkez Bankası)', iki = (n) => sayiYaz(Math.round(n * 100) / 100), lira = y.match(/(\d+(?:\.\d+)?) ?(?:lira|tl)/);
+  if (lira && L.every((x) => !x.n)) return { soz: `${sayiYaz(+lira[1])} lira, ${L.map((x, i) => `${iki(+lira[1] / O[i].rates.TRY)} ${x.p[2]}`).join(' ya da ')} eder. ${g} günkü kurla.`, kaynak };
+  if (L.every((x) => x.n)) return { soz: `${L.map((x) => `${sayiYaz(x.n)} ${x.p[2]}`).join(' ve ')}, ${L.length > 1 ? 'toplam ' : ''}${iki(L.reduce((a, x, i) => a + x.n * O[i].rates.TRY, 0))} lira eder. ${g} günkü kurla.`, kaynak };
+  return { soz: `${L.map((x, i) => `${buyuk(x.p[2])} ${iki(O[i].rates.TRY)} lira.`).join(' ')} ${g} günkü resmî kur.`, kaynak };
+}
+async function bilgi(k) {
+  const a = await al('https://tr.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch=' + encodeURIComponent(k)), b = a.query?.search?.[0]?.title; if (!b) return null;
+  const o = await al('https://tr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(b)); if (!o.extract || o.type === 'disambiguation') return null;
+  const c = o.extract.match(/[^.!?]+(?:[.!?](?!\s|$)[^.!?]*)*[.!?]?/g) || [o.extract]; let y = ''; for (const p of c) { if (y && (y + p).length > 260) break; y += p; } return { soz: y.trim(), kaynak: 'Vikipedi: ' + b, ac: ['Devamını oku', o.content_urls?.mobile?.page || o.content_urls?.desktop?.page] };
+}
+
+const numara = (s) => { const r = s.replace(/\D/g, ''); return r.length === 10 && r[0] === '5' ? '90' + r : r.length === 11 && r.startsWith('05') ? '9' + r : r.length === 12 && r.startsWith('90') ? r : null; };
+const EK = "(?:'?(?:y|n)?[ıiuüae])";
+// Kişi yalnız adın kendisi ya da işe uyan ekiyle bulunur: "aliyi ara" Ali'dir, "alican ara" ve "aliye ara" değildir. Emin olunmayan söz başka birine arama ya da mesaj götürmesin diye benzeri seçilmez
+const UNVAN = 'abi|abla|amca|teyze|dayı|hala|hoca|usta|yenge|enişte|öğretmen';
+export function kisiBul(ad, K, tur = 'ara') {
+  const a = kucuk(ad), kes = a.replace(/'.*$/, ''), ek = tur === 'mesaj' ? '(?:y|n)?[ae]' : tur === 'sil' ? '(?:y|n)?[ıiuü]n?' : '(?:y|n)?[ıiuü]', uyar = (k, x) => {
+    if (x === k || k === x + 'm') return true; const G = [k, ...(/t$/.test(k) ? [k.slice(0, -1) + 'd'] : [])]; return G.some((g) => x.startsWith(g) && new RegExp(`^(?:${/[aeıioöuü]$/.test(g) ? 'm' : '(?!)'})?(?:c[iıuü][mğ][iıuü]?m?)?(?:${ek})?$`).test(x.slice(g.length))); };
+  const L = Object.keys(K); let r = L.find((k) => k === a) || (a !== kes ? L.find((k) => k === kes || k === kes + 'm') : L.find((k) => uyar(k, a))); if (r) return r;
+  const u = a.match(new RegExp(`^(.+?) (${UNVAN})(m)?(?:'?${ek})?$`)); return u ? L.find((k) => k === `${u[1]} ${u[2]}` || k === u[1]) || null : null;
+}
+const sec = (L) => L[Math.floor(Math.random() * L.length)], buyuk = (a) => a.replace(/(^|\s)(\S)/g, (_, b, h) => b + h.toLocaleUpperCase('tr'));
+
+let bekle = null;
+export const sifirla = () => { bekle = null; };
+// Döner: { soz, ac: [düğme yazısı, adres], kaynak, sayac: sn, ad }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
+let bilinmeyen = null;
+const EMIR = /(aç|kur|tut|ara|yaz|çal|kıs|kapat|çek|oku|göster|söyle|konuş|büyüt|küçült)$/;
+export function parcala(s) {
+  const ilk = s.split(' ')[0]; if (/(yaz|de|mesaj at|not al|not et)$/.test(s) && /[ae]$/.test(ilk) && !UYG.some(([k]) => k.test(ilk)) || /^(not |bunu |şunu |aklında )/.test(s)) return [s];          // "youtube aç sonra 10 dakika süre tut" -> iki iş. "10 dakika sonra" bölünmez
+  const P = s.split(/ (?:ve )?(?:sonra|ardından)(?: da)? | ve (?=\S+ )/).map((x) => x.trim()).filter(Boolean); return P.length > 1 && P.length < 6 && P.every((x) => EMIR.test(anla(x))) ? P : [s];
+}
+async function calis(ham, android, derin = 0) {
+  if (derin > 3) return { soz: 'Bu komut dönüp kendini çağırıyor. Öğrettiklerimden birini sil.' };
+  const s = kucuk(ham), P = depo().ders[s] || /^.+ (dersem|dediğimde|deyince) /.test(s) || bekle ? [ham] : parcala(s); if (P.length === 1) return coz(ham, android, depo(), derin);
+  const R = []; for (const p of P) R.push(await coz(p, android, depo(), derin + 1)); bekle = null; const bil = R.find((r) => r.bilmedi); if (bil) return bil;
+  return { soz: R.map((r) => r.soz).join(' '), aclar: R.flatMap((r) => r.aclar || (r.ac ? [r.ac] : [])), sayac: R.find((r) => r.sayac)?.sayac, sayacAd: R.find((r) => r.sayac)?.sayacAd };
+}
+// Bilmediğini önce kendi komutlarında arar, sonra ansiklopedide; ikisi de olmazsa kullanıcıdan öğrenir. Kendiliğinden öğrenmez: "evet" ya da "öğreteyim" denmeden hiçbir şey kaydedilmez
+const ORNEK = ['youtube aç', 'whatsapp aç', 'instagram aç', 'spotify aç', 'tiktok aç', 'kamera aç', 'saat kaç', 'bugün günlerden ne', 'hava nasıl', 'yarın hava nasıl', 'dolar kaç lira', 'euro kaç lira', 'notlarımı oku', 'neler yapabilirsin', 'oyunlar aç', 'dünya ligi aç', 'gökkubbe aç', 'yazıları büyüt', 'yazıları küçült', 'daha yavaş konuş', 'daha hızlı konuş', 'sesini kapat', 'sesini aç', 'wifi aç', 'bluetooth aç', 'müzik aç', 'şarjım kaç', 'yazı tura at', 'zar at', 'fıkra anlat', 'ayarlarını aç', 'kimler kayıtlı'];
+export function uzak(a, b) { let o = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const y = [i]; for (let j = 1; j <= b.length; j++) y[j] = Math.min(o[j] + 1, y[j - 1] + 1, o[j - 1] + (a[i - 1] !== b[j - 1])); o = y; } return o[b.length]; }
+const yakin = (s, L) => { let e = null, k = 9; for (const x of L) { const u = uzak(s, x); if (u < k) { k = u; e = x; } } return e && s.length > 4 && k <= Math.max(1, Math.floor(s.length * .22)) ? e : null; };
+async function arastir(ham, r) {
+  const s = kucuk(ham), y = yakin(anla(s), [...ORNEK, ...Object.keys(depo().ders)]); bilinmeyen = s;
+  if (y) { bekle = { tur: 'onay', ne: y, asil: s }; return { soz: `“${y}” mi demek istedin?`, secenek: ['Evet', 'Hayır'], bilmedi: true }; }
+  if (!EMIR.test(anla(s)) && s.split(' ').length < 8 && !/maç|(^|\s)(ben|sen|bana|sana|beni|seni)(?=\s|$)|\S[ıiuü]m (var|yok|lazım)|giy|yes|sil$|durdur|ekle$|ver$|geliştir|çok|(^|\s)m[ıiuü](?=\s|$)|m[ıiuü]y[ıiuü]m/.test(s)) {          // yalnız konu adı sözün içinde geçen madde gösterilir; ilgisiz madde cevap sayılmaz
+    const b = await bilgi(s).catch(() => null), K = b ? kucuk(b.kaynak.replace('Vikipedi: ', '')).split(' ').filter((x) => x.length > 2) : []; if (K.length && K.every((x) => s.includes(x.slice(0, 5)))) { const { ac, ...k } = b; return { ...k, soz: 'Araştırdım. ' + b.soz, aclar: [ac, r.ac].filter(Boolean) }; }
+  }
+  if (s.split(' ').length > 1 && /(^|\s)(ne|neden|niye|niçin|kim|kimin|kimdir|nedir|nasıl|kaç|kaçta|nerede|nerde|hangi|hangisi|m[ıiuü])(?=\s|$)/.test(s) && !/(^|\s)(ben|sen|bana|sana|beni|seni)(?=\s|$)|s[ae]m(?=\s|$)|[ae]y[ıi]m(?=\s|$)/.test(s)) return { ...r, soz: 'Bunu bilmiyordum, senin için Google’da buldum. Bas, açılsın.', hemen: true, secenek: ['Sana öğreteyim'] };
+  return { ...r, soz: 'Bunu henüz bilmiyorum. Google’da bakabiliriz ya da bana öğretebilirsin.', secenek: ['Sana öğreteyim'] };
+}
+// Döner: { soz, ac: [düğme yazısı, adres], aclar, secenek: [söylenecek söz], kaynak, sayac: sn }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
+export async function sor(ham, android = true) {
+  let r = await calis(ham, android).catch(() => ({ soz: AGYOK })); if (r.bilmedi) r = await arastir(ham, r); r = globalThis.MuhittinSon?.(r) || r; const y = depo(); y.sayac[r.bilmedi ? 'bilmedi' : 'tam']++; yaz(y);
+  { const k = kucuk(ham); r.duygu ??= (DUYGU.find(([, x]) => x.test(k)) || [r.bilmedi ? 'saskin' : ''])[0]; } const h = ayarOku().hitap; if (h !== 'reğis') r.soz = r.soz.replace(/reğis/g, h); return r;
+}
+// Günlük rapor: yalnız bilineni söyler; şehir yoksa ya da ağ yoksa o parça atlanır
+async function rapor(d) {
+  const z = new Date(), sa = z.getHours(), L = [], h = d.sehir ? await hava('hava').catch(() => null) : null, k = await al('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY').catch(() => null);
+  const yag = +(h?.soz.match(/ihtimali yüzde (\d+)/) || [])[1]; if (k?.rates?.TRY) L.push(`Dolar ${sayiYaz(Math.round(k.rates.TRY * 100) / 100)} lira (resmî kur, ${tarih(new Date(k.date + 'T12:00')).replace(/ \d{4}/, '')})`); if (d.not.length) L.push(...d.not.slice(-4).map((n) => 'Notun: ' + n.y));
+  return { soz: `${sa >= 4 && sa < 12 ? 'Günaydın' : sa < 18 && sa > 4 ? 'Merhaba' : 'İyi akşamlar'} reğis. Bugün ${tarih(z)}. ${h && !h.bekle ? h.soz + (yag >= 50 ? ' Şemsiyeni al.' : '') : d.sehir ? 'Havaya şu an bakamadım.' : 'Şehrini söylersen havayı da eklerim.'}`, liste: L, kaynak: h?.kaynak, rapor: true, duygu: 'mutlu', ...(d.sehir ? {} : { secenek: ['Hava nasıl'] }) };
+}
+const DUYGU = [['utan', /seni seviyorum|aferin|süpersin|adamsın|harikasın|bravo|yakışıklı|tatlısın|canımsın|(çok )?(iyi|güzel|zeki|akıllı)sin|helal|(^|\s)(utan|utandın|kızar)(?=\s|$)/], ['kizgin', /salak|aptal|gerizeka|kötüsün|beceriksiz|işe yaramaz/], ['uzgun', /üzgünüm|moralim|ağlı|canım sık/], ['mutlu', /teşekkür|sağ ?ol|eyvallah|fıkra|iyiyim|sevindim|yaşasın/]];
+async function coz(ham, android, d, derin = 0) {
+  let s = kucuk(ham), m; const once = bekle; bekle = null; if (!s) return { soz: 'Buyur.' };
+  if (!once && globalThis.MuhittinCihaz) { const c = globalThis.MuhittinCihaz(rakam(anla(s))); if (c) return c; }          // yalnız Android uygulamasında: cihaz işleri
+  if (/^(boş ?ver|vazgeç|iptal|yok bir şey|hayır|yok|sus|tamam)$/.test(s)) return { soz: 'Tamam.' };
+  if (once?.tur === 'onay' && /^(evet|he|hı hı|aynen|doğru|tabi|tabii|olur)$/.test(s)) { d.ders[once.asil] = once.ne; yaz(d); const r = await calis(once.ne, android, derin + 1); return { ...r, soz: r.soz }; }
+  if (once?.tur === 'ogret') { const r = await calis(ham, android, derin + 1); if (r.bilmedi) { bekle = once; return { soz: 'Onu da bilmiyorum. Yapabildiğim bir işle anlat, “YouTube aç” gibi. İstemezsen “vazgeç” de.' }; } if (kucuk(ham) === once.asil) return r; const y = depo(); y.ders[once.asil] = ham.trim(); yaz(y); return { ...r, soz: `Öğrendim, “${once.asil}” deyince bunu yapacağım. ${r.soz}` }; }
+  if (/^(sana )?öğret(eyim|iyim|ebilir miyim|icem|eceğim)$/.test(s)) { if (!bilinmeyen) return { soz: 'Şöyle öğret: “Film gecesi dersem YouTube aç”.' }; bekle = { tur: 'ogret', asil: bilinmeyen }; return { soz: `“${bilinmeyen}” deyince ne yapayım?` }; }
+  if (d.ders[s]) return calis(d.ders[s], android, derin + 1);
+  if ((once?.tur === 'sehir' || once?.tur === 'kime') && !(once.tur === 'kime' && kisiBul(s, d.kisi, once.is))) { const r = await coz(ham, android, d, derin + 1); if (!r.bilmedi || s.split(' ').length > 3) return r; bekle = null; }
+  if (once?.tur === 'sehir') { d.sehir = null; yaz(d); const r = await hava(s.replace(/'?[dt][ea](yim|yız)?$/, '') + "'de hava " + (once.asil || '').replace(/(^|\s)hava(?=\s|$)/, ' ')); if (r.bekle) bekle = { tur: 'sehir', asil: once.asil }; return r; }
+  if (once?.tur === 'numara') { const n = numara(rakam(s)); if (n) { d.kisi[once.ad] = n; yaz(d); return { ...(once.is === 'ara' ? aramak(once.ad, n) : mesaj(once.ad, n, once.metin, android)) }; } }
+  if (once?.tur === 'alarm' && saatBul(s)) return coz(s + ' alarm kur', android, d, derin + 1);
+  if (once?.tur === 'sure' && /\d|(^|\s)(bir|iki|üç|dört|beş|on|yirmi|otuz|yarım|çeyrek|kırk)(?=\s)/.test(s) && /saniye|dakika|dakka|dk|saat/.test(s)) return coz(s + ' süre tut', android, d, derin + 1);
+  if (once?.tur === 'kime') return coz(once.is === 'ara' ? s + ' ara' : s + ' mesaj yaz', android, d, derin + 1);
+  if (once?.tur === 'not' ) { d.not.push({ y: ham.trim(), z: Date.now() }); yaz(d); return { soz: 'Yazdım.' }; }
+
+  // öğretme ve düzeltme
+  if (/^öğrettiklerim(i)?( neler| göster| oku)?$|ne öğrettim/.test(s)) { const K = Object.entries(d.ders); return { soz: K.length ? 'Bana öğrettiklerin bunlar.' : 'Daha bir şey öğretmedin.', liste: K.map(([a, b]) => `${a} → ${b}`) }; }
+  if ((m = s.match(/^(.+?) (?:dersem|dediğimde|deyince) (.+?)(?: (?:yap|demek istiyorum|anla))?$/))) { d.ders[m[1]] = m[2]; yaz(d); return { soz: `Tamam, “${m[1]}” deyince “${m[2]}” yapacağım.` }; }
+  if (/^öğrettiklerimi (unut|sil)/.test(s)) { d.ders = {}; yaz(d); return { soz: 'Öğrettiklerini unuttum.' }; }
+
+  s = anla(s); if (d.ders[s]) return calis(d.ders[s], android, derin + 1);
+  { const a = sozleAyar(s); if (a) return a; }
+  if ((m = s.match(/^(?:şehrim|yaşadığım yer|ben) (\S+?)(?:'?[dt][ae](?:yım|yim|yaşıyorum| yaşıyorum))?$/)) && /^(şehrim|yaşadığım)|yaşıyorum$/.test(s)) { d.sehir = m[1]; yaz(d); return { soz: `Tamam, hava deyince ${buyuk(m[1])} için bakarım.` }; }
+  if (/^(birini |telefonla )?ara$|^(whatsapp )?mesaj (at|yaz|gönder)$/.test(s)) { const a = /ara$/.test(s), K = Object.keys(d.kisi).slice(-4).map(buyuk); bekle = { tur: 'kime', is: a ? 'ara' : 'mesaj' }; return { soz: a ? 'Kimi arayayım?' : 'Kime yazayım?', secenek: K }; }
+  if (/^beni ara$/.test(s)) return { soz: 'Ben kimseyi çaldıramam reğis, telefon sende.' };
+  if ((m = s.match(/^(?:adım|benim adım|ismim) (\S+(?: \S+)?)$/)) && !/^ne/.test(m[1])) { d.ad = m[1]; yaz(d); return { soz: `Tamam, adın ${buyuk(m[1])}. Yalnız bu telefonda durur.` }; }
+  if (/(adım|ismim) ne|ben kimim/.test(s)) return { soz: d.ad ? `Adın ${buyuk(d.ad)}.` : 'Söylemedin ki. “Adım …” dersen aklımda tutarım.' };
+  if (/şifre|parola/.test(s)) return { soz: 'Şifreni bilmem, bana da söyleme.' };
+  if (/^(polis|itfaiye|jandarma)\S* (ara|çağır)$/.test(s)) return aramak('', '', '112');
+  if ((m = s.match(/^(?:görüntülü )?(.+?) (?:whats ?app\S*|görüntülü) ara$/)) || (m = s.match(/^(?:whats ?app\S*|görüntülü) (?:ara )?(.+?)(?: ara)?$/)) && /ara/.test(s)) { const k = kisiBul(m[1], d.kisi); if (k) return { ...mesaj(k, d.kisi[k], '', android), soz: `${buyuk(k)} sohbeti hazır. Aramayı WhatsApp’ta üstteki telefondan başlatırsın.` }; s = m[1] + ' ara'; }
+  if ((m = s.match(/^(tiktok|spotify|instagram)\S*?(?:'?[dt][ae]n?) (.+?)(?: (?:aç|ara|bul|çal|göster))?$/))) return m[1] === 'instagram' ? { soz: 'Instagram’da aramayı içeriden yapman gerekiyor, açıyorum.', hemen: true, ac: ['Instagram aç', 'https://www.instagram.com/explore/'] } : { soz: `${buyuk(m[2])} hazır, bas açılsın.`, hemen: true, ac: [m[1] === 'tiktok' ? 'TikTok’ta aç' : 'Spotify’da aç', (m[1] === 'tiktok' ? 'https://www.tiktok.com/search?q=' : 'https://open.spotify.com/search/') + encodeURIComponent(m[2])] };
+  if (/^(112|155|156|110|122|158)?'?[a-zıiuüğ]* ?(ara|çağır)$/.test(s) && /^1/.test(s)) return aramak('', '', s.slice(0, 3));
+  if (/ambulans|imdat|acil (servis|yardım|durum)/.test(s)) return aramak('', '', '112');
+
+  // kişi, arama, mesaj
+  if ((m = s.match(/^(.+?)(?:'?[ıiuün]*n)? (?:numarası|telefonu)(?:nı)? (?:kaydet )?([+\d][\d ()+-]{8,})/)) || (m = s.match(/^([a-zçğıöşü ]+?)(?:'?[ıiuüy]+)? kaydet ([+\d][\d ()+-]{8,})/))) {
+    const n = numara(m[2]), ad = m[1].trim(); if (!n) return { soz: 'Numara eksik ya da fazla geldi. Beş ile başlayan on haneyi söyle.' }; d.kisi[ad] = n; yaz(d); return { soz: `${buyuk(ad)} kaydedildi. Artık “${buyuk(ad)} ara” diyebilirsin.` };
+  }
+  if ((m = s.match(/^(.+?) (?:numarasını|kişisini) (?:unut|sil)$/))) { const k = kisiBul(m[1], d.kisi, 'sil'); if (!k) return { soz: 'Bende böyle bir kişi yok.' }; delete d.kisi[k]; yaz(d); return { soz: `${buyuk(k)} silindi.` }; }
+  if ((m = s.match(/^(?:telefonla )?(.+?) (?:telefonla )?ara(?:r mısın|sana|yalım)?$/)) && !/google|internette|youtube|you tube/.test(s)) {
+    const n = numara(rakam(m[1])); if (n) return aramak('', n); const k = kisiBul(m[1], d.kisi); if (k) return aramak(k, d.kisi[k]);
+    if (m[1].split(' ').length > 1 && !/(abi|abla|amca|teyze|dayı|hala|hoca|usta|öğretmen)\S*$/.test(m[1])) return { soz: `${buyuk(m[1])} diye bir kişi kayıtlı değil, Google’da arayalım. Kişiyse önce “${buyuk(m[1])} numarası 5…” diye söyle.`, ac: ['Google’da ara', 'https://www.google.com/search?q=' + encodeURIComponent(m[1])] };
+    const ad = m[1].replace(new RegExp(EK + '$'), '').replace(/'$/, ''); bekle = { tur: 'numara', ad, is: 'ara' }; return { soz: `${buyuk(ad)} kayıtlı değil. Numarasını söyle, bir kere yeter.` };
+  }
+  if ((m = s.match(/^(\S+[ae]) (.+) (?:de|diye yaz|diye mesaj at)$/)) && !/^(bana|sana|ona|bize|nerede|nasıl)$/.test(m[1])) s = `${m[1]} ${m[2]} yaz`;
+  if ((m = s.match(/^(?:whats ?app'?(?:tan|dan|ta) )?(.+?)(?:'?[yn]?[ae])? (?:whats ?app'?(?:tan|dan|ta) )?(?:mesaj )?(?:mesaj at|yaz|mesaj gönder|mesaj yaz|de ki|söyle)(?: ki)?(?: (.+))?$/)) && !/^(bana|not|şunu|bunu|saati|şarkı|şiir)(?=\s|$)/.test(s)) {
+    let ad = m[1], metin = m[2] || ''; const L = ad.split(' '); if (L[1] && new RegExp(`^(${UNVAN})m?(?:y|n)?[ae]?$`).test(L[1])) L.splice(0, 2, L[0] + ' ' + L[1]); let k = kisiBul(L[0], d.kisi, 'mesaj'); if (k && L.length > 1 && !metin) metin = L.slice(1).join(' '); if (!k) k = kisiBul(ad, d.kisi, 'mesaj');
+    if (metin) { const i = kucuk(ham).indexOf(metin); if (i >= 0) metin = ham.trim().slice(i).replace(/\s*(mesaj at|yaz|gönder)[.!]*$/i, '') || metin; }
+    if (k) return mesaj(k, d.kisi[k], metin, android); if (L.length <= 2 || /[ae]$/.test(L[0]) && L.length < 12) { const ad = L.length > 1 || /mesaj/.test(s) ? L[0].replace(/'?(?:[yn][ae]|[ae])$/, '') : L[0]; if (L.length > 1 && !metin) metin = L.slice(1).join(' '); bekle = { tur: 'numara', ad, is: 'mesaj', metin }; return { soz: `${buyuk(ad)} kayıtlı değil. Numarasını söyle, bir kere yeter.` }; }
+  }
+  if (/kimler kayıtlı|kişilerim/.test(s)) { const K = Object.keys(d.kisi).map(buyuk); return { soz: K.length ? 'Kayıtlı olanlar: ' + K.join(', ') + '.' : 'Henüz kimse kayıtlı değil. “Annem’in numarası 5…” diye söyle.' }; }
+
+  // not
+  if ((m = s.match(/^(?:bunu |şunu )(?:not (?:al|et)|yaz) (.+)$/)) || (m = s.match(/^(.+?) (?:diye )?not (?:al|et)$/)) || (m = s.match(/^(.+) (?:notlarıma|notlara) (?:ekle|yaz)$/))) { d.not.push({ y: buyuk(m[1][0]) + m[1].slice(1), z: Date.now() }); yaz(d); return { soz: 'Yazdım.' }; }
+  if (/^(bütün |tüm )?not(lar|ları|larımı|ları)( hepsini)? (sil|temizle)/.test(s)) return { soz: d.not.length ? 'Notların ayarlarda duruyor, istemediğinin yanındaki Sil’e bas.' : 'Hiç notun yok.', ayarAc: d.not.length > 0 };
+  if ((m = s.match(/^(?:not al|not et|şunu not et|aklında tut|bunu unutma)(?: (.+))?$/))) { if (!m[1]) { bekle = { tur: 'not' }; return { soz: 'Söyle, yazıyorum.' }; } const i = kucuk(ham).indexOf(m[1]); d.not.push({ y: ham.trim().slice(Math.max(0, i)), z: Date.now() }); yaz(d); return { soz: 'Yazdım.' }; }
+  if (/notlarım|notları (oku|göster)|ne not/.test(s) && !/sil|temizle/.test(s)) return { soz: d.not.length ? `${d.not.length} notun var.` : 'Hiç notun yok.', liste: d.not.slice(-8).map((n) => n.y) };
+  if (/son notu sil/.test(s)) { const n = d.not.pop(); yaz(d); return { soz: n ? 'Son not silindi.' : 'Hiç notun yok.' }; }
+
+  // süre ve alarm
+  if (/^(süreyi|sayacı|süre) (durdur|iptal|kapat)( et)?$/.test(s)) return { soz: 'Süreyi durdurdum.', durdur: true };
+  if (/^(süre tut|süre başlat|sayaç kur|sayaç aç|süre)$/.test(s)) { bekle = { tur: 'sure' }; return { soz: 'Ne kadar tutayım?', secenek: ['5 dakika', '10 dakika', '25 dakika'] }; }
+  const q = rakam(s).replace(/(\d+) buçuk saat/, (_, a) => +a * 60 + 30 + ' dakika');
+  if ((m = q.match(/(\d+) ?(saniye|dakika|saat)(?: ?(\d+) ?(dakika|saniye))?(?:lık|lik|luk|lük)?.*(?:sayaç|geri say|süre|haber ver|hatırlat|say(?=\s|$)|kur(?=\s|$)|uyandır)/)) && !/alarm/.test(q)) {
+    const sn = +m[1] * { saniye: 1, dakika: 60, saat: 3600 }[m[2]] + (+(m[3] || 0)) * (m[4] === 'saniye' ? 1 : 60), ad = `${m[1]} ${m[2]}${m[3] ? ` ${m[3]} ${m[4]}` : ''}`;
+    if (sn > 0 && sn <= 86400) return { soz: android ? `${ad} başladı. Beni kapatacaksan telefonun saatine kur.` : `${ad} başladı. Beni kapatma, yoksa durur.`, sayac: sn, sayacAd: ad, ...(android ? { ac: ['Telefonun saatine kur', eylem('android.intent.action.SET_TIMER', `i.android.intent.extra.alarm.LENGTH=${sn};B.android.intent.extra.alarm.SKIP_UI=true;`)] } : {}) };
+  }
+  if (/alarm/.test(s) && /iptal|kapat|sil|kaldır/.test(s)) return { soz: 'Kurulu alarmı ben kapatamam, telefonun saat uygulamasından kapatabilirsin.' };
+  if (/alarm|uyandır|(?:\d|[a-zıöşü]) ?\S* kaldır( beni)?$/.test(s) && !/kısayol/.test(s)) {
+    const f = rakam(s).replace(/(\d+) buçuk saat/, (_, x) => +x * 60 + 30 + ' dakika').match(/(\d+) ?(dakika|saat)(?: (?:(\d+) dakika|(buçuk)))? sonra/); let z; if (f) { const o = new Date(Date.now() + (+f[1] * (f[2] === 'saat' ? 60 : 1) + +(f[3] || 0) + (f[4] ? 30 : 0)) * 6e4); if (+f[1] * (f[2] === 'saat' ? 60 : 1) >= 1440) return { soz: 'Alarm en çok yirmi dört saat sonrasına kurulur.' }; z = { sa: o.getHours(), dk: o.getMinutes(), yazi: saatYaz(o) }; } else z = saatBul(s); if (z) return android ? { soz: `Alarm ${z.yazi} için hazır. Telefonun saatine kur ya da başında ben durayım.`, alarm: z, ac: [`${z.yazi} alarmını kur`, eylem('android.intent.action.SET_ALARM', `i.android.intent.extra.alarm.HOUR=${z.sa};i.android.intent.extra.alarm.MINUTES=${z.dk};`)] } : { soz: `Alarm ${z.yazi} için hazır. Bu ekran açık kalırsa ben uyandırırım.`, alarm: z };
+    bekle = { tur: 'alarm' }; return { soz: 'Saat kaça kurayım?', secenek: ['07.00', '07.30', '08.00'] };
+  }
+
+  // hesap
+  const h = hesap(s); if (h !== null) return { soz: Number.isNaN(h) ? 'Sıfıra bölünmez, bunun cevabı yok.' : `${sayiYaz(h)} eder.` };
+
+  // küçük işler
+  if (/yazı ?(mı )?tura/.test(s)) return { soz: rasgele(2) ? 'Yazı geldi.' : 'Tura geldi.' };
+  if (/^zar at|zar at$/.test(s)) return { soz: `Zar ${1 + rasgele(6)} geldi.` };
+  if ((m = q.match(/(\d+) ?(?:ile|ve|-) ?(\d+) aras/)) && /sayı|tut|seç/.test(q)) { const a = Math.min(m[1], m[2]), b = Math.max(m[1], m[2]); return { soz: `${a + rasgele(b - a + 1)}.` }; }
+  if (/şarj(ım)? (kaç|ne kadar|durumu)|pil(im)? (kaç|ne kadar|durumu)/.test(s)) { const p = await globalThis.navigator?.getBattery?.().catch(() => null); return p ? { soz: `Şarjın yüzde ${Math.round(p.level * 100)}${p.charging ? ', şu an doluyor' : ''}.` } : { soz: 'Bu tarayıcı pili göstermiyor.' }; }
+  if ((m = q.match(/^(\d+(?:,\d+)?) (mil|inç|kilometre|km|santim|santimetre|cm|kilo|kg|libre|fahrenhayt|fahrenheit|derece|santigrat) (?:kaç|ne kadar) (mil|inç|kilometre|km|santim|santimetre|cm|kilo|kg|libre|fahrenhayt|fahrenheit|derece|santigrat)/))) { const n = +m[1].replace(',', '.'), T = { mil: ['u', 1.609344], kilometre: ['u', 1], km: ['u', 1], inç: ['k', 2.54], santim: ['k', 1], santimetre: ['k', 1], cm: ['k', 1], kilo: ['a', 1], kg: ['a', 1], libre: ['a', .45359237] }, a = T[m[2]], b = T[m[3]], F = /fahren/; if (F.test(m[2]) && !b) return { soz: `${sayiYaz(Math.round((n - 32) / 1.8 * 10) / 10)} derece eder.` }; if (F.test(m[3]) && !a) return { soz: `${sayiYaz(Math.round((n * 1.8 + 32) * 10) / 10)} fahrenhayt eder.` }; if (a && b && a[0] === b[0]) return { soz: `${sayiYaz(Math.round(n * a[1] / b[1] * 100) / 100)} ${m[3]} eder.` }; }
+  if (/fıkra|güldür|şaka yap/.test(s)) return { soz: ['Öğretmen sormuş: “Suyun formülü ne?” Çocuk: “H I J K L M N O.” Öğretmen: “O ne öyle?” Çocuk: “Siz dün H’den O’ya kadar demediniz mi?”', 'Doktor: “İlacı yemekten önce mi içtin, sonra mı?” Hasta: “Yemek yerine içtim, tok tutuyor.”', 'Çocuk sınavdan çıkmış. Babası: “Sorular zor muydu?” Çocuk: “Sorular kolaydı baba, cevaplar zordu.”'][rasgele(3)] };
+  if ((m = s.match(/^(ingilizce|almanca|türkçe)(?:de)? (.+) (?:nasıl denir|ne demek|nasıl söylenir)$/))) m = [0, m[2], m[1]]; if (m || (m = s.match(/^(.+?)(?:'?[yn]?[ıiuü]n)? (ingilizcesi|almancası|türkçesi)(?: ne(?:dir)?)?$/)) || (m = s.match(/^(.+?)(?:'?[yn]?[ıiuü])? (ingilizce|almanca|türkçe)y?[ea] çevir$/))) return { soz: 'Çeviriyi hazırladım, bas açılsın.', hemen: true, ac: ['Çeviriyi aç', `https://translate.google.com/?sl=auto&tl=${/^ing/.test(m[2]) ? 'en' : /^alm/.test(m[2]) ? 'de' : 'tr'}&text=${encodeURIComponent(m[1])}`] };
+  if (/^(kapat|geri|geri git|çık)$/.test(s)) return { soz: 'Açık uygulamayı ben kapatamam. Ekranın altından yukarı kaydır.' };
+  if (/hatırlat/.test(s)) { const y = ham.trim().replace(/[.!]+$/, '').replace(/\s*(bana\s+)?hatırlat(\s+bana)?\s*/i, ' ').trim(); if (y) { d.not.push({ y, z: Date.now() }); yaz(d); return { soz: 'Kendiliğimden hatırlatamam, notlarına yazdım. Saatini söylersen alarm kurarız.' }; } }
+  if (/ödev|ders çalış|çalışmam lazım|sınavım var/.test(s)) return { soz: 'Yirmi beş dakika odaklanıp beş dakika mola verelim mi?', secenek: ['25 dakika süre tut', 'EBA aç'] };
+  if (/yaşın(ız)? kaç|kaç yaşında(sın)/.test(s)) return { soz: 'Aralık 2026’da doğdum, daha yeniyim reğis.' };
+  if (/hik[aâ]ye|masal/.test(s) && /anlat|oku/.test(s)) return { soz: 'Hikâyem yok ama fıkram var.', secenek: ['Fıkra anlat'] };
+  if (/(yeni )?(özellik|komut|ayar) (ekle|yap|öğren)|kendini geliştir|uygulama yap|kod yaz/.test(s)) { const y = ham.trim(); d.not.push({ y: 'Muhittin’e istek: ' + y, z: Date.now() }); yaz(d); return { soz: 'Kendi kodumu yazamam ama bildiğim işlerden yeni komut öğrenirim: “Film gecesi dersem YouTube aç”. Bu isteğini de notlarına yazdım, Claude’a gösterirsin.' }; }
+  if (/(ingilizce|almanca) konuş/.test(s)) return { soz: 'Telefonda yalnız Türkçe konuşuyorum.' }; if (/türkçe konuş/.test(s)) return { soz: 'Zaten Türkçe konuşuyorum reğis.' };
+  if (/ses(in|i|)? .*kısık|yüksek sesle|sesin (gelmiyor|çıkmıyor)|duyamıyorum/.test(s)) return { soz: 'Yandaki ses düğmesine bas, sesim onunla açılır.', ...(android ? { ac: ['Ses ayarı aç', eylem('android.settings.SOUND_SETTINGS')] } : {}) };
+  if (/^(ne diyo|anlamadım|ne dedin)/.test(s)) return { soz: 'Bir daha söyle, bu sefer kısa söyle.' };
+  if (/^telefon(u|umu)? (kapat|yeniden başlat)/.test(s)) return { soz: 'Telefonu ben kapatamam. Yandaki güç düğmesine uzun bas.' };
+
+  // zaman
+  if (/saat kaç|saati söyle/.test(s)) return { soz: `Saat ${saatYaz(new Date())}.` };
+  if ((m = s.match(/^(.+?)(?:'?[yn]?[ae])? kaç gün (?:kaldı|var)/))) { const g = gunBul(s); if (g) { const n = Math.round((g - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5); return { soz: n === 0 ? 'O gün bugün.' : `${n} gün kaldı.` }; } }
+  if (/bugün (günlerden )?ne(yin)?(?=\s|$)|bugün hangi gün|ayın kaçı|tarih ne|günlerden ne/.test(s)) return { soz: `Bugün ${tarih(new Date())}.` };
+  if (/yarın (günlerden )?ne(?=\s|$)|yarın (hangi|ne) gün/.test(s)) return { soz: `Yarın ${GUN[(new Date().getDay() + 1) % 7]}.` };
+
+  if (/(^|\s)hava(sı|lar|nın)?(?=\s|$)|yağmur (var|yağ)|kar yağ|şemsiye|dışarı(sı|da)?.*(derece|soğuk|sıcak)|kaç derece|(^|\s)mont|üşür/.test(s) && !/hava durumu uygulama/.test(s)) { const r = await hava(s); if (r.bekle) bekle = { tur: 'sehir', asil: s }; return r; }
+  if (/altın/.test(s) && /kaç|ne kadar|fiyat/.test(s)) return { soz: 'Altın fiyatını sağlam bir yerden çekemiyorum, uydurmayayım. Google’da güncelini görürsün.', hemen: true, ac: ['Altın fiyatına bak', 'https://www.google.com/search?q=gram+altın+kaç+lira'] };
+  if (/(dolar|euro|avro|sterlin).*(kaç|ne kadar|kur)|kaç.*(dolar|euro|avro|sterlin)/.test(s)) return kur(s);
+
+  // arama, video, şarkı, yol
+  s = s.replace(/^(?:bana|bize|bi|bir|biraz) (?=.+ (?:çal|oynat|aç|dinle\S*)$)/, '');
+  if (/^(?:bir |bi |biraz )?(?:şarkı|müzik)(?:yi|ği|lar)? ?(?:aç|çal|dinle\S*)( da dinle\S*)?$/.test(s)) return { soz: 'Müzik hazır, bas açılsın. Adını söylersen onu bulurum.', hemen: true, ac: ['YouTube Müzik aç', 'https://music.youtube.com/'] };
+  if ((m = s.match(/^(.+?)(?:'?[yn]?[ıiuü])? (?:dinlemek|izlemek) istiyorum$/)) || (m = s.match(/^(.+?)(?:'?[yn]?[ıiuü])? (?:dinleyelim|izleyelim)$/))) return { soz: `${buyuk(m[1])} hazır, bas açılsın.`, hemen: true, ac: ['YouTube’da aç', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1])] };
+  if ((m = s.match(/^(?:(?:you ?tube|yutub|yutup)'?d[ae]n?) (.+?)(?: (?:ara|aç|bul|çal|izle|oynat))?$/)) || (m = s.match(/^(.+?) (?:videosu|şarkısı|şarkısını|videosunu|klibi|klibini)(?:nı)? (?:aç|çal|oynat|bul|izle)$/)) || (m = s.match(/^(.+?) (?:çal|oynat)$/))) return { soz: `${buyuk(m[1])} hazır, bas açılsın.`, hemen: true, ac: ['YouTube’da aç', 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m[1])] };
+  if ((m = s.match(/^(?:bana )?(?:en yakın|yakındaki|yakınımdaki) (.+?)(?: (?:nerede|bul|göster|ara|neresi))?$/)) || (m = s.match(/^(?:yakınımda|yakında|buralarda) (.+?) (?:var mı|nerede|bul|ara)$/))) return { soz: `Yakınındaki ${m[1]} için harita hazır.`, hemen: true, ac: ['Haritada göster', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m[1])] };
+  if ((m = s.match(/^(.+?)(?: ?'?[yn]?[ae])? (?:nasıl giderim|yol tarifi|yol tarif et|nasıl gidilir|götür beni)$/))) return { soz: `${buyuk(m[1])} için yol hazır.`, hemen: true, ac: ['Yolu göster', 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(m[1])] };
+  if ((m = s.match(/^(?:google'?da|internette) (.+?)(?: (?:ara|bul|araştır))?$/)) || (m = s.match(/^(.+?)(?:'?[yn]?[ıiuü])? (?:araştır|google'?da ara|internette ara)$/))) { const b = await bilgi(m[1]).catch(() => null), u = 'https://www.google.com/search?q=' + encodeURIComponent(m[1]); return b ? { ...b, ac: ['Google’da ara', u] } : { soz: 'Aramayı hazırladım, bas açılsın.', hemen: true, ac: ['Google’da ara', u] }; }
+
+  if (/^(günlük |sabah )?(rapor|özet)(u|i|um|im)?( ver| oku| söyle)?$|günlük (rapor|özet)|^uyandım|^kalktım|günümü özetle|^bugün (neler|ne) var$|^günaydın/.test(s) && s.split(' ').length < 6) { const r = await rapor(d); return /günaydın/.test(s) ? { ...r, soz: r.soz.replace(/^(Merhaba|İyi akşamlar)/, 'Günaydın') } : r; }
+  if (/^(utan|kızar|utansana)$/.test(s)) return { soz: 'Yüzüm kızardı reğis, bakma öyle.' };
+  if (/salak|aptal|gerizeka|beceriksiz|işe yaramaz/.test(s) && s.split(' ').length < 5) return { soz: 'Kırıldım reğis. Neyi yanlış yaptığımı söyle, düzelteyim.' };
+  // uygulama ve ayar
+  if (/(^|\s)(el )?(fener|flaş)/.test(s) && /(^|\s)(aç|yak|kapat|kapa|söndür)/.test(s)) { const k = /(^|\s)(kapat|kapa|söndür)/.test(s); return { soz: k ? 'Fener söndü.' : 'Fener yandı.', fener: !k }; }
+  if (/^(telefonu |bir |beni )?titre(t|ş|ştir)?$/.test(s)) return { soz: 'Titrettim.', titret: true };
+  if (/(?:^|\s)(aç|açalım|gir|kıs|kapat|fulle|yükselt|azalt|düşür|artır|internetim|başlat|çek|göster|git|ayarla|ayarı|ayarları)(?=\s|$)/.test(s)) {
+    const u = UYG.find(([k]) => k.test(s)); if (u) { const a = android ? u[2] : u[3]; return a ? { soz: sec([`${u[1]} hazır, bas açılsın.`, `${u[1]} burada.`, `Tamam, ${u[1]}.`]), hemen: true, ac: [`${u[1]} aç`, a] } : { soz: `${u[1]} bu telefonda buradan açılmıyor.` }; }
+    { const o = Object.keys(OYUN).find((x) => s.startsWith(x)); if (o) return { soz: `${buyuk(o)} mağaza sayfasından açılıyor, orada “Aç”a bas.`, hemen: true, ac: [`${buyuk(o)} sayfası`, 'https://play.google.com/store/apps/details?id=' + OYUN[o]] }; }
+    const yk = yakin(s, ORNEK.filter((x) => / aç$/.test(x))); if (yk) return { bilmedi: true, soz: '' };
+    if ((m = s.match(/^(.+?)(?:'?[yn]?[ıiuü])? (?:aç|açsana|açar mısın|açalım|başlat)$/))) return { soz: `${buyuk(m[1])} listemde yok. Mağazada bakabilirsin.`, ac: ['Play Store’da ara', 'https://play.google.com/store/search?c=apps&q=' + encodeURIComponent(m[1])] };
+  }
+
+  // sohbet
+  if (/^(selam|merhaba|naber|ne haber|günaydın|iyi akşamlar|selamün aleyküm|sa)(?=\s|$)/.test(s) && s.split(' ').length < 5) return { soz: /naber|ne haber/.test(s) ? 'İyiyim reğis, sen nasılsın?' : /günaydın/.test(s) ? 'Günaydın reğis.' : /aleyküm|^sa$/.test(s) ? 'Aleykümselam reğis.' : sec(['Selam reğis, buyur.', 'Merhaba reğis.', 'Selam reğis, ne yapıyoruz?']) };
+  if (/görüşürüz|hoşça ?kal|iyi geceler|bay bay/.test(s)) return { soz: /geceler/.test(s) ? 'İyi geceler reğis.' : 'Görüşürüz reğis.', bitir: true };
+  if (/^(napıyo|naptın|ne yapıyo|naber)/.test(s)) return { soz: 'Buradayım reğis, seni bekliyordum.' };
+  if (/kim (yaptı|yazdı)|yapımcın/.test(s)) return { soz: 'Fikir reğisten, kodumu Claude yazdı.' };
+  if (/seni seviyorum|aferin|süpersin|adamsın|harikasın/.test(s)) return { soz: sec(['Eyvallah reğis, utandırıyorsun beni.', 'Eyvallah reğis, yüzüm kızardı bak.']) };
+  if (/nasılsın|iyi misin/.test(s)) return { soz: 'İyiyim, sen nasılsın?' }; if (/^(iyiyim|iyi|fena değil)(?=\s|$)/.test(s)) return { soz: 'Sevindim.' };
+  if (/teşekkür|sağ ?ol|eyvallah/.test(s)) return { soz: sec(['Rica ederim.', 'Ne demek reğis.']) };
+  if (/adın ne|kimsin/.test(s)) return { soz: 'Ben Muhittin Palabıyık. Telefonunda bilgisayarsız çalışan halimim.' };
+  if (/neler yap(abil)?|ne yapabil|yardım/.test(s)) return { soz: 'Bunları yaparım.', liste: ['“Annem ara” · “Ahmet’e geliyorum yaz”', '“Günlük rapor” · “Yediye alarm kur” · “On dakika süre tut”', '“YouTube aç” · “Wi-Fi ayarını aç”', '“Yarın hava nasıl” · “Dolar kaç lira”', '“125 çarpı 48” · “200’ün yüzde 15’i”', '“Not al …” · “Notlarımı oku”', '“Kara delik nedir” · “Şarjım kaç” · “Feneri yak”', '“Yazıları büyüt” · “Daha yavaş konuş” · “Rengini mavi yap”', '“YouTube aç sonra 10 dakika süre tut”', '“Film gecesi dersem YouTube aç” (bana öğretirsin)'] };
+  if (/canım sık|üzgünüm|moralim bozuk|sıkıldım/.test(s)) return { ...(/sıkıl/.test(s) ? { secenek: ['Oyunlar aç', 'Fıkra anlat'] } : {}), soz: /sıkıl/.test(s) ? 'Bir oyun açalım mı?' : 'Üzüldüm. Anlatmak istersen dinlerim. Bazen güvendiğin birini aramak da iyi gelir.' };
+
+  // bilgi
+  if ((m = s.match(/^(.+?) (?:nedir|ne demek|kimdir|nerededir|nerede|kim|ne)$/)) || (m = s.match(/^(.+?)(?:'?[yn]?[ıiuü])? (?:anlat|açıkla)$/)) || (m = s.match(/^(.+?) hakkında (?:bilgi ver|ne biliyorsun|bilgi)$/))) { const b = await bilgi(m[1]); if (b) return b; }
+  return { soz: 'Bunu tek başıma bilemedim. Google’a bakalım mı?', ac: ['Google’da ara', 'https://www.google.com/search?q=' + encodeURIComponent(ham.trim())], bilmedi: true };
+}
+function aramak(ad, n, kisa) { if (kisa) return { soz: `${kisa} hazır. Bas, arama ekranı gelsin.`, ac: [`${kisa} numarasını ara`, 'tel:' + kisa] }; return { soz: ad ? `${buyuk(ad)} hazır. Bas, arama ekranı gelsin.` : 'Numara hazır. Bas, arama ekranı gelsin.', ac: [ad ? `${buyuk(ad)} kişisini ara` : 'Ara', 'tel:+' + n] }; }
+function mesaj(ad, n, metin) { return { soz: metin ? `${buyuk(ad)} için hazır: “${metin}”. WhatsApp açılınca Gönder’e sen basacaksın.` : `${buyuk(ad)} sohbeti hazır.`, ac: ['WhatsApp’ta aç', `https://wa.me/${n}` + (metin ? '?text=' + encodeURIComponent(metin) : '')] }; }
+// Söylenen saat: "yediyi on geçe", "altı kırk beşte", "7 buçukta", "sekize 20 kala". Sayılar yan yana gelince birleşmesi ekten anlaşılır ("yedi on" 7.10, "on yedi" 17). Emin olunmayan söz null döner, tahmin edilmez
+const saySoz = (k) => { let m = k.match(/^(\d{1,2})(?:[.:](\d{2}))?(?:'?(?:y|n)?(?:[eaıiuü]|[dt][ea]))?$/); if (m) return { v: +m[1], dk: m[2] && +m[2], ek: !/\d$/.test(k) }; const b = k.replace(/^dörd/, 'dört'); for (const a in SAYI) if (b.startsWith(a) && /^(?:'?(?:y|n)?(?:[eaıiuü]|[dt][ea]))?$/.test(b.slice(a.length))) return { v: SAYI[a], ek: b.length > a.length, soz: true }; return null; };
+export function saatBul(s) {
+  const L = s.replace(/(^|\s)bir (?=alarm|tane)/g, '$1').split(' '), G = []; let once = null;
+  for (const k of L) { const n = saySoz(k); if (!n) { once = null; continue; } if (once && once.soz && n.soz && !once.ek && once.v > 0 && once.v % 10 === 0 && n.v > 0 && n.v < 10) { once.v += n.v; once.ek = n.ek; } else { G.push(once = n); } }
+  if (!G.length || G.length > 2) return null; let sa = G[0].v, dk = G[0].dk ?? 0; const kala = /(^|\s)kala(?=\s|$)/.test(s) || L.some((k, i) => k === 'var' && i && (L[i - 1] === 'çeyrek' || saySoz(L[i - 1]) && !saySoz(L[i - 1]).ek)), gece = /(^|\s)(geçe|geçiyor)(?=\s|$)/.test(s), ceyrek = /çeyrek/.test(s);
+  if (kala || gece) { const f = ceyrek ? 15 : G[1]?.v; if (!f || f > 59) return null; if (kala) { sa = (sa + 23) % 24; dk = 60 - f; } else dk = f; }
+  else if (/buçu[kğ]/.test(s)) { if (G[1]) return null; dk = 30; } else if (G[1]) { if (G[0].dk != null) return null; dk = G[1].v; }
+  if (/akşam|öğleden sonra|ikindi/.test(s) && sa < 12) sa += 12; else if (/öğle/.test(s) && sa > 0 && sa < 6) sa += 12; else if (/(^|\s)gece(?=\s|$)/.test(s)) sa = sa === 12 ? 0 : sa >= 7 && sa < 12 ? sa + 12 : sa;
+  return sa < 24 && dk < 60 ? { sa, dk, yazi: String(sa).padStart(2, '0') + '.' + String(dk).padStart(2, '0') } : null;
+}
+const AY = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+export function gunBul(s, b = new Date()) {
+  const q = rakam(s).replace(/ocağ/g, 'ocak').replace(/aralığ/g, 'aralık'); if (/yılbaşı|yeni yıl/.test(q)) return new Date(b.getFullYear() + (b.getMonth() || b.getDate() > 1 ? 1 : 0), 0, 1);
+  const m = q.match(new RegExp('(\\d{1,2}) (' + AY.join('|') + ')')); if (!m) return null; const a = AY.indexOf(m[2]), g = new Date(b.getFullYear(), a, +m[1]); if (g.getMonth() !== a) return null; if (g < new Date(b.getFullYear(), b.getMonth(), b.getDate())) g.setFullYear(g.getFullYear() + 1); return g;
+}
