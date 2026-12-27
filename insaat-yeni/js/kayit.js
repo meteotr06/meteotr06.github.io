@@ -1,0 +1,24 @@
+import { Oyun } from './oyun.js';
+const ON = 'insaat17:', SUR = 2, OLC = 4000  ;
+const top = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const ver = a => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, al = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+export const mm = a => ver(Int16Array.from(a, v => Math.max(-32768, Math.min(32767, Math.round(v * OLC)))));
+export const m = s => Float64Array.from(al(s, Int16Array), v => v / OLC);
+const LIM = 32767 / OLC, asan = a => { const L = []; a.forEach((v, k) => { if (Math.abs(v) > LIM) L.push(k, v); }); return L.length ? L : undefined; }, asanKoy = (a, L) => { for (let i = 0; i + 1 < (L?.length || 0); i += 2) a[L[i]] = L[i + 1]; };
+export function yazJ(ad, v) { try { const s = JSON.stringify(v); localStorage.setItem(ON + ad, top(s) + '|' + s); return true; } catch { return false; } }
+export function okuJ(ad) { try { const h = localStorage.getItem(ON + ad); if (!h) return null; const i = h.indexOf('|'), s = h.slice(i + 1); return top(s) === h.slice(0, i) ? JSON.parse(s) : null; } catch { return null; } }
+let sira = 0;
+export function isYaz(o) { if (o.bitti || !o.basladi) return false; const k = o.kamyon; return yazJ((o.kayitAdi || 'is-') + 'ab'[++sira & 1], { s: SUR, ek: o.kayitEk?.(mm), n: Date.now() + sira, th: o.tohum, tb: mm(o.zemin.tb), gv: mm(o.zemin.gv), us: asan(o.zemin.gv), tz: ver(Uint8Array.from(o.zemin.taze, v => v * 255)), q: o.q, a: o.a, ts: !!o.tasi, mk: [o.mx, o.mz, o.mh], V: o.V, sure: o.sure, kep: o.kepce, kaz: o.kazilan, boru: o.boruDegdi, kly: o.kolayla, di: o.disariIlk, tas: o.taslar, hv: o.hava.map(p => ({ ...p, dog: -9 })), kk: { d: k.durum, s: k.s, on: k.on || 0, no: k.no, g: k.giden, gl: k.gidenler, y: mm(k.kasa.gv), us: asan(k.kasa.gv) } }); }
+export function isOku(Sinif = Oyun, ad = 'is-') {
+  const y = [okuJ(ad + 'a'), okuJ(ad + 'b')].filter(v => v && v.s === SUR).sort((a, b) => b.n - a.n);
+  for (const v of y) { try { const o = new Sinif(v.th), tb = m(v.tb), gv = m(v.gv); if (tb.length !== o.zemin.tb.length || gv.length !== tb.length) continue; o.zemin.tb.set(tb); o.zemin.gv.set(gv); asanKoy(o.zemin.gv, v.us); const tz = al(v.tz, Uint8Array); for (let i = 0; i < tz.length; i++) o.zemin.taze[i] = tz[i] / 255; Object.assign(o.q, v.q); [o.mx, o.mz, o.mh] = v.mk || [0, 0, 0]; o.yerles(v.a); Object.assign(o, { V: v.V, tasi: v.ts ?? v.V > .1  , sure: v.sure, kepce: v.kep, kazilan: v.kaz, boruDegdi: v.boru, kolayla: v.kly, disariIlk: v.di, taslar: v.tas, hava: v.hv || [], basladi: true });
+      const k = o.kamyon, w = v.kk; k.kasa.gv.set(m(w.y)); asanKoy(k.kasa.gv, w.us); Object.assign(k, { no: w.no, giden: w.g, gidenler: w.gl, s: w.s, on: w.on, durum: w.d, v: 0 }); if (!isFinite(o.f.T[0] + o.V + k.s + o.mx + o.mz + o.mh)) continue; o.kayittan?.(v.ek, m); o.kutle0 = o.kutle(); return o; } catch {   } } return null;
+}
+export const isVar = ad => { try { return ['a', 'b'].some(k => localStorage.getItem(ON + ad + k)); } catch { return false; } };
+export function isSil(ad = 'is-') { try { localStorage.removeItem(ON + ad + 'a'); localStorage.removeItem(ON + ad + 'b'); } catch {   } }
+const Y3 = ['x', 'z', 'h', 'g', 'b', 'd', 'V', 'yk', 'sure', 'patinaj', 'tur', 'dokulen', 'carpma', 'devril', 'teker', 'enV', 'gonder', 'sonDus', 'tasi', 'kolayla', 'kasaya'];
+export function yukYaz(o, ad = 'is3-') { if (o.bitti || !o.basladi) return false; const k = o.kamyon, v = {}; for (const n of Y3) v[n] = o[n]; return yazJ(ad + 'ab'[++sira & 1], { s: SUR, n: Date.now() + sira, th: o.tohum, tb: mm(o.zemin.tb), gv: mm(o.zemin.gv), us: asan(o.zemin.gv), v, hv: o.hava.map(p => ({ ...p, dog: -9 })), kk: { d: k.durum, s: k.s, on: k.on || 0, no: k.no, g: k.giden, gl: k.gidenler, ts: k.tasti, y: mm(k.kasa.gv), us: asan(k.kasa.gv) } }); }
+export function yukOku(Sinif, ad = 'is3-') {
+  const y = [okuJ(ad + 'a'), okuJ(ad + 'b')].filter(v => v && v.s === SUR).sort((a, b) => b.n - a.n);
+  for (const v of y) { try { const o = new Sinif(v.th), tb = m(v.tb), gv = m(v.gv), k = o.kamyon, w = v.kk; if (tb.length !== o.zemin.tb.length || gv.length !== tb.length) continue; o.zemin.tb.set(tb); o.zemin.gv.set(gv); asanKoy(o.zemin.gv, v.us); Object.assign(o, v.v, { hava: v.hv || [], basladi: true }); k.kasa.gv.set(m(w.y)); asanKoy(k.kasa.gv, w.us); Object.assign(k, { no: w.no, giden: w.g, gidenler: w.gl, s: w.s, on: w.on, durum: w.d, tasti: w.ts || 0, v: 0 }); if (!Number.isFinite(o.x + o.z + o.h + o.g + o.b + o.d + o.V + k.s + o.kutle())) continue; o.kutle0 = o.kutle(); return o; } catch {   } } return null;
+}

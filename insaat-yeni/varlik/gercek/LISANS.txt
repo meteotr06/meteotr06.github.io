@@ -1,0 +1,120 @@
+Poly Haven dosyalarinin lisans listesi (25.12.2026)
+Hepsi CC0 1.0: https://polyhaven.com/license
+Oyunda yalniz varlik/gercek/ altindaki kucultulmus halleri durur (uret/gercek.py).
+
+asphalt_02 | Asphalt 02 | yapan: Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/asphalt_02
+    yuzey/asphalt_02/Diffuse.jpg  3075676 bayt  md5 336af399fd98a39ab986d8b3bf73b4ff
+    yuzey/asphalt_02/arm.jpg  1299186 bayt  md5 152c0fb79ad6f33040b79779fea98664
+    yuzey/asphalt_02/nor_gl.jpg  4943950 bayt  md5 77ebd1cc0b020ccaa1c6b58f103d1f75
+brick_wall_006 | Brick Wall 006 | yapan: Jan Burghardt | CC0 1.0 | https://polyhaven.com/a/brick_wall_006
+    yuzey/brick_wall_006/Diffuse.jpg  4337453 bayt  md5 ce58078bffb33ca142240f675060e972
+    yuzey/brick_wall_006/arm.jpg  2567917 bayt  md5 4ac18c9b094ded66e0638f6563599574
+    yuzey/brick_wall_006/nor_gl.jpg  3471088 bayt  md5 4c9fe7bc3abfb9da9fb541e9b25c3995
+brown_mud_dry | Brown Mud Dry | yapan: Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/brown_mud_dry
+    yuzey/brown_mud_dry/Diffuse.jpg  3519711 bayt  md5 7c062619553df423ce2085c48b2ef3c8
+    yuzey/brown_mud_dry/arm.jpg  971719 bayt  md5 a5fd21eec7310b5d4a5223ce6d7ed4bd
+    yuzey/brown_mud_dry/nor_gl.jpg  5092913 bayt  md5 28547e43fce21a7ac1e71231bb84f433
+concrete_road_barrier | Concrete Road Barrier | yapan: Amal Kumar | CC0 1.0 | https://polyhaven.com/a/concrete_road_barrier
+    model/concrete_road_barrier/concrete_road_barrier.bin  1374016 bayt  md5 f256cb4d2bd9e5623b062502605dfcf2
+    model/concrete_road_barrier/concrete_road_barrier.gltf  2868 bayt  md5 2e769dcaa61d9bf95e655d49c4abeafb
+    model/concrete_road_barrier/textures/concrete_road_barrier_arm_2k.jpg  2515448 bayt  md5 ffad687f9d20a42036b6fbc61be26d82
+    model/concrete_road_barrier/textures/concrete_road_barrier_diff_2k.jpg  3189621 bayt  md5 5d91066d8c6fc417a4090110839c282e
+    model/concrete_road_barrier/textures/concrete_road_barrier_nor_gl_2k.jpg  3888469 bayt  md5 e9837d7752eda58f46a01145538e3e22
+corrugated_iron_02 | Corrugated Iron 02 | yapan: Jenelle van Heerden, Sergej Majboroda | CC0 1.0 | https://polyhaven.com/a/corrugated_iron_02
+    yuzey/corrugated_iron_02/Diffuse.jpg  2325335 bayt  md5 88f0ec0310e41f408dd0092c8c53db58
+    yuzey/corrugated_iron_02/arm.jpg  4037544 bayt  md5 290894c6b9198558707e9ca713010f02
+    yuzey/corrugated_iron_02/nor_gl.jpg  2178443 bayt  md5 7ce1e415161ddffdf06fb1f9a80bae5c
+covered_car | Covered Car | yapan: MP | CC0 1.0 | https://polyhaven.com/a/covered_car
+    model/covered_car/covered_car.bin  394464 bayt  md5 38f16c2c092dff1191ac5383acaf2ca0
+    model/covered_car/covered_car.gltf  9687 bayt  md5 08c62729bceb0226b8c5c55b28e9a151
+    model/covered_car/textures/covered_car_arm_2k.jpg  2661301 bayt  md5 b8aac0571d16581540ec55e7280780ee
+    model/covered_car/textures/covered_car_diff_2k.jpg  2034745 bayt  md5 8407e04a1ab3a425a6f7369e8b80f340
+    model/covered_car/textures/covered_car_nor_gl_2k.jpg  2956251 bayt  md5 94fb37676d8235136a900b38ef1b9e83
+dirty_concrete | Dirty Concrete | yapan: Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/dirty_concrete
+    yuzey/dirty_concrete/Diffuse.jpg  2952697 bayt  md5 935b487b6c68388fdbb705f37682cb24
+    yuzey/dirty_concrete/arm.jpg  526449 bayt  md5 59c1a6bcafa290717f8ddb942a7e9d3e
+    yuzey/dirty_concrete/nor_gl.jpg  1507149 bayt  md5 7ae7d791c6750752441ec50e8ec38189
+green_metal_rust | Green Metal Rust | yapan: Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/green_metal_rust
+    yuzey/green_metal_rust/Diffuse.jpg  787402 bayt  md5 fed1afb0e3b6f5a5710cee229fd54897
+    yuzey/green_metal_rust/arm.jpg  477556 bayt  md5 d2b0d367da9f077b0f5727be761896fa
+    yuzey/green_metal_rust/nor_gl.jpg  357436 bayt  md5 379dfb43f495a44569674717e974b920
+island_tree_02 | Island Tree 02 | yapan: Rob Tuytel, Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/island_tree_02
+    model/island_tree_02/island_tree_02.bin  40686576 bayt  md5 7fa9d6ee752b670cabb65053a5c6395b
+    model/island_tree_02/island_tree_02.gltf  8545 bayt  md5 825057164e987894cbfc6c462977fa71
+    model/island_tree_02/textures/island_tree_02_arm_1k.jpg  688305 bayt  md5 e487f91bcb37a2a1109ef6234f1db27e
+    model/island_tree_02/textures/island_tree_02_branches_arm_1k.jpg  484806 bayt  md5 5b6f5b3838f4a8f60fea14fa3a3fef9f
+    model/island_tree_02/textures/island_tree_02_branches_diff_1k.jpg  528304 bayt  md5 7792907fe2b2b748c129a2384192a579
+    model/island_tree_02/textures/island_tree_02_branches_nor_gl_1k.jpg  819101 bayt  md5 789084affb01f4a22290a848558f5e12
+    model/island_tree_02/textures/island_tree_02_diff_1k.jpg  738738 bayt  md5 b7435527d9628527ce47d89fc1468e9a
+    model/island_tree_02/textures/island_tree_02_leaves_arm_1k.jpg  489476 bayt  md5 27b06c4a53ff115ed7d51ee94e417257
+    model/island_tree_02/textures/island_tree_02_leaves_diff_1k.jpg  191886 bayt  md5 1356cbb5a5dd1318f9f2a01eddbf03e1
+    model/island_tree_02/textures/island_tree_02_leaves_nor_gl_1k.jpg  379443 bayt  md5 a08ffb98b5ffb7dfa682e05a1639c642
+    model/island_tree_02/textures/island_tree_02_nor_gl_1k.jpg  1157226 bayt  md5 d8b8bc86de9934a743fc9b0a5470e695
+lonely_road_afternoon_puresky | Lonely Road Afternoon (Pure Sky) | yapan: Dimitrios Savva, Jarod Guest | CC0 1.0 | https://polyhaven.com/a/lonely_road_afternoon_puresky
+    isik/lonely_road_afternoon_puresky.hdr  4864482 bayt  md5 0233e24dfe1ba7585785108af2d26e67
+red_laterite_soil_stones | Red Laterite Soil Stones | yapan: Amal Kumar | CC0 1.0 | https://polyhaven.com/a/red_laterite_soil_stones
+    yuzey/red_laterite_soil_stones/Diffuse.jpg  3593564 bayt  md5 4ad08edd225b77462fca6f4329e96cb1
+    yuzey/red_laterite_soil_stones/arm.jpg  4050156 bayt  md5 7816376370def0b720fa6272b50d85a1
+    yuzey/red_laterite_soil_stones/nor_gl.jpg  5924499 bayt  md5 b034f4899e0d606e23f9cad992df00ea
+rock_09 | Rock 09 | yapan: Jenelle van Heerden | CC0 1.0 | https://polyhaven.com/a/rock_09
+    model/rock_09/rock_09.bin  286592 bayt  md5 6f2f71c9ca594566c1a3b29da27293a1
+    model/rock_09/rock_09.gltf  2745 bayt  md5 8b5710ab01c1e4425b898757e5cdbcf2
+    model/rock_09/textures/rock_09_arm_2k.jpg  863180 bayt  md5 4c994d22563b80849454e86bd4dfb6e4
+    model/rock_09/textures/rock_09_diff_2k.jpg  2102702 bayt  md5 7e40809bf4257cc23795d18b349fbfe9
+    model/rock_09/textures/rock_09_nor_gl_2k.jpg  2565303 bayt  md5 3af48ac431dd3a8ea323772a51553f63
+rough_plasterbrick_05 | Rough Plasterbrick 05 | yapan: Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/rough_plasterbrick_05
+    yuzey/rough_plasterbrick_05/Diffuse.jpg  4164699 bayt  md5 041f8b966e5c5448bf657af56f969301
+    yuzey/rough_plasterbrick_05/arm.jpg  3932597 bayt  md5 1cc1cf8b161ed09635b771f06afcbbbf
+    yuzey/rough_plasterbrick_05/nor_gl.jpg  4014238 bayt  md5 dbc1180a76f9d59aaf10158a6f01935a
+rusty_metal_02 | Rusty Metal 02 | yapan: Rob Tuytel | CC0 1.0 | https://polyhaven.com/a/rusty_metal_02
+    yuzey/rusty_metal_02/Diffuse.jpg  1952454 bayt  md5 385195f8de0117418d99dc1d06b7ff38
+    yuzey/rusty_metal_02/arm.jpg  705888 bayt  md5 d28c9c1446e2373ff48d0d9c3e7f2ebb
+    yuzey/rusty_metal_02/nor_gl.jpg  1307478 bayt  md5 9d55427ccd90c8f54293232c87e36933
+shrub_01 | Shrub 01 | yapan: Rico Cilliers | CC0 1.0 | https://polyhaven.com/a/shrub_01
+    model/shrub_01/shrub_01.bin  5239664 bayt  md5 baf77d162f397f43fa4737b545d73e1a
+    model/shrub_01/shrub_01.gltf  2895 bayt  md5 4ac1312e5ea687b321b78382f5f209c8
+    model/shrub_01/textures/shrub_01_arm_1k.jpg  386309 bayt  md5 1682705926a9fc60ab34d079564f1a9e
+    model/shrub_01/textures/shrub_01_diff_1k.jpg  502162 bayt  md5 c5ac2665a0e2b4f11fd20b3296d62fe2
+    model/shrub_01/textures/shrub_01_nor_gl_1k.jpg  746497 bayt  md5 985fa065ed411dc49e07d564330555ac
+street_lamp_01 | Street Lamp 01 | yapan: Josh Dean | CC0 1.0 | https://polyhaven.com/a/street_lamp_01
+    model/street_lamp_01/street_lamp_01.bin  748908 bayt  md5 324bc6295e3962322514ddcfc7037b23
+    model/street_lamp_01/street_lamp_01.gltf  6419 bayt  md5 d29d1fc30bbdad99a58371754f144e65
+    model/street_lamp_01/textures/street_lamp_01_arm_1k.jpg  664324 bayt  md5 63d980174db10cf22a1b175743c465c9
+    model/street_lamp_01/textures/street_lamp_01_diff_1k.jpg  307889 bayt  md5 82efb7531a25cda3ef8af2aff8ecccf7
+    model/street_lamp_01/textures/street_lamp_01_nor_gl_1k.jpg  438623 bayt  md5 c27d8102c7e851a8f0f654bb959b9d67
+urban_street_04 | Urban Street 04 | yapan: Andreas Mischok | CC0 1.0 | https://polyhaven.com/a/urban_street_04
+    isik/urban_street_04.hdr  6861812 bayt  md5 31d81abd1ee45a15a16f44d0e7d3023a
+
+17 varlik, 65 dosya
+
+
+kisi.ag, kisi_r.jpg (operatör): Microsoft Rocketbox "Male_Adult_08", kask ve yelek bizim eklememiz.
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+lamba.ag, lamba_r/n/a.jpg: Poly Haven street_lamp_01 (CC0), seyreltilmis.
+cali.ag, cali_r.jpg: yaprak fotografi Poly Haven shrub_01 (CC0), dal ve yaprak dizilisi bizim (uret/mahalle_al.py).
+tabela.jpg: bizim cizimimiz (uret/mahalle_al.py); yazilar genel meslek adlaridir, marka yoktur. Harfler Liberation (OFL), DejaVu, Rubik (OFL), Linux Libertine (OFL), Caladea (Apache 2.0) yazi tipleriyle basildi.
+ortulu.ag: araba.ag dosyasinin (Poly Haven covered_car, CC0) sadelestirilmisi.
+yaya.bin, yaya_*.webp (yayalar, işçiler, duruş ve yürüyüş kayıtları: m_walk_neutral, m_idle_waiting_01, m_idle_look_around_01, m_gestic_listen_neutral_01, m_cell_phone_textmessage, f_hold_bag_idle_01): Microsoft Rocketbox, Copyright (c) 2020 Microsoft, MIT (metni yukarıda), https://github.com/microsoft/Microsoft-Rocketbox; baret, yelek ve pano bizim eklememiz.
