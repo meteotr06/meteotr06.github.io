@@ -1,0 +1,7 @@
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border-radius:26px;background:var(--yazi);color:#10151d;font-weight:600;text-decoration:none;transition:transform .12s var(--cik)}.dugme:active{transform:scale(.96)}
+.kaynak{display:block;padding-top:8px;font-size:15px;color:var(--soluk)}
+.sayac{align-self:center;font-size:44px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--limon)}
+#kur{height:44px;padding:0 14px;font-weight:600;color:var(--limon)}
+.ornek button,.onun,.senin{animation:gel .28s var(--cik) both}.ornek button:nth-of-type(2){animation-delay:.06s}.ornek button:nth-of-type(3){animation-delay:.12s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-height:780px) and (orientation:portrait){body:not([data-dolu]) #yuz{height:24vh}.ornek .soz{padding-bottom:4px}}

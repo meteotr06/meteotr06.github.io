@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muhittin">
+<meta name="format-detection" content="telephone=no">
+<title>Muhittin</title>
+<link rel="icon" href="simge.svg">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="manifest" href="uygulama.json">
+<link rel="stylesheet" href="telefon.css">
+<link rel="stylesheet" href="ek.css">
+</head>
+<body data-hal="hazir">
+<header>
+  <h1>MUHİTTİN</h1>
+  <button id="ayar" class="simge" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+</header>
+<main id="sohbet">
+  <div id="yuz"><canvas id="kure" aria-hidden="true"></canvas></div>
+  <p id="durum" role="status">Buradayım</p>
+  <section id="akis" aria-label="Yazışma" aria-live="polite"></section>
+  <footer>
+    <div id="sira"><button id="surekli" type="button" aria-pressed="false"><i aria-hidden="true"></i>Sürekli sohbet</button><button id="kur" type="button" hidden>Ana ekrana ekle</button></div>
+    <form id="yaz">
+      <label class="gizli" for="yazi">Muhittin’e yaz</label>
+      <textarea id="yazi" rows="1" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Yaz ya da konuş"></textarea>
+      <button id="mik" type="submit" data-is="konus" aria-label="Konuş"><svg class="s-mik" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg><svg class="s-ok" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="s-bitir" viewBox="0 0 24 24"><rect x="7.5" y="7.5" width="9" height="9" rx="2"/></svg></button>
+    </form>
+  </footer>
+</main>
+<noscript><p>Muhittin’in çalışması için tarayıcıda JavaScript açık olmalı.</p></noscript>
+<div id="perde" hidden></div>
+<section id="ayar-yuzu" role="dialog" aria-modal="true" aria-label="Ayarlar" hidden>
+  <label class="satir"><span>Cevapları sesli söyle<small id="a-ses-not"></small></span><input type="checkbox" id="a-ses"></label>
+  <p class="not">Bu Muhittin bilgisayarsız çalışır. Konuştuğun, telefonunun konuşma hizmetinde (Google ya da Samsung) yazıya çevrilir. Kişilerin, notların ve öğrettiklerin yalnız bu telefonda durur. Hava, kur ve bilgi soruları ilgili siteye sorulur.</p>
+  <p class="not">Bilgiler: open-meteo.com, frankfurter.dev, Vikipedi (CC BY-SA)</p>
+  <button id="temizle" class="ikinci">Kişileri ve notları sil</button>
+  <button id="tamam" class="ana">Tamam</button>
+</section>
+<script type="module" src="uyg.js"></script>
+</body>
+</html>
