@@ -77,7 +77,7 @@ const OLAY={          // [en az, en cok saniye, ne olur]
  otobus:[[3,9,()=>OTO.h>.3&&yerden(D.kx+ara2(-3,3),()=>kayit("tak",ara2(.03,.08),ara2(1.2,1.5)))]],          // gevsek panel
  ev:[[24,55,()=>yerden(D.kx+ara2(-3,3),()=>kayit("tak",ara2(.03,.07),ara2(.4,.55)))]] };          // eski evin oturmasi
 const trenZil=()=>{for(let i=0;i<2;i++){ton(587,i*.62,1.1,.055);ton(880,i*.62,.7,.018)}};
-function trenSes(gel){ if(!SES.acik||!SES.x||ORT?.ad!=="metro")return; if(!gel)yerden(2.2,trenZil); yerden(D.kx+1.6,()=>kayit(gel?"trengel":"trengit",gel?.62:.7,1,gel?0:.9)) }          // gercek kayit: gelirken yavaslar, giderken hizlanir
+function trenSes(gel){ if(!SES.acik||!SES.x||ORT?.ad!=="metro")return; if(!gel)yerden(2.2,trenZil); yerden(D.kx+1.6,()=>kayit(gel?"trengel":"trengit",gel?(KRK.an?.38:.62):.7,1,gel?0:.9)) }          // gercek kayit: gelirken yavaslar, giderken hizlanir
 let ORT=null;
 function ortam(){ const ad=SES.acik&&SES.x&&SAHNEDE.has(D.faz)?SAHNELER[D.s].ad:null; if((ORT?.ad??null)===ad)return;
   if(ORT){const o=ORT;ORT=null;o.z.forEach(clearTimeout);o.v.gain.setTargetAtTime(0,SES.x.currentTime,.25);setTimeout(()=>o.d.forEach(n=>{try{n.stop()}catch(e){}}),1200)} if(!ad)return;

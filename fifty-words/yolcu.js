@@ -18,4 +18,4 @@ function gecenCiz(s,ofs,t){ YLC.cz=null; if(YLC.ad&&t-(YLC.son??t)>3){YLC.no++;Y
 const YANSB={metro:[[1113,1161],[1195,1240]]};
 function gecenYans(s){ const c=YLC.cz,B=YANSB[s.ad]; if(!c||!B||!c.al)return; const{b,q,o}=c; x.save(); x.beginPath(); for(const[a,z]of B)x.rect(c.X-q.en*o,a,q.en*o*2,z-a); x.clip(); x.translate(c.X,c.Y); x.scale(c.yon,-.8); const n=6,h=q.boy*.42/n; for(let i=0;i<n;i++){const y0=q.ay-h*(i+1);x.globalAlpha=c.al*(1-(i+.5)/n);x.drawImage(b,c.sx,c.sy+y0,q.en,h,-q.ax*o,-h*(i+1)*o,q.en*o,h*o+.4)} x.restore() }
 // korku ve saka sahneleri kaldirildi (23.12.2026, kullanici karari); sahne.js bu adlari sorar
-const SK={o:null,an:null,a:0,hop:-9}, skAdim=()=>{}, skKorku=()=>{}, skDolap=()=>{}, skOrt=()=>false;
+const SK={o:null,an:null,a:0,hop:-9}, skAdim=()=>krkAdim(), skKorku=()=>{}, skDolap=()=>{}, skOrt=()=>false;
