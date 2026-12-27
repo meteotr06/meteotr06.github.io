@@ -76,7 +76,7 @@ export function gunluk(s, ham, android, d, Y, once) {
   if ((m = s.match(/^(?:benim )?ad(?:ım)?ı (.+?) (?:olarak )?(?:kaydet|yap|yaz|bil)$/))) { d.ad = m[1]; Y.yaz(d); return { soz: `Tamam, adın ${Y.buyuk(m[1])}. Yalnız bu telefonda durur.` }; }
 
   if ((m = s.match(/^(?:alışveriş )?(?:listeyi|listemi) (\S+[ae]) (?:gönder|yolla|at)$/))) return d.liste.length ? Y.coz(`${m[1]} mesaj at ${d.liste.join(', ')}`) : { soz: 'Alışveriş listen boş. “Listeye süt ekle” de.' };
-  if (/^(bana|bir|bi) .*söyle$/.test(s)) { const r = gundelik(s, android, d, Y); if (r) return r; }
+  if (/^(bana|bir|bi) .*söyle$|^isim söyle$|(fotoğraf|resim|video|belge|dosya|konum|ses kaydı)\S* (gönder|yolla|at)$|^(mail|e-?posta) at|^\S+[ae] (mail|e-?posta) at$/.test(s)) { const r = gundelik(s, android, d, Y); if (r) return r; }
   if (/^(not (al|et)|bunu |şunu |aklında tut)|(^|\s)not (al|et)$|(^|\s)(yaz|mesaj at|gönder|mesaj yaz|de|söyle|not et)$/.test(s) && !/^(saati|saat|vakti) /.test(s) || /^\S+[ae] (de ki|söyle|yaz|mesaj)(?=\s)/.test(s)) return null;          // not ve mesajın içindeki söz komut değildir
   // hatırlatıcı
   if (/hatırlatma(larım|lar|ları)|neyi hatırlat/.test(s) && !/kur|ekle/.test(s)) return { soz: d.not.length ? 'Kurduğun hatırlatmalar telefonun saatinde ve takviminde. Notların da burada.' : 'Kurduğun hatırlatmalar telefonun saatinde ve takviminde durur.', liste: d.not.slice(-8).map((n) => n.y) };
