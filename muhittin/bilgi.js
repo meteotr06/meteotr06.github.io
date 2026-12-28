@@ -55,7 +55,7 @@ export function cep(s, android, Y) {
   }
   if (/plaka/.test(s)) { const n = +(Y.rakam(s).match(/(?:^|\s)(\d{1,2})(?=\D|$)/) || [])[1]; if (n >= 1 && n <= 81) return { soz: `${PLAKA[n - 1]}.` }; if (n) return { soz: 'Öyle bir plaka yok, 81’e kadar gider.' }; const i = PLAKA.findIndex((p) => s.startsWith(p.toLocaleLowerCase('tr')) || s.startsWith({ Şanlıurfa: 'urfa', Kahramanmaraş: 'maraş', Gaziantep: 'antep', Afyonkarahisar: 'afyon' }[p] || '\0')); if (i >= 0) return { soz: `${PLAKA[i]} plakası ${String(i + 1).padStart(2, '0')}.` }; }
   if (/simge|sembol/.test(s)) { const e = SIMGE.find(([k]) => new RegExp(`(^|\\s)${k}`).test(s)); if (e) return { soz: `${Y.buyuk(e[0])} simgesi ${e[1]}.` }; }
-  for (const [x, soz, degil] of GERCEK) if (x.test(s) && !(degil && degil.test(s)) && s.split(' ').length < 9) return { soz };
+  if (!/youtube|(^|\s)video|diye (sor|yaz)/.test(s)) for (const [x, soz, degil] of GERCEK) if (x.test(s) && !(degil && degil.test(s)) && s.split(' ').length < 9) return { soz };
   return null;
 }
 

@@ -21,7 +21,7 @@ export function sozleAyar(s) {
   if (/normal (sesle |hızda )?konuş|sesini normale/.test(s)) { koy('hiz', VARSAYILAN.hiz); koy('kalin', 1); return { soz: 'Normal sesime döndüm.' }; }
   if (/^erkek ses(i|ini)? (seçtim|seçildi|yaptım|ayarladım)$|^sesi (seçtim|ayarladım)$/.test(s)) { koy('erkekSes', true); return { soz: 'Tamam, artık o sesle konuşuyorum. Kalın gelirse “sesini incelt” de.' }; }          // Android sayfaya sesin cinsini söylemez; yoksa erkek ses bir de kalınlaştırılır
   if (/(^| )(ahmet|erkek|adam)( gibi| ses\S*| olsun| yap)/.test(s) && /ses|konuş/.test(s)) return { soz: 'Erkek ses telefonun kendi ayarından seçiliyor. Google’ın yanındaki dişliye bas, Türkçe’yi aç, erkek sesi seç, sonra buraya dön.', sesSec: 'erkek', secenek: ['Erkek sesi seçtim'] };
-  if (/kadın ses|^sesin.* kadın/.test(s)) koy('erkekSes', false);
+  if (/kadın ses|^sesin.* kadın/.test(s)) { koy('erkekSes', false); koy('sesAdi', ''); }
   if (/^(sesini|sesin) .*(değiştir|kadın|başka)|(başka|kadın) ses(le|iyle)? konuş/.test(s)) return { soz: 'Sesimi ayarlardan seçebilirsin.', ayarAc: true, sesSec: true };
   if (!/yazı(lar|n)? çok büyük$/.test(s) && /yazı(ları|yı|lar|n|nı)? (daha )?(büyüt|büyük|büyü)|yazı(lar|n)? (çok )?küçük$|okuyamıyorum/.test(s)) { koy('yazi', Math.min(2, a.yazi + 1)); return { soz: a.yazi === 2 ? 'En büyüğü bu.' : 'Yazıları büyüttüm.' }; }
   if (/yazı(ları|yı|lar|n|nı)? (daha )?(küçült|küçül|küçük olsun)|yazı(lar|n)? çok büyük$/.test(s)) { koy('yazi', Math.max(0, a.yazi - 1)); return { soz: a.yazi === 0 ? 'En küçüğü bu.' : 'Yazıları küçülttüm.' }; }
