@@ -1,7 +1,7 @@
 "use strict";
 // Metroda isiklarin kisildigi an (kullanici, 27.12.2026: yumusak, hizli, hikayeye bagli, goze batmasin). Film YOK: sahne oyunun kendi metrosunda gecer; ogrenci, yolcular ve bakis yerinde kalir, kumanda kilitlenmez.
-// Iki kelime bulununca perondaki tren kalkar, yenisi gelirken lambalar kisilir ve geri gelir, siradaki kelime parlar. Kayit basina BIR kez; bulunacak kelime kalmadiysa, hareketi azaltan cihazda ve ayar kapaliyken hic gelmez.
-const KRK={acik:(()=>{try{const q=new URLSearchParams(location.search).get("lights");if(q==="0"||q==="1")localStorage.setItem("fiftyWordsLights",q);return(q??localStorage.getItem("fiftyWordsLights"))!=="0"}catch(e){return true}})(),an:null,yer:-1,t0:0,kam:null,son:0,K:null};
+// Ilk kelime bulununca perondaki tren kalkar, yenisi gelirken lambalar kisilir ve geri gelir, siradaki kelime parlar. Kayit basina BIR kez; hareketi azaltan cihazda ve ayar kapaliyken hic gelmez.
+const KRK={acik:(()=>{try{const q=new URLSearchParams(location.search).get("lights");if(q==="see")return true;if(q==="0"||q==="1")localStorage.setItem("fiftyWordsLights",q);return(q??localStorage.getItem("fiftyWordsLights"))!=="0"}catch(e){return true}})(),iz:/[?&]lights=see(&|$)/.test(location.search),an:null,yer:-1,t0:0,kam:null,son:0,K:null};
 const KRKSOZ="The lights went off and on. There is a word over there.", KRKSN=3.4;
 // lambalarin gucu (1 tam). Iki yumusak dalma, sonra kisik bekleyis, sonra donus: saniyede en cok bir yanip sonme
 const KRKEGRI=[[0,1],[.2,.74],[.4,.95],[.56,.92],[.95,.22],[2.3,.22],[2.65,.6],[2.8,.56],[3.4,1]];
@@ -9,15 +9,15 @@ const krkLamba=t=>{ if(!(t>0)||t>=KRKSN)return 1; let i=1; while(KRKEGRI[i][0]<t
 const krkVar=()=>KRK.acik&&!AZ&&D.gor.krkT!==D.tur, krkGuc=()=>KRK.an?krkLamba(D.T-KRK.an.t0):1;
 const krkMusait=()=>D.faz==="kes"&&!D.ara&&!D.sec&&!D.et&&!D.ip&&!N.soru&&!D.tam&&!document.hidden;
 function krkBasla(){ KRK.an={t0:D.T,s:0}; TRN.o=53.5-D.T; const z=[0,.52]; for(const b of z)yerden(D.kx-.6,()=>{hisir(b,.2,.032,3100,2.2);hisir(b+.04,.12,.022,5200,3)}) }          // tren karanligin ortasinda gorunur, sesi oyunun kendi tren sesidir
-function krkBitir(tam){ const n=KRK.an; if(!n)return; KRK.an=null; if(!tam)return; D.gor[n.ok?"krkO":"krkT"]=D.tur; kaydet(); const L=KALAN(); if(D.faz!=="kes"||D.sec||!L.length)return; D.dokT=D.T;
-  if(!D.yur){ const y=kenar(),gor=e=>Math.abs(e.x-D.kx)<y-.2,uz=e=>Math.abs(e.x-D.bx),e=L.sort((p,q)=>gor(q)-gor(p)||uz(p)-uz(q))[0],pay=Math.max(0,y-.42); D.ip={e,t:D.T}; D.bak=.5; ses("kagit",.5); KRK.kam={h:gor(e)?D.kx:kis(kis(e.x,D.bx-pay,D.bx+pay),-KX,KX),t:D.T,b:D.T+5} }          // kelime ekrandaysa bakis kaymaz; degilse kayar ama ogrenci hep butun gorunur
+function krkBitir(tam){ const n=KRK.an; if(!n)return; KRK.an=null; if(!tam)return; D.gor[n.ok?"krkO":"krkT"]=D.tur; kaydet(); const L=KALAN(); if(D.faz!=="kes"||D.sec)return; D.dokT=D.T; if(!L.length&&!n.ok){etiketKoy(0,1.86,"The lights went off and came back.",3.2,D);return}
+  if(!D.yur&&L.length){ const y=kenar(),gor=e=>Math.abs(e.x-D.kx)<y-.2,uz=e=>Math.abs(e.x-D.bx),e=L.sort((p,q)=>gor(q)-gor(p)||uz(p)-uz(q))[0],pay=Math.max(0,y-.42); D.ip={e,t:D.T}; D.bak=.5; ses("kagit",.5); KRK.kam={h:gor(e)?D.kx:kis(kis(e.x,D.bx-pay,D.bx+pay),-KX,KX),t:D.T,b:D.T+5} }          // kelime ekrandaysa bakis kaymaz; degilse kayar ama ogrenci hep butun gorunur
   etiketKoy(0,1.86,n.ok?"I heard steps behind me. Nobody is there.":KRKSOZ,3.2,D) }
 function krkAdim(){
   const dt=Math.min(.1,Math.max(0,D.T-KRK.son)); KRK.son=D.T; const K=KRK.kam; if(K){ if(D.faz!=="kes"||D.yur||!D.ip||D.T>K.b)KRK.kam=null; else{D.bak=.5;D.kx+=(K.h-D.kx)*(1-Math.exp(-dt*3*yum((D.T-K.t)/.7)))} }
   if(KRK.an){ const t=D.T-KRK.an.t0; if(KRK.an.ok&&!N.gor)N.son=D.T; if(KRK.an.ok&&t>=KRKADIM[KRK.an.s]){const i=KRK.an.s++;adimCal(.20+.07*i,D.kx-3+.65*i)} if(D.faz!=="kes"||t<0)krkBitir(false); else if(t>=KRKSN)krkBitir(true); return }
-  if(D.faz!=="kes"){KRK.yer=-1;return} const s=SAHNELER[D.s]; if(s.ad!=="metro"&&s.ad!=="okul")return; if(KRK.yer!==D.s){KRK.yer=D.s;KRK.t0=D.T}
-  if(s.ad==="okul"){ if(krkOVar()&&BULUNAN(D.s)>=1&&KALAN().length&&D.T-KRK.t0>4&&!N.gor&&krkMusait()&&!(YLC.ad==="okul"&&YLC.b&&YLC.bas))krkOkulBasla(); return }
-  if(!krkVar()||BULUNAN(D.s)<2||!KALAN().length||!s.tren||D.T-KRK.t0<5)return; const bos=krkMusait();
+  if(D.faz!=="kes"){KRK.yer=-1; if(D.s>=0&&SAHNELER[D.s]?.ad==="metro"&&krkVar()&&BULUNAN(D.s)>=1){const q=trenQ(D.T);if(q>=46&&q<53)TRN.o-=dt} return} const s=SAHNELER[D.s]; if(s.ad!=="metro"&&s.ad!=="okul")return; if(KRK.yer!==D.s){KRK.yer=D.s;KRK.t0=D.T}
+  if(s.ad==="okul"){ if(krkOVar()&&BULUNAN(D.s)>=1&&D.T-KRK.t0>1.5&&!N.gor&&krkMusait()&&!(YLC.ad==="okul"&&YLC.b&&YLC.bas))krkOkulBasla(); return }
+  const iz=KRK.iz&&!AZ;if(!iz&&(!krkVar()||BULUNAN(D.s)<1)||!s.tren||D.T-KRK.t0<1.5)return; const bos=krkMusait(); if(iz&&bos){KRK.iz=0;krkBasla();return}
   const q=trenQ(D.T), yolcu=YLC.ad==="metro"&&YLC.b&&YLC.bas&&(D.P||0)>YLC.t0;
   if(q<28){ if(bos&&!yolcu)TRN.o=28.05-D.T } else if(q>=42&&q<52.4&&bos)krkBasla() }          // duran tren kalkar, ray bosalinca yenisi gelir
 // yaklasan trenin isigi tunele duser: kalabaliktan once cizilir, baslar karanliga karismaz
@@ -34,7 +34,7 @@ function krkIsik(s,kay,o){ if(!KRK.an||s.ad!=="metro"&&s.ad!=="okul")return; con
   const gel=T<53?0:yum((T-53)/.9); if(gel>0){ g.globalAlpha=gel; leke([[160,67],[210,59],[210,84],[160,76]],ton(1,.98,.93,.95),5); g.globalAlpha=gel*.8; leke([[164,90],[190,111],[212,111],[212,152],[190,140]],ton(.92,.90,.86,.8),14); g.globalAlpha=1 }          // gelen trenin camlari ve perona dusen isigi
   leke(KRKT.map(([a,b])=>[a-.03*kay*PXM,b]),ton(.9,.9,.9,.95),3); g.restore(); const golge=(m)=>{const px=((540+(m-kay)*PXM)-X(0))/10*k,en=.34*PXM/10*k,q=g.createRadialGradient(0,0,en*.55,0,0,en*1.25);q.addColorStop(0,ton(.56,.57,.60,1));q.addColorStop(1,ton(.56,.57,.60,0));g.save();g.translate(px,(AYAK-.92*PXM)/10*k);g.scale(1,2.55);g.fillStyle=q;g.fillRect(-en*1.3,-en*1.3,en*2.6,en*2.6);g.restore()}; golge(o.x); if(N.gor)golge(N.bx);          // ondeki kisiye camin isigi vurmaz
   x.save(); x.globalCompositeOperation="multiply"; x.globalAlpha=d; x.imageSmoothingQuality="high"; x.drawImage(c,X(0),0,2820,1920); if(X(0)>540-VW/2||X(2820)<540+VW/2){x.fillStyle="rgb(140,142,150)";if(X(0)>540-VW/2)x.fillRect(540-VW/2-2,0,X(0)-540+VW/2+2,1920);if(X(2820)<540+VW/2)x.fillRect(X(2820),0,540+VW/2-X(2820)+2,1920)} x.restore() }
-function krkGoster(){ const b=$("#korkuD"); if(!b)return; const v=KRK.acik&&!AZ; b.setAttribute("aria-pressed",v); b.disabled=AZ; b.textContent=AZ?"Lights scene: off (device setting)":"Lights scene: "+(v?"on":"off") }
+function krkGoster(){ const b=$("#korkuD"); if(!b)return; const v=KRK.acik&&!AZ; b.setAttribute("aria-pressed",v); b.disabled=AZ; b.innerHTML=`Lights scene <em>${AZ?"off (device setting)":v?"on":"off"}</em>` }
 function krkDegis(){ KRK.acik=!KRK.acik; try{localStorage.setItem("fiftyWordsLights",KRK.acik?"1":"0")}catch(e){} if(!KRK.acik)KRK.an=null; ses("tik"); krkGoster() }
 
 // ---------- okul koridoru: isik kisilir, arkadan ayak sesi yaklasir, isik gelince kimse yoktur. Mektup basina bir kez
