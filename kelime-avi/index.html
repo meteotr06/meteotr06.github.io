@@ -59,6 +59,15 @@ svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-l
 #kesDur{flex:1;min-width:0;padding:0 2px;display:grid;gap:8px;justify-items:center}
 #kesSay{font-size:18px;line-height:1.15;text-align:center}
 #kesNok{display:flex;gap:4px;width:100%;max-width:150px}#kesNok i{flex:1;height:2px;background:rgba(236,228,210,.28)}#kesNok .d{background:var(--krem)}
+.yaris #kesSay,.yaris #kesNok{display:none}
+#hySay{display:grid;gap:4px;justify-items:center;width:100%;font-size:18px;line-height:1.15;text-align:center}
+#hySay[hidden]{display:none}
+#hySay span{display:flex;align-items:center;gap:10px;width:100%;max-width:230px}
+#hySay i{flex:1;height:5px;background:rgba(236,228,210,.28)}
+#hySay u{display:block;height:100%;background:var(--krem);transition:width 1s linear}
+#hySay em{font-style:normal;font-weight:700;font-size:23px;min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+#hySay.az em{color:#ffc35c}
+#hySay.az u{background:#ffc35c}
 #kesAlt #kesSor{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}#kesSor button{padding:6px 6px 8px;line-height:1.15}#kesSor .d{background:#27502f}#kesSor .y{opacity:.5}
 #kesAlt,#kesYazi,#sol,#sag,#geri,#sesS{animation:gel .22s ease-out}
 /* kelime bilgisi: eski sozluk sayfasi */
@@ -247,7 +256,7 @@ body:not(.genis) #alt u{top:3px;left:calc(50% + 24px);padding:0 4px}
  <button id="sol" class="yuv" aria-label="Sola yürü" hidden><svg viewBox="0 0 24 24"><path d="M14.5 5l-7 7 7 7"/></svg></button>
  <button id="sag" class="yuv" aria-label="Sağa yürü" hidden><svg viewBox="0 0 24 24"><path d="M9.500 5l7 7-7 7"/></svg></button>
  <ul id="esL" aria-label="Buradaki eşyalar" hidden></ul>
- <div id="kesAlt" hidden><p id="kesYazi" role="status" hidden></p><div id="kesSor" hidden></div><div><button id="ipucu">İpucu</button><div id="kesDur"><span id="kesSay"></span><span id="kesNok" aria-hidden="true"></span></div><button id="sira" hidden></button></div></div>
+ <div id="kesAlt" hidden><p id="kesYazi" role="status" hidden></p><div id="kesSor" hidden></div><div><button id="ipucu">İpucu</button><div id="kesDur"><span id="kesSay"></span><span id="kesNok" aria-hidden="true"></span><span id="hySay" hidden></span></div><button id="sira" hidden></button></div></div>
  <section id="panel" class="tahta" aria-label="Kelime bilgisi" hidden>
   <div class="pust"><div><canvas id="pKelime" class="tb"></canvas></div><button class="oku" data-oku aria-label="Kelimeyi seslendir"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.500 3a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4z"/></svg></button></div>
   <p id="pBugun"></p>
@@ -275,5 +284,5 @@ body:not(.genis) #alt u{top:3px;left:calc(50% + 24px);padding:0 4px}
   <button data-ekran="hatirla"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.300h-4.300"/></svg>Tekrar<u hidden></u></button>
   <button data-ekran="kisi"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>Karakter</button></nav>
 </div></div>
-<script src="veri.js?s=6818438b"></script><script src="ekler.js?s=3e7ad611"></script><script src="sozluk.js?s=4b25585b"></script><script src="havuz.js?s=f5299282"></script><script src="eser.js?s=f9bdc160"></script><script src="zor.js?s=622b18c7"></script><script src="tur.js?s=7c3b36f4"></script><script src="oyuncu.js?s=924c25a3"></script><script src="varlik/varlik.js?s=0b381379"></script><script src="kelime.js?s=9c816521"></script><script src="yuru.js?s=42a5d418"></script><script src="ses.js?s=6132d5e8"></script><script src="kisi_gl.js?s=260e2c0a"></script><script src="canli.js?s=8f2e5c2d"></script><script src="canli_bag.js?s=79b75f18"></script><script src="sahne.js?s=fafff249"></script><script src="yolcu.js?s=a1602eb4"></script><script src="tdk.js?s=585a081f"></script><script src="hava.js?s=7a9f4d44"></script><script src="korku.js?s=5ea6654c"></script><script src="film.js?s=8ba4fc15"></script>
+<script src="veri.js?s=a2851bc7"></script><script src="ekler.js?s=3e7ad611"></script><script src="sozluk.js?s=4b25585b"></script><script src="havuz.js?s=f5299282"></script><script src="eser.js?s=f9bdc160"></script><script src="zor.js?s=622b18c7"></script><script src="tur.js?s=7c3b36f4"></script><script src="oyuncu.js?s=924c25a3"></script><script src="varlik/varlik.js?s=bc4e5ca5"></script><script src="kelime.js?s=9c816521"></script><script src="yuru.js?s=42a5d418"></script><script src="ses.js?s=cd067ae1"></script><script src="kisi_gl.js?s=260e2c0a"></script><script src="canli.js?s=8f2e5c2d"></script><script src="canli_bag.js?s=79b75f18"></script><script src="sahne.js?s=cf6d2ca6"></script><script src="yolcu.js?s=b0ec2c44"></script><script src="tdk.js?s=585a081f"></script><script src="hava.js?s=7a9f4d44"></script><script src="korku.js?s=57266208"></script><script src="film.js?s=066ef236"></script>
 </body></html>
