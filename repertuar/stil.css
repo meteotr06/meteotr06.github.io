@@ -98,6 +98,15 @@ textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Conso
   border-radius: 14px; padding: 10px; margin: 10px 0 12px;
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
 }
+#metronomSerit { position: static; }  /* yapışık kalırsa kaydırınca Ton ve Kapo düğmelerini örter */
+
+/* Tanıtım yazısı .govde dışında durur: kenar boşluğu burada verilir.
+   Şarkı açıkken ve kâğıda basarken görünmez: çalan kişinin önüne çıkmasın. */
+.anlatim { max-width: 900px; margin: 0 auto; padding: 8px 14px 32px; }
+.govde:has(#ekranSarki:not(.gizli)) ~ .anlatim .tanitim { display: none; }
+.baski .anlatim { display: none; }
+@media print { .anlatim { display: none; } }
+
 .kumanda .grup { display: flex; gap: 6px; align-items: center; }
 .kumanda .etiket { color: var(--soluk); font-size: 13px; }
 

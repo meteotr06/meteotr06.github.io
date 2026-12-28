@@ -251,6 +251,38 @@
 
     <section class="anlatim">
         <h2>Sahnede ve provada ne işe yarar?</h2>
+    <!-- TANITIM VIDEOSU: resim tembel yuklenir; video dosyasi yalniz dokununca istenir. Sessiz, kendiliginden baslamaz. -->
+    <section class="tanitim" aria-labelledby="tanitimBaslik">
+        <style>
+            .tanitim{max-width:420px;margin:32px auto 8px} .tanitim h2{margin:0 0 12px}
+            .tanitim-kutu{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;border-radius:16px;overflow:hidden;background:#2f6fd0;cursor:pointer}
+            .tanitim-kutu img,.tanitim-kutu video{display:block;width:100%;height:100%;object-fit:cover}
+            .tanitim-isaret{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#fff;color:#2f6fd0;display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:transform .16s}
+            .tanitim-kutu:hover .tanitim-isaret{transform:scale(1.06)} .tanitim-kutu:focus-visible{outline:3px solid #2f6fd0;outline-offset:3px}
+            @media (prefers-reduced-motion:reduce){.tanitim-isaret{transition:none}}
+        </style>
+        <h2 id="tanitimBaslik">Nasıl çalışır?</h2>
+        <button type="button" class="tanitim-kutu" id="tanitimKutu" aria-label="Tanıtım videosunu oynat, 17 saniye, sessiz">
+            <img src="/tanitim/repertuar-kapak.webp" width="720" height="900" alt="" loading="lazy" decoding="async" />
+            <span class="tanitim-isaret" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg></span>
+        </button>
+        <p class="kucuk">17 saniye, sessiz. Örnek değerlerle.</p>
+        <script>
+        (function () {
+            var d = document.getElementById("tanitimKutu");
+            d.addEventListener("click", function () {
+                var k = document.createElement("div"), v = document.createElement("video");
+                k.className = "tanitim-kutu"; v.muted = true; v.controls = true; v.preload = "none";
+                v.setAttribute("playsinline", ""); v.setAttribute("aria-label", "Tanıtım videosu: ton ve kapo değişir, akorlar yenilenir; akor şemaları, kendi kendine kayan sözler ve prova sırası görünür.");
+                v.poster = "/tanitim/repertuar-kapak.webp"; v.src = "/tanitim/repertuar.mp4";
+                v.onended = function () { k.replaceWith(d); d.focus({ preventScroll: true }); };
+                k.appendChild(v); d.replaceWith(k); v.focus({ preventScroll: true });
+                var o = v.play(); if (o && o.catch) o.catch(function () { });
+            });
+        })();
+        </script>
+    </section>
+
         <p>Şarkı sözü, akor ve tablatürü tek ekranda tutar. Eller gitarda olduğu için
         ekranı elle kaydırmak zordur — bu yüzden <b>otomatik kaydırma</b> vardır, hızı
         ayarlanır. Çalma listesi (set listesi) kurup sırayla geçebilirsiniz; ara verip
