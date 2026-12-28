@@ -74,11 +74,11 @@
    Halka RENK DEGIL kalinlik da tasiyor: yalniz renkle isaretlemek,
    renk koru kullaniciyi disarida birakir. */
 #renk-panel [aria-pressed="true"]{
-  outline: 2px solid var(--vurgu-metin);
-  outline-offset: 2px;
-  border-radius: 6px;
+  border-color: var(--vurgu-metin);
+  box-shadow: inset 0 0 0 1px var(--vurgu-metin);
 }
-}
+/* Burada fazladan bir kapanis parantezi vardi; tarayici onu SONRAKI kurala
+   katip atiyordu -- yani "mor" secenegi koyu temada hic uygulanmiyordu. */
 /* ==== Vurgu rengi secenekleri ====
    Kullanici istedi (03.09.2026). Yalniz `--vurgu` degisiyor; gelir/
    gider renkleri SABIT kaliyor cunku onlar ANLAM tasiyor.
@@ -252,19 +252,24 @@ html[data-tema="acik"]{
     transition: transform .18s ease, box-shadow .18s ease,
                 border-color .18s ease;
   }
-  .satir:hover, .satir:focus-visible,
-  .kart:hover,  .kart:focus-visible{
+  .satir:focus-visible{
     transform: translateY(-2px);
     box-shadow: 0 8px 20px rgba(0,0,0,.16);
   }
+  /* Dokunmatikte :hover parmak cekilince de YAPISIK kalir; yalniz fare
+     olan aygitta calisir. Ozet kartlari dokunulmaz, onlar kalkmaz. */
+  @media (hover: hover){
+    .satir:hover{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,.16); }
+    #fab:hover{ transform: scale(1.06); }
+  }
   /* Basildigi an geri oturur - dokunusun karsilik verdigi his. */
-  .satir:active, .kart:active{ transform: translateY(0); transition-duration:.06s; }
+  .satir:active{ transform: translateY(0); transition-duration:.06s; }
 
   .segment button{ transition: background .15s ease, color .15s ease; }
 
   /* FAB: en cok basilan dugme. Buyume 1.06 - daha fazlasi zipliyor. */
   #fab{ transition: transform .16s ease, box-shadow .16s ease; }
-  #fab:hover, #fab:focus-visible{ transform: scale(1.06); }
+  #fab:focus-visible{ transform: scale(1.06); }
   #fab:active{ transform: scale(.98); transition-duration:.06s; }
 
   /* Giris: kartlar sirayla yerine otursun. Gecikmeler kisa (<=.12s)
@@ -284,6 +289,12 @@ html[data-tema="acik"]{
 }
 
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+/* `hidden` yazilan GIZLENIR: satir ici `display:flex` onu eziyor, renk
+   kutusu her acilista acik basliyordu. */
+[hidden]{display:none !important;}
+button,input,select{font-family:inherit;}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible{
+  outline:3px solid var(--vurgu-metin); outline-offset:2px;}
 html,body{margin:0; padding:0; overflow-x:hidden;}
 body{
   background:var(--arka); color:var(--yazi);
@@ -291,7 +302,29 @@ body{
   padding-bottom:76px; /* alt menu payi */
 }
 .kapsul{max-width:640px; margin:0 auto; padding:14px;}
-h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;}
+h1{font-size:20px; margin:0; display:flex; align-items:center; gap:8px; min-width:0;}
+.bas{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px;}
+/* ==== Gorunum (tema + renk): kapali baslar, sagdaki dugmeyle acilir ==== */
+#renk-btn{width:44px; height:44px; padding:0; border-radius:12px; cursor:pointer;
+  display:grid; place-items:center; background:var(--panel); color:var(--yazi2);
+  border:1px solid var(--cizgi);}
+#renk-btn[aria-expanded="true"]{color:var(--vurgu-metin); border-color:var(--vurgu-metin);}
+#renk-btn svg{width:22px; height:22px;}
+#renk-panel{background:var(--panel); border:1px solid var(--cizgi); border-radius:14px;
+  padding:14px; margin-bottom:14px;}
+.gor-ad{font-size:13px; font-weight:700; color:var(--yazi2); margin:0 0 8px;}
+.gor-sira{display:flex; gap:8px;}
+.gor-sira + .gor-ad{margin-top:14px;}
+#renk-panel button{flex:1 1 0; min-width:0; min-height:44px; padding:0 4px; border-radius:10px;
+  background:var(--ickart); color:var(--yazi); border:1px solid var(--cizgi);
+  font-family:inherit; font-size:14px; font-weight:600; line-height:1.2; cursor:pointer;}
+#renk-panel button[data-renk]{min-height:60px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:6px; font-size:13px; font-weight:500;}
+#renk-panel button i{width:20px; height:20px; border-radius:50%; background:var(--r);}
+@media (prefers-reduced-motion: no-preference){
+  @keyframes gorAc{ from{opacity:.001; transform:translateY(-6px);} to{opacity:1; transform:none;} }
+  #renk-panel{animation:gorAc .18s ease both;}
+}
 .firma{font-size:13px; color:var(--yazi3); font-weight:400;}
 
 /* ==== Ozet kartlari ==== */
@@ -303,9 +336,10 @@ h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;
    kuculerek siginiyor. */
 .kartlar{display:grid; grid-template-columns:repeat(3, minmax(0,1fr));
   gap:8px; margin-bottom:14px;}
+.kartlar.iki{grid-template-columns:repeat(2, minmax(0,1fr));}
 .kart{background:var(--panel); border:1px solid var(--cizgi); border-radius:14px;
   padding:12px 10px;}
-.kart .b{font-size:10px; color:var(--yazi3); font-weight:700; letter-spacing:.3px;}
+.kart .b{font-size:13px; color:var(--yazi3); font-weight:700; letter-spacing:.3px;}
 /* SAYI SATIRA BOLUNMEZ, KIRPILMAZ -- KUCULUR.
    Olculdu (07.09.2026, telefon genisligi 375px): "+3.882,50 TL" degeri
    16px'te 89px'lik karta sigmiyordu ve `word-break:break-word` yuzunden
@@ -324,7 +358,7 @@ h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;
    donem dugmeleri 112x38 idi -- en cok basilan dugmeler esigin
    altindaydi. */
 .segment button{flex:1; min-height:44px; border:0; border-radius:10px;
-  background:var(--panel); color:var(--yazi2); font-weight:700; font-size:13px; cursor:pointer;}
+  background:var(--panel); color:var(--yazi2); font-weight:700; font-size:14px; cursor:pointer;}
 .segment button.aktif{background:var(--vurgu); color:var(--vurgu-yazi);}
 
 /* ==== Liste ==== */
@@ -344,10 +378,19 @@ h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;
 .satir .kat,.satir .alt,.satir .tut{display:block;}
 .satir .orta{display:block; flex:1; min-width:0;}
 .satir .kat{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.satir .alt{font-size:12px; color:var(--yazi3); margin-top:2px;
+.satir .alt{font-size:13px; color:var(--yazi3); margin-top:2px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
 .satir .tut{font-weight:800; font-size:15px; white-space:nowrap;}
-.bos{color:var(--yazi3); text-align:center; padding:36px 10px; font-size:14px;}
+/* ==== Bos liste: ne yapilacagini soyleyen kart ==== */
+.bos{background:var(--panel); border:1px solid var(--cizgi); border-radius:16px;
+  text-align:center; padding:26px 20px 22px;}
+.bos svg{width:52px; height:52px; color:var(--vurgu-metin);}
+.bos h2{margin:10px 0 6px; font-size:18px; color:var(--yazi);}
+.bos p{margin:0 auto 18px; max-width:34ch; font-size:15px; line-height:1.5; color:var(--yazi2);}
+.bos button{min-height:50px; width:100%; max-width:300px; padding:0 18px; border:0;
+  border-radius:12px; background:var(--vurgu); color:var(--vurgu-yazi);
+  font:inherit; font-size:16px; font-weight:800; cursor:pointer;}
+.bos button:active{transform:scale(.98);}
 .uyari-serit{background:var(--panel); border:1px solid var(--uyari); color:var(--uyari);
   border-radius:12px; padding:10px 12px; font-size:13px; margin:0 0 12px; line-height:1.45;}
 /* Yalnizca ekran okuyucunun gordugu bolge: goren kullanici sonucu kartlarda
@@ -358,20 +401,20 @@ h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;
 /* ==== Alt menu ==== */
 /* Diger uygulamalara koprü — alt menu sabit oldugu icin altta bosluk birakilir */
 .diger-uyg{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;
-  margin:26px 0 96px; align-items:start;}
+  margin:26px 0 0; align-items:start;}
 .diger-uyg h2{grid-column:1/-1; font-size:13px; font-weight:600; color:var(--yazi2); margin:0 0 2px;}
 .diger-uyg a{display:block; padding:11px 13px; border-radius:12px; background:var(--panel);
   border:1px solid var(--cizgi); text-decoration:none; min-height:44px;}
-.diger-uyg a:hover{border-color:var(--vurgu);}
+@media (hover: hover){ .diger-uyg a:hover{border-color:var(--vurgu);} }
 .diger-uyg a b{display:block; color:var(--yazi); font-size:14px;}
-.diger-uyg a span{display:block; color:var(--yazi2); font-size:11.5px; margin-top:2px;}
-@media (min-width:700px){ .diger-uyg{grid-template-columns:repeat(5,1fr); margin-bottom:80px;} }
+.diger-uyg a span{display:block; color:var(--yazi2); font-size:13px; margin-top:2px;}
+@media (min-width:700px){ .diger-uyg{grid-template-columns:repeat(5,1fr);} }
 @media print{ .diger-uyg{display:none !important;} }
 .altmenu{position:fixed; left:0; right:0; bottom:0; background:var(--panel);
   border-top:1px solid var(--cizgi); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom));
   z-index:20;}
 .altmenu button{flex:1; background:none; border:0; color:var(--yazi3);
-  font-size:11px; font-weight:700; padding:6px 2px; cursor:pointer; min-height:52px;}
+  font-size:13px; font-weight:700; padding:6px 2px; cursor:pointer; min-height:52px;}
 .altmenu button .ikon{font-size:20px; display:block; margin-bottom:2px;}
 .altmenu button.aktif{color:var(--vurgu-metin);}
 
@@ -379,6 +422,10 @@ h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;
 .fab{position:fixed; right:16px; bottom:calc(84px + env(safe-area-inset-bottom));
   width:58px; height:58px; border-radius:50%; border:0; background:var(--vurgu);
   color:var(--vurgu-yazi); font-size:30px; box-shadow:0 6px 18px rgba(0,0,0,.35); cursor:pointer; z-index:25;}
+/* Liste bosken asil dugme kartin icinde; arti isareti geri planda durur
+   (ekranda tek belirgin dugme olsun). */
+.fab.sakin{background:var(--panel); color:var(--vurgu-metin); border:1px solid var(--cizgi);
+  box-shadow:0 3px 10px rgba(0,0,0,.18);}
 
 /* ==== Modal form ==== */
 /* KURULUM SERIDI, KAYIT FORMUNU ORTUYORDU — OLCULDU (03.09.2026).
@@ -405,6 +452,8 @@ h1{font-size:20px; margin:6px 0 12px; display:flex; align-items:center; gap:8px;
 body.serit-var .fab{
   bottom: calc(84px + var(--serit-yuksek, 0px) + 12px + env(safe-area-inset-bottom));
 }
+/* Yukleme tarifi alt menunun USTUNDE durur; altta Kasa/Cari ortuluyordu. */
+.kurulum-serit{bottom:calc(80px + env(safe-area-inset-bottom)) !important;}
 .perde.acik{display:flex;}
 .form{background:var(--panel); width:100%; max-width:640px; margin:0 auto;
   border-radius:18px 18px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow-y:auto;}
@@ -429,15 +478,6 @@ select{appearance:none;}
 .btn-vaz{background:var(--ickart); color:var(--yazi2);}
 .btn-kaydet{background:var(--vurgu); color:var(--vurgu-yazi);}
 
-/* ==== Ana ekrana ekle daveti ==== */
-.davet{position:fixed; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom));
-  background:var(--panel); border:1px solid var(--vurgu); border-radius:14px;
-  padding:12px 14px; display:none; align-items:center; gap:10px; z-index:30; font-size:13px;}
-.davet.acik{display:flex;}
-.davet button{margin-left:auto; background:var(--vurgu); color:var(--vurgu-yazi); border:0;
-  border-radius:10px; min-height:40px; padding:0 14px; font-weight:700; cursor:pointer;}
-.gizle{background:none; margin:0 0 0 6px; color:var(--yazi3); min-height:40px; padding:0 8px;}
-
 .sayfa{display:none;} .sayfa.aktif{display:block;}
 
 /* Telefonda kart yerine kucuk etiket: bes kart dar ekranda cok yer kapliyordu
@@ -451,25 +491,63 @@ select{appearance:none;}
   .diger-uyg > a span, .diger-izgara > a span { display: none; }
   .diger-uyg > a b, .diger-izgara > a b { font-size: 13px; font-weight: 500; }
 }
+.yedek{display:flex; justify-content:center; gap:10px; margin:6px 0 0;}
+.yedek button{min-height:44px; padding:0 16px; border-radius:10px; background:none; color:var(--yazi);
+  border:1px solid var(--cizgi); font-size:14px; font-weight:600; cursor:pointer;}
+p.kucuk{font-size:14px;}
+p.kucuk a{display:inline-block; padding:13px 4px;}
+/* ==== Alttaki anlatim ==== kapsulun disinda; genis ekranda sola yapisikti */
+.anlatim{max-width:640px; margin:30px auto 0; padding:0 18px;}
+.anlatim h2{font-size:17px; line-height:1.35; margin:22px 0 6px;}
+.anlatim h2:first-child{margin-top:0;}
+.anlatim p{font-size:15px; line-height:1.6; margin:0; color:var(--yazi2);}
+.anlatim b{color:var(--yazi);}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom));} /* alt menu + arti dugmesi payi */
 /* ==== TELEFON OKUNURLUGU (27.12.2026) ====
    Yalniz dar ekran: ikincil yazi en az 12, govde en az 14, dokunma hedefi 44. */
 @media (max-width: 599px) {
-  .kart .b, .altmenu button { font-size:12px; }
-  p.kucuk { font-size:14px !important; }
-  p.kucuk a { display:inline-block; padding:11px 4px; }
-  #renk-panel button { min-width:44px; min-height:44px; font-size:18px; }
   .diger-uyg > a { padding:13px 15px; margin:0 8px 8px 0; min-height:44px; }
   .satir .kat, .satir .alt { white-space:normal; overflow-wrap:anywhere; }
-  .davet button { min-height:44px; min-width:44px; }
-  .anlatim { padding:0 14px; }
-  /* cok buyuk tutar 12 px'te de sigmazsa kartlar alt alta (bkz. ozetCiz) */
-  .kartlar.dar { grid-template-columns:minmax(0,1fr); }
+  /* cok buyuk tutar 13 px'te de sigmazsa kartlar alt alta (bkz. ozetCiz) */
+  .kartlar { gap:6px; }
+  .kartlar .kart { padding:10px 8px; }
+  .kartlar.dar { grid-template-columns:minmax(0,1fr) !important; }
+  /* sigmayan tutarda uc kart yerine uc satir: ad solda, tutar sagda */
+  .kartlar.dar .kart { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 14px; }
+  .kartlar.dar .kart .d { margin:0; flex:1; text-align:right; }
 }
 </style>
 </head>
 <body>
 <div class="kapsul">
-  <h1>📒 Muhasebe <span class="firma" id="firma"></span></h1>
+  <div class="bas">
+    <h1>📒 Muhasebe <span class="firma" id="firma"></span></h1>
+    <!-- Gorunum dugmesi donem suzgecinin icindeydi; oradaki "Bu Ay / Bu Yil"
+         ile ilgisi yok, basligin sagina alindi. KAYITLARA dokunmaz. -->
+    <button type="button" id="renk-btn" title="Görünüm" aria-label="Görünüm: tema ve renk"
+            aria-expanded="false" aria-controls="renk-panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.8 1.9-1.8 0-1.3-1-1.5-1-2.6 0-.9.7-1.6 1.7-1.6H17a4 4 0 0 0 4-4c0-4.400-4-8-9-8Z"/>
+        <circle cx="7.600" cy="11" r="1.100" fill="currentColor"/><circle cx="11" cy="7.200" r="1.100" fill="currentColor"/>
+        <circle cx="15.800" cy="8.300" r="1.100" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <div id="renk-panel" hidden>
+    <p class="gor-ad" id="gor-tema">Tema</p>
+    <div class="gor-sira" role="group" aria-labelledby="gor-tema">
+      <button type="button" data-tema=""     title="Cihaza uy">Cihaza uy</button>
+      <button type="button" data-tema="acik" title="Açık tema">Açık</button>
+      <button type="button" data-tema="koyu" title="Koyu tema">Koyu</button>
+    </div>
+    <p class="gor-ad" id="gor-renk">Renk</p>
+    <div class="gor-sira" role="group" aria-labelledby="gor-renk">
+      <button type="button" data-renk=""         title="Mavi"     style="--r:#1f8fff"><i></i>Mavi</button>
+      <button type="button" data-renk="mor"      title="Mor"      style="--r:#7b3fe4"><i></i>Mor</button>
+      <button type="button" data-renk="turuncu"  title="Turuncu"  style="--r:#d2691e"><i></i>Turuncu</button>
+      <button type="button" data-renk="turkuaz"  title="Turkuaz"  style="--r:#0e9594"><i></i>Turkuaz</button>
+      <button type="button" data-renk="lacivert" title="Lacivert" style="--r:#2c3e8f"><i></i>Lacivert</button>
+    </div>
+  </div>
 
   <!-- Depolama engelliyse sessiz kalmak yanlis olur: kullanici kaydettigini
        saniyor, sayfayi kapatinca her sey gidiyor. Bir kez soyleriz. -->
@@ -494,48 +572,30 @@ select{appearance:none;}
       <button type="button" data-d="ay" class="aktif" aria-pressed="true">Bu Ay</button>
       <button type="button" data-d="yil" aria-pressed="false">Bu Yıl</button>
       <button type="button" data-d="tum" aria-pressed="false">Tümü</button>
-      <!-- Vurgu rengi. `aria-expanded` ile durumu ekran okuyucuya da
-           bildiriliyor; panel yalniz renk degistiriyor, KAYITLARA
-           dokunmuyor. -->
-      <button type="button" id="renk-btn" title="Renk seç"
-              aria-label="Vurgu rengi seç" aria-expanded="false"
-              style="margin-left:auto; min-width:44px">🎨</button>
-    </div>
-    <div id="renk-panel" class="kart" hidden
-         style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px">
-      <button type="button" data-tema=""     title="Cihaza uy" aria-label="Tema: cihaza uy">🌓</button>
-      <button type="button" data-tema="acik" title="Açık tema" aria-label="Tema: açık">☀️</button>
-      <button type="button" data-tema="koyu" title="Koyu tema" aria-label="Tema: koyu">🌙</button>
-      <!-- Ayrac METIN degil CIZGI. Once `|` karakteriydi ve
-           `opacity:.45` ile soluklastirilmisti; olcumde acik kipte
-           2,80, koyu kipte 4,24 verdi -- ikisi de esigin altinda.
-           Suslemek icin konan bir karakterin okunabilirlik borcu
-           olmasi anlamsiz: karakteri atip cizgi yaptim. Ekran
-           okuyucu da bosuna "dikey cizgi" okumuyor. -->
-      <span aria-hidden="true" style="display:inline-block;width:1px;height:1.1em;background:var(--cizgi);margin:0 5px;vertical-align:middle"></span>
-      <button type="button" data-renk=""         title="Mavi (varsayılan)" aria-label="Mavi">🔵</button>
-      <button type="button" data-renk="mor"      title="Mor"      aria-label="Mor">🟣</button>
-      <button type="button" data-renk="turuncu"  title="Turuncu"  aria-label="Turuncu">🟠</button>
-      <button type="button" data-renk="turkuaz"  title="Turkuaz"  aria-label="Turkuaz">🩵</button>
-      <button type="button" data-renk="lacivert" title="Lacivert" aria-label="Lacivert">🔷</button>
     </div>
     <div class="liste" id="hareket-liste"></div>
   </div>
 
   <!-- ===== CARI ===== -->
   <div class="sayfa" id="sayfa-cari">
-    <div class="kartlar">
-      <div class="kart" style="grid-column:span 1"><div class="b">ALACAK</div><div class="d gelir" id="c-alacak">0,00 ₺</div></div>
-      <div class="kart" style="grid-column:span 2"><div class="b">BORÇ (BİZİM)</div><div class="d gider" id="c-borc">0,00 ₺</div></div>
+    <div class="kartlar iki">
+      <div class="kart"><div class="b">ALACAK</div><div class="d gelir" id="c-alacak">0,00 ₺</div></div>
+      <div class="kart"><div class="b">BORÇ (BİZİM)</div><div class="d gider" id="c-borc">0,00 ₺</div></div>
     </div>
     <div class="liste" id="cari-liste"></div>
   </div>
 
   <!-- Ayni adreste alti uygulama var; birbirlerini tanitsinlar -->
-  <p class="kucuk" style="text-align:center;margin:18px 0 0;font-size:12.5px;color:var(--yazi3)">
+  <p class="kucuk" style="text-align:center;margin:18px 0 0;color:var(--yazi3)">
     <a href="gizlilik.html" style="color:var(--vurgu-metin)">Gizlilik politikası</a> ·
     Veriler yalnızca bu cihazda saklanır
   </p>
+  <!-- YEDEK (28.12.2026): anlatim "yedek alin" diyordu ama dugmesi yoktu. -->
+  <div class="yedek">
+    <button type="button" id="yedek-al">Yedeği indir</button>
+    <button type="button" id="yedek-yukle">Yedekten yükle</button>
+    <input type="file" id="yedek-dosya" accept=".json,application/json" hidden>
+  </div>
 
   <nav class="diger-uyg" aria-label="Diğer uygulamalar">
     <h2>Diğer ücretsiz uygulamalarım</h2>
@@ -558,13 +618,6 @@ select{appearance:none;}
 <div class="altmenu">
   <button data-s="kasa" class="aktif"><span class="ikon">💰</span>Kasa</button>
   <button data-s="cari"><span class="ikon">👥</span>Cari</button>
-</div>
-
-<!-- Ana ekrana ekle daveti -->
-<div class="davet" id="davet">
-  <span>📲 Uygulamayı ana ekrana ekleyin</span>
-  <button id="davet-ekle">Ekle</button>
-  <button class="gizle" id="davet-gizle">✕</button>
 </div>
 
 <!-- Kayit ekleme formu (modal) -->
@@ -705,6 +758,35 @@ function kaydet(){
   return oldu;
 }
 function yeniId(){ return db.sayac++; }
+
+/* ============ Yedek ============
+   Diskteki metin OLDUGU GIBI sarilir: ekranda gosterilmeyen (okunamayan)
+   kayitlar da yedege girer. Yuklerken kullaniciya once kac kayit gelecegi
+   ve kac kaydin yerine gececegi soylenir; eskisi "muhasebe_mobil_onceki"
+   adiyla saklanir, o yazilamazsa hicbir sey degismez. */
+function yedekMetni(){
+  kaydet();
+  return JSON.stringify({uygulama:"muhasebe", bicim:1, tarih:bugun(),
+    veri:{hareketler:db.hareketler.concat(db.atilanlar||[]),
+          cariler:db.cariler.concat(db.atilanCari||[]), sayac:db.sayac}});
+}
+function yedekOku(metin){
+  let h; try{ h=JSON.parse(metin); }catch(e){ return null; }
+  if(h && h.uygulama && h.uygulama!=="muhasebe") return null;
+  const v = h && h.veri ? h.veri : h;
+  if(!v || !Array.isArray(v.hareketler) || !Array.isArray(v.cariler)) return null;
+  const y = dbSuz(v);
+  y.hareketler.concat(y.cariler).forEach(k=>{ if(Number.isFinite(k.id) && k.id>=y.sayac) y.sayac=k.id+1; });
+  return {db:y, tarih:/^\d{4}-\d{2}-\d{2}$/.test(h.tarih||"") ? h.tarih : ""};
+}
+function yedekUygula(y){
+  kaydet();
+  const eski = Hafiza.oku("muhasebe_mobil");
+  if(eski && !Hafiza.yaz("muhasebe_mobil_onceki", eski)) return false;
+  const tut = db; db = y;
+  if(!kaydet()){ db = tut; return false; }
+  ciz(); return true;
+}
 
 const GELIR_KAT = ["Satış","Hizmet","Faiz Geliri","Kira Geliri","Diğer Gelir"];
 const GIDER_KAT = ["Alış","Kira","Maaş","Elektrik/Su/Doğalgaz","Telefon/İnternet","Vergi","Nakliye","Bakım/Onarım","Diğer Gider"];
@@ -922,7 +1004,7 @@ function donemAralik(d){
 }
 
 // ============ Durum ============
-let donem="ay", formTur="gelir";
+let donem="ay", formTur="gelir", aktifSayfa="kasa";
 
 // ============ Ekran okuyucu duyurusu ============
 /* Goren kullanici sonucu kartlarda okuyor; goremeyen kullanici bugune kadar
@@ -964,20 +1046,56 @@ function ozetCiz(){
   netEl.textContent=(net>0?"+":"")+para(net);
   netEl.className="d "+(net>=0?"gelir":"gider");
   document.getElementById("k-net-b").textContent = net>=0?"KÂR":"ZARAR";
-  /* Dar ekranda yazi 12 px'in altina inmez; o boyda da sigmayan tutar
+  /* Dar ekranda yazi 13 px'in altina inmez; o boyda da sigmayan tutar
      KIRPILMAZ: uc kart alt alta dizilir ve sayi tam boyda yazilir. */
-  const kutular=["k-gelir","k-gider","k-net"].map(id=>document.getElementById(id));
-  const dizi=kutular[0].closest(".kartlar"), dar=window.innerWidth<600;
+  kartSigdir(["k-gelir","k-gider","k-net"]);
+}
+/* Iki sekme de buradan gecer. Cari sekmesinde hic olcum yoktu: 128.500,00
+   yazisinin sonu SESSIZCE kesiliyordu (28.12.2026). Gizli sekmede genislik
+   0 cikar, olculmez; sekme acilinca yeniden cagrilir. */
+function kartSigdir(idler){
+  const kutular=idler.map(id=>document.getElementById(id)), dizi=kutular[0].closest(".kartlar");
+  if(!dizi.offsetWidth) return;
+  const dar=window.innerWidth<600;
   dizi.classList.remove("dar");
-  kutular.forEach(el=>sigdir(el, 16, dar?12:9.5));
+  kutular.forEach(el=>sigdir(el, 16, dar?13:9.5));
   if(dar && kutular.some(el=>{ const r=document.createRange(); r.selectNodeContents(el);
       return r.getBoundingClientRect().width > el.clientWidth; })){
-    dizi.classList.add("dar"); kutular.forEach(el=>sigdir(el, 16, 12));
+    dizi.classList.add("dar"); kutular.forEach(el=>sigdir(el, 16, 13));
   }
+}
+function kartlariSigdir(){ kartSigdir(["k-gelir","k-gider","k-net"]); kartSigdir(["c-alacak","c-borc"]); }
+let _sonGen=window.innerWidth;
+addEventListener("resize",()=>{ if(window.innerWidth!==_sonGen){ _sonGen=window.innerWidth; kartlariSigdir(); } },{passive:true});
+/* BOS LISTE KARTI: ne yapilacagini soyler ve dugmesi formu acar.
+   Hic kayit yoksa "ilk kaydi ekle"; baska donemde kayit varsa oyle yazar --
+   "ilk" demek yanlis olurdu. */
+const BOS_SEKIL='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.200" '+
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  '<path d="M12 6h20a5 5 0 0 1 5 5v14M12 6a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4h12M8 36h16M16 15h13M16 22h9"/>'+
+  '<circle cx="35" cy="36" r="8"/><path d="M35 32.500v7M31.500 36h7"/></svg>';
+function bosKart(el, baslik, metin, dugme){
+  el.innerHTML='<div class="bos">'+BOS_SEKIL+'<h2>'+baslik+'</h2><p>'+metin+'</p>'+
+    '<button type="button">'+dugme+'</button></div>';
+  el.querySelector("button").onclick=formAc;
+}
+function fabTazele(){
+  const bos = aktifSayfa==="cari" ? !db.cariler.length : !suzulmus().length;
+  document.getElementById("fab").classList.toggle("sakin", bos);
 }
 function hareketleriCiz(){
   let hs=suzulmus(), el=document.getElementById("hareket-liste");
-  if(!hs.length){ el.innerHTML='<div class="bos">Bu dönemde kayıt yok.<br>Sağ alttaki + ile ekleyin.</div>'; return; }
+  fabTazele();
+  if(!hs.length){
+    if(!db.hareketler.length)
+      bosKart(el, "İlk kaydınızı ekleyin",
+        "Bugünkü satışınızı ya da bir giderinizi yazın. Gelir, gider ve kâr yukarıda kendiliğinden hesaplanır.",
+        "İlk kaydı ekle");
+    else
+      bosKart(el, "Bu dönemde kayıt yok",
+        "Diğer kayıtlarınızı görmek için yukarıdan Tümü seçeneğine dokunun.", "Kayıt ekle");
+    return;
+  }
   el.innerHTML="";
   hs.forEach(h=>{
     // <div> degil <button>: klavyeyle odaklanip Enter/Space ile silinebilsin.
@@ -1032,7 +1150,14 @@ function carileriCiz(){
   db.cariler.forEach(c=>{ let b=cariBakiye(c); if(b>0)alacak+=b; else if(b<0)borc+=-b; });
   document.getElementById("c-alacak").textContent=para(alacak);
   document.getElementById("c-borc").textContent=para(borc);
-  if(!db.cariler.length){ el.innerHTML='<div class="bos">Henüz cari yok.<br>Sağ alttaki + ile ekleyin.</div>'; return; }
+  kartSigdir(["c-alacak","c-borc"]);
+  fabTazele();
+  if(!db.cariler.length){
+    bosKart(el, "İlk carinizi ekleyin",
+      "Müşterinizi ya da tedarikçinizi açılış bakiyesiyle yazın. Toplam alacağınız ve borcunuz yukarıda görünür.",
+      "İlk cariyi ekle");
+    return;
+  }
   el.innerHTML="";
   db.cariler.forEach(c=>{
     let b=cariBakiye(c), renk=b>0?"var(--gelir)":b<0?"var(--gider)":"var(--yazi3)";
@@ -1097,7 +1222,8 @@ function ciz(){ kaydet(); ozetCiz(); hareketleriCiz(); carileriCiz(); atilanUyar
       govde.style.removeProperty("--serit-yuksek");
     }
   };
-  new MutationObserver(tazele).observe(govde, {childList:true, subtree:true});
+  /* Serit govdenin DOGRUDAN cocugu: alt agaci izlemek her cizimde bosuna olcum yaptiriyordu. */
+  new MutationObserver(tazele).observe(govde, {childList:true});
   window.addEventListener("resize", tazele);
   tazele();
 })();
@@ -1114,13 +1240,13 @@ window.addEventListener("storage", (e)=>{
 });
 
 // ============ Sekme gecisi ============
-let aktifSayfa="kasa";
 document.querySelectorAll(".altmenu button").forEach(b=>{
   b.onclick=()=>{
     aktifSayfa=b.dataset.s;
     document.querySelectorAll(".altmenu button").forEach(x=>x.classList.toggle("aktif", x===b));
     document.getElementById("sayfa-kasa").classList.toggle("aktif", aktifSayfa==="kasa");
     document.getElementById("sayfa-cari").classList.toggle("aktif", aktifSayfa==="cari");
+    fabTazele(); kartlariSigdir();
   };
 });
 document.querySelectorAll("#donem-segment button").forEach(b=>{
@@ -1142,6 +1268,25 @@ function kategoriDoldur(){
 
 // ============ Modal form ============
 const perde=document.getElementById("perde");
+document.getElementById("yedek-al").onclick=()=>{
+  if(!db.hareketler.length && !db.cariler.length){ alert("Henüz kayıt yok, yedeklenecek bir şey bulunamadı."); return; }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([yedekMetni()],{type:"application/json"}));
+  a.download="muhasebe-yedek-"+bugun()+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  duyur("Yedek dosyası indirildi.");
+};
+document.getElementById("yedek-yukle").onclick=()=>document.getElementById("yedek-dosya").click();
+document.getElementById("yedek-dosya").onchange=async function(){
+  const f=this.files[0]; this.value=""; if(!f) return;
+  let y=null; try{ y=yedekOku(await f.text()); }catch(e){}
+  if(!y){ alert("Bu dosya bir Muhasebe yedeği değil. Kayıtlarınız olduğu gibi duruyor."); return; }
+  if(!confirm("Yedekte"+(y.tarih?" ("+tarihGoster(y.tarih)+")":"")+" "+y.db.hareketler.length+" hareket ve "+y.db.cariler.length+" cari var.\n\n"+
+     "Şu anki "+db.hareketler.length+" hareket ve "+db.cariler.length+" carinin yerine geçecek. Devam edilsin mi?")) return;
+  alert(yedekUygula(y.db) ? "Yedek yüklendi." : "Yedek yüklenemedi: telefonda yer yok ya da depolama kapalı. Kayıtlarınız olduğu gibi duruyor.");
+};
+
 function formAc(){
   if(aktifSayfa==="cari"){
     document.getElementById("form-baslik").textContent="Yeni Cari";
@@ -1215,21 +1360,6 @@ document.getElementById("f-kaydet").onclick=()=>{
   ciz(); formKapat();
 };
 
-// ============ Ana ekrana ekle ============
-let ekleOlay=null;
-window.addEventListener("beforeinstallprompt",(e)=>{
-  e.preventDefault(); ekleOlay=e;
-  if(!Hafiza.oku("davet_gizli")) document.getElementById("davet").classList.add("acik");
-});
-document.getElementById("davet-ekle").onclick=async()=>{
-  document.getElementById("davet").classList.remove("acik");
-  if(ekleOlay){ ekleOlay.prompt(); await ekleOlay.userChoice; ekleOlay=null; }
-};
-document.getElementById("davet-gizle").onclick=()=>{
-  document.getElementById("davet").classList.remove("acik");
-  Hafiza.yaz("davet_gizli","1");
-};
-
 // ============ Vurgu rengi ============
 // Secim `localStorage`da; KAYITLARA dokunmuyor. Depo engelliyse
 // (gizli sekme) sessizce varsayilanla devam eder - renk yuzunden
@@ -1267,6 +1397,11 @@ document.getElementById("davet-gizle").onclick=()=>{
     panel.hidden = !acik;
     btn.setAttribute("aria-expanded", acik ? "true" : "false");
   };
+  panel.addEventListener("keydown", function(e){
+    if(e.key !== "Escape") return;
+    panel.hidden = true;
+    btn.setAttribute("aria-expanded", "false"); btn.focus();
+  });
   panel.querySelectorAll("button").forEach(function(b){
     b.onclick = function(){
       if(b.hasAttribute("data-tema")){
@@ -1310,7 +1445,7 @@ ciz();
    veriyi siler. Serit cikar, "Yenile"ye kullanici basar. Modulun
    varsayilani da false; acikca yaziliyor ki ileride varsayilan
    degisirse bu uygulama sessizce otomatige gecmesin. */
-try { new Guncelle({ otomatik: false }); } catch (e) {}
+try { new Guncelle({ otomatik: false, sakin: true }); } catch (e) {}
 </script>
 <script>
 /* KURULUM DAVETI -- ortak modul: HESAP MAKINESI\ortak\kurulum.js
@@ -1318,7 +1453,9 @@ try { new Guncelle({ otomatik: false }); } catch (e) {}
    "simdi degil" demek hepsini susturuoludu.
    Kayit SURELIDIR (7 gun) -- "kur, sil, bir daha indiremedim"
    hatasi kaydin sonsuz yasamasindan doguyordu. */
-try { new Kurulum({ anahtar: 'muhasebe-kurulum-ertelendi' }); } catch (e) {}
+/* Dokunmadan serit acilmaz; sayfanin altinda sakin dugme durur. */
+try { new Kurulum({ anahtar: 'muhasebe-kurulum-ertelendi', kendiliginden: false,
+                    kapiMetni: 'Uygulamayı yükle' }); } catch (e) {}
 </script>
     <section class="anlatim">
         <h2>Bu uygulama ne işe yarar?</h2>
@@ -1332,7 +1469,7 @@ try { new Kurulum({ anahtar: 'muhasebe-kurulum-ertelendi' }); } catch (e) {}
         <p>Bütün kayıtlar <b>kendi cihazınızda</b> saklanır; bir sunucuya gönderilmez.
         Bu, verilerinizin sizde kalması demektir — ama aynı zamanda sorumluluk da
         sizdedir: tarayıcı verisini temizlerseniz kayıtlar silinir. Düzenli olarak
-        <b>yedek alın</b>; uygulama kayıtları tek dosya hâlinde dışa aktarabilir.</p>
+        <b>yedek alın</b>; yukarıdaki “Yedeği indir” düğmesi bütün kayıtları tek dosya hâlinde verir, “Yedekten yükle” geri getirir.</p>
 
         <h2>Cari hesap nedir, neden ayrı tutulur?</h2>
         <p>Kasa, elinizdeki parayı gösterir; cari ise kimden alacaklı, kime borçlu

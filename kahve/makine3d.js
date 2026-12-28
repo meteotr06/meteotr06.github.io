@@ -1273,8 +1273,15 @@
     }
 
     /* ---------------- döngü ---------------- */
+    /* BOSTA CIZIM YOK. Son dokunustan 12 saniye sonra dongu uyur; son kare
+       ekranda kalir. Dokununca, cevirince ya da boyut degisince uyanir. */
+    var sonIs = 0, UYKU_MS = 12000;
+    function uyan() {
+        sonIs = performance.now();
+        if (acikMi && !dongu) { saat.getDelta(); dongu = requestAnimationFrame(kare); }
+    }
     function kare() {
-        if (!acikMi) { dongu = 0; return; }
+        if (!acikMi || performance.now() - sonIs > UYKU_MS) { dongu = 0; return; }
         dongu = requestAnimationFrame(kare);
         var dt = Math.min(saat.getDelta(), 0.05);
 
@@ -1439,7 +1446,7 @@
         saat = new T.Clock();
         kap.appendChild(tuval);
         olcuAyarla();
-        addEventListener('resize', olcuAyarla, { passive: true });
+        addEventListener('resize', function () { olcuAyarla(); uyan(); }, { passive: true });
 
         /* Döndürme: parmak/fare. Dikey açı kısıtlı, yoksa makine ters
            dönüyor ve kullanıcı nerede olduğunu kaybediyor. */
@@ -1461,6 +1468,7 @@
         tuval.style.touchAction = 'none';
         var bas = null;
         tuval.addEventListener('pointerdown', function (e) {
+            uyan();
             bas = { x: e.clientX, y: e.clientY, an: Date.now(), kaydi: false };
             donme.sonX = e.clientX; donme.sonY = e.clientY;
             tuval.style.cursor = 'grabbing';
@@ -1484,6 +1492,7 @@
             var tx = e.clientX - bas.x, ty = e.clientY - bas.y;
             if (!bas.kaydi && (Math.abs(tx) + Math.abs(ty)) > 7) bas.kaydi = true;
             if (!bas.kaydi) return;
+            uyan();
             donme.y += (e.clientX - donme.sonX) * 0.008;
             donme.x = Math.max(-0.5, Math.min(0.45, donme.x - (e.clientY - donme.sonY) * 0.006));
             donme.sonX = e.clientX; donme.sonY = e.clientY;
@@ -1530,6 +1539,7 @@
         tuval.tabIndex = 0;
         tuval.addEventListener('keydown', function (e) {
             var a2 = e.shiftKey ? 0.24 : 0.08, t = true;
+            uyan();
             if (e.key === 'ArrowLeft') donme.y -= a2;
             else if (e.key === 'ArrowRight') donme.y += a2;
             else if (e.key === 'ArrowUp') donme.x = Math.max(-0.5, donme.x - a2 * 0.6);
@@ -1634,6 +1644,7 @@
         });
         sahne.add(nesne);
         P.hazir = nesne;
+        uyan();
         /* KADRAJ HAZIR MODELE GORE YENIDEN. Kurulumda kamera elle
            yazilmis modele gore oturtulmustu; hazir model SONRADAN
            geliyor ve olculeri baska. Bu satir olmadan sinama modeli
@@ -1678,7 +1689,7 @@
                 hazir = false; return false;
             }
         },
-        ac: function () { if (!hazir || acikMi) return; acikMi = true; saat.getDelta(); kare(); },
+        ac: function () { if (!hazir) return; if (acikMi) { uyan(); return; } acikMi = true; sonIs = performance.now(); saat.getDelta(); kare(); },
         kapa: function () { acikMi = false; if (dongu) cancelAnimationFrame(dongu); dongu = 0; },
         /* Kavrulma ölçüldüyse renk buradan gelir; ölçüm yoksa yeşil kalır. */
         kavrulmaVer: function (oran) {
@@ -1688,9 +1699,11 @@
             P.taneMat.color.setHex(r);
             P.kepce.material.color.setHex(durum.kasikta ? r : 0xc9a04c);
             P.dolgu.material.color.setHex(r);
+            uyan();
         },
         eylem: function (ad) {
             if (!hazir) return;
+            uyan();
             if (ad === 'hazne') {
                 if (durum.sarjli) return;
                 durum.sarjli = true;

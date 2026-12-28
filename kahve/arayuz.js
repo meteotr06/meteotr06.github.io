@@ -102,6 +102,28 @@
                 h.focus(); sekmeAc(h.dataset.hedef);
             });
         });
+        var serit = $('.sekmeler');
+        serit.addEventListener('scroll', sekmeKenari, { passive: true });
+        window.addEventListener('resize', sekmeKenari, { passive: true });
+        sekmeKenari();
+    }
+    /* Seridin hangi yaninda gorunmeyen sekme varsa o kenar solar;
+       kullanici devami oldugunu gorur. */
+    function sekmeKenari() {
+        var s = $('.sekmeler'), x = s.scrollLeft;
+        var sag = x + s.clientWidth < s.scrollWidth - 4;
+        s.classList.toggle('solda-var', x > 4);
+        s.classList.toggle('sagda-var', sag);
+    }
+    /* Secilen sekme seridin ortasina gelir. `scrollIntoView` degil:
+       o, sayfayi da dikey oynatabiliyor. */
+    function sekmeyiOrtala(b) {
+        var s = $('.sekmeler');
+        var az = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var k = b.getBoundingClientRect(), sk = s.getBoundingClientRect();
+        var x = s.scrollLeft + (k.left + k.width / 2) - (sk.left + sk.width / 2);
+        try { s.scrollTo({ left: x, behavior: az ? 'auto' : 'smooth' }); }
+        catch (e) { s.scrollLeft = x; }
     }
     function sekmeAc(hedef) {
         $$('.sayfa').forEach(function (s) {
@@ -111,7 +133,11 @@
         });
         $$('.sekme').forEach(function (b) {
             b.setAttribute('aria-selected', b.dataset.hedef === hedef ? 'true' : 'false');
+            if (b.dataset.hedef === hedef) sekmeyiOrtala(b);
         });
+        /* MAKINE SEKMESINDEN CIKINCA 3B DURUR. Duran bir sey yoktu: dongu
+           baska sekmedeyken de saniyede 60 kare cizmeye devam ediyordu. */
+        if (hedef !== 'sMakine' && window.Makine3D && Makine3D.hazirMi()) Makine3D.kapa();
         if (hedef === 'sDefter') defterCiz();
     }
 
@@ -2050,6 +2076,7 @@
             paraIsaretle();
             paraBirimleriniYaz();
             yenidenCiz();
+            sekmeKenari();      /* sekme adlarinin boyu dille degisir */
             /* KURULUM DAVETI DE CEVRILIR.
                Serit ve kapi ORTAK modulden gelir ve metinlerini
                KURULDUKLARI ANDA alirlar. Bildirmezsek, Ingilizce
@@ -2064,7 +2091,8 @@
                         kapiMetni: T('kurKapi'), baslik: T('kurBaslik'),
                         metin: T('kurMetin'), kurBtn: T('kurBtn'),
                         sonraBtn: T('kurSonra'), nasilBtn: T('kurNasil'),
-                        iosMetin: T('kurIos'), digerMetin: T('kurDiger')
+                        iosMetin: T('kurIos'), digerMetin: T('kurDiger'),
+                        kapatBtn: T('kurKapat')
                     }
                 }));
             } catch (e) {}

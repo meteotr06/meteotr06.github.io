@@ -170,6 +170,7 @@ function yuzdeOn(deger, basamak) {
 function yuzde(deger, basamak) {
     if (!sayiMi(deger)) return "—";
     const b = basamak === undefined ? 2 : basamak;
+    if (Math.abs(deger) < 0.5 * Math.pow(10, -b)) return sayi(0, b) + "%";   // yuvarlaninca sifir: "-0,00%" yazmasin
     return (deger >= 0 ? "+" : "") + deger.toLocaleString("tr-TR", { minimumFractionDigits: b, maximumFractionDigits: b }) + "%";
 }
 

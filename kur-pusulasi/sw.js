@@ -19,7 +19,7 @@ const tazeAl = async (k, u) => {
 // Uygulamayı çevrimdışı da açar: dosyaları önbelleğe alır.
 // Yeni sürüm çıkarınca SURUM'u artır ki herkese taze dosyalar gitsin.
 
-const SURUM = "kur-pusulasi-v62";
+const SURUM = "kur-pusulasi-v63";
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -64,6 +64,7 @@ const DAMGA = "?v=" + SURUM.replace(/^\D*v/, "");
 const DOSYALAR = [
     "./",
     "./index.html",
+    "./gizlilik.html",
     "./stil.css" + DAMGA,
     "./cekirdek.js" + DAMGA,
     "./arayuz.js" + DAMGA,

@@ -46,7 +46,7 @@
 <link rel="apple-touch-icon" href="ikon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Kavurga" />
-<link rel="stylesheet" href="stil.css?v=94" />
+<link rel="stylesheet" href="stil.css?v=95" />
 </head>
 <body>
 <div class="sarmal">
@@ -650,7 +650,7 @@
         </div>
         <div class="mak-3d" id="mak3dKap" hidden></div>
         </div>
-        <p class="mak-kaynak">Fotoğraf: Øristeriet · CC BY-SA 3.0 · Wikimedia Commons</p>
+        <p class="mak-kaynak"><span data-i18n="makineFotoEt">Fotoğraf:</span> Øristeriet · CC BY-SA 3.0 · Wikimedia Commons</p>
 
         <div class="mak-kumanda gorsel-gizli" id="makKumanda" hidden>
             <button type="button" class="mak-dg" id="b3Hazne"  data-i18n="makineEtHazne"></button>
@@ -674,12 +674,12 @@
 
 </div><!-- /sarmal -->
 
-<script src="cekirdek.js?v=94"></script>
-<script src="dil.js?v=94"></script>
-<script src="veri.js?v=94"></script>
-<script src="kurulum.js?v=94"></script>
-<script src="arayuz.js?v=94"></script>
-<script src="guncelle.js?v=94"></script>
+<script src="cekirdek.js?v=95"></script>
+<script src="dil.js?v=95"></script>
+<script src="veri.js?v=95"></script>
+<script src="kurulum.js?v=95"></script>
+<script src="arayuz.js?v=95"></script>
+<script src="guncelle.js?v=95"></script>
 <script>
 /* TESLIMAT. Ortak modul: HESAP MAKİNESİ\ortak\guncelle.js
    Degisiklik ONCE orada yapilir, sonra kopyalar tazelenir (K-69).
@@ -688,7 +688,10 @@
    reload() girilen veriyi siler. Serit cikar, "Yenile"ye kullanici
    basar. Modulun varsayilani da false; acikca yaziliyor ki ileride
    varsayilan degisirse bu uygulama sessizce otomatige gecmesin. */
-try { new Guncelle({ otomatik: false }); } catch (e) {}
+try {
+    new Guncelle({ otomatik: false, sakin: true,
+                   metin: Dil.T('guncelMetin'), dugme: Dil.T('guncelBtn') });
+} catch (e) {}
 </script>
 <script>
 /* Kurulum daveti. Anahtar UYGULAMAYA OZEL -- ortak anahtar kullanilsaydi
@@ -707,6 +710,8 @@ try { new Guncelle({ otomatik: false }); } catch (e) {}
    dokuz uygulamayi ayni anda riske atmiyoruz. */
 new Kurulum({
     anahtar: 'kahve-kurulum-ertelendi',
+    kendiliginden: false,      /* dokunmadan serit acilmaz */
+    kapatBtn:  Dil.T('kurKapat'),
     kapiMetni: Dil.T('kurKapi'),
     baslik:    Dil.T('kurBaslik'),
     metin:     Dil.T('kurMetin'),

@@ -31,7 +31,7 @@
 <meta name="application-name" content="Kur Pusulası" />
 <!-- iPhone'da uygulama açılırken görünen ekran (Safari manifest'i kullanmaz) -->
 <link rel="apple-touch-startup-image" href="acilis-ekrani.png" />
-<link rel="stylesheet" href="stil.css?v=62" />
+<link rel="stylesheet" href="stil.css?v=63" />
 </head>
 <body>
 
@@ -44,7 +44,6 @@
         <button id="yenileBtn" class="ikincil" title="Verileri yenile">↻</button>
         <button id="temaBtn" class="ikincil" title="Açık / koyu tema">◐</button>
         <button id="ayarBtn" class="ikincil" title="Görünüm ayarları">◈</button>
-        <button id="kurBtn" class="ikincil" title="Ana ekrana ekle" hidden>Yükle</button>
     </div>
 </header>
 
@@ -85,7 +84,6 @@
 <section id="sPiyasa" class="sayfa aktif">
 
     <div id="uyarilar"></div>
-    <div id="kurulumKutu"></div>
 
     <!-- Telefonda alt alta, bilgisayarda yan yana dizilir -->
     <div class="piyasa-ust">
@@ -94,6 +92,10 @@
         <!-- Yanında takip edilen değerler (telefonda 3, bilgisayarda 5) -->
         <div id="oneCikanlar" class="one-cikan-izgara"></div>
     </div>
+
+    <!-- Kendiliğinden üretilen bilgiler fiyatın ALTINDA; üstte yalnız
+         kullanıcının kendi kurduğu alarm çıkar (#uyarilar). -->
+    <div id="bilgiler"></div>
 
     <!-- Geri kalan 30+ varlık burada gizli durur -->
     <button id="tumunuAcBtn" class="genislet">▾ Tüm paralar, altın ve kripto</button>
@@ -111,6 +113,9 @@
         <p class="ipucu">Bir karta dokunun — o varlığın <b>bütün verileri</b> açılır.</p>
         <div id="kartlar" class="kart-izgara"></div>
     </div>
+
+    <!-- Kurulum: kendiliğinden açılmaz, sakin düğmeye dokununca açılır -->
+    <div id="kurulumKutu"></div>
 </section>
 
 <!-- ============ 2) TAHMİN ============ -->
@@ -195,6 +200,7 @@
 <!-- ============ 3) FAİZ ============ -->
 <section id="sFaiz" class="sayfa">
     <h2>Faiz ve getiri</h2>
+    <div id="faizNotu"></div>
 
     <div class="kutu">
         <h3>Mevduat (vadeli hesap)</h3>
@@ -404,9 +410,9 @@
     </div>
 </footer>
 
-<script src="cekirdek.js?v=62"></script>
-<script src="arayuz.js?v=62"></script>
-<script src="guncelle.js?v=62"></script>
+<script src="cekirdek.js?v=63"></script>
+<script src="arayuz.js?v=63"></script>
+<script src="guncelle.js?v=63"></script>
 <script>
 /* TESLIMAT: duzeltme KURULU kullaniciya iniyor mu?
    Olculdu (2 Eylul 2026): Kur'da `registration.update()` hic
@@ -421,7 +427,7 @@
    portfoy ve faiz formlari var; habersiz `reload()` yazilmakta
    olan veriyi siler. Kullaniciyi korumak diye yapilan tazeleme
    kullaniciya zarar verir. Serit cikar, karar onun. */
-try { new Guncelle({ dakika: 30, otomatik: false }); } catch (e) {}
+try { new Guncelle({ dakika: 30, otomatik: false, sakin: true }); } catch (e) {}
 </script>
 <script type="application/ld+json">
 {

@@ -54,6 +54,11 @@ html[data-tema="koyu"][data-renk="mor"]    { --vurgu: #b48bff; --vurgu-yazi: #12
 
 * { box-sizing: border-box; }
 
+/* `hidden` YAZILAN GIZLENIR. `#fireSonuc { display: grid }` gibi bir kural
+   tarayicinin [hidden] kuralini eziyordu: hic sayi girilmeden ekranda bos
+   bir sonuc kutusu ("—" ve dolu cubuk) duruyordu. */
+[hidden] { display: none !important; }
+
 body {
     margin: 0; padding: 0 0 40px;
     font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -95,10 +100,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     background: var(--kart-ust); border-radius: 12px; overflow-x: auto;
 }
 .sekme {
-    flex: 1 1 auto; min-width: 0; border: 0; background: transparent;
+    /* DARALMAZ (`1 0 auto`). `1 1 auto` + `min-width: 0` iken dugme yazisindan
+       DAR kaliyor, yazilar birbirinin ustune biniyordu. Yer varsa buyur,
+       yoksa serit kayar. */
+    flex: 1 0 auto; border: 0; background: transparent; padding: 0 13px;
     color: var(--yazi2); font-weight: 600; font-size: .92rem; white-space: nowrap;
 }
 .sekme[aria-selected="true"] { background: var(--kart); color: var(--vurgu); box-shadow: var(--golge); }
+html[data-tema="koyu"] .sekme[aria-selected="true"] {
+    background: color-mix(in srgb, var(--vurgu) 16%, var(--kart-ust));
+}
+/* Kaydirilabilen serit: cubuk gizli, devami olan kenar solar (sinif JS'ten). */
+.sekmeler { scrollbar-width: none; overscroll-behavior-x: contain; }
+.sekmeler::-webkit-scrollbar { display: none; }
+/* Dar ekranda besinci sekmenin basi gorunur: devami oldugu belli olsun. */
+@media (max-width: 519px) { .sekmeler { gap: 2px; } .sekme { padding: 0 11px; } }
+.sekmeler.sagda-var { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+                      mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.sekmeler.solda-var { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent);
+                      mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent); }
+.sekmeler.solda-var.sagda-var {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
 
 .sayfa { display: none; }
 .sayfa.aktif { display: block; }
@@ -121,7 +144,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   /* Dugmeler: dokunusun karsilik verdigi his. Renk DEGISMIYOR,
      yalnizca olcek - anlam tasimasin diye. */
   button { transition: transform .14s ease, box-shadow .14s ease; }
-  button:hover, button:focus-visible { transform: translateY(-1px); }
+  button:focus-visible { transform: translateY(-1px); }
+  /* Dokunmatikte :hover parmak cekilince de YAPISIK kalir. */
+  @media (hover: hover) { button:hover { transform: translateY(-1px); } }
   button:active { transform: translateY(0); transition-duration: .06s; }
 
   /* Giris: kart yumusakca yerine otursun. Gecikme <=.12s ve opaklik
@@ -145,7 +170,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .kart .aciklama { margin: 0 0 14px; color: var(--yazi2); font-size: .875rem; }
 
 label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: 6px; }
-label small { display: block; font-weight: 400; color: var(--yazi2); }
+label small { display: block; font-weight: 400; font-size: .8125rem; color: var(--yazi2); }
+/* Tek sutunda birim etiketin yaninda durur; altta ayri satir yer yiyordu. */
+@media (max-width: 519px) { label small { display: inline; margin-left: 4px; } }
+/* Izgaranin dogrudan cocugu olan etiket: 12 px aralik + 6 px pay birikiyordu. */
+.satir > label { margin-bottom: -6px; }
 input, select {
     width: 100%; min-height: 44px; padding: 0 12px; font: inherit;
     border: 1px solid var(--cizgi); border-radius: 10px;
@@ -189,7 +218,8 @@ input, select {
 .gecmis { border: 1px solid var(--cizgi); border-radius: 10px;
           padding: 12px 13px; background: var(--kart);
           font-size: .87rem; line-height: 1.5; }
-.gecmis h3 { margin: 0 0 8px; font-size: .78rem; letter-spacing: .04em;
+@media (max-width: 619px) { #fireGecmis { margin-top: 12px; } }
+.gecmis h3 { margin: 0 0 8px; font-size: .8125rem; letter-spacing: .04em;
              text-transform: uppercase; color: var(--yazi2); font-weight: 700; }
 .gecmis .buyukcik { font-size: 1.45rem; font-weight: 800; color: var(--vurgu);
                     font-variant-numeric: tabular-nums; line-height: 1.15; }
@@ -296,7 +326,7 @@ input, select {
 .renk-liste { display: flex; flex-wrap: wrap; gap: 8px; }
 .renk-nokta {
     display: flex; flex-direction: column; align-items: center; gap: 4px;
-    font-size: .7rem; padding: 5px 4px; background: var(--kart-ust);
+    font-size: .8125rem; padding: 5px 4px; background: var(--kart-ust);
 }
 .renk-nokta .yuvar { width: 20px; height: 20px; border-radius: 50%;
                      border: 1px solid rgba(128,128,128,.35); }
@@ -321,7 +351,7 @@ input, select {
     background: var(--kart-ust); border-radius: 8px; padding: 10px 12px;
 }
 .depo .kutu .etiket {
-    display: block; font-size: .75rem; color: var(--yazi2);
+    display: block; font-size: .8125rem; color: var(--yazi2);
     text-transform: uppercase; letter-spacing: .4px;
 }
 .depo .kutu .miktar {
@@ -330,7 +360,7 @@ input, select {
 }
 .depo .kutu .fiyat { display: block; font-size: .85rem; color: var(--yazi2); }
 .depo .fire-not {
-    margin-top: 8px; font-size: .8rem; color: var(--yazi2);
+    margin-top: 8px; font-size: .8125rem; color: var(--yazi2);
 }
 .hareket {
     display: grid; grid-template-columns: 1fr auto auto; gap: 10px;
@@ -342,9 +372,9 @@ input, select {
 .hareket .detay { grid-column: 1; color: var(--yazi2); font-size: .82rem; }
 .hareket .sil {
     background: none; border: 1px solid var(--cizgi); color: var(--yazi2);
-    border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: .8rem;
+    border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: .8125rem;
 }
-.hareket .sil:hover { border-color: var(--uyari); color: var(--uyari); }
+@media (hover: hover) { .hareket .sil:hover { border-color: var(--uyari); color: var(--uyari); } }
 
 /* ================== ENVANTER GORSELI ==================
    FIRE CUBUGUNDAN OGRENILEN KURAL (bu dosyada yukarida yaziyor):
@@ -366,7 +396,7 @@ input, select {
 .depo-oran .k { background: var(--vurgu); }     /* kavrulmus */
 .depo-oran-etiket {
     display: flex; justify-content: space-between;
-    margin-top: 6px; font-size: .75rem; color: var(--yazi2);
+    margin-top: 6px; font-size: .8125rem; color: var(--yazi2);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -412,7 +442,7 @@ input, select {
 /* Dil düğmesi ÜSTÜNDE "EN" / "TR" yazar -- yani GEÇİLECEK dili.
    İki harf, ortalanmış ve okunur. */
 #dilBtn {
-    font-size: .8rem;
+    font-size: .8125rem;
     font-weight: 700;
     letter-spacing: .04em;
 }
@@ -448,7 +478,7 @@ input, select {
    yasal olarak bulunmasi gereken bir metin.
    Sabit renk yerine olculmus belirtec: --yazi2 (acik 5,8 · koyu 6,75). */
 .mak-kaynak {
-    margin: 0 0 12px; font-size: .74rem; line-height: 1.4;
+    margin: 0 0 12px; font-size: .8125rem; line-height: 1.4;
     color: var(--yazi2); text-align: right;
 }
 
@@ -467,15 +497,19 @@ input, select {
 .mak-nokta span {
     position: absolute; left: 50%; top: 100%;
     transform: translate(-50%, 6px);
-    white-space: nowrap; font-size: .72rem; font-weight: 600; line-height: 1.2;
+    white-space: nowrap; font-size: .8125rem; font-weight: 600; line-height: 1.2;
     padding: 3px 8px; border-radius: 20px;
     background: rgba(20,18,16,.86); color: #f0d7c4;
     opacity: 0; transition: opacity .18s; pointer-events: none;
 }
-.mak-nokta:hover, .mak-nokta:focus-visible {
+.mak-nokta:focus-visible {
     background: rgba(232,113,42,.22); border-color: #e8712a;
 }
-.mak-nokta:hover span, .mak-nokta:focus-visible span, .mak-nokta.acik span { opacity: 1; }
+.mak-nokta:focus-visible span, .mak-nokta.acik span { opacity: 1; }
+@media (hover: hover) {
+    .mak-nokta:hover { background: rgba(232,113,42,.22); border-color: #e8712a; }
+    .mak-nokta:hover span { opacity: 1; }
+}
 .mak-nokta.acik { background: rgba(232,113,42,.3); border-color: #ffa05c; }
 .mak-nokta:focus-visible { outline: 2px solid #ffa05c; outline-offset: 2px; }
 
@@ -568,13 +602,13 @@ input, select {
     background: transparent; color: inherit;
     transition: border-color .16s, background .16s;
 }
-.mak-dg:hover { border-color: #e8712a; }
+@media (hover: hover) { .mak-dg:hover { border-color: #e8712a; } }
 .mak-dg.acik { border-color: #e8712a; background: rgba(232,113,42,.18); }
 .mak-dg:focus-visible { outline: 2px solid #e8712a; outline-offset: 2px; }
 
 .mak-yukleniyor {
     position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
-    font-size: .74rem; padding: 5px 12px; border-radius: 20px;
+    font-size: .8125rem; padding: 5px 12px; border-radius: 20px;
     background: rgba(20,18,16,.82); color: #f0d7c4; pointer-events: none;
 }
 
@@ -629,7 +663,17 @@ input, select {
    ve aralarında hiçbir ayrım yoktu. */
 #renkPanel, #dilPanel { padding-top: 12px; padding-bottom: 12px; }
 #renkPanel h2, #dilPanel h2 {
-    font-size: .78rem; text-transform: uppercase; letter-spacing: .07em;
+    font-size: .8125rem; text-transform: uppercase; letter-spacing: .07em;
     color: var(--yazi2); margin: 0 0 8px;
 }
 .sekmeler { box-shadow: inset 0 0 0 1px var(--cizgi); }
+
+/* ---- ALTTAKI ANLATIM ----
+   `.sarmal` disinda duruyor, bosluk almiyordu: yazi ekranin kenarina
+   yapisikti. Yalniz Turkcesi var; Ingilizcede gizlenir. */
+.anlatim { max-width: 720px; margin: 26px auto 0; padding: 0 18px; }
+.anlatim h2 { margin: 24px 0 6px; font-size: 1.05rem; line-height: 1.35; }
+.anlatim h2:first-child { margin-top: 0; }
+.anlatim p { margin: 0; color: var(--yazi2); font-size: .95rem; line-height: 1.65; }
+.anlatim b { color: var(--yazi); }
+html[lang="en"] .anlatim { display: none; }
