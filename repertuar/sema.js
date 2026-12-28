@@ -79,29 +79,29 @@ function piyanoTuslari(akorAdi) {
    null = dogru; metin = neden yanlis. */
 function semaDogrula(perdeler, akorAdi, calgi) {
   var akort = AKORTLAR[calgi];
-  if (!akort) return 'bilinmeyen calgi: ' + calgi;
+  if (!akort) return 'bilinmeyen çalgı: ' + calgi;
   if (!Array.isArray(perdeler) || perdeler.length !== akort.sesler.length) {
-    return 'tel sayisi uymuyor (' + akort.sesler.length + ' bekleniyor)';
+    return 'tel sayısı uymuyor (' + akort.sesler.length + ' bekleniyor)';
   }
   var n = akorNotalari(akorAdi);
-  if (!n) return 'akor cozumlenemedi: ' + akorAdi;
+  if (!n) return 'akor anlaşılamadı: ' + akorAdi;
 
   var duyulan = [];
   for (var i = 0; i < perdeler.length; i++) {
     var p = perdeler[i];
     if (p === -1) continue;                       // susturulmus tel
-    if (!Number.isInteger(p) || p < 0 || p > 24) return 'gecersiz perde: ' + p;
+    if (!Number.isInteger(p) || p < 0 || p > 24) return 'geçersiz perde: ' + p;
     var ses = (akort.sesler[i] + p) % 12;
     if (n.izinli.indexOf(ses) === -1) {
-      return 'YABANCI NOTA: ' + akort.adlar[i] + ' teli ' + p + '. perde';
+      return 'yabancı nota: ' + akort.adlar[i] + ' teli ' + p + '. perde';
     }
     if (duyulan.indexOf(ses) === -1) duyulan.push(ses);
   }
-  if (duyulan.length === 0) return 'butun teller susturulmus';
+  if (duyulan.length === 0) return 'bütün teller susturulmuş';
 
   for (var j = 0; j < n.gerekli.length; j++) {
     if (duyulan.indexOf(n.gerekli[j]) === -1) {
-      return 'EKSIK NOTA: akoru akor yapan ses yok';
+      return 'eksik nota, akoru akor yapan ses yok';
     }
   }
   return null;

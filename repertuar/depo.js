@@ -20,12 +20,12 @@ var SARKI_CALGILARI = ['gitar', 'ukulele', 'piyano'];
 
 /* Gecerliyse null, degilse SEBEBI doner. Sebep ekranda gosterilir (K-89). */
 function sarkiDogrula(sarki) {
-  if (!sarki || typeof sarki !== 'object' || Array.isArray(sarki)) return 'kayit nesne degil';
-  if (typeof sarki.ad !== 'string' || sarki.ad.trim() === '') return 'ad bos';
-  if (SARKI_YAZIMLARI.indexOf(sarki.yazim) === -1) return 'yazim tutulan/duyulan olmali';
-  if (!Number.isInteger(sarki.kapo) || sarki.kapo < 0) return 'kapo 0 veya daha buyuk tam sayi olmali';
-  if (SARKI_CALGILARI.indexOf(sarki.calgi) === -1) return 'calgi gitar/ukulele/piyano olmali';
-  if (typeof sarki.govde !== 'string') return 'govde metin olmali';
+  if (!sarki || typeof sarki !== 'object' || Array.isArray(sarki)) return 'kayıt bozuk';
+  if (typeof sarki.ad !== 'string' || sarki.ad.trim() === '') return 'şarkının adı boş';
+  if (SARKI_YAZIMLARI.indexOf(sarki.yazim) === -1) return 'yazım “tutulan” ya da “duyulan” olmalı';
+  if (!Number.isInteger(sarki.kapo) || sarki.kapo < 0) return 'kapo 0 ya da daha büyük bir tam sayı olmalı';
+  if (SARKI_CALGILARI.indexOf(sarki.calgi) === -1) return 'çalgı gitar, ukulele ya da piyano olmalı';
+  if (typeof sarki.govde !== 'string') return 'sözler metin olmalı';
   return null;
 }
 
@@ -43,11 +43,11 @@ function tamSayiOku(metin) {
 /* SET (sahne sirasi). Ayni sarki birden fazla kez olabilir — bir sarki
    iki kez calinabilir, bu hata degil. */
 function setDogrula(set) {
-  if (!set || typeof set !== 'object' || Array.isArray(set)) return 'set nesne degil';
-  if (typeof set.ad !== 'string' || set.ad.trim() === '') return 'set adi bos';
-  if (!Array.isArray(set.sarkiIdleri)) return 'sarkiIdleri dizi olmali';
+  if (!set || typeof set !== 'object' || Array.isArray(set)) return 'set bozuk';
+  if (typeof set.ad !== 'string' || set.ad.trim() === '') return 'setin adı boş';
+  if (!Array.isArray(set.sarkiIdleri)) return 'setin şarkı listesi bozuk';
   for (var i = 0; i < set.sarkiIdleri.length; i++) {
-    if (typeof set.sarkiIdleri[i] !== 'string' || !set.sarkiIdleri[i]) return 'sarki kimligi metin olmali';
+    if (typeof set.sarkiIdleri[i] !== 'string' || !set.sarkiIdleri[i]) return 'setteki bir şarkı bozuk';
   }
   return null;
 }
@@ -153,7 +153,7 @@ function depoKur(saklama) {
     try {
       ham = saklama.getItem(DEPO_ANAHTAR);
     } catch (h) {
-      return { sarkilar: [], bozuklar: [{ ham: null, sebep: 'saklama okunamadi: ' + h.message }] };
+      return { sarkilar: [], bozuklar: [{ ham: null, sebep: 'kayıt yeri okunamadı: ' + h.message }] };
     }
     if (ham === null || ham === '') return { sarkilar: [], bozuklar: [] };
 
@@ -162,12 +162,12 @@ function depoKur(saklama) {
       paket = JSON.parse(ham);
     } catch (h) {
       yedekle(ham);                       // SILME — yedege al
-      return { sarkilar: [], bozuklar: [{ ham: ham, sebep: 'JSON okunamadi' }] };
+      return { sarkilar: [], bozuklar: [{ ham: ham, sebep: 'kayıt okunamadı' }] };
     }
 
     if (!paket || !Array.isArray(paket.sarkilar)) {
       yedekle(ham);
-      return { sarkilar: [], bozuklar: [{ ham: ham, sebep: 'sarkilar listesi yok' }] };
+      return { sarkilar: [], bozuklar: [{ ham: ham, sebep: 'şarkı listesi yok' }] };
     }
 
     var iyi = [], bozuk = [];
@@ -184,7 +184,7 @@ function depoKur(saklama) {
   function yaz(sarkilar, bozuklar) {
     for (var i = 0; i < sarkilar.length; i++) {
       var sebep = sarkiDogrula(sarkilar[i]);
-      if (sebep) return { tamam: false, sebep: 'kayit ' + i + ': ' + sebep };
+      if (sebep) return { tamam: false, sebep: 'kayıt ' + i + ': ' + sebep };
     }
 
     var hepsi = sarkilar.slice();
@@ -216,7 +216,7 @@ function depoKur(saklama) {
       saklama.setItem(DEPO_ANAHTAR, JSON.stringify(paket));
     } catch (h) {
       // Kota dolu / gizli sekme: ESKI VERIYE DOKUNULMADI.
-      return { tamam: false, sebep: 'saklama yazilamadi: ' + h.message };
+      return { tamam: false, sebep: 'kayıt yerine yazılamadı: ' + h.message };
     }
     return { tamam: true, yazilan: sarkilar.length, korunanBozuk: hepsi.length - sarkilar.length };
   }
@@ -237,14 +237,14 @@ function depoKur(saklama) {
     for (var i = 0; i < o.sarkilar.length; i++) {
       if (o.sarkilar[i].id === sarki.id) { o.sarkilar[i] = sarki; bulundu = true; break; }
     }
-    if (!bulundu) return { tamam: false, sebep: 'id bulunamadi: ' + sarki.id };
+    if (!bulundu) return { tamam: false, sebep: 'şarkı bulunamadı: ' + sarki.id };
     return yaz(o.sarkilar, o.bozuklar);
   }
 
   function sil(id) {
     var o = oku();
     var kalan = o.sarkilar.filter(function (s) { return s.id !== id; });
-    if (kalan.length === o.sarkilar.length) return { tamam: false, sebep: 'id bulunamadi: ' + id };
+    if (kalan.length === o.sarkilar.length) return { tamam: false, sebep: 'şarkı bulunamadı: ' + id };
     return yaz(kalan, o.bozuklar);
   }
 
@@ -291,7 +291,7 @@ function depoKur(saklama) {
     try {
       saklama.setItem(DEPO_ANAHTAR, JSON.stringify(paket));
     } catch (h) {
-      return { tamam: false, sebep: 'saklama yazilamadi: ' + h.message };
+      return { tamam: false, sebep: 'kayıt yerine yazılamadı: ' + h.message };
     }
     return { tamam: true, yazilan: setler.length };
   }
@@ -311,7 +311,7 @@ function depoKur(saklama) {
   function setSil(id) {
     var o = setleriOku();
     var kalan = o.setler.filter(function (s) { return s.id !== id; });
-    if (kalan.length === o.setler.length) return { tamam: false, sebep: 'set bulunamadi: ' + id };
+    if (kalan.length === o.setler.length) return { tamam: false, sebep: 'set bulunamadı: ' + id };
     return setleriYaz(kalan, o.bozuklar);
   }
 

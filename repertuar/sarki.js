@@ -156,12 +156,12 @@ function metinCozumle(metin) {
       var karsilik = KOMUT_KARSILIGI[k.ad];
 
       if (karsilik === 'tab_basla') {
-        if (tabAcik) bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'onceki tab blogu kapanmamis' });
+        if (tabAcik) bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'önceki tab bölümü kapanmamış' });
         tabAcik = true; tabSatirlari = []; tabBaslangicNo = i + 1;
         continue;
       }
       if (karsilik === 'tab_bitir') {
-        if (!tabAcik) bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'acilmamis tab blogu kapatiliyor' });
+        if (!tabAcik) bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'açılmamış tab bölümü kapatılıyor' });
         else { bloklar.push({ tur: 'tab', satirlar: tabSatirlari, no: tabBaslangicNo }); tabAcik = false; }
         continue;
       }
@@ -178,12 +178,12 @@ function metinCozumle(metin) {
       if (karsilik === 'tanim') {
         var t = (typeof tanimCozumle === 'function') ? tanimCozumle(k.deger) : null;
         if (t) tanimlar.push(t);
-        else bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'sema tanimi okunamadi' });
+        else bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'şema tanımı okunamadı' });
         continue;
       }
       if (karsilik === 'yorum') { bloklar.push({ tur: 'yorum', metin: k.deger, no: i + 1 }); continue; }
       if (karsilik === 'nakarat_basla') { bloklar.push({ tur: 'bolum', ad: k.deger || 'Nakarat', no: i + 1 }); continue; }
-      if (karsilik === 'kita_basla') { bloklar.push({ tur: 'bolum', ad: k.deger || 'Kita', no: i + 1 }); continue; }
+      if (karsilik === 'kita_basla') { bloklar.push({ tur: 'bolum', ad: k.deger || 'Kıta', no: i + 1 }); continue; }
       if (karsilik === 'bolum_bitir') { bloklar.push({ tur: 'bolum_bitir', no: i + 1 }); continue; }
       if (karsilik) { kunye[karsilik] = k.deger; continue; }
 
@@ -196,13 +196,13 @@ function metinCozumle(metin) {
     if (satir.trim() === '') { bloklar.push({ tur: 'bos' }); continue; }
 
     var c = satirCozumle(satir);
-    if (c === null) bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'kapanmamis koseli parantez' });
+    if (c === null) bloklar.push({ tur: 'bozuk', ham: satir, no: i + 1, sebep: 'kapanmamış köşeli parantez' });
     else bloklar.push({ tur: 'satir', soz: c.soz, akorlar: c.akorlar, no: i + 1 });
   }
 
   if (tabAcik) {
     bloklar.push({ tur: 'tab', satirlar: tabSatirlari, no: tabBaslangicNo });
-    bloklar.push({ tur: 'bozuk', ham: '{tab}', no: tabBaslangicNo, sebep: 'tab blogu kapanmadi' });
+    bloklar.push({ tur: 'bozuk', ham: '{tab}', no: tabBaslangicNo, sebep: 'tab bölümü kapanmadı' });
   }
   return { kunye: kunye, bloklar: bloklar, tanimlar: tanimlar };
 }
