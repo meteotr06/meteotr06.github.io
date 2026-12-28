@@ -241,7 +241,7 @@ async function coz(ham, android, d, derin = 0) {
   if (/^öğrettiklerimi (unut|sil)/.test(s)) { d.ders = {}; yaz(d); return { soz: 'Öğrettiklerini unuttum.' }; }
 
   s = anla(s); if (d.ders[s]) return calis(d.ders[s], android, derin + 1);
-  { const a = sozleAyar(s); if (a) return a; }
+  { const a = sozleAyar(s); if (a) { if (a.sesSec === 'erkek' && android) a.ac = ['Ses ayarını aç', eylem('com.android.settings.TTS_SETTINGS')]; return a; } }
   { const g = gunluk(s, ham, android, d, ARAC, once); if (g) return g; }
   if ((m = s.match(/^(?:şehrim|yaşadığım yer|ben) (\S+?)(?:'?[dt][ae](?:yım|yim|yaşıyorum| yaşıyorum))?$/)) && /^(şehrim|yaşadığım)|yaşıyorum$/.test(s)) { d.sehir = m[1]; yaz(d); return { soz: `Tamam, hava deyince ${buyuk(m[1])} için bakarım.` }; }
   if (/^(birini |telefonla )?ara$|^(whatsapp )?mesaj (at|yaz|gönder)$/.test(s)) { const a = /ara$/.test(s), K = Object.keys(d.kisi).slice(-4).map(buyuk); bekle = { tur: 'kime', is: a ? 'ara' : 'mesaj' }; return { soz: a ? 'Kimi arayayım?' : 'Kime yazayım?', secenek: K }; }

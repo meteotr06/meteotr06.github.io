@@ -1,7 +1,7 @@
 // Gündelik işler: hatırlatıcı, alışveriş listesi, gün hesabı, dünya saati, küçük oyunlar. Kayıtlar yalnız bu telefonda durur.
 // Y: beyin.js'in araçları. Döner: cevap ya da null (bu dosyanın işi değil).
 import { cep, gundelik } from './bilgi.js';
-import { ucuncu } from './tur3.js';
+import { ucuncu } from './tur3.js'; import { dorduncu } from './tur4.js';
 const IL = 'adana adıyaman afyonkarahisar afyon ağrı aksaray amasya ankara antalya ardahan artvin aydın balıkesir bartın batman bayburt bilecik bingöl bitlis bolu burdur bursa çanakkale çankırı çorum denizli diyarbakır düzce edirne elazığ erzincan erzurum eskişehir gaziantep antep giresun gümüşhane hakkari hatay ığdır ısparta istanbul izmir kahramanmaraş maraş karabük karaman kars kastamonu kayseri kırıkkale kırklareli kırşehir kilis kocaeli izmit konya kütahya malatya manisa mardin mersin muğla muş nevşehir niğde ordu osmaniye rize sakarya adapazarı samsun siirt sinop sivas şanlıurfa urfa şırnak tekirdağ tokat trabzon tunceli uşak van yalova yozgat zonguldak kadıköy üsküdar beşiktaş bakırköy taksim menemen bornova karşıyaka çiğli aliağa foça bergama buca bodrum marmaris alanya kuşadası çeşme'.split(' ');
 const ILLER = new Set(IL);
 // "vana" → van, "hataya" → hatay, "kadıköye" → kadıköy, "meydanına" → meydanı
@@ -70,6 +70,7 @@ const DERT = [[/telefon\S* .*(ısın|sıcak)|çok ısınıyor/, 'Oyunu kapat, k�
 
 export function gunluk(s, ham, android, d, Y, once) {
   let m; const q = Y.rakam(s); s = s.replace(/^youtube'?da (?=.* (?:müzik|müziği|şarkı|şarkısı|türkü)\S* (?:aç|çal)$)/, '');
+  { const r = dorduncu(s, ham, d, Y, once); if (r) return r; }
   if (once?.tur === 'tkm' && (m = s.match(/taş|kağıt|kagıt|makas/))) { const L = ['taş', 'kağıt', 'makas'], a = L.indexOf(m[0].replace('kagıt', 'kağıt')), b = Y.rasgele(3), r = (a - b + 3) % 3; Y.bekle({ tur: 'tkm' }); return { soz: `Ben ${L[b]}. ${r === 0 ? 'Berabere.' : r === 1 ? 'Sen kazandın.' : 'Ben kazandım.'}`, secenek: ['Taş', 'Kağıt', 'Makas'] }; }
   if (once?.tur === 'bilmece' && !/^(bilmece|yeni|başka)/.test(s)) { const [, c] = BILMECE[once.n]; if (s.includes(c)) return { soz: `Bildin, ${c}. Aferin reğis.`, secenek: ['Bilmece sor'], duygu: 'mutlu' }; if (/bilmiyorum|cevab|söyle|pes|ne/.test(s)) return { soz: `Cevap: ${c}.`, secenek: ['Bilmece sor'] }; if (s.split(' ').length < 3 && !/ (aç|ara|kur)$/.test(s)) { Y.bekle(once); return { soz: 'Değil. Bir daha dene ya da “cevabı söyle” de.', secenek: ['Cevabı söyle'] }; } }
   if (once?.tur === 'hatir' && s.split(' ').length < 6 && Y.saatParca(s.replace(/(\d)$/, '$1 de'))) return Y.coz(`${s.replace(/(\d)$/, '$1 de')} ${once.y} hatırlat`);

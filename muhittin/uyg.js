@@ -35,6 +35,7 @@ async function fener(a) {
   catch (e) { isikKapat(); return e?.name === 'NotAllowedError' ? 'Fener için kamera izni gerekiyor. İzin verirsen yakarım.' : 'Bu telefonda feneri buradan yakamadım. Ekranı yukarıdan aşağı çekince fener düğmesi çıkar.'; }
 }
 async function cevapla(r) {
+  if (r.sesSec === 'erkek') { const v = Agiz.sesler().filter((x) => /^tr/i.test(x.lang)), e = v.find((x) => /Ahmet/i.test(x.name)) || v.find((x) => Agiz.erkek(x)); if (e) { ayarKoy('sesAdi', e.name); r = { soz: /Ahmet/i.test(e.name) ? 'Tamam, artık Ahmet’in sesiyle konuşuyorum.' : 'Bu telefonda Ahmet yok, erkek sese geçtim.' }; } }
   if ('fener' in r) { const h = await fener(r.fener); if (h) r.soz = h; } if (r.titret && !navigator.vibrate?.([200, 100, 400])) r.soz = 'Bu telefon buradan titremiyor.';
   const taze = r.hemen && r.ac && !document.hidden && navigator.userActivation?.isActive && !/^(tel|sms|mailto):|wa\.me\/\d/.test(r.ac[1]); if (taze) r.soz = 'Açıyorum.';
   const o = el('div', 'onun'); o.append(el('p', 'soz', r.soz)); if (r.liste?.length) { const u = el('ul'); for (const x of r.liste) u.append(el('li', '', x)); o.append(u); }
@@ -74,7 +75,7 @@ $('surekli').onclick = () => { agiz.hazirla(); if (surekli) { surekliDe(false); 
 document.addEventListener('visibilitychange', () => { if (document.hidden) { isikKapat(); surekliDe(false); kulak.kapat(); $('sozun')?.remove(); if (hal === 'dinliyor') halde('hazir'); } });
 // Ayar yüzü: her satır anında uygulanır. Aynı ayarlar sözle de değişir (ayar.js)
 function uygula() {
-  A = ayarOku(); ses = A.ses; Object.assign(Agiz.tercih, { hiz: A.hiz, kalin: A.kalin, ad: A.sesAdi }); const v = RENKLER[A.renk] || RENKLER.limon, n = parseInt(v.slice(1), 16), R = [n >> 16, n >> 8 & 255, n & 255];
+  A = ayarOku(); ses = A.ses; Object.assign(Agiz.tercih, { hiz: A.hiz, kalin: A.kalin, ad: A.sesAdi, erkek: A.erkekSes }); const v = RENKLER[A.renk] || RENKLER.limon, n = parseInt(v.slice(1), 16), R = [n >> 16, n >> 8 & 255, n & 255];
   document.documentElement.style.setProperty('--limon', v); RENK.dinliyor = R; RENK.hazir = R.map((x) => Math.round(x * .82)); B.dataset.yazi = A.yazi; B.toggleAttribute('data-durgun', !A.hareket);
   $('selam').textContent = selam(); if (!$('ayar-yuzu').hidden) ayarCiz(); const K = document.querySelector('.kisa'); if (K) kisalar(K);
 }

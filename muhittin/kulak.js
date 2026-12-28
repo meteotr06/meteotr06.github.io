@@ -42,7 +42,7 @@ export class Kulak {          // bildir: { ara(yazi), soz(yazi), sessiz(), dustu
 }
 
 export class Agiz {
-  static tercih = { hiz: 1.04, kalin: 1, ad: '' };          // ayarlardan gelir
+  static tercih = { hiz: 1.04, kalin: 1, ad: '', erkek: false };          // ayarlardan gelir
   constructor() { this.no = 0; this.konusuyor = false; this.vur = 0; this.dedi = ''; this.bitti = -9e9; this.duzey = this.duzey.bind(this); }
   static sesler() { return window.speechSynthesis?.getVoices() || []; }
   static erkek(v) { return !!v && /Ahmet|\b(male|erkek|cem|tolga)\b|tr-x-(ama|tmc)/i.test(v.name + ' ' + v.voiceURI); }          // Android'de Google'ın erkek sesleri: ama, tmc
@@ -56,7 +56,7 @@ export class Agiz {
     const sira = () => {
       if (no !== this.no) return; clearTimeout(bekci); if (++i >= L.length) return son();
       const u = this.u = new SpeechSynthesisUtterance(L[i].replace(/re[ğg]is/gi, 'reyis')); let gecti = false; const gec = () => { if (!gecti) { gecti = true; sira(); } };
-      u.lang = 'tr-TR'; if (ses) u.voice = ses; u.rate = Agiz.tercih.hiz; u.pitch = Math.max(.5, Agiz.tercih.kalin * (Agiz.erkek(ses) ? 1 : .8));          // telefon yalnız kadın sesi veriyorsa kalınlaştırılır
+      u.lang = 'tr-TR'; if (ses) u.voice = ses; u.rate = Agiz.tercih.hiz; u.pitch = Math.max(.5, Agiz.tercih.kalin * (Agiz.tercih.erkek || Agiz.erkek(ses) ? 1 : .8));          // telefon yalnız kadın sesi veriyorsa kalınlaştırılır
        u.onstart = u.onboundary = () => { duyuldu = true; this.vur = performance.now(); }; u.onend = gec; u.onerror = son;
       bekci = setTimeout(gec, 5000 + L[i].length * 170); speechSynthesis.speak(u);          // olay gelmezse de sıra ilerler
     }; sira();

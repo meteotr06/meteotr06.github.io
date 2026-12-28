@@ -1,6 +1,6 @@
 // Ayarlar: hem ayar yüzünden hem sözle değişir ("daha yavaş konuş", "yazıları büyüt"). Yalnız bu telefonda durur; güvenlikle ilgili hiçbir şey burada ayarlanmaz.
 const YER = 'muhittin-ayar';
-export const VARSAYILAN = { ses: true, hiz: 1.04, kalin: 1, sesAdi: '', yazi: 0, renk: 'mavi', hitap: 'reğis', titre: true, hareket: true, kisayol: ['Günlük rapor', 'Dolar kaç lira', 'Neler yapabilirsin?'] };
+export const VARSAYILAN = { ses: true, hiz: 1.04, kalin: 1, sesAdi: '', yazi: 0, renk: 'mavi', hitap: 'reğis', titre: true, hareket: true, erkekSes: false, kisayol: ['Günlük rapor', 'Dolar kaç lira', 'Neler yapabilirsin?'] };
 export const RENKLER = { limon: '#cee254', mavi: '#7cc4ff', yeşil: '#79dba0', turuncu: '#ffb054', kırmızı: '#ff8f80', mor: '#c5a6ff' };
 export function oku() { let a = {}; try { a = JSON.parse(localStorage.getItem(YER) || '{}'); if (!('ses' in a) && localStorage.getItem('muhittin-ses') === '0') a.ses = false; } catch { /* kapalı depo */ } if (a.renk === 'limon' && !a.secti) delete a.renk; return { ...structuredClone(VARSAYILAN), ...a }; }          // 27.12: ana renk mavi oldu; limonu kendi seçen limonda kalır
 export function koy(k, v) { const a = oku(); a[k] = v; if (k === 'renk') a.secti = 1; try { localStorage.setItem(YER, JSON.stringify(a)); } catch { /* kapalı depo */ } globalThis.dispatchEvent?.(new Event('muhittin-ayar')); return a; }
@@ -19,7 +19,10 @@ export function sozleAyar(s) {
   if (/(sesini|sesin) (daha )?(kalın|kalınlaştır)|kalın(laştır| konuş)/.test(s)) { const k = sikistir(a.kalin - .16, .5, 1.5); koy('kalin', k); return { soz: k === a.kalin ? 'Daha kalını yok.' : 'Sesim kalınlaştı.' }; }
   if (/(sesini|sesin) (daha )?(ince|incelt)|incelt|ince konuş/.test(s)) { const k = sikistir(a.kalin + .16, .5, 1.5); koy('kalin', k); return { soz: k === a.kalin ? 'Daha incesi yok.' : 'Sesim inceldi.' }; }
   if (/normal (sesle |hızda )?konuş|sesini normale/.test(s)) { koy('hiz', VARSAYILAN.hiz); koy('kalin', 1); return { soz: 'Normal sesime döndüm.' }; }
-  if (/^(sesini|sesin) .*(değiştir|ahmet|erkek|kadın|başka)|başka sesle konuş/.test(s)) return { soz: 'Sesimi ayarlardan seçebilirsin.', ayarAc: true, sesSec: /ahmet|erkek/.test(s) ? 'erkek' : true };
+  if (/^erkek ses(i|ini)? (seçtim|seçildi|yaptım|ayarladım)$|^sesi (seçtim|ayarladım)$/.test(s)) { koy('erkekSes', true); return { soz: 'Tamam, artık o sesle konuşuyorum. Kalın gelirse “sesini incelt” de.' }; }          // Android sayfaya sesin cinsini söylemez; yoksa erkek ses bir de kalınlaştırılır
+  if (/(^| )(ahmet|erkek|adam)( gibi| ses\S*| olsun| yap)/.test(s) && /ses|konuş/.test(s)) return { soz: 'Erkek ses telefonun kendi ayarından seçiliyor. Google’ın yanındaki dişliye bas, Türkçe’yi aç, erkek sesi seç, sonra buraya dön.', sesSec: 'erkek', secenek: ['Erkek sesi seçtim'] };
+  if (/kadın ses|^sesin.* kadın/.test(s)) koy('erkekSes', false);
+  if (/^(sesini|sesin) .*(değiştir|kadın|başka)|(başka|kadın) ses(le|iyle)? konuş/.test(s)) return { soz: 'Sesimi ayarlardan seçebilirsin.', ayarAc: true, sesSec: true };
   if (!/yazı(lar|n)? çok büyük$/.test(s) && /yazı(ları|yı|lar|n|nı)? (daha )?(büyüt|büyük|büyü)|yazı(lar|n)? (çok )?küçük$|okuyamıyorum/.test(s)) { koy('yazi', Math.min(2, a.yazi + 1)); return { soz: a.yazi === 2 ? 'En büyüğü bu.' : 'Yazıları büyüttüm.' }; }
   if (/yazı(ları|yı|lar|n|nı)? (daha )?(küçült|küçül|küçük olsun)|yazı(lar|n)? çok büyük$/.test(s)) { koy('yazi', Math.max(0, a.yazi - 1)); return { soz: a.yazi === 0 ? 'En küçüğü bu.' : 'Yazıları küçülttüm.' }; }
   if ((m = s.match(/(limon|mavi|yeşil|turuncu|kırmızı|mor)(?:ye|ya|e|a|i|ı)? (?:yap|ol|olsun|renk|çevir)/)) && /renk|rengi|^(limon|mavi|yeşil|turuncu|kırmızı|mor)/.test(s)) { koy('renk', m[1]); return { soz: `Rengim ${m[1]} oldu.` }; }
