@@ -1,21 +1,23 @@
 {
  "gokkubbe": {
-  "surum": "78.2",
+  "surum": "79.5",
+  "kayit": "78",
   "tarih": "2026-12-27",
   "yeni": [
-   "Kamera artık uçağın burnunu izliyor",
-   "Burun bıraktığın yerde kalıyor",
-   "Ses hızını geçince sarsıntı, buhar konisi ve rüzgâr",
-   "Ayarlarda akıcılık seçeneği",
-   "Yazılar daha büyük ve okunur"
+   "Takım savaşı: bilgisayarda üçe üç, telefonda bir arkadaşınla",
+   "Hava durumu: açık, parçalı bulut, yağmur ya da kar",
+   "Alçaktan uçarken yanından geçtiğin yapının adı çıkıyor",
+   "Gösteri dumanının rengini Ayarlar bölümünden seçebilirsin",
+   "Zayıf telefonda daha hafif görüntüyle başlıyor"
   ]
  },
  "kelime-avi": {
   "surum": "7",
   "tarih": "2026-12-27",
   "yeni": [
+   "Hava durumu bütün yerlerde",
+   "Zayıf telefonlarda daha hafif",
    "Yazılar daha koyu ve büyük, rahat okunuyor",
-   "Boşluk doldurma soruları düzeltildi",
    "Metroda ışıkların titrediği kısa bir sahne (Karakter ekranından kapatılabilir)",
    "Yeni bölüm: Arayan Var",
    "Eski kaydın aynen duruyor"
@@ -34,13 +36,11 @@
   ]
  },
  "insaat-yeni": {
-  "surum": "1",
   "tarih": "2026-12-27",
   "yeni": [
-   "Oyun ilk kez yayında",
-   "Kepçeye bin, kaz ve kamyona dök",
-   "Ne yapacağını oyun söylüyor",
-   "Bilgisayarda fareyle, telefonda parmakla"
+   "Yedi çeşit hava, yağmur ve rüzgâr sesi, cam sileceği",
+   "Dört görüntü seviyesi; zayıf telefonda hafif başlıyor",
+   "İlk açılışta daha az veri iniyor"
   ],
   "yukle": false
  }

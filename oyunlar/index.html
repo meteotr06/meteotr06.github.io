@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Oyunlar — GÖKKUBBE, Dilimizin Zenginlikleri ve Dünya Ligi</title>
 <meta name="description" content="Tarayıcıda açılan ücretsiz Türkçe oyunlar: İstanbul üstünde savaş uçağı uçurduğun GÖKKUBBE, unutulan kelimeleri aradığın Dilimizin Zenginlikleri, kendi takımını kurup yönettiğin Dünya Ligi. Üyelik yok, istersen yüklersin.">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#172932">
 <link rel="canonical" href="https://meteotr06.github.io/oyunlar/">
 <link rel="icon" href="/portal.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="/portal-192.png">
@@ -19,86 +19,177 @@
 <meta property="og:image:height" content="630">
 <style>
 *{box-sizing:border-box}
-html{color-scheme:dark;-webkit-text-size-adjust:100%}
-body{margin:0;background:#0b0c0e;color:#eceae4;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:#0b0d0c}
+body{margin:0;color:#eef2ea;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:inherit}
-.kap{max-width:1080px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px 48px}
-nav{display:flex;gap:26px;border-bottom:1px solid #2a2c30}
-nav a{display:flex;align-items:center;min-height:48px;text-decoration:none;color:#a9a79f;border-bottom:2px solid transparent;margin-bottom:-1px}
-nav a[aria-current]{color:#fff;border-color:#eceae4;font-weight:600}
-h1{font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.01em;margin:34px 0 8px;font-weight:650}
-.alt{margin:0 0 28px;color:#b5b3ab;max-width:46ch}
-.oyunlar{display:grid;gap:22px;grid-template-columns:1fr}
-@media(min-width:760px){.oyunlar{grid-template-columns:1fr 1fr}}
-@media(min-width:1000px){.oyunlar{grid-template-columns:1fr 1fr 1fr}}
-.oyun{display:flex;flex-direction:column;background:#141518;border-radius:6px;overflow:hidden;text-decoration:none}
-.oyun img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
-.ic{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
-.ic h2{margin:0 0 6px;font-size:25px;line-height:1.2;font-weight:650}
-.ic p{margin:0 0 18px;color:#c4c2ba}
-.ic .yapan{margin-top:-8px;color:#96948c;font-size:15px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.kap{max-width:1440px;margin:0 auto}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Her oyunun zemini, yazısı ve düğmesi kendi görüntüsünden: deniz ve gün ışığı, gece ve çim, mermer ve tren, sıva ve kepçe. */
+#gokkubbe{--z:#172932;--y:#f4efe6;--s:#c3ced3;--d:#f2c48b;--dy:#1b1408}
+#dunya-ligi{--z:#0e110d;--y:#eef2ea;--s:#b6bdb0;--d:#81c84c;--dy:#0c1407}
+#kelime-avi{--z:#dcd7cd;--y:#231f18;--s:#4d473b;--d:#8c2323;--dy:#fff}
+#insaat-yeni{--z:#c9a67b;--y:#1f1a14;--s:#3a2f22;--d:#262c49;--dy:#f6ecdc}
+
+nav{display:flex;gap:26px;background:#172932;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+nav a{display:flex;align-items:center;min-height:48px;text-decoration:none;color:#c3ced3;border-bottom:2px solid transparent}
+nav a[aria-current]{color:#f4efe6;border-color:#f4efe6;font-weight:600}
+
+.oyun{background:var(--z);color:var(--y);min-width:0}
 .resim{display:block}
-.dg{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
-.oyna,.yukle{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;font-weight:650;border-radius:4px;text-decoration:none}
-.oyna{background:#eceae4;color:#111}.oyna:hover{background:#fff}
-.yukle{border:1px solid #55585f;color:#eceae4}.yukle:hover{border-color:#eceae4}.yukle[hidden]{display:none}
-.ic .durum{margin:14px 0 0;color:#a9a79f;font-size:15px}
-.ic .durum.var{color:#ffd479;font-weight:600}
-.yeni{margin-top:6px;font-size:15px;color:#c4c2ba}.yeni summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#a9a79f;text-decoration:underline;text-underline-offset:3px}
-.yeni ul{margin:0 0 4px;padding-left:20px}.yeni summary:focus-visible{outline:3px solid #8fb8ff;outline-offset:3px}
-a:focus-visible{outline:3px solid #8fb8ff;outline-offset:3px}
-footer{margin-top:34px;color:#96948c;font-size:14px}
-footer a{color:#c4c2ba}
-.tanitim{display:flex;gap:16px;margin:0 0 34px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.tanitim figure{flex:0 0 min(62vw,250px);margin:0;scroll-snap-align:start}
-.tanitim video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:10px;background:#000;object-fit:cover;transition:transform .2s}
-@media(hover:hover){.tanitim video:hover{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.tanitim video{transition:none}}
-.tanitim video:focus-visible{outline:3px solid #8fb8ff;outline-offset:3px}
-.tanitim figcaption{padding-top:10px;font-weight:600}.tanitim span{color:#a9a79f;font-weight:400;font-size:15px}
+.resim img{display:block;width:100%;height:auto;object-fit:cover}
+#gokkubbe img{aspect-ratio:11/10}
+#dunya-ligi img{aspect-ratio:16/9}
+#kelime-avi img{aspect-ratio:2/1}
+#insaat-yeni img{aspect-ratio:4/3}
+.ic{padding:22px max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left))}
+h2{margin:0 0 8px;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.ic p{margin:0;max-width:44ch;text-wrap:pretty}
+.ic .not{margin-top:6px;color:var(--s);font-size:16px}
+
+.dg{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.oyna,.izle,.kapat{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:4px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.oyna{min-width:132px;background:var(--d);color:var(--dy);border:0}
+.izle,.kapat{background:none;color:var(--y);border:1px solid currentColor}
+.oyna:active,.izle:active,.kapat:active{transform:scale(.97)}
+@media(hover:hover){.oyna:hover,.izle:hover,.kapat:hover{text-decoration:underline;text-underline-offset:4px}}
+
+.sakin{display:flex;flex-wrap:wrap;column-gap:22px;min-height:48px;margin-top:8px;font-size:16px;color:var(--s)}
+.yukle,.surum{display:flex;align-items:center;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer;touch-action:manipulation}
+.surum::after{content:"";flex:none;width:7px;height:7px;margin:-4px 0 0 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.surum[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
+.sakin.var,.sakin.var .yukle{color:var(--y);font-weight:650}
+.yeni{margin:2px 0 12px;padding-left:20px;font-size:16px;max-width:52ch}
+.yeni li+li{margin-top:4px}
+
+.video{display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:4px}
+.video video{display:block;width:auto;max-width:100%;height:calc(100vh - 78px);height:calc(100svh - 78px);max-height:calc(100vw * 16 / 9);aspect-ratio:9/16;background:#000}
+.video p{margin:0;padding:28px 18px 8px;text-align:center}
+
+.soz{margin:0;padding:22px 18px 24px;font-size:17px;color:#d3d8cf}
+footer{padding:26px 18px calc(36px + env(safe-area-inset-bottom));color:#b6bdb0;font-size:16px}
+footer p{margin:0 0 20px;max-width:75ch}
+footer a{padding:14px 0;color:#eef2ea}
+
+@media(min-width:760px){
+  nav,.ic,.soz,footer{padding-left:32px;padding-right:32px}
+  #gokkubbe img{aspect-ratio:2/1}
+  .oyunlar{display:grid;grid-template-columns:7fr 5fr}
+  #dunya-ligi{grid-column:1/-1;display:grid;grid-template-columns:7fr 5fr;align-items:center}
+  #dunya-ligi .resim{align-self:stretch}
+  #dunya-ligi .resim img{height:100%}
+  #kelime-avi .resim img,#insaat-yeni .resim img{aspect-ratio:auto;height:clamp(260px,27vw,390px)}
+  .video video{height:min(620px,calc(100vh - 78px));max-height:none}
+}
+@media(min-width:1000px){
+  body{font-size:18px}
+  h2{font-size:36px}
+  .ic{padding-top:26px;padding-bottom:20px}
+}
+@media(min-width:1100px){
+  /* Yazı, görüntünün sağ altındaki denizin üstünde durur. */
+  #gokkubbe{position:relative}
+  #gokkubbe .resim img{height:auto;max-height:max(560px,80vh);object-position:50% 100%}
+  #gokkubbe .ic{position:absolute;right:32px;bottom:0;left:calc(700%/12 + 32px);padding:0 0 16px}
+  #gokkubbe h2{font-size:clamp(46px,4.6vw,64px);line-height:1}
+  #gokkubbe .yeni{position:absolute;right:0;bottom:100%;left:0;margin:0;padding:16px 20px 16px 38px;background:#172932}
+  @media(hover:hover){#gokkubbe .not{display:none}}
+  #gokkubbe.acik{display:flex;flex-direction:row-reverse;align-items:center;justify-content:center}
+  #gokkubbe.acik .ic{position:static;padding:32px}
+}
+@media(prefers-reduced-motion:reduce){.oyna,.izle,.kapat{transition:none}.oyna:active,.izle:active,.kapat:active{transform:none;opacity:.8}}
 </style>
 </head>
 <body>
 <div class="kap">
 <nav aria-label="Bölümler"><a href="/">Uygulamalar</a><a href="/oyunlar/" aria-current="page">Oyunlar</a></nav>
 <main>
-<h1>Oyunlar</h1>
-<p class="alt">Hemen tarayıcıda oyna ya da telefonuna, bilgisayarına yükle. Ücretsiz, üyelik istemez.</p>
-<section class="tanitim" aria-label="Tanıtım videoları">
-<figure><video controls playsinline muted preload="none" width="540" height="960" poster="tanitim-dunya-ligi.webp" aria-label="Dünya Ligi tanıtım videosu"><source src="tanitim-dunya-ligi.mp4" type="video/mp4"></video><figcaption>Dünya Ligi <span>30 saniye</span></figcaption></figure>
-<figure><video controls playsinline muted preload="none" width="540" height="960" poster="tanitim-kelime-avi.webp" aria-label="Dilimizin Zenginlikleri tanıtım videosu"><source src="tanitim-kelime-avi.mp4" type="video/mp4"></video><figcaption>Dilimizin Zenginlikleri <span>38 saniye</span></figcaption></figure>
-</section>
+<h1 class="gizli">Oyunlar</h1>
+
+<!-- Tanıtım videosu gelen oyuna tek şey eklenir: <article ...> satırına data-video="dosya.mp4". Yoksa düğme hiç çıkmaz. -->
+
+<article class="oyun" id="gokkubbe" data-ad="GÖKKUBBE">
+<a class="resim" href="/gokkubbe/" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:759px)" srcset="k/gokkubbe-660.webp" width="660" height="600"><img src="k/gokkubbe-1200.webp" width="1200" height="600" alt="" fetchpriority="high"></picture></a>
+<div class="ic"><h2>GÖKKUBBE</h2><p>İstanbul semalarında savaş uçağını uçur, rakip uçaklarla it dalaşına gir.</p><p class="not">Telefonu yatay tut.</p>
+<div class="dg"><a class="oyna" href="/gokkubbe/" aria-label="GÖKKUBBE oyna">Oyna</a></div>
+<div class="sakin"><a class="yukle" href="/gokkubbe/?yukle=1" aria-label="GÖKKUBBE oyununu yükle">Yükle</a></div></div>
+</article>
+
+<p class="soz">Dört oyun da ücretsiz. Üyelik istemez, tarayıcıda açılır.</p>
+
 <div class="oyunlar">
-<article class="oyun" data-id="gokkubbe" data-ad="GÖKKUBBE">
-<a class="resim" href="/gokkubbe/" tabindex="-1" aria-hidden="true"><img src="gokkubbe.webp" width="1200" height="600" alt="GÖKKUBBE: İstanbul üstünde uçan savaş uçağı"></a>
-<div class="ic"><h2>GÖKKUBBE</h2><p>Uçak oyunu. İstanbul semalarında savaş uçağını uçur, akrobasi yap, rakip uçakla it dalaşına gir. Telefonu yatay tut.</p><div class="dg"><a class="oyna" href="/gokkubbe/" aria-label="GÖKKUBBE oyna">Oyna</a><a class="yukle" href="/gokkubbe/?yukle=1" aria-label="GÖKKUBBE oyununu yükle">Yükle</a></div><p class="durum" hidden></p><details class="yeni" hidden><summary>Son güncelleme</summary><ul></ul></details></div>
+<article class="oyun" id="dunya-ligi" data-ad="Dünya Ligi">
+<a class="resim" href="/dunya-ligi/tasarim-9/index.html" tabindex="-1" aria-hidden="true"><img src="k/dunya-ligi-720.webp" srcset="k/dunya-ligi-720.webp 720w, k/dunya-ligi-1067.webp 1067w" sizes="(min-width:760px) 58vw, 100vw" width="1067" height="600" loading="lazy" decoding="async" alt=""></a>
+<div class="ic"><h2>Dünya Ligi</h2><p>Takımını kur, kadronu ve taktiğini belirle, transfer yap, 18 takımlı ligi kazan.</p>
+<div class="dg"><a class="oyna" href="/dunya-ligi/tasarim-9/index.html" aria-label="Dünya Ligi oyna">Oyna</a></div>
+<div class="sakin"><a class="yukle" href="/dunya-ligi/tasarim-9/index.html?yukle=1" aria-label="Dünya Ligi oyununu yükle">Yükle</a></div></div>
 </article>
-<article class="oyun" data-id="kelime-avi" data-ad="Dilimizin Zenginlikleri">
-<a class="resim" href="/kelime-avi/" tabindex="-1" aria-hidden="true"><img src="kelime-avi.webp" width="1200" height="600" alt="Dilimizin Zenginlikleri: metro istasyonu"></a>
-<div class="ic"><h2>Dilimizin Zenginlikleri</h2><p>Dedenin mektubundaki unutulmuş kelimeleri metroda, okulda, sokakta, otobüste ve evde ara; anlamlarını öğren.</p><p class="yapan">Yapan: Babaoğlan</p><div class="dg"><a class="oyna" href="/kelime-avi/" aria-label="Dilimizin Zenginlikleri oyna">Oyna</a><a class="yukle" href="/kelime-avi/?yukle=1" aria-label="Dilimizin Zenginlikleri oyununu yükle">Yükle</a></div><p class="durum" hidden></p><details class="yeni" hidden><summary>Son güncelleme</summary><ul></ul></details></div>
+
+<article class="oyun" id="kelime-avi" data-ad="Dilimizin Zenginlikleri" data-video="tanitim-kelime-avi.mp4">
+<a class="resim" href="/kelime-avi/" tabindex="-1" aria-hidden="true"><img src="k/kelime-avi-720.webp" srcset="k/kelime-avi-720.webp 720w, kelime-avi.webp 1200w" sizes="(min-width:760px) 58vw, 100vw" width="1200" height="600" loading="lazy" decoding="async" alt=""></a>
+<div class="ic"><h2>Dilimizin Zenginlikleri</h2><p>Dedenin mektubundaki unutulmuş kelimeleri metroda, okulda, sokakta, otobüste ve evde ara; anlamlarını öğren.</p><p class="not">Yapan: Babaoğlan</p>
+<div class="dg"><a class="oyna" href="/kelime-avi/" aria-label="Dilimizin Zenginlikleri oyna">Oyna</a></div>
+<div class="sakin"><a class="yukle" hidden href="/kelime-avi/?yukle=1" aria-label="Dilimizin Zenginlikleri oyununu yükle">Yükle</a></div></div>
 </article>
-<article class="oyun" data-id="dunya-ligi" data-ad="Dünya Ligi">
-<a class="resim" href="/dunya-ligi/tasarim-9/index.html" tabindex="-1" aria-hidden="true"><img src="dunya-ligi.webp" width="1200" height="600" alt="Dünya Ligi: gece maçında dolu tribün"></a>
-<div class="ic"><h2>Dünya Ligi</h2><p>Futbol menajerlik oyunu. Takımını kur, kadronu ve taktiğini belirle, transfer yap, 18 takımlı ligi kazan.</p><div class="dg"><a class="oyna" href="/dunya-ligi/tasarim-9/index.html" aria-label="Dünya Ligi oyna">Oyna</a><a class="yukle" href="/dunya-ligi/tasarim-9/index.html?yukle=1" aria-label="Dünya Ligi oyununu yükle">Yükle</a></div><p class="durum" hidden></p><details class="yeni" hidden><summary>Son güncelleme</summary><ul></ul></details></div>
-</article>
-<article class="oyun" data-id="insaat-yeni" data-ad="Çukurdan Çatıya">
-<a class="resim" href="/insaat-yeni/" tabindex="-1" aria-hidden="true"><img src="insaat-yeni.webp" width="1200" height="600" alt="Çukurdan Çatıya: kamyona toprak döken paletli kepçe"></a>
-<div class="ic"><h2>Çukurdan Çatıya</h2><p>İş makinesi oyunu. Kepçeye bin, çizginin içini kaz, toprağı kamyona dök. İlk deneme sürümü: açılışta 69 MB iner, telefonda ağır olabilir.</p><div class="dg"><a class="oyna" href="/insaat-yeni/" aria-label="Çukurdan Çatıya oyna">Oyna</a><a class="yukle" href="/insaat-yeni/?yukle=1" aria-label="Çukurdan Çatıya oyununu yükle">Yükle</a></div><p class="durum" hidden></p><details class="yeni" hidden><summary>Son güncelleme</summary><ul></ul></details></div>
+
+<article class="oyun" id="insaat-yeni" data-ad="Çukurdan Çatıya">
+<a class="resim" href="/insaat-yeni/" tabindex="-1" aria-hidden="true"><img src="k/insaat-yeni-800.webp" width="800" height="600" loading="lazy" decoding="async" alt=""></a>
+<div class="ic"><h2>Çukurdan Çatıya</h2><p>Kepçeye bin, çizginin içini kaz, toprağı kamyona dök.</p><p class="not">Deneme sürümü. 69 MB’a kadar veri indirir, telefonda ağır olabilir.</p>
+<div class="dg"><a class="oyna" href="/insaat-yeni/" aria-label="Çukurdan Çatıya oyna">Oyna</a></div>
+<div class="sakin"><a class="yukle" hidden href="/insaat-yeni/?yukle=1" aria-label="Çukurdan Çatıya oyununu yükle">Yükle</a></div></div>
 </article>
 </div>
 </main>
-<footer>GÖKKUBBE görüntüsü oyunun içinden: Copernicus Sentinel-2 verisi, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları; <a href="/gokkubbe/dunya/lisans.html">bütün kaynaklar</a>.<br>Stat fotoğrafı: Niels Elgaard Larsen, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.tr">CC BY-SA 3.0</a> (kırpıldı).</footer>
+<footer><p>GÖKKUBBE görüntüsü oyunun içinden: Copernicus Sentinel-2 verisi, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları; <a href="/gokkubbe/dunya/lisans.html">bütün kaynaklar</a>.</p><p>Stat fotoğrafı: Niels Elgaard Larsen, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.tr">CC BY-SA 3.0</a> (kırpıldı).</p></footer>
 </div>
 <script>
-/* Yükle: oyunu ?yukle=1 ile açar, yükleme penceresini oyunun kendisi gösterir (kurulumu yalnız oyunun kendi sayfası yapabilir).
-   Cihazdaki sürümü her oyun "oyunSurum:<id>" kaydına yazar; surumler.json yeniyse düğme "Güncelle" olur. */
-(async()=>{let S;try{const y=await fetch("surumler.json",{cache:"no-cache"});if(!y.ok)return;S=await y.json()}catch(e){return}
-const A="Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split(" ");
-for(const k of document.querySelectorAll(".oyun")){const s=S[k.dataset.id];if(!s)continue;const [,ay,gun]=s.tarih.split("-").map(Number),d=k.querySelector(".durum"),b=k.querySelector(".yukle");let v=null;try{v=localStorage.getItem("oyunSurum:"+k.dataset.id)}catch(e){}
-d.hidden=false;
-if(s.yukle===false)b.hidden=true;
-if(v&&v!==s.surum){d.className="durum var";d.textContent="Yeni sürüm var: "+s.surum+" (sende "+v+")";b.textContent="Güncelle";b.href=k.querySelector(".oyna").getAttribute("href")+"?guncelle=1";b.setAttribute("aria-label",k.dataset.ad+" oyununu güncelle")}
-else d.textContent="Sürüm "+s.surum+" · "+gun+" "+A[ay-1]+(v?" · sende en yenisi var":"");
-const y=k.querySelector(".yeni"),u=y.querySelector("ul");for(const m of s.yeni){const l=document.createElement("li");l.textContent=m;u.append(l)}y.hidden=!s.yeni.length}})();
+(()=>{"use strict";
+const $=(e,s)=>e.querySelector(s), kur=(t,c,y)=>{const e=document.createElement(t);if(c)e.className=c;if(y)e.textContent=y;return e}, oyunlar=[...document.querySelectorAll(".oyun")];
+
+/* Oyna: ağır oyun açılana kadar düğme cevap versin. Sayfaya geri dönünce yazı eskisine döner. */
+for(const o of oyunlar)$(o,".oyna").addEventListener("click",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)e.currentTarget.textContent="Açılıyor"});
+addEventListener("pageshow",()=>{for(const o of oyunlar)$(o,".oyna").textContent="Oyna"});
+
+/* Video: yalnız data-video yazılı oyunda düğme çıkar. Dokununca görüntünün yerinde, sessiz açılır; dosya o ana kadar inmez. Aynı anda tek video. */
+let kapat=null;
+for(const o of oyunlar){ if(!o.dataset.video)continue;
+  const b=kur("button","izle","Videoyu izle"); b.type="button"; b.setAttribute("aria-label",o.dataset.ad+" videosunu izle"); $(o,".dg").append(b);
+  b.addEventListener("click",()=>{ if(kapat)kapat();
+    const yer=scrollY, r=$(o,".resim"), k=kur("div","video"), v=kur("video"), x=kur("button","kapat","Videoyu kapat"); x.type="button";
+    v.muted=true; v.controls=true; v.playsInline=true; v.setAttribute("aria-label",o.dataset.ad+" tanıtım videosu");
+    v.addEventListener("loadedmetadata",()=>{if(v.videoWidth)v.style.aspectRatio=v.videoWidth+"/"+v.videoHeight});
+    v.addEventListener("error",()=>{const p=kur("p","","Video açılmadı. İnternetini denetleyip yeniden dene.");p.setAttribute("role","status");v.replaceWith(p)});
+    /* ekrandan çıkan video durur */
+    const g=new IntersectionObserver(l=>{if(!l[l.length-1].isIntersecting)v.pause()});
+    k.append(v,x); r.hidden=b.hidden=true; o.classList.add("acik"); r.before(k); v.src=o.dataset.video; v.play().catch(()=>{}); g.observe(v);
+    k.scrollIntoView({block:"start"}); x.focus({preventScroll:true});
+    kapat=()=>{kapat=null;g.disconnect();v.pause();v.removeAttribute("src");v.load();k.remove();r.hidden=b.hidden=false;o.classList.remove("acik")};
+    x.addEventListener("click",()=>{kapat();scrollTo(0,yer);b.focus({preventScroll:true})});
+  });
+}
+
+/* Sürüm: cihazda çalışan sürümü her oyun kendisi "oyunSurum:<id>" kaydına yazar, surumler.json yayındakini söyler.
+   "Yeni sürüm" yalnız kayıt kesin olarak ESKİYSE denir. Kayıt daha yeniyse, okunamıyorsa ya da oyun kendi numarasını yanlış yazıyorsa
+   (surumler.json "kayit": yayındaki oyunun yazdığı değer) yalnız yayındaki sürüm yazılır. Dosya gelmezse bu satır hiç çıkmaz. */
+const AY="Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık".split(" ");
+const eski=(a,b)=>{const d=/^\d+(\.\d+)*$/;if(!d.test(a)||!d.test(b))return false;a=a.split(".").map(Number);b=b.split(".").map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const f=(a[i]||0)-(b[i]||0);if(f)return f<0}return false};
+let S=null;
+const yaz=()=>{ for(const o of oyunlar){ const s=S[o.id]; if(!s)continue;
+  let c=null; try{c=localStorage.getItem("oyunSurum:"+o.id)}catch(e){}
+  const [,ay,gun]=s.tarih.split("-").map(Number), tarih=gun+" "+AY[ay-1], kutu=$(o,".sakin"), y=$(o,".yukle"), yeni=!!c&&!!s.surum&&c!==s.kayit&&eski(c,s.surum);
+  let d=$(o,".surum"), u=$(o,".yeni");
+  if(!d){ d=kur("button","surum"); d.type="button"; d.setAttribute("aria-expanded","false"); u=kur("ul","yeni"); u.id="yeni-"+o.id; u.hidden=true; d.setAttribute("aria-controls",u.id);
+    for(const m of s.yeni||[])u.append(kur("li","",m)); d.onclick=()=>{u.hidden=!u.hidden;d.setAttribute("aria-expanded",String(!u.hidden))}; kutu.append(d); kutu.after(u) }
+  d.textContent=yeni?"Yeni sürüm: "+s.surum+" (sende "+c+")":!s.surum?"Son güncelleme: "+tarih:c===s.surum?"Sürüm "+s.surum+", sende en yenisi var":"Sürüm "+s.surum+", "+tarih;
+  kutu.classList.toggle("var",yeni);
+  y.hidden=s.yukle===false&&!yeni; y.textContent=yeni?"Güncelle":"Yükle"; y.setAttribute("aria-label",o.dataset.ad+" oyununu "+(yeni?"güncelle":"yükle")); y.href=$(o,".oyna").getAttribute("href")+(yeni?"?guncelle=1":"?yukle=1");
+}};
+fetch("surumler.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{if(j){S=j;yaz()}}).catch(()=>{});
+/* oyundan geri dönünce kayıt değişmiş olabilir */
+addEventListener("pageshow",e=>{if(e.persisted&&S)yaz()});
+})();
 </script>
 </body>
 </html>
