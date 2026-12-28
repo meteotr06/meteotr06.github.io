@@ -69,7 +69,7 @@ function adimCal(g=.5,X=D.bx){ if(!SES.acik||!SES.x)return; const sah=SAHNEDE.ha
 const YERSES={          // yalniz kaydi olmayan yerlerde: cok alcak hava sesi [Hz, Q, guc, tur, dalgalanma]
  metro:{s:[[190,.5,.012,"lowpass",.3]]}, okul:{s:[[230,.5,.020,"lowpass",.3],[620,.6,.004,"bandpass",.4]]}, sokak:{s:[[240,.5,.016,"lowpass",.6],[1100,.4,.0045,"bandpass",.8]]}, otobus:{s:[[170,.6,.010,"lowpass",.3]]}, ev:{s:[[210,.6,.012,"lowpass",.4]]} };
 const ara2=(a,b)=>a+(b-a)*Math.random();
-const uzakAdim=(X,n,g)=>{for(let i=0;i<n;i++)setTimeout(()=>{if(ORT)adimCal(g,X+(i*.06))},i*ara2(520,560))};
+const uzakAdim=(X,n,g)=>{for(let i=0;i<n;i++)setTimeout(()=>{if(ORT&&!KRK.an?.ok)adimCal(g,X+(i*.06))},i*ara2(520,560))};
 const OLAY={          // [en az, en cok saniye, ne olur]
  metro:[[14,30,()=>uzakAdim(D.kx+ara2(-5,5),4+Math.floor(Math.random()*4),.24)],[26,60,()=>yerden(D.kx+ara2(-5,5),()=>kayit("tak",ara2(.05,.11),ara2(.55,.75)))]],
  okul:[[11,26,()=>yerden(D.kx-ara2(2,5),()=>kayit("tak",ara2(.05,.13),ara2(.8,1)))],[14,30,()=>uzakAdim(D.kx-ara2(2.5,6),4+Math.floor(Math.random()*4),.24)]],          // uzakta dolap kapagi, gecenler
