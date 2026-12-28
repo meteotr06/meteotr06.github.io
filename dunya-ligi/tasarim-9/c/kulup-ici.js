@@ -1,8 +1,8 @@
  
-import { kur as akisKur } from './dunya-akis.js?v=12477806266274';
-import { kur as odaKur } from './kulup-odasi.js?v=12477806266274';
-import { kur as torenKur } from './sezon-toreni.js?v=12477806266274';
-import { satilikIsle } from '../../js/satilik.js?v=12477806266274';
+import { kur as akisKur } from './dunya-akis.js?v=9395057541854';
+import { kur as odaKur } from './kulup-odasi.js?v=9395057541854';
+import { kur as torenKur } from './sezon-toreni.js?v=9395057541854';
+import { satilikIsle } from '../../js/satilik.js?v=9395057541854';
 const C = window.C;
 export function kur(M) {
   const k = C.kacis, s1 = (v) => Math.max(0, v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), onda = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

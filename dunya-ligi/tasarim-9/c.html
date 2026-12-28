@@ -14,19 +14,19 @@
 
 <link rel="preload" href="c/fonts/big-shoulders-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="c/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="c/c.css?v=12477806266274">
-<link rel="stylesheet" href="c/tablo.css?v=12477806266274">
-<link rel="stylesheet" href="c/acilis.css?v=12477806266274">
-<link rel="stylesheet" href="c/tablo.css?v=12477806266274">
-<script src="c/oyun-yukle.js?v=12477806266274"></script>
-<script type="importmap">{ "imports": { "./motor.js?v=12477806266274": "./motor-asil.js?v=12477806266274" } }</script>
+<link rel="stylesheet" href="c/c.css?v=9395057541854">
+<link rel="stylesheet" href="c/tablo.css?v=9395057541854">
+<link rel="stylesheet" href="c/acilis.css?v=9395057541854">
+<link rel="stylesheet" href="c/tablo.css?v=9395057541854">
+<script src="c/oyun-yukle.js?v=9395057541854"></script>
+<script type="importmap">{ "imports": { "./motor.js?v=9395057541854": "./motor-asil.js?v=9395057541854" } }</script>
 </head>
 <body data-sayfa="acilis">
 <header class="ust"></header>
 <main id="c-ana"></main>
 <div class="c-acilis" id="c-acilis" role="status"><img class="c-acilis-foto" src="c/stad/acilis-stat.webp" alt="" fetchpriority="high"><div class="c-acilis-perde"></div>
   <div class="c-acilis-ic"><b>Dünya Ligi</b><span id="c-acilis-yazi">Oyun açılıyor</span><i class="c-acilis-cubuk" id="c-acilis-cubuk" hidden style="width:220px;max-width:60vw;height:4px;margin:12px auto 0;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden"><i style="display:block;height:100%;width:100%;background:#d8a94c;transform:scaleX(0);transform-origin:0 50%"></i></i><button class="c-acilis-dug" id="c-yeniden" type="button" hidden>Yeniden dene</button></div></div>
-<script src="c/acilis.js?v=12477806266274"></script>
+<script src="c/acilis.js?v=9395057541854"></script>
 <script>
 {
   const a = document.getElementById('c-acilis'), d = document.getElementById('c-yeniden'), y = document.getElementById('c-acilis-yazi');
@@ -37,14 +37,14 @@
   addEventListener('dl-havuz', (e) => { if (window.CB || !a.isConnected || !d.hidden) return; const bitti = e.detail.oran >= 1; c.hidden = bitti; c.style.display = bitti ? 'none' : 'block'; y.textContent = e.detail.ad; c.firstElementChild.style.transform = `scaleX(${e.detail.oran.toFixed(3)})`; });
   setTimeout(() => { if (!window.CB && a.isConnected && d.hidden) { y.textContent = 'Açılış uzun sürdü. Bekleyebilir ya da yeniden deneyebilirsin.'; d.hidden = false; } }, 45000);
 }</script>
-<script src="c/c.js?v=12477806266274"></script>
-<script src="c/uzun-liste.js?v=12477806266274"></script>
-<script src="c/oyuncu-kart.js?v=12477806266274"></script>
-<script src="c/takim-sayfa.js?v=12477806266274"></script>
-<script src="c/oyuncu-kart.js?v=12477806266274"></script>
-<script src="c/takim-sayfa.js?v=12477806266274"></script>
-<script src="c/kadro.js?v=12477806266274"></script>
-<script type="module" src="c/baglanti.js?v=12477806266274"></script>
-<script type="module" src="c/canli.js?v=12477806266274"></script>
+<script src="c/c.js?v=9395057541854"></script>
+<script src="c/uzun-liste.js?v=9395057541854"></script>
+<script src="c/oyuncu-kart.js?v=9395057541854"></script>
+<script src="c/takim-sayfa.js?v=9395057541854"></script>
+<script src="c/oyuncu-kart.js?v=9395057541854"></script>
+<script src="c/takim-sayfa.js?v=9395057541854"></script>
+<script src="c/kadro.js?v=9395057541854"></script>
+<script type="module" src="c/baglanti.js?v=9395057541854"></script>
+<script type="module" src="c/canli.js?v=9395057541854"></script>
 </body>
 </html>

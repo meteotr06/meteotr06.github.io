@@ -23,14 +23,14 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "9.3",
-  "tarih": "2026-12-27",
+  "surum": "9.6",
+  "tarih": "2026-12-28",
   "yeni": [
-   "Kadro ekranı sadeleşti, yedekler telefonda da görünüyor",
-   "Oyuncu kartı durumunu tek sayı ve tek cümleyle söylüyor",
-   "Oyuncu taşırken kimin kaç puan düştüğü adıyla yazıyor",
-   "Açılış ekranı yeni, düğmeler dokununca hareket ediyor",
-   "Futbolcular verdiğin sözü hatırlıyor, eski kaydın aynen sürüyor"
+   "Büyük kurtarışlar da gerçek insanlı sahneyle geliyor (telefonda Ayarlar’dan açılır)",
+   "Sahnedeki adlar ve numaralar o an sahadaki on birden",
+   "Savunmacılar rakiple kale arasında duruyor",
+   "Logo ve fotoğraf dosyasını yükleme satırı ana ekranda ve kadroda",
+   "Eski kaydın aynen sürüyor"
   ]
  },
  "insaat-yeni": {

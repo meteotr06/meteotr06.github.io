@@ -6,6 +6,7 @@ export const guclu = () => matchMedia('(pointer: fine)').matches && !matchMedia(
 export const golAnAcik = () => { const v = oku(); return v === '1' || (v !== '0' && guclu()); };
 export const golAnSec = (a) => { try { localStorage.setItem(TER, a ? '1' : '0'); } catch {   } if (!a) golAnBit(); };
 export const uyar = (o) => !!o && o.tip === 'gol' && !o.pen && !o.kk && !o.kafa && (o.cins === 'acik' || o.cins === 'kontra');  
+export const uyarKurtaris = (o) => !!o && o.tip === 'kurtaris' && !o.kafa && (o.cins === 'acik' || o.cins === 'kontra');
 export const golAnHal = () => hal;
  
 export function golAnKur(al) {
@@ -19,7 +20,7 @@ export function golAnBit() { clearTimeout(bekci); if (kap) kap.remove(); kap = c
  
 export async function golAnOynat(gec, kisi) {
   if (hal !== 'hazir' || document.hidden) return false; const k = kap, w = cer.contentWindow; if (!w || !w.oyna) return false;
-  k.style.opacity = '1'; k.style.pointerEvents = 'auto'; let gecti = false; const dokun = () => { gecti = true; }; k.addEventListener('click', dokun); const nob = setInterval(() => { if (gecti || (gec && gec()) || document.hidden) w.dur(); }, 60), son = setTimeout(() => w.dur(), 9000);
-  let r = null; try { r = await w.oyna(kisi); } catch (h) { console.warn('gol sahnesi:', h); } clearInterval(nob); clearTimeout(son); k.removeEventListener('click', dokun); k.style.opacity = '0'; k.style.pointerEvents = 'none';
-  if (r && !gecti && r.ms > 1200 && r.kare / (r.ms / 1000) < 18) { agir = true; setTimeout(golAnBit, 200); }   window.__golAn = r; return !!r;
+  k.style.opacity = '1'; k.style.pointerEvents = 'auto'; let gecti = false, gizli = false; const dokun = () => { gecti = true; }; k.addEventListener('click', dokun); const nob = setInterval(() => { if (gecti || (gec && gec()) || document.hidden) { if (document.hidden) gizli = true; w.dur(); } }, 60), gz = () => { if (document.hidden) { gizli = true; w.dur(); } }, son = setTimeout(() => w.dur(), 9000);
+  document.addEventListener('visibilitychange', gz); let r = null, asili = false, em = 0; try { r = await Promise.race([w.oyna(kisi), new Promise((ok) => { em = setTimeout(() => { asili = true; ok(null); }, 10500); })]); } catch (h) { asili = true; console.warn('gol sahnesi:', h); } clearTimeout(em); document.removeEventListener('visibilitychange', gz); clearInterval(nob); clearTimeout(son); k.removeEventListener('click', dokun); k.style.opacity = '0'; k.style.pointerEvents = 'none';
+  if (asili && !gizli) setTimeout(golAnBit, 200); if (r && !gecti && !gizli && r.ms > 1200 && r.kare / (r.ms / 1000) < 18) { agir = true; setTimeout(golAnBit, 200); }   window.__golAn = r; return !!r;
 }

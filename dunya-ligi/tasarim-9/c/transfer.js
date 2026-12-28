@@ -1,10 +1,10 @@
 
 
-import * as M from '../motor.js?v=12477806266274';
-import { formaUrl, klMi, numara } from '../gorsel.js?v=12477806266274';
-import { aramaAnahtari } from '../../js/arama.js?v=12477806266274';
-import * as DK from './dunya-c.js?v=12477806266274';
-import * as SA from '../../js/satilik.js?v=12477806266274';
+import * as M from '../motor.js?v=9395057541854';
+import { formaUrl, klMi, numara } from '../gorsel.js?v=9395057541854';
+import { aramaAnahtari } from '../../js/arama.js?v=9395057541854';
+import * as DK from './dunya-c.js?v=9395057541854';
+import * as SA from '../../js/satilik.js?v=9395057541854';
 
 const C = window.C, K = M.K, P = M.pazar, TAKIP = 'dl7-takip-v1';
 const para = (v) => C.paraSayi(v), y1 = (v) => Math.round(v * 10) / 10, y2 = (v) => Math.round(v * 100) / 100;

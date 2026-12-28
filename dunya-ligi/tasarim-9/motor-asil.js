@@ -1,7 +1,7 @@
 
 
-import * as KO9 from '../js/kayit-oku.js?v=12477806266274';  
-import * as ESKI from './motor.js?saf=12477806266274';  
+import { YAYIN as YYN } from './yayin.js?v=9395057541854'; import * as KO9 from '../js/kayit-oku.js?v=9395057541854';  
+import * as ESKI from './motor.js?saf=9395057541854';  
 
 export const KOPRU = true;
  
@@ -20,7 +20,7 @@ kur.gelisim = { ...(kur.gelisim || {}), gencUretimi: { ...((kur.gelisim || {}).g
  
 export const { DEKUPE, DILIM, GUC_K, HAT, HAT_RENK, HAT_SIRA, MAC_TEMPO_K, MEVKI_AD, ROL_ASIST, ROL_GOL, ROL_KART, TABAN, UI, ULKE, VERI, avYaz, basHarf, deger, esc, fotoUrl, gamma, isaret, kirp, kisaAd, lum, renkFark, rng, secAgirlik, sinif, tr1, tr2, ulke } = ESKI;
 export const { karakter, kisilikEtiketleri, kisilikKaynagi } = KI;
-const ERKEN = ['gercek/tarz.json', 'gercek/egilim.json', 'gercek/lig-duzeltme.json'].map(u => fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)); KI.gercekKisilikYukle(await fetch('gercek/kisilik.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => j && j.oyuncu).catch(() => null));
+const ERKEN = ['gercek/tarz.json', 'gercek/egilim.json', 'gercek/lig-duzeltme.json'].map((u, i) => (YYN && i < 2) ? null : fetch(u, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null));   KI.gercekKisilikYukle(YYN ? null : await fetch('gercek/kisilik.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => j && j.oyuncu).catch(() => null));
  
 OT.tarzYukle(await ERKEN[0]);
 export const tarz = (p, slot) => OT.tarzAl(p, slot);
@@ -125,7 +125,7 @@ let lig = null, bekleyen = null, ligKirli = false;
 const ki = id => kiB.get(id); let kiB = new Map();
 export const parlak = i => { const [a, b] = K[i].renk, v = lum(a) > lum(b) ? a : b; return lum(v) < .06 ? '#e9eef6' : v; };
 
-async function havuzAl() { return (await import('./c/havuz-isci.js?v=12477806266274')).havuzAl(DAMGA, VE, kur);  
+async function havuzAl() { return (await import('./c/havuz-isci.js?v=9395057541854')).havuzAl(DAMGA, VE, kur);  
   const y = await fetch(`../veri/oyuncular.json?v=${DAMGA}`); if (!y.ok) throw new Error('Oyuncu havuzu bulunamadı: veri/oyuncular.json');
   const h = await y.json(); h.oyuncular.forEach((o, i) => { if (!o.id) o.id = 'o' + i; }); if (h.oyuncular.length < 20000) throw new Error('Oyuncu havuzu eksik: ' + h.oyuncular.length);
   const m = await fetch(`../veri/havuz-yama.json?v=${DAMGA}`); if (m.ok) VE.yamayiUygula(h, await m.json());
@@ -1034,7 +1034,7 @@ const P = new URLSearchParams(location.search), SIFIRLA = KO9.sifirlanabilir(loc
   else { pencereIsle(); if (ligKirli) { gorunumKur(); mesajKur(); } }
   if (gecti || tazelendi) kaydet();  
 }
-export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=12477806266274').catch(() => null); if (r) r.kos(); }
+export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=9395057541854').catch(() => null); if (r) r.kos(); }
 
 
 export function taraftarOzet() {

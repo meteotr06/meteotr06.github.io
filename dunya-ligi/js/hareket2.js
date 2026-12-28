@@ -1,11 +1,11 @@
 
 
-import { BOY, EN } from './motor2.js?v=12477806266274';
+import { BOY, EN } from './motor2.js?v=9395057541854';
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 
 
-import { sutYolu } from './sut-yolu.js?v=12477806266274';
+import { sutYolu } from './sut-yolu.js?v=9395057541854';
 const DAV = { tepki: [.35, .95], olu: 2.4, sure: [1.1, 3.2], hat: .75, adam: .55, ara: 1.1 };
 const sac = (i, n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
  
@@ -56,7 +56,7 @@ export function hareketKur(m, a = {}) {
     const olay = L.filter(e => e.tur === 'degisiklik' || e.tur === 'kirmizi'); let oi = 0, ki = 0, ii = 0, sonTakim = Y.yr === 1 ? 1 : -1;
      
     for (const o of oy) { const [x, y] = don(o, kis(o.capa[0] * .55, 4, 50), o.capa[1]); o.x = x; o.y = y; o.vx = o.vy = 0; o.hedef = null; o.tx = BOY / 2; o.ty = EN / 2; o.px = o.py = null; o.pz = 0; o.pn = 0; o.tau = DAV.tepki[0] + (DAV.tepki[1] - DAV.tepki[0]) * sac(o.i, 3); }
-    for (let f = 0; f < n; f++) {
+    let basan = null; for (let f = 0; f < n; f++) {
       const t = f * dt;
       while (oi < olay.length && olay[oi].sn <= t) { const e = olay[oi++]; if (e.tur === 'kirmizi') sahada.delete(e.id); else { sahada.delete(e.cikanId); if (e.girenId) { sahada.add(e.girenId); const g = HX[e.girenId], c = HX[e.cikanId]; if (g && c) { g.capa = c.capa; g.x = c.x; g.y = c.y; g.vx = g.vy = 0; } } } }
       while (ki < K.length - 2 && K[ki + 1][0] <= t) ki++;
@@ -70,7 +70,9 @@ export function hareketKur(m, a = {}) {
       const D = durum.find(q => t >= q[0] && t < q[1]);
       for (let j = ii; j < isler.length && isler[j][0] < t + 14; j++) { const o = HX[isler[j][1]]; if (!o || o.hedef || !sahada.has(o.id) || (isler[j][4] != null && t < isler[j][4]) || (D && D[2] === 'santra' && don(o, isler[j][2], isler[j][3])[0] > 52.6)) continue; const kal = Math.max(.2, isler[j][0] - t), uz = Math.hypot(isler[j][2] - o.x, isler[j][3] - o.y); if (kal < 3 || uz / kal > 3.4) o.hedef = [isler[j][2], isler[j][3], kal]; }
        
-      let y1 = null, y2 = null, d1 = 1e9, d2 = 1e9; for (const o of oy) if (sahada.has(o.id) && (o.ev ? 1 : -1) !== sonTakim && o.m !== 'KL') { const d = Math.hypot(o.x - tx, o.y - ty); if (d < d1) { y2 = y1; d2 = d1; y1 = o; d1 = d; } else if (d < d2) { y2 = o; d2 = d; } }
+      let y1 = null, y2 = null, d1 = 1e9, d2 = 1e9; for (const o of oy) if (sahada.has(o.id) && (o.ev ? 1 : -1) !== sonTakim && o.m !== 'KL') { const d = Math.hypot(o.x - tx, o.y - ty), kx = o.ev ? 0 : BOY, gecik = Math.hypot(kx - o.x, 34 - o.y) - Math.hypot(kx - tx, 34 - ty), p = d + kis(gecik, 0, 5) * 2.2 - (o === basan ? 1.8 : 0);   if (p < d1) { y2 = y1; d2 = d1; y1 = o; d1 = p; } else if (p < d2) { y2 = o; d2 = p; } }
+      basan = y1; if (y1) d1 = Math.hypot(y1.x - tx, y1.y - ty); if (y2) d2 = Math.hypot(y2.x - tx, y2.y - ty);
+      const topYavas = f > 1 && Math.hypot(tx - top[(f - 1) * 2], ty - top[(f - 1) * 2 + 1]) * hz < 8.6; const fo = Math.max(0, f - 2), bvx = kis((tx - top[fo * 2]) / Math.max(1, f - fo) * hz, -7, 7), bvy = kis((ty - top[fo * 2 + 1]) / Math.max(1, f - fo) * hz, -7, 7);
       const TH = [[], []];                               
       for (const o of oy) {
         if (!sahada.has(o.id)) continue;
@@ -108,11 +110,11 @@ export function hareketKur(m, a = {}) {
         else if (D) { const huc = o.ev === D[4]; if (o.id === D[3]) { hx = 91; hy = 34; } else if (huc) hx = Math.min(hx, 85.5); else if (o.m === 'KL') { hx = .4; hy = 34; } else hx = Math.max(hx, 19.5); }
         let [mx, my] = don(o, hx, hy), hizli = SINIR.kos, v;
         if (D) { hizli = 4.2; }
-        else if (o === y1 && d1 < 22 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + (gx - tx) / u * 1.6; my = ty + (34 - ty) / u * 1.6; hizli = 7.2; }
-        else if (o === y2 && d2 < 16 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + (gx - tx) / u * 6; my = ty + (34 - ty) / u * 6 + (o.y > ty ? 2 : -2); hizli = 6; }
+        else if (o === y1 && d1 < 22 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + bvx * .4 + (gx - tx) / u * 1.7; my = ty + bvy * .4 + (34 - ty) / u * 1.7; hizli = 7.2; }
+        else if (o === y2 && d2 < 16 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { const gx = o.ev ? 0 : BOY; const u = Math.hypot(gx - tx, 34 - ty) || 1; mx = tx + bvx * .4 + (gx - tx) / u * 6; my = ty + bvy * .4 + (34 - ty) / u * 6 + (o.y > ty ? 2 : -2); hizli = 6; }
         const ux0 = mx - o.x, uy0 = my - o.y, uz0 = Math.hypot(ux0, uy0); v = Math.min(hizli + kis((uz0 - 9) / 14, 0, 1) * 2.0, uz0 / 1.45);
         if (o.hedef) { mx = o.hedef[0]; my = o.hedef[1]; const uz = Math.hypot(mx - o.x, my - o.y); v = Math.min(SINIR.tepe * .97, uz / Math.max(.25, o.hedef[2])); }
-        const ux = mx - o.x, uy = my - o.y, uz = Math.hypot(ux, uy) || 1; let wx = ux / uz * v, wy = uy / uz * v; const ax = wx - o.vx, ay = wy - o.vy, an = Math.hypot(ax, ay), lim = (Math.hypot(wx, wy) < Math.hypot(o.vx, o.vy) ? SINIR.yavas : SINIR.ivme) * (o.hedef ? 1.6 : 1) * dt;
+        const ux = mx - o.x, uy = my - o.y, uz = Math.hypot(ux, uy) || 1; let wx = ux / uz * v, wy = uy / uz * v; if (!o.hedef && (o === y1 && d1 < 9 || o === y2 && d2 < 14) && topYavas) {   wx = bvx * .92 + ux / .9; wy = bvy * .92 + uy / .9; const h = Math.hypot(wx, wy), e = o === y1 ? 7.6 : 6.6; if (h > e) { wx *= e / h; wy *= e / h; } } const ax = wx - o.vx, ay = wy - o.vy, an = Math.hypot(ax, ay), lim = (Math.hypot(wx, wy) < Math.hypot(o.vx, o.vy) ? SINIR.yavas : SINIR.ivme) * (o.hedef ? 1.6 : 1) * dt;
         if (an > lim) { o.vx += ax / an * lim; o.vy += ay / an * lim; } else { o.vx = wx; o.vy = wy; }
         if (!o.hedef) for (const q of oy) { if (q === o || !sahada.has(q.id)) continue; const ex = o.x - q.x, ey = o.y - q.y, e = Math.hypot(ex, ey), r = q.ev === o.ev ? 3 : DAV.ara; if (e < r && e > .01) { const k2 = (r - e) / r * 5 * dt * (q.ev === o.ev ? 1 : 2); o.vx += ex / e * k2; o.vy += ey / e * k2; } }
         const s = Math.hypot(o.vx, o.vy); if (s > SINIR.tepe) { o.vx *= SINIR.tepe / s; o.vy *= SINIR.tepe / s; }

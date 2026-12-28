@@ -1,6 +1,6 @@
 
 
-import * as M from '../motor.js?v=12477806266274';
+import * as M from '../motor.js?v=9395057541854';
 
 const tr1 = (x) => x.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const tr2 = (x) => (globalThis.C && globalThis.C.fmt ? globalThis.C.fmt(x, 2) : x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));  

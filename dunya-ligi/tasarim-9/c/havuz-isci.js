@@ -51,7 +51,7 @@ const haber = (oran, ad) => { try { dispatchEvent(new CustomEvent('dl-havuz', { 
 let isciYok = false; const CEVAP = 3000;  
 function iscidenAl(taban, damga, yasTahmini, veri) {
   return new Promise((ok, no) => {
-    const w = new Worker(new URL('./havuz-isci.js?v=12477806266274', import.meta.url), { type: 'module' }), dur = f => x => { clearTimeout(z); w.terminate(); f(x); }, z = setTimeout(() => dur(no)(new Error('işçi yanıt vermedi')), CEVAP);
+    const w = new Worker(new URL('./havuz-isci.js?v=9395057541854', import.meta.url), { type: 'module' }), dur = f => x => { clearTimeout(z); w.terminate(); f(x); }, z = setTimeout(() => dur(no)(new Error('işçi yanıt vermedi')), CEVAP);
     w.onerror = e => { e.preventDefault?.(); dur(no)(new Error('işçi açılamadı')); }; w.onmessageerror = dur(no);
     let h = null, n = 1, L = [], k = 0, kuyruk = [], calis = false, son = 0; const coz = new TextDecoder();
     const isle = async () => { if (calis) return; calis = true; try { son = performance.now();
@@ -65,7 +65,7 @@ function iscidenAl(taban, damga, yasTahmini, veri) {
 }
  
 export async function havuzAl(damga, VE, kurallar) {
-  const taban = new URL('../../veri/', import.meta.url).href, yt = !!(kurallar.havuz && kurallar.havuz.yasiTahminiOyuncular === true), veri = new URL('../../js/veri.js?v=12477806266274', import.meta.url).href.split('?')[0] + '?v=' + damga;
+  const taban = new URL('../../veri/', import.meta.url).href, yt = !!(kurallar.havuz && kurallar.havuz.yasiTahminiOyuncular === true), veri = new URL('../../js/veri.js?v=9395057541854', import.meta.url).href.split('?')[0] + '?v=' + damga;
   haber(.05, 'Oyuncular okunuyor');
   if (!isciYok && typeof Worker === 'function' && typeof MessageChannel === 'function') try { return await iscidenAl(taban, damga, yt, veri); } catch (e) { isciYok = true; console.warn('oyuncu havuzu işçisi:', e.message); }
   return kur(taban, damga, yt, VE.yamayiUygula);
