@@ -38,7 +38,7 @@ const tazeAl = async (k, u) => {
      · damga TEK yerden türetilir
    ================================================================== */
 
-const SURUM = 'portal-v17';
+const SURUM = 'portal-v18';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -77,7 +77,9 @@ const ALT_UYGULAMALAR = [
     /* 23.12.2026: oyunlar bolumu. */
     '/oyunlar/',
     /* 25.12.2026 */
-    '/gokkubbe/'
+    '/gokkubbe/',
+    /* 28.12.2026: uc klasor listede yoktu. */
+    '/muhittin/', '/insaat-yeni/', '/fifty-words/'
 ];
 
 /* PORTALIN ODUNC ALDIGI VARLIKLAR.
@@ -115,7 +117,8 @@ const CEKIRDEK = [
     '/portal-192.png',
     '/portal-512.png',
     '/portal-maskeli.png',
-    '/kurulum.js?v=3',
+    '/vitrin/s-muhittin.webp', '/vitrin/s-hava.webp', '/vitrin/s-hesap.webp', '/vitrin/s-kur.webp', '/vitrin/s-planlayici.webp', '/vitrin/s-muhasebe.webp', '/vitrin/s-kahve.webp', '/vitrin/s-arsa.webp', '/vitrin/s-goz.webp',
+    '/kurulum.js?v=4',
     '/guncelle.js?v=4'
 ].concat(ODUNC);
 

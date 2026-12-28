@@ -113,6 +113,8 @@ function acilis() {
   kisalar(kisa); kutu.append(kisa); k.append(kutu); $('akis').append(k); } acilis();
 { const y = YOK[new URLSearchParams(location.search).get('yok')]; if (y) { history.replaceState(null, '', location.pathname); const o = el('div', 'onun'); o.append(el('p', 'soz', y)); koy(o); } }
 
+// Ana sayfadaki aramadan gelen soru kutuya yazılır; gönderen kullanıcıdır, kendiliğinden çalışmaz
+{ const y = (new URLSearchParams(location.search).get('soz') || '').trim().slice(0, 200); if (y) { history.replaceState(null, '', location.pathname); setTimeout(() => { const k = $('yazi'); k.value = y; k.dispatchEvent(new Event('input', { bubbles: true })); k.focus(); }, 0); } }
 { const z = new Date(); let v = ''; try { v = localStorage['muhittin-rapor']; } catch { /* kapalı depo */ } if (z.getHours() >= 5 && z.getHours() < 12 && v !== z.toDateString() && B.dataset.dolu == null) setTimeout(async () => { const n = no, r = await sor('günlük rapor', ANDROID); if (n === no && B.dataset.dolu == null) cevapla({ ...r, sessizce: true }); }, 900); }          // günün ilk açılışında rapor kendiliğinden yazılır
 
 // duygu: kürenin ve çevresinin rengi birkaç saniye değişir; utanınca yanakları kızarır
