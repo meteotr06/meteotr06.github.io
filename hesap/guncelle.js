@@ -47,7 +47,16 @@
             aciklama: 'Yenileyince en son düzeltmeler gelir',
             dugme: 'Yenile',
             sonraDugme: 'Sonra',
-            otomatik: false                   /* bkz. yukarıdaki not */
+            otomatik: false,                  /* bkz. yukarıdaki not */
+            sakin: false,                     /* true: yüzen şerit yok; sayfanın
+                                                 altında sakin bir düğme çıkar
+                                                 (dokunmadan kutu açılmaz) */
+            sessiz: false                     /* true: yalnız sorar, HİÇBİR ŞEY
+                                                 göstermez. Sayfayı ağdan alan
+                                                 (network-first) uygulamada
+                                                 ekrandaki sayfa zaten yenidir;
+                                                 "yeni sürüm hazır" yalan olur.
+                                                 Uygulama kendi denetimini yapar. */
         };
         Object.keys(ayar || {}).forEach(function (k) { A[k] = ayar[k]; });
 
@@ -147,7 +156,7 @@
                 return;
             }
                                               /* 3: gerçek güncelleme */
-            if (tazelendi) return;            /* döngü kalkanı */
+            if (tazelendi || A.sessiz) return;   /* döngü kalkanı */
             if (A.otomatik) {
                 tazelendi = true;
                 location.reload();
@@ -231,6 +240,26 @@
                sormadan "zaten var" demek, olmayan bir seye guvenmektir. */
             if (serit && serit.isConnected) return;
             serit = null;
+            if (A.sakin) {
+                var y = document.querySelector('[data-kurulum-yeri]') ||
+                        document.querySelector('footer') || document.body;
+                var d = document.createElement('button');
+                d.type = 'button';
+                d.className = 'guncelle-kapi';
+                d.textContent = A.metin + ' · ' + A.dugme;
+                d.style.cssText =
+                    'display:block;margin:18px auto 0;padding:0 16px;min-height:44px;' +
+                    'border-radius:10px;font:inherit;font-weight:600;cursor:pointer;' +
+                    'background:transparent;color:var(--vurgu-metin,var(--vurgu,#1c5fd6));' +
+                    'border:1px solid currentColor;';
+                d.addEventListener('click', function () {
+                    tazelendi = true;
+                    location.reload();
+                });
+                y.insertBefore(d, y.querySelector(':scope > .kurulum-kapi'));
+                serit = d;
+                return;
+            }
             serit = document.createElement('div');
             serit.setAttribute('role', 'status');
             serit.setAttribute('aria-live', 'polite');

@@ -9,7 +9,7 @@
 //   3) Sayfa yerine geçen yedek yalnızca "navigate" isteğine döner.
 //      (Eskiden .js isteğine index.html dönüyordu ve site komple çöküyordu.)
 
-const SURUM = "hesap-v109";
+const SURUM = "hesap-v110";
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -51,6 +51,7 @@ const CEKIRDEK = [
     "./hesap.js?" + DAMGA,
     "./sayfa.js?" + DAMGA,
     "./guncelle.js?" + DAMGA,
+    "./kurulum.js?" + DAMGA,
     "./simge.svg",
     "./ikon-192.png",
     "./manifest.json"
@@ -126,6 +127,38 @@ function onbellegiOnar() {
     }).catch(() => {});
 }
 
+/* KURULU UYGULAMADA BUTUN ARACLAR INTERNETSIZ ACILSIN (28.12.2026).
+   Liste sayfadan gelir (sayfa.js: ARACLAR), burada ikinci kez yazilmaz.
+   Zaten sakli olan sayfa yeniden indirilmez; dorderli alinir,
+   biri inmezse otekiler etkilenmez. Kurulumu bloklamaz. */
+self.addEventListener("message", (olay) => {
+    const v = olay.data;
+    if (!v || v.tur !== "sayfalariSakla" || !Array.isArray(v.sayfalar)) return;
+    olay.waitUntil((async () => {
+        const k = await caches.open(SURUM);
+        const al = async (ad) => {
+            if (!/^[a-z0-9-]+\.html$/.test(ad)) return;
+            const adres = new URL(ad, self.location).href;
+            if (!(await k.match(adres))) await tazeAl(k, adres);
+        };
+        for (let i = 0; i < v.sayfalar.length; i += 4)
+            await Promise.all(v.sayfalar.slice(i, i + 4).map(al));
+    })());
+});
+
+/* ZAYIF INTERNET (28.12.2026). Internet kopuk degil ama cevap gelmiyorsa
+   sayfa SURESIZ bekliyordu: kurulu uygulama bos ekranda kaliyordu.
+   Simdi 2,5 saniyede gelmezse eldeki kopya acilir; ag cevabi gelince
+   onbellek arkada yine tazelenir. Elde kopya yoksa beklemeye devam. */
+const BEKLEME_MS = 2500;
+function gecikirse(olay, ag, yedek) {
+  olay.waitUntil(ag.then(() => {}, () => {}));
+  return new Promise((ver, hata) => {
+    const z = setTimeout(() => yedek().then((y) => { if (y) ver(y); }, () => {}), BEKLEME_MS);
+    ag.then((y) => { clearTimeout(z); ver(y); }, (h) => { clearTimeout(z); hata(h); });
+  });
+}
+
 self.addEventListener("fetch", (olay) => {
     const istek = olay.request;
 
@@ -165,7 +198,7 @@ self.addEventListener("fetch", (olay) => {
            VARLIKLARDA SORGU KORUNUR (asagidaki dal): orada `?v=NN`
            surum damgasidir, atilirsa surumleme coker. */
         const sayfaAnahtari = url.origin + url.pathname;
-        olay.respondWith(
+        olay.respondWith(gecikirse(olay,
             fetch(istek)
                 .then(cevap => {
                     if (cevap && cevap.ok) {
@@ -179,8 +212,9 @@ self.addEventListener("fetch", (olay) => {
                     // KURAL 3: yedek sayfa yalnızca gerçek sayfa isteğine
                     if (istek.mode === "navigate") return caches.match("./index.html");
                     return new Response("", { status: 504, statusText: "Baglanti yok" });
-                }))
-        );
+                })),
+            () => caches.match(sayfaAnahtari)
+        ));
         return;
     }
 

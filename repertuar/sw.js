@@ -4,7 +4,7 @@
    gider. Bu ekip bu tuzağa bir günde üç kez düştü. Herhangi bir dosyayı
    değiştirdiğinde AŞAĞIDAKİ SÜRÜMÜ DE ARTIR. */
 
-var SURUM = 'repertuar-v25';
+var SURUM = 'repertuar-v26';
 
 /* ONEK, SURUM'den TURETILIYOR, elle yazilmiyor: elle yazilsaydi surum adi
    degistiginde onek geride kalir ve temizlik SESSIZCE hicbir seyi silmez
@@ -26,10 +26,15 @@ var DOSYALAR = [
   './gezinme.js',
   './baslangic-paketi.js',
   './ornek-repertuar.js',
+  './guncelle.js',
+  './kurulum.js',
   './arayuz.js',
   './gizlilik.html',
   './manifest.json',
-  './simge.svg'
+  './simge.svg',
+  './ikon-192.png',
+  './ikon-512.png',
+  './ikon-maskeli.png'
 ];
 
 /* Kurulumda dosyalar TARAYICI ONBELLEGINDEN degil, agdan taze cekilir.

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e1116">
 <title>Repertuar</title>
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="stil.css">
 </head>
@@ -15,9 +17,9 @@
   <h1 id="ustBaslik">Repertuar</h1>
   <span class="bosluk"></span>
   <button id="duzenle" class="gizli">Düzenle</button>
-  <button id="setlerAc" title="Set listeleri">≡</button>
-  <button id="yedek" title="Yedek / aktarım">⇅</button>
-  <button id="yeni" class="birincil">+ Şarkı</button>
+  <button id="setlerAc" title="Sahne sırası: şarkıları çalacağın sıraya koy">Setler</button>
+  <button id="yedek" title="Şarkıları yedekle ya da başka yerden al">Yedek</button>
+  <button id="yeni" class="birincil" title="Yeni şarkı ekle">+ Şarkı</button>
 </div>
 
 <div class="govde">
@@ -27,7 +29,7 @@
     <div class="alan">
       <input id="arama" type="search" placeholder="Şarkı, sanatçı veya etiket ara…" autocomplete="off">
     </div>
-    <div id="etiketler" class="etiket-serit"></div>
+    <div id="etiketler" class="etiket-serit" role="group" aria-label="Etikete göre süz"></div>
     <div id="uyariDepo"></div>
     <div id="liste"></div>
   </section>
@@ -35,7 +37,7 @@
   <!-- SET LİSTELERİ -->
   <section id="ekranSetler" class="gizli">
     <div class="ikili alan">
-      <input id="sYeniAd" placeholder="Yeni set adı — örn. Cumartesi provası">
+      <input id="sYeniAd" placeholder="Örnek: Cumartesi provası" aria-label="Yeni set adı">
       <button id="sYeniEkle" class="birincil" style="flex:0 0 auto">+ Set</button>
     </div>
     <div id="setListesi"></div>
@@ -53,7 +55,7 @@
     </div>
     <div id="setIcerik"></div>
     <div class="ikili">
-      <button id="sCal" class="birincil">▶ Sette çal</button>
+      <button id="sCal" class="birincil">▶ Çal</button>
       <button id="sKaydet">Kaydet</button>
       <button id="sSil" class="tehlike">Sil</button>
     </div>
@@ -67,6 +69,13 @@
     </div>
 
     <div class="kumanda">
+      <div class="ana-satir">
+        <button id="kaydirma" class="birincil">▶ Kaydır</button>
+        <input id="hiz" type="range" min="1" max="10" value="3" aria-label="Kaydırma hızı">
+        <span class="etiket" id="kaydirmaDurum"></span>
+        <button id="ayarAc" aria-expanded="false" aria-controls="ayarPanel">Ayarlar</button>
+      </div>
+      <div class="ayar-panel gizli" id="ayarPanel">
       <div class="grup">
         <span class="etiket">Ton</span>
         <button id="tonAsagi" aria-label="Yarım ses aşağı">−</button>
@@ -92,21 +101,7 @@
       <div class="grup">
         <button id="yazdir" title="Yazdır">⎙ Yazdır</button>
       </div>
-      <div class="grup">
-        <button id="kaydirma" class="birincil">▶ Kaydır</button>
-        <input id="hiz" type="range" min="1" max="10" value="3"
-               style="width:110px;min-height:auto" aria-label="Kaydırma hızı">
-        <span class="etiket" id="kaydirmaDurum"></span>
-      </div>
-    </div>
-
-    <div class="set-serit gizli" id="setSerit">
-      <button id="setOnceki">◀</button>
-      <span id="setKonum"></span>
-      <button id="setSonraki">▶</button>
-      <button id="setCik">Setten çık</button>
-    </div>
-    <div class="kumanda" id="metronomSerit">
+      <div class="ayirac"></div>
       <div class="grup">
         <button id="mCal">♪ Metronom</button>
       </div>
@@ -126,8 +121,15 @@
         </select>
       </div>
       <div class="grup"><span class="etiket" id="mNot"></span></div>
+      </div>
     </div>
 
+    <div class="set-serit gizli" id="setSerit">
+      <button id="setOnceki">◀</button>
+      <span id="setKonum"></span>
+      <button id="setSonraki">▶</button>
+      <button id="setCik">Setten çık</button>
+    </div>
     <div class="yazim-serit" id="yazimSerit"></div>
     <div class="not-kutu gizli" id="sarkiNot"></div>
     <div id="uyariSarki"></div>
@@ -247,10 +249,11 @@
 <script src="gezinme.js"></script>
 <script src="baslangic-paketi.js"></script>
 <script src="ornek-repertuar.js"></script>
+<script src="guncelle.js"></script>
+<script src="kurulum.js"></script>
 <script src="arayuz.js"></script>
 
     <section class="anlatim">
-        <h2>Sahnede ve provada ne işe yarar?</h2>
     <!-- TANITIM VIDEOSU: resim tembel yuklenir; video dosyasi yalniz dokununca istenir. Sessiz, kendiliginden baslamaz. -->
     <section class="tanitim" aria-labelledby="tanitimBaslik">
         <style>
@@ -258,7 +261,7 @@
             .tanitim-kutu{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;border-radius:16px;overflow:hidden;background:#2f6fd0;cursor:pointer}
             .tanitim-kutu img,.tanitim-kutu video{display:block;width:100%;height:100%;object-fit:cover}
             .tanitim-isaret{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#fff;color:#2f6fd0;display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:transform .16s}
-            .tanitim-kutu:hover .tanitim-isaret{transform:scale(1.06)} .tanitim-kutu:focus-visible{outline:3px solid #2f6fd0;outline-offset:3px}
+            @media (hover: hover) { .tanitim-kutu:hover .tanitim-isaret {transform:scale(1.06)} } .tanitim-kutu:focus-visible{outline:3px solid #2f6fd0;outline-offset:3px}
             @media (prefers-reduced-motion:reduce){.tanitim-isaret{transition:none}}
         </style>
         <h2 id="tanitimBaslik">Nasıl çalışır?</h2>
@@ -283,6 +286,7 @@
         </script>
     </section>
 
+        <h2>Sahnede ve provada ne işe yarar?</h2>
         <p>Şarkı sözü, akor ve tablatürü tek ekranda tutar. Eller gitarda olduğu için
         ekranı elle kaydırmak zordur — bu yüzden <b>otomatik kaydırma</b> vardır, hızı
         ayarlanır. Çalma listesi (set listesi) kurup sırayla geçebilirsiniz; ara verip
@@ -312,5 +316,6 @@
         ulaşırsınız. Şarkıları kendiniz girersiniz — kendi defterinizi dijitale
         taşımış olursunuz.</p>
     </section>
+    <div class="alt-kapi" data-kurulum-yeri></div>
 </body>
 </html>

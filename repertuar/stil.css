@@ -3,6 +3,7 @@
    Bütün ölçüler buna göre: koyu zemin, büyük yazı, 44px'ten küçük hedef yok. */
 
 :root {
+  color-scheme: dark;
   --zemin: #0e1116;
   --kart: #161b23;
   --kart-2: #1d2430;
@@ -70,16 +71,18 @@ textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Conso
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--cizgi);
 }
-.ust h1 { font-size: 18px; margin: 0; letter-spacing: .02em; }
-.ust .bosluk { flex: 1; }
+.ust h1 { font-size: 18px; margin: 0; letter-spacing: .02em; min-width: 0; flex: 0 1 auto;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ust button { flex: 0 0 auto; padding: 0 12px; }
+.ust .bosluk { flex: 1 1 0; }
 
-.govde { padding: 12px 12px 96px; max-width: 900px; margin: 0 auto; }
+.govde { padding: 12px 12px 40px; max-width: 900px; margin: 0 auto; }
 
 /* --- listedeki şarkılar --- */
 .kart {
   display: block; width: 100%; text-align: left;
   background: var(--kart); border: 1px solid var(--cizgi);
-  border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  border-radius: 14px; padding: 11px 14px; margin-bottom: 8px;
   min-height: 64px;
 }
 .kart .ad { font-size: 17px; font-weight: 650; }
@@ -93,26 +96,51 @@ textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Conso
 .baslik-satiri .sanatci { color: var(--soluk); }
 
 .kumanda {
-  position: sticky; top: 56px; z-index: 15;
+  position: sticky; top: 65px; z-index: 15;
   background: var(--kart); border: 1px solid var(--cizgi);
-  border-radius: 14px; padding: 10px; margin: 10px 0 12px;
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  border-radius: 14px; padding: 8px; margin: 8px 0 10px;
 }
-#metronomSerit { position: static; }  /* yapışık kalırsa kaydırınca Ton ve Kapo düğmelerini örter */
+/* Çalarken tek satır; ton, kapo, metronom bir dokunuş geride. Panel açıkken
+   ekranın yarısını geçmez, kendi içinde kayar. */
+.ana-satir { display: flex; align-items: center; gap: 8px; }
+.ana-satir button { flex: 0 0 auto; }
+.ana-satir #hiz { flex: 1 1 60px; min-width: 60px; width: auto; min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--vurgu); }
+.ana-satir .etiket { white-space: nowrap; }
+.ana-satir .etiket:empty { display: none; }
+.ana-satir #hiz { max-width: 320px; }
+.ana-satir #ayarAc { margin-left: auto; }
+#ayarAc.acik { border-color: var(--vurgu); }
+.ayar-panel {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--cizgi);
+  max-height: 55vh; overflow-y: auto; animation: panelAc .16s ease-out;
+}
+.ayirac { flex-basis: 100%; height: 1px; background: var(--cizgi); }
+@keyframes panelAc { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ayar-panel { animation: none; } }
 
 /* Tanıtım yazısı .govde dışında durur: kenar boşluğu burada verilir.
    Şarkı açıkken ve kâğıda basarken görünmez: çalan kişinin önüne çıkmasın. */
 .anlatim { max-width: 900px; margin: 0 auto; padding: 8px 14px 32px; }
-.govde:has(#ekranSarki:not(.gizli)) ~ .anlatim .tanitim { display: none; }
-.baski .anlatim { display: none; }
-@media print { .anlatim { display: none; } }
+/* Yalnız liste ekranında. Şarkıda dururken süreye göre kaydırma bu yazının
+   boyunu da şarkıdan sayıyor, sözler erken bitiyordu. */
+.govde:has(#ekranListe.gizli) ~ .anlatim, .govde:has(#ekranListe.gizli) ~ .alt-kapi { display: none; }
+/* Kurulu uygulamada tanıtım yazısına gerek yok: yalnız şarkılar. */
+@media (display-mode: standalone) { .anlatim { display: none; } }
+.anlatim h2 { font-size: 18px; margin: 24px 0 6px; }
+.anlatim p { margin: 0 0 12px; font-size: 15px; color: #c3ccd9; }
+.anlatim .kucuk { font-size: 13px; color: var(--soluk); margin-top: 8px; }
+.alt-kapi { padding: 0 14px 28px; text-align: center; }
+.alt-kapi:empty { display: none; }
+.alt-kapi button { width: 100%; max-width: 340px; font-size: 15px !important; opacity: 1 !important; }
+.baski .anlatim, .baski .alt-kapi { display: none; }
+@media print { .anlatim, .alt-kapi { display: none; } }
 
 .kumanda .grup { display: flex; gap: 6px; align-items: center; }
 .kumanda .etiket { color: var(--soluk); font-size: 13px; }
 
 /* Ekranda hangi akorun gösterildiği HER ZAMAN yazar (K-22). */
 .yazim-serit {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   background: var(--kart-2); border: 1px solid var(--cizgi);
   border-left: 4px solid var(--akor);
   border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
@@ -164,6 +192,16 @@ textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Conso
 .surum-serit { margin: 8px 12px; line-height: 1.5; }
 .surum-serit button { min-height: 44px; margin-top: 6px; }
 
+.kart:active { border-color: var(--vurgu); }
+button { transition: background .12s, border-color .12s; touch-action: manipulation; }
+
+/* Telefonda şarkının adı üst çubukta zaten yazıyor; ikinci kez yer yemesin.
+   Kâğıtta (.baski) yine çıkar. */
+@media (max-width: 699px) {
+  body:not(.baski) .baslik-satiri h2 { display: none; }
+  .baslik-satiri .sanatci { font-size: 14px; }
+}
+
 .bilgi-serit { color: var(--soluk); font-size: 13px; margin-top: 20px;
                border-top: 1px solid var(--cizgi); padding-top: 10px; }
 
@@ -175,9 +213,17 @@ textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Conso
 .gizli { display: none !important; }
 
 /* --- etiket şeridi --- */
-.etiket-serit { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+/* Tek satır, yana kayar; kenara kadar uzanır ki devamı olduğu görülsün. */
+.etiket-serit {
+  display: flex; gap: 8px; margin: 0 -12px 12px; padding: 0 12px;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+/* Fareyle yana kaydırmak zor; geniş ekranda yer var, alt satıra iner. */
+@media (hover: hover) and (min-width: 900px) { .etiket-serit { flex-wrap: wrap; } }
+.etiket-serit:empty { display: none; }
+.etiket-serit::-webkit-scrollbar { display: none; }
 .etiket-serit button {
-  min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px;
+  flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px;
 }
 .etiket-serit button.secili { background: var(--vurgu); border-color: var(--vurgu);
   color: var(--vurgu-yazi); font-weight: 700; }

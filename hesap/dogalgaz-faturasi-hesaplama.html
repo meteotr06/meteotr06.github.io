@@ -64,7 +64,7 @@
 <meta property="og:image:alt" content="Doğalgaz Faturası Hesaplama — m³'ten kWh'a, Sayaçtan Faturaya" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/dogalgaz-faturasi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=109" />
+<link rel="stylesheet" href="stil.css?v=110" />
 </head>
 <body>
 
@@ -158,8 +158,8 @@
     </section>
 </main>
 
-<script src="hesap.js?v=109"></script>
-<script src="sayfa.js?v=109"></script>
+<script src="hesap.js?v=110"></script>
+<script src="sayfa.js?v=110"></script>
 <script>
 iskeletKur("dogalgaz-faturasi-hesaplama.html");
 gizlilikBaglantisi();
@@ -282,7 +282,7 @@ reklamAlani();
             try {
                 if (window.caches && caches.keys) {
                     caches.keys().then(function (a) {
-                        return Promise.all(a.map(function (k) { return caches["delete"](k); }));
+                        return Promise.all(a.filter(function (k) { return k.indexOf("hesap-") === 0; }).map(function (k) { return caches["delete"](k); }));
                     }).then(yenile, yenile);
                     return;
                 }

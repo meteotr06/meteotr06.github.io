@@ -79,7 +79,7 @@ const REHBERLER = [
 function rehberleriCiz(hedefId) {
     const k = document.getElementById(hedefId);
     if (!k || !REHBERLER.length) return;
-    k.innerHTML = `<h2 class="grup-baslik">Rehberler</h2>
+    k.innerHTML = `<h2 class="bolum-adi">Rehberler</h2>
         <div class="arac-izgara">${REHBERLER.map(r =>
             `<a class="arac-kart rehber-kart" href="${r.yol}">
                 <b>${r.ad}</b><span>${r.aciklama}</span></a>`).join("")}</div>`;
@@ -175,6 +175,12 @@ const DEGISIKLIKLER = [
            true olunca serit bu cagriyi kendisi ekliyor, iki kez cikiyordu. */
         ozet: "Dokuz araçta yanlış çıkan hesap düzeltildi.",
         hesapDuzeltmesi: true,
+        /* Tek satırlık not YALNIZ bu sayfalarda çıkar (bkz. yenilikSeridi). */
+        araclar: ["kredi-hesaplama.html", "ne-kadar-kredi-cekebilirim.html",
+                  "maas-zammi-hesaplama.html", "birikim-hesaplama.html",
+                  "trafik-cezasi-hesaplama.html", "gecikme-zammi-hesaplama.html",
+                  "yillik-izin-hesaplama.html", "fazla-mesai-hesaplama.html",
+                  "arac-satis-noter-hesaplama.html"],
         maddeler: [
             "<b>Kredi taksiti ve çekilebilecek kredi:</b> faizin üstüne eklenen " +
             "BSMV %5 değil <b>%15</b> alınıyor. Taksitler eskisinden yüksek, " +
@@ -605,52 +611,63 @@ function surumNo() {
     return m ? parseInt(m[1], 10) : null;
 }
 
-function yenilikSeridi() {
-    /* Damgaya BAKMIYORUZ. Kullanicinin en son gordugu kayittan yeni bir
-       kayit var mi? Damganin kac oldugu bu sorunun cevabini degistirmez. */
+/* TEK SATIR, YALNIZ İLGİLİ ARAÇTA (28.12.2026).
+   Eskiden dört satırlık kutu her sayfanın en üstünde çıkıyordu; ilk kez
+   gelen kişi, hiç yapmadığı bir hesabı "yeniden al" uyarısıyla
+   karşılanıyordu. Üç kural:
+     1. İlk kez gelene HİÇ gösterilmez; o günkü kayıtlar görülmüş sayılır.
+     2. Ana sayfada çıkmaz; yalnız kaydın `araclar` listesindeki sayfada.
+     3. Kapatınca yalnız o aracın notu kapanır, öbür aracınki durur. */
+function ilkGelisMi() {
+    try {
+        return localStorage.getItem(KAYIT) === null &&
+               localStorage.getItem("hesapGecmis") === null;
+    } catch (e) { return true; }
+}
+
+function yenilikSeridi(aktifYol, ilkGelis) {
+    const sonKayit = Math.max.apply(null, DEGISIKLIKLER.map(d => d.surum));
+    if (ilkGelis) {
+        /* `ayarYaz` DEĞİL: o, yazamayınca uyarı kutusu açar; kapalı depoda
+           her açılışta kutu çıkarırdı. */
+        try {
+            const a = ayarOku();
+            a.gorulenSurum = sonKayit;
+            localStorage.setItem(KAYIT, JSON.stringify(a));
+        } catch (e) { }
+        return;
+    }
     const ayar = ayarOku();
-    /* `Number(x) || 0` YAZILMAZ. Burada masum olurdu (kayit yoksa 0
-       dogru cevap) ama kalip, kullanici girdisinde hatayi gizleyen
-       kalibin ta kendisi -- "12,5" yazani sessizce 0 yapan sey. Sinama
-       kalibi dosya genelinde ariyor ve haklı: niyeti aciklamak, kalibi
-       masum bir yerde geri sokmaktan iyidir. */
+    /* `Number(x) || 0` YAZILMAZ: kullanıcı girdisinde hatayı gizleyen
+       kalıbın ta kendisi; sınama kalıbı dosya genelinde arıyor. */
     const gorulenHam = Number(ayar.gorulenSurum);
     const gorulen = Number.isFinite(gorulenHam) ? gorulenHam : 0;
-    const yeniler = DEGISIKLIKLER.filter(function (d) { return d.surum > gorulen; });
-    if (!yeniler.length) return;
-
-    /* En yenisi gosterilir; ama arada birden cok yayin kacirilmis
-       olabilir, o yuzden "hesap duzeltmesi" uyarisi HEPSINE bakar --
-       kullanici arada duzeltilmis bir hesaba bakmis olabilir. */
-    const kayit = yeniler.reduce(function (a, b) { return b.surum > a.surum ? b : a; });
-    const duzeltmeVar = yeniler.some(function (d) { return d.hesapDuzeltmesi; });
-    const surum = kayit.surum;
+    const aracta = (ayar.gorulenArac && Number(ayar.gorulenArac[aktifYol]));
+    const esik = Number.isFinite(aracta) ? Math.max(gorulen, aracta) : gorulen;
+    const kayit = DEGISIKLIKLER.find(d => d.hesapDuzeltmesi && d.surum > esik &&
+        Array.isArray(d.araclar) && d.araclar.indexOf(aktifYol) >= 0);
+    if (!kayit) return;
 
     const c = document.createElement("div");
-    c.className = "yenilik-serit";
+    c.className = "duzeltme-notu";
     c.setAttribute("role", "status");
-    c.innerHTML =
-        '<div class="ys-govde">' +
-        '<b>Bu araçlarda değişiklik yapıldı.</b> ' + kayit.ozet +
-        (duzeltmeVar
-            ? ' Daha önce hesap yaptıysanız <b>sonucunuzu yeniden alın</b>.'
-            : "") +
-        ' <a href="neler-degisti.html">Neler değişti?</a>' +
-        "</div>" +
-        '<button type="button" class="ys-kapat" aria-label="Kapat">✕</button>';
-    /* YUVAYA GİR: daha acil bir şerit duruyorsa bu ertelenir ve
-       `gorulenSurum` YAZILMAZ — bir sonraki açılışta yine çıkar. */
-    const yerlesti = seritYuvasiIste(duzeltmeVar ? "duzeltme" : "yenilik", function () {
-        document.body.insertBefore(c, document.body.firstChild);
+    c.innerHTML = '<span>Hesap düzeltildi, sonucu yenileyin.</span>' +
+        '<a href="neler-degisti.html">Ayrıntı</a>' +
+        '<button type="button" class="ys-kapat" aria-label="Notu kapat">✕</button>';
+    const yerlesti = seritYuvasiIste("duzeltme", function () {
+        const ana = document.querySelector("main");
+        if (!ana) return null;
+        ana.insertBefore(c, ana.querySelector(":scope > .arac-duzen") ||
+                            ana.querySelector(":scope > .kutu") || ana.firstChild);
         return c;
     });
     if (!yerlesti) return;
-
     c.querySelector(".ys-kapat").onclick = function () {
         const a = ayarOku();
-        a.gorulenSurum = surum;
+        a.gorulenArac = Object.assign({}, a.gorulenArac);
+        a.gorulenArac[aktifYol] = kayit.surum;
         ayarYaz(a);
-        seritYuvasiBirak(duzeltmeVar ? "duzeltme" : "yenilik");
+        seritYuvasiBirak("duzeltme");
     };
 }
 
@@ -708,7 +725,7 @@ function gorunumUygula(ayar) {
 
    ERTELEME KAYBETME DEĞİLDİR: ertelenen şerit hiç gösterilmediği
    için "görüldü" durumu da YAZILMAZ; bir sonraki açılışta çıkar.
-   (Yenilik şeridinde `gorulenSurum` yalnızca kapatma düğmesinde
+   (Düzeltme notunda `gorulenArac` yalnızca kapatma düğmesinde
    yazılıyor; gösterilmezse dokunulmuyor.)
 
    Canlılık uyarısı bu yönetime girmez: o satır içi çalışır ve ancak
@@ -787,15 +804,10 @@ function eskiSurumSeridi(calisan, yayinda) {
     const c = document.createElement("div");
     c.className = "yenilik-serit eski-surum-serit";
     c.setAttribute("role", "alert");
-    const geri = yayinda - calisan;
     c.innerHTML =
-        '<div class="ys-govde">' +
-        "<b>Elinizdeki sürüm eski.</b> " + geri + " güncelleme geride kaldınız " +
-        "(sizde " + calisan + ", yayında " + yayinda + "). Eski sürüm " +
-        "<b>eski oranlarla hesap yapıyor olabilir</b>. " +
-        '<a href="neler-degisti.html">Neler değişti?</a>' +
-        "</div>" +
-        '<button type="button" class="ys-tazele ikincil">Temizle ve güncelle</button>' +
+        '<div class="ys-govde"><b>Bu sayfa eski kalmış.</b> ' +
+        "Güncel oranlar için yenileyin.</div>" +
+        '<button type="button" class="ys-tazele ikincil">Yenile</button>' +
         '<button type="button" class="ys-kapat" aria-label="Kapat">✕</button>';
 
     const yerlesti = seritYuvasiIste("eskiSurum", function () {
@@ -811,7 +823,11 @@ function eskiSurumSeridi(calisan, yayinda) {
         try {
             if (window.caches && caches.keys) {
                 caches.keys().then(function (a) {
-                    return Promise.all(a.map(function (k) { return caches["delete"](k); }));
+                    /* YALNIZ KENDİ ÖNBELLEĞİMİZ: `caches` bütün kardeş
+                       uygulamalarla ortak; hepsini silmek onları
+                       internetsiz açılamaz yapardı. */
+                    return Promise.all(a.filter(function (k) { return k.indexOf("hesap-") === 0; })
+                        .map(function (k) { return caches["delete"](k); }));
                 }).then(yenile, yenile);
                 return;
             }
@@ -843,8 +859,22 @@ function surumDenetle() {
 
 // ---------- Üst bar ve alt bilgi ----------
 
+/* Simgeler çizim olarak: yazı tipine göre değişen, küçük kalan
+   işaretler yerine her cihazda aynı görünür. */
+const SIMGE_AYAR = '<svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>';
+const SIMGE_AY = '<svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
+const SIMGE_GUNES = '<svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400l1.400-1.400M17 7l1.400-1.400"/></svg>';
+
+/* "2026-12-25" -> "25.12.2026". Yalnız yıl ya da başka biçim gelirse
+   olduğu gibi yazılır. */
+function trTarih(t) {
+    const m = String(t).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? m[3] + "." + m[2] + "." + m[1] : String(t);
+}
+
 function iskeletKur(aktifYol) {
     window.hesapIskeleti = true;
+    const ilkGelis = ilkGelisMi();      /* geçmiş yazılmadan ÖNCE sorulur */
     const ayar = ayarOku();
     /* KULLANICI SEÇMEDİYSE İŞLETİM SİSTEMİNE UY.
        Ölçüldü (28.08.2026): telefon karanlık kipteyken sayfa bembeyaz
@@ -879,13 +909,13 @@ function iskeletKur(aktifYol) {
     ust.className = "ust";
     ust.innerHTML = `
         <div class="ust-sol">
-            <a href="index.html" class="marka">Hesap <span>Araçları</span></a>
+            <a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a>
         </div>
         <div class="ust-sag">
             <div id="gorunumKutu" class="gorunum-kutu">
                 <button id="gorunumBtn" class="ikincil" type="button"
                         aria-expanded="false" aria-controls="gorunumPanel"
-                        aria-label="Görünüm ayarları" title="Görünüm">&#9881;</button>
+                        aria-label="Görünüm ayarları" title="Görünüm">${SIMGE_AYAR}</button>
                 <div class="gorunum-ic" id="gorunumPanel" role="group"
                      aria-label="Görünüm ayarları" hidden>
                     <p class="gorunum-baslik" id="gorunumRenkBaslik">Renk</p>
@@ -907,7 +937,7 @@ function iskeletKur(aktifYol) {
                 </div>
             </div>
             <button id="temaBtn" class="ikincil" type="button"
-                    aria-label="Açık veya koyu temaya geç" title="Açık / koyu tema">${koyuMu ? "◑" : "◐"}</button>
+                    aria-label="Açık veya koyu temaya geç" title="Açık / koyu tema">${koyuMu ? SIMGE_GUNES : SIMGE_AY}</button>
         </div>`;
     document.body.insertBefore(ust, atla.nextSibling);
 
@@ -923,7 +953,14 @@ function iskeletKur(aktifYol) {
     gez.innerHTML = gosterilecek.map(a =>
         `<a href="${a.yol}" class="${a.yol === aktifYol ? "aktif" : ""}"${a.yol === aktifYol ? ' aria-current="page"' : ""}>${a.ad}</a>`).join("") +
         `<a href="index.html" class="tum-araclar">Tüm araçlar (${ARACLAR.length})</a>`;
-    document.body.insertBefore(gez, ust.nextSibling);
+    /* Ana sayfanın kendisi zaten araç listesi: aynı beş bağlantıyı üstte bir
+       daha göstermek ilk ekrandan yer yiyordu. */
+    if (aktifYol !== "index.html") {
+        document.body.insertBefore(gez, ust.nextSibling);
+        /* Açık olan araç dar ekranda sağda gizli kalmasın. */
+        const etkin = gez.querySelector(".aktif");
+        if (etkin) gez.scrollLeft = etkin.offsetLeft - (gez.clientWidth - etkin.offsetWidth) / 2;
+    }
 
     // Ana içerik işareti ve canlı sonuç bildirimi (ekran okuyucular için)
     const anaAlan = document.querySelector("main");
@@ -943,7 +980,7 @@ function iskeletKur(aktifYol) {
         ${para(PARAMETRE.asgariBrut)} · SGK tavanı ${para(PARAMETRE.sgkTavan)} ·
         damga vergisi binde ${sayi(PARAMETRE.damgaOran * 1000, 2)} ·
         gelir vergisi ilk dilim ${para(PARAMETRE.vergiDilimleri[0][0], 0)} (%15).
-        Son güncelleme: ${PARAMETRE.guncelleme}.</p>
+        Son güncelleme: ${trTarih(PARAMETRE.guncelleme)}.</p>
         <p class="kucuk surum-satiri">Sürüm <b>${surumNo() === null ? "—" : surumNo()}</b></p>`;
     document.body.appendChild(alt);
 
@@ -957,7 +994,7 @@ function iskeletKur(aktifYol) {
         a.tema = suAnKoyu ? "acik" : "koyu";
         if (a.tema === "koyu") document.documentElement.dataset.tema = "koyu";
         else delete document.documentElement.dataset.tema;
-        document.getElementById("temaBtn").textContent = a.tema === "koyu" ? "◑" : "◐";
+        document.getElementById("temaBtn").innerHTML = a.tema === "koyu" ? SIMGE_GUNES : SIMGE_AY;
         try {
             const tc = document.querySelector('meta[name="theme-color"]');
             if (tc) tc.setAttribute("content", a.tema === "koyu" ? "#0c0e13" : "#ffffff");
@@ -1047,7 +1084,7 @@ function iskeletKur(aktifYol) {
     try { surumDenetle(); } catch (e) { }
     cevrimdisiUyari(aktifYol);
     gecmiseEkle(aktifYol);
-    try { yenilikSeridi(); } catch (e) { }
+    try { yenilikSeridi(aktifYol, ilkGelis); } catch (e) { }
     yapiskanSonuc();
 }
 
@@ -1329,7 +1366,7 @@ function dokumKur(baslik) {
         html: function () {
             if (!this.adimlar.length) return "";
             return `<details class="kutu katlanir dokum">
-                <summary><span>${this.baslik}</span><span class="ipuc">bu sayı nereden geldi?</span></summary>
+                <summary><span>${this.baslik}</span><span class="ipuc">adım adım</span></summary>
                 <div class="katlanir-ic">
                     <p class="kucuk" style="margin-top:0">Her satır tek bir işlemi gösterir;
                     hesap makinesiyle kontrol edebilirsiniz.</p>
@@ -1922,256 +1959,69 @@ function gizlilikBaglantisi() {
         Bu sitede Google AdSense reklamları gösterilir.`;
     alt.appendChild(p);
     digerUygulamalar();
-    kurulumDugmesi();
+    kurulumKapisi();
 }
 
 // ================= UYGULAMA OLARAK KURULUM =================
-// Site tarayıcıdan da çalışır; isteyen telefonuna/bilgisayarına kurup
-// simgesinden açabilir. Çevrimdışıyken de son açtığı sayfalar gelir.
-
-let kurulumOlayi = null;
-
-// Tarayıcı "bu site kurulabilir" dediğinde kendi düğmemizi gösterebilmek için
-// olayı yakalayıp saklıyoruz.
-window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    kurulumOlayi = e;
-    const b = document.getElementById("kurBtn");
-    if (b) b.hidden = false;
-});
-
-window.addEventListener("appinstalled", () => {
-    kurulumOlayi = null;
-    const b = document.getElementById("kurBtn");
-    if (b) b.hidden = true;
-    /* "hesapKurulu" ARTIK YAZILMIYOR (01.09.2026).
-       Okuyan taraf kaldirildi; yazan tarafi birakmak, kimsenin
-       okumadigi bir kayit uretmek olurdu. Kurulu olup olmadigi
-       artik tarayiciya soruluyor (getInstalledRelatedApps), cunku
-       diske yazilan cevap uygulamadan UZUN YASIYORDU. */
-});
-
-/* KULLANICI BU SAYFADA BIR SEY YAPTI MI?
-   Iki isaret denendi, ikisi de yanlis cikti:
-   1. `hesapCalisti` -- "isle() firlatmadi mi" demek. Girdisiz sayfada da
-      dogru; yarim yukleme denetimi icin dogru isaret ama bu soru icin degil.
-   2. "Ekranda sonuc var mi" -- bu da yetmedi. Olculdu (28.08.2026): arac
-      sayfalari ON DEGERLE aciliyor ve daha ilk anda sonuc gosteriyor.
-        net-maas   girdi 75000       -> 58.080,27 TL
-        kredi      girdi 100000      -> 6.523,81 TL
-        tarih      girdi 1990-05-15  -> 13.252 gun
-      Yani "sonuc var" sayfanin acildigi anda da dogru.
-   Geriye iki durust yol kaliyor:
-   a) kullanicinin KENDI dokunusu (yazdi, sectikleri degisti);
-   b) baglantinin KENDI degerlerini tasimasi -- paylasilan bir hesabi
-      acan kisi de sonucu gormustur, sayfanin on degerini degil.
-   (b) olmasa, uygulamayi hep paylasilan baglantidan kullanan birine
-   davet hic gosterilmezdi. */
-let kullaniciDokundu = false;
-
-/* Adres kendi girdi degerlerini tasiyor mu? `?taze=`, `?t=` gibi
-   olcum/onbellek parametreleri sayilmaz: yalniz sayfada GERCEKTEN
-   var olan bir girdi adiyla eslesen parametre. */
-function baglantiDegerTasiyorMu() {
-    try {
-        const p = baglantiParametreleri();
-        let varMi = false;
-        p.forEach(function (_, ad) {
-            const el = document.getElementById(ad);
-            if (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) varMi = true;
-        });
-        return varMi;
-    } catch (e) { return false; }
+/* ORTAK PARÇA KULLANILIYOR (28.12.2026): kurulum.js, `kendiliginden:false`.
+   Kurulum şeridi kendiliğinden ÇIKMAZ; alt bilgide tek düğme durur.
+   Dokununca tarayıcının kurulum penceresi, o yoksa kısa tarif açılır.
+   Kurulu uygulamada düğme hiç eklenmez. Cevap diske yazılmaz: uygulamayı
+   silen kişi yeniden kurabilsin. */
+function sayfaDamgasi() {
+    /* Damga KENDİ adresinden türetilir; elle yazılsa biri geride kalırdı. */
+    const kendi = document.querySelector('script[src*="sayfa.js"]');
+    const s = kendi ? (kendi.getAttribute("src") || "") : "";
+    const i = s.indexOf("?");
+    return i >= 0 ? s.slice(i) : "";
 }
 
-/* Kullanici "simdi degil" dediyse bir daha sorulmaz. */
-const KURULUM_KAPATILDI = "hesapKurulumKapatildi";
-function kurulumKapatildiMi() {
-    /* "SIMDI DEGIL" SONSUZ DEGIL -- 7 GUN.
-
-       Eskiden "1" yaziliyordu ve bir daha hic sorulmuyordu. Bir kez
-       "simdi degil" demek, "asla" demek degildir. Ayni sinif: kaydin
-       anlattigi seyden uzun yasamasi. */
-    try {
-        var t = parseInt(localStorage.getItem(KURULUM_KAPATILDI), 10);
-        if (!t) return false;
-        return (Date.now() - t) < 7 * 86400000;
-    } catch (e) { return false; }
-}
-
-function uygulamaKurulu() {
-    if (window.matchMedia("(display-mode: standalone)").matches) return true;
-    if (window.navigator.standalone) return true;   // iOS
-    /* DISKTEKI "hesapKurulu" BAYRAGI KALDIRILDI (01.09.2026).
-
-       O bayrak, anlattigi seyden UZUN YASIYORDU: kullanici uygulamayi
-       kurunca "1" yaziliyor, sonra uygulamayi SILSE BILE kayit duruyor
-       ve davet BIR DAHA CIKMIYORDU. Kullanici bunu 5 numarali uygulamada
-       bizzat bildirdi: "indirdigim seyi sildim, tekrar indiremedim".
-
-       Dogrusu tarayiciya SORMAKTIR (getInstalledRelatedApps) ve cevabi
-       SAKLAMAMAKTIR. Ortak modul (kurulum.js) bunu yapiyor. */
-    return false;
-}
-
-// Alt bilgiye "Uygulama olarak kur" düğmesi ekler.
-// Kurulamayan tarayıcıda (iOS Safari) düğme yerine nasıl yapılacağını anlatır.
-/* ISRARSIZ OLMAK OLCULEBILIR BIR SEYDIR (K-51).
-   Serit uc kosulda HIC cikmaz: uygulama zaten kuruluysa, kullanici bir
-   kez kapattiysa, ya da bu sayfada henuz bir is bitmediyse.
-
-   ZAMANLAMA: bir arac sayfasinda serit, kullanici SONUCU GORMEDEN
-   gosterilmiyor. "Kurmak ister misin?" sorusu, faydayi gormeden
-   sorulunca reklamdir; gordukten sonra sorulunca tekliftir.
-
-   ISARET SECIMI icin yukaridaki `kullaniciDokundu` notuna bakin: iki
-   makul gorunen isaret olculdukten sonra elendi. */
-/* ZATEN KURULU MU? -- TARAYICIYA SOR, CEVABI SAKLAMA.
-
-   `uygulamaKurulu()` yalnizca "su an uygulama penceresinde miyim"
-   sorusunu cevaplar. O olcut uygulamanin KENDI PENCERESINDE dogru;
-   kullanici ayni siteyi TARAYICIDA acinca kurulu olsa bile false doner
-   ve davet yine cikar.
-
-   Bu islev eksigi kapatiyor. `getInstalledRelatedApps` yalnizca
-   manifest `related_applications` ile kendini bildiren uygulamalarda
-   cevap verir; bu projede o alan var.
-
-   CEVAP DISKE YAZILMAZ. Yazsaydik kullanici uygulamayi silince kayit
-   kalir ve davet bir daha cikmazdi -- kaldirdigimiz "hesapKurulu"
-   bayraginin yaptigi tam buydu. */
-function kuruluMuSor() {
-    if (uygulamaKurulu()) return Promise.resolve(true);
-    if (!navigator.getInstalledRelatedApps) return Promise.resolve(false);
-    try {
-        return navigator.getInstalledRelatedApps()
-            .then((l) => (l || []).some((u) => u.platform === "webapp"))
-            .catch(() => false);          /* bilemiyorsak GOSTER */
-    } catch (e) { return Promise.resolve(false); }
-}
-
-function kurulumDugmesi() {
+function kurulumKapisi() {
     const alt = document.querySelector("footer");
-    if (!alt || alt.querySelector(".kurulum-serit")) return;
-    if (uygulamaKurulu() || kurulumKapatildiMi()) return;
-
-    /* Asenkron denetim: kurulu cikarsa hicbir sey gosterme.
-       Bunu YAZMADAN once yorumda "tarayiciya sormak lazim" diye
-       yazmistim ama kodu koymamistim -- yorum kurali soyluyor, kod
-       uygulamiyordu (K-66). Kendi adini koydugum sinifa dustum. */
-    kuruluMuSor().then((kurulu) => { if (!kurulu) kurulumSeridiCiz(alt); });
-}
-
-/* CEVRIMDISI VAADI -- KOSULU SOYLENIYOR (06.09.2026, olculdu)
-
-   Eski metin "internet olmadan da calisir" diyordu, KOSULSUZ.
-   Olculen gercek durum:
-     - sw.js CEKIRDEK on-onbellek listesinde 9 girdi var (ana sayfa +
-       varliklar). 59 arac sayfasinin HICBIRI listede degil.
-     - sw.js:154 sayfalari CALISMA ANINDA onbellege aliyor
-       (k.put(sayfaAnahtari, kopya)) -- yani DAHA ONCE ACILMIS araclar
-       internetsiz gercekten calisiyor.
-   Yani vaat yalan degildi, KOSULSUZ yazilmisti. Bosluk su: yeni kurulum
-   + hic arac acmadan cevrimdisi = yalniz ana sayfa acilir. Metin artik
-   kosulu soyluyor. (Ilk teshis bunu "59 sayfa cevrimdisi CALISMIYOR"
-   diye abartmisti; calisma ani onbellegi gozden kacmisti.)
-
-   ACIK SECENEK, sahibi karar versin: butun arac sayfalarini kurulumda
-   on onbellege almak. Olculdu -- 86 HTML toplam 1,7 MB ham / ~313 KB
-   gzip; yayina cikan arac sayfalari bunun altinda (test-*.html ve
-   sinama.html yayina cikmaz, K-48). TUZAK: cache.addAll TEK bir adres
-   404 verirse HEPSINI reddeder ve servis iscisi hic kurulmaz -- ayri
-   ayri cache.add + catch ile, kurulumu BLOKLAMADAN yapilmali.
-   sw.js'e bu gece DOKUNULMADI: o dosyada baska bir oturumun commit
-   edilmemis isi duruyor (K-27).
-
-   KENDI HATAM, kayda geciyor: bu aciklamayi ilk yazisimda serit
-   HTML'inin ICINE koydum ve icinde ters tirnak vardi -- sablon dizesi
-   orada kapandi, sayfa.js komple coktu (iskeletKur is not defined).
-   Sinamalar degil, TARAYICIDA OLCUM yakaladi (K-88). */
-function kurulumSeridiCiz(alt) {
-
-    /* Arac sayfasiysa sonucu bekle. Rehber/dizin sayfalarinda bekleyecek
-       bir "is" yok, dogrudan gosteriliyor. */
-    if (document.getElementById("ozet") && !kullaniciDokundu && !baglantiDegerTasiyorMu()) {
-        /* Ilk gercek dokunusta bir kez daha denenir. `once: true` ile
-           dinleyiciler kendiliginden kalkiyor; sayfada iz birakmiyor. */
-        const isaretle = function () {
-            if (kullaniciDokundu) return;
-            kullaniciDokundu = true;
-            setTimeout(kurulumDugmesi, 600);   /* sonuc yazilsin, sonra teklif */
-        };
-        document.querySelectorAll("main input, main select, main textarea")
-            .forEach(function (el) {
-                el.addEventListener("input", isaretle, { once: true });
-                el.addEventListener("change", isaretle, { once: true });
+    if (!alt || alt.querySelector("[data-kurulum-yeri]")) return;
+    if (!document.querySelector('link[rel="manifest"]')) return;
+    const yer = document.createElement("div");
+    yer.setAttribute("data-kurulum-yeri", "");
+    alt.insertBefore(yer, alt.firstChild);
+    const kur = () => {
+        try {
+            new Kurulum({
+                anahtar: "hesap-kurulum-ertelendi",
+                kendiliginden: false,
+                kapiMetni: "Ana ekrana ekle",
+                baslik: "Ana ekrana ekleyin",
+                metin: "Simgeden tek dokunuşla açılır, internetsiz de çalışır."
             });
-        return;
-    }
-
-    const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const s = document.createElement("div");
-    s.className = "kurulum-serit";
-    s.innerHTML = `
-        <span class="kurulum-yazi"><b>Telefonunuza kurun.</b>
-        Simgeden tek dokunuşla açılır; açtığınız araçlar sonradan
-        internetsiz de çalışır.</span>
-
-        <button type="button" id="kurBtn" class="ikincil" hidden>Uygulama olarak kur</button>
-        <button type="button" id="kurNasil" class="ikincil">Nasıl kurulur?</button>
-        <button type="button" id="kurKapat" class="ikincil"
-                aria-label="Kurulum önerisini kapat">Şimdi değil</button>`;
-    alt.insertBefore(s, alt.firstChild);
-
-    document.getElementById("kurBtn").addEventListener("click", async () => {
-        if (!kurulumOlayi) return;
-        kurulumOlayi.prompt();
-        const sonuc = await kurulumOlayi.userChoice;
-        /* KURULUM DISKE HICBIR SEY YAZMAZ.
-
-           Eskiden burada "hesapKurulu = 1" yaziliyordu. Kullanici
-           uygulamayi SILSE BILE o kayit kaliyor ve davet bir daha
-           cikmiyordu. Kullanici bunu 5 numarali uygulamada bizzat
-           bildirdi: "indirdigim seyi sildim, tekrar indiremedim".
-
-           Kurulu olup olmadigi artik SORULUYOR, saklanmiyor. */
-        kurulumOlayi = null;
-        document.getElementById("kurBtn").hidden = true;
-    });
-
-    /* KAPATAN BIR DAHA GORMEZ. Onceki halde kapatma yolu HIC YOKTU:
-       ilgilenmeyen kullaniciya her sayfada ayni sey gosteriliyordu. */
-    document.getElementById("kurKapat").addEventListener("click", () => {
-        try { localStorage.setItem(KURULUM_KAPATILDI, String(Date.now())); } catch (e) { }
-        s.remove();
-    });
-
-    document.getElementById("kurNasil").addEventListener("click", () => {
-        const yardim = document.getElementById("kurulumYardim");
-        if (yardim) { yardim.hidden = !yardim.hidden; return; }
-        const y = document.createElement("div");
-        y.id = "kurulumYardim";
-        y.className = "kurulum-yardim";
-        y.innerHTML = iOS ? `
-            <p><b>iPhone / iPad (Safari)</b></p>
-            <ol>
-                <li>Alttaki <b>Paylaş</b> düğmesine dokunun (kutudan çıkan ok).</li>
-                <li>Listeyi kaydırıp <b>Ana Ekrana Ekle</b>'yi seçin.</li>
-                <li><b>Ekle</b>'ye dokunun. Simge ana ekranınıza gelir.</li>
-            </ol>` : `
-            <p><b>Android (Chrome)</b></p>
-            <ol>
-                <li>Sağ üstteki <b>⋮</b> menüsüne dokunun.</li>
-                <li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seçin.</li>
-            </ol>
-            <p><b>Bilgisayar (Chrome / Edge)</b></p>
-            <ol>
-                <li>Adres çubuğunun sağındaki <b>kurulum simgesine</b> tıklayın.</li>
-                <li>Ya da menüden <b>Uygulamayı yükle</b>'yi seçin.</li>
-            </ol>`;
-        document.querySelector(".kurulum-serit").appendChild(y);
-    });
+        } catch (e) { }
+    };
+    if (window.Kurulum) { kur(); return; }
+    const betik = document.createElement("script");
+    betik.src = "kurulum.js" + sayfaDamgasi();
+    betik.onload = kur;
+    document.head.appendChild(betik);
 }
+
+/* KURULU UYGULAMADA BÜTÜN ARAÇLAR İNTERNETSİZ AÇILIR.
+   Eskiden yalnız DAHA ÖNCE açılmış araçlar çalışıyordu: uygulamayı kurup
+   yolda ilk kez "Kredi" açan kişi araç listesine düşüyordu. Sayfalar
+   (toplam ~1,7 MB, sıkışmış ~300 KB) yalnız KURAN kişide, sayfa boştayken
+   bir kez indirilir; tarayıcıdan bakıp geçen ziyaretçiye yük olmaz. */
+function butunAraclariSakla() {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.ready.then(k => {
+        if (k.active) k.active.postMessage({
+            tur: "sayfalariSakla",
+            sayfalar: ARACLAR.concat(REHBERLER).map(a => a.yol)
+                .concat(["neler-degisti.html", "gizlilik.html", "aktarim.html"])
+        });
+    }).catch(() => { });
+}
+window.addEventListener("appinstalled", butunAraclariSakla);
+window.addEventListener("load", () => {
+    const kurulu = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if (kurulu) setTimeout(butunAraclariSakla, 3000);
+});
 
 // Çevrimdışı katmanını kaydet. Hata olursa site normal çalışmaya devam eder.
 function cevrimdisiKur() {
@@ -2199,21 +2049,14 @@ function cevrimdisiKur() {
 // var ve her birine etiket eklemek 60 yerde tutulan bir deger demek.
 // `sayfa.js` zaten hepsinde yuklu.
 function teslimatKur() {
-    if (window.Guncelle) { try { new Guncelle(); } catch (e) { } return; }
-    // DAMGA KENDI ADRESINDEN TURETILIYOR. Elle yazsaydim, damga
-    // yukseldiginde biri guncellenip oteki geride kalirdi -- ve
-    // duzeltmenin kullaniciya ulasmamasinin sebebi, tam da teslimati
-    // saglamak icin yazilmis bu kod olurdu.
-    let damga = "";
-    const kendi = document.querySelector('script[src*="sayfa.js"]');
-    if (kendi) {
-        const s = kendi.getAttribute("src") || "";
-        const i = s.indexOf("?");
-        if (i >= 0) damga = s.slice(i);
-    }
+    /* `sessiz`: yalnız sorar. Sayfalar ağdan geldiği için ekrandaki sayfa
+       çoğunlukla zaten yenidir; gerçekten eski kalan sekmeyi `surumDenetle`
+       tek satırla söylüyor. İki ayrı "yeni sürüm" kutusu çıkmaz. */
+    const kur = () => { try { new Guncelle({ sessiz: true }); } catch (e) { } };
+    if (window.Guncelle) { kur(); return; }
     const betik = document.createElement("script");
-    betik.src = "guncelle.js" + damga;
-    betik.onload = () => { try { new Guncelle(); } catch (e) { } };
+    betik.src = "guncelle.js" + sayfaDamgasi();
+    betik.onload = kur;
     betik.onerror = () => { };   // modul gelmezse uygulama normal calisir
     document.head.appendChild(betik);
 }
@@ -2250,10 +2093,9 @@ function cevrimdisiUyari(aktifYol) {
     };
 
     if (!navigator.onLine && yanlisSayfa) {
-        goster('<b>İnternet yok.</b> Aradığınız sayfa daha önce açılmadığı için kaydedilmemiş — ' +
-               'bunun yerine araç listesi gösteriliyor. Daha önce açtığınız araçlar çevrimdışı da çalışır.', true);
+        goster('<b>İnternet yok.</b> Bu sayfa kayıtlı değil, araç listesi açıldı.', true);
     } else if (!navigator.onLine) {
-        goster('<b>İnternet yok.</b> Bu araç çevrimdışı çalışmaya devam ediyor.', true);
+        goster('<b>İnternet yok.</b> Hesap çalışmaya devam ediyor.', true);
     }
 
     window.addEventListener("offline", () => goster('<b>İnternet kesildi.</b> Bu sayfa çalışmaya devam ediyor.', true));

@@ -96,23 +96,15 @@ function eskiSurumBak() {
     'kontrol et, o sekmeyi kapat ya da yenile.', 'Tamam', function (e) { e.classList.add('gizli'); });
 }
 
-/* Yeni surum sayfayi devralinca acik sekme SOYLER, kendiliginden yenilemez:
-   yarim yazilmis sarki silinmesin. Ilk kurulumda (onceden denetleyici yokken)
-   cikmaz. Uzun acik kalan sekme icin one gelince yarim saatte bir sorulur. */
-var swVardi = false;
-var swKaydi = null;
-var swSonBakis = Date.now();
-
-function yeniSurumBildir() {
-  seritGoster('yeniSurumSerit', 'Repertuarın yeni sürümü hazır. Yarım kalan yazın varsa önce kaydet.',
-    'Sayfayı yenile', function () { location.reload(); });
-}
-
-function swYokla() {
-  if (!swKaydi || Date.now() - swSonBakis < 30 * 60 * 1000) return;
-  swSonBakis = Date.now();
-  swKaydi.update().catch(function () { /* internet yok: sonra yine bakilir */ });
-}
+/* YENI SURUM (28.12.2026, kok neden olculdu)
+   Eski kod "acilista denetleyici var miydi" diye soruyordu. Ana sayfanin
+   (portal) servis calisani butun siteyi kapsar: portaldan gelen kisi
+   Repertuar'i ILK kez actiginda sayfanin denetleyicisi ZATEN VARDI, ama
+   bizimki degildi. Bizimki devralinca bu bir guncelleme sanildi ve ilk
+   acilista "yeni surum hazir" kutusu cikti. Ayirt edici: gercek
+   guncellemede calisanin ADRESI ayni kalir, devirde degisir. Ortak
+   guncelle.js bunu yapiyor; `sakin` oldugu icin kutu acilmaz, listenin
+   altinda tek dugme belirir. Kendiliginden yenilemez. */
 
 /* ---------- baska sekme yazdi ----------
    Yalniz OKUR: diske yazmaz, ornek ekmez (iki sekme birbirine yaziyla cevap
@@ -150,11 +142,13 @@ function etiketSeridiCiz() {
   seciliEtiketler = seciliEtiketler.filter(function (e) { return hepsi.indexOf(e) !== -1; });
   var kutu = $('etiketler');
   if (hepsi.length === 0) { kutu.innerHTML = ''; return; }
+  var kayma = kutu.scrollLeft;      // dokununca serit basa ziplamasin
 
   kutu.innerHTML = hepsi.map(function (e) {
-    var s = seciliEtiketler.indexOf(e) !== -1 ? ' class="secili"' : '';
+    var s = seciliEtiketler.indexOf(e) !== -1 ? ' class="secili" aria-pressed="true"' : ' aria-pressed="false"';
     return '<button' + s + ' data-etiket="' + kacir(e) + '">' + kacir(e) + '</button>';
   }).join('');
+  kutu.scrollLeft = kayma;
 
   Array.prototype.forEach.call(kutu.querySelectorAll('button'), function (b) {
     b.addEventListener('click', function () {
@@ -356,7 +350,8 @@ function sarkiCiz() {
                  (sec.kaynak === 'ton' ? (sec.hedefTon + ' tonuna g\u00f6re') : secili.calgi) + ')');
     }
   }
-  serit.push('· kayıtlı hâli: <b>' + secili.yazim + '</b>');
+  /* Yalniz FARKLIYSA: ayni bilgiyi iki kez yazmak seridi iki satira tasiyordu. */
+  if (secili.yazim !== istenenYazim) serit.push('· kayıtlı hâli: <b>' + secili.yazim + '</b>');
   $('yazimSerit').innerHTML = serit.join(' ');
 
   /* Kullanici tanimlari, UYARI KUTUSU CIZILMEDEN ONCE denetlenmeli.
@@ -631,6 +626,8 @@ function metronomCiz() {
   $('mBpm').textContent = metronomBpm + ' BPM';
   $('mCal').className = METRONOM.calisiyorMu() ? 'secili' : '';
   $('mCal').textContent = METRONOM.calisiyorMu() ? '■ Metronom' : '♪ Metronom';
+  // Panel kapaliyken de metronomun calistigi belli olsun.
+  $('ayarAc').textContent = METRONOM.calisiyorMu() ? '♪ Ayarlar' : 'Ayarlar';
 }
 
 function metronomAyarla() {
@@ -655,7 +652,7 @@ function setleriCiz() {
       ' set okunamadı — silinmedi</h3></div>');
   }
   if (setler.length === 0) {
-    p.push('<div class="bos-durum">Henüz set yok. Yukarıdan bir ad yazıp “+ Set” de.</div>');
+    p.push('<div class="bos-durum">Set, sahnede çalacağın şarkıların sırasıdır.<br>Yukarıya bir ad yaz, sonra “+ Set” düğmesine dokun.</div>');
   } else {
     setler.forEach(function (st) {
       var eksik = st.sarkiIdleri.filter(function (i) { return !sarkiBul(i); }).length;
@@ -928,7 +925,7 @@ function uyanikTut(istensin) {
 
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'visible' && suankiEkran === 'sarki') uyanikTut(true);
-  if (document.visibilityState === 'visible') { disTazele(); swYokla(); }
+  if (document.visibilityState === 'visible') disTazele();
 });
 
 /* Baska sekme yazinca storage olayi gelir. Dondurulan ya da geri tusuyla
@@ -972,6 +969,12 @@ function yaziBoyuOku() {
 }
 var yaziBoyu = yaziBoyuOku();
 
+function ayarPaneli(acik) {
+  $('ayarPanel').classList.toggle('gizli', !acik);
+  $('ayarAc').setAttribute('aria-expanded', String(acik));
+  $('ayarAc').classList.toggle('acik', acik);
+}
+
 /* ---------- bağlama ---------- */
 
 function baglantilariKur() {
@@ -979,6 +982,11 @@ function baglantilariKur() {
   $('geri').addEventListener('click', function () { ekranGoster('liste'); });
   $('duzenle').addEventListener('click', function () { duzenAc(secili); });
   $('yeni').addEventListener('click', function () { duzenAc(yeniSarki()); });
+
+  $('ayarAc').addEventListener('click', function () { ayarPaneli($('ayarPanel').classList.contains('gizli')); });
+  /* Genis ekranda yer var: ayarlar acik gelir. Telefonda kapali: sozler ilk
+     ekranda dursun, ayar bir dokunus geride. */
+  ayarPaneli(window.innerWidth >= 900);
 
   $('tonAsagi').addEventListener('click', function () { adim--; sarkiCiz(); });
   $('tonYukari').addEventListener('click', function () { adim++; sarkiCiz(); });
@@ -1002,7 +1010,7 @@ function baglantilariKur() {
 
   $('yedek').addEventListener('click', function () {
     $('yRapor').innerHTML = ''; $('yMetin').value = '';
-    $('ustBaslik').textContent = 'Yedek / aktarım';
+    $('ustBaslik').textContent = 'Yedekle ve aktar';
     ekranGoster('yedek');
   });
   $('yKapat').addEventListener('click', function () { ekranGoster('liste'); });
@@ -1085,11 +1093,19 @@ depoUyarisiCiz();
 ekranGoster('liste');
 
 if ('serviceWorker' in navigator) {
-  swVardi = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (swVardi) yeniSurumBildir();
-    swVardi = true;
-  });
-  navigator.serviceWorker.register('sw.js').then(function (k) { swKaydi = k || null; })
+  // Dinleyici kayittan ONCE kurulur, yoksa devralma ani kacar.
+  try { new Guncelle({ sakin: true }); } catch (h) { /* parca gelmediyse uygulama yine calisir */ }
+  navigator.serviceWorker.register('sw.js')
     .catch(function () { /* çevrimdışı olmaz, uygulama yine çalışır */ });
 }
+
+/* Kurulum seridi kendiliginden CIKMAZ; listenin altinda tek dugme durur. */
+try {
+  new Kurulum({
+    anahtar: 'repertuar-kurulum-ertelendi',
+    kendiliginden: false,
+    kapiMetni: 'Ana ekrana ekle',
+    baslik: 'Ana ekranına ekle',
+    metin: 'Simgeden tek dokunuşla açılır, sahnede internetsiz de çalışır.'
+  });
+} catch (h) { /* parca gelmediyse uygulama yine calisir */ }
