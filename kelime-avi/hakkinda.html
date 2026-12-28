@@ -91,5 +91,5 @@ $("kYuk").onclick=()=>{const y=kCoz($("kYaz").value),o=kOku();if(!y){S("Bu kayı
  if(o&&em!==y.h){em=y.h;$("kYuk").textContent="Evet, geri yükle";S(`Yüklenecek kayıt: ${y.k.tur}. mektup. Şimdiki kaydın: ${o.k.tur}. mektup. Yerine bu geçsin mi?`);return}
  try{if(o)localStorage.setItem("kelimeAvi4-onceki",o.h);localStorage.setItem("kelimeAvi4",y.h);if(localStorage.getItem("kelimeAvi4")!==y.h)throw 0;localStorage.setItem("kelimeAviYenile",String(Date.now()));S(`Kaydın geri geldi: ${y.k.tur}. mektup. Oyuna dönebilirsin.`);em=null;$("kYuk").textContent="Geri yükle"}catch(e){try{o?localStorage.setItem("kelimeAvi4",o.h):localStorage.removeItem("kelimeAvi4")}catch(_){}S("Yüklenemedi. Şimdiki kaydın duruyor.")}}}
 
-fetch("surum-notu.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():0).then(n=>{if(n&&n.no==="7"&&n.tarih)document.getElementById("sTarih").textContent=", "+n.tarih}).catch(()=>{});
+fetch("surum-notu.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():0).then(n=>{if(n&&n.no==="8"&&n.tarih)document.getElementById("sTarih").textContent=", "+n.tarih}).catch(()=>{});
 </script></body></html>
