@@ -11,7 +11,7 @@
    onbellek silinmez, yeni dosyalar hic indirilmez.)
    Yoksa telefona kurmus kullanicilar eski surumu gormeye devam eder
    (onbellekten servis edilir). Numara degisince eski onbellek silinir. */
-const ONBELLEK = "hava-durumu-20261227-192706";
+const ONBELLEK = "hava-durumu-20261228-214500";
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -37,7 +37,9 @@ const ONBELLEK = "hava-durumu-20261227-192706";
    hicbir seyi silmez olurdu -- eski onbellekler birikirdi. */
 const ONEK = ONBELLEK.replace(/\d{8}-\d+$/, '');
 const DOSYALAR = [
+  "./",
   "index.html",
+  "gizlilik.html",
   "yerler.js",
   "kurulum.js",
   "guncelle.js",
