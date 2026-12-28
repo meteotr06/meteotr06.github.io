@@ -173,9 +173,9 @@ export function kisiBul(ad, K, tur = 'ara') {
 }
 const sec = (L) => L[Math.floor(Math.random() * L.length)], buyuk = (a) => a.replace(/(^|\s)(\S)/g, (_, b, h) => b + h.toLocaleUpperCase('tr'));
 
-let bekle = null, sonSoz = "", sonAndroid = true;
-export const sifirla = () => { bekle = null; sonSoz = ''; };
-const ARAC = { rakam, yaz, saatYaz, eylem, rasgele, buyuk: (a) => buyuk(a), gunBul: (s) => gunBul(s), saatBul: (s) => saatBul(s), bekle: (b) => { bekle = b; }, son: () => sonSoz, saatParca: (s) => saatParca(s), coz: (s) => coz(s, sonAndroid, depo(), 1) };
+let bekle = null, sonSoz = "", sonAndroid = true, iz = null;          // iz: bir önceki sözün konusu (hava ya da liste). "peki izmirde" ona bağlanır, bir söz sonra unutulur
+export const sifirla = () => { bekle = null; sonSoz = ''; iz = null; };
+const ARAC = { rakam, yaz, saatYaz, eylem, rasgele, buyuk: (a) => buyuk(a), gunBul: (s) => gunBul(s), saatBul: (s) => saatBul(s), bekle: (b) => { bekle = b; }, son: () => sonSoz, iz: () => iz, izKoy: (x) => { iz = x; }, saatParca: (s) => saatParca(s), coz: (s) => coz(s, sonAndroid, depo(), 1) };
 // Döner: { soz, ac: [düğme yazısı, adres], kaynak, sayac: sn, ad }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
 let bilinmeyen = null;
 const EMIR = /(aç|kur|tut|ara|yaz|çal|kıs|kapat|çek|oku|göster|söyle|konuş|büyüt|küçült)$/;
@@ -204,7 +204,7 @@ async function arastir(ham, r) {
 }
 // Döner: { soz, ac: [düğme yazısı, adres], aclar, secenek: [söylenecek söz], kaynak, sayac: sn }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
 export async function sor(ham, android = true) {
-  let r = await calis(ham, android).catch(() => ({ soz: AGYOK })); if (r.bilmedi) r = await arastir(ham, r); r = globalThis.MuhittinSon?.(r) || r; if (!/^(Tamam|Buyur)\.$/.test(r.soz)) sonSoz = r.soz; const y = depo(); y.sayac[r.bilmedi ? 'bilmedi' : 'tam']++; yaz(y);
+  const eski = iz; let r = await calis(ham, android).catch(() => ({ soz: AGYOK })); if (iz === eski) iz = !r.rapor && / en yüksek -?\d/i.test(r.soz) ? { tur: 'hava', s: kucuk(ham) } : r.liste && /liste/i.test(r.soz + ham) && !/^(not|hatırlat|öğret)/.test(kucuk(ham)) ? { tur: 'liste' } : null; if (r.bilmedi) r = await arastir(ham, r); r = globalThis.MuhittinSon?.(r) || r; if (!/^(Tamam|Buyur)\.$/.test(r.soz)) sonSoz = r.soz; const y = depo(); y.sayac[r.bilmedi ? 'bilmedi' : 'tam']++; yaz(y);
   { const k = kucuk(ham); r.duygu ??= (DUYGU.find(([, x]) => x.test(k)) || [r.bilmedi ? 'saskin' : ''])[0]; } const h = ayarOku().hitap; if (h !== 'reğis') r.soz = r.soz.replace(/reğis/g, h); return r;
 }
 // Günlük rapor: yalnız bilineni söyler; şehir yoksa ya da ağ yoksa o parça atlanır
@@ -218,6 +218,7 @@ const DUYGU = [['utan', /seni seviyorum|aferin|süpersin|adamsın|harikasın|bra
 const smsYap = (r) => { const u = r?.ac?.[1] || '', m = u.match(/^https:\/\/wa\.me\/(\d+)(?:\?text=(.*))?$/); return m ? { ...r, soz: r.soz.replace('WhatsApp', 'Mesajlar'), ac: ['Mesajı aç', `sms:+${m[1]}${m[2] ? '?body=' + m[2] : ''}`] } : r; };
 async function coz(ham, android, d, derin = 0) {
   if (derin < 2 && /^\s*(\S+(?: \S+)?[ae] )?(sms|kısa mesaj)(?=\s)/i.test(ham) && !/\s(aç|oku|göster)$/i.test(ham.trim())) { const r = smsYap(await coz(ham.replace(/(^|\s)(sms|kısa mesaj)(?=\s)/i, '$1mesaj'), android, d, derin + 1)); if (bekle) bekle.sms = true; return r; }
+  ham = ham.replace(/^(\s*\S+[ae]) whats ?app'?(?:tan|dan|ta) (?=.*(?:yaz|gönder|yolla|at|de|söyle)[.!]?\s*$)/i, '$1 ').replace(/^(\s*\S+[ae] .+) de[.!]?\s*$/i, (t, a) => (/^\s*(bana|sana|ona|bize|nerede)\s/i.test(a) || !kisiBul(kucuk(a).split(' ')[0], d.kisi, 'mesaj') ? t : a + ' yaz'));
   let s = kucuk(ham).replace(/youtube'?dan(?=\s)/, 'youtubeda'), m; const once = bekle; bekle = null; if (!s) return { soz: 'Buyur.' };
   if (!once && globalThis.MuhittinCihaz) { const c = globalThis.MuhittinCihaz(rakam(anla(s))); if (c) return c; }          // yalnız Android uygulamasında: cihaz işleri
   if (/^(boş ?ver|vazgeç|iptal|yok bir şey|hayır|yok|(ya )?(bi )?sus(sana|ar mısın)?|tamam)$/.test(s)) return { soz: 'Tamam.' };
@@ -419,7 +420,7 @@ function alarmKur(z, s, android, konu) {          // telefon yalnız EN YAKIN o 
   return android ? { soz: `Alarm ${gun} ${z.yazi} için hazır.${not} Telefonun saatine kur ya da başında ben durayım.${son}`, alarm: z, ac: [`${z.yazi} alarmını kur`, eylem('android.intent.action.SET_ALARM', `i.android.intent.extra.alarm.HOUR=${z.sa};i.android.intent.extra.alarm.MINUTES=${z.dk};${ek}`)] } : { soz: `Alarm ${gun} ${z.yazi} için hazır.${not} Bu ekran açık kalırsa ben uyandırırım.${son}`, alarm: z };
 }
 function sureKur({ sn, ad }, android, konu) {
-  if (!(sn > 0 && sn <= 86400)) return null; const e = konu ? ` Konusu: “${konu}”.` : '';
+  if (!(sn > 0 && sn <= 86400)) return null; if (konu) { const k = konu.replace(/^(?:bana )?(?:\S+ ){1,6}?(?:dakika|dk|saat|saniye)(?: \S+ (?:dakika|saniye))? (?:sonra|içinde) (?=\S)/i, ''); if (k !== konu) konu = konuSade(k); if (konu[0]) konu = konu[0].toLocaleUpperCase('tr') + konu.slice(1); } const e = konu ? ` Konusu: “${konu}”.` : '';
   return { soz: `${ad} başladı.${e} ${android ? 'Beni kapatacaksan telefonun saatine kur.' : 'Beni kapatma, yoksa durur.'}`, sayac: sn, sayacAd: konu || ad, ...(android ? { ac: ['Telefonun saatine kur', eylem('android.intent.action.SET_TIMER', `i.android.intent.extra.alarm.LENGTH=${sn};B.android.intent.extra.alarm.SKIP_UI=true;${konu ? `S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(konu)};` : ''}`)] } : {}) };
 }
 // "akşam 8 de çöpü atmamı" → "çöpü at": hatırlatmanın yazısında gün ve saat yinelenmez. Emin olunmazsa söz olduğu gibi kalır

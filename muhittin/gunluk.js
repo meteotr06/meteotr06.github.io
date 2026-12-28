@@ -1,6 +1,7 @@
 // Gündelik işler: hatırlatıcı, alışveriş listesi, gün hesabı, dünya saati, küçük oyunlar. Kayıtlar yalnız bu telefonda durur.
 // Y: beyin.js'in araçları. Döner: cevap ya da null (bu dosyanın işi değil).
 import { cep, gundelik } from './bilgi.js';
+import { ucuncu } from './tur3.js';
 const IL = 'adana adıyaman afyonkarahisar afyon ağrı aksaray amasya ankara antalya ardahan artvin aydın balıkesir bartın batman bayburt bilecik bingöl bitlis bolu burdur bursa çanakkale çankırı çorum denizli diyarbakır düzce edirne elazığ erzincan erzurum eskişehir gaziantep antep giresun gümüşhane hakkari hatay ığdır ısparta istanbul izmir kahramanmaraş maraş karabük karaman kars kastamonu kayseri kırıkkale kırklareli kırşehir kilis kocaeli izmit konya kütahya malatya manisa mardin mersin muğla muş nevşehir niğde ordu osmaniye rize sakarya adapazarı samsun siirt sinop sivas şanlıurfa urfa şırnak tekirdağ tokat trabzon tunceli uşak van yalova yozgat zonguldak kadıköy üsküdar beşiktaş bakırköy taksim menemen bornova karşıyaka çiğli aliağa foça bergama buca bodrum marmaris alanya kuşadası çeşme'.split(' ');
 const ILLER = new Set(IL);
 // "vana" → van, "hataya" → hatay, "kadıköye" → kadıköy, "meydanına" → meydanı
@@ -76,11 +77,11 @@ export function gunluk(s, ham, android, d, Y, once) {
   if ((m = s.match(/^(?:benim )?ad(?:ım)?ı (.+?) (?:olarak )?(?:kaydet|yap|yaz|bil)$/))) { d.ad = m[1]; Y.yaz(d); return { soz: `Tamam, adın ${Y.buyuk(m[1])}. Yalnız bu telefonda durur.` }; }
 
   if ((m = s.match(/^(?:alışveriş )?(?:listeyi|listemi) (\S+[ae]) (?:gönder|yolla|at)$/))) return d.liste.length ? Y.coz(`${m[1]} mesaj at ${d.liste.join(', ')}`) : { soz: 'Alışveriş listen boş. “Listeye süt ekle” de.' };
-  if (/^(bana|bir|bi) .*söyle$|^isim söyle$|(fotoğraf|resim|video|belge|dosya|konum|ses kaydı)\S* (gönder|yolla|at)$|^(mail|e-?posta) at|^\S+[ae] (mail|e-?posta) at$/.test(s)) { const r = gundelik(s, android, d, Y); if (r) return r; }
-  if (/^(not (al|et)|bunu |şunu |aklında tut)|(^|\s)not (al|et)$|(^|\s)(yaz|mesaj at|gönder|mesaj yaz|de|söyle|not et)$/.test(s) && !/^(saati|saat|vakti) /.test(s) || /^\S+[ae] (de ki|söyle|yaz|mesaj)(?=\s)/.test(s)) return null;          // not ve mesajın içindeki söz komut değildir
+  if (/^(bana|bir|bi) .*söyle$|^isim söyle$|^ras(t)?gele |(fotoğraf|resim|video|belge|dosya|konum|ses kaydı)\S* (gönder|yolla|at)$|^(mail|e-?posta) at|^\S+[ae] (mail|e-?posta) at$/.test(s)) { const r = (/^ras/.test(s) && ucuncu(s, android, d, Y, { yerAdi, ekAt, il: (k) => ILLER.has(k) })) || gundelik(s, android, d, Y); if (r) return r; }
+  if (/^(not (al|et)|bunu |şunu |aklında tut)|(^|\s)not (al|et)$|(^|\s)(yaz|mesaj at|gönder|mesaj yaz|de|söyle|not et|diye sor\S*)$/.test(s) && !/^(saati|saat|vakti) /.test(s) || /^\S+[ae] (de ki|söyle|yaz|mesaj)(?=\s)/.test(s)) return null;          // not ve mesajın içindeki söz komut değildir
   // hatırlatıcı
   if (/hatırlatma(larım|lar|ları)|neyi hatırlat/.test(s) && !/kur|ekle/.test(s)) return { soz: d.not.length ? 'Kurduğun hatırlatmalar telefonun saatinde ve takviminde. Notların da burada.' : 'Kurduğun hatırlatmalar telefonun saatinde ve takviminde durur.', liste: d.not.slice(-8).map((n) => n.y) };
-  { const r = gundelik(s, android, d, Y); if (r) return r; }
+  { const r = ucuncu(s, android, d, Y, { yerAdi, ekAt, il: (k) => ILLER.has(k) }) || gundelik(s, android, d, Y); if (r) return r; }
   if ((m = s.match(/^(.+) ne demek (türkçesi|ingilizcesi)$/))) return { soz: 'Çeviriyi hazırladım, bas açılsın.', hemen: true, ac: ['Çeviriyi aç', `https://translate.google.com/?sl=auto&tl=${m[2][0] === 't' ? 'tr' : 'en'}&text=${encodeURIComponent(m[1])}`] };
 
 
