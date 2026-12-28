@@ -112,8 +112,8 @@ canvas.tb{display:block;height:44px;max-width:100%;object-fit:contain;object-pos
 #yolEkran>*{position:relative;z-index:1}#yolEkran #yer{display:contents}
 #hKare{position:absolute;inset:0;z-index:0;overflow:hidden;background:#0b0a09}
 #hRes,#mini{position:absolute}#hRes{max-width:none}#mini{inset:0;width:100%;height:100%}
-#hRes,#mini{animation:yaklas 22s ease-in-out infinite alternate;transform-origin:42% 62%;will-change:transform}@keyframes yaklas{to{transform:scale(1.03)}}
-#hKare.yeni #hRes{animation:gel .45s ease-out,yaklas 22s ease-in-out infinite alternate}
+#hRes,#mini{animation:yaklas 22s ease-in-out 2 alternate;transform-origin:42% 62%;will-change:transform}@keyframes yaklas{to{transform:scale(1.03)}}
+#hKare.yeni #hRes{animation:gel .45s ease-out,yaklas 22s ease-in-out 2 alternate}
 #hKare .ort{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,7,6,.93) 0,rgba(8,7,6,.80) 12%,rgba(8,7,6,.50) 18%,rgba(8,7,6,.12) 28%,rgba(8,7,6,0) 37%,rgba(8,7,6,0) 47%,rgba(8,7,6,.70) 66%,rgba(8,7,6,.97) 84%)}
 #yolEkran .yuv{background:rgba(11,10,9,.90)}#yolEkran .bas{order:1;align-items:flex-start;min-height:0}
 .kim{margin-top:9px;font-size:17px;line-height:1.2;color:var(--soluk)}.kim a{color:inherit;position:relative;text-underline-offset:3px}.kim a::after{content:"";position:absolute;inset:-14px -12px}
@@ -244,6 +244,26 @@ body:not(.genis) #alt u{top:3px;left:calc(50% + 24px);padding:0 4px}
 #macP .macM{color:#6b1a12}#arnP small{color:#1b4025}
 #m2d{font-size:17px}
 /*OKUNUR-SON*/
+
+/* Tekrar: tek is, tek belirgin dugme; soru ekranin ortasina iner */
+.sik.hac{background:var(--krem);color:#1a1511;font-weight:700;border:0;min-height:56px;text-shadow:none}
+.hn{align-items:center}.hn::after{content:attr(data-n);flex:none;margin-left:10px;font-size:18px;line-height:1.2;color:var(--krem)}
+body:not(.genis):not(.kisa) #hIc:has(>.hn)::before{flex-basis:20%}
+.genis:not(.kisa) #hIc:has(>.hn)::before{content:"";flex:0 1 9%}.genis:not(.kisa) #hIc .hw{height:104px}.genis:not(.kisa) #hIc>.hk{font-size:21px}
+/* Karakter: ayarlar tek listede, adi solda degeri sagda */
+#ayar{border:1px solid rgba(236,228,210,.34);border-radius:2px;background:rgba(11,10,9,.55)}
+#ayar .dugme{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;margin:0;min-height:52px;padding:10px 16px 11px;font-size:19px;text-align:left;box-shadow:none}
+#ayar .dugme+.dugme{border-top:1px solid rgba(236,228,210,.2)}#ayar em{flex:none;font-style:normal;color:#e6c27a}
+.basik #ayar .dugme{min-height:46px;padding-top:7px;padding-bottom:8px}
+.genis #kisi{display:grid;grid-template:auto auto 1fr auto/minmax(0,1fr) 380px;column-gap:48px}.genis #kisi>.bas,.genis #kisi>.soz{grid-column:1/-1}
+.genis #kisi>#kisiL{grid-area:3/1/5/2;grid-template:1fr/1fr 1fr}.genis #kisi>#ayar{grid-area:3/2;align-self:end}.genis #kisi>#kisiD{grid-area:4/2;width:100%}
+.hn::after{text-shadow:0 0 3px rgba(11,10,9,.95),0 0 9px rgba(11,10,9,.95),0 0 16px rgba(11,10,9,.9)}
+.genis #hatirla{background:radial-gradient(ellipse 62% 90% at 50% 52%,rgba(11,10,9,.95) 40%,rgba(11,10,9,.80)),linear-gradient(rgba(11,10,9,.86),rgba(11,10,9,.5) 74px,rgba(11,10,9,0) 170px),var(--arka) 50% 60%/cover,#0b0a09}
+.genis #hatirla>#hIc{width:640px;margin:0 auto}
+/* ana menu sol ust: iki ayri kutu yerine tek yumusak golge */
+#mkSer:not(.parla),.kim a{background:none;box-shadow:none}
+#hKare .ort::before{content:"";position:absolute;inset:0;background:radial-gradient(118% 27% at 0 11%,rgba(8,7,6,.90) 0,rgba(8,7,6,.86) 62%,rgba(8,7,6,0))}
+.genis #hKare .ort::before{background:radial-gradient(44% 40% at 0 12%,rgba(8,7,6,.88) 0,rgba(8,7,6,.84) 60%,rgba(8,7,6,0))}
 </style></head><body>
 <button id="acilis" onclick="if(window.acKotu)location.reload()" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:9;background:#0b0a09;color:#ece4d2;font:22px/1.5 Georgia,serif;text-align:center">Dilimizin Zenginlikleri açılıyor…</button>
 <script>function acHata(m){var a=document.getElementById("acilis");if(a){window.acKotu=1;a.innerHTML=m||"Dilimizin Zenginlikleri açılmadı.<br>Yeniden denemek için ekrana dokun."}}function acEksik(u){/* bir betik inmedi: sayfa iki kez kendiliginden yenilenir, yine olmazsa yazi kalir */ if(window.acYen)return;try{var n=+(sessionStorage.getItem("kelimeYen")||0);if(n<2){sessionStorage.setItem("kelimeYen",n+1);window.acYen=1;acHata("Bağlantı yavaş.<br>Yeniden deneniyor…");setTimeout(function(){location.reload()},600+1800*n);return}}catch(x){}if(!/\/(canli|tdk)\.js/.test(u)){window.acDur=1;acOnceki()}acHata()}function acOnceki(){/* yeni surum tam inmedi: cihazda onceki surum duruyorsa o acilir */ try{var y=document.querySelector('script[src^="veri.js"]').getAttribute("src");caches.keys().then(function(L){return Promise.all(L.filter(function(a){return /^kelime-?avi-/.test(a)}).map(function(a){return caches.open(a).then(function(k){return k.match("./")}).then(function(c){return c?c.text():""})}))}).then(function(T){if(T.some(function(t){return t&&t.indexOf(y)<0}))return fetch("onceki.html").then(function(c){if(c.ok)location.replace("onceki.html")})}).catch(function(){})}catch(x){}}addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT")acEksik(t.src);else if(e.message&&/SyntaxError/.test(e.message)&&String(e.filename).indexOf(location.host)>0)acHata("Bu tarayıcı oyunu açamıyor.<br>Tarayıcını güncelle ya da bağlantıyı Chrome ile aç.")},true);setTimeout(function(){if(document.getElementById("acilis")){acHata("Bağlantı yavaş.<br>Yeniden denemek için ekrana dokun.");acOnceki()}},25000)</script>
@@ -275,7 +295,7 @@ body:not(.genis) #alt u{top:3px;left:calc(50% + 24px);padding:0 4px}
   <input id="ara" type="search" placeholder="Kelime ara ya da TDK’ye sor" aria-label="Sözlükte ara" autocomplete="off" enterkeyhint="search" autocapitalize="off" spellcheck="false">
   <div class="sekme"><button data-sek="ben">Bulduklarım</button><button data-sek="her">Bütün sözlük</button></div><div id="szL"></div></div>
  <div id="hatirla" class="sayfa tahta" hidden><div class="bas"><h1>Tekrar</h1></div><div id="hIc"></div></div>
- <div id="kisi" class="sayfa tahta" hidden><div class="bas"><h1>Karakter</h1><button class="yuv ses" data-ses aria-label="Ses"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="dalga" d="M16.500 12a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg></button></div><p class="soz">Kiminle yürümek istersin? Sonra da değiştirebilirsin.</p><div id="kisiL"></div><button id="cantaD" class="dugme ince" aria-pressed="true">Çanta: var</button><button id="korkuD" class="dugme ince" aria-pressed="true">Işıkların kısıldığı sahne: açık</button><button id="havaD" class="dugme ince" aria-pressed="true">Hava: karışık</button><button id="kisiD" class="dugme">Yola çık</button></div>
+ <div id="kisi" class="sayfa tahta" hidden><div class="bas"><h1>Karakter</h1><button class="yuv ses" data-ses aria-label="Ses"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="dalga" d="M16.500 12a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg></button></div><p class="soz">Kiminle yürümek istersin? Sonra da değiştirebilirsin.</p><div id="kisiL"></div><div id="ayar"><button id="cantaD" class="dugme ince" aria-pressed="true">Çanta <em>var</em></button><button id="korkuD" class="dugme ince" aria-pressed="true">Işıkların kısıldığı sahne <em>açık</em></button><button id="havaD" class="dugme ince" aria-pressed="true">Hava <em>karışık</em></button></div><button id="kisiD" class="dugme">Yola çık</button></div>
  <div id="mektup" class="tahta" hidden><p id="mkUst"></p><div id="mkYazi"></div><p id="mkAlt" role="status"></p><div id="mkD"></div></div>
  <div id="kapanis"><b id="kapAd"></b><i id="kapCiz"></i><span id="kapSay"></span><p id="yolSoz" hidden></p></div>
  <nav id="alt" aria-label="Menü" hidden>
@@ -284,5 +304,5 @@ body:not(.genis) #alt u{top:3px;left:calc(50% + 24px);padding:0 4px}
   <button data-ekran="hatirla"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.300h-4.300"/></svg>Tekrar<u hidden></u></button>
   <button data-ekran="kisi"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>Karakter</button></nav>
 </div></div>
-<script src="veri.js?s=a2851bc7"></script><script src="ekler.js?s=3e7ad611"></script><script src="sozluk.js?s=4b25585b"></script><script src="havuz.js?s=f5299282"></script><script src="eser.js?s=f9bdc160"></script><script src="zor.js?s=622b18c7"></script><script src="tur.js?s=7c3b36f4"></script><script src="oyuncu.js?s=924c25a3"></script><script src="varlik/varlik.js?s=bc4e5ca5"></script><script src="kelime.js?s=9c816521"></script><script src="yuru.js?s=42a5d418"></script><script src="ses.js?s=cd067ae1"></script><script src="kisi_gl.js?s=260e2c0a"></script><script src="canli.js?s=8f2e5c2d"></script><script src="canli_bag.js?s=79b75f18"></script><script src="sahne.js?s=cf6d2ca6"></script><script src="yolcu.js?s=b0ec2c44"></script><script src="tdk.js?s=585a081f"></script><script src="hava.js?s=7a9f4d44"></script><script src="korku.js?s=57266208"></script><script src="film.js?s=066ef236"></script>
+<script src="veri.js?s=bf8edc61"></script><script src="ekler.js?s=3e7ad611"></script><script src="sozluk.js?s=4b25585b"></script><script src="havuz.js?s=f5299282"></script><script src="eser.js?s=f9bdc160"></script><script src="zor.js?s=622b18c7"></script><script src="tur.js?s=7c3b36f4"></script><script src="oyuncu.js?s=924c25a3"></script><script src="varlik/varlik.js?s=bc4e5ca5"></script><script src="kelime.js?s=9c816521"></script><script src="yuru.js?s=42a5d418"></script><script src="ses.js?s=cd067ae1"></script><script src="kisi_gl.js?s=260e2c0a"></script><script src="canli.js?s=8f2e5c2d"></script><script src="canli_bag.js?s=79b75f18"></script><script src="sahne.js?s=cf6d2ca6"></script><script src="yolcu.js?s=b0ec2c44"></script><script src="tdk.js?s=585a081f"></script><script src="hava.js?s=6a0ff443"></script><script src="korku.js?s=3fba6e5d"></script><script src="film.js?s=af2fd9d2"></script>
 </body></html>

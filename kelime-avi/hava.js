@@ -53,5 +53,5 @@ function havaOn(s,kay){ const t=havaT(); if(t==="acik")return; if(t==="gunes"){h
 const havaGolge=s=>havaK()&&s.ad==="sokak"?.45:1, havaKapali=()=>havaK()?.82:0;
 // yakindan bakilan duvar da ayni havada
 const havaPlan=s=>{ const t=havaT(); if(!havaK()||s.ad!=="sokak")return; x.save();x.globalCompositeOperation="multiply";x.fillStyle="rgb(243,246,250)";x.fillRect(540-VW/2-4,Y0-4,VW+8,VH+8);x.restore() };
-function havaGoster(){ const b=$("#havaD"); if(!b)return; b.setAttribute("aria-pressed",HV.ayar); b.textContent="Hava: "+(HV.ayar?"karışık":"açık") }
+function havaGoster(){ const b=$("#havaD"); if(!b)return; b.setAttribute("aria-pressed",HV.ayar); b.innerHTML=`Hava <em>${HV.ayar?"karışık":"açık"}</em>` }
 function havaDegis(){ HV.ayar=!HV.ayar; try{localStorage.setItem("kelimeAviHava",HV.ayar?"karisik":"acik")}catch(e){} if(HV.ayar){HV.kal=0;HV.no=1;while(HV.t==="acik"){HV.kal=0;havaSec()}} ses("tik"); havaGoster() }

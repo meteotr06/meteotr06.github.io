@@ -12,13 +12,13 @@
   ]
  },
  "kelime-avi": {
-  "surum": "8",
+  "surum": "9",
   "tarih": "2026-12-28",
   "yeni": [
-   "Son kelimede heyecanlı yarış: 40 saniyen var, bitince ceza yok, rekorun saklanıyor",
-   "Okulda ışıklar kısılıyor, arkandan ayak sesi geliyor (Karakter ekranından kapatılabilir)",
-   "Renkler daha canlı",
-   "Üst üste doğru bilince sayısı yazıyor",
+   "Işıkların kısıldığı sahne artık herkese geliyor (Karakter ekranından kapatılabilir)",
+   "Tekrar ve Karakter ekranları yenilendi",
+   "Arkadaşın yalnız ona dokununca konuşuyor",
+   "Ana menü daha sade ve okunaklı",
    "Eski kaydın aynen duruyor"
   ],
   "yukle": false
