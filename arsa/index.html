@@ -95,7 +95,7 @@
 <meta name="twitter:title" content="Arsa Rehberi — arsa almadan önce kontrol edin" />
 <meta name="twitter:description" content="Tapuda arsa mı arazi mi, ne yapılabilir, kaça mal olur? Resmî cetvele dayalı taban değer." />
 <meta name="twitter:image" content="https://meteotr06.github.io/arsa/onizleme/paylasim-karti.png" />
-<link rel="stylesheet" href="stil.css?v=162" />
+<link rel="stylesheet" href="stil.css?v=163" />
 </head>
 <body>
 
@@ -105,9 +105,9 @@
         <span id="kapsamRozet" class="rozet bekle">bilgi: %0</span>
     </div>
     <div class="ust-sag">
-        <button id="temaBtn" class="ikincil" title="Açık / koyu tema">◐</button>
-        <button id="renkBtn" class="ikincil" title="Renk seç" aria-haspopup="true" aria-expanded="false">🎨</button>
-        <button id="sifirlaBtn" class="ikincil" title="Formu temizle">↻</button>
+        <button id="temaBtn" class="ikincil" title="Açık / koyu tema" aria-label="Açık / koyu tema"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg></button>
+        <button id="renkBtn" class="ikincil" title="Renk seç" aria-label="Renk seç" aria-haspopup="true" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500c3.200 3.600 5.500 6.500 5.500 9.700a5.500 5.500 0 0 1-11 0c0-3.200 2.300-6.100 5.500-9.700z"/></svg></button>
+        <button id="sifirlaBtn" class="ikincil" title="Formu temizle" aria-label="Formu temizle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400"/><path d="M4.500 4.500v4h4"/></svg></button>
     </div>
 </header>
 
@@ -153,17 +153,9 @@
          yaradigini 5 saniyede gostermenin en kisa yolu. -->
     <div class="baslangic">
         <h2>İki alan yeter</h2>
-        <p>
-            Aşağıya <b>arsanın alanını</b> ve <b>metrekare fiyatını</b> yazın,
-            <b>Raporu çıkar</b>a basın. Değer tahmini, vergiler, ne
-            yapılabileceği ve riskler çıkar.
-        </p>
-        <p class="alt-not">
-            Diğer bölümler <b>isteğe bağlı</b>. Doldurdukça tahmin daralır,
-            boş bırakırsanız bozulmaz.
-        </p>
+        <p>Arsanın <b>alanını</b> ve <b>metrekare fiyatını</b> yaz, raporu gör: değer, vergi, imar ve riskler.</p>
         <button type="button" id="kapsamOrnekBtn" class="baslangic-ornek">
-            Önce ne çıkacağını gör — örnek bir parsel doldur
+            Örnek parselle dene
         </button>
     </div>
 
@@ -577,6 +569,7 @@
     <div id="defterListe"></div>
 </section>
 
+<div data-kurulum-yeri></div>
 </main>
 
 <!-- Yardım balonu -->
@@ -606,21 +599,21 @@
     <p class="kucuk"><a href="gizlilik.html" style="color:var(--vurgu)">Gizlilik politikası</a> — parsel bilgileriniz ve defteriniz cihazınızda kalır; yalnızca haritayı açtığınızda seçtiğiniz yerin adı harita servisine gider.</p>
 </footer>
 
-<script src="degisiklikler.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('degisiklikler.js')"></script>
-<script src="cekirdek.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('cekirdek.js')"></script>
-<script src="mevzuat.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('mevzuat.js')"></script>
-<script src="rayic.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('rayic.js')"></script>
-<script src="parsel.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('parsel.js')"></script>
-    <script src="arayuz.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('arayuz.js')"></script>
-<script src="kurulum.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('kurulum.js')"></script>
-<script src="guncelle.js?v=162" onerror="(window.__betikHata=window.__betikHata||[]).push('guncelle.js')"></script>
+<script src="degisiklikler.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('degisiklikler.js')"></script>
+<script src="cekirdek.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('cekirdek.js')"></script>
+<script src="mevzuat.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('mevzuat.js')"></script>
+<script src="rayic.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('rayic.js')"></script>
+<script src="parsel.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('parsel.js')"></script>
+    <script src="arayuz.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('arayuz.js')"></script>
+<script src="kurulum.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('kurulum.js')"></script>
+<script src="guncelle.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('guncelle.js')"></script>
 <script>
 /* KURULUM DAVETI. Ortak modul: HESAP MAKINESI\ortak\kurulum.js
    Anahtar UYGULAMAYA OZEL -- ortak anahtar kullanilsaydi bir uygulamada
    "simdi degil" demek butun uygulamalari susturuoludu.
    Kayit SURELIDIR (7 gun): "kur, sil, bir daha indiremedim" hatasi
    tam bu kaydin sonsuz yasamasindan doguyordu. */
-try { new Kurulum({ anahtar: 'arsa-kurulum-ertelendi' }); } catch (e) {}
+try { new Kurulum({ anahtar: 'arsa-kurulum-ertelendi', kendiliginden: false, kapiMetni: 'Telefonuna ekle' }); } catch (e) {}
 
 /* TESLIMAT. Ortak modul: HESAP MAKINESI\ortak\guncelle.js
    Olculdu (5 · Goz Molasi, 02.09.2026): kurulu uygulamada tarayici yeni
@@ -628,7 +621,7 @@ try { new Kurulum({ anahtar: 'arsa-kurulum-ertelendi' }); } catch (e) {}
    uygulamanin SEKIZINDE bu eksikti: yayin dogru, TESLIMAT yok.
    KENDILIGINDEN TAZELEMIYOR -- bu sayfada form var, habersiz reload
    kullanicinin yazdigini siler. Karar kullanicida. */
-try { new Guncelle(); } catch (e) {}
+try { new Guncelle({ sakin: true }); } catch (e) {}
 </script>
 <script>
 /* Çevrimdışı çalışma. Kayıt başarısız olursa uygulama yine çalışır —

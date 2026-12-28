@@ -97,6 +97,19 @@ self.addEventListener("activate", (olay) => {
     );
 });
 
+/* ZAYIF INTERNET (28.12.2026). Internet kopuk degil ama cevap gelmiyorsa
+   sayfa SURESIZ bekliyordu: kurulu uygulama bos ekranda kaliyordu.
+   Simdi 2,5 saniyede gelmezse eldeki kopya acilir; ag cevabi gelince
+   onbellek arkada yine tazelenir. Elde kopya yoksa beklemeye devam. */
+const BEKLEME_MS = 2500;
+function gecikirse(olay, ag, yedek) {
+  olay.waitUntil(ag.then(() => {}, () => {}));
+  return new Promise((ver, hata) => {
+    const z = setTimeout(() => yedek().then((y) => { if (y) ver(y); }, () => {}), BEKLEME_MS);
+    ag.then((y) => { clearTimeout(z); ver(y); }, (h) => { clearTimeout(z); hata(h); });
+  });
+}
+
 self.addEventListener("fetch", (olay) => {
     const adres = olay.request.url;
 
@@ -126,7 +139,16 @@ self.addEventListener("fetch", (olay) => {
     if (olay.request.method !== "GET") return;
 
     // Uygulama dosyaları: önce ağ (güncel kalsın), olmazsa önbellek (çevrimdışı çalışsın)
-    olay.respondWith(
+    /* DAMGALI DOSYA ("?v=NN") degismez: eldeki kopya hemen verilir. */
+    if (/^\?v=\d+$/.test(istek.search)) {
+        olay.respondWith(caches.match(olay.request).then((y) => y || fetch(olay.request).then((c) => {
+            if (c && c.ok) { const k = c.clone(); caches.open(SURUM).then((o) => o.put(olay.request, k)).catch(() => {}); }
+            return c;
+        })));
+        return;
+    }
+
+    olay.respondWith(gecikirse(olay,
         fetch(olay.request)
             .then((yanit) => {
                 if (yanit && yanit.ok) {
@@ -146,6 +168,8 @@ self.addEventListener("fetch", (olay) => {
 
                 // Diğer dosyalarda dürüst davran: yok de, sahte içerik verme.
                 return new Response("", { status: 504, statusText: "Baglanti yok" });
-            }))
-    );
+            })),
+        () => olay.request.mode !== "navigate" ? Promise.resolve()
+            : caches.match(olay.request).then((y) => y || caches.match("./index.html"))
+    ));
 });

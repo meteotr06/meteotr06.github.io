@@ -147,6 +147,19 @@ self.addEventListener('activate', (e) => {
     );
 });
 
+/* ZAYIF INTERNET (28.12.2026). Internet kopuk degil ama cevap gelmiyorsa
+   sayfa SURESIZ bekliyordu: kurulu uygulama bos ekranda kaliyordu.
+   Simdi 2,5 saniyede gelmezse eldeki kopya acilir; ag cevabi gelince
+   onbellek arkada yine tazelenir. Elde kopya yoksa beklemeye devam. */
+const BEKLEME_MS = 2500;
+function gecikirse(olay, ag, yedek) {
+  olay.waitUntil(ag.then(() => {}, () => {}));
+  return new Promise((ver, hata) => {
+    const z = setTimeout(() => yedek().then((y) => { if (y) ver(y); }, () => {}), BEKLEME_MS);
+    ag.then((y) => { clearTimeout(z); ver(y); }, (h) => { clearTimeout(z); hata(h); });
+  });
+}
+
 self.addEventListener('fetch', (e) => {
     const istek = e.request;
     if (istek.method !== 'GET') return;
@@ -170,7 +183,7 @@ self.addEventListener('fetch', (e) => {
     }
 
     if (istek.mode === 'navigate') {
-        e.respondWith(
+        e.respondWith(gecikirse(e,
             fetch(istek)
                 .then((c) => {
                     /* YALNIZ ana sayfanin kendisi '/index.html' anahtarina yazilir.
@@ -183,8 +196,9 @@ self.addEventListener('fetch', (e) => {
                     }
                     return c;
                 })
-                .catch(() => caches.match('/index.html'))
-        );
+                .catch(() => caches.match('/index.html')),
+            () => (adres.pathname === '/' || adres.pathname === '/index.html') ? caches.match('/index.html') : Promise.resolve()
+        ));
         return;
     }
 

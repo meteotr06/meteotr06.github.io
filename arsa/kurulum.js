@@ -50,6 +50,13 @@
            Ornek: bekle: function () { return !!document.querySelector('.sonuc'); }
            Verilmezse davranis degismez (dogrudan gosterilir). */
         bekle: null,
+        /* DOKUNMADAN ACILMAZ (28.12.2026, kullanicinin kurali).
+           false verilirse serit HIC kendiliginden cikmaz ve zamanlayici
+           kurulmaz; yalniz sayfanin altindaki sakin dugme durur. Dugmeye
+           dokununca tarayici destekliyorsa kurulum penceresi, yoksa tarif
+           acilir. Varsayilan true: obur uygulamalarin davranisi degismez. */
+        kendiliginden: true,
+        kapatBtn: 'Tamam',
         iosMetin: 'Safari’de paylaş düğmesine (kutudan çıkan ok) dokunun, ' +
                   'sonra “Ana Ekrana Ekle” deyin.',
         digerMetin: 'Tarayıcı menüsünü açın ve “Uygulamayı yükle” ya da ' +
@@ -156,7 +163,13 @@
         return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
     }
     function renkCifti() {
-        var kok = getComputedStyle(document.documentElement);
+        /* BODY UZERINDEN OKUNUR (08.12.2026, 06 Planlayicida olculdu).
+           Planlayici acik temayi `body.acik` ile kuruyor; degiskenler
+           kok ogede (html) hep KOYU kaliyordu. Kapi acik temada #f5f5f5
+           yazi ile acik zemine dusuyordu: 1,03 -- gorunmez. Body kok
+           ogenin degiskenlerini zaten miras alir; temayi kok ogede kuran
+           uygulamalar icin sonuc degismez. */
+        var kok = getComputedStyle(document.body || document.documentElement);
         var zemin = '';
         /* Sayfanin kart/panel yuzeyini ara; ilk OPAK olani al. */
         ['--kart', '--panel', '--yuzey', '--zemin2', '--zemin'].some(function (ad) {
@@ -218,6 +231,10 @@
             new MutationObserver(renkleriTazele).observe(
                 document.documentElement,
                 { attributes: true, attributeFilter: ['data-tema', 'data-renk', 'class'] });
+            /* Temayi body uzerinde kuran uygulama da izlenir (yukaridaki not). */
+            if (document.body) new MutationObserver(renkleriTazele).observe(
+                document.body,
+                { attributes: true, attributeFilter: ['data-tema', 'class'] });
         } catch (e) {}
         try {
             var m = window.matchMedia('(prefers-color-scheme: dark)');
@@ -263,10 +280,13 @@
                bu yuzden iki cagri ayni cevabi verir. */
             var _c = renkCifti();
             s.innerHTML = '';
+            /* Dugmeye basan kisi zaten "nasil?" demistir: tarif dogrudan yazilir. */
+            var tarif = !A.kendiliginden && !kurulabilir;
             var metin = document.createElement('div');
             metin.style.cssText = 'flex:1 1 200px;min-width:0;';
             metin.innerHTML = '<strong>' + A.baslik + '</strong><br>' +
-                '<span style="opacity:.75;font-size:.9em">' + A.metin + '</span>';
+                '<span style="opacity:.85;font-size:.9em">' +
+                (tarif ? (iOS ? A.iosMetin : A.digerMetin) : A.metin) + '</span>';
             s.appendChild(metin);
 
             var asil = document.createElement('button');
@@ -288,7 +308,7 @@
                     alert(iOS ? A.iosMetin : A.digerMetin);
                 }
             });
-            s.appendChild(asil);
+            if (!tarif) s.appendChild(asil);
 
             var sonra = document.createElement('button');
             sonra.type = 'button';
@@ -296,7 +316,7 @@
                arasaydik, seridi kullanan bir uygulama sinifi
                degistirdiginde sessizce bulunamaz olurdu. */
             sonra.setAttribute('data-ikincil', '1');
-            sonra.textContent = A.sonraBtn;
+            sonra.textContent = tarif ? A.kapatBtn : A.sonraBtn;
             sonra.style.cssText =
                 'min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;' +
                 'font:inherit;cursor:pointer;background:transparent;' +
@@ -308,7 +328,7 @@
                    hesaptan almali; iki ayri kaynak es tutmaz (K-81). */
                 'color:' + _c.yazi + ';opacity:.85;' +
                 'border:1px solid var(--cizgi,rgba(128,128,128,.45));';
-            sonra.addEventListener('click', function () { kapat(true); });
+            sonra.addEventListener('click', function () { kapat(!tarif); });
             s.appendChild(sonra);
         }
 
@@ -381,6 +401,11 @@
             d.addEventListener('click', function () {
                 /* `ac()` erteleme kaydini temizler ve seridi acar; bip
                    yoksa talimat gosterir. Tek dogru yol odur. */
+                if (!A.kendiliginden && olay) {      /* tek dokunusla kurulum */
+                    var o = olay; olay = null;
+                    try { o.prompt(); } catch (e) {}
+                    return;
+                }
                 if (A.ac) A.ac();
             });
             yer.appendChild(d);
@@ -425,6 +450,19 @@
             /* KAPI, ERTELEME DENETIMINDEN ONCE kurulur:
                serit susabilir, kapi susmaz. */
             kuruluMu().then(function (k) { if (!k) kaliciKapi(); });
+
+            if (!A.kendiliginden) {
+                window.addEventListener('beforeinstallprompt', function (e) {
+                    e.preventDefault();
+                    olay = e;
+                });
+                window.addEventListener('appinstalled', function () {
+                    kapat(false);
+                    var kp = document.querySelector('.kurulum-kapi');
+                    if (kp) kp.remove();
+                });
+                return;
+            }
 
             if (ertelendiMi()) return;
 

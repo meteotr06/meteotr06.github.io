@@ -424,7 +424,9 @@ h1{font-size:20px; margin:0; display:flex; align-items:center; gap:8px; min-widt
   color:var(--vurgu-yazi); font-size:30px; box-shadow:0 6px 18px rgba(0,0,0,.35); cursor:pointer; z-index:25;}
 /* Liste bosken asil dugme kartin icinde; arti isareti geri planda durur
    (ekranda tek belirgin dugme olsun). */
-.fab.sakin{background:var(--panel); color:var(--vurgu-metin); border:1px solid var(--cizgi);
+/* Liste bosken kartta zaten ekleme dugmesi var; arti dugmesi yedek dugmesinin ustune biniyordu. */
+.fab.sakin{display:none;}
+.fab.sakin-eski{background:var(--panel); color:var(--vurgu-metin); border:1px solid var(--cizgi);
   box-shadow:0 3px 10px rgba(0,0,0,.18);}
 
 /* ==== Modal form ==== */

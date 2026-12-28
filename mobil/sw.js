@@ -67,6 +67,19 @@ self.addEventListener("activate", olay => {
   );
 });
 
+/* ZAYIF INTERNET (28.12.2026). Internet kopuk degil ama cevap gelmiyorsa
+   sayfa SURESIZ bekliyordu: kurulu uygulama bos ekranda kaliyordu.
+   Simdi 2,5 saniyede gelmezse eldeki kopya acilir; ag cevabi gelince
+   onbellek arkada yine tazelenir. Elde kopya yoksa beklemeye devam. */
+const BEKLEME_MS = 2500;
+function gecikirse(olay, ag, yedek) {
+  olay.waitUntil(ag.then(() => {}, () => {}));
+  return new Promise((ver, hata) => {
+    const z = setTimeout(() => yedek().then((y) => { if (y) ver(y); }, () => {}), BEKLEME_MS);
+    ag.then((y) => { clearTimeout(z); ver(y); }, (h) => { clearTimeout(z); hata(h); });
+  });
+}
+
 self.addEventListener("fetch", olay => {
   const istek = olay.request;
   const url = new URL(istek.url);
@@ -81,13 +94,15 @@ self.addEventListener("fetch", olay => {
     || url.pathname === "/" || url.pathname.endsWith("/")
     || url.pathname.endsWith(".html");
   if (sayfaMi) {
-    olay.respondWith(
+    const elde = () => caches.match(istek).then(c => c || caches.match("index.html"));
+    olay.respondWith(gecikirse(olay,
       fetch(istek).then(cevap => {
-        const kopya = cevap.clone();
-        caches.open(ONBELLEK).then(o => o.put(istek, kopya));
+        if (cevap.ok) {
+          const kopya = cevap.clone();
+          caches.open(ONBELLEK).then(o => o.put(istek, kopya)).catch(() => {});
+        }
         return cevap;
-      }).catch(() => caches.match(istek).then(c => c || caches.match("index.html")))
-    );
+      }).catch(elde), elde));
     return;
   }
 
@@ -106,8 +121,10 @@ self.addEventListener("fetch", olay => {
   olay.respondWith(
     caches.match(istek).then(c => {
       const agdan = fetch(istek).then(cevap => {
-        const kopya = cevap.clone();
-        caches.open(ONBELLEK).then(o => o.put(istek, kopya)).catch(() => {});
+        if (cevap.ok) {
+          const kopya = cevap.clone();
+          caches.open(ONBELLEK).then(o => o.put(istek, kopya)).catch(() => {});
+        }
         return cevap;
       }).catch(() => c);        // ag yoksa onbellektek is gorur
       return c || agdan;

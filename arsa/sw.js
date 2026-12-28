@@ -11,7 +11,7 @@
 //
 // SÜRÜM HER YAYINDA ARTMALI. Artmazsa kullanıcı eski sürümde kalır.
 
-const SURUM = "arsa-v162";
+const SURUM = "arsa-v163";
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -126,6 +126,19 @@ self.addEventListener("activate", (olay) => {
     );
 });
 
+/* ZAYIF INTERNET (28.12.2026). Internet kopuk degil ama cevap gelmiyorsa
+   sayfa SURESIZ bekliyordu: kurulu uygulama bos ekranda kaliyordu.
+   Simdi 2,5 saniyede gelmezse eldeki kopya acilir; ag cevabi gelince
+   onbellek arkada yine tazelenir. Elde kopya yoksa beklemeye devam. */
+const BEKLEME_MS = 2500;
+function gecikirse(olay, ag, yedek) {
+  olay.waitUntil(ag.then(() => {}, () => {}));
+  return new Promise((ver, hata) => {
+    const z = setTimeout(() => yedek().then((y) => { if (y) ver(y); }, () => {}), BEKLEME_MS);
+    ag.then((y) => { clearTimeout(z); ver(y); }, (h) => { clearTimeout(z); hata(h); });
+  });
+}
+
 self.addEventListener("fetch", (olay) => {
     const istek = olay.request;
 
@@ -166,22 +179,18 @@ self.addEventListener("fetch", (olay) => {
         const sayfa_anahtari = new Request(adres.origin + adres.pathname,
                                            { method: "GET" });
         // KURAL 2: sayfada önce ağ. Güncel içerik hemen görünsün.
-        olay.respondWith(
+        const elde = () => caches.match(sayfa_anahtari).then(y => y || caches.match("./index.html"));
+        olay.respondWith(gecikirse(olay,
             fetch(istek)
                 .then(y => {
+                    if (!y.ok) return y;
                     const kopya = y.clone();
                     caches.open(SURUM)
                           .then(k => k.put(sayfa_anahtari, kopya))
                           .catch(() => {});
                     return y;
                 })
-                .catch(() =>
-                    caches.match(sayfa_anahtari).then(y =>
-                        // KURAL 3: yedek yalnızca gezinme isteğine döner
-                        y || caches.match("./index.html")
-                    )
-                )
-        );
+                .catch(elde), elde));
         return;
     }
 
@@ -219,6 +228,7 @@ self.addEventListener("fetch", (olay) => {
     olay.respondWith(
         caches.match(istek, { ignoreSearch: true }).then(y => {
             const agdan = fetch(istek).then(cevap => {
+                if (!cevap.ok) return cevap;
                 const kopya = cevap.clone();
                 caches.open(SURUM).then(k => k.put(istek, kopya)).catch(() => {});
                 return cevap;

@@ -92,6 +92,19 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+/* ZAYIF INTERNET (28.12.2026). Internet kopuk degil ama cevap gelmiyorsa
+   sayfa SURESIZ bekliyordu: kurulu uygulama bos ekranda kaliyordu.
+   Simdi 2,5 saniyede gelmezse eldeki kopya acilir; ag cevabi gelince
+   onbellek arkada yine tazelenir. Elde kopya yoksa beklemeye devam. */
+const BEKLEME_MS = 2500;
+function gecikirse(olay, ag, yedek) {
+  olay.waitUntil(ag.then(() => {}, () => {}));
+  return new Promise((ver, hata) => {
+    const z = setTimeout(() => yedek().then((y) => { if (y) ver(y); }, () => {}), BEKLEME_MS);
+    ag.then((y) => { clearTimeout(z); ver(y); }, (h) => { clearTimeout(z); hata(h); });
+  });
+}
+
 self.addEventListener("fetch", (e) => {
   const istek = e.request;
 
@@ -131,7 +144,7 @@ self.addEventListener("fetch", (e) => {
 
   if (sayfaMi) {
     // KURAL 2: sayfada önce ağ. Düzeltme yayınlandığı gün görünsün.
-    e.respondWith(
+    e.respondWith(gecikirse(e,
       fetch(istek)
         .then((cevap) => {
           if (cevap && cevap.ok) {
@@ -146,8 +159,9 @@ self.addEventListener("fetch", (e) => {
           // KURAL 4: yedek sayfa yalnızca gerçek sayfa isteğine
           if (istek.mode === "navigate") return caches.match("index.html");
           return new Response("", { status: 504, statusText: "Baglanti yok" });
-        }))
-    );
+        })),
+      () => caches.match(sayfaAnahtari(istek)).then((b) => b || (istek.mode === "navigate" ? caches.match("index.html") : undefined))
+    ));
     return;
   }
 
