@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Kavurga — kavurma firesi, kilo maliyeti, harman oranı ve kavurma defteri. Türkçe ve İngilizce. Ücretsiz, çevrimdışı çalışır. Roast loss, cost per kilo, blend ratios and a roast log." />
-<meta name="theme-color" content="#0d0b09" />
+<meta name="theme-color" content="#15100c" />
 <meta name="color-scheme" content="dark light" />
 <script>
 /* TEMA VE RENK, STİL DOSYASINDAN ÖNCE KURULUR.
@@ -37,7 +37,7 @@
         }
         kok.setAttribute('data-tema', t);
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', t === 'koyu' ? '#0d0b09' : '#f5f6f8');
+        if (m) m.setAttribute('content', t === 'koyu' ? '#15100c' : '#f7f1e9');
     }
     uygula();
     var r = secili('kahve-renk');
@@ -55,640 +55,481 @@
 <link rel="apple-touch-icon" href="ikon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Kavurga" />
-<link rel="stylesheet" href="stil.css?v=95" />
+<link rel="stylesheet" href="stil.css?v=96" />
 </head>
 <body>
-<div class="sarmal">
-
+<svg class="depo-simge" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-kavur" viewBox="0 0 24 24"><path d="M12 3c.6 3.2 5.5 5.4 5.5 10.4A5.5 5.5 0 0 1 12 19a5.5 5.5 0 0 1-5.5-5.6c0-2.2 1.2-3.6 2.3-4.9.2 1.6.9 2.5 1.9 2.9C10.3 8.2 10.8 5.2 12 3Z"/><path d="M8 22h8"/></symbol>
+<symbol id="i-defter" viewBox="0 0 24 24"><path d="M6 3h11a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 17 21H6a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 6 3Z"/><path d="M8.5 3v18M12 8h3.5M12 12h3.5"/></symbol>
+<symbol id="i-depo" viewBox="0 0 24 24"><path d="M7.5 7.5C5.5 10 4.5 13 4.5 16c0 3.5 1.5 5 4 5h7c2.5 0 4-1.5 4-5 0-3-1-6-3-8.5"/><path d="M7.5 7.5h9L18 3.5c-2 1-4 1-6 0-2 1-4 1-6 0l1.5 4Z"/><path d="M12 11.5c-1.6 1.700-1.6 4 0 5.700 1.6-1.700 1.6-4 0-5.700Z"/></symbol>
+<symbol id="i-hesap" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></symbol>
+<symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-kapat" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-geri" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-ileri" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-eksi" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-sil" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.400L17 7M10.5 11v5M13.5 11v5"/></symbol>
+<symbol id="i-cekirdek" viewBox="0 0 24 24"><g transform="rotate(28 12 12)"><ellipse cx="12" cy="12" rx="6.5" ry="9"/><path d="M12 3c-2.6 3.5 2.6 7 0 9s2.6 5.5 0 9"/></g></symbol>
+</svg>
+<!-- KABUK: ustte marka + ayarlar, altta (genis ekranda solda) dort bolum.
+     Kavurma surerken ikisi de gizlenir: eller mesgul, yanlis dokunus olmasin. -->
 <header class="ust">
-    <!-- MARKA ISARETI: CEKIRDEK + YUKSELEN OLCU.
-         Kullanicinin 06.09.2026'daki secimindeki mesaj duruyor:
-         bu uygulama TAHMIN etmez, OLCER. Cekirdek ne yaptigimizi,
-         altindaki olcu nasil yaptigimizi soyluyor.
-         Duz cetvel yerine YUKSELEN uc cubuk var: ayni olcu fikri,
-         ustune kavurmanin kendisi -- isi ve ilerleme yukari gider.
-         Emoji kullanilmiyor: her isletim sisteminde baska cizilir,
-         boyutu ve rengi denetlenemez. -->
-    <h1 class="marka">
-        <svg class="marka-im" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-            <!-- cekirdek: hafif egik, ortadaki yariktan taniniyor -->
-            <g transform="rotate(-18 16 11.5)">
-                <ellipse cx="16" cy="11.5" rx="6.6" ry="8.2" fill="currentColor"/>
-                <path d="M16 4.4c-2.4 2.8-2.4 12.3 0 15.1"
-                      fill="none" stroke="var(--kart)" stroke-width="1.5"
-                      stroke-linecap="round"/>
-            </g>
-            <!-- yukselen olcu: uc cubuk, soldan saga hem uzuyor hem
-                 koyulasiyor -- iki isaret ayni seyi soyluyor, biri
-                 gozden kacsa oteki tutuyor -->
-            <g stroke="currentColor" stroke-linecap="round" fill="none">
-                <path d="M8 28.2v-3.6"  stroke-width="2.8" opacity=".45"/>
-                <path d="M16 28.2v-5.8" stroke-width="2.8" opacity=".70"/>
-                <path d="M24 28.2v-8.0" stroke-width="2.8"/>
-            </g>
-        </svg>
-        <!-- AD TEK PARCA YAZILIR.
-             Onceden "Roast<span>Log</span>" seklinde IKIYE BOLUNMUSTU;
-             ad degisikliginde grep bunu goremedi ve "0 kaldi" dedigi
-             halde ekranda eski ad duruyordu. Ustelik ictaki <span>
-             icin stil.css'te hicbir kural yoktu, yani hicbir ise
-             yaramiyordu. -->
-        <span class="marka-ad">Kavurga</span>
-    </h1>
-    <div class="ust-sag">
-        <!-- DIL DUGMESI: etkin dili DEGIL, gecilecek dili yazar.
-             "TR" yazarken Turkce'yseniz basinca ne olacagi belirsiz
-             kalirdi. Ustundeki yazi hep HEDEFI gosterir. -->
-        <button id="dilBtn" data-i18n-baslik="dilBtn"
-                aria-expanded="false">EN</button>
-        <button id="temaBtn" data-i18n-baslik="temaBtn">◐</button>
-        <button id="renkBtn" data-i18n-baslik="renkBtn"
-                aria-expanded="false">🎨</button>
-    </div>
+  <h1 class="marka"><svg class="marka-im" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g transform="rotate(-18 16 11.5)"><ellipse cx="16" cy="11.5" rx="6.6" ry="8.2" fill="currentColor"/><path d="M16 4.4c-2.4 2.8-2.4 12.3 0 15.1"fill="none" stroke="var(--zemin)" stroke-width="1.5"stroke-linecap="round"/></g><g stroke="currentColor" stroke-linecap="round" fill="none"><path d="M8 28.2v-3.6"  stroke-width="2.8" opacity=".45"/><path d="M16 28.2v-5.8" stroke-width="2.8" opacity=".70"/><path d="M24 28.2v-8.0" stroke-width="2.8"/></g></svg><span class="marka-ad">Kavurga</span></h1>
+  <button type="button" class="ikonlu" id="ayarBtn" data-i18n-baslik="ayarlar" aria-expanded="false"><svg class="im" aria-hidden="true"><use href="#i-ayar"/></svg><i class="nokta" id="ayarNokta" hidden></i></button>
 </header>
-
-<div id="renkPanel" class="kart" hidden>
-    <h2 data-i18n="renkBaslik">Renk</h2>
-    <div id="renkListe" class="renk-liste"></div>
-</div>
-
-<!-- DIL VE PARA BIRIMI AYRI SECIMLERDIR.
-     Ingilizce konusan biri de Turk Lirasiyla alisveris yapiyor
-     olabilir. Birbirine baglasaydik, dil degistiren kullanicinin
-     BUTUN MALIYET SAYILARI baska bir paraya gecmis GIBI gorunurdu --
-     sayilar ayni kalir ama simge degisir; sessiz yanlis okuma. -->
-<div id="dilPanel" class="kart" hidden>
-    <h2 data-i18n="dilBaslik">Dil</h2>
-    <div class="renk-liste" id="dilListe" role="radiogroup"
-         data-i18n-baslik="dilBaslik"></div>
-    <h2 data-i18n="paraBaslik" style="margin-top:14px">Para birimi</h2>
-    <div class="renk-liste" id="paraListe" role="radiogroup"
-         data-i18n-baslik="paraBaslik"></div>
-    <p class="aciklama" data-i18n="paraNot" style="margin-top:8px"></p>
-</div>
-
-<div class="sekmeler" role="tablist" data-i18n-baslik="sekmeler">
-    <button class="sekme" role="tab" id="tFire" aria-controls="sFire"
-            aria-selected="true" data-hedef="sFire" data-i18n="tFire">Fire</button>
-    <button class="sekme" role="tab" id="tMaliyet" aria-controls="sMaliyet"
-            aria-selected="false" data-hedef="sMaliyet" data-i18n="tMaliyet">Maliyet</button>
-    <button class="sekme" role="tab" id="tHarman" aria-controls="sHarman"
-            aria-selected="false" data-hedef="sHarman" data-i18n="tHarman">Harman</button>
-    <button class="sekme" role="tab" id="tDemleme" aria-controls="sDemleme"
-            aria-selected="false" data-hedef="sDemleme" data-i18n="tDemleme">Demleme</button>
-    <button class="sekme" role="tab" id="tEnvanter" aria-controls="sEnvanter"
-            aria-selected="false" tabindex="-1" data-hedef="sEnvanter" data-i18n="tEnvanter">Envanter</button>
-    <button class="sekme" role="tab" id="tDefter" aria-controls="sDefter"
-            aria-selected="false" data-hedef="sDefter" data-i18n="tDefter">Defter</button>
-    <button class="sekme" role="tab" id="tMakine" aria-controls="sMakine"
-            aria-selected="false" tabindex="-1" data-hedef="sMakine"
-            data-i18n="tMakine">Makine</button>
-</div>
-
-<!-- Sonuçlar ekran okuyucuya DUYURULUR. Bu olmadan göremeyen kullanıcı
-     hesabın değiştiğini bilmez. -->
+<nav class="alt-menu sekmeler" role="tablist" data-i18n-baslik="sekmeler">
+  <button class="sekme" role="tab" id="tKavur" aria-controls="sKavur" aria-selected="true" data-hedef="sKavur"><svg class="im" aria-hidden="true"><use href="#i-kavur"/></svg><span data-i18n="tKavur">Kavur</span></button>
+  <button class="sekme" role="tab" id="tDefter" aria-controls="sDefter" aria-selected="false" data-hedef="sDefter"><svg class="im" aria-hidden="true"><use href="#i-defter"/></svg><span data-i18n="tDefter">Defter</span></button>
+  <button class="sekme" role="tab" id="tEnvanter" aria-controls="sEnvanter" aria-selected="false" data-hedef="sEnvanter"><svg class="im" aria-hidden="true"><use href="#i-depo"/></svg><span data-i18n="tDepo">Depo</span></button>
+  <button class="sekme" role="tab" id="tHesap" aria-controls="sHesap" aria-selected="false" data-hedef="sHesap"><svg class="im" aria-hidden="true"><use href="#i-hesap"/></svg><span data-i18n="tHesap">Hesap</span></button>
+</nav>
 <div id="duyuru" role="status" aria-live="polite" class="gizli-metin"></div>
 
-<!-- ==================== FİRE ==================== -->
-<section class="sayfa aktif" id="sFire" role="tabpanel" aria-labelledby="tFire">
+<main class="sarmal">
 
-    <div class="kart">
-        <h2 data-i18n="fireBaslik">Firemi ölç</h2>
-        <p class="aciklama" data-i18n-html="fireAciklama"></p>
+<!-- ==================== KAVUR: hazir / canli / sonuc ==================== -->
+<section class="sayfa aktif" id="sKavur" role="tabpanel" aria-labelledby="tKavur">
 
-        <div class="satir ikili">
-            <div>
-                <label for="fGiris"><span data-i18n="fGirisEt">Giren yeşil</span> <small>kg</small></label>
-                <input id="fGiris" inputmode="decimal" data-i18n-yer="yer10" />
-            </div>
-            <div>
-                <label for="fCikis"><span data-i18n="fCikisEt">Çıkan kavrulmuş</span> <small>kg</small></label>
-                <input id="fCikis" inputmode="decimal" data-i18n-yer="yer85" />
-            </div>
+  <div id="kHazir" class="hazir">
+    <div class="baslat-alan">
+      <p class="ipucu" id="kIpucu" data-i18n="kIpucu" hidden></p>
+      <div class="ikili">
+        <div class="alan"><label for="kKg"><span data-i18n="fGirisEt">Giren yeşil</span> <small>kg</small></label><input id="kKg" inputmode="decimal" data-i18n-yer="yer10" autocomplete="off" /></div>
+        <div class="alan"><label for="kSarj"><span data-i18n="pSarjEt">Şarj sıcaklığı</span> <small>°C</small></label><input id="kSarj" inputmode="decimal" data-i18n-yer="yer195" autocomplete="off" /></div>
+      </div>
+      <div class="alan"><label for="kMense" data-i18n="kMenseEt">Çekirdek</label><select id="kMense"></select></div>
+      <button type="button" class="daire" id="kBaslat"><svg class="im" aria-hidden="true"><use href="#i-cekirdek"/></svg><span data-i18n="kBaslat">Başlat</span></button>
+      <button type="button" class="sade" id="kTart" data-i18n="kTart">Süre tutmadan tartı gir</button>
+    </div>
+    <aside class="son" id="kSon" hidden></aside>
+  </div>
+
+  <div id="kCanli" class="canli" hidden>
+    <div class="c-ust">
+      <button type="button" class="ikonlu" id="cBirak" data-i18n-baslik="cBirak"><svg class="im" aria-hidden="true"><use href="#i-kapat"/></svg></button>
+      <span id="cKunye"></span>
+    </div>
+    <div class="c-gosterge">
+      <div class="c-sure" id="cSure" role="timer" aria-live="off">0:00</div>
+      <div class="c-yol" id="cYol" hidden><i id="cDolu"></i><b id="cIm"></b></div>
+      <div class="c-gecen" id="cGecen"></div>
+    </div>
+    <div class="c-kumanda">
+      <div class="c-isi">
+        <button type="button" id="cEksi" data-i18n-baslik="cEksi"><svg class="im" aria-hidden="true"><use href="#i-eksi"/></svg></button>
+        <div class="c-isi-orta"><label for="cIsi"><span data-i18n="cIsi">Sıcaklık</span> °C</label>
+          <input id="cIsi" inputmode="decimal" placeholder="195" autocomplete="off" /></div>
+        <button type="button" id="cArti" data-i18n-baslik="cArti"><svg class="im" aria-hidden="true"><use href="#i-arti"/></svg></button>
+      </div>
+      <button type="button" class="koca" id="cCatlak" data-i18n="cCatlak">İlk çatlak</button>
+      <div class="c-bilgi" id="cBilgi" hidden>
+        <div><strong id="cCatlakAn"></strong><span id="cGelisim"></span></div>
+        <button type="button" class="sade" id="cGeri" data-i18n="geriAl">Geri al</button>
+      </div>
+      <button type="button" class="koca ikinci" id="cBitir" data-i18n="cBitir">Kavurmayı bitir</button>
+    </div>
+  </div>
+
+  <div id="kSonuc" class="kayit" hidden>
+    <div class="kayit-bas">
+      <h2 id="sBaslik"></h2>
+      <button type="button" class="sade" id="sDevam" data-i18n="sDevam">Süreye dön</button>
+      <button type="button" class="ikonlu" id="sKapat" data-i18n-baslik="kapat"><svg class="im" aria-hidden="true"><use href="#i-kapat"/></svg></button>
+    </div>
+    <dl class="uclu" id="sOzet" hidden>
+      <div><dt data-i18n="sSure">Süre</dt><dd id="sSure"></dd></div>
+      <div><dt data-i18n="pCatlakEt">İlk çatlak</dt><dd id="sCatlak"></dd></div>
+      <div><dt data-i18n="sGelisim">Gelişim</dt><dd id="sGelisim"></dd></div>
+    </dl>
+    <div class="iki-kol">
+      <div>
+        <div class="ikili">
+          <div class="alan"><label for="fGiris"><span data-i18n="fGirisEt">Giren yeşil</span> <small>kg</small></label><input id="fGiris" inputmode="decimal" data-i18n-yer="yer10" autocomplete="off" /></div>
+          <div class="alan"><label for="fCikis"><span data-i18n="fCikisEt">Çıkan kavrulmuş</span> <small>kg</small></label><input id="fCikis" inputmode="decimal" data-i18n-yer="yer85" autocomplete="off" /></div>
         </div>
-
+        <p class="ipucu" id="sIpucu" data-i18n="sIpucu">Kahve soğuyunca tartın, çıkan ağırlığı yazın.</p>
         <div class="sonuc" id="fireSonuc" hidden>
-            <div class="buyuk" id="fireBuyuk">—</div>
-            <div class="alt" id="fireAlt"></div>
-
-            <!-- Sonuc kutusunun sag yarisi bostu. Buraya kullanicinin
-                 KENDI defterinden turemis ozet geliyor; defter bossa
-                 sayi uretmeden sebebini yaziyor. -->
-            <aside class="gecmis" id="fireGecmis" hidden></aside>
-
-            <div class="gorsel">
-                <div class="cubuk-kap">
-                    <div class="cubuk-yesil"></div>
-                    <div class="cubuk-kavrulmus" id="fireCubuk" style="width:100%"></div>
-                    <div class="cubuk-etiket">
-                        <span id="fireSol" data-i18n="etiketGiren">giren</span>
-                        <span id="fireSag" data-i18n="etiketCikan">çıkan</span>
-                    </div>
-                </div>
-                <div class="cekirdek-sira" id="fireCekirdek" aria-hidden="true"></div>
-
-                <!-- ==================== KAVURMA MAKİNESİ ====================
-                     Kullanıcı istedi (05.09.2026): "böyle çok kullanılan
-                     makineden bir tane 3D şekil koyalım ama ETKİLEŞİMLİ
-                     olsun, büyük kahve kavurma makinelerinden."
-
-                     SÜS DEĞİL, GÖSTERGE. Çizimdeki her parça girilen bir
-                     sayıya bağlı:
-                       · huni dolgusu      → giren yeşil kg
-                       · tamburdaki renk   → ölçülen fire (açık ↔ koyu)
-                       · soğutma tepsisi   → çıkan kavrulmuş kg
-                       · buhar             → kaybolan kilo (fire)
-                     Hiçbir yerde uydurma bir sayı yok; veri yoksa parça
-                     nötr hâlinde kalır.
-
-                     NEDEN SVG, NEDEN GERÇEK 3D DEĞİL: three.js gibi bir
-                     kitaplık ~600 KB'lık bir bağımlılık demek ve bu
-                     uygulama çevrimdışı çalışmayı vaat ediyor. Eğik
-                     (izometrik) bir çizim, gölge ve derinlikle aynı
-                     okunurluğu tek dosyada veriyor -- ve ölçtüğümüz
-                     sayıya bağlanabiliyor. Dönen bir model bunu yapamaz.
-
-                     `aria-hidden` DEĞİL: makine bir bilgi taşıyor, o
-                     yüzden ekran okuyucuya da özetleniyor (#makineOzet).
-                ====================================================== -->
-                <figure class="makine-kap" id="makineKap" hidden>
-                    <svg class="makine" viewBox="0 0 260 200" role="img"
-                         aria-labelledby="makineBaslik makineOzet">
-                        <title id="makineBaslik" data-i18n="makineBaslik">Kavurma makinesi</title>
-
-                        <defs>
-                            <linearGradient id="govdeBoya" x1="0" y1="0" x2="1" y2="1">
-                                <stop offset="0" stop-color="#3a4048"/>
-                                <stop offset="1" stop-color="#1b1f25"/>
-                            </linearGradient>
-                            <linearGradient id="camBoya" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0" stop-color="#6d7580"/>
-                                <stop offset="1" stop-color="#2a2f36"/>
-                            </linearGradient>
-                            <clipPath id="huniKirp"><path d="M96 12 h56 l-12 26 h-32 Z"/></clipPath>
-                            <clipPath id="tepsiKirp"><ellipse cx="150" cy="150" rx="52" ry="17"/></clipPath>
-                        </defs>
-
-                        <!-- gölge -->
-                        <ellipse cx="132" cy="188" rx="86" ry="7" fill="rgba(0,0,0,.22)"/>
-
-                        <!-- HUNİ: giren yeşil kahve buraya dökülür -->
-                        <path d="M96 12 h56 l-12 26 h-32 Z" fill="url(#govdeBoya)"/>
-                        <g clip-path="url(#huniKirp)">
-                            <rect id="huniDolgu" x="96" y="38" width="56" height="0"
-                                  fill="#5d783e"/>
-                        </g>
-                        <path d="M96 12 h56 l-12 26 h-32 Z" fill="none"
-                              stroke="#0f1216" stroke-width="1.5"/>
-                        <rect x="118" y="38" width="12" height="14" fill="#23282f"/>
-
-                        <!-- GÖVDE -->
-                        <rect x="70" y="52" width="120" height="74" rx="10"
-                              fill="url(#govdeBoya)"/>
-                        <!-- TAMBUR camı: kavrulma rengi burada görünür -->
-                        <circle cx="130" cy="86" r="26" fill="#12151a"/>
-                        <circle id="tamburCam" cx="130" cy="86" r="22" fill="url(#camBoya)"/>
-                        <g id="tamburCekirdek"></g>
-                        <circle cx="130" cy="86" r="22" fill="none"
-                                stroke="#7e8794" stroke-width="2"/>
-                        <!-- sağan kolu (numune alma) -->
-                        <rect x="126" y="106" width="8" height="16" rx="3" fill="#8a5a2b"/>
-                        <circle cx="130" cy="106" r="4" fill="#aab2bd"/>
-
-                        <!-- KUMANDA PANELİ -->
-                        <g id="panel">
-                            <rect x="18" y="66" width="46" height="32" rx="4" fill="#12151a"/>
-                            <rect x="21" y="69" width="40" height="26" rx="2" fill="#1d2530"/>
-                            <text id="panelIsi" x="41" y="86" text-anchor="middle"
-                                  font-size="13" font-weight="700" fill="#7fd4a0">—</text>
-                            <rect x="34" y="98" width="14" height="10" fill="#2a2f36"/>
-                        </g>
-
-                        <!-- SOĞUTMA TEPSİSİ: çıkan kavrulmuş buraya dökülür -->
-                        <ellipse cx="150" cy="150" rx="52" ry="17" fill="#252b33"/>
-                        <g clip-path="url(#tepsiKirp)">
-                            <rect id="tepsiDolgu" x="98" y="167" width="104" height="0"
-                                  fill="#7a4a20"/>
-                        </g>
-                        <ellipse cx="150" cy="150" rx="52" ry="17" fill="none"
-                                 stroke="#aab2bd" stroke-width="2"/>
-                        <ellipse cx="150" cy="150" rx="40" ry="12" fill="none"
-                                 stroke="rgba(255,255,255,.10)" stroke-width="1"/>
-
-                        <!-- KAVUZ ÇEKMECESİ + AYAK -->
-                        <rect x="196" y="152" width="30" height="18" rx="2" fill="#23282f"/>
-                        <circle cx="211" cy="161" r="3" fill="#aab2bd"/>
-                        <rect x="86" y="166" width="96" height="14" rx="3" fill="#1b1f25"/>
-
-                        <!-- BUHAR: fire kadar yükselir (kaybolan kilo) -->
-                        <g id="buhar" opacity="0">
-                            <path d="M112 12 q6 -10 0 -20" stroke="#9fb0c0"
-                                  stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                            <path d="M130 8 q6 -12 0 -24" stroke="#9fb0c0"
-                                  stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                            <path d="M148 12 q6 -10 0 -20" stroke="#9fb0c0"
-                                  stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                        </g>
-                    </svg>
-                    <figcaption class="makine-ozet" id="makineOzet"></figcaption>
-                </figure>
-            </div>
+          <div class="fire-bas"><div class="buyuk" id="fireBuyuk"></div><span class="fire-ad" data-i18n="fireBasligi">fire</span><span class="cekirdek-sira" id="fireCekirdek" aria-hidden="true"></span></div>
+          <div class="cubuk" aria-hidden="true"><i id="fireCubuk"></i></div>
+          <div class="cubuk-ad"><span id="fireSol"></span><span id="fireSag"></span></div>
+          <div class="gizli-metin" id="fireAlt"></div>
+          <aside class="gecmis" id="fireGecmis"></aside>
         </div>
         <div class="uyari-kutu" id="fireUyari" hidden></div>
-        <button class="birincil" id="fireKaydet" style="margin-top:14px"
-                data-i18n="fireKaydet" hidden>Deftere kaydet</button>
+      </div>
+      <div>
+        <div class="alan"><label for="pDerece" data-i18n="pDereceEt">Kavurma derecesi</label><select id="pDerece"></select></div>
+        <details id="partiFormKap">
+          <summary><span data-i18n="partiFormBaslik">Not ve ayrıntılar</span><svg class="im" aria-hidden="true"><use href="#i-ileri"/></svg></summary>
+          <div class="ikili"><div class="alan"><label for="pMense" data-i18n="pMenseEt">Menşe</label><select id="pMense"></select></div><div class="alan"><label for="pIsleme" data-i18n="pIslemeEt">İşleme</label><select id="pIsleme"></select></div></div>
+          <div class="ikili"><div class="alan"><label for="pTur" data-i18n="pTurEt">Çekirdek türü</label><select id="pTur"></select></div><div class="alan"><label for="pVaryete" data-i18n="pVaryeteEt">Varyete</label><select id="pVaryete"></select></div></div>
+          <div class="ikili"><div class="alan"><label for="pToplam"><span data-i18n="pToplamEt">Toplam süre</span> <small data-i18n="pToplamAlt">dakika:saniye</small></label><input id="pToplam" inputmode="text" placeholder="10:30" autocomplete="off" /></div><div class="alan"><label for="pCatlak"><span data-i18n="pCatlakEt">İlk çatlak</span> <small data-i18n="pCatlakAlt">dakika:saniye</small></label><input id="pCatlak" inputmode="text" placeholder="8:00" autocomplete="off" /></div></div>
+          <div class="ikili"><div class="alan"><label for="pSarj"><span data-i18n="pSarjEt">Şarj sıcaklığı</span> <small>°C</small></label><input id="pSarj" inputmode="decimal" data-i18n-yer="yer195" autocomplete="off" /></div><div class="alan"><label for="pCikisIsi"><span data-i18n="pCikisIsiEt">Çıkış sıcaklığı</span> <small>°C</small></label><input id="pCikisIsi" inputmode="decimal" data-i18n-yer="yer212" autocomplete="off" /></div></div>
+          <div class="alan"><label for="pNot"><span data-i18n="pNotEt">Not</span> <small data-i18n="pNotAlt">tat, koku, gözlem</small></label><input id="pNot"  data-i18n-yer="pNotYer" autocomplete="off" /></div>
+          <p class="bilgi-kutu" id="dtrKutu" hidden></p>
+        </details>
+        <button type="button" class="birincil" id="fireKaydet" hidden data-i18n="fireKaydet">Deftere kaydet</button>
+      </div>
     </div>
-
-    <div class="kart">
-        <h2 data-i18n="cevirBaslik">Ne kadar çıkar / ne kadar koymalıyım?</h2>
-        <p class="aciklama" data-i18n="cevirAciklama"></p>
-        <div class="satir">
-            <label for="hFire"><span data-i18n="hFireEt">Fire oranı</span> <small>%</small></label>
-            <input id="hFire" inputmode="decimal" data-i18n-yer="yer15" />
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="hYesil"><span data-i18n="hYesilEt">Yeşil koyacağım</span> <small data-i18n="hYesilAlt">kg → kaç kg çıkar</small></label>
-                <input id="hYesil" inputmode="decimal" data-i18n-yer="yer10" />
-            </div>
-            <div>
-                <label for="hHedef"><span data-i18n="hHedefEt">Kavrulmuş istiyorum</span> <small data-i18n="hHedefAlt">kg → kaç kg yeşil</small></label>
-                <input id="hHedef" inputmode="decimal" data-i18n-yer="yer5" />
-            </div>
-        </div>
-        <div class="sonuc" id="cevirSonuc" hidden>
-            <div class="buyuk" id="cevirBuyuk">—</div>
-            <div class="alt" id="cevirAlt"></div>
-        </div>
-        <div class="uyari-kutu" id="cevirUyari" hidden></div>
-    </div>
-</section>
-
-<!-- ==================== MALİYET ==================== -->
-<section class="sayfa" id="sMaliyet" role="tabpanel" aria-labelledby="tMaliyet" hidden>
-    <div class="kart">
-        <h2 data-i18n="maliyetBaslik">Kilo maliyeti</h2>
-        <p class="aciklama" data-i18n-html="maliyetAciklama"></p>
-
-        <div class="satir ikili">
-            <div>
-                <label for="mFiyat"><span data-i18n="mFiyatEt">Yeşil kahve</span> <small><span class="para-birim"></span> <span data-i18n="birimKg">/ kg</span></small></label>
-                <input id="mFiyat" inputmode="decimal" data-i18n-yer="yer500" />
-            </div>
-            <div>
-                <label for="mFire"><span data-i18n="mFireEt">Fire</span> <small>%</small></label>
-                <input id="mFire" inputmode="decimal" data-i18n-yer="yer15" />
-            </div>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="mParti"><span data-i18n="mPartiEt">Parti büyüklüğü</span> <small data-i18n="mPartiAlt">kg — isteğe bağlı</small></label>
-                <input id="mParti" inputmode="decimal" data-i18n-yer="yer10" />
-            </div>
-            <div>
-                <label for="mEnerji"><span data-i18n="mEnerjiEt">Enerji</span> <small><span class="para-birim"></span> <span data-i18n="birimParti">/ parti</span></small></label>
-                <input id="mEnerji" inputmode="decimal" data-i18n-yer="yer60" />
-            </div>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="mIscilik"><span data-i18n="mIscilikEt">İşçilik</span> <small><span class="para-birim"></span> <span data-i18n="birimParti">/ parti</span></small></label>
-                <input id="mIscilik" inputmode="decimal" data-i18n-yer="yer100" />
-            </div>
-            <div>
-                <label for="mPaket"><span data-i18n="mPaketEt">Paket</span> <small data-i18n="birimGram">gram</small></label>
-                <input id="mPaket" inputmode="decimal" data-i18n-yer="yer250" />
-            </div>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="mAmbalaj"><span data-i18n="mAmbalajEt">Ambalaj</span> <small><span class="para-birim"></span> <span data-i18n="birimPaket">/ paket</span></small></label>
-                <input id="mAmbalaj" inputmode="decimal" data-i18n-yer="yer12" />
-            </div>
-            <div>
-                <label for="mFincan"><span data-i18n="mFincanEt">Fincan</span> <small data-i18n="birimGram">gram</small></label>
-                <input id="mFincan" inputmode="decimal" data-i18n-yer="yer7" />
-            </div>
-        </div>
-
-        <!-- SATIS FIYATI: maliyetin bir sonraki sorusu. Bos birakilirsa
-             hicbir sey gosterilmez -- bos alan icin sayi uretmiyoruz. -->
-        <div class="satir" id="mSatisSatir">
-            <label for="mSatis"><span data-i18n="mSatisEt">Satış fiyatım</span>
-                <small><span class="para-birim"></span> <span data-i18n="birimKg">/ kg</span>
-                <span data-i18n="mSatisAlt">— isteğe bağlı</span></small></label>
-            <input id="mSatis" inputmode="decimal" data-i18n-yer="yer750" />
-        </div>
-
-        <div class="sonuc" id="maliyetSonuc" hidden>
-            <div class="buyuk" id="maliyetBuyuk">—</div>
-            <div class="alt" data-i18n="maliyetAlt">kavrulmuş kahvenin kilo maliyeti</div>
-            <dl id="maliyetDetay"></dl>
-        </div>
-        <div class="bilgi-kutu" id="maliyetFark" hidden></div>
-        <div class="sonuc" id="satisSonuc" hidden>
-            <div class="buyuk" id="satisBuyuk">—</div>
-            <div class="alt" id="satisAlt"></div>
-            <dl id="satisDetay"></dl>
-        </div>
-        <div class="uyari-kutu" id="satisUyari" hidden></div>
-        <div class="uyari-kutu" id="maliyetUyari" hidden></div>
-    </div>
-</section>
-
-<!-- ==================== HARMAN ==================== -->
-<section class="sayfa" id="sHarman" role="tabpanel" aria-labelledby="tHarman" hidden>
-    <div class="kart">
-        <h2 data-i18n="harmanBaslik">Harman</h2>
-        <p class="aciklama" data-i18n-html="harmanAciklama"></p>
-
-        <div class="satir ikili">
-            <div>
-                <label for="bHedef"><span data-i18n="bHedefEt">Hedef kavrulmuş</span> <small>kg</small></label>
-                <input id="bHedef" inputmode="decimal" data-i18n-yer="yer12" />
-            </div>
-            <div>
-                <label for="bFire"><span data-i18n="mFireEt">Fire</span> <small>%</small></label>
-                <input id="bFire" inputmode="decimal" data-i18n-yer="yer15" />
-            </div>
-        </div>
-
-        <div id="bilesenler"></div>
-        <button id="bEkle" style="margin-bottom:12px" data-i18n="bEkle">+ Çekirdek ekle</button>
-
-        <div class="sonuc" id="harmanSonuc" hidden>
-            <div class="buyuk" id="harmanBuyuk">—</div>
-            <div class="alt" data-i18n="harmanAlt">toplam yeşil kahve</div>
-            <dl id="harmanDetay"></dl>
-            <div id="harmanMaliyet" hidden></div>
-        </div>
-        <div class="uyari-kutu" id="harmanUyari" hidden></div>
-    </div>
-</section>
-
-
-<!-- ==================== DEMLEME ==================== -->
-<section class="sayfa" id="sDemleme" role="tabpanel" aria-labelledby="tDemleme" hidden>
-    <div class="kart">
-        <h2 data-i18n="demlemeBaslik">Demleme oranı</h2>
-        <p class="aciklama" data-i18n-html="demlemeAciklama"></p>
-
-        <div class="satir">
-            <label for="dYontem" data-i18n="dYontemEt">Yöntem</label>
-            <select id="dYontem"></select>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="dSu"><span data-i18n="dSuEt">Su</span> <small>ml</small></label>
-                <input id="dSu" inputmode="decimal" data-i18n-yer="yer500" />
-            </div>
-            <div>
-                <label for="dOran"><span data-i18n="dOranEt">Oran</span> <small>1 : ?</small></label>
-                <input id="dOran" inputmode="decimal" placeholder="16" />
-            </div>
-        </div>
-
-        <div class="sonuc" id="demlemeSonuc" hidden>
-            <div class="buyuk" id="demlemeBuyuk">—</div>
-            <div class="alt" id="demlemeAlt"></div>
-        </div>
-        <div class="uyari-kutu" id="demlemeUyari" hidden></div>
-    </div>
-</section>
-
-<!-- ==================== ENVANTER ==================== -->
-<section class="sayfa" id="sEnvanter" role="tabpanel" aria-labelledby="tEnvanter" hidden>
-    <div class="kart">
-        <h2 data-i18n="envanterBaslik">Depoda ne var?</h2>
-        <p class="aciklama" data-i18n-html="envanterAciklama"></p>
-
-        <div class="sonuc" id="envanterSonuc" hidden>
-            <div class="buyuk" id="envanterBuyuk">—</div>
-            <div class="alt" id="envanterAlt"></div>
-        </div>
-        <div class="uyari-kutu" id="envanterUyari" hidden></div>
-        <div id="envanterDepo"></div>
-    </div>
-
-    <details class="kart" id="hareketFormKap">
-        <summary><strong data-i18n="hareketEkle">+ Hareket ekle</strong></summary>
-
-        <div class="satir">
-            <label for="nTur" data-i18n="nTurEt">Ne oldu?</label>
-            <select id="nTur">
-                <option value="alim" data-i18n="turAlim">Yeşil kahve aldım</option>
-                <option value="kavurma" data-i18n="turKavurma">Kavurdum</option>
-                <option value="satis" data-i18n="turSatis">Sattım</option>
-                <option value="zayi" data-i18n="turZayi">Zayi / ıskarta</option>
-            </select>
-        </div>
-
-        <div class="satir">
-            <label for="nTarih" data-i18n="nTarihEt">Tarih</label>
-            <input id="nTarih" type="date" />
-        </div>
-
-        <div class="satir">
-            <label for="nCesit" data-i18n="nCesitEt">Çeşit</label>
-            <input id="nCesit" list="menseListe" autocomplete="off"
-                   data-i18n-yer="nCesitYer" />
-            <datalist id="menseListe"></datalist>
-        </div>
-
-        <div class="satir ikili">
-            <div>
-                <label for="nKg" id="nKgEtiket"><span data-i18n="nKgEt">Ağırlık</span> <small>kg</small></label>
-                <input id="nKg" inputmode="decimal" data-i18n-yer="yer10" />
-            </div>
-            <div id="nFiyatKap">
-                <label for="nFiyat"><span data-i18n="nFiyatEt">Kilo fiyatı</span> <small class="para-birim"></small></label>
-                <input id="nFiyat" inputmode="decimal" data-i18n-yer="yer500" />
-            </div>
-            <div id="nFireKap" hidden>
-                <label for="nFire"><span data-i18n="nFireEt">Fire</span> <small>%</small></label>
-                <input id="nFire" inputmode="decimal" data-i18n-yer="yer15" />
-            </div>
-            <div id="nNeredeKap" hidden>
-                <label for="nNerede" data-i18n="nNeredeEt">Hangi depodan</label>
-                <select id="nNerede">
-                    <option value="kavrulmus" data-i18n="depoKavrulmus">Kavrulmuş</option>
-                    <option value="yesil" data-i18n="depoYesil">Yeşil</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="satir" id="nCikisKap" hidden>
-            <label for="nCikis"><span data-i18n="nCikisEt">…ya da tarttıysanız: çıkan ağırlık</span>
-                <small data-i18n="nCikisAlt">kg — fireyi biz ölçeriz</small></label>
-            <input id="nCikis" inputmode="decimal" data-i18n-yer="yer85" />
-        </div>
-
-        <div class="uyari-kutu" id="hareketUyari" hidden></div>
-        <button class="birincil" id="nEkle" data-i18n="nEkle">Deftere işle</button>
-    </details>
-
-    <div class="kart">
-        <h2 data-i18n="hareketlerBaslik">Hareketler</h2>
-        <div id="hareketListe"></div>
-    </div>
+  </div>
 </section>
 
 <!-- ==================== DEFTER ==================== -->
 <section class="sayfa" id="sDefter" role="tabpanel" aria-labelledby="tDefter" hidden>
-    <div class="kart">
-        <h2 data-i18n="defterBaslik">Kavurma defteri</h2>
-        <p class="aciklama" data-i18n-html="defterAciklama"></p>
-        <div id="defterOzet"></div>
-    </div>
-
-    <details class="kart" id="partiFormKap">
-        <summary style="cursor:pointer;font-weight:700" data-i18n="partiFormBaslik">Parti ayrıntısı ekle</summary>
-        <p class="aciklama" style="margin-top:10px" data-i18n-html="partiFormAciklama"></p>
-
-        <div class="satir ikili">
-            <div>
-                <label for="pMense" data-i18n="pMenseEt">Menşe</label>
-                <select id="pMense"></select>
-            </div>
-            <div>
-                <label for="pIsleme" data-i18n="pIslemeEt">İşleme</label>
-                <select id="pIsleme"></select>
-            </div>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="pTur" data-i18n="pTurEt">Çekirdek türü</label>
-                <select id="pTur"></select>
-            </div>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="pVaryete" data-i18n="pVaryeteEt">Varyete</label>
-                <select id="pVaryete"></select>
-            </div>
-            <div>
-                <label for="pDerece" data-i18n="pDereceEt">Kavurma derecesi</label>
-                <select id="pDerece"></select>
-            </div>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="pToplam"><span data-i18n="pToplamEt">Toplam süre</span> <small data-i18n="pToplamAlt">dakika:saniye — örn. 10:30</small></label>
-                <input id="pToplam" inputmode="numeric" placeholder="10:30" />
-            </div>
-            <div>
-                <label for="pCatlak"><span data-i18n="pCatlakEt">İlk çatlak</span> <small data-i18n="pCatlakAlt">dakika:saniye</small></label>
-                <input id="pCatlak" inputmode="numeric" placeholder="8:00" />
-            </div>
-        </div>
-        <div class="satir ikili">
-            <div>
-                <label for="pSarj"><span data-i18n="pSarjEt">Şarj sıcaklığı</span> <small>°C</small></label>
-                <input id="pSarj" inputmode="decimal" data-i18n-yer="yer195" />
-            </div>
-            <div>
-                <label for="pCikisIsi"><span data-i18n="pCikisIsiEt">Çıkış sıcaklığı</span> <small>°C</small></label>
-                <input id="pCikisIsi" inputmode="decimal" data-i18n-yer="yer212" />
-            </div>
-        </div>
-        <div class="satir">
-            <label for="pNot"><span data-i18n="pNotEt">Not</span> <small data-i18n="pNotAlt">tat, koku, gözlem</small></label>
-            <input id="pNot" data-i18n-yer="pNotYer" />
-        </div>
-
-        <div class="bilgi-kutu" id="dtrKutu" hidden></div>
-    </details>
-
-    <div class="kart">
-        <div id="defterListe"></div>
-    </div>
+  <div class="iki-kol dar-sol">
+    <div id="defterOzet"></div>
+    <div id="defterListe"></div>
+  </div>
 </section>
 
-<!-- ==================== MAKİNE (3D) ====================
-     Kullanıcı istedi (05-06.09.2026): "böyle çok kullanılan makineden
-     bir tane 3D şekil koyalım ama etkileşimli olsun, büyük kahve
-     kavurma makinelerinden" · "oynanır falan, AYRI BİR SEKMEDE 3D".
+<!-- ==================== DEPO ==================== -->
+<section class="sayfa" id="sEnvanter" role="tabpanel" aria-labelledby="tEnvanter" hidden>
+  <div class="iki-kol">
+    <div class="depo-kol">
+      <div class="sonuc" id="envanterSonuc" hidden>
+            <div class="buyuk" id="envanterBuyuk"></div>
+            <div class="alt-yazi" id="envanterAlt"></div>
+          </div>
+      <div class="uyari-kutu" id="envanterUyari" hidden></div>
+      <button type="button" class="birincil" id="hareketAc"><svg class="im" aria-hidden="true"><use href="#i-arti"/></svg><span data-i18n="hareketEkle">Hareket ekle</span></button>
+      <div id="envanterDepo"></div>
+    </div>
+    <div id="hareketKap">
+      <h2 data-i18n="hareketlerBaslik">Hareketler</h2>
+      <div id="hareketListe"></div>
+    </div>
+  </div>
+</section>
 
-     NEDEN KİTAPLIKSIZ: three.js ~600 KB'lık bir bağımlılık ve bu
-     uygulama ÇEVRİMDIŞI çalışmayı vaat ediyor; ayrıca WebGL eski
-     telefonlarda düşüyor. Burada gerçek 3D var ama tarayıcının kendi
-     motoruyla: katmanlar `translateZ` ile farklı derinliklere konmuş
-     ve kap `preserve-3d` ile döndürülüyor. Sürüklerken katmanlar
-     birbirine göre kayıyor — derinlik hissi buradan geliyor.
+<!-- ==================== HESAP ==================== -->
+<section class="sayfa" id="sHesap" role="tabpanel" aria-labelledby="tHesap" hidden>
+  <div class="secim" role="tablist" id="hesapSec">
+    <button type="button" role="tab" data-hesap="hMaliyet" id="tMaliyet" aria-selected="true" data-i18n="tMaliyet">Maliyet</button>
+    <button type="button" role="tab" data-hesap="hHarman" id="tHarman" aria-selected="false" data-i18n="tHarman">Harman</button>
+    <button type="button" role="tab" data-hesap="hCevir" id="tCevir" aria-selected="false" data-i18n="cevirKisa">Kaç kilo?</button>
+    <button type="button" role="tab" data-hesap="hDemleme" id="tDemleme" aria-selected="false" data-i18n="tDemleme">Demleme</button>
+  </div>
 
-     TAMBUR GERÇEK BİR SİLİNDİR: 16 ince yüzey halka biçiminde
-     dizilmiş. Döndürünce arkası da görünüyor.
+  <div class="hesap iki-kol" id="hMaliyet">
+    <div>
+      <div class="ikili">
+        <div class="alan"><label for="mFiyat"><span data-i18n="mFiyatEt">Yeşil kahve</span> <small><span class="para-birim">₺</span> <span data-i18n="birimKg">/ kg</span></small></label><input id="mFiyat" inputmode="decimal" data-i18n-yer="yer500" autocomplete="off" /></div>
+        <div class="alan"><label for="mFire"><span data-i18n="mFireEt">Fire</span> <small>%</small></label><input id="mFire" inputmode="decimal" data-i18n-yer="yer15" autocomplete="off" /><button type="button" class="ort" hidden></button></div>
+      </div>
+      <div class="alan"><label for="mSatis"><span data-i18n="mSatisEt">Satış fiyatım</span> <small><span class="para-birim">₺</span> <span data-i18n="birimKg">/ kg</span></small></label><input id="mSatis" inputmode="decimal" data-i18n-yer="yer750" autocomplete="off" /></div>
+      <details id="mDaha">
+        <summary><span data-i18n="mDahaBaslik">Gider, paket ve fincan ekle</span><svg class="im" aria-hidden="true"><use href="#i-ileri"/></svg></summary>
+        <div class="alan"><label for="mParti"><span data-i18n="mPartiEt">Parti büyüklüğü</span> <small>kg</small></label><input id="mParti" inputmode="decimal" data-i18n-yer="yer10" autocomplete="off" /></div>
+        <div class="ikili"><div class="alan"><label for="mEnerji"><span data-i18n="mEnerjiEt">Enerji</span> <small><span class="para-birim">₺</span> <span data-i18n="birimParti">/ parti</span></small></label><input id="mEnerji" inputmode="decimal" data-i18n-yer="yer60" autocomplete="off" /></div><div class="alan"><label for="mIscilik"><span data-i18n="mIscilikEt">İşçilik</span> <small><span class="para-birim">₺</span> <span data-i18n="birimParti">/ parti</span></small></label><input id="mIscilik" inputmode="decimal" data-i18n-yer="yer100" autocomplete="off" /></div></div>
+        <div class="ikili"><div class="alan"><label for="mPaket"><span data-i18n="mPaketEt">Paket</span> <small data-i18n="birimGram">gram</small></label><input id="mPaket" inputmode="decimal" data-i18n-yer="yer250" autocomplete="off" /></div><div class="alan"><label for="mAmbalaj"><span data-i18n="mAmbalajEt">Ambalaj</span> <small><span class="para-birim">₺</span> <span data-i18n="birimPaket">/ paket</span></small></label><input id="mAmbalaj" inputmode="decimal" data-i18n-yer="yer12" autocomplete="off" /></div></div>
+        <div class="alan"><label for="mFincan"><span data-i18n="mFincanEt">Fincan</span> <small data-i18n="birimGram">gram</small></label><input id="mFincan" inputmode="decimal" data-i18n-yer="yer7" autocomplete="off" /></div>
+      </details>
+    </div>
+    <div>
+      <p class="ipucu" id="maliyetIpucu" data-i18n="maliyetIpucu">Yeşil fiyatını ve fireyi yazın, kilo maliyeti burada çıksın.</p>
+      <div class="sonuc" id="maliyetSonuc" hidden>
+            <div class="buyuk" id="maliyetBuyuk"></div>
+            <div class="alt-yazi" data-i18n="maliyetAlt">kavrulmuş kahvenin kilo maliyeti</div>
+            <dl id="maliyetDetay"></dl>
+          </div>
+      <p class="bilgi-kutu" id="maliyetFark" hidden></p>
+      <div class="uyari-kutu" id="maliyetUyari" hidden></div>
+      <div class="sonuc" id="satisSonuc" hidden>
+            <div class="buyuk" id="satisBuyuk"></div>
+            <div class="alt-yazi" id="satisAlt"></div>
+            <dl id="satisDetay"></dl>
+          </div>
+      <div class="uyari-kutu" id="satisUyari" hidden></div>
+    </div>
+  </div>
 
-     SÜS DEĞİL: tamburdaki renk Fire sekmesinde ölçtüğünüz kavrulmaya
-     bağlı. Hiç ölçmediyseniz nötr yeşil duruyor -- uydurulmuş bir
-     kavrulma göstermiyoruz.
-================================================================= -->
-<section class="sayfa" id="sMakine" role="tabpanel" aria-labelledby="tMakine" hidden>
-    <div class="kart">
-        <h2 data-i18n="makineSekmeBaslik">Kavurma makinesi</h2>
-        <p class="aciklama" data-i18n="makineSekmeAciklama"></p>
+  <div class="hesap iki-kol" id="hHarman" hidden>
+    <div>
+      <div class="ikili">
+        <div class="alan"><label for="bHedef"><span data-i18n="bHedefEt">Hedef kavrulmuş</span> <small>kg</small></label><input id="bHedef" inputmode="decimal" data-i18n-yer="yer12" autocomplete="off" /></div>
+        <div class="alan"><label for="bFire"><span data-i18n="mFireEt">Fire</span> <small>%</small></label><input id="bFire" inputmode="decimal" data-i18n-yer="yer15" autocomplete="off" /><button type="button" class="ort" hidden></button></div>
+      </div>
+      <div id="bilesenler"></div>
+      <button type="button" class="sade" id="bEkle"><svg class="im" aria-hidden="true"><use href="#i-arti"/></svg><span data-i18n="bEkle">Çekirdek ekle</span></button>
+    </div>
+    <div>
+      <p class="ipucu" id="harmanIpucu" data-i18n-html="harmanAciklama">Oranları yazın; her çekirdekten kaç kilo <strong>yeşil</strong> gerektiğini fire dahil bulur.</p>
+      <div class="sonuc" id="harmanSonuc" hidden>
+            <div class="buyuk" id="harmanBuyuk"></div>
+            <div class="alt-yazi" data-i18n="harmanAlt">toplam yeşil kahve</div>
+            <dl id="harmanDetay"></dl>
+            <div id="harmanMaliyet" hidden></div>
+          </div>
+      <div class="uyari-kutu" id="harmanUyari" hidden></div>
+    </div>
+  </div>
 
-        <div class="mak-sahne">
-        <div class="mak-foto" id="makine">
-            <img src="kavurma-makinesi.jpg" width="540" height="720" draggable="false"
+  <div class="hesap iki-kol" id="hCevir" hidden>
+    <div>
+      <div class="alan"><label for="hFire"><span data-i18n="hFireEt">Fire oranı</span> <small>%</small></label><input id="hFire" inputmode="decimal" data-i18n-yer="yer15" autocomplete="off" /><button type="button" class="ort" hidden></button></div>
+      <div class="ikili">
+        <div class="alan"><label for="hYesil"><span data-i18n="hYesilEt">Yeşil koyacağım</span> <small>kg</small></label><input id="hYesil" inputmode="decimal" data-i18n-yer="yer10" autocomplete="off" /></div>
+        <div class="alan"><label for="hHedef"><span data-i18n="hHedefEt">Kavrulmuş istiyorum</span> <small>kg</small></label><input id="hHedef" inputmode="decimal" data-i18n-yer="yer5" autocomplete="off" /></div>
+      </div>
+    </div>
+    <div>
+      <p class="ipucu" id="cevirIpucu" data-i18n="cevirIpucu">Fireyi yazın, sonra iki ağırlıktan birini. Ötekini biz buluruz.</p>
+      <div class="sonuc" id="cevirSonuc" hidden>
+            <div class="buyuk" id="cevirBuyuk"></div>
+            <div class="alt-yazi" id="cevirAlt"></div>
+          </div>
+      <div class="uyari-kutu" id="cevirUyari" hidden></div>
+    </div>
+  </div>
+
+  <div class="hesap iki-kol" id="hDemleme" hidden>
+    <div>
+      <div class="alan"><label for="dYontem" data-i18n="dYontemEt">Yöntem</label><select id="dYontem"></select></div>
+      <div class="ikili">
+        <div class="alan"><label for="dSu"><span data-i18n="dSuEt">Su</span> <small>ml</small></label><input id="dSu" inputmode="decimal" data-i18n-yer="yer500" autocomplete="off" /></div>
+        <div class="alan"><label for="dOran"><span data-i18n="dOranEt">Oran</span> <small>1 : ?</small></label><input id="dOran" inputmode="decimal" placeholder="16" autocomplete="off" /></div>
+      </div>
+    </div>
+    <div>
+      <p class="ipucu" id="demlemeIpucu" data-i18n-html="demlemeAciklama">Kaç ml su için kaç gram kahve? <strong>Oranlar tariftir</strong>, zevkinize göre değiştirin.</p>
+      <div class="sonuc" id="demlemeSonuc" hidden>
+            <div class="buyuk" id="demlemeBuyuk"></div>
+            <div class="alt-yazi" id="demlemeAlt"></div>
+          </div>
+      <div class="uyari-kutu" id="demlemeUyari" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MAKINE (Ayarlar'dan acilir) ==================== -->
+<section class="sayfa" id="sMakine" hidden>
+  <div class="geri-bas"><button type="button" class="ikonlu geri-dugme" data-i18n-baslik="geri"><svg class="im" aria-hidden="true"><use href="#i-geri"/></svg></button><h2 data-i18n="makineSekmeBaslik">Kavurma makinesi</h2></div>
+  <div class="iki-kol">
+    <div>
+      <div class="mak-sahne">
+      <div class="mak-foto" id="makine">
+          <img src="kavurma-makinesi.jpg" width="540" height="720" draggable="false"
                  data-i18n-alt="makineFotoAlt" alt="Tamburlu kahve kavurma makinesi">
 
-            <div class="mak-katman" aria-hidden="true">
-                <div class="mak-dokum" id="makDokum">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                </div>
-                <div class="mak-akis" id="makAkis">
-                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                </div>
-                <div class="mak-tepsi-dolgu" id="makTepsiDolgu"></div>
-                <div class="mak-kor" id="makKor"></div>
-            </div>
+          <div class="mak-katman" aria-hidden="true">
+              <div class="mak-dokum" id="makDokum">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="mak-akis" id="makAkis">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="mak-tepsi-dolgu" id="makTepsiDolgu"></div>
+              <div class="mak-kor" id="makKor"></div>
+          </div>
 
-            <button type="button" class="mak-nokta" id="nHazne"
+          <button type="button" class="mak-nokta" id="nHazne"
                     style="--x:39%; --y:11%; --w:32%; --h:17%"
                     data-i18n-baslik="makineHazneKol"><span data-i18n="makineEtHazne"></span></button>
-            <button type="button" class="mak-nokta" id="nKasik"
+          <button type="button" class="mak-nokta" id="nKasik"
                     style="--x:15%; --y:33%; --w:17%; --h:14%"
                     data-i18n-baslik="makineKasik"><span data-i18n="makineEtKasik"></span></button>
-            <button type="button" class="mak-nokta" id="nBosalt"
+          <button type="button" class="mak-nokta" id="nBosalt"
                     style="--x:33%; --y:41%; --w:24%; --h:13%"
                     data-i18n-baslik="makineBosaltKol"><span data-i18n="makineEtBosalt"></span></button>
-            <button type="button" class="mak-nokta" id="nTepsi"
+          <button type="button" class="mak-nokta" id="nTepsi"
                     style="--x:39%; --y:65%; --w:58%; --h:18%"
                     data-i18n-baslik="makineTepsi"><span data-i18n="makineEtTepsi"></span></button>
-        </div>
-        <div class="mak-3d" id="mak3dKap" hidden></div>
-        </div>
-        <p class="mak-kaynak"><span data-i18n="makineFotoEt">Fotoğraf:</span> Øristeriet · CC BY-SA 3.0 · Wikimedia Commons</p>
+      </div>
+      <div class="mak-3d" id="mak3dKap" hidden></div>
+      </div>
+      <p class="mak-kaynak"><span data-i18n="makineFotoEt">Fotoğraf:</span> Øristeriet · CC BY-SA 3.0 · Wikimedia Commons</p>
 
-        <div class="mak-kumanda gorsel-gizli" id="makKumanda" hidden>
-            <button type="button" class="mak-dg" id="b3Hazne"  data-i18n="makineEtHazne"></button>
-            <button type="button" class="mak-dg" id="b3Kasik"  data-i18n="makineEtKasik"></button>
-            <button type="button" class="mak-dg" id="b3Bosalt" data-i18n="makineEtBosalt"></button>
-            <button type="button" class="mak-dg" id="b3Tepsi"  data-i18n="makineEtTepsi"></button>
-        </div>
+      <div class="mak-kumanda gorsel-gizli" id="makKumanda" hidden>
+          <button type="button" class="mak-dg" id="b3Hazne"  data-i18n="makineEtHazne"></button>
+          <button type="button" class="mak-dg" id="b3Kasik"  data-i18n="makineEtKasik"></button>
+          <button type="button" class="mak-dg" id="b3Bosalt" data-i18n="makineEtBosalt"></button>
+          <button type="button" class="mak-dg" id="b3Tepsi"  data-i18n="makineEtTepsi"></button>
+      </div>
 
-        <div class="sahne-dugmeler">
-            <button type="button" id="sifirlaBtn" data-i18n="makineSifirla">Baştan</button>
-        </div>
-
-        <p class="aciklama" id="makine3dNot" style="margin-top:12px"></p>
+      <p class="ipucu" id="makine3dNot" aria-live="polite"></p>
+      <div class="yan-yana">
+        <button type="button" class="ikincil" id="sifirlaBtn" data-i18n="makineSifirla">Baştan</button>
+        <button type="button" class="ikincil" id="ucAc" data-i18n="makine3dAc">Üç boyutlu göster</button>
+      </div>
     </div>
+    <div>
+                <figure class="makine-kap" id="makineKap" hidden>
+            <svg class="makine" viewBox="0 0 260 200" role="img"
+                 aria-labelledby="makineBaslik makineOzet">
+                <title id="makineBaslik" data-i18n="makineBaslik">Kavurma makinesi</title>
 
-    <div class="kart">
-        <h2 data-i18n="makineParcaBaslik">Parçalar ne işe yarar</h2>
-        <dl id="parcaListe"></dl>
+                <defs>
+                    <linearGradient id="govdeBoya" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#3a4048"/>
+                        <stop offset="1" stop-color="#1b1f25"/>
+                    </linearGradient>
+                    <linearGradient id="camBoya" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#6d7580"/>
+                        <stop offset="1" stop-color="#2a2f36"/>
+                    </linearGradient>
+                    <clipPath id="huniKirp"><path d="M96 12 h56 l-12 26 h-32 Z"/></clipPath>
+                    <clipPath id="tepsiKirp"><ellipse cx="150" cy="150" rx="52" ry="17"/></clipPath>
+                </defs>
+
+                <!-- gölge -->
+                <ellipse cx="132" cy="188" rx="86" ry="7" fill="rgba(0,0,0,.22)"/>
+
+                <!-- HUNİ: giren yeşil kahve buraya dökülür -->
+                <path d="M96 12 h56 l-12 26 h-32 Z" fill="url(#govdeBoya)"/>
+                <g clip-path="url(#huniKirp)">
+                    <rect id="huniDolgu" x="96" y="38" width="56" height="0"
+                          fill="#5d783e"/>
+                </g>
+                <path d="M96 12 h56 l-12 26 h-32 Z" fill="none"
+                      stroke="#0f1216" stroke-width="1.5"/>
+                <rect x="118" y="38" width="12" height="14" fill="#23282f"/>
+
+                <!-- GÖVDE -->
+                <rect x="70" y="52" width="120" height="74" rx="10"
+                      fill="url(#govdeBoya)"/>
+                <!-- TAMBUR camı: kavrulma rengi burada görünür -->
+                <circle cx="130" cy="86" r="26" fill="#12151a"/>
+                <circle id="tamburCam" cx="130" cy="86" r="22" fill="url(#camBoya)"/>
+                <g id="tamburCekirdek"></g>
+                <circle cx="130" cy="86" r="22" fill="none"
+                        stroke="#7e8794" stroke-width="2"/>
+                <!-- sağan kolu (numune alma) -->
+                <rect x="126" y="106" width="8" height="16" rx="3" fill="#8a5a2b"/>
+                <circle cx="130" cy="106" r="4" fill="#aab2bd"/>
+
+                <!-- KUMANDA PANELİ -->
+                <g id="panel">
+                    <rect x="18" y="66" width="46" height="32" rx="4" fill="#12151a"/>
+                    <rect x="21" y="69" width="40" height="26" rx="2" fill="#1d2530"/>
+                    <text id="panelIsi" x="41" y="86" text-anchor="middle"
+                          font-size="13" font-weight="700" fill="#7fd4a0">-</text>
+                    <rect x="34" y="98" width="14" height="10" fill="#2a2f36"/>
+                </g>
+
+                <!-- SOĞUTMA TEPSİSİ: çıkan kavrulmuş buraya dökülür -->
+                <ellipse cx="150" cy="150" rx="52" ry="17" fill="#252b33"/>
+                <g clip-path="url(#tepsiKirp)">
+                    <rect id="tepsiDolgu" x="98" y="167" width="104" height="0"
+                          fill="#7a4a20"/>
+                </g>
+                <ellipse cx="150" cy="150" rx="52" ry="17" fill="none"
+                         stroke="#aab2bd" stroke-width="2"/>
+                <ellipse cx="150" cy="150" rx="40" ry="12" fill="none"
+                         stroke="rgba(255,255,255,.10)" stroke-width="1"/>
+
+                <!-- KAVUZ ÇEKMECESİ + AYAK -->
+                <rect x="196" y="152" width="30" height="18" rx="2" fill="#23282f"/>
+                <circle cx="211" cy="161" r="3" fill="#aab2bd"/>
+                <rect x="86" y="166" width="96" height="14" rx="3" fill="#1b1f25"/>
+
+                <!-- BUHAR: fire kadar yükselir (kaybolan kilo) -->
+                <g id="buhar" opacity="0">
+                    <path d="M112 12 q6 -10 0 -20" stroke="#9fb0c0"
+                          stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M130 8 q6 -12 0 -24" stroke="#9fb0c0"
+                          stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M148 12 q6 -10 0 -20" stroke="#9fb0c0"
+                          stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </g>
+            </svg>
+            <figcaption class="makine-ozet" id="makineOzet"></figcaption>
+        </figure>
+      <h2 data-i18n="makineParcaBaslik">Parçalar ne işe yarar</h2>
+      <dl id="parcaListe"></dl>
     </div>
+  </div>
 </section>
 
-</div><!-- /sarmal -->
+<!-- ==================== BILGI (Ayarlar'dan acilir) ==================== -->
+<section class="sayfa" id="sBilgi" hidden>
+  <div class="geri-bas"><button type="button" class="ikonlu geri-dugme" data-i18n-baslik="geri"><svg class="im" aria-hidden="true"><use href="#i-geri"/></svg></button><h2 data-i18n="bilgiBaslik">Bilgi</h2></div>
+  <div class="anlatim kisa">
+    <h2 data-i18n="mFireEt">Fire</h2><p data-i18n-html="fireAciklama">Kaç kilo koydunuz, kaç kilo çıktı? Aradaki kayıp <strong>firedir</strong>. Her partiyi tartınca kendi makinenizin gerçek firesini öğrenirsiniz.</p>
+    <h2 data-i18n="tMaliyet">Maliyet</h2><p data-i18n-html="maliyetAciklama">Yeşil kahvenin kilo fiyatı, kavrulmuşun maliyeti <strong>değildir</strong>. Fire yüzünden 1 kilo kavrulmuş için daha fazla yeşil gerekir. Bu farkı atlayan zararına satar.</p>
+    <h2 data-i18n="tDefter">Defter</h2><p data-i18n-html="defterAciklama">Her parti deftere yazılır. Uygulama <strong>sizin ortalamanızı</strong> ve partiler arası oynamayı gösterir. Gelişim oranı için “doğru” bir aralık yazmayız; makineye ve çekirdeğe göre değişir.</p>
+    <h2 data-i18n="tDepo">Depo</h2><p data-i18n-html="envanterAciklama"><strong>Yeşil ve kavrulmuş ayrı depodur.</strong> 10 kg yeşil düşer, %15 fireyle 8,5 kg kavrulmuş artar; aradaki 1,5 kg uçup gider. Bu yüzden kavrulmuşun kilosu yeşilinkinden pahalıdır.</p>
+  </div>
+    <section class="anlatim">
+        <h2>Kavurma firesi neden takip edilir?</h2>
+        <p>Çiğ çekirdek kavrulurken su kaybeder ve ağırlığı azalır. Bu kayba <b>fire</b>
+        denir ve kavurma derecesine göre genellikle <b>%12–20</b> arasında değişir.
+        Fireyi bilmeden maliyet hesaplanamaz: 10 kg çiğ çekirdekten %16 fireyle
+        8,4 kg kavrulmuş kahve çıkar. Satış fiyatını çiğ kilo üzerinden kurarsanız
+        her satışta zarar edersiniz.</p>
 
-<script src="cekirdek.js?v=95"></script>
-<script src="dil.js?v=95"></script>
-<script src="veri.js?v=95"></script>
-<script src="kurulum.js?v=95"></script>
-<script src="arayuz.js?v=95"></script>
-<script src="guncelle.js?v=95"></script>
+        <h2>Kilo maliyeti nasıl bulunur</h2>
+        <p><b>Kavrulmuş kilo maliyeti = çiğ kilo maliyeti ÷ (1 − fire oranı).</b>
+        Çiğ kilosu 300 TL olan bir çekirdek %16 fireyle kavrulduğunda:
+        300 ÷ 0,84 ≈ <b>357 TL</b> olur. Üzerine enerji, işçilik, ambalaj ve zayiat
+        eklenerek gerçek maliyete ulaşılır.</p>
+
+        <h2>Harman oranı</h2>
+        <p>Birden fazla çekirdeği karıştırıyorsanız, harmanın maliyeti her bileşenin
+        <b>ağırlıklı ortalamasıdır</b>. %70 Brezilya (300 TL) ve %30 Etiyopya (420 TL)
+        bir harmanda: 300 × 0,70 + 420 × 0,30 = <b>336 TL</b>. Oranı değiştirdiğinizde
+        hem tat hem maliyet değişir; ikisini birlikte takip etmek gerekir.</p>
+
+        <h2>Kavurma defteri neden tutulur?</h2>
+        <p>Beğendiğiniz bir kavurmayı tekrar edebilmek için kayıt şart: giriş sıcaklığı,
+        ilk çatlak zamanı, toplam süre, çıkış ağırlığı. Bu dört sayı olmadan "geçen
+        seferki gibi" yapmak mümkün değildir. Defter, kavurmayı tesadüf olmaktan
+        çıkarıp tekrarlanabilir hâle getirir.</p>
+
+        <h2>Fire oranınız size özeldir</h2>
+        <p>Buradaki aralıklar genel kabullerdir; sizin makineniz, çekirdeğinizin rutubeti
+        ve hedeflediğiniz kavurma derecesi kendi oranınızı belirler. Birkaç kavurmanın
+        giriş ve çıkış ağırlığını kaydedip <b>kendi ortalamanızı</b> çıkarın; maliyet
+        hesabınız ancak o zaman gerçeği yansıtır.</p>
+    </section>
+</section>
+</main>
+
+<!-- ==================== KAGITLAR: ayarlar + hareket ==================== -->
+<div class="perde" id="perde" hidden></div>
+<div class="kagit" id="ayarKagit" role="dialog" aria-modal="true" aria-labelledby="ayarBaslik" hidden>
+  <div class="kagit-bas"><h2 id="ayarBaslik" data-i18n="ayarlar">Ayarlar</h2><button type="button" class="ikonlu kagit-kapat" data-i18n-baslik="kapat"><svg class="im" aria-hidden="true"><use href="#i-kapat"/></svg></button></div>
+  <div data-kurulum-yeri></div>
+  <h3 data-i18n="gorunumBaslik">Görünüm</h3>
+  <div class="secim" id="temaListe" role="group" data-i18n-baslik="gorunumBaslik">
+    <button type="button" data-tema-sec="oto" data-i18n="temaOto">Telefona uy</button><button type="button" data-tema-sec="acik" data-i18n="temaAcik">Açık</button><button type="button" data-tema-sec="koyu" data-i18n="temaKoyu">Koyu</button>
+  </div>
+  <h3 data-i18n="renkBaslik">Renk</h3><div class="renkler" id="renkListe" role="group" data-i18n-baslik="renkBaslik"></div>
+  <h3 data-i18n="dilBaslik">Dil</h3><div class="secim" id="dilListe" role="group" data-i18n-baslik="dilBaslik"></div>
+  <h3 data-i18n="paraBaslik">Para birimi</h3><div class="secim" id="paraListe" role="group" data-i18n-baslik="paraBaslik"></div>
+  <p class="ipucu" data-i18n="paraNot">Para birimi dilden ayrıdır; değiştirince sayılar aynı kalır, yalnız simge değişir.</p>
+  <button type="button" class="satir-git" data-git="sMakine"><span data-i18n="makineSekmeBaslik">Kavurma makinesi</span><svg class="im" aria-hidden="true"><use href="#i-ileri"/></svg></button>
+  <button type="button" class="satir-git" data-git="sBilgi"><span data-i18n="bilgiBaslik">Bilgi</span><svg class="im" aria-hidden="true"><use href="#i-ileri"/></svg></button>
+  <p class="ipucu" data-i18n="veriNot">Kayıtlar yalnız bu cihazda durur. Tarayıcı verisini silerseniz onlar da silinir.</p>
+</div>
+
+<div class="kagit" id="hareketKagit" role="dialog" aria-modal="true" aria-labelledby="hareketBaslik" hidden>
+  <div class="kagit-bas"><h2 id="hareketBaslik" data-i18n="nTurEt">Ne oldu?</h2><button type="button" class="ikonlu kagit-kapat" data-i18n-baslik="kapat"><svg class="im" aria-hidden="true"><use href="#i-kapat"/></svg></button></div>
+  <input type="hidden" id="nTur" value="alim" />
+  <div class="secim" id="turSec" role="group" data-i18n-baslik="nTurEt">
+    <button type="button" data-tur="alim" data-i18n="turAlim">Aldım</button><button type="button" data-tur="kavurma" data-i18n="turKavurma">Kavurdum</button><button type="button" data-tur="satis" data-i18n="turSatis">Sattım</button><button type="button" data-tur="zayi" data-i18n="turZayi">Zayi</button>
+  </div>
+  <div class="alan"><label for="nCesit"><span data-i18n="nCesitEt">Çeşit</span></label><input id="nCesit" list="menseListe" data-i18n-yer="nCesitYer" autocomplete="off" /></div><datalist id="menseListe"></datalist>
+  <div class="ikili">
+    <div class="alan"><label for="nKg" id="nKgEtiket"><span data-i18n="nKgEt">Ağırlık</span> <small>kg</small></label><input id="nKg" inputmode="decimal" data-i18n-yer="yer10" autocomplete="off" /></div>
+    <div class="alan" id="nFiyatKap"><label for="nFiyat"><span data-i18n="nFiyatEt">Kilo fiyatı</span> <small><span class="para-birim">₺</span> <span data-i18n="birimKg">/ kg</span></small></label><input id="nFiyat" inputmode="decimal" data-i18n-yer="yer500" autocomplete="off" /></div>
+    <div class="alan" id="nFireKap" hidden><label for="nFire"><span data-i18n="nFireEt">Fire</span> <small>%</small></label><input id="nFire" inputmode="decimal" data-i18n-yer="yer15" autocomplete="off" /></div>
+    <div class="alan" id="nNeredeKap" hidden><label for="nNerede" data-i18n="nNeredeEt">Hangi depodan</label><select id="nNerede"><option value="kavrulmus" data-i18n="depoKavrulmus">Kavrulmuş</option><option value="yesil" data-i18n="depoYesil">Yeşil</option></select></div>
+    <div class="alan" id="nCikisKap" hidden><label for="nCikis"><span data-i18n="nCikisEt">Çıkan ağırlık</span> <small data-i18n="nCikisAlt">kg, fire yerine</small></label><input id="nCikis" inputmode="decimal" data-i18n-yer="yer85" autocomplete="off" /></div>
+    <div class="alan"><label for="nTarih"><span data-i18n="nTarihEt">Tarih</span></label><input id="nTarih" type="date" autocomplete="off" /></div>
+  </div>
+  <div class="uyari-kutu" id="hareketUyari" hidden></div>
+  <button type="button" class="birincil" id="nEkle" data-i18n="nEkle">Kaydet</button>
+</div>
+
+<div class="bildirim" id="bildirim" hidden><span id="bildirimYazi"></span><button type="button" id="bildirimGeri" data-i18n="geriAl">Geri al</button></div>
+
+<script src="cekirdek.js?v=96"></script>
+<script src="dil.js?v=96"></script>
+<script src="veri.js?v=96"></script>
+<script src="kurulum.js?v=96"></script>
+<script src="arayuz.js?v=96"></script>
+<script src="guncelle.js?v=96"></script>
 <script>
 /* TESLIMAT. Ortak modul: HESAP MAKİNESİ\ortak\guncelle.js
    Degisiklik ONCE orada yapilir, sonra kopyalar tazelenir (K-69).
@@ -745,37 +586,5 @@ if ('serviceWorker' in navigator) {
     });
 }
 </script>
-    <section class="anlatim">
-        <h2>Kavurma firesi neden takip edilir?</h2>
-        <p>Çiğ çekirdek kavrulurken su kaybeder ve ağırlığı azalır. Bu kayba <b>fire</b>
-        denir ve kavurma derecesine göre genellikle <b>%12–20</b> arasında değişir.
-        Fireyi bilmeden maliyet hesaplanamaz: 10 kg çiğ çekirdekten %16 fireyle
-        8,4 kg kavrulmuş kahve çıkar. Satış fiyatını çiğ kilo üzerinden kurarsanız
-        her satışta zarar edersiniz.</p>
-
-        <h2>Kilo maliyeti nasıl bulunur</h2>
-        <p><b>Kavrulmuş kilo maliyeti = çiğ kilo maliyeti ÷ (1 − fire oranı).</b>
-        Çiğ kilosu 300 TL olan bir çekirdek %16 fireyle kavrulduğunda:
-        300 ÷ 0,84 ≈ <b>357 TL</b> olur. Üzerine enerji, işçilik, ambalaj ve zayiat
-        eklenerek gerçek maliyete ulaşılır.</p>
-
-        <h2>Harman oranı</h2>
-        <p>Birden fazla çekirdeği karıştırıyorsanız, harmanın maliyeti her bileşenin
-        <b>ağırlıklı ortalamasıdır</b>. %70 Brezilya (300 TL) ve %30 Etiyopya (420 TL)
-        bir harmanda: 300 × 0,70 + 420 × 0,30 = <b>336 TL</b>. Oranı değiştirdiğinizde
-        hem tat hem maliyet değişir; ikisini birlikte takip etmek gerekir.</p>
-
-        <h2>Kavurma defteri neden tutulur?</h2>
-        <p>Beğendiğiniz bir kavurmayı tekrar edebilmek için kayıt şart: giriş sıcaklığı,
-        first crack zamanı, toplam süre, çıkış ağırlığı. Bu dört sayı olmadan "geçen
-        seferki gibi" yapmak mümkün değildir. Defter, kavurmayı tesadüf olmaktan
-        çıkarıp tekrarlanabilir hâle getirir.</p>
-
-        <h2>Fire oranınız size özeldir</h2>
-        <p>Buradaki aralıklar genel kabullerdir; sizin makineniz, çekirdeğinizin rutubeti
-        ve hedeflediğiniz kavurma derecesi kendi oranınızı belirler. Birkaç kavurmanın
-        giriş ve çıkış ağırlığını kaydedip <b>kendi ortalamanızı</b> çıkarın — maliyet
-        hesabınız ancak o zaman gerçeği yansıtır.</p>
-    </section>
 </body>
 </html>

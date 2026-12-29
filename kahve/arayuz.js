@@ -1,1305 +1,175 @@
-/* ☕ KAHVE KAVURMA — EKRAN
-   ==================================================================
-   Hesap burada YAPILMAZ. Her sayı `cekirdek.js`'ten gelir; buranın işi
-   göstermek ve sormak. Böylece hesap ekransız sınanabiliyor.
-   ================================================================== */
+/* KAVURGA: EKRAN (29.12.2026, sifirdan)
+   Hesap burada YAPILMAZ; her sayi `cekirdek.js`ten gelir. Bu dosya
+   sorar ve gosterir. Dort bolum: Kavur (hazir > canli > sonuc),
+   Defter, Depo, Hesap. Makine ve Bilgi, Ayarlar'dan acilir. */
 (function () {
     'use strict';
 
     var $ = function (s) { return document.querySelector(s); };
     var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 
-    var DEFTER_ANAHTAR = 'kahve-defter';
-    var ENVANTER_ANAHTAR = 'kahve-envanter';
-    var TEMA_ANAHTAR = 'kahve-tema';
-    var RENK_ANAHTAR = 'kahve-renk';
+    /* KAYIT ANAHTARLARI. Ilk dordu eski surumle AYNI, bicimleri de ayni.
+       `kahve-canli` yeni: suren kavurma. Kaydedilince ya da birakilinca silinir. */
+    var DEFTER_ANAHTAR = 'kahve-defter', ENVANTER_ANAHTAR = 'kahve-envanter',
+        TEMA_ANAHTAR = 'kahve-tema', RENK_ANAHTAR = 'kahve-renk',
+        CANLI_ANAHTAR = 'kahve-canli';
 
-    /* ---------------------------------------------------------------
-       DEPOLAMA — KORUMALI.
-       Gizli sekmede ya da site verileri engelliyken `localStorage`
-       okumak İSTİSNA fırlatır ve sayfa BOMBOŞ açılır. Bu takımda iki
-       uygulamada tam bu yaşandı. Sessiz kalmıyoruz: yazamıyorsak
-       kullanıcıya bir kez söylüyoruz.
-       --------------------------------------------------------------- */
+    /* Gizli sekmede localStorage okumak ISTISNA firlatir; her erisim korumali. */
     var HAFIZA_VAR = (function () {
-        try {
-            localStorage.setItem('kahve-deneme', '1');
-            localStorage.removeItem('kahve-deneme');
-            return true;
-        } catch (e) { return false; }
+        try { localStorage.setItem('kahve-deneme', '1'); localStorage.removeItem('kahve-deneme'); return true; }
+        catch (e) { return false; }
     })();
-
     function oku(anahtar, varsayilan) {
-        try {
-            var h = localStorage.getItem(anahtar);
-            return h ? JSON.parse(h) : varsayilan;
-        } catch (e) { return varsayilan; }   /* bozuk JSON da buraya düşer */
+        try { var h = localStorage.getItem(anahtar); return h ? JSON.parse(h) : varsayilan; }
+        catch (e) { return varsayilan; }
     }
     function yaz(anahtar, deger) {
-        try { localStorage.setItem(anahtar, JSON.stringify(deger)); return true; }
-        catch (e) { return false; }
+        try { localStorage.setItem(anahtar, JSON.stringify(deger)); return true; } catch (e) { return false; }
     }
+    function sil(anahtar) { try { localStorage.removeItem(anahtar); } catch (e) {} }
+    /* Depodan gelen veri dizi OLMAK ZORUNDA (eski surum, elle duzenleme). */
+    function diziOku(anahtar) { var d = oku(anahtar, []); return Array.isArray(d) ? d : []; }
+    function defterOku() { return diziOku(DEFTER_ANAHTAR); }
+    function hareketOku() { return diziOku(ENVANTER_ANAHTAR); }
 
-    /* ---- BİÇİMLENDİRME ----
-       Yerel BELİRTİLİR, tarayıcıdan alınmaz. Alınsaydı aynı uygulama
-       iki telefonda farklı sayı gösterirdi.
-
-       Yerel artık ETKİN DİLDEN gelir. Eskiden sabit 'tr-TR' idi;
-       İngilizce arayüzde 1500,5 diye yazardı ve İngilizce okuyan biri
-       bunu "bin beş yüz virgül beş" değil "bir nokta beş" sanabilirdi.
-       Sayı doğru, OKUNUŞU yanlış — sessiz yanlış sayının kılık
-       değiştirmiş hâli. */
-    function yerel() { return (window.Dil && Dil.yerel) ? Dil.yerel() : 'tr-TR'; }
+    /* ---- BICIM: yerel ETKIN DILDEN gelir, tarayicidan degil ---- */
+    function yerel() { return Dil.yerel(); }
     function T() { return Dil.T.apply(null, arguments); }
-
     function sayi(d, basamak) {
-        if (d === null || d === undefined || !isFinite(d)) return '—';
-        return d.toLocaleString(yerel(), {
-            minimumFractionDigits: basamak === undefined ? 2 : basamak,
-            maximumFractionDigits: basamak === undefined ? 2 : basamak
-        });
+        if (d === null || d === undefined || !isFinite(d)) return '-';
+        var b = basamak === undefined ? 2 : basamak;
+        return d.toLocaleString(yerel(), { minimumFractionDigits: b, maximumFractionDigits: b });
     }
-    /* Para simgesi SEÇİLİDİR ve doğru yandan yazılır: "500,00 ₺" ama
-       "$500.00". Simgeyi hep sona koysaydık İngilizce yanlış olurdu. */
-    function para(d) {
-        if (d === null || d === undefined || !isFinite(d)) return '—';
-        return Dil.paraYaz(sayi(d));
+    function para(d) { return (d === null || d === undefined || !isFinite(d)) ? '-' : Dil.paraYaz(sayi(d)); }
+    /* Kilo fiyati bilinmiyorsa "0,00" YAZMIYORUZ: sifir da bir yalandir. */
+    function paraVarsa(d) { return d === null ? T('bilinmiyor') : para(d); }
+    function kg(d) { var s = sayi(d, 3); return s === '-' ? s : s + ' kg'; }
+    /* Alana geri yazilacak sayi: binlik ayracsiz, dilin ondaligiyla. */
+    function duz(d) { return typeof d === 'number' ? d.toLocaleString(yerel(), { maximumFractionDigits: 3, useGrouping: false }) : ''; }
+    /* Turkce %15,0 · Ingilizce 15.0% */
+    function yuzde(d, basamak) { var s = sayi(d, basamak); return s === '-' ? s : Dil.oku() === 'en' ? s + '%' : '%' + s; }
+    /* Motor Turkce konusur; Ingilizce ekranda karsiligi sozlukten gelir. */
+    function hata(s) {
+        var m = s.mesaj || '';
+        if (Dil.oku() === 'en' && Dil.S['h_' + s.kod]) {
+            var n = m.match(/^Satır (\d+): /);
+            var x = m.match(/(?:Depoda |şu an %)(\d+(?:[.,]\d+)?)/);   /* cumledeki sayi kaybolmasin */
+            return (n ? T('h_satir', n[1]) : '') + T('h_' + s.kod, x ? x[1].replace(',', '.') : '');
+        }
+        return m.replace(/ — /g, ': ');
     }
-    function kg(d) { return sayi(d, 3) + ' kg'; }
-    /* YUZDE ISARETININ YERI DILE BAGLIDIR: Turkce'de %15,0 · Ingilizce'de
-       15.0%. Sozlukten gecen metinlerde bu ayrim zaten vardi; kodun
-       dogrudan birlestirdigi alti yerde YOKTU ve Ingilizce arayuzde
-       "%15.0" yaziyordu. Tek islev, tek kural. */
-    function yuzde(d, basamak) {
-        var s = sayi(d, basamak);
-        return Dil.oku() === 'en' ? s + '%' : '%' + s;
-    }
-
+    function kacis(m) { var d = document.createElement('div'); d.textContent = m; return d.innerHTML; }
+    function im(ad) { return '<svg class="im" aria-hidden="true"><use href="#i-' + ad + '"/></svg>'; }
+    function goster(o, ac) { if (typeof o === 'string') o = $(o); if (o) o.hidden = !ac; }
+    function yazi(s, m) { var o = $(s); if (o && o.textContent !== m) o.textContent = m; }
+    function deger(s) { return $(s).value.trim(); }
+    /* Gecis yalniz dokunustan sonra. Gizliyken gorunen oge animasyonu
+       kendisi bastan oynatir; zorla yerlesim hesabi gerekmez. */
+    function gelsin(o) { o.classList.add('gel'); }
     function duyur(metin) {
-        var d = $('#duyuru');
-        if (!d) return;
-        /* Önce boşalt: aynı metin üst üste gelirse ekran okuyucu susar. */
-        d.textContent = '';
+        var d = $('#duyuru'); d.textContent = '';
         setTimeout(function () { d.textContent = metin; }, 60);
     }
+    function cift(ad, d) { return '<div class="cift"><dt>' + kacis(ad) + '</dt><dd>' + d + '</dd></div>'; }
 
-    function goster(kutu, ac) { if (kutu) kutu.hidden = !ac; }
+    /* ================= BILDIRIM + GERI AL =================
+       Onay penceresi yok: is hemen yapilir, yedi saniye geri alinabilir. */
+    var bildirimSaat = null, bildirimIs = null;
+    function bildir(metin, geri) {
+        var b = $('#bildirim');
+        clearTimeout(bildirimSaat);
+        yazi('#bildirimYazi', metin);
+        goster('#bildirimGeri', !!geri);
+        bildirimIs = geri || null;
+        b.hidden = false; gelsin(b); duyur(metin);
+        bildirimSaat = setTimeout(bildirimKapat, geri ? 7000 : 2600);
+    }
+    function bildirimKapat() { clearTimeout(bildirimSaat); goster('#bildirim', false); bildirimIs = null; }
 
-    /* ================= SEKMELER ================= */
-    function sekmeleriKur() {
+    /* ================= BOLUMLER ================= */
+    function sekmeAc(hedef) {
+        var ayni = !$('#' + hedef).hidden;
+        bildirimKapat();
+        $$('.sayfa').forEach(function (s) {
+            var a = s.id === hedef;
+            s.classList.toggle('aktif', a); s.hidden = !a;
+        });
         $$('.sekme').forEach(function (b) {
-            b.addEventListener('click', function () { sekmeAc(b.dataset.hedef); });
-            /* Sekme dizisinde ok tuşlarıyla gezinme — klavye kullanıcısı
-               her sekmeye Tab'layarak ulaşmak zorunda kalmasın. */
+            var a = b.dataset.hedef === hedef;
+            b.setAttribute('aria-selected', a ? 'true' : 'false');
+            b.tabIndex = a || !$('.sekme[aria-selected="true"]') ? 0 : -1;
+        });
+        /* Makineden cikinca cizim durur. */
+        if (hedef !== 'sMakine' && window.Makine3D && Makine3D.hazirMi()) Makine3D.kapa();
+        if (hedef === 'sDefter') defterCiz();
+        if (hedef === 'sKavur') sonCiz();
+        if (hedef === 'sHesap') ortTazele();
+        if (hedef === 'sMakine') { makineyiCiz(); makine3dTazele(); }
+        if (!ayni) { window.scrollTo(0, 0); gelsin($('#' + hedef)); }
+        surerTazele();
+    }
+    function okGez(liste, sec) {       /* sekme dizisinde ok tuslari */
+        liste.forEach(function (b, i) {
             b.addEventListener('keydown', function (e) {
-                var liste = $$('.sekme');
-                var i = liste.indexOf(b);
-                var y = e.key === 'ArrowRight' ? i + 1
-                      : e.key === 'ArrowLeft' ? i - 1 : null;
+                var y = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? i + 1
+                      : (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? i - 1 : null;
                 if (y === null) return;
                 e.preventDefault();
                 var h = liste[(y + liste.length) % liste.length];
-                h.focus(); sekmeAc(h.dataset.hedef);
+                h.focus(); sec(h);
             });
         });
-        var serit = $('.sekmeler');
-        serit.addEventListener('scroll', sekmeKenari, { passive: true });
-        window.addEventListener('resize', sekmeKenari, { passive: true });
-        sekmeKenari();
     }
-    /* Seridin hangi yaninda gorunmeyen sekme varsa o kenar solar;
-       kullanici devami oldugunu gorur. */
-    function sekmeKenari() {
-        var s = $('.sekmeler'), x = s.scrollLeft;
-        var sag = x + s.clientWidth < s.scrollWidth - 4;
-        s.classList.toggle('solda-var', x > 4);
-        s.classList.toggle('sagda-var', sag);
+
+    /* ================= KAGITLAR (Ayarlar, Hareket) =================
+       Telefonun geri tusu kagidi kapatsin diye gecmise bir adim konur. */
+    var acikKagit = null, kagitOdak = null, bekleyenGeri = 0;
+    function kagitAc(id) {
+        if (acikKagit) return;
+        bildirimKapat();
+        acikKagit = $(id); kagitOdak = document.activeElement;
+        goster('#perde', true); acikKagit.hidden = false;
+        gelsin($('#perde')); gelsin(acikKagit); acikKagit.scrollTop = 0;
+        acikKagit.querySelector('.kagit-kapat').focus({ preventScroll: true });
+        try { history.pushState({ kagit: 1 }, ''); } catch (e) {}
+        if (id === '#ayarKagit') $('#ayarBtn').setAttribute('aria-expanded', 'true');
     }
-    /* Secilen sekme seridin ortasina gelir. `scrollIntoView` degil:
-       o, sayfayi da dikey oynatabiliyor. */
-    function sekmeyiOrtala(b) {
-        var s = $('.sekmeler');
-        var az = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var k = b.getBoundingClientRect(), sk = s.getBoundingClientRect();
-        var x = s.scrollLeft + (k.left + k.width / 2) - (sk.left + sk.width / 2);
-        try { s.scrollTo({ left: x, behavior: az ? 'auto' : 'smooth' }); }
-        catch (e) { s.scrollLeft = x; }
+    function kagitGizle() {
+        if (!acikKagit) return;
+        acikKagit.hidden = true; goster('#perde', false); acikKagit = null;
+        $('#ayarBtn').setAttribute('aria-expanded', 'false');
+        if (kagitOdak && kagitOdak.focus) kagitOdak.focus({ preventScroll: true });
     }
-    function sekmeAc(hedef) {
-        $$('.sayfa').forEach(function (s) {
-            var a = s.id === hedef;
-            s.classList.toggle('aktif', a);
-            s.hidden = !a;
+    function kagitKapat() {
+        if (!acikKagit) return;
+        kagitGizle();
+        if (history.state && history.state.kagit) { bekleyenGeri++; history.back(); }
+    }
+    function kagitlariKur() {
+        window.addEventListener('popstate', function () {
+            if (bekleyenGeri) { bekleyenGeri--; return; }
+            kagitGizle();
         });
-        $$('.sekme').forEach(function (b) {
-            b.setAttribute('aria-selected', b.dataset.hedef === hedef ? 'true' : 'false');
-            if (b.dataset.hedef === hedef) sekmeyiOrtala(b);
+        $('#perde').addEventListener('click', kagitKapat);
+        $$('.kagit-kapat').forEach(function (b) { b.addEventListener('click', kagitKapat); });
+        document.addEventListener('keydown', function (e) {
+            if (!acikKagit) return;
+            if (e.key === 'Escape') { kagitKapat(); return; }
+            if (e.key !== 'Tab') return;               /* odak kagitta kalir */
+            var o = Array.prototype.filter.call(acikKagit.querySelectorAll('button,input:not([type=hidden]),select'),
+                function (x) { return x.offsetParent !== null; });
+            var ilk = o[0], son = o[o.length - 1];
+            if (e.shiftKey && document.activeElement === ilk) { e.preventDefault(); son.focus(); }
+            else if (!e.shiftKey && document.activeElement === son) { e.preventDefault(); ilk.focus(); }
         });
-        /* MAKINE SEKMESINDEN CIKINCA 3B DURUR. Duran bir sey yoktu: dongu
-           baska sekmedeyken de saniyede 60 kare cizmeye devam ediyordu. */
-        if (hedef !== 'sMakine' && window.Makine3D && Makine3D.hazirMi()) Makine3D.kapa();
-        if (hedef === 'sDefter') defterCiz();
-    }
-
-    /* ================= FİRE ÖLÇÜMÜ ================= */
-    var sonFire = null;
-
-    function fireHesapla() {
-        var s = C.fire_olc($('#fGiris').value, $('#fCikis').value);
-        var kutu = $('#fireSonuc'), uyari = $('#fireUyari');
-
-        if (!$('#fGiris').value.trim() || !$('#fCikis').value.trim()) {
-            goster(kutu, false); goster(uyari, false);
-            goster($('#fireKaydet'), false);
-            /* MAKINE DE GIZLENIR. Ekranda kalsaydi ONCEKI hesabin
-               dolgusunu gosterirdi -- kullanici alanlari sildikten
-               sonra hala eski sayiya bakiyor olurdu. */
-            goster($('#makineKap'), false);
-            goster($('#fireGecmis'), false);
-            sonFire = null;
-            return;
-        }
-        if (!s.gecerli) {
-            goster(kutu, false);
-            uyari.textContent = s.mesaj;
-            goster(uyari, true);
-            goster($('#makineKap'), false);
-            goster($('#fireKaydet'), false);
-            sonFire = null;
-            return;
-        }
-        goster(uyari, false);
-        goster(kutu, true);
-        goster($('#fireKaydet'), true);
-        sonFire = s;
-
-        $('#fireBuyuk').textContent = yuzde(s.fire, 1);
-        $('#fireAlt').textContent = T('girdiCikti',
-            kg(s.giris), kg(s.cikis), kg(s.giris - s.cikis));
-
-        /* ANİMASYON: çubuk kavrulmuş orana iner, çekirdekler koyulaşır.
-           Bilgi yalnız harekette değil; yüzde ve kilo yazıyla da var. */
-        var kalan = s.cikis / s.giris * 100;
-        $('#fireCubuk').style.width = kalan + '%';
-        /* ETIKETLER BOLGELERIN USTUNE DOGRU OTURMALI.
-           Ilk yazimda sol etikete GIREN, sag etikete CIKAN yazmistim ve
-           ekranda gorunce yanlis oldugu anlasildi: turuncu bolge KAVRULMUS
-           kahve, yesil serit ise KAYIP. Yani gorsel, dogrunun tam tersini
-           anlatiyordu. Sayilar dogru olsa bile GORSEL YALAN SOYLERSE, o da
-           bir sessiz yanlis bilgidir -- ustelik metinden once okunur. */
-        $('#fireSol').textContent = T('etiketKavrulmus', kg(s.cikis));
-        $('#fireSag').textContent = T('etiketKayip', kg(s.giris - s.cikis));
-        cekirdekCiz(s.fire);
-        etiketRengiTazele();
-        etiketSigdir();
-        makineyiCiz(s);
-        try { makine3dTazele(); } catch (e) {}
-
-        fireGecmisCiz(s.fire);
-
-        duyur(T('duyurFire', sayi(s.fire, 1), kg(s.cikis)));
-    }
-
-    /* ---------------------------------------------------------------
-       "KENDİ GEÇMİŞİNİZ" — sonuç kutusunun sağ sütunu.
-
-       Kullanıcı Fire sekmesi için "sağı boş" dedi; ekranda baktım,
-       haklıydı: büyük sayı solda duruyor, sağ yarı kararmış boşluk.
-
-       Oraya UYDURMA bir şey koymuyoruz. Bütün sayılar kullanıcının
-       KENDİ defterinden geliyor. Defter boşsa tek bir sayı bile
-       üretilmiyor — sebebi yazılıp susuluyor (K-22, K-96). "Sektör
-       ortalaması %15'tir" gibi bir cümle buraya asla girmemeli:
-       kullanıcı onu kendi ölçümü sanır.
-       --------------------------------------------------------------- */
-    function fireGecmisCiz(buFire) {
-        var kutu = $('#fireGecmis');
-        if (!kutu) return;                    /* eski sayfa açıksa çökmesin */
-        goster(kutu, true);
-
-        /* Ayni suzgec: `defterFireleri` (K-102 -- tek yer). */
-        var f = defterFireleri(defterOku());
-
-        if (!f.length) {
-            kutu.innerHTML = '<h3></h3><p class="yok"></p>';
-            kutu.querySelector('h3').textContent = T('gecmisBaslik');
-            kutu.querySelector('.yok').textContent = T('gecmisYok');
-            return;
-        }
-
-        var ort = f.reduce(function (x, y) { return x + y; }, 0) / f.length;
-        var enAz = Math.min.apply(null, f), enCok = Math.max.apply(null, f);
-        var fark = buFire - ort;
-
-        /* EŞİK EKRAN ÇÖZÜNÜRLÜĞÜ. Fireyi tek ondalıkla yazıyoruz;
-           0,1 puandan küçük bir farkı gösteremiyoruz bile, o yüzden
-           "üstünde/altında" demiyoruz. Aynı kural çekirdekteki parti
-           karşılaştırmasında da var (C.EN_KUCUK_FARK_PUAN). */
-        var esik = C.EN_KUCUK_FARK_PUAN;
-        var notAnahtar = Math.abs(fark) < esik ? 'gecmisAyni'
-                       : (fark > 0 ? 'gecmisUstunde' : 'gecmisAltinda');
-
-        var html = '<h3>' + T('gecmisBaslik') + '</h3>' +
-            '<div class="buyukcik">' + yuzde(ort, 1) + '</div>' +
-            '<div class="satir-ic"><span>' +
-            (f.length === 1 ? T('gecmisTek') : T('gecmisOrt', f.length)) +
-            '</span></div>';
-        /* Tek kayıtta "en düşük / en yüksek" göstermek yanıltır:
-           ikisi de aynı sayıdır, aralık varmış gibi görünür. */
-        if (f.length > 1) {
-            html += '<div class="satir-ic"><span>' + T('enDusuk') +
-                    '</span><b>' + yuzde(enAz, 1) + '</b></div>' +
-                    '<div class="satir-ic"><span>' + T('enYuksek') +
-                    '</span><b>' + yuzde(enCok, 1) + '</b></div>';
-        }
-        html += '<div class="kiyas-not">' +
-                T(notAnahtar, sayi(Math.abs(fark), 1)) + '</div>';
-        kutu.innerHTML = html;
-    }
-
-    /* ---------------------------------------------------------------
-       KAVURMA MAKİNESİ — SÜS DEĞİL, GÖSTERGE
-
-       Kullanıcı istedi (05.09.2026): "böyle çok kullanılan makineden
-       bir tane 3D şekil koyalım ama ETKİLEŞİMLİ olsun."
-
-       Etkileşimli olmasının anlamı burada şu: çizimdeki her parça
-       kullanıcının GİRDİĞİ bir sayıya bağlı. Süs bir animasyon
-       gürültüdür ve pil yakar; bir gösterge bilgi taşır.
-
-         huni dolgusu     → giren yeşil (kg)
-         tambur rengi     → ölçülen fire: yeşilden koyu kahveye
-         soğutma tepsisi  → çıkan kavrulmuş (kg)
-         buhar            → kaybolan kilo, fire arttıkça belirginleşir
-         panel            → kullanıcının Defter'e yazdığı çıkış sıcaklığı;
-                            YAZMADIYSA "—" (uydurulmuş bir sıcaklık YOK)
-
-       ÖLÇEK EN BÜYÜK GİRDİYE GÖRE: iki kap da aynı orana bölünüyor,
-       yoksa 10 kg giren ile 8,5 kg çıkan kap gözle aynı görünürdü ve
-       fire kaybolurdu -- oysa gösterilmek istenen tam da o fark.
-
-       Hareketin tamamı `prefers-reduced-motion` altında (stil.css);
-       hareket kapalıyken de bütün bilgi duruyor, çünkü bilgi
-       YÜKSEKLİKTE ve RENKTE, harekette değil.
-       --------------------------------------------------------------- */
-    function makineyiCiz(s) {
-        var kap = $('#makineKap');
-        if (!kap) return;
-        goster(kap, true);
-
-        /* Ortak ölçek: en büyük değer kabın tamamını doldurur. */
-        var enBuyuk = Math.max(s.giris, s.cikis, 0.0001);
-        var HUNI_Y = 26, TEPSI_Y = 17;
-
-        var huni = $('#huniDolgu');
-        if (huni) {
-            var h = HUNI_Y * (s.giris / enBuyuk);
-            huni.setAttribute('y', String(38 - h));
-            huni.setAttribute('height', String(h));
-        }
-        var tepsi = $('#tepsiDolgu');
-        if (tepsi) {
-            var t = TEPSI_Y * (s.cikis / enBuyuk);
-            tepsi.setAttribute('y', String(167 - t));
-            tepsi.setAttribute('height', String(t));
-        }
-
-        /* TAMBURDAKİ ÇEKİRDEKLER kavrulma rengini taşıyor. Renk
-           `cekirdekCiz` ile AYNI hesaptan geliyor -- iki ayrı formül
-           olsaydı ikisi ayrışır ve aynı ekranda iki farklı "kavrulma"
-           görünürdü (K-81). */
-        var renk = kavrulmaRengi(s.fire);
-        var g = $('#tamburCekirdek');
-        if (g) {
-            if (!g.childNodes.length) {
-                /* Konumlar SABİT: her hesapta yeniden dağıtılsaydı
-                   çekirdekler zıplar, kullanıcı bunu "değişti" sanırdı. */
-                var yer = [[-11,-6],[0,-10],[11,-5],[-7,3],[5,2],[-1,9],[13,5],[-14,4]];
-                yer.forEach(function (p) {
-                    var e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-                    e.setAttribute('cx', String(130 + p[0]));
-                    e.setAttribute('cy', String(86 + p[1]));
-                    e.setAttribute('rx', '4'); e.setAttribute('ry', '5.5');
-                    e.setAttribute('class', 'tambur-cekirdek');
-                    g.appendChild(e);
-                });
-            }
-            $$('#tamburCekirdek .tambur-cekirdek').forEach(function (e) {
-                e.setAttribute('fill', renk);
-            });
-        }
-
-        /* BUHAR = kaybolan kilo. Fire %25'te tam görünür; ölçek
-           uydurma değil, `cekirdekCiz` ile aynı üst sınırı kullanıyor. */
-        var buhar = $('#buhar');
-        if (buhar) {
-            buhar.setAttribute('opacity',
-                String(Math.max(0, Math.min(1, s.fire / 25)).toFixed(2)));
-        }
-
-        /* PANEL: yalnız KULLANICININ yazdığı sıcaklık. Yoksa "—".
-           Buraya makul bir sayı koymak, ölçülmemiş bir değeri ölçüm
-           gibi göstermek olurdu -- bu takımın en pahalı hata sınıfı. */
-        var isi = $('#panelIsi');
-        if (isi) {
-            var cikisIsi = C.sayi_oku(($('#pCikisIsi') && $('#pCikisIsi').value) || '');
-            isi.textContent = cikisIsi === null ? '—' : sayi(cikisIsi, 0) + '°';
-        }
-
-        var ozet = $('#makineOzet');
-        if (ozet) {
-            ozet.textContent = T('makineOzet', kg(s.giris), kg(s.cikis),
-                                 kg(s.giris - s.cikis));
-        }
-    }
-
-    /* Fire oranından kavrulma rengi. `cekirdekCiz` ile TEK kaynak:
-       ikisi ayrı hesaplasaydı aynı ekranda iki farklı renk çıkardı. */
-    function kavrulmaRengi(fire) {
-        var t = Math.max(0, Math.min(1, fire / 20));
-        return 'rgb(' + Math.round(93 + (108 - 93) * t) + ','
-                      + Math.round(120 + (60 - 120) * t) + ','
-                      + Math.round(62 + (28 - 62) * t) + ')';
-    }
-
-    /* ---------------------------------------------------------------
-       CUBUK ETIKETLERININ RENGI, USTUNDE DURDUKLARI CUBUKTAN TURETILIR.
-
-       Etiketler cubuklarin UZERINDE duruyor; zeminleri kartin degil,
-       cubugun rengidir. Sol etiket `var(--vurgu)` uzerinde -- ve vurgu
-       BES secenek x IKI tema = on farkli deger alabiliyor.
-
-       Olculdu: koyu temada kahve vurgusu #f0a35a; beyaz yazi 2,08.
-       Acik temada ayni vurgu #9e4f00; beyaz yazi 5,88. Yani tek bir
-       sabit renk on durumun hepsinde dogru olamaz.
-
-       Sabit renk yerine PARLAKLIKTAN turetiyoruz: acik zeminde koyu
-       yazi, koyu zeminde acik yazi. Yarin altinci bir renk eklense de
-       kural tutar -- hesap rengin kendisini okuyor, listesini degil.
-       --------------------------------------------------------------- */
-    function _rgbCoz(renk) {
-        var m = String(renk || '').match(/rgba?\(([^)]+)\)/i);
-        if (m) {
-            var p = m[1].split(',').map(parseFloat);
-            return [p[0], p[1], p[2]];
-        }
-        m = String(renk || '').match(/^#([0-9a-f]{6})$/i);
-        if (m) return [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); });
-        m = String(renk || '').match(/^#([0-9a-f]{3})$/i);
-        if (m) return m[1].split('').map(function (h) { return parseInt(h + h, 16); });
-        return null;
-    }
-    function _parlaklik(renk) {
-        var r = _rgbCoz(renk);
-        if (!r) return null;
-        var v = r.map(function (x) {
-            x = x / 255;
-            return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+        $$('[data-git]').forEach(function (b) {
+            b.addEventListener('click', function () { kagitKapat(); sekmeAc(b.dataset.git); });
         });
-        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
-    }
-    /* WCAG esigi 0,179: bundan acik zeminde koyu yazi, koyuda acik yazi
-       en yuksek karsitligi verir. */
-    function _ustYazi(zemin) {
-        var p = _parlaklik(zemin);
-        return (p === null || p > 0.179) ? '#111111' : '#ffffff';
-    }
-    /* ---------------------------------------------------------------
-       ETİKET KENDİ BÖLGESİNE SIĞIYOR MU?
-
-       Etiket rengi `_ustYazi()` ile kendi bölgesinin zemininden
-       türetiliyor: sağ etiket YEŞİL'den, yani beyaz. Matematik doğru --
-       ama etiketin gerçekten o bölgede durduğunu kimse denetlemiyordu.
-
-       Ölçüldü (07.09.2026): %15 firede "kayıp 1,500 kg" etiketi
-       842→932 px, turuncu çubuk 850'de bitiyor. İlk 8 piksel turuncunun
-       üstünde ve beyaz/turuncu karşıtlığı 2,08 -- okunmuyor. Fire
-       düştükçe yeşil daralıyor ve taşma büyüyor.
-
-       Sığmıyorsa GİZLENİYOR. Bilgi kaybı yok: aynı sayılar üstteki
-       metin satırında zaten yazıyor; çubuk etiketi bir tekrar. Okunmayan
-       bir etiket, olmayan etiketten kötüdür.
-
-       `visibility` kullanılıyor, `hidden` DEĞİL: `hidden` öğeyi
-       yerleşimden çıkarır, genişliği 0 olur, bir sonraki ölçümde "sığdı"
-       sanılıp yeniden gösterilir -- titreme döngüsü. `visibility`
-       yerleşimi korur, ölçüm kararlı kalır.
-       --------------------------------------------------------------- */
-    function etiketSigdir() {
-        var sol = $('#fireSol'), sag = $('#fireSag');
-        var cub = $('#fireCubuk'), kap = document.querySelector('.cubuk-kap');
-        if (!sol || !sag || !cub || !kap) return;
-        var rk = kap.getBoundingClientRect(), rc = cub.getBoundingClientRect();
-        /* Yerleşim yoksa karar VERMİYORUZ. Sıfır genişlikte her etiket
-           "sığmıyor" görünür ve ikisi birden gizlenirdi. */
-        if (rk.width < 1) return;
-        var bosluk = 14;                       /* iki yandaki dolgu payı */
-        var turuncuGen = rc.width;
-        var yesilGen = rk.right - rc.right;
-        sol.classList.toggle('dar-etiket', sol.offsetWidth + bosluk > turuncuGen);
-        sag.classList.toggle('dar-etiket', sag.offsetWidth + bosluk > yesilGen);
+        $$('.geri-dugme').forEach(function (b) { b.addEventListener('click', function () { sekmeAc('sKavur'); }); });
     }
 
-    function etiketRengiTazele() {
-        var kav = $('#fireCubuk'), sol = $('#fireSol'), sag = $('#fireSag');
-        var yes = document.querySelector('.cubuk-yesil');
-        if (sol && kav) sol.style.color = _ustYazi(getComputedStyle(kav).backgroundColor);
-        if (sag && yes) sag.style.color = _ustYazi(getComputedStyle(yes).backgroundColor);
-        /* Golge de cevrilir: koyu yazinin altinda koyu golge, harfin
-           kenarini yutar ve yaziyi bulaniklastirir. */
-        var g = $('.cubuk-etiket');
-        if (g && sol) {
-            g.style.textShadow = (sol.style.color === 'rgb(17, 17, 17)' ||
-                                  sol.style.color === '#111111')
-                ? '0 1px 3px rgba(255,255,255,.55)'
-                : '0 1px 3px rgba(0,0,0,.55)';
-        }
-    }
-    /* Tema ya da renk degisince yeniden turetilir. Bir kez hesaplanan
-       turetilmis deger, turetilmis degil KOPYALANMIS olur ve kaynagi
-       degisince bayatlar -- bugun kurulum seridinde tam bunu yasadik. */
-    try {
-        new MutationObserver(function () {
-            /* Gecis 0,55 sn suruyor; bitmeden okursak ARA rengi olcup
-               yanlis yaziya karar veririz. Gecisin sonunu bekliyoruz. */
-            setTimeout(function () {
-                etiketRengiTazele(); etiketSigdir();
-            }, 600);
-        }).observe(document.documentElement,
-                   { attributes: true, attributeFilter: ['data-tema', 'data-renk'] });
-    } catch (e) {}
-
-    /* Çekirdek görseli: fire arttıkça koyulaşır ve küçülür. */
-    function cekirdekCiz(fire) {
-        var kap = $('#fireCekirdek');
-        if (!kap) return;
-        if (!kap.children.length) {
-            for (var i = 0; i < 5; i++) {
-                kap.insertAdjacentHTML('beforeend',
-                    '<svg class="cekirdek" viewBox="0 0 40 40">' +
-                    '<ellipse class="govde" cx="20" cy="20" rx="12" ry="17" fill="#5d783e"/>' +
-                    '<path d="M20 5 Q16 20 20 35" stroke="rgba(0,0,0,.35)" ' +
-                    'stroke-width="2" fill="none"/></svg>');
-            }
-        }
-        /* %0 fire -> yeşil, %25 fire -> koyu kahve. Ara değerler karışım. */
-        var t = Math.max(0, Math.min(1, fire / 20));
-        /* Baslangic rengi cubugunkiyle AYNI (#5d783e = 93,120,62).
-           Ayri kalsaydi ayni kartta iki farkli yesil gorunurdu. */
-        var r = Math.round(93 + (108 - 93) * t);
-        var g = Math.round(120 + (60 - 120) * t);
-        var b = Math.round(62 + (28 - 62) * t);
-        var renk = 'rgb(' + r + ',' + g + ',' + b + ')';
-        var kucul = 1 - t * 0.22;
-        $$('#fireCekirdek .cekirdek').forEach(function (s, i) {
-            s.querySelector('.govde').setAttribute('fill', renk);
-            s.style.transform = 'scale(' + kucul + ')';
-            s.style.transitionDelay = (i * 60) + 'ms';
-        });
-    }
-
-    /* ================= ÇEVİRME (iki yönlü) ================= */
-    function cevirHesapla(kaynak) {
-        var fire = $('#hFire').value;
-        var kutu = $('#cevirSonuc'), uyari = $('#cevirUyari');
-        if (!fire.trim()) { goster(kutu, false); goster(uyari, false); return; }
-
-        var s, metin, alt;
-        if (kaynak === 'yesil' && $('#hYesil').value.trim()) {
-            s = C.kavrulmus_agirlik($('#hYesil').value, fire);
-            if (s.gecerli) {
-                metin = kg(s.sonuc);
-                alt = T('cevirCikar', kg(s.kayip));
-            }
-        } else if (kaynak === 'hedef' && $('#hHedef').value.trim()) {
-            s = C.yesil_gereken($('#hHedef').value, fire);
-            if (s.gecerli) {
-                metin = kg(s.sonuc);
-                alt = T('cevirKoymali');
-            }
-        } else {
-            goster(kutu, false); goster(uyari, false); return;
-        }
-
-        if (!s.gecerli) {
-            goster(kutu, false);
-            uyari.textContent = s.mesaj; goster(uyari, true);
-            return;
-        }
-        goster(uyari, false); goster(kutu, true);
-        $('#cevirBuyuk').textContent = metin;
-        $('#cevirAlt').textContent = alt;
-        duyur(metin + ' ' + alt);
-    }
-
-    /* ================= MALİYET ================= */
-    function maliyetHesapla() {
-        var g = {
-            fire: $('#mFire').value, yesilFiyat: $('#mFiyat').value,
-            partiKg: $('#mParti').value, enerji: $('#mEnerji').value,
-            iscilik: $('#mIscilik').value, paketGram: $('#mPaket').value,
-            ambalaj: $('#mAmbalaj').value, fincanGram: $('#mFincan').value
-        };
-        var kutu = $('#maliyetSonuc'), uyari = $('#maliyetUyari'), fark = $('#maliyetFark');
-        if (!g.fire.trim() || !g.yesilFiyat.trim()) {
-            goster(kutu, false); goster(uyari, false); goster(fark, false);
-            /* Maliyet yoksa kar da yok: kutuyu ACIK BIRAKMAK, eski
-               maliyete gore hesaplanmis bir kari ekranda tutardi. */
-            goster($('#satisSonuc'), false); goster($('#satisUyari'), false);
-            return;
-        }
-        var s = C.maliyet(g);
-        if (!s.gecerli) {
-            goster(kutu, false); goster(fark, false);
-            goster($('#satisSonuc'), false); goster($('#satisUyari'), false);
-            uyari.textContent = s.mesaj; goster(uyari, true);
-            return;
-        }
-        goster(uyari, false); goster(kutu, true);
-        $('#maliyetBuyuk').textContent = para(s.kgMaliyet);
-
-        var d = $('#maliyetDetay');
-        d.innerHTML = '';
-        function cift(ad, deger) {
-            d.insertAdjacentHTML('beforeend',
-                '<div class="cift"><dt>' + ad + '</dt><dd>' + deger + '</dd></div>');
-        }
-        cift(T('ciftYesilPayi'), para(s.yesilPayi));
-        if (s.giderPayi > 0) cift(T('ciftGiderPayi'), para(s.giderPayi));
-        if (s.paketMaliyet !== undefined) cift(T('ciftPaket'), para(s.paketMaliyet));
-        if (s.fincanMaliyet !== undefined) cift(T('ciftFincan'), para(s.fincanMaliyet));
-
-        /* UYGULAMANIN VAR OLMA SEBEBİ: farkı GÖSTER. */
-        fark.innerHTML = T('maliyetFark', para(s.firesizSanilan),
-            para(s.yesilPayi), para(s.fireFarki));
-        goster(fark, true);
-
-        if (s.eksik.length) {
-            uyari.textContent = T('girilmedi', s.eksik.join(', '));
-            goster(uyari, true);
-        }
-        satisCiz(s.kgMaliyet);
-
-        duyur(T('duyurMaliyet', para(s.kgMaliyet)));
-    }
-
-    /* ---------------------------------------------------------------
-       SATIŞ ANALİZİ — "kaça satarsam ne kazanırım?"
-
-       MALİYETİ YENİDEN HESAPLAMIYORUZ. Ekranda gösterilen `kgMaliyet`
-       neyse, kâr ona göre çıkıyor. Yeniden hesaplasaydık iki taraf
-       ayrışabilirdi ve kullanıcı tutarlı görünen ama yanlış bir kâr
-       görürdü — merkezin bugün Muhasebe'de bulduğu hata tam buydu
-       (ciro bir kümeden, maliyet başka kümeden).
-
-       MARJ ve MARKUP AYRI AYRI yazılıyor, çünkü aynı şey değiller ve
-       ikisi de "kâr yüzdesi" gibi görünür. Tek bir yüzde yazıp
-       hangisi olduğunu söylememek sessiz yanlış sayıdır.
-       --------------------------------------------------------------- */
-    function satisCiz(kgMaliyet) {
-        var kutu = $('#satisSonuc'), uyari = $('#satisUyari'), alan = $('#mSatis');
-        if (!kutu || !alan) return;                /* eski sayfa açıksa çökmesin */
-        if (!alan.value.trim()) {
-            goster(kutu, false); goster(uyari, false);
-            return;
-        }
-        var s = C.satis_analiz(alan.value, kgMaliyet);
-        if (!s.gecerli) {
-            goster(kutu, false);
-            uyari.textContent = s.mesaj; goster(uyari, true);
-            return;
-        }
-        goster(uyari, false); goster(kutu, true);
-
-        $('#satisBuyuk').textContent = para(s.kar);
-        $('#satisBuyuk').style.color = s.zarar ? 'var(--kritik)' : '';
-        $('#satisAlt').textContent = T(s.zarar ? 'satisZarar' : 'satisKar');
-
-        var d = $('#satisDetay');
-        d.innerHTML = '';
-        function cift(ad, deger) {
-            d.insertAdjacentHTML('beforeend',
-                '<div class="cift"><dt>' + ad + '</dt><dd>' + deger + '</dd></div>');
-        }
-        cift(T('ciftMarj'), yuzde(s.marj, 1));
-        cift(T('ciftMarkup'), yuzde(s.markup, 1));
-        cift(T('ciftBasabas'), para(s.basabas));
-
-        /* ZARAR SESSIZ GECILMEZ. Hesap Araclari'nda canlida yasanan sey
-           tersiydi: kullanici zarardaydi, ekran soylemiyordu. */
-        if (s.zarar) {
-            uyari.textContent = T('satisZararNot', para(s.basabas));
-            goster(uyari, true);
-        }
-    }
-
-    /* ================= HARMAN ================= */
-    var bilesenSayi = 0;
-    function bilesenEkle(ad, oran, fiyat) {
-        bilesenSayi++;
-        var n = bilesenSayi;
-        var mense = V.menseSirali().map(function (m) {
-            return '<option value="' + m.kod + '"' +
-                   (m.kod === ad ? ' selected' : '') + '>' +
-                   V.ad(V.MENSE, m.kod) + '</option>';
-        }).join('');
-        $('#bilesenler').insertAdjacentHTML('beforeend',
-            '<div class="satir ikili" data-bilesen="' + n + '">' +
-            '<div><label for="bAd' + n + '">' + T('cekirdekEt') + '</label>' +
-            '<select id="bAd' + n + '"><option value="">' + T('bosSecin') +
-            '</option>' + mense + '</select></div>' +
-            '<div><label for="bOran' + n + '">' + T('oranEt') +
-            ' <small>%</small></label>' +
-            '<input id="bOran' + n + '" inputmode="decimal" value="' + (oran || '') + '" /></div>' +
-            /* FIYAT ISTEGE BAGLI. Girilirse harmanin kilo maliyeti
-               cikiyor; girilmezse hicbir sey uydurulmuyor. */
-            '<div><label for="bFiyat' + n + '">' + T('bFiyatEt') +
-            ' <small><span class="para-birim"></span> ' + T('birimKg') + '</small></label>' +
-            '<input id="bFiyat' + n + '" inputmode="decimal" value="' +
-            (fiyat || '') + '" /></div>' +
-            '</div>');
-        $('#bAd' + n).addEventListener('change', harmanHesapla);
-        $('#bOran' + n).addEventListener('input', harmanHesapla);
-        $('#bFiyat' + n).addEventListener('input', harmanHesapla);
-        /* Para simgesi yeni satirda da dogru olmali: mevcut dil/para
-           ayarindan turetiliyor, elle yazilmiyor. */
-        try { paraBirimleriniYaz(); } catch (e) {}
-    }
-
-    function harmanHesapla() {
-        var liste = $$('#bilesenler [data-bilesen]').map(function (d) {
-            var n = d.dataset.bilesen;
-            /* Ekranda GÖRÜNEN adı taşıyoruz, kodu değil: bu ad
-               hesaba girmez, yalnız sonuç listesinde yazılır. */
-            var kod = $('#bAd' + n).value;
-            return { ad: kod ? V.ad(V.MENSE, kod) : T('cekirdekN', n),
-                     oran: $('#bOran' + n).value,
-                     fiyat: ($('#bFiyat' + n) || {}).value };
-        }).filter(function (b) { return String(b.oran).trim() !== ''; });
-
-        var kutu = $('#harmanSonuc'), uyari = $('#harmanUyari');
-        if (!liste.length || !$('#bHedef').value.trim() || !$('#bFire').value.trim()) {
-            goster(kutu, false); goster(uyari, false); return;
-        }
-        var s = C.harman(liste, $('#bHedef').value, $('#bFire').value);
-        if (!s.gecerli) {
-            goster(kutu, false);
-            uyari.textContent = s.mesaj; goster(uyari, true);
-            return;
-        }
-        goster(uyari, false); goster(kutu, true);
-        $('#harmanBuyuk').textContent = kg(s.toplamYesil);
-        var d = $('#harmanDetay'); d.innerHTML = '';
-        s.bilesenler.forEach(function (b) {
-            d.insertAdjacentHTML('beforeend',
-                '<div class="cift"><dt>' + b.ad + ' (' + yuzde(b.oran, 0) + ')</dt>' +
-                '<dd>' + kg(b.yesilKg) + '</dd></div>');
-        });
-
-        /* ---- BU HARMANIN KİLO MALİYETİ ----
-           Bileşen fiyatlarının oranla ağırlıklandırılmış ortalaması,
-           üstüne fire düzeltmesi. Elde yapılması kolay yanılınan bir
-           işlem — uygulamanın var olma sebebi bu.
-
-           TEK BİR FİYAT EKSİKSE SAYI YOK. Eksiği sıfır saymak
-           ortalamayı aşağı çeker ve kullanıcı ucuz bir harman görür.
-           Hangi çekirdeğin eksik olduğu yazılıyor ki tamamlanabilsin
-           (K-66). */
-        var mk = $('#harmanMaliyet');
-        if (mk) {
-            if (s.kgMaliyet !== null) {
-                mk.innerHTML = '<div class="cift"><dt>' +
-                    T('harmanMaliyetBaslik') + '</dt><dd><b>' +
-                    para(s.kgMaliyet) + '</b></dd></div>' +
-                    '<div class="cift"><dt>' + T('harmanYesilOrt') +
-                    '</dt><dd>' + para(s.yesilOrtalama) + '</dd></div>';
-                goster(mk, true);
-            } else if (s.eksikFiyat.length) {
-                mk.innerHTML = '<p class="eksik-not"></p>';
-                mk.querySelector('.eksik-not').textContent =
-                    T('harmanFiyatEksik', s.eksikFiyat.join(', '));
-                goster(mk, true);
-            } else {
-                goster(mk, false);
-            }
-        }
-
-        duyur(T('duyurHarman', kg(s.toplamYesil)));
-    }
-
-
-    /* ================= ENVANTER =================
-       Hesap YOK burada. Depoların son hâlini `C.stok_hesap` veriyor;
-       buranın işi göstermek ve yeni hareketi ona sormak.
-
-       Bir hareket eklenirken tek doğrulama yolu var: yeni hareketi
-       listenin sonuna koyup HEPSİNİ yeniden hesaplatmak. Böylece ekran
-       kendi başına "bu geçerli galiba" demiyor -- kural tek yerde. */
-
-    /* YEREL gun. `toISOString()` once UTC'ye cevirir; Turkiye UTC+3
-       oldugu icin gece 00:00-03:00 arasi girilen hareket BIR GUN GERIYE
-       duserdi. Ayni tuzak Muhasebe'de yasanmis ve orada da boyle
-       cozulmustu. */
-    function bugunYerel() {
-        var d = new Date(), iki = function (n) { return (n < 10 ? '0' : '') + n; };
-        return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate());
-    }
-
-    /* YENI ALAN, ESKI SAYFA -- olculdu (03.09.2026).
-       `?v=4` ile `?v=5` AYNI dosyayi sunar; damga yalnizca onbellek
-       kiricidir. Yani tarayicisinda eski index.html duran bir kullanici
-       YENI arayuz.js'i eski isaretle indirir. `$('#nTarih').value = ...`
-       o sayfada null uzerinde calisir, `baslat()` COKER ve uygulama
-       HIC ACILMAZ -- bir sekme bile gorunmez.
-       Bu, yayin sonrasi ilk dakikalarda gercek bir risk. Yeni bir DOM
-       ogesine dogrudan dokunmak yerine hep bu yardimcidan geciyoruz:
-       oge yoksa tarih ozelligi calismaz, uygulamanin geri kalani ayakta
-       kalir. Sessiz kayip degil: tarih bos gider, motor tarihsiz kaydi
-       zaten "once gelir" diye ele alir. */
-    function tarihAlani() { return $('#nTarih'); }
-
-    /* SAYARAK YAZ -- sayi degisince fark edilsin diye.
-       UC KURAL, ucu de bu takimin dersi:
-       1. SON DEGER TAM OLARAK YAZILIR. Ara kareler yuvarlaktir ama
-          bitis her zaman gercek deger; animasyon bir sayiyi asla
-          degistirmez, yalnizca ona giden yolu gosterir.
-       2. `prefers-reduced-motion` acikken hic oynamaz, dogrudan yazar.
-       3. Yeni cagri oncekini IPTAL eder; iki animasyon ayni ogeye
-          yazarsa ekranda zikzak yapan bir sayi kalir. */
-    var sayacIsleri = {};
-    var sayacAglari = {};   /* emniyet agi zamanlayicilari */
-    /* Yalniz YENI eklenen satir belirsin. Butun listeyi her cizimde
-       oynatmak degisen seyi gizler; goz nereye bakacagini sasirir. */
-    var sonEklenenDizin = -1;
-    function sayarakYaz(oge, deger, bicimle) {
-        if (!oge) return;
-        var anahtar = oge.id || (oge.dataset && oge.dataset.sayac) || 'x';
-        if (sayacIsleri[anahtar]) cancelAnimationFrame(sayacIsleri[anahtar]);
-        if (sayacAglari[anahtar]) clearTimeout(sayacAglari[anahtar]);
-
-        var azHareket = window.matchMedia &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var onceki = parseFloat(oge.dataset.sonDeger);
-        oge.dataset.sonDeger = deger;
-
-        /* ARKA PLANDAKI SEKMEDE ANIMASYON YOK.
-           OLCULDU (03.09.2026): sekme gorunur degilken tarayici
-           `requestAnimationFrame` cagrilarini HIC calistirmiyor. Sayi
-           eski degerinde DONUP KALDI -- motor 25,350 kg derken ekranda
-           15,150 kg yaziyordu. Kullanici geri donunce YANLIS SAYI
-           goruyordu, hicbir uyari olmadan.
-           Bir animasyon ekranda yanlis sayi birakiyorsa, o artik
-           susleme degil sessiz yanlis sayidir. */
-        if (azHareket || document.hidden || !isFinite(onceki) ||
-            onceki === deger || typeof requestAnimationFrame !== 'function') {
-            oge.textContent = bicimle(deger);
-            return;
-        }
-
-        var basla = null, sure = 420;
-        function bitir() {
-            if (sayacIsleri[anahtar]) {
-                cancelAnimationFrame(sayacIsleri[anahtar]);
-                delete sayacIsleri[anahtar];
-            }
-            if (sayacAglari[anahtar]) {
-                clearTimeout(sayacAglari[anahtar]);
-                delete sayacAglari[anahtar];
-            }
-            oge.textContent = bicimle(deger);          /* TAM deger */
-        }
-        function adim(zaman) {
-            if (basla === null) basla = zaman;
-            var t = Math.min(1, (zaman - basla) / sure);
-            var yumusak = 1 - Math.pow(1 - t, 3);      /* ease-out */
-            if (t < 1) {
-                oge.textContent = bicimle(onceki + (deger - onceki) * yumusak);
-                sayacIsleri[anahtar] = requestAnimationFrame(adim);
-            } else { bitir(); }
-        }
-        sayacIsleri[anahtar] = requestAnimationFrame(adim);
-
-        /* EMNIYET AGI. `setTimeout` arka planda kisilir ama CALISIR;
-           `requestAnimationFrame` hic calismaz. Animasyon yarida kalsa
-           bile son deger buradan yazilir. Bekleme sureden uzun tutuldu
-           ki normal akista bu ag hic devreye girmesin. */
-        sayacAglari[anahtar] = setTimeout(bitir, sure + 250);
-    }
-
-    /* TARİH BİÇİMİ DİLE BAĞLIDIR: 04.09.2026 · Sep 4, 2026.
-       Sabit gg.aa.yyyy bıraksaydık, "04.09" İngilizce okuyan biri için
-       4 Eylül değil 9 Nisan olurdu -- sessiz yanlış tarih.
-
-       `new Date(dize)` KULLANILMIYOR: "2026-09-04" biçimi UTC olarak
-       ayrıştırılır, saat dilimi eksi olan bir kullanıcıda bir GÜN GERİ
-       kayar. Parçalardan yerel tarih kuruyoruz. */
-    function tarihGoster(t) {
-        var p = String(t || '').split('-');
-        if (p.length !== 3) return '';
-        var g = new Date(+p[0], +p[1] - 1, +p[2]);
-        if (isNaN(g.getTime())) return '';
-        return g.toLocaleDateString(yerel(),
-            { year: 'numeric', month: '2-digit', day: '2-digit' });
-    }
-
-    /* Hareket TÜRÜ kodla saklanır ('alim'), ekrana çevirisi çıkar.
-       Kaydın diline bağlı olmaması bunun sayesinde. */
-    function turAdi(t) {
-        return T({ alim: 'turAdiAlim', kavurma: 'turAdiKavurma',
-                   satis: 'turAdiSatis', zayi: 'turAdiZayi' }[t] || t);
-    }
-
-    function hareketOku() {
-        var h = oku(ENVANTER_ANAHTAR, []);
-        return Object.prototype.toString.call(h) === '[object Array]' ? h : [];
-    }
-
-    /* Kilo fiyatı bilinmiyorsa "0,00 ₺" YAZMIYORUZ -- sıfır da bir
-       yalandır. Boş depo "bilinmiyor" der. */
-    function paraVarsa(d) { return d === null ? T('bilinmiyor') : para(d); }
-
-    function turAlanlari() {
-        var t = $('#nTur').value;
-        goster($('#nFiyatKap'), t === 'alim');
-        goster($('#nFireKap'), t === 'kavurma');
-        goster($('#nCikisKap'), t === 'kavurma');
-        goster($('#nNeredeKap'), t === 'satis' || t === 'zayi');
-        $('#nKgEtiket').innerHTML = t === 'kavurma'
-            ? '<span data-i18n="nKgKavurma">' + T('nKgKavurma') +
-              '</span> <small data-i18n="nKgKavurmaAlt">' +
-              T('nKgKavurmaAlt') + '</small>'
-            : '<span data-i18n="nKgEt">' + T('nKgEt') +
-              '</span> <small>kg</small>';
-    }
-
-    function hareketTopla() {
-        var t = $('#nTur').value;
-        var h = { tur: t, cesit: $('#nCesit').value, kg: $('#nKg').value,
-                  tarih: (tarihAlani() && tarihAlani().value) || bugunYerel() };
-        if (t === 'alim') h.kgFiyat = $('#nFiyat').value;
-        if (t === 'kavurma') {
-            h.fire = $('#nFire').value;
-            h.cikisKg = $('#nCikis').value;
-        }
-        if (t === 'satis' || t === 'zayi') h.nerede = $('#nNerede').value;
-        return h;
-    }
-
-    function hareketEkle() {
-        var uyari = $('#hareketUyari');
-        var liste = hareketOku().concat([hareketTopla()]);
-
-        /* Kural motorda; ekran yalnız soruyor. */
-        var s = C.stok_hesap(liste);
-        if (!s.gecerli) {
-            /* Motor 'Satır 3' der; kullanıcının listesinde 2 satır
-               vardır ve üçüncüyü daha yeni yazıyordur. O numarayı
-               göstermek 'hangi satır?' diye aratır. Hata eklemekte
-               olduğu satırdaysa numarayı düşürüyoruz; eski bir satırsa
-               numara KALIYOR, çünkü orada gerçekten aranacak bir satır var. */
-            var m = s.mesaj.replace(new RegExp("^Satır " + liste.length + ": "), "");
-            uyari.textContent = m;
-            goster(uyari, true);
-            duyur(T('hareketIslenmedi', m));
-            return;
-        }
-        goster(uyari, false);
-
-        if (!yaz(ENVANTER_ANAHTAR, liste)) {
-            uyari.textContent = T('kaydedilemedi');
-            goster(uyari, true);
-            return;
-        }
-        ['#nKg', '#nFiyat', '#nFire', '#nCikis'].forEach(function (x) {
-            $(x).value = '';
-        });
-        if (tarihAlani()) tarihAlani().value = bugunYerel();
-        $('#hareketFormKap').open = false;
-        sonEklenenDizin = liste.length - 1;   /* depodaki dizin */
-        envanterCiz();
-        sonEklenenDizin = -1;                 /* bir kez oynasin */
-        duyur(T('hareketIslendi'));
-    }
-
-    function envanterCiz() {
-        var liste = hareketOku();
-        var s = C.stok_hesap(liste);
-        var kutu = $('#envanterSonuc'), uyari = $('#envanterUyari');
-        var depo = $('#envanterDepo');
-
-        if (!s.gecerli) {
-            /* Buraya normalde düşülmez; ama kayıt bozulursa SESSİZ
-               kalmıyoruz -- yanlış bir stok, stok olmamasından kötüdür. */
-            goster(kutu, false);
-            depo.innerHTML = '';
-            uyari.textContent = T('hesaplanamadi', s.mesaj);
-            goster(uyari, true);
-            hareketListesiCiz(liste);
-            return;
-        }
-        goster(uyari, false);
-
-        if (s.bos) {
-            goster(kutu, false);
-            depo.innerHTML = '<div class="bos-defter"></div>';
-            depo.firstChild.textContent = T('depoBos');
-            hareketListesiCiz(liste);
-            return;
-        }
-
-        goster(kutu, true);
-        sayarakYaz($('#envanterBuyuk'), s.toplam.kavrulmusKg,
-                   function (d) { return T('kavrulmusEk', kg(d)); });
-        $('#envanterAlt').textContent = T('depoOzet',
-            kg(s.toplam.yesilKg),
-            paraVarsa(s.toplam.yesilDeger + s.toplam.kavrulmusDeger === 0 &&
-                      s.toplam.yesilKg + s.toplam.kavrulmusKg === 0
-                      ? null : s.toplam.yesilDeger + s.toplam.kavrulmusDeger));
-
-        depo.innerHTML = '';
-        s.sira.forEach(function (ad) {
-            var d = s.cesitler[ad];
-            var fireNot = '';
-            if (d.fireSayisi === 1) {
-                fireNot = T('fireNotTek', sayi(d.fireEnDusuk, 1));
-            } else if (d.fireSayisi > 1) {
-                fireNot = T('fireNotAralik', d.fireSayisi,
-                            sayi(d.fireEnDusuk, 1), sayi(d.fireEnYuksek, 1));
-            }
-            var p = document.createElement('div');
-            p.className = 'depo';
-            p.innerHTML =
-                '<div class="ad"></div>' +
-                '<div class="ikili-depo">' +
-                  '<div class="kutu"><span class="etiket">' + T('etiketYesil') +
-                    '</span><span class="miktar">' + kg(d.yesilKg) + '</span>' +
-                    '<span class="fiyat">' +
-                    T('kilosu', paraVarsa(d.yesilKgFiyat)) +
-                  '</span></div>' +
-                  '<div class="kutu"><span class="etiket">' +
-                    T('etiketKavrulmusKisa') +
-                    '</span><span class="miktar">' + kg(d.kavrulmusKg) + '</span>' +
-                    '<span class="fiyat">' +
-                    T('kilosu', paraVarsa(d.kavrulmusKgFiyat)) +
-                  '</span></div>' +
-                '</div>' +
-                oranCubugu(d) +
-                (fireNot ? '<div class="fire-not"></div>' : '');
-            /* Çeşit adı ve fire notu METİN olarak konuyor: kullanıcının
-               yazdığı ad HTML'e karışmasın. */
-            p.querySelector('.ad').textContent = ad;
-            if (fireNot) p.querySelector('.fire-not').textContent = fireNot;
-            depo.appendChild(p);
-        });
-
-        hareketListesiCiz(liste);
-    }
-
-    /* Iki deponun agirligini OLCEKLI gosterir. Toplam sifirsa cubuk
-       hic cizilmez -- bos depoyu "yarim yarim" gostermek yalan olurdu. */
-    function oranCubugu(d) {
-        var toplam = d.yesilKg + d.kavrulmusKg;
-        if (!(toplam > 0)) return '';
-        var y = d.yesilKg / toplam * 100;
-        return '<div class="depo-oran" role="img" aria-label="' +
-               T('cesitBaslik', kg(d.yesilKg), kg(d.kavrulmusKg)) + '">' +
-               '<span class="y" style="width:' + y + '%"></span>' +
-               '<span class="k" style="width:' + (100 - y) + '%"></span>' +
-               '</div>' +
-               '<div class="depo-oran-etiket" aria-hidden="true">' +
-               '<span>' + T('etiketYesil') + '</span><span>' +
-               T('etiketKavrulmusKisa') + '</span></div>';
-    }
-
-    function hareketListesiCiz(liste) {
-        var k = $('#hareketListe');
-        k.innerHTML = '';
-        if (!liste.length) {
-            k.innerHTML = '<div class="bos-defter"></div>';
-            k.firstChild.textContent = T('hareketYok');
-            return;
-        }
-        /* SIRALAMA ile SILME AYRI SEYLER.
-           Liste artik TARIH sirasiyla ciziliyor ama depoda yazilma
-           sirasiyla duruyor. Silerken gorunen sirayi kullanmak YANLIS
-           KAYDI siler; bu yuzden ozgun dizin (`ozgunSira`) tasiniyor. */
-        /* SIRALAMA MOTORDAN GELIR, burada yeniden yazilmaz.
-           Aynı kural burada da yazılıydı; ikisi ayrışırsa motorun
-           "Satır 3" uyarısı kullanıcının listesinde başka bir satırı
-           gösterirdi. Tek kaynak: `C.tarihSiralaDizinli`. */
-        var ozgunSira = C.tarihSiralaDizinli(liste);
-
-        ozgunSira.forEach(function (kayit) {
-            var h = kayit.h, i = kayit.i;
-            var d = document.createElement('div');
-            d.className = 'hareket' + (i === sonEklenenDizin ? ' yeni' : '');
-            var detay = '';
-            if (h.tur === 'alim') {
-                /* Kullanıcının YAZDIĞI dizeyi olduğu gibi taşıyoruz --
-                   yeniden biçimlemek, girdiği değeri değiştirmek olur. */
-                detay = T('kilosu', Dil.paraYaz(h.kgFiyat));
-            } else if (h.tur === 'kavurma') {
-                detay = String(h.cikisKg || '').trim()
-                    ? T('cikanKg', h.cikisKg)
-                    : T('fireYuzde', h.fire);
-            } else {
-                detay = T('depodan', h.nerede === 'yesil'
-                    ? T('etiketYesil') : T('etiketKavrulmusKisa'));
-            }
-            d.innerHTML = '<div class="ne"></div><div class="miktar"></div>' +
-                '<button class="sil" type="button">' + T('silDugme') + '</button>' +
-                '<div class="detay"></div>';
-            d.querySelector('.ne').textContent =
-                turAdi(h.tur) + ' · ' + h.cesit;
-            d.querySelector('.miktar').textContent = h.kg + ' kg';
-            var t = tarihGoster(h.tarih);
-            d.querySelector('.detay').textContent =
-                (t ? t + ' · ' : '') + detay;
-            d.querySelector('.sil').addEventListener('click', function () {
-                /* Defterde silme onay soruyor, envanterde sormuyordu.
-                   Aynı uygulamada iki farklı davranış, kullanıcının
-                   öğrendiğini boşa çıkarır -- üstelik bir stok hareketi
-                   parti kaydından ucuz değildir, para taşır. Silinen
-                   hareket geri alınamaz; sonrasındaki bütün depo
-                   yeniden hesaplanır. */
-                if (!confirm(T('hareketSilOnay'))) return;
-                var l = hareketOku();
-                l.splice(i, 1);
-                yaz(ENVANTER_ANAHTAR, l);
-                envanterCiz();
-                duyur(T('hareketSilindi'));
-            });
-            k.appendChild(d);
-        });
-    }
-
-    function envanterKur() {
-        /* Çeşit alanı SERBEST METİNDİR: kullanıcı kendi parti adını
-           yazabilir. Buradaki liste yalnız bir ÖNERİ; o yüzden koda
-           değil, görünen ada dolduruluyor. */
-        var dl = $('#menseListe');
-        dl.innerHTML = '';
-        V.menseSirali().forEach(function (m) {
-            var o = document.createElement('option');
-            o.value = V.ad(V.MENSE, m.kod);
-            dl.appendChild(o);
-        });
-        if (tarihAlani()) tarihAlani().value = bugunYerel();
-        $('#nTur').addEventListener('change', turAlanlari);
-        $('#nEkle').addEventListener('click', hareketEkle);
-        turAlanlari();
-        envanterCiz();
-    }
-
-    /* ================= DEFTER ================= */
-    /* DEPODAN GIREN VERI DIZI OLMAK ZORUNDA.
-       06.09.2026'da olculdu: `kahve-defter` anahtarina dizi olmayan bir
-       deger konunca (eski surum, elle duzenleme, baska cihaz) fire
-       olcumu hata firlatiyordu -- "(liste || []).filter is not a
-       function" -- ve o hatadan SONRAKI adimlar hic calismiyordu.
-
-       Ayni dosyadaki `hareketOku()` bu denetimi bastan beri yapiyordu;
-       defter okuyucusunda YOKTU. Ayni uygulama, iki depo okuyucusu,
-       birinde koruma var otekinde yok (K-102).
-
-       Koruma BURADA, giris kapisinda. Her okuyucuya ayri savunma
-       eklemek bir sonraki okuyucuda yine unutulur. */
-    function defterOku() {
-        var d = oku(DEFTER_ANAHTAR, []);
-        return Object.prototype.toString.call(d) === '[object Array]' ? d : [];
-    }
-
-    /* DEFTERDEKI KULLANILABILIR FIRE DEGERLERI -- TEK YERDE.
-
-       06.09.2026'da olculdu: deftere fire alani olmayan TEK bir kayit
-       koyunca defter ozetinin tamami dusuyordu ("%—", "en dusuk %—"),
-       ama Fire sekmesindeki ozet dogru calisiyordu. Ayni veri, ayni
-       hesap; biri suzuyordu, oteki suzmuyordu (K-102).
-
-       Suzgeci ikinci kez YAZMIYORUZ. K-102'nin dersi "korumayi her
-       yere kopyala" degil, "koruma tek yerde olsun, herkes onu
-       cagirsin" -- kopyalanan koruma bir sonraki degisiklikte yine
-       ayrisir.
-
-       Bozuk kayit nasil olusur: eski surum, elle duzenlenmis
-       localStorage, yarim kalmis yazma, baska cihazdan gelen veri.
-       Yazma tarafinin dogrulamasi OKUMA tarafini korumaz. */
-    function defterFireleri(liste) {
-        var l = (liste && liste.length) ? liste : [];
-        return l.filter(function (p) {
-            return p && typeof p.fire === 'number' && isFinite(p.fire);
-        }).map(function (p) { return p.fire; });
-    }
-
-    /* KAC KAYIT HESABA KATILMADI?
-       Bozuk kaydi sessizce atmak, kirpmak kadar olmasa da bir yalanin
-       yumusak hali: kullanici dort parti kaydettigini bilir, ekran uc
-       gosterir ve sebebini soylemez. Sayiyi soruyoruz ki soylenebilsin
-       (K-89 / K-94). */
-    function defterDusen(liste) {
-        var l = (liste && liste.length) ? liste : [];
-        return l.length - defterFireleri(l).length;
-    }
-
-    function defterKaydet() {
-        if (!sonFire) return;
-        var liste = defterOku();
-        var kayit = {
-            t: new Date().toISOString(),
-            giris: sonFire.giris, cikis: sonFire.cikis, fire: sonFire.fire
-        };
-        var ek = partiAyrintisi();
-        Object.keys(ek).forEach(function (k) { kayit[k] = ek[k]; });
-        liste.unshift(kayit);
-        if (!yaz(DEFTER_ANAHTAR, liste)) {
-            alert(T('kaydedilemediKisa'));
-            return;
-        }
-        partiFormuTemizle();
-        duyur(T('partiKaydedildi'));
-        sekmeAc('sDefter');
-        $$('.sekme').forEach(function (b) {
-            b.setAttribute('aria-selected', b.dataset.hedef === 'sDefter' ? 'true' : 'false');
-        });
-    }
-
-    function defterCiz() {
-        var liste = defterOku();
-        var ozet = $('#defterOzet'), kap = $('#defterListe');
-        kap.innerHTML = '';
-
-        if (!liste.length) {
-            ozet.innerHTML = '';
-            kap.innerHTML = '<p class="bos-defter">' + T('partiYok') + '</p>';
-            return;
-        }
-
-        /* ORTALAMA VE OYNAMA — kullanıcının kendi verisinden.
-           "İdeal fire" diye bir sayı YAZMIYORUZ; makineye ve çekirdeğe
-           göre değişir. Yalnız KENDİ dağılımını gösteriyoruz. */
-        var f = defterFireleri(liste);
-        var dusen = defterDusen(liste);
-        /* SAYI, OZETLENEN KAYIT SAYISIDIR -- listenin uzunlugu degil.
-           Eskiden "4 partide ortalama fireniz" yazip yanina "%—"
-           koyuyordu: gosteremedigi bir sayi icin dort parti iddia
-           ediyordu. Bozuk kayit varsa sayilar da, sayi da kuculuyor. */
-        if (!f.length) {
-            /* `partiYok` cevirisi HTML iceriyor (<br>, <strong>).
-               Ilk yazimda `textContent` kullandim ve etiketler
-               EKRANDA DUZ METIN olarak gorundu. Ust taraftaki es
-               dal zaten innerHTML kullaniyor; ikisi ayni
-               gorunmeli -- yoksa ayni durum iki turlu cikar. */
-            ozet.innerHTML = '';
-            kap.innerHTML = '<p class="bos-defter">' + T('partiYok') + '</p>';
-            return;
-        }
-        var ort = f.reduce(function (a, b) { return a + b; }, 0) / f.length;
-        var enAz = Math.min.apply(null, f), enCok = Math.max.apply(null, f);
-        ozet.innerHTML =
-            '<div class="sonuc"><div class="buyuk">' + yuzde(ort, 1) + '</div>' +
-            '<div class="alt">' + T('ortalamaFire', f.length) + '</div>' +
-            '<dl><div class="cift"><dt>' + T('enDusuk') + '</dt><dd>' +
-            yuzde(enAz, 1) + '</dd></div>' +
-            '<div class="cift"><dt>' + T('enYuksek') + '</dt><dd>' +
-            yuzde(enCok, 1) + '</dd></div>' +
-            '<div class="cift"><dt>' + T('oynama') + '</dt><dd>' +
-            T('puan', sayi(enCok - enAz, 1)) + '</dd></div></dl>' +
-            (dusen ? '<p class="dusen-not">' +
-                (dusen === 1 ? T('kayitAtlandiTek') : T('kayitAtlandi', dusen)) +
-                '</p>' : '') +
-            '</div>';
-
-        liste.forEach(function (p, i) {
-            var t = new Date(p.t);
-            var tarih = t.toLocaleDateString(yerel(), { day: '2-digit', month: 'short' }) +
-                        ' ' + t.toLocaleTimeString(yerel(), { hour: '2-digit', minute: '2-digit' });
-            var b = document.createElement('button');
-            b.className = 'kart parti';
-            b.type = 'button';
-            b.setAttribute('aria-label',
-                T('partiDuyur', tarih, sayi(p.fire, 1)));
-            /* KAYIT KOD TUTAR, EKRAN ÇEVİRİ GÖSTERİR.
-               `V.ad()` tanımadığı değeri olduğu gibi verir; eski
-               Türkçe kayıtlar da, kullanıcının kendi yazdığı da
-               kaybolmaz. */
-            var menseAd = p.mense ? V.ad(V.MENSE, V.kodla(V.MENSE, p.mense)) : '';
-            var dereceAd = p.derece ? V.ad(V.DERECE, V.kodla(V.DERECE, p.derece)) : '';
-            var ayrinti = [kg(p.giris) + ' → ' + kg(p.cikis)];
-            if (menseAd) ayrinti.push(menseAd);
-            if (dereceAd) ayrinti.push(dereceAd);
-            /* Tur de KOD tutulur, ekranda cevirisi cikar; eski
-               kayitlarda bu alan yok, o zaman hic yazilmaz. */
-            if (p.tur) ayrinti.push(V.ad(V.TUR, V.kodla(V.TUR, p.tur)));
-            if (p.dtr !== undefined) ayrinti.push(T('gelisimKisa', sayi(p.dtr, 1)));
-            if (p.not) ayrinti.push(p.not);
-
-            /* BU PARTI ONCEKILERE GORE NASIL?
-               KIYAS YALNIZ GECMISE BAKAR. Liste yeniden eskiye
-               siralidir; `slice(i + 1)` bu partiden ONCE kaydedilenler
-               demektir. Butun defteri verseydik eski bir karti, ondan
-               SONRA gelen partilerle kiyaslamis olurduk -- o gun
-               bilinmeyen bir sayiyla. Ekranda dogru gorunur, anlami
-               yanlis olurdu (K-22).
-               Olcut kullanicinin KENDI ortalamasi; "ideal fire" diye
-               bir sayi yazmiyoruz. */
-            var kiyas = C.parti_karsilastir(p, liste.slice(i + 1));
-            var kiyasSatir = '';
-            if (kiyas.yeterli) {
-                var anahtar = kiyas.olagandisi
-                    ? (kiyas.yon === 'yuksek' ? 'kiyasYuksek' : 'kiyasDusuk')
-                    : 'kiyasOlagan';
-                var parcalar = [T(anahtar, kiyas.sayi, yuzde(kiyas.fireOrt, 1)),
-                                T('kiyasAralik', yuzde(kiyas.fireEnDusuk, 1),
-                                  yuzde(kiyas.fireEnYuksek, 1))];
-                /* DTR ortalamasi YALNIZ onu giren partilerden gelir;
-                   kac partiden geldigi de yaziliyor -- yoksa kullanici
-                   butun defterin ortalamasi sanir. */
-                if (kiyas.dtrOrt !== null) {
-                    parcalar.push(kiyas.dtrSayisi === 1
-                        ? T('kiyasDtrTek', yuzde(kiyas.dtrOrt, 1))
-                        : T('kiyasDtr', yuzde(kiyas.dtrOrt, 1), kiyas.dtrSayisi));
-                }
-                kiyasSatir = '<span class="kiyas' +
-                    (kiyas.olagandisi ? ' dikkat' : '') + '">' +
-                    parcalar.join(' · ') + '</span>';
-            } else if (i === 0) {
-                /* YALNIZ EN YENI KARTTA sebebini soyluyoruz. Bos birakmak
-                   "uygulama bozuk" izlenimi verir; her karta yazmak
-                   defteri gurultuye bogar. */
-                if (kiyas.sebep === 'kunye_eksik') {
-                    kiyasSatir = '<span class="kiyas soluk">' + T('kiyasKunye') + '</span>';
-                } else if (kiyas.sebep === 'az_kayit') {
-                    kiyasSatir = '<span class="kiyas soluk">' +
-                        T('kiyasAz', kiyas.bulunan) + '</span>';
-                }
-            }
-
-            b.innerHTML = '<span class="ad">' + tarih +
-                (menseAd ? ' · ' + menseAd : '') + '</span>' +
-                '<span class="fire">' + yuzde(p.fire, 1) + '</span>' +
-                '<span class="detay">' + ayrinti.join(' · ') + '</span>' +
-                kiyasSatir;
-            b.addEventListener('click', function () {
-                if (!confirm(T('partiSilOnay'))) return;
-                var l = defterOku(); l.splice(i, 1); yaz(DEFTER_ANAHTAR, l);
-                defterCiz(); duyur(T('partiSilindi'));
-            });
-            kap.appendChild(b);
-        });
-    }
-
-
-    /* ---------------------------------------------------------------
-       SÜRE OKUMA — "10:30" ya da "10,5"
-
-       İKİ BİÇİM DE KABUL, ama anlamları KARIŞTIRILMAZ:
-         "10:30"  -> 10 dakika 30 saniye = 630 sn
-         "10,5"   -> 10,5 DAKİKA         = 630 sn
-         "10"     -> 10 DAKİKA           = 600 sn
-       Düz sayıyı SANİYE saymıyoruz: kavurmacı "10" yazdığında 10
-       saniye değil 10 dakika kasteder. Yanlış varsayım, gelişim
-       oranını sessizce saçmalatırdı.
-       --------------------------------------------------------------- */
+    /* ================= SURE =================
+       "10:30" = 10 dk 30 sn · "10,5" ve "10" DAKIKADIR, saniye degil. */
     function sureOku(ham) {
         if (typeof ham !== 'string') return null;
         var s = ham.trim();
@@ -1308,799 +178,961 @@
             var p = s.split(':');
             if (p.length !== 2) return null;
             var d = C.sayi_oku(p[0]), sn = C.sayi_oku(p[1]);
-            if (d === null || sn === null) return null;
-            if (sn >= 60 || sn < 0 || d < 0) return null;   /* "10:75" saçma */
+            if (d === null || sn === null || sn >= 60 || sn < 0 || d < 0) return null;
             return d * 60 + sn;
         }
         var dk = C.sayi_oku(s);
         return dk === null ? null : dk * 60;
     }
-
     function sureYaz(sn) {
-        if (sn === null || !isFinite(sn)) return '—';
-        var d = Math.floor(sn / 60), k = Math.round(sn % 60);
-        return d + ':' + (k < 10 ? '0' : '') + k;
+        if (typeof sn !== 'number' || !isFinite(sn)) return '-';
+        sn = Math.round(sn);           /* once yuvarla: "1:60" cikmasin */
+        var k = sn % 60;
+        return Math.floor(sn / 60) + ':' + (k < 10 ? '0' : '') + k;
     }
 
-    /* ================= DEMLEME ================= */
-    function demlemeKur() {
-        var y = $('#dYontem');
-        /* Dil değişince yeniden doldurulur; SEÇİLİ yöntem korunur.
-           Korumasaydık dil düğmesine basmak sessizce Espresso'yu
-           Filtre'ye çevirir, ekrandaki gram sayısı değişirdi. */
-        var onceki = y.value;
-        y.innerHTML = '';
-        V.DEMLEME.forEach(function (m, i) {
-            var o = document.createElement('option');
-            o.value = String(i);
-            o.textContent = V.ad(V.DEMLEME, m.kod) + '  (1:' + m.oran + ')';
-            y.appendChild(o);
-        });
-        if (onceki !== '' && V.DEMLEME[+onceki]) y.value = onceki;
-        if (y.dataset.kurulu !== '1') {
-            y.dataset.kurulu = '1';
-            y.addEventListener('change', function () {
-                $('#dOran').value = V.DEMLEME[+y.value].oran;
-                demlemeHesapla();
-            });
-            $('#dOran').value = V.DEMLEME[0].oran;
+    /* ================= KAVUR =================
+       canli: { basla, catlak, bitti, kg, sarj, mense, isi, isiElle, form }
+       Anlar ZAMAN DAMGASI olarak durur: ekran kapansa da, sayfa yenilense
+       de sure dogru kalir. */
+    var canli = null, elleTarti = false, saat = null, ekranKilidi = null;
+    var FORM = ['fGiris', 'fCikis', 'pMense', 'pIsleme', 'pTur', 'pVaryete', 'pDerece',
+                'pToplam', 'pCatlak', 'pSarj', 'pCikisIsi', 'pNot'];
+
+    function canliYaz() { if (canli) yaz(CANLI_ANAHTAR, canli); else sil(CANLI_ANAHTAR); }
+    function canliOku() {
+        var c = oku(CANLI_ANAHTAR, null);
+        return c && typeof c.basla === 'number' && isFinite(c.basla) ? c : null;
+    }
+    function gecen() { return canli ? Math.max(0, Math.floor(((canli.bitti || Date.now()) - canli.basla) / 1000)) : 0; }
+    function catlakSn() { return canli && canli.catlak ? Math.max(0, Math.floor((canli.catlak - canli.basla) / 1000)) : null; }
+
+    /* CIFT DOKUNUS KALKANI: ekran degisince parmagin altina baska dugme
+       gelir; yarim saniye icindeki ikinci dokunus sayilmaz. */
+    var sonDokunus = 0;
+    function tek(is) {
+        return function (e) {
+            var n = Date.now();
+            if (n - sonDokunus < 450) return;
+            sonDokunus = n;
+            try { if (navigator.vibrate) navigator.vibrate(15); } catch (x) {}
+            is(e);
+        };
+    }
+
+    function surerTazele() {
+        document.body.classList.toggle('surer', !!(canli && !canli.bitti) && !$('#sKavur').hidden);
+    }
+    function kavurGoster(gecisle) {
+        var surer = !!(canli && !canli.bitti), sonuc = !surer && (!!canli || elleTarti);
+        goster('#kCanli', surer); goster('#kSonuc', sonuc); goster('#kHazir', !surer && !sonuc);
+        surerTazele();
+        if (surer) { canliBasla(); } else { canliDur(); }
+        if (sonuc) { goster('#sDevam', !!canli); yazi('#sBaslik', T(canli ? 'sBitti' : 'sTart')); ozetCiz(); fireHesapla(); }
+        if (!surer && !sonuc) sonCiz();
+        if (gecisle) { window.scrollTo(0, 0); gelsin($(surer ? '#kCanli' : sonuc ? '#kSonuc' : '#kHazir')); }
+    }
+
+    /* Telefon tezgahta dururken ekran kararmasin; bitince birakilir. */
+    function ekraniTut() {
+        if (!navigator.wakeLock || ekranKilidi) return;
+        navigator.wakeLock.request('screen').then(function (k) {
+            if (!canli || canli.bitti) { k.release(); return; }
+            ekranKilidi = k;
+            k.addEventListener('release', function () { ekranKilidi = null; });
+        }).catch(function () {});
+    }
+    function canliBasla() {
+        ekraniTut();
+        var m = [];
+        if (canli.mense) m.push(V.ad(V.MENSE, canli.mense));
+        if (canli.kg) m.push(canli.kg + ' kg');
+        yazi('#cKunye', m.join(' · '));
+        $('#cIsi').value = canli.isi || ''; requestAnimationFrame(isiSigdir);
+        var g = gecenPartiler()[0];
+        canliKiyas = g ? { t: g.toplamSn, c: g.catlakSn } : null;
+        goster('#cYol', !!canliKiyas);
+        yazi('#cGecen', !canliKiyas ? '' : typeof g.catlakSn === 'number'
+            ? T('cGecenHepsi', sureYaz(g.catlakSn), sureYaz(g.toplamSn)) : T('cGecenBitis', sureYaz(g.toplamSn)));
+        goster('#cIm', !!canliKiyas && typeof g.catlakSn === 'number');
+        if (canliKiyas && typeof g.catlakSn === 'number') $('#cIm').style.left = Math.min(100, g.catlakSn / g.toplamSn * 100) + '%';
+        catlakCiz(); canliCiz();
+    }
+    function canliDur() {
+        clearTimeout(saat); saat = null;
+        if (ekranKilidi) { try { ekranKilidi.release(); } catch (e) {} ekranKilidi = null; }
+    }
+    var canliKiyas = null;
+    /* Kiyas yalniz kullanicinin KENDI defterinden: once ayni cekirdek,
+       yoksa suresi yazili en son parti. "Ideal sure" diye bir sey yok. */
+    function gecenPartiler() {
+        var l = defterOku().filter(function (p) { return p && typeof p.toplamSn === 'number' && p.toplamSn > 0; });
+        var a = canli && canli.mense ? l.filter(function (p) { return V.kodla(V.MENSE, p.mense) === canli.mense; }) : [];
+        return a.length ? a : l;
+    }
+    function canliCiz() {              /* saniyede bir, yalniz ekran acikken */
+        clearTimeout(saat); saat = null;
+        if (!canli || canli.bitti) return;
+        var sn = gecen(), s = sureYaz(sn);
+        yazi('#cSure', s);
+        $('#cSure').classList.toggle('uzun', s.length > 5);
+        if (canliKiyas) $('#cDolu').style.transform = 'scaleX(' + Math.min(1, sn / canliKiyas.t).toFixed(4) + ')';
+        var c = catlakSn();
+        if (c !== null) {
+            var g = C.gelisim_orani(sn, c);
+            yazi('#cGelisim', g.gecerli ? T('cGelisim', sureYaz(g.gelisimSn), yuzde(g.dtr, 1)) : '');
         }
-        ['#dSu', '#dOran'].forEach(function (s) {
-            $(s).addEventListener('input', demlemeHesapla);
+        if (!document.hidden) saat = setTimeout(canliCiz, 1000 - (Date.now() - canli.basla) % 1000 + 15);
+    }
+    function catlakCiz() {
+        var c = catlakSn();
+        goster('#cCatlak', c === null); goster('#cBilgi', c !== null);
+        /* Tek belirgin dugme: catlaktan once Catlak, sonra Bitir. */
+        $('#cBitir').classList.toggle('ikinci', c === null);
+        if (c !== null) yazi('#cCatlakAn', T('cCatlakOldu', sureYaz(c)));
+    }
+
+    function baslatKavurma() {
+        canli = { basla: Date.now(), kg: deger('#kKg'), sarj: deger('#kSarj'), mense: $('#kMense').value, isi: deger('#kSarj') };
+        canliYaz(); kavurGoster(true); duyur(T('kBaslat'));
+    }
+    function catlakAn() {
+        canli.catlak = Date.now(); canliYaz(); catlakCiz(); canliCiz(); gelsin($('#cBilgi'));
+        duyur(T('cCatlakOldu', sureYaz(catlakSn())));
+    }
+    function catlakGeri() { delete canli.catlak; canliYaz(); catlakCiz(); duyur(T('geriAl')); }
+    function bitir() {
+        canli.bitti = Date.now();
+        var c = catlakSn();
+        formuYaz({ fGiris: canli.kg, pMense: canli.mense, pSarj: canli.sarj,
+                   /* Sicaklik ELLE degistirilmediyse cikis sicakligi YAZILMAZ:
+                      sarj degerini cikis sanmak uydurma olur. */
+                   pCikisIsi: canli.isiElle ? canli.isi : '',
+                   pToplam: sureYaz(gecen()), pCatlak: c === null ? '' : sureYaz(c) });
+        canli.form = formuOku(); canliYaz(); kavurGoster(true); duyur(T('sBitti'));
+    }
+    function devam() {                 /* yanlis basilan "bitir" geri alinir */
+        canli.kg = deger('#fGiris') || canli.kg;
+        delete canli.bitti; delete canli.form;
+        canliYaz(); formuTemizle(); kavurGoster(true);
+    }
+    /* Birak: is geri alinabilir, bu yuzden soru sormaz. */
+    function birak() {
+        var eski = canli, elle = elleTarti, form = formuOku(), surer = !!(canli && !canli.bitti);
+        canli = null; elleTarti = false;
+        canliYaz(); formuTemizle(); kavurGoster(true);
+        var dolu = surer || !!eski || FORM.some(function (k) { return form[k]; });
+        if (dolu) bildir(T(surer ? 'cBirakildi' : 'sVazgecildi'), function () { geriYukle(eski, elle, form); });
+    }
+    function geriYukle(c, elle, form) {
+        canli = c; elleTarti = elle; canliYaz(); formuYaz(form); sekmeAc('sKavur'); kavurGoster(true);
+    }
+
+    function isiAdim(yon) {
+        var i = $('#cIsi'), d = C.sayi_oku(i.value);
+        if (d === null) { i.focus(); return; }          /* bos: sayi uydurmayiz */
+        i.value = duz(d + yon);
+        isiKaydet();
+    }
+    /* Uzun yazi (195,5) kutuya sigmayip kirpilirsa BASKA sayi okunur; kucult. */
+    function isiSigdir() {
+        var i = $('#cIsi'), n = 0;
+        i.style.fontSize = '';
+        var b = parseFloat(getComputedStyle(i).fontSize);
+        while (i.scrollWidth > i.clientWidth && n++ < 12) i.style.fontSize = (b *= .9) + 'px';
+    }
+    function isiKaydet() { isiSigdir(); if (canli) { canli.isi = deger('#cIsi'); canli.isiElle = !!canli.isi; canliYaz(); } }
+    function basiliTut(s, yon) {       /* basili tutunca hizlanir */
+        var b = $(s), z = null, surdu = false;
+        function birakti() { clearTimeout(z); clearInterval(z); z = null; }
+        b.addEventListener('pointerdown', function () {
+            surdu = false; birakti();
+            z = setTimeout(function () { surdu = true; z = setInterval(function () { isiAdim(yon); }, 90); }, 420);
         });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (o) { b.addEventListener(o, birakti); });
+        b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        b.addEventListener('click', function () { if (!surdu) isiAdim(yon); surdu = false; });
     }
 
-    function demlemeHesapla() {
-        var su = C.sayi_oku($('#dSu').value);
-        var oran = C.sayi_oku($('#dOran').value);
-        var kutu = $('#demlemeSonuc'), uyari = $('#demlemeUyari');
-        if (!$('#dSu').value.trim()) { goster(kutu, false); goster(uyari, false); return; }
-        if (su === null || oran === null) {
-            goster(kutu, false);
-            uyari.textContent = T('okunamadi');
-            goster(uyari, true); return;
-        }
-        if (su <= 0 || oran <= 0) {
-            goster(kutu, false);
-            uyari.textContent = T('suOranPozitif');
-            goster(uyari, true); return;
-        }
-        goster(uyari, false); goster(kutu, true);
-        var gram = su / oran;
-        $('#demlemeBuyuk').textContent = sayi(gram, 1) + ' g';
-        $('#demlemeAlt').textContent =
-            T('demlemeAlt2', sayi(su, 0), sayi(oran, 0));
-        duyur(T('duyurDemleme', sayi(gram, 1)));
+    /* ---- sonuc formu ---- */
+    function formuOku() { var o = {}; FORM.forEach(function (k) { o[k] = $('#' + k).value; }); return o; }
+    function formuYaz(o) { FORM.forEach(function (k) { if (o && o[k] !== undefined) $('#' + k).value = o[k]; }); }
+    function formuTemizle() {
+        FORM.forEach(function (k) { $('#' + k).value = ''; });
+        $('#partiFormKap').open = false; goster('#dtrKutu', false);
     }
-
-    /* ================= PARTİ FORMU ================= */
-    function secenekDoldur(id, liste, bosMetin) {
-        var s = $(id);
-        if (!s) return;
-        /* SEÇİLİ DEĞER KORUNUR. Dil değişince liste yeniden
-           doldurulur; korunmasaydı kullanıcının seçtiği menşe sessizce
-           silinirdi ve kaydederken boş giderdi. */
-        var onceki = s.value;
-        s.innerHTML = '<option value="">' + (bosMetin || T('bosSecim')) + '</option>';
-        liste.forEach(function (x) {
-            var o = document.createElement('option');
-            o.value = x.kod;
-            o.textContent = V.ad(liste, x.kod);
-            var n = V.not(liste, x.kod);
-            if (n) o.title = n;
-            s.appendChild(o);
-        });
-        if (onceki) s.value = onceki;
-    }
-
-    function partiFormKur() {
-        secenekDoldur('#pMense', V.menseSirali());
-        secenekDoldur('#pIsleme', V.ISLEME);
-        secenekDoldur('#pTur', V.TUR);
-        secenekDoldur('#pVaryete', V.varyeteSirali());
-        secenekDoldur('#pDerece', V.DERECE);
-        ['#pToplam', '#pCatlak'].forEach(function (s) {
-            $(s).addEventListener('input', dtrGoster);
-        });
-    }
-
-    function dtrGoster() {
-        var kutu = $('#dtrKutu');
+    function ozetCiz() {
         var t = sureOku($('#pToplam').value), c = sureOku($('#pCatlak').value);
-        if (t === null || c === null) { goster(kutu, false); return; }
-        var s = C.gelisim_orani(t, c);
-        if (!s.gecerli) {
-            kutu.textContent = s.mesaj;
-            goster(kutu, true);
-            return;
-        }
-        /* "İDEAL ARALIK" YAZMIYORUZ. Tartışmalı bir konu ve makineye
-           göre değişir; sayıyı veririz, hüküm vermeyiz. Uygulama
-           zamanla KENDİ partilerinizin dağılımını gösterecek. */
-        kutu.innerHTML = T('dtrKutu', sayi(s.dtr, 1), sureYaz(s.gelisimSn));
-        goster(kutu, true);
+        goster('#sOzet', t !== null);
+        yazi('#sSure', sureYaz(t)); yazi('#sCatlak', sureYaz(c));
+        var g = t !== null && c !== null ? C.gelisim_orani(t, c) : null;
+        yazi('#sGelisim', g && g.gecerli ? yuzde(g.dtr, 1) : '-');
+        var k = $('#dtrKutu');
+        goster(k, !!g);
+        if (g) k.innerHTML = g.gecerli ? T('dtrKutu', sayi(g.dtr, 1), sureYaz(g.gelisimSn)) : kacis(hata(g));
+    }
+    function sonCiz() {                /* acilista: son partiler, tekrar edilecek sayilar */
+        var l = defterOku().filter(function (p) { return p && typeof p.fire === 'number' && isFinite(p.fire); });
+        goster('#kIpucu', !l.length); goster('#kSon', !!l.length);
+        $('#kHazir').classList.toggle('tekli', !l.length);
+        if (!l.length) return;
+        $('#kSon').innerHTML = '<h3>' + T('kSonBaslik') + '</h3>' + l.slice(0, 6).map(function (p) {
+            var a = [];
+            if (typeof p.toplamSn === 'number') a.push(sureYaz(p.toplamSn));
+            if (typeof p.catlakSn === 'number') a.push(T('cCatlakOldu', sureYaz(p.catlakSn)).toLocaleLowerCase(yerel()));
+            if (!a.length) a.push(kg(p.giris) + ' → ' + kg(p.cikis));
+            return '<div class="son-satir"><b>' + kacis(partiAd(p)) + '</b><span>' + kacis(a.join(' · ')) +
+                   '</span><strong>' + yuzde(p.fire, 1) + '</strong></div>';
+        }).join('');
     }
 
+    /* ================= FIRE ================= */
+    var sonFire = null;                /* formdaki gecerli olcum */
+    var sonOlcum = null;               /* makine ekrani icin: en son olculen */
+    function fireHesapla() {
+        var kutu = $('#fireSonuc'), uyari = $('#fireUyari'), kaydet = $('#fireKaydet');
+        var bos = !deger('#fGiris') || !deger('#fCikis');
+        var s = bos ? null : C.fire_olc($('#fGiris').value, $('#fCikis').value);
+        var iyi = !!(s && s.gecerli);
+        goster(kutu, iyi); goster(kaydet, iyi); goster(uyari, !!s && !iyi);
+        goster('#sIpucu', !deger('#fCikis'));
+        sonFire = iyi ? s : null;
+        if (!iyi) { if (s) uyari.textContent = hata(s); return; }
+        sonOlcum = { giris: s.giris, cikis: s.cikis, fire: s.fire, isi: C.sayi_oku($('#pCikisIsi').value) };
+        yazi('#fireBuyuk', yuzde(s.fire, 1));
+        yazi('#fireAlt', T('girdiCikti', kg(s.giris), kg(s.cikis), kg(s.giris - s.cikis)));
+        /* Cubuk: dolu kisim KAVRULMUS, kalan yesil KAYIP. */
+        $('#fireCubuk').style.width = (s.cikis / s.giris * 100) + '%';
+        yazi('#fireSol', T('etiketKavrulmus', kg(s.cikis)));
+        yazi('#fireSag', T('etiketKayip', kg(s.giris - s.cikis)));
+        cekirdekCiz(s.fire); fireGecmisCiz(s.fire);
+        duyur(T('duyurFire', sayi(s.fire, 1), kg(s.cikis)));
+    }
+    /* Kullanilabilir fire degerleri TEK YERDE suzulur. */
+    function defterFireleri(liste) {
+        return liste.filter(function (p) { return p && typeof p.fire === 'number' && isFinite(p.fire); })
+                    .map(function (p) { return p.fire; });
+    }
+    function ortalama(f) { return f.reduce(function (a, b) { return a + b; }, 0) / f.length; }
+    /* Butun sayilar kullanicinin defterinden; defter bossa sayi YOK. */
+    function fireGecmisCiz(buFire) {
+        var k = $('#fireGecmis'), f = defterFireleri(defterOku());
+        if (!f.length) { k.textContent = T('gecmisYok'); return; }
+        var ort = ortalama(f), fark = buFire - ort;
+        var not = Math.abs(fark) < C.EN_KUCUK_FARK_PUAN ? 'gecmisAyni' : (fark > 0 ? 'gecmisUstunde' : 'gecmisAltinda');
+        k.innerHTML = T(not, sayi(Math.abs(fark), 1)) + ' ' +
+            (f.length === 1 ? T('gecmisTek') : T('gecmisOrt', f.length)) + ' <b>' + yuzde(ort, 1) + '</b>' +
+            (f.length > 1 ? ', ' + T('enDusuk') + ' <b>' + yuzde(Math.min.apply(null, f), 1) + '</b>, ' +
+                T('enYuksek') + ' <b>' + yuzde(Math.max.apply(null, f), 1) + '</b>' : '') + '.';
+    }
+    /* Fireden kavrulma rengi: cekirdek simgesi ve makine AYNI yerden alir. */
+    function kavrulmaRengi(fire) {
+        var t = Math.max(0, Math.min(1, fire / 20));
+        return 'rgb(' + Math.round(93 + 15 * t) + ',' + Math.round(120 - 60 * t) + ',' + Math.round(62 - 34 * t) + ')';
+    }
+    function cekirdekCiz(fire) {
+        $('#fireCekirdek').innerHTML = '<svg class="cekirdek" viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="12" ry="17" fill="' +
+            kavrulmaRengi(fire) + '" transform="rotate(24 20 20)"/><path d="M14 5Q24 20 26 35" stroke="rgba(0,0,0,.4)" stroke-width="2.2" fill="none"/></svg>';
+    }
+
+    /* ================= DEFTERE KAYIT ================= */
     function partiAyrintisi() {
         var d = {};
-        [['mense', '#pMense'], ['isleme', '#pIsleme'], ['tur', '#pTur'],
-         ['varyete', '#pVaryete'], ['derece', '#pDerece'],
-         ['not', '#pNot']].forEach(function (p) {
-            var v = $(p[1]) && $(p[1]).value.trim();
-            if (v) d[p[0]] = v;
+        [['mense', 'pMense'], ['isleme', 'pIsleme'], ['tur', 'pTur'], ['varyete', 'pVaryete'],
+         ['derece', 'pDerece'], ['not', 'pNot']].forEach(function (p) {
+            var v = deger('#' + p[1]); if (v) d[p[0]] = v;
         });
         var t = sureOku($('#pToplam').value), c = sureOku($('#pCatlak').value);
         if (t !== null) d.toplamSn = t;
         if (c !== null) d.catlakSn = c;
-        if (t !== null && c !== null) {
-            var s = C.gelisim_orani(t, c);
-            if (s.gecerli) d.dtr = s.dtr;
-        }
-        var sarj = C.sayi_oku($('#pSarj').value);
-        var cikisIsi = C.sayi_oku($('#pCikisIsi').value);
+        if (t !== null && c !== null) { var s = C.gelisim_orani(t, c); if (s.gecerli) d.dtr = s.dtr; }
+        var sarj = C.sayi_oku($('#pSarj').value), isi = C.sayi_oku($('#pCikisIsi').value);
         if (sarj !== null) d.sarj = sarj;
-        if (cikisIsi !== null) d.cikisIsi = cikisIsi;
+        if (isi !== null) d.cikisIsi = isi;
         return d;
     }
-
-    function partiFormuTemizle() {
-        ['#pMense','#pIsleme','#pTur','#pVaryete','#pDerece','#pToplam','#pCatlak',
-         '#pSarj','#pCikisIsi','#pNot'].forEach(function (s) {
-            if ($(s)) $(s).value = '';
-        });
-        goster($('#dtrKutu'), false);
-    }
-
-    /* ================= TEMA VE RENK ================= */
-    /* Renk ADLARI çevrilir; renk KODU ('kiraz') sabittir ve diske
-       o yazılır. Ad diske yazılsaydı dil değişince seçili renk
-       kaybolurdu. */
-    var RENKLER = [
-        ['varsayilan', 'renkKahve',   '#9e4f00'],
-        ['kiraz',      'renkKiraz',   '#b3123c'],
-        ['yesil',      'renkYesil',   '#00752b'],
-        ['okyanus',    'renkOkyanus', '#036e8c'],
-        ['mor',        'renkMor',     '#7b3fe4']
-    ];
-
-    function temayiKur() {
-        var btn = $('#temaBtn');
-        btn.addEventListener('click', function () {
-            var su = document.documentElement.getAttribute('data-tema');
-            var yeni = su === 'koyu' ? 'acik' : 'koyu';
-            document.documentElement.setAttribute('data-tema', yeni);
-            /* Bu bir SEÇİM, türetilmiş değer değil — diske yazılır. */
-            try { localStorage.setItem(TEMA_ANAHTAR, yeni); } catch (e) {}
-            var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.setAttribute('content', yeni === 'koyu' ? '#0d0b09' : '#f5f6f8');
-            duyur(T(yeni === 'koyu' ? 'temaKoyu' : 'temaAcik'));
+    function defterKaydet() {
+        if (!sonFire) return;
+        var liste = defterOku(), eski = canli, elle = elleTarti, form = formuOku();
+        var kayit = { t: new Date().toISOString(), giris: sonFire.giris, cikis: sonFire.cikis, fire: sonFire.fire };
+        var ek = partiAyrintisi();
+        Object.keys(ek).forEach(function (k) { kayit[k] = ek[k]; });
+        liste.unshift(kayit);
+        if (!yaz(DEFTER_ANAHTAR, liste)) {
+            $('#fireUyari').textContent = T('kaydedilemediKisa'); goster('#fireUyari', true); return;
+        }
+        canli = null; elleTarti = false; canliYaz(); formuTemizle();
+        ['#kKg', '#kSarj', '#kMense'].forEach(function (s) { $(s).value = ''; });
+        kavurGoster(false); sekmeAc('sDefter');
+        bildir(T('partiKaydedildi'), function () {
+            var l = defterOku().filter(function (p) { return !p || p.t !== kayit.t; });
+            yaz(DEFTER_ANAHTAR, l); geriYukle(eski, elle, form);
         });
     }
 
-    function renkleriKur() {
-        var liste = $('#renkListe'), panel = $('#renkPanel'), btn = $('#renkBtn');
-        RENKLER.forEach(function (r) {
-            var b = document.createElement('button');
-            b.type = 'button'; b.className = 'renk-nokta';
-            b.dataset.renk = r[0];
-            b.dataset.i18nAd = r[1];
-            b.setAttribute('aria-pressed', 'false');
-            b.innerHTML = '<span class="yuvar" style="background:' + r[2] +
-                          '"></span><span class="renk-ad"></span>';
-            b.addEventListener('click', function () { renkUygula(r[0], true); });
-            liste.appendChild(b);
+    /* ================= DEFTER ================= */
+    function partiTarih(p) {
+        var t = new Date(p.t);
+        if (isNaN(t.getTime())) return '';
+        return t.toLocaleDateString(yerel(), { day: '2-digit', month: 'short' }) + ' ' +
+               t.toLocaleTimeString(yerel(), { hour: '2-digit', minute: '2-digit' });
+    }
+    function menseAdi(p) { return p.mense ? V.ad(V.MENSE, V.kodla(V.MENSE, p.mense)) : ''; }
+    function partiAd(p) { return [partiTarih(p), menseAdi(p)].filter(Boolean).join(' · '); }
+
+    function gidisCiz(f) {             /* eskiden yeniye; kesik cizgi ortalama */
+        if (f.length < 3) return '';
+        var s = f.slice(0, 20).reverse(), a = Math.min.apply(null, s), b = Math.max.apply(null, s), g = Math.max(b - a, 0.2);
+        var y = function (v) { return (54 - (v - a) / g * 48).toFixed(1); };
+        var o = ortalama(f);
+        return '<svg class="gidis" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">' +
+            (o >= a && o <= b ? '<line x1="0" x2="300" y1="' + y(o) + '" y2="' + y(o) + '"/>' : '') +
+            '<path d="M' + s.map(function (v, i) { return (i * 300 / (s.length - 1)).toFixed(1) + ' ' + y(v); }).join('L') + '"/></svg>';
+    }
+    /* Kiyas YALNIZ GECMISE bakar: liste yeniden eskiye, slice(i+1) once kaydedilenler. */
+    function kiyasYaz(p, liste, i) {
+        var k = C.parti_karsilastir(p, liste.slice(i + 1));
+        if (k.yeterli) {
+            var a = k.olagandisi ? (k.yon === 'yuksek' ? 'kiyasYuksek' : 'kiyasDusuk') : 'kiyasOlagan';
+            var m = [T(a, k.sayi, yuzde(k.fireOrt, 1)), T('kiyasAralik', yuzde(k.fireEnDusuk, 1), yuzde(k.fireEnYuksek, 1))];
+            if (k.dtrOrt !== null) m.push(k.dtrSayisi === 1 ? T('kiyasDtrTek', yuzde(k.dtrOrt, 1)) : T('kiyasDtr', yuzde(k.dtrOrt, 1), k.dtrSayisi));
+            return { metin: m.join(' · '), dikkat: k.olagandisi };
+        }
+        if (i > 0) return null;        /* sebebi yalniz en yeni partide soylenir */
+        if (k.sebep === 'kunye_eksik') return { metin: T('kiyasKunye') };
+        if (k.sebep === 'az_kayit') return { metin: T('kiyasAz', k.bulunan) };
+        return null;
+    }
+    var defterIzi = null;
+    /* Partinin ayrintisi ILK ACILISTA kurulur; uzun defter hafif kalir. */
+    function partiIci(d, p, i, ky) {
+        var ayr = '';
+        if (typeof p.toplamSn === 'number') ayr += cift(T('pToplamEt'), sureYaz(p.toplamSn));
+        if (typeof p.catlakSn === 'number') ayr += cift(T('pCatlakEt'), sureYaz(p.catlakSn));
+        if (p.dtr !== undefined) ayr += cift(T('sGelisim'), yuzde(p.dtr, 1));
+        if (typeof p.sarj === 'number') ayr += cift(T('pSarjEt'), sayi(p.sarj, p.sarj % 1 ? 1 : 0) + ' °C');
+        if (typeof p.cikisIsi === 'number') ayr += cift(T('pCikisIsiEt'), sayi(p.cikisIsi, p.cikisIsi % 1 ? 1 : 0) + ' °C');
+        if (p.isleme) ayr += cift(T('pIslemeEt'), kacis(V.ad(V.ISLEME, V.kodla(V.ISLEME, p.isleme))));
+        if (p.tur) ayr += cift(T('pTurEt'), kacis(V.ad(V.TUR, V.kodla(V.TUR, p.tur))));
+        if (p.varyete) ayr += cift(T('pVaryeteEt'), kacis(V.ad(V.VARYETE, V.kodla(V.VARYETE, p.varyete))));
+        if (p.not) ayr += cift(T('pNotEt'), kacis(String(p.not)));
+        var o = document.createElement('div');
+        o.className = 'parti-ic';
+        o.innerHTML = (ky && !ky.dikkat ? '<p class="kiyas">' + kacis(ky.metin) + '</p>' : '') + '<dl>' + ayr + '</dl>' +
+            '<div class="parti-dugme"><button type="button" class="ikincil ayni">' + T('kAyni') + '</button>' +
+            '<button type="button" class="ikincil sil">' + im('sil') + '<span class="gizli-metin">' + T('partiSil') + '</span></button></div>';
+        o.querySelector('.ayni').addEventListener('click', function () { ayniKavur(p); });
+        o.querySelector('.sil').addEventListener('click', function () {
+            var l = defterOku(), giden = l.splice(i, 1)[0];
+            yaz(DEFTER_ANAHTAR, l); defterCiz();
+            bildir(T('partiSilindi'), function () {
+                var g = defterOku(); g.splice(i, 0, giden); yaz(DEFTER_ANAHTAR, g); defterCiz();
+            });
         });
-        renkAdlariniYaz();
-        btn.addEventListener('click', function () {
-            var ac = panel.hidden;
-            panel.hidden = !ac;
-            btn.setAttribute('aria-expanded', ac ? 'true' : 'false');
-            if (ac) liste.querySelector('.renk-nokta').focus();
+        d.appendChild(o);
+    }
+    function defterCiz() {
+        /* Kayit ve dil degismediyse yeniden kurma: bolum aninda acilir. */
+        var iz = (ham(DEFTER_ANAHTAR) || '') + '|' + Dil.oku();
+        if (iz === defterIzi) return;
+        defterIzi = iz;
+        var liste = defterOku(), f = defterFireleri(liste), ozet = $('#defterOzet'), kap = $('#defterListe');
+        ozet.innerHTML = ''; kap.innerHTML = '';
+        if (!f.length) {
+            kap.innerHTML = '<p class="bos-defter">' + T('partiYok') + '</p><button type="button" class="birincil">' + T('ilkKavurma') + '</button>';
+            kap.lastChild.addEventListener('click', function () { sekmeAc('sKavur'); });
+            return;
+        }
+        var ort = ortalama(f), enAz = Math.min.apply(null, f), enCok = Math.max.apply(null, f), dusen = liste.length - f.length;
+        ozet.innerHTML = '<div class="buyuk">' + yuzde(ort, 1) + '</div><div class="alt-yazi">' + T('ortalamaFire', f.length) + '</div>' +
+            gidisCiz(f) + '<div class="ozet-uclu"><span>' + T('enDusuk') + '<b>' + yuzde(enAz, 1) + '</b></span><span>' +
+            T('enYuksek') + '<b>' + yuzde(enCok, 1) + '</b></span><span>' + T('oynama') + '<b>' + T('puan', sayi(enCok - enAz, 1)) + '</b></span></div>' +
+            (dusen ? '<p class="dusen-not">' + (dusen === 1 ? T('kayitAtlandiTek') : T('kayitAtlandi', dusen)) + '</p>' : '');
+
+        var ic = document.createDocumentFragment();
+        liste.forEach(function (p, i) {
+            if (!p) return;
+            var d = document.createElement('details');
+            d.className = 'parti';
+            var kis = [kg(p.giris) + ' → ' + kg(p.cikis)];
+            if (p.derece) kis.push(V.ad(V.DERECE, V.kodla(V.DERECE, p.derece)));
+            var ky = kiyasYaz(p, liste, i);
+            d.innerHTML = '<summary><span class="ad"></span><span class="detay"></span><span class="fire">' + yuzde(p.fire, 1) + '</span>' +
+                (ky && ky.dikkat ? '<span class="kiyas dikkat">' + kacis(ky.metin) + '</span>' : '') + '</summary>';
+            d.querySelector('.ad').textContent = partiAd(p);
+            d.querySelector('.detay').textContent = kis.join(' · ');
+            d.querySelector('summary').setAttribute('aria-label', T('partiDuyur', partiAd(p), sayi(p.fire, 1)));
+            d.firstChild.addEventListener('click', function () { if (d.children.length < 2) partiIci(d, p, i, ky); });
+            ic.appendChild(d);
         });
-        panel.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') { panel.hidden = true;
-                btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
-        });
-        var s = null;
-        try { s = localStorage.getItem(RENK_ANAHTAR); } catch (e) {}
-        renkUygula(s || 'varsayilan', false);
+        kap.appendChild(ic);
+    }
+    function ayniKavur(p) {            /* ayni agirlik, cekirdek ve sarj ile hazirla */
+        if (!canli && !elleTarti) {
+            $('#kKg').value = duz(p.giris); $('#kSarj').value = duz(p.sarj);
+            $('#kMense').value = p.mense ? V.kodla(V.MENSE, p.mense) : '';
+        }
+        sekmeAc('sKavur');
     }
 
-    /* Renk adları dil değişince yeniden yazılır. Bir kez yazılıp
-       bırakılsaydı, İngilizce'ye geçince noktaların yanında "Kiraz"
-       yazmaya devam ederdi -- yarım çeviri. */
-    function renkAdlariniYaz() {
-        $$('.renk-nokta').forEach(function (b) {
-            var ad = T(b.dataset.i18nAd);
-            var y = b.querySelector('.renk-ad');
-            if (y) y.textContent = ad;
-            b.setAttribute('aria-label', T('renkEtiket', ad));
+    /* ================= DEPO ================= */
+    /* YEREL gun: toISOString UTC'ye cevirir, gece girilen kayit bir gun geri duserdi. */
+    function bugunYerel() {
+        var d = new Date(), iki = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate());
+    }
+    function tarihGoster(t) {
+        var p = String(t || '').split('-');
+        if (p.length !== 3) return '';
+        var g = new Date(+p[0], +p[1] - 1, +p[2]);
+        return isNaN(g.getTime()) ? '' : g.toLocaleDateString(yerel(), { year: 'numeric', month: '2-digit', day: '2-digit' });
+    }
+    function turAdi(t) {
+        return T({ alim: 'turAdiAlim', kavurma: 'turAdiKavurma', satis: 'turAdiSatis', zayi: 'turAdiZayi' }[t] || t);
+    }
+    function turAlanlari() {
+        var t = $('#nTur').value;
+        $$('#turSec [data-tur]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tur === t ? 'true' : 'false'); });
+        goster('#nFiyatKap', t === 'alim');
+        goster('#nFireKap', t === 'kavurma'); goster('#nCikisKap', t === 'kavurma');
+        goster('#nNeredeKap', t === 'satis' || t === 'zayi');
+        $('#nKgEtiket').innerHTML = t === 'kavurma'
+            ? T('nKgKavurma') + ' <small>' + T('nKgKavurmaAlt') + '</small>' : T('nKgEt') + ' <small>kg</small>';
+    }
+    function hareketTopla() {
+        var t = $('#nTur').value;
+        var h = { tur: t, cesit: $('#nCesit').value, kg: $('#nKg').value, tarih: $('#nTarih').value || bugunYerel() };
+        if (t === 'alim') h.kgFiyat = $('#nFiyat').value;
+        if (t === 'kavurma') { h.fire = $('#nFire').value; h.cikisKg = $('#nCikis').value; }
+        if (t === 'satis' || t === 'zayi') h.nerede = $('#nNerede').value;
+        return h;
+    }
+    function hareketEkle() {
+        var uyari = $('#hareketUyari'), liste = hareketOku().concat([hareketTopla()]);
+        var s = C.stok_hesap(liste);           /* kural motorda; ekran yalniz sorar */
+        if (!s.gecerli) {
+            /* Hata yeni satirdaysa numara dusurulur; eski satirdaysa kalir. */
+            uyari.textContent = hata(s).replace(new RegExp('^(Satır|Row) ' + liste.length + ': '), '');
+            goster(uyari, true); duyur(T('hareketIslenmedi', uyari.textContent));
+            return;
+        }
+        goster(uyari, false);
+        if (!yaz(ENVANTER_ANAHTAR, liste)) { uyari.textContent = T('kaydedilemedi'); goster(uyari, true); return; }
+        ['#nKg', '#nFiyat', '#nFire', '#nCikis'].forEach(function (x) { $(x).value = ''; });
+        $('#nTarih').value = bugunYerel();
+        kagitKapat(); envanterCiz();
+        bildir(T('hareketIslendi'), function () { yaz(ENVANTER_ANAHTAR, liste.slice(0, -1)); envanterCiz(); });
+    }
+    function envanterCiz() {
+        var liste = hareketOku(), s = C.stok_hesap(liste), depo = $('#envanterDepo');
+        goster('#envanterUyari', !s.gecerli); goster('#envanterSonuc', s.gecerli && !s.bos);
+        goster('#hareketKap', !!liste.length);
+        depo.innerHTML = '';
+        hareketListesiCiz(liste); cesitOneri();
+        $('#hareketAc').parentNode.classList.toggle('bos', !!s.bos);
+        if (!s.gecerli) { yazi('#envanterUyari', T('hesaplanamadi', hata(s))); return; }
+        if (s.bos) { depo.innerHTML = '<p class="bos-defter">' + T('depoBos') + '</p>'; return; }
+
+        var t = s.toplam, para0 = t.yesilDeger + t.kavrulmusDeger;
+        yazi('#envanterBuyuk', T('kavrulmusEk', kg(t.kavrulmusKg)));
+        yazi('#envanterAlt', T('depoOzet', kg(t.yesilKg), paraVarsa(para0 === 0 && t.yesilKg + t.kavrulmusKg === 0 ? null : para0)));
+        s.sira.forEach(function (ad) {
+            var d = s.cesitler[ad], top = d.yesilKg + d.kavrulmusKg, y = top > 0 ? d.yesilKg / top * 100 : 0;
+            var not = d.fireSayisi === 1 ? T('fireNotTek', sayi(d.fireEnDusuk, 1))
+                    : d.fireSayisi > 1 ? T('fireNotAralik', d.fireSayisi, sayi(d.fireEnDusuk, 1), sayi(d.fireEnYuksek, 1)) : '';
+            var kutu = function (et, m, f) {
+                return '<div class="kutu"><span class="etiket">' + et + '</span><span class="miktar">' + kg(m) +
+                       '</span><span class="fiyat">' + T('kilosu', paraVarsa(f)) + '</span></div>';
+            };
+            var p = document.createElement('div');
+            p.className = 'depo';
+            /* Toplam sifirsa cubuk cizilmez: bos depoyu "yari yari" gostermek yalan olur. */
+            p.innerHTML = '<div class="ad">' + kacis(ad) + '</div>' + (top > 0 ? '<div class="depo-oran" aria-hidden="true"><span class="y" style="width:' + y +
+                '%"></span><span class="k" style="width:' + (100 - y) + '%"></span></div>' : '') +
+                '<div class="ikili-depo">' + kutu(T('etiketYesil'), d.yesilKg, d.yesilKgFiyat) +
+                kutu(T('etiketKavrulmusKisa'), d.kavrulmusKg, d.kavrulmusKgFiyat) + '</div>' + (not ? '<p class="fire-not">' + not + '</p>' : '');
+            depo.appendChild(p);
         });
     }
+    /* En yeni ustte. Numara MOTORUN sirasidir ("Satir 3" uyarisi onu sayar);
+       silme OZGUN dizinle yapilir, gorunen sirayla degil. */
+    function hareketListesiCiz(liste) {
+        var k = $('#hareketListe'), sirali = C.tarihSiralaDizinli(liste);
+        k.innerHTML = '';
+        sirali.map(function (x, n) { return { h: x.h, i: x.i, n: n + 1 }; }).reverse().forEach(function (x) {
+            var h = x.h, d = document.createElement('div');
+            var detay = h.tur === 'alim' ? T('kilosu', Dil.paraYaz(h.kgFiyat))
+                : h.tur === 'kavurma' ? (String(h.cikisKg || '').trim() ? T('cikanKg', h.cikisKg) : T('fireYuzde', h.fire))
+                : T('depodan', h.nerede === 'yesil' ? T('etiketYesil') : T('etiketKavrulmusKisa'));
+            d.className = 'hareket';
+            d.innerHTML = '<div class="ne"></div><div class="miktar"></div><button class="sil ikonlu" type="button" aria-label="' +
+                T('silDugme') + '">' + im('sil') + '</button><div class="detay"></div>';
+            d.querySelector('.ne').textContent = turAdi(h.tur) + ' · ' + h.cesit;
+            d.querySelector('.miktar').textContent = h.kg + ' kg';
+            d.querySelector('.detay').textContent = [tarihGoster(h.tarih), detay, T('hareketKayitNo', x.n)].filter(Boolean).join(' · ');
+            d.querySelector('.sil').addEventListener('click', function () {
+                var l = hareketOku(), giden = l.splice(x.i, 1)[0];
+                yaz(ENVANTER_ANAHTAR, l); envanterCiz();
+                bildir(T('hareketSilindi'), function () {
+                    var g = hareketOku(); g.splice(x.i, 0, giden); yaz(ENVANTER_ANAHTAR, g); envanterCiz();
+                });
+            });
+            k.appendChild(d);
+        });
+    }
+    function cesitOneri() {            /* once kendi yazdigi adlar, sonra menseler */
+        var g = {}, a = [];
+        hareketOku().forEach(function (h) { if (h && h.cesit) a.push(String(h.cesit).trim()); });
+        V.menseSirali().forEach(function (m) { a.push(V.ad(V.MENSE, m.kod)); });
+        $('#menseListe').innerHTML = a.filter(function (x) { return x && !g[x] && (g[x] = 1); })
+            .map(function (x) { return '<option value="' + kacis(x).replace(/"/g, '&quot;') + '"></option>'; }).join('');
+    }
 
+    /* ================= HESAP ================= */
+    function hesapAc(id) {
+        $$('.hesap').forEach(function (h) { h.hidden = h.id !== id; });
+        $$('#hesapSec [data-hesap]').forEach(function (b) {
+            var a = b.dataset.hesap === id;
+            b.setAttribute('aria-selected', a ? 'true' : 'false'); b.tabIndex = a ? 0 : -1;
+        });
+        gelsin($('#' + id));
+    }
+    /* Fire alaninin icinde kendi ortalamasi: tek dokunusla yazilir. */
+    function ortTazele() {
+        var f = defterFireleri(defterOku());
+        $$('.ort').forEach(function (b) {
+            var a = b.parentNode.querySelector('input');
+            b.hidden = !f.length || !!a.value.trim();
+            b.parentNode.classList.toggle('ortlu', !b.hidden);
+            if (f.length) b.textContent = T('ortKullan', yuzde(ortalama(f), 1));
+        });
+    }
+    function ortKur() {
+        $$('.ort').forEach(function (b) {
+            var a = b.parentNode.querySelector('input');
+            a.addEventListener('input', ortTazele);
+            b.addEventListener('click', function () {
+                a.value = sayi(ortalama(defterFireleri(defterOku())), 1);
+                a.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        });
+    }
+    /* Ortak kalip: bos > ipucu, hatali > uyari, dogru > sonuc. */
+    function durum(ad, hal, metin) {
+        goster('#' + ad + 'Ipucu', hal === 'bos'); goster('#' + ad + 'Sonuc', hal === 'iyi');
+        goster('#' + ad + 'Uyari', hal === 'hata');
+        if (hal === 'hata') yazi('#' + ad + 'Uyari', metin);
+    }
+
+    function cevirHesapla(kaynak) {
+        var fire = $('#hFire').value, s, alt;
+        var alan = kaynak === 'yesil' ? '#hYesil' : '#hHedef';
+        if (!fire.trim() || !deger(alan)) { durum('cevir', 'bos'); return; }
+        if (kaynak === 'yesil') { s = C.kavrulmus_agirlik($(alan).value, fire); alt = s.gecerli && T('cevirCikar', kg(s.kayip)); }
+        else { s = C.yesil_gereken($(alan).value, fire); alt = T('cevirKoymali'); }
+        if (!s.gecerli) { durum('cevir', 'hata', hata(s)); return; }
+        durum('cevir', 'iyi');
+        yazi('#cevirBuyuk', kg(s.sonuc)); yazi('#cevirAlt', alt); duyur(kg(s.sonuc) + ' ' + alt);
+    }
+
+    var EKSIK_EN = { 'enerji': 'energy', 'işçilik': 'labour', 'parti büyüklüğü': 'batch size', 'ambalaj': 'packaging' };
+    function maliyetHesapla() {
+        var g = { fire: $('#mFire').value, yesilFiyat: $('#mFiyat').value, partiKg: $('#mParti').value,
+                  enerji: $('#mEnerji').value, iscilik: $('#mIscilik').value, paketGram: $('#mPaket').value,
+                  ambalaj: $('#mAmbalaj').value, fincanGram: $('#mFincan').value };
+        /* Maliyet yoksa kar da yok: eski kar ekranda kalmasin. */
+        goster('#maliyetFark', false); goster('#satisSonuc', false); goster('#satisUyari', false);
+        $('#maliyetUyari').classList.remove('hafif');
+        if (!g.fire.trim() || !g.yesilFiyat.trim()) { durum('maliyet', 'bos'); return; }
+        var s = C.maliyet(g);
+        if (!s.gecerli) { durum('maliyet', 'hata', hata(s)); return; }
+        durum('maliyet', 'iyi');
+        yazi('#maliyetBuyuk', para(s.kgMaliyet));
+        $('#maliyetDetay').innerHTML = cift(T('ciftYesilPayi'), para(s.yesilPayi)) +
+            (s.giderPayi > 0 ? cift(T('ciftGiderPayi'), para(s.giderPayi)) : '') +
+            (s.paketMaliyet !== undefined ? cift(T('ciftPaket'), para(s.paketMaliyet)) : '') +
+            (s.fincanMaliyet !== undefined ? cift(T('ciftFincan'), para(s.fincanMaliyet)) : '');
+        /* UYGULAMANIN VAR OLMA SEBEBI: farki goster. */
+        $('#maliyetFark').innerHTML = T('maliyetFark', para(s.firesizSanilan), para(s.yesilPayi), para(s.fireFarki));
+        goster('#maliyetFark', true);
+        if (s.eksik.length) {
+            var e = Dil.oku() === 'en' ? s.eksik.map(function (x) { return EKSIK_EN[x] || x; }) : s.eksik;
+            yazi('#maliyetUyari', T('girilmedi', e.join(', ')));
+            $('#maliyetUyari').classList.add('hafif'); goster('#maliyetUyari', true);
+        }
+        satisCiz(s.kgMaliyet);
+        duyur(T('duyurMaliyet', para(s.kgMaliyet)));
+    }
+    /* Kar, ekranda yazan maliyetten hesaplanir; yeniden hesaplanmaz.
+       MARJ ile kar orani ayri ayri yazilir: ayni sey degiller. */
+    function satisCiz(kgMaliyet) {
+        if (!deger('#mSatis')) return;
+        var s = C.satis_analiz($('#mSatis').value, kgMaliyet);
+        if (!s.gecerli) { yazi('#satisUyari', hata(s)); goster('#satisUyari', true); return; }
+        goster('#satisSonuc', true);
+        yazi('#satisBuyuk', para(s.kar));
+        $('#satisBuyuk').style.color = s.zarar ? 'var(--kritik)' : 'var(--iyi)';
+        yazi('#satisAlt', T(s.zarar ? 'satisZarar' : 'satisKar'));
+        $('#satisDetay').innerHTML = cift(T('ciftMarj'), yuzde(s.marj, 1)) + cift(T('ciftMarkup'), yuzde(s.markup, 1)) +
+            cift(T('ciftBasabas'), para(s.basabas));
+        if (s.zarar) { yazi('#satisUyari', T('satisZararNot', para(s.basabas))); goster('#satisUyari', true); }
+    }
+
+    var bilesenSayi = 0;
+    function bilesenEkle(ad, oran, fiyat) {
+        var n = ++bilesenSayi, d = document.createElement('div');
+        d.className = 'bilesen'; d.dataset.bilesen = n;
+        d.innerHTML = '<div class="alan"><label for="bAd' + n + '">' + T('cekirdekEt') + '</label><select id="bAd' + n + '"><option value="">' + T('bosSecin') + '</option>' +
+            V.menseSirali().map(function (m) { return '<option value="' + m.kod + '">' + V.ad(V.MENSE, m.kod) + '</option>'; }).join('') + '</select></div>' +
+            '<div class="alan"><label for="bOran' + n + '">' + T('oranEt') + ' <small>%</small></label><input id="bOran' + n + '" inputmode="decimal" autocomplete="off"></div>' +
+            '<div class="alan"><label for="bFiyat' + n + '">' + T('bFiyatEt') + ' <small><span class="para-birim"></span> ' + T('birimKg') + '</small></label><input id="bFiyat' + n + '" inputmode="decimal" autocomplete="off"></div>' +
+            '<button type="button" class="ikonlu" aria-label="' + T('bSil') + '">' + im('sil') + '</button>';
+        $('#bilesenler').appendChild(d);
+        $('#bAd' + n).value = ad || ''; $('#bOran' + n).value = oran || ''; $('#bFiyat' + n).value = fiyat || '';
+        d.addEventListener('input', harmanHesapla); d.addEventListener('change', harmanHesapla);
+        d.querySelector('button').addEventListener('click', function () {
+            var e = bilesenleriOku(), i = $$('#bilesenler [data-bilesen]').indexOf(d);
+            d.remove(); harmanHesapla();
+            if (e[i].oran || e[i].fiyat || e[i].kod) bildir(T('bSilindi'), function () { bilesenleriYaz(e); });
+        });
+        paraBirimleriniYaz();
+    }
+    function bilesenleriOku() {
+        return $$('#bilesenler [data-bilesen]').map(function (o) {
+            var n = o.dataset.bilesen;
+            return { kod: $('#bAd' + n).value, oran: $('#bOran' + n).value, fiyat: $('#bFiyat' + n).value };
+        });
+    }
+    function bilesenleriYaz(l) {
+        $('#bilesenler').innerHTML = ''; bilesenSayi = 0;
+        l.forEach(function (b) { bilesenEkle(b.kod, b.oran, b.fiyat); });
+        harmanHesapla();
+    }
+    function harmanHesapla() {
+        var liste = bilesenleriOku().map(function (b, i) {
+            return { ad: b.kod ? V.ad(V.MENSE, b.kod) : T('cekirdekN', i + 1), oran: b.oran, fiyat: b.fiyat };
+        }).filter(function (b) { return b.oran.trim() !== ''; });
+        if (!liste.length || !deger('#bHedef') || !deger('#bFire')) { durum('harman', 'bos'); return; }
+        var s = C.harman(liste, $('#bHedef').value, $('#bFire').value);
+        if (!s.gecerli) { durum('harman', 'hata', hata(s)); return; }
+        durum('harman', 'iyi');
+        yazi('#harmanBuyuk', kg(s.toplamYesil));
+        $('#harmanDetay').innerHTML = s.bilesenler.map(function (b) { return cift(b.ad + ' (' + yuzde(b.oran, 0) + ')', kg(b.yesilKg)); }).join('');
+        /* TEK BIR FIYAT EKSIKSE MALIYET YAZILMAZ; hangisinin eksik oldugu soylenir. */
+        var mk = $('#harmanMaliyet');
+        mk.innerHTML = s.kgMaliyet !== null
+            ? cift(T('harmanMaliyetBaslik'), '<b>' + para(s.kgMaliyet) + '</b>') + cift(T('harmanYesilOrt'), para(s.yesilOrtalama))
+            : '<p class="eksik-not">' + kacis(T('harmanFiyatEksik', s.eksikFiyat.join(', '))) + '</p>';
+        goster(mk, true);
+        duyur(T('duyurHarman', kg(s.toplamYesil)));
+    }
+
+    function demlemeKur() {            /* dil degisince secili yontem korunur */
+        var y = $('#dYontem'), onceki = y.value || '0';
+        y.innerHTML = V.DEMLEME.map(function (m, i) { return '<option value="' + i + '">' + V.ad(V.DEMLEME, m.kod) + ' (1:' + m.oran + ')</option>'; }).join('');
+        y.value = onceki;
+        if (!$('#dOran').value) $('#dOran').value = V.DEMLEME[+onceki].oran;
+    }
+    function demlemeHesapla() {
+        var su = C.sayi_oku($('#dSu').value), oran = C.sayi_oku($('#dOran').value);
+        if (!deger('#dSu')) { durum('demleme', 'bos'); return; }
+        if (su === null || oran === null) { durum('demleme', 'hata', T('okunamadi')); return; }
+        if (su <= 0 || oran <= 0) { durum('demleme', 'hata', T('suOranPozitif')); return; }
+        durum('demleme', 'iyi');
+        yazi('#demlemeBuyuk', sayi(su / oran, 1) + ' g');
+        yazi('#demlemeAlt', T('demlemeAlt2', sayi(su, 0), sayi(oran, oran % 1 ? 1 : 0)));
+        duyur(T('duyurDemleme', sayi(su / oran, 1)));
+    }
+
+    function secenekDoldur(id, liste, bos) {   /* secili deger KORUNUR */
+        var s = $(id), onceki = s.value;
+        s.innerHTML = '<option value="">' + T(bos || 'bosSecim') + '</option>' + liste.map(function (x) {
+            return '<option value="' + x.kod + '" title="' + V.not(liste, x.kod) + '">' + V.ad(liste, x.kod) + '</option>';
+        }).join('');
+        s.value = onceki;
+    }
+    function secenekleriKur() {
+        secenekDoldur('#kMense', V.menseSirali(), 'bosSecin');
+        secenekDoldur('#pMense', V.menseSirali()); secenekDoldur('#pIsleme', V.ISLEME); secenekDoldur('#pTur', V.TUR);
+        secenekDoldur('#pVaryete', V.varyeteSirali()); secenekDoldur('#pDerece', V.DERECE);
+    }
+
+    /* ================= AYARLAR ================= */
+    var RENKLER = [['varsayilan', 'renkKahve', '#9e4f00'], ['kiraz', 'renkKiraz', '#b3123c'], ['yesil', 'renkYesil', '#00752b'],
+                   ['okyanus', 'renkOkyanus', '#036e8c'], ['mor', 'renkMor', '#7b3fe4']];
+    function ham(a) { try { return localStorage.getItem(a); } catch (e) { return null; } }
+    function hamYaz(a, d) { try { localStorage.setItem(a, d); } catch (e) {} }
+    function bas(liste, alan, secili) {
+        $$(liste + ' button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset[alan] === secili ? 'true' : 'false'); });
+    }
+    /* Yalniz SECIM diske yazilir; "telefona uy" secimi SILER. */
+    function temaUygula(t) {
+        if (t === 'oto') sil(TEMA_ANAHTAR); else if (t) hamYaz(TEMA_ANAHTAR, t);
+        var s = ham(TEMA_ANAHTAR), g = s || (t && t !== 'oto' ? t : null) ||
+            (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'acik' : 'koyu');
+        document.documentElement.setAttribute('data-tema', g);
+        var m = $('meta[name="theme-color"]'); if (m) m.setAttribute('content', g === 'koyu' ? '#15100c' : '#f7f1e9');
+        bas('#temaListe', 'temaSec', s || 'oto');
+    }
     function renkUygula(r, kaydet) {
         if (r && r !== 'varsayilan') document.documentElement.setAttribute('data-renk', r);
         else { document.documentElement.removeAttribute('data-renk'); r = 'varsayilan'; }
-        if (kaydet) { try { localStorage.setItem(RENK_ANAHTAR, r); } catch (e) {} }
-        $$('.renk-nokta').forEach(function (b) {
-            b.setAttribute('aria-pressed', b.dataset.renk === r ? 'true' : 'false');
-        });
+        if (kaydet) hamYaz(RENK_ANAHTAR, r);
+        bas('#renkListe', 'renk', r);
     }
-
-    /* ================= DİL ================= */
-    function dilPanelKur() {
-        var btn = $('#dilBtn'), panel = $('#dilPanel');
-        var dl = $('#dilListe'), pl = $('#paraListe');
-        if (!btn || !panel) return;
-
+    function ayarlariKur() {
+        $('#ayarBtn').addEventListener('click', function () { kagitAc('#ayarKagit'); });
+        $$('#temaListe button').forEach(function (b) { b.addEventListener('click', function () { temaUygula(b.dataset.temaSec); }); });
+        RENKLER.forEach(function (r) {
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 'renk-nokta'; b.dataset.renk = r[0];
+            b.innerHTML = '<i style="background:' + r[2] + '"></i><span data-i18n="' + r[1] + '">' + T(r[1]) + '</span>';
+            b.addEventListener('click', function () { renkUygula(r[0], true); });
+            $('#renkListe').appendChild(b);
+        });
+        /* Dil adlari CEVRILMEZ: o dili arayan kendi dilinde bulur. */
         [['tr', 'Türkçe'], ['en', 'English']].forEach(function (x) {
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'renk-nokta';
-            b.dataset.dil = x[0];
-            b.textContent = x[1];              /* dil adları ÇEVRİLMEZ:
-                                                  kendi dilinde yazılır ki
-                                                  o dili arayan bulsun */
+            b.type = 'button'; b.dataset.dil = x[0]; b.textContent = x[1]; b.lang = x[0];
             b.addEventListener('click', function () { Dil.ayarla(x[0]); });
-            dl.appendChild(b);
+            $('#dilListe').appendChild(b);
         });
-
-        Object.keys(Dil.PARALAR).forEach(function (kod) {
+        Object.keys(Dil.PARALAR).forEach(function (k) {
             var b = document.createElement('button');
-            b.type = 'button'; b.className = 'renk-nokta';
-            b.dataset.para = kod;
-            b.textContent = Dil.PARALAR[kod].simge + ' ' + kod;
-            b.addEventListener('click', function () {
-                Dil.paraAyarla(kod);
-                paraIsaretle();
-                paraBirimleriniYaz();
-                yenidenCiz();
-            });
-            pl.appendChild(b);
+            b.type = 'button'; b.dataset.para = k; b.textContent = Dil.PARALAR[k].simge + ' ' + k;
+            b.addEventListener('click', function () { Dil.paraAyarla(k); ayarIsaretle(); paraBirimleriniYaz(); yenidenCiz(); });
+            $('#paraListe').appendChild(b);
         });
-
-        btn.addEventListener('click', function () {
-            var ac = panel.hidden;
-            panel.hidden = !ac;
-            btn.setAttribute('aria-expanded', ac ? 'true' : 'false');
-        });
-        panel.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') { panel.hidden = true;
-                btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
-        });
-        paraIsaretle();
+        temaUygula(null); renkUygula(ham(RENK_ANAHTAR) || 'varsayilan', false); ayarIsaretle();
+        /* "Yeni surum hazir" dugmesi Ayarlar'a konur; kapali dururken
+           kacmasin diye ayar simgesinde nokta yanar. */
+        var yer = $('[data-kurulum-yeri]');
+        new MutationObserver(function () {
+            var v = !!yer.querySelector('.guncelle-kapi');
+            goster('#ayarNokta', v);
+            $('#ayarBtn').setAttribute('data-i18n-baslik', v ? 'yeniSurumVar' : 'ayarlar');
+            $('#ayarBtn').setAttribute('aria-label', T(v ? 'yeniSurumVar' : 'ayarlar'));
+        }).observe(yer, { childList: true });
     }
+    function ayarIsaretle() { bas('#dilListe', 'dil', Dil.oku()); bas('#paraListe', 'para', Dil.paraKodu()); }
+    function paraBirimleriniYaz() { $$('.para-birim').forEach(function (o) { o.textContent = Dil.paraSimge(); }); }
 
-    function paraIsaretle() {
-        var d = Dil.oku(), p = Dil.paraKodu();
-        $$('#dilListe [data-dil]').forEach(function (b) {
-            b.setAttribute('aria-pressed', b.dataset.dil === d ? 'true' : 'false');
-        });
-        $$('#paraListe [data-para]').forEach(function (b) {
-            b.setAttribute('aria-pressed', b.dataset.para === p ? 'true' : 'false');
-        });
-        /* Düğmenin üstündeki yazı GEÇİLECEK dili gösterir. Etkin dili
-           gösterseydi basınca ne olacağı belirsiz kalırdı. */
-        var btn = $('#dilBtn');
-        if (btn) btn.textContent = d === 'tr' ? 'EN' : 'TR';
-    }
-
-    /* `<small class="para-birim">` kutucukları: etikette geçen para
-       simgesi sabit "TL" değil, SEÇİLEN birimdir. */
-    function paraBirimleriniYaz() {
-        $$('.para-birim').forEach(function (o) {
-            o.textContent = Dil.paraSimge();
-        });
-    }
-
-    /* DİL DEĞİŞİNCE EKRANDAKİ HER ÜRETİLEN METİN YENİDEN ÇİZİLİR.
-       Yalnız duran metinleri çevirseydik, hesaplanmış sonuçlar eski
-       dilde kalırdı: yarısı İngilizce yarısı Türkçe bir ekran. Ve
-       bundan daha kötüsü, SAYILAR eski yerelde kalırdı. */
+    /* Dil ya da para degisince URETILEN her metin yeniden cizilir;
+       yazilmis degerler (harman satirlari dahil) korunur. */
     function yenidenCiz() {
-        try { partiFormKur(); } catch (e) {}
-        try { demlemeKur(); } catch (e) {}
-        try { turAlanlari(); } catch (e) {}
-        try { renkAdlariniYaz(); } catch (e) {}
-        try { envanterCiz(); } catch (e) {}
-        try { defterCiz(); } catch (e) {}
-        try { fireHesapla(); } catch (e) {}
-        try { maliyetHesapla(); } catch (e) {}
-        try { harmanHesapla(); } catch (e) {}
-        try { demlemeHesapla(); } catch (e) {}
-        try { dtrGoster(); } catch (e) {}
-        /* 3D makine sekmesinin ÜRETİLEN metinleri de dile bağlı:
-           alttaki not ve parça açıklamaları. Buraya eklenmeseydi
-           düğmeler Türkçeye döner, not İngilizce kalırdı -- ekranda
-           yarım çeviri. Ölçerek görüldü (06.09.2026). */
-        try { makine3dTazele(); } catch (e) {}
-        try { parcaListesiCiz(); } catch (e) {}
-        try {
-            cevirHesapla($('#hHedef').value.trim() ? 'hedef' : 'yesil');
-        } catch (e) {}
-        /* Harman bileşen satırlarındaki etiketler ve menşe listesi de
-           dile bağlı; onları da tazeliyoruz. */
-        try {
-            /* FIYAT DA TASINIR. Bu satira eklemeyi unutunca, dil
-               degistiren kullanicinin girdigi butun fiyatlar sessizce
-               siliniyordu -- uygulama cokmuyor, veri kayboluyordu.
-               Yeni bir alan eklerken alanin GECTIGI HER YOL guncellenmeli:
-               yazilma, okunma, temizlenme, YENIDEN CIZILME. */
-            var eski = $$('#bilesenler [data-bilesen]').map(function (o) {
-                var n = o.dataset.bilesen;
-                return { kod: $('#bAd' + n).value, oran: $('#bOran' + n).value,
-                         fiyat: ($('#bFiyat' + n) || {}).value };
-            });
-            $('#bilesenler').innerHTML = '';
-            bilesenSayi = 0;
-            eski.forEach(function (b) { bilesenEkle(b.kod, b.oran, b.fiyat); });
-            harmanHesapla();
-        } catch (e) {}
+        [secenekleriKur, demlemeKur, turAlanlari, envanterCiz, defterCiz, sonCiz, ortTazele, ozetCiz, fireHesapla,
+         maliyetHesapla, demlemeHesapla, function () { bilesenleriYaz(bilesenleriOku()); },
+         function () { cevirHesapla(deger('#hHedef') ? 'hedef' : 'yesil'); },
+         function () { if (canli && !canli.bitti) canliBasla(); else if (canli || elleTarti) yazi('#sBaslik', T(canli ? 'sBitti' : 'sTart')); },
+         makineyiCiz, makine3dTazele, parcaListesiCiz
+        ].forEach(function (f) { try { f(); } catch (e) { console.warn(e); } });
     }
 
-    /* ================= 3D MAKİNE =================
-       Kullanıcı istedi: "oynanır falan, ayrı bir sekmede 3D."
-
-       GERÇEK 3D, KİTAPLIKSIZ. Katmanlar `translateZ` ile farklı
-       derinliklerde; kap `preserve-3d` ile döndürülüyor. Sürüklerken
-       katmanlar birbirine göre kayıyor -- derinlik buradan geliyor,
-       resim numarasından değil.
-
-       TAMBUR GERÇEK SİLİNDİR: 16 yüzey halka üzerinde diziliyor, her
-       biri kendi açısına döndürülüp yarıçap kadar öne itiliyor.
-       Döndürünce arkası da görünüyor.
-
-       RENK ÖLÇÜLEN KAVRULMADAN GELİYOR. Hiç fire ölçülmediyse nötr
-       yeşil duruyor -- uydurulmuş bir kavrulma göstermiyoruz. Bu
-       takımın en pahalı hata sınıfı, ekranda ölçülmemiş bir değeri
-       ölçüm gibi göstermektir. */
-
-    /* ================= KAVURMA MAKİNESİ =================
-       06.09.2026'da yeniden yazıldı. Öncesinde makine CSS kutularından
-       kurulmuş bir 3B silindirdi; kullanıcı bir bakışta "hiç anlaşılmıyor,
-       gerçek fotoğrafların aynısını yapmalıyız" dedi. Haklıydı: kutu
-       yığarak kavurma makinesi çıkmıyor. Şimdi makine çizim, parçalar
-       gerçek yerlerinde ve kendi menteşelerinden dönüyor.
-
-       VE ETKİLEŞİM DOĞRUDAN PARÇANIN ÜZERİNDE (kullanıcı: "direk
-       etkileşimli olmalı"). Sahne altına düğme dizmek gerçek makineye
-       benzemiyor — kolu tutup çekiyorsun. Klavye karşılığı Enter/Boşluk,
-       yani klavye kullanan da dışarıda kalmıyor. */
-
-    /* SAYILAR UYDURULMAZ. Makinenin gösterdiği her kilo, kullanıcının Fire
-       sekmesine KENDİ girdiği sayıdır. Ölçüm yoksa makine çalışır ama
-       "henüz ölçmedin" der; sahte bir 10 kg göstermez. */
+    /* ================= MAKINE =================
+       SUS DEGIL GOSTERGE: her kilo kullanicinin KENDI olcumu (formdaki,
+       yoksa defterdeki son parti). Olcum yoksa makine calisir, kilo yazmaz. */
     function makVeri() {
-        var g = null, c = null, f = null;
-        if (sonFire) {
-            if (isFinite(sonFire.fire))  f = sonFire.fire;
-            if (isFinite(sonFire.giris)) g = sonFire.giris;
-            if (isFinite(sonFire.cikis)) c = sonFire.cikis;
-        }
-        if (g === null) g = C.sayi_oku(($('#fGiris') && $('#fGiris').value) || '');
-        if (c === null) c = C.sayi_oku(($('#fCikis') && $('#fCikis').value) || '');
-        return { g: g, c: c, f: f };
+        if (sonOlcum) return sonOlcum;
+        var p = defterOku().filter(function (x) { return x && isFinite(x.fire) && isFinite(x.giris) && isFinite(x.cikis); })[0];
+        return p ? { giris: p.giris, cikis: p.cikis, fire: p.fire, isi: typeof p.cikisIsi === 'number' ? p.cikisIsi : null } : null;
     }
-    function makKg(x) { return x === null ? null : sayi(x, 1) + ' kg'; }
+    function makKg(x) { return sayi(x, 1) + ' kg'; }
+    function makDurum() { yazi('#makine3dNot', T.apply(null, arguments)); }
 
-    function makDurum(anahtar, a1, a2) {
-        var n = $('#makine3dNot');
-        if (n) n.textContent = a2 === undefined ? (a1 === undefined ? T(anahtar) : T(anahtar, a1))
-                                                : T(anahtar, a1, a2);
+    function makineyiCiz() {           /* huni = giren, tepsi = cikan, buhar = kayip */
+        var s = makVeri();
+        goster('#makineKap', !!s);
+        if (!s) return;
+        var en = Math.max(s.giris, s.cikis, 0.0001), h = 26 * s.giris / en, t = 17 * s.cikis / en;
+        $('#huniDolgu').setAttribute('y', 38 - h); $('#huniDolgu').setAttribute('height', h);
+        $('#tepsiDolgu').setAttribute('y', 167 - t); $('#tepsiDolgu').setAttribute('height', t);
+        $('#tamburCekirdek').innerHTML = [[-11, -6], [0, -10], [11, -5], [-7, 3], [5, 2], [-1, 9], [13, 5], [-14, 4]].map(function (p) {
+            return '<ellipse class="tambur-cekirdek" cx="' + (130 + p[0]) + '" cy="' + (86 + p[1]) + '" rx="4" ry="5.5" fill="' + kavrulmaRengi(s.fire) + '"/>';
+        }).join('');
+        $('#buhar').setAttribute('opacity', Math.max(0, Math.min(1, s.fire / 25)).toFixed(2));
+        yazi('#panelIsi', s.isi === null || s.isi === undefined ? '-' : sayi(s.isi, 0) + '°');
+        yazi('#makineOzet', T('makineOzet', kg(s.giris), kg(s.cikis), kg(s.giris - s.cikis)));
     }
-
-    /* KAPSAM KANCASI. `ucBoyutKavrulma` `makine3dKur` ICINDE tanimli;
-       `makine3dTazele` disaridan onu goremez. Bu depoda ayni kapsam
-       hatasi ucuncu kez yapildi (once _c, sonra renkleriTazele) --
-       bu sefer modul duzeyinde bir kanca ile baglaniyor. */
-    var _ucKavrulmaKanca = null;
+    var ucKavrulma = null;
+    function makine3dTazele() {
+        var v = makVeri(), kok = document.documentElement;
+        if (!v) { kok.style.removeProperty('--tambur-renk'); makDurum('makDurOlcumYok'); }
+        else { kok.style.setProperty('--tambur-renk', kavrulmaRengi(v.fire)); makDurum('makDurHazir', yuzde(v.fire, 1)); }
+        if (ucKavrulma) ucKavrulma();
+    }
+    function parcaListesiCiz() {
+        $('#parcaListe').innerHTML = ['Huni', 'Tambur', 'Tepsi', 'Panel', 'Kavuz'].map(function (p) {
+            return cift(T('parca' + p), T('parca' + p + 'Acik'));
+        }).join('');
+    }
 
     function makine3dKur() {
-        var mak = $('#makine');
-        if (!mak) return;
-
+        var mak = $('#makine'), var_ = function (s) { return mak.classList.contains(s); };
+        var hazir3 = function () { return !!(window.Makine3D && Makine3D.hazirMi()); };
+        function eylem(ad) { if (hazir3()) Makine3D.eylem(ad); }
+        function noktalar() {
+            [['Hazne', 'sarjli'], ['Kasik', 'kasikta'], ['Bosalt', 'bosaldi'], ['Tepsi', 'bosaldi']].forEach(function (x) {
+                ['#n', '#b3'].forEach(function (o) { $(o + x[0]).classList.toggle('acik', var_(x[1])); });
+            });
+        }
         function sarjEt() {
-            if (mak.classList.contains('sarjli')) return;
+            if (var_('sarjli')) return;
             var v = makVeri();
-            mak.classList.add('sarjli'); noktalariTazele(); ucBoyutEylem('hazne');
-            makDurum(v.g === null ? 'makDurDokulOlcumsuz' : 'makDurDokuluyor', makKg(v.g));
-            setTimeout(function () {
-                if (!mak.classList.contains('sarjli')) return;
-                makDurum('makDurSarjTamam');
-            }, 1000);
+            mak.classList.add('sarjli'); noktalar(); eylem('hazne');
+            if (v) makDurum('makDurDokuluyor', makKg(v.giris)); else makDurum('makDurDokulOlcumsuz');
+            setTimeout(function () { if (var_('sarjli') && !var_('kasikta') && !var_('bosaldi')) makDurum('makDurSarjTamam'); }, 1000);
         }
-
         function kasikCek() {
-            if (!mak.classList.contains('sarjli')) { makDurum('makDurOnceSarj'); return; }
-            var acik = mak.classList.toggle('kasikta'); noktalariTazele(); ucBoyutEylem('kasik');
-            if (!acik) { makDurum('makDurKasikGirdi'); return; }
+            if (!var_('sarjli')) { makDurum('makDurOnceSarj'); return; }
+            var acik = mak.classList.toggle('kasikta'), v = makVeri();
+            noktalar(); eylem('kasik');
+            if (!acik) makDurum('makDurKasikGirdi');
+            else if (!v) makDurum('makDurKasikOlcumsuz');
+            else makDurum('makDurKasik', yuzde(v.fire, 1));
+        }
+        function tepsiBilgi() {
             var v = makVeri();
-            if (v.f === null) { makDurum('makDurKasikOlcumsuz'); return; }
-            kok().style.setProperty('--tambur-renk', kavrulmaRengi(v.f));
-            makDurum('makDurKasik', yuzde(v.f, 1));
+            if (!var_('bosaldi')) makDurum('makDurTepsiBos');
+            else if (!v) makDurum('makDurBosaldiOlcumsuz');
+            else makDurum('makDurBosaldi', makKg(v.cikis), makKg(v.giris - v.cikis));
         }
-
         function bosalt() {
-            if (!mak.classList.contains('sarjli')) { makDurum('makDurOnceSarj'); return; }
-            if (mak.classList.contains('bosaldi')) return;
-            mak.classList.add('bosaldi');
-            mak.classList.remove('kasikta');
-            noktalariTazele(); ucBoyutEylem('bosalt');
-            makDurum('makDurBosaliyor');
-            setTimeout(function () {
-                if (!mak.classList.contains('bosaldi')) return;
-                var v = makVeri();
-                if (v.c === null || v.g === null || v.f === null) { makDurum('makDurBosaldiOlcumsuz'); return; }
-                /* Siklondaki kabuk = giren eksi çıkan. Aynı fark Fire
-                   sekmesinde de yazıyor; iki yerde iki farklı sayı çıkmasın
-                   diye ikisi de aynı iki alandan hesaplanıyor (K-81). */
-                makDurum('makDurBosaldi', makKg(v.c), makKg(v.g - v.c));
-            }, 1100);
+            if (!var_('sarjli')) { makDurum('makDurOnceSarj'); return; }
+            if (var_('bosaldi')) return;
+            mak.classList.add('bosaldi'); mak.classList.remove('kasikta');
+            noktalar(); eylem('bosalt'); makDurum('makDurBosaliyor');
+            setTimeout(function () { if (var_('bosaldi')) tepsiBilgi(); }, 1100);
+        }
+        function bastan() {
+            mak.classList.remove('sarjli', 'kasikta', 'bosaldi');
+            eylem('bastan'); makine3dTazele(); noktalar();
         }
 
-
-        /* ---------- 3B MAKİNE ----------
-           Kullanıcı: "animasyon olayına çevir aynısını, 3d şekilde,
-           yapılır be." Daha önce "kitaplık olmaz" denmişti; o gerekçe
-           yanlıştı — yüklenemeyen şey CDN'di, dosyayı depoya koyunca
-           çevrimdışı da çalışıyor.
-
-           594 KB'lık kitaplık SEKME AÇILINCA yükleniyor, uygulama
-           açılışında değil. Açılışı yavaşlatmasını istemiyoruz. */
-        var uc = { denendi: false, kap: null };
-
-        /* DAMGA SAYFANIN KENDI BETIKLERINDEN OKUNUR.
-           `makine3d.js`, `three.min.js` ve `gltf-okuyucu.js` duz adla
-           isteniyordu, yani `?v=NN` damgasi YOKTU. index.html'deki
-           butun betikler damgali; bu ucu degildi.
-
-           Olculdu (07.09.2026): dosyaya yeni bir disa acim ekledim,
-           diskte vardi, tarayici yine ESKI surumu calistirdi.
-           `caches` temizlendi, servis calisani kaldirildi, sayfa
-           zorla yenilendi -- yine eskisi geldi. HTTP onbellegini
-           kiran tek sey damgadir.
-
-           Urundeki anlami daha agir: elinde eski `makine3d.js` olan
-           kullanici, yeni index.html'i indirse bile ESKI makineyi
-           gorur ve bunu anlamasinin yolu yoktur.
-
-           Sayi ELLE YAZILMIYOR; sayfanin kendi betik etiketinden
-           turuyor. Ikinci bir yere yazsaydik biri guncellenip oteki
-           unutuldugunda yine ayrisirdi (K-69). */
-        function ucBoyutDamga() {
-            var b = document.querySelector('script[src*="cekirdek.js"]');
-            var m = b && b.getAttribute('src').match(/[?&]v=([^&]+)/);
-            return m ? ('?v=' + m[1]) : '';
-        }
-
-        function ucBoyutDosyaYukle(yol) {
-            return new Promise(function (tamam, hata) {
+        /* 3B: 600 KB'lik kitaplik yalniz "Uc boyutlu goster"e dokununca
+           iner. Damga sayfanin kendi betik etiketinden turer. */
+        function betik(yol) {
+            var m = ($('script[src*="cekirdek.js"]').getAttribute('src').match(/\?v=[^&]+/) || [''])[0];
+            return new Promise(function (tamam, red) {
                 var s = document.createElement('script');
-                s.src = yol + ucBoyutDamga(); s.async = true;
-                s.onload = tamam;
-                s.onerror = function () { hata(new Error(yol)); };
+                s.src = yol + m; s.async = true; s.onload = tamam; s.onerror = function () { red(new Error(yol)); };
                 document.head.appendChild(s);
             });
         }
-
         function ucBoyutAc() {
-            if (uc.denendi) {
-                if (window.Makine3D && Makine3D.hazirMi()) Makine3D.ac();
-                return;
-            }
-            uc.denendi = true;
-
-            /* Hareket azaltma seçilmişse 3B hiç başlamıyor; fotoğraf kalıyor.
-               WebGL yoksa da aynısı. Ne olursa olsun boş çerçeve görünmüyor. */
-            var azHareket = window.matchMedia &&
-                matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (azHareket) return;
-
-            uc.kap = $('#mak3dKap');
-            if (!uc.kap) return;
-
-            /* 3B YALNIZ GERCEK MODEL VARSA ACILIR.
-               Elle yazilmis model kullanicinin referanslarina
-               benzemedi ve ekrandan kaldirildi (kullanici: "once
-               modeli kaldir, direkt yanlis model"). Makine artik
-               GERCEK FOTOGRAF; 3B ancak klasore dogru lisansli bir
-               makine.glb konunca devreye giriyor.
-               Boylece yanlis bir model bir daha gorunmuyor. */
-            /* 3B yeniden acik: model hedefe gore duzeltildi.
-               makine.glb konulursa yine o devraliyor. */
-            ucBoyutBaslat(bekleGoster());
-            return;
-        }
-
-        function bekleGoster() {
-
-            var bekle = document.createElement('div');
-            bekle.className = 'mak-yukleniyor';
-            bekle.textContent = T('makine3dYukleniyor');
-            uc.kap.parentNode.appendChild(bekle);
-            return bekle;
-        }
-
-        function ucBoyutBaslat(bekle) {
-            ucBoyutDosyaYukle('three.min.js')
-                .then(function () { return ucBoyutDosyaYukle('gltf-okuyucu.js'); })
-                .then(function () { return ucBoyutDosyaYukle('makine3d.js'); })
+            var kap = $('#mak3dKap');
+            goster('#ucAc', false); makDurum('makine3dYukleniyor');
+            betik('three.min.js').then(function () { return betik('gltf-okuyucu.js'); })
+                .then(function () { return betik('makine3d.js'); })
                 .then(function () {
-                    if (!window.THREE || !window.Makine3D || !Makine3D.destekleniyorMu()) {
-                        throw new Error('webgl yok');
-                    }
-                    if (!Makine3D.kur(uc.kap, window.THREE, ucBoyutTiklandi)) {
-                        throw new Error('kurulamadi');
-                    }
-                    uc.kap.hidden = false;
-                    var sahne = uc.kap.parentNode;
-                    if (sahne) sahne.classList.add('uc-boyut');
-                    var km = $('#makKumanda'); if (km) km.hidden = false;
-                    Makine3D.ac();
-                    ucBoyutKavrulma();
-                    bekle.remove();
-                })
-                .catch(function () {
-                    /* Sessizce fotoğrafta kalınıyor — ama kullanıcı neden
-                       olduğunu bilsin diye tek satır yazılıyor. */
-                    bekle.textContent = T('makine3dOlmadi');
-                    setTimeout(function () { bekle.remove(); }, 4000);
-                });
+                    if (!window.THREE || !window.Makine3D || !Makine3D.destekleniyorMu()) throw new Error('webgl yok');
+                    if (!Makine3D.kur(kap, window.THREE, function (ad) {
+                        ({ hazne: sarjEt, kasik: kasikCek, bosalt: bosalt, tepsi: tepsiBilgi }[ad] || function () {})();
+                    })) throw new Error('kurulamadi');
+                    kap.hidden = false; kap.parentNode.classList.add('uc-boyut'); goster('#makKumanda', true);
+                    if ($('#sMakine').hidden) Makine3D.kapa(); else Makine3D.ac();
+                    bastan();
+                }).catch(function () { makDurum('makine3dOlmadi'); });
         }
+        ucKavrulma = function () { var v = makVeri(); if (hazir3()) Makine3D.kavrulmaVer(v ? v.fire : null); };
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) goster('#ucAc', false);
+        $('#ucAc').addEventListener('click', ucBoyutAc);
+        $('#sifirlaBtn').addEventListener('click', bastan);
 
-        function ucBoyutTiklandi(ad) {
-            if (ad === 'hazne') sarjEt();
-            else if (ad === 'kasik') kasikCek();
-            else if (ad === 'bosalt') bosalt();
-            else if (ad === 'tepsi') tepsiBilgi();
-        }
-
-        function ucBoyutKavrulma() {
-            if (!window.Makine3D || !Makine3D.hazirMi()) return;
-            var v = makVeri();
-            Makine3D.kavrulmaVer(v.f === null ? null : v.f);
-        }
-
-        function ucBoyutEylem(ad) {
-            if (window.Makine3D && Makine3D.hazirMi()) Makine3D.eylem(ad);
-        }
-
-        function kok() { return document.documentElement; }
-
-        /* Soğutma teknesine dokunmak bir EYLEM değil, bir SORU: "burada ne
-           var?" Cevap ölçülen sayılardan gelir; ölçüm yoksa söylenmez. */
-        function tepsiBilgi() {
-            var v = makVeri();
-            if (!mak.classList.contains('bosaldi')) { makDurum('makDurTepsiBos'); return; }
-            if (v.c === null || v.g === null) { makDurum('makDurBosaldiOlcumsuz'); return; }
-            makDurum('makDurBosaldi', makKg(v.c), makKg(v.g - v.c));
-        }
-
-        function bastan() {
-            mak.classList.remove('sarjli', 'kasikta', 'bosaldi');
-            ucBoyutEylem('bastan');
-            
-            makine3dTazele();
-            noktalariTazele();
-        }
-
-        /* Hangi parçanın şu an "açık" olduğu fotoğraf üzerinde de
-           görünsün; yoksa kullanıcı neyi yaptığını yalnız yazıdan anlar. */
-        function noktalariTazele() {
-            var s = mak.classList;
-            var d = {
-                nHazne:  s.contains('sarjli'),  b3Hazne:  s.contains('sarjli'),
-                nKasik:  s.contains('kasikta'), b3Kasik:  s.contains('kasikta'),
-                nBosalt: s.contains('bosaldi'), b3Bosalt: s.contains('bosaldi'),
-                nTepsi:  s.contains('bosaldi'), b3Tepsi:  s.contains('bosaldi')
-            };
-            Object.keys(d).forEach(function (k) {
-                var o = document.getElementById(k);
-                if (o) o.classList.toggle('acik', d[k]);
-            });
-        }
-
-        /* Doğrudan tutma. Eşik yalnız boşaltmada var: boşaltma geri
-           alınamaz bir eylem, kazayla olmasın diye 40px aşağı çekmek gerekiyor.
-           Diğerlerinde dokunmak yetiyor. */
+        /* Fotografta bosaltma kolu 40 px asagi CEKILEREK ya da dokunarak calisir. */
         function kolKur(kimlik, is, esik) {
-            var g = document.getElementById(kimlik);
-            if (!g) return;
-            var bas = null;
-            g.addEventListener('pointerdown', function (e) {
-                bas = { x: e.clientX, y: e.clientY };
-                try { g.setPointerCapture(e.pointerId); } catch (x) {}
-                e.preventDefault();
-            });
-            g.addEventListener('pointermove', function (e) {
-                if (!bas || !esik) return;
-                if (e.clientY - bas.y >= esik) { bas = null; kilitli(); }
-            });
-            g.addEventListener('pointerup', function (e) {
-                if (!bas) return;
-                var dy = Math.abs(e.clientY - bas.y), dx = Math.abs(e.clientX - bas.x);
-                bas = null;
-                if (dy < 6 && dx < 6) kilitli();
-                else if (!esik) kilitli();
-            });
-            ['pointercancel', 'lostpointercapture'].forEach(function (o) {
-                g.addEventListener(o, function () { bas = null; });
-            });
-            g.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kilitli(); }
-            });
-            /* EKRAN OKUYUCU YOLU. Yardimci teknolojiler pointer olayi
-               uretmeden dogrudan `click` gonderir; yalniz pointer
-               dinlemek o kullaniciyi tamamen disarida birakiyordu.
-               `sonAn` kilidi, pointerup + click ikilisinde islemin iki
-               kez kosmasini engelliyor. */
-            var sonAn = 0;
-            function kilitli() {
-                var t = Date.now();
-                if (t - sonAn < 350) return;
-                sonAn = t; is();
-            }
-            g.addEventListener('click', function (e) { e.preventDefault(); kilitli(); });
+            var g = $('#' + kimlik), b = null, son = 0;
+            function kilitli() { var t = Date.now(); if (t - son < 350) return; son = t; is(); }
+            g.addEventListener('pointerdown', function (e) { b = e.clientY; try { g.setPointerCapture(e.pointerId); } catch (x) {} });
+            g.addEventListener('pointermove', function (e) { if (b !== null && esik && e.clientY - b >= esik) { b = null; kilitli(); } });
+            ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (o) { g.addEventListener(o, function () { b = null; }); });
+            g.addEventListener('click', kilitli);
         }
-
-        kolKur('nHazne',  sarjEt,   0);
-        kolKur('nKasik',  kasikCek, 0);
-        kolKur('nBosalt', bosalt,  40);
-        kolKur('nTepsi',  tepsiBilgi, 0);
-        kolKur('b3Hazne',  sarjEt,     0);
-        kolKur('b3Kasik',  kasikCek,   0);
-        kolKur('b3Bosalt', bosalt,     0);
-        kolKur('b3Tepsi',  tepsiBilgi, 0);
-
-        /* Sekme açılınca 3B başlar; kapanınca durur.
-           Durmayan bir çizim döngüsü cepteki telefonda pil yakar ve
-           kimse görmez. */
-        var sekmeDgm = $('#tMakine');
-        if (sekmeDgm) sekmeDgm.addEventListener('click', function () { setTimeout(ucBoyutAc, 60); });
+        [['Hazne', sarjEt], ['Kasik', kasikCek], ['Bosalt', bosalt, 40], ['Tepsi', tepsiBilgi]].forEach(function (x) {
+            kolKur('n' + x[0], x[1], x[2] || 0); kolKur('b3' + x[0], x[1], 0);
+        });
         document.addEventListener('visibilitychange', function () {
-            if (!window.Makine3D || !Makine3D.hazirMi()) return;
-            if (document.hidden) Makine3D.kapa();
-            else if (!$('#sMakine').hidden) Makine3D.ac();
+            if (!hazir3()) return;
+            if (document.hidden) Makine3D.kapa(); else if (!$('#sMakine').hidden) Makine3D.ac();
         });
-
-        var sfr = $('#sifirlaBtn');
-        if (sfr) sfr.addEventListener('click', bastan);
-
-        _ucKavrulmaKanca = ucBoyutKavrulma;
-        makine3dTazele();
-        parcaListesiCiz();
+        makine3dTazele(); parcaListesiCiz();
     }
 
-    /* Fire sekmesinde ölçülen kavrulma buraya taşınıyor. Ölçüm yoksa
-       DOKUNMUYORUZ: nötr yeşil kalıyor ve not öyle söylüyor. */
-    function makine3dTazele() {
-        var v = makVeri();
-        /* KAVRULMA RENGİ ÖLÇÜMDEN GELİR, YOKSA HİÇ ÇİZİLMEZ.
-           `--tambur-renk` tanımsız kalırsa fotoğrafın üzerindeki leke
-           saydam kalıyor; uydurulmuş bir kavrulma göstermiyoruz. */
-        var kok = document.documentElement;
-        if (v.f === null) {
-            kok.style.removeProperty('--tambur-renk');
-            makDurum('makDurOlcumYok');
-        } else {
-            kok.style.setProperty('--tambur-renk', kavrulmaRengi(v.f));
-            makDurum('makDurHazir', yuzde(v.f, 1));
-        }
-        if (_ucKavrulmaKanca) _ucKavrulmaKanca();
+    /* ================= BASLAT ================= */
+    function dinle(secim, is, olay) {
+        secim.forEach(function (s) { $(s).addEventListener(olay || 'input', is); });
     }
-
-    /* Parça listesi: hangi sayının nereye gittiğini anlatır.
-       Kullanıcı "daha kolay bir anlatımla işlevi gerçekleştirebilme"
-       istedi -- makinenin parçalarını uygulamanın alanlarına
-       bağlamak, metinle anlatmaktan daha çabuk öğretiyor. */
-    function parcaListesiCiz() {
-        var d = $('#parcaListe');
-        if (!d) return;
-        d.innerHTML = '';
-        [['parcaHuni', 'parcaHuniAcik'],
-         ['parcaTambur', 'parcaTamburAcik'],
-         ['parcaTepsi', 'parcaTepsiAcik'],
-         ['parcaPanel', 'parcaPanelAcik'],
-         ['parcaKavuz', 'parcaKavuzAcik']].forEach(function (p) {
-            var s = document.createElement('div');
-            s.className = 'cift';
-            var dt = document.createElement('dt'); dt.textContent = T(p[0]);
-            var dd = document.createElement('dd'); dd.textContent = T(p[1]);
-            s.appendChild(dt); s.appendChild(dd);
-            d.appendChild(s);
-        });
-    }
-
-    /* ================= BAŞLAT ================= */
     function baslat() {
-        /* DİL EN BAŞTA KURULUR. Sonra kurulsaydı arayüz bir kez Türkçe
-           çizilir, sonra İngilizce'ye atlardı -- ve daha kötüsü, ilk
-           çizimdeki sayılar Türkçe yerelde yazılmış olurdu. */
-        Dil.baslat();
-        dilPanelKur();
-        paraBirimleriniYaz();
+        Dil.baslat();                  /* dil en basta: ilk cizim dogru yerelde */
+        var sekmeler = $$('.sekme');
+        sekmeler.forEach(function (b) { b.addEventListener('click', function () { sekmeAc(b.dataset.hedef); }); });
+        okGez(sekmeler, function (b) { sekmeAc(b.dataset.hedef); });
+        kagitlariKur(); ayarlariKur(); paraBirimleriniYaz(); secenekleriKur();
+        $('#bildirimGeri').addEventListener('click', function () { var f = bildirimIs; bildirimKapat(); if (f) f(); });
 
-        sekmeleriKur();
-        temayiKur();
-        renkleriKur();
-
-        ['#fGiris', '#fCikis'].forEach(function (s) {
-            $(s).addEventListener('input', fireHesapla);
+        dinle(['#kBaslat'], tek(baslatKavurma), 'click');
+        dinle(['#kTart'], tek(function () {
+            elleTarti = true;
+            formuYaz({ fGiris: deger('#kKg'), pMense: $('#kMense').value, pSarj: deger('#kSarj') });
+            kavurGoster(true);
+        }), 'click');
+        dinle(['#cCatlak'], tek(catlakAn), 'click'); dinle(['#cGeri'], tek(catlakGeri), 'click');
+        dinle(['#cBitir'], tek(bitir), 'click'); dinle(['#sDevam'], tek(devam), 'click');
+        dinle(['#cBirak', '#sKapat'], tek(birak), 'click');
+        dinle(['#cIsi'], isiKaydet); window.addEventListener('resize', isiSigdir); basiliTut('#cEksi', -1); basiliTut('#cArti', 1);
+        dinle(['#fireKaydet'], tek(defterKaydet), 'click');
+        dinle(['#fGiris', '#fCikis', '#pCikisIsi'], fireHesapla);
+        dinle(['#pToplam', '#pCatlak'], ozetCiz);
+        /* Yazilanlar suren kayitla birlikte durur: tartarken ekran kapansa da kaybolmaz. */
+        ['input', 'change'].forEach(function (o) {
+            $('#kSonuc').addEventListener(o, function () { if (canli) { canli.form = formuOku(); canliYaz(); } });
         });
-        $('#fireKaydet').addEventListener('click', defterKaydet);
-
-        $('#hFire').addEventListener('input', function () {
-            cevirHesapla($('#hHedef').value.trim() ? 'hedef' : 'yesil');
-        });
-        $('#hYesil').addEventListener('input', function () {
-            $('#hHedef').value = ''; cevirHesapla('yesil');
-        });
-        $('#hHedef').addEventListener('input', function () {
-            $('#hYesil').value = ''; cevirHesapla('hedef');
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && canli && !canli.bitti) { ekraniTut(); canliCiz(); }
         });
 
-        /* '#mSatis' de burada: yazarken kar aninda guncellensin.
-           Listeye eklemeyi unutmak, alani ekleyip CALISMAMASI demekti. */
-        ['#mFiyat','#mFire','#mParti','#mEnerji','#mIscilik','#mPaket','#mAmbalaj',
-         '#mFincan','#mSatis']
-            .forEach(function (s) { $(s).addEventListener('input', maliyetHesapla); });
+        $('#turSec').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-tur]'); if (!b) return;
+            $('#nTur').value = b.dataset.tur; goster('#hareketUyari', false); turAlanlari();
+        });
+        $('#hareketAc').addEventListener('click', function () { $('#nTarih').value = $('#nTarih').value || bugunYerel(); kagitAc('#hareketKagit'); });
+        $('#nEkle').addEventListener('click', hareketEkle);
 
+        var hs = $$('#hesapSec [data-hesap]');
+        hs.forEach(function (b) { b.addEventListener('click', function () { hesapAc(b.dataset.hesap); }); });
+        okGez(hs, function (b) { hesapAc(b.dataset.hesap); });
+        ortKur();
+        dinle(['#hFire'], function () { cevirHesapla(deger('#hHedef') ? 'hedef' : 'yesil'); });
+        dinle(['#hYesil'], function () { $('#hHedef').value = ''; cevirHesapla('yesil'); });
+        dinle(['#hHedef'], function () { $('#hYesil').value = ''; cevirHesapla('hedef'); });
+        dinle(['#mFiyat', '#mFire', '#mParti', '#mEnerji', '#mIscilik', '#mPaket', '#mAmbalaj', '#mFincan', '#mSatis'], maliyetHesapla);
         bilesenEkle('', '60'); bilesenEkle('', '40');
-        $('#bEkle').addEventListener('click', function () { bilesenEkle('', ''); });
-        ['#bHedef', '#bFire'].forEach(function (s) {
-            $(s).addEventListener('input', harmanHesapla);
-        });
-
-        envanterKur();
+        $('#bEkle').addEventListener('click', function () { bilesenEkle('', ''); $('#bAd' + bilesenSayi).focus(); });
+        dinle(['#bHedef', '#bFire'], harmanHesapla);
+        $('#dYontem').addEventListener('change', function () { $('#dOran').value = V.DEMLEME[+this.value].oran; demlemeHesapla(); });
+        dinle(['#dSu', '#dOran'], demlemeHesapla);
 
         if (!HAFIZA_VAR) {
             var u = document.createElement('div');
-            u.className = 'uyari-kutu';
-            /* İKİ defter de sayılır. Envanter eklenince bu cümle
-               eksik kaldı: yalnız 'kavurma defteri' diyordu, oysa
-               stok hareketleri de kaydedilemiyor. Eksik uyarı,
-               kullanıcıya 'envanterim duruyor' dedirtir. */
-            u.id = 'depolamaUyari';
-            u.setAttribute('data-i18n', 'depolamaKapali');
-            u.textContent = T('depolamaKapali');
-            $('.sarmal').insertBefore(u, $('.sekmeler'));
+            u.className = 'uyari-kutu'; u.id = 'depolamaUyari';
+            u.setAttribute('data-i18n', 'depolamaKapali'); u.textContent = T('depolamaKapali');
+            $('.sarmal').insertBefore(u, $('.sayfa'));
         }
-        demlemeKur();
-        partiFormKur();
-        defterCiz();
-        makine3dKur();
+        demlemeKur(); turAlanlari(); envanterCiz(); makine3dKur();
 
-        /* Dil değişince: duran metinleri `Dil.uygula()` çevirir (dil.js
-           içinde), üretilenleri burası yeniden çizer. İkisi ayrı ayrı
-           yapılmazsa ekranın yarısı eski dilde kalır. */
+        canli = canliOku();            /* suren kavurma kaldigi yerden */
+        if (canli && canli.bitti) formuYaz(canli.form);
+        kavurGoster(false);
+        setTimeout(defterCiz, 300);    /* acilis bittikten sonra hazirla */
+
         Dil.dinle(function () {
-            paraIsaretle();
-            paraBirimleriniYaz();
-            yenidenCiz();
-            sekmeKenari();      /* sekme adlarinin boyu dille degisir */
-            /* KURULUM DAVETI DE CEVRILIR.
-               Serit ve kapi ORTAK modulden gelir ve metinlerini
-               KURULDUKLARI ANDA alirlar. Bildirmezsek, Ingilizce
-               arayuzun altinda "Uygulama olarak kur / Simdi degil"
-               Turkce kalir -- ekranda goruldu, yarim ceviri.
-
-               Modul bir olay dinliyor; dil kavrami burada, modulde
-               degil. Tek dilli sekiz kardes bu olayi hic gondermez. */
-            try {
-                document.dispatchEvent(new CustomEvent('kurulum-metin', {
-                    detail: {
-                        kapiMetni: T('kurKapi'), baslik: T('kurBaslik'),
-                        metin: T('kurMetin'), kurBtn: T('kurBtn'),
-                        sonraBtn: T('kurSonra'), nasilBtn: T('kurNasil'),
-                        iosMetin: T('kurIos'), digerMetin: T('kurDiger'),
-                        kapatBtn: T('kurKapat')
-                    }
-                }));
+            ayarIsaretle(); paraBirimleriniYaz(); yenidenCiz();
+            try {                      /* ortak kurulum dugmesi de cevrilir */
+                document.dispatchEvent(new CustomEvent('kurulum-metin', { detail: {
+                    kapiMetni: T('kurKapi'), baslik: T('kurBaslik'), metin: T('kurMetin'), kurBtn: T('kurBtn'),
+                    sonraBtn: T('kurSonra'), nasilBtn: T('kurNasil'), iosMetin: T('kurIos'), digerMetin: T('kurDiger'), kapatBtn: T('kurKapat') } }));
             } catch (e) {}
             duyur(T('dilDegisti'));
         });
     }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', baslat);
-    } else { baslat(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', baslat); else baslat();
 })();
