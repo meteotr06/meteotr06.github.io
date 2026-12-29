@@ -14,9 +14,9 @@
  
  
 
-import { yapayHesap, kademeBul, KADEME_METNI, yapayKadroEngeli } from './transfer.js?v=7042011077791';
-import { VARSAYILAN_EKONOMI, fiyat } from './ekonomi.js?v=7042011077791';
-import { uretec, tohumla } from './simulasyon.js?v=7042011077791';
+import { yapayHesap, kademeBul, KADEME_METNI, yapayKadroEngeli } from './transfer.js?v=82027428410077';
+import { VARSAYILAN_EKONOMI, fiyat } from './ekonomi.js?v=82027428410077';
+import { uretec, tohumla } from './simulasyon.js?v=82027428410077';
 
 export const VARSAYILAN_PAZARLIK = {
   enCokTur: 4,          

@@ -1,11 +1,11 @@
 
 
 
-import { gecKati, GEC_DK } from './oyun-stili.js?v=7042011077791';
-import { planTemizle, siradakiKural } from './mac-plani.js?v=7042011077791';
-import { uretec, tohumla } from './simulasyon.js?v=7042011077791';
-import { egilimCarpani, egilimVarMi, kafaCarpani } from './oyuncu-egilim.js?v=7042011077791';
-import { tarzKati } from './oyuncu-tarzi.js?v=7042011077791';
+import { gecKati, GEC_DK } from './oyun-stili.js?v=82027428410077';
+import { planTemizle, siradakiKural } from './mac-plani.js?v=82027428410077';
+import { uretec, tohumla } from './simulasyon.js?v=82027428410077';
+import { egilimCarpani, egilimVarMi, kafaCarpani } from './oyuncu-egilim.js?v=82027428410077';
+import { tarzKati } from './oyuncu-tarzi.js?v=82027428410077';
 
 export const BOY = 105, EN = 68;
 

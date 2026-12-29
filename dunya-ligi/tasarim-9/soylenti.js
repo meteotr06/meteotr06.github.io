@@ -1,10 +1,10 @@
 
 
-import * as M from './motor.js?v=7042011077791';
-import { K, OYUNCU, S, esc, kirp, kisaAd } from './motor.js?v=7042011077791';
-import { $, $$, E, EY, bildir, dil, foto, sayfaAc, sayfaKapat, ui } from './ekran.js?v=7042011077791';
-import { arma } from './gorsel.js?v=7042011077791';
-import { tik } from './ses.js?v=7042011077791';
+import * as M from './motor.js?v=82027428410077';
+import { K, OYUNCU, S, esc, kirp, kisaAd } from './motor.js?v=82027428410077';
+import { $, $$, E, EY, bildir, dil, foto, sayfaAc, sayfaKapat, ui } from './ekran.js?v=82027428410077';
+import { arma } from './gorsel.js?v=82027428410077';
+import { tik } from './ses.js?v=82027428410077';
 
 const O = M.onizle, IYI = [[50, 57, 69, 69, 85], [34, 45, 50, 57, 72], [30, 34, 43, 46, 57], [26, 32, 37, 42, 49]], BIZE = { 1: 79, 2: 72, 3: 67 }, ILK = 5;
 const IL = { reddediyor: 5, isteksiz: 25, kararsiz: 50, istekli: 75, cokIstekli: 95 }, IL_AD = { reddediyor: 'gitmek istemiyor', isteksiz: 'isteksiz', kararsiz: 'kararsız', istekli: 'gitmeye istekli', cokIstekli: 'gitmeyi çok istiyor' };

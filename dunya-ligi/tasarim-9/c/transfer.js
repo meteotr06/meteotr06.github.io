@@ -1,10 +1,10 @@
 
 
-import * as M from '../motor.js?v=7042011077791';
-import { formaUrl, klMi, numara } from '../gorsel.js?v=7042011077791';
-import { aramaAnahtari } from '../../js/arama.js?v=7042011077791';
-import * as DK from './dunya-c.js?v=7042011077791';
-import * as SA from '../../js/satilik.js?v=7042011077791';
+import * as M from '../motor.js?v=82027428410077';
+import { formaUrl, klMi, numara } from '../gorsel.js?v=82027428410077';
+import { aramaAnahtari } from '../../js/arama.js?v=82027428410077';
+import * as DK from './dunya-c.js?v=82027428410077';
+import * as SA from '../../js/satilik.js?v=82027428410077';
 
 const C = window.C, K = M.K, P = M.pazar, TAKIP = 'dl7-takip-v1';
 const para = (v) => C.paraSayi(v), y1 = (v) => Math.round(v * 10) / 10, y2 = (v) => Math.round(v * 100) / 100;
@@ -413,7 +413,7 @@ function tikla(e) {
 export async function transferGoster(alt) {
   const v = C.motorVeri(); C.vurguKur(v.biz.renkler[0]); C.ustKur('transfer', v); kutu = null; m = gt = null; adet = 30; onL = null; kararAcik = false; DK.bayat(); acilisSec(); yerlestir(); if (tel()) kTaze();
   if (M.S.asama !== 'canli' && SA.satilikIsle(ligi(), M._ic.kur)) sakla();  
-  basYaz(); ustYaz(); listeYaz(); if (tel()) oneriTel(document.getElementById('tr-oneri'), P.donem(), true); C.anaGuncelle(v);
+  const dlm = C.dilim(document.getElementById('tr-liste')); basYaz(); ustYaz(); if (!(await dlm())) return; if (sz.kaynak === 'dunya' && P.isit) await P.isit(); if (!(await dlm())) return; listeYaz(); if (!(await dlm())) return; if (tel()) oneriTel(document.getElementById('tr-oneri'), P.donem(), true); C.anaGuncelle(v); if (!(await dlm())) return;  
   const ana_ = document.getElementById('c-ana');  
   const dokun = (e) => {
     const o = e.target.closest('#tr-profil [data-is], [data-oy], [data-masa], [data-gelen], [data-sat], [data-kaynak], [data-hat], [data-sirala], [data-bicim], [data-dulke], [data-dkulup], [data-sil], [data-yeter], [data-kararlar], #tr-suz, #tr-yeter, #tr-daha'); if (!o || !document.getElementById('tr-bas')) return; donus = o;

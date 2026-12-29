@@ -1,6 +1,6 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=7042011077791';
+import * as T from '../varlik/three.module.min.js?v=82027428410077';
 export const KALE = { yari: 3.66, ust: 2.44, direk: .06, derinUst: 1.75, derinAlt: 2.05 }, R = .11;
 const DX = KALE.yari + KALE.direk, DY = KALE.ust + KALE.direk, ARA = .245, BOL = 1.004;             
 const arkaZ = (y) => -(KALE.derinAlt + (KALE.derinUst - KALE.derinAlt) * y / DY);

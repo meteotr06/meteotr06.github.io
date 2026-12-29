@@ -1,17 +1,21 @@
 
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=7042011077791';
-import { karakter } from './kisilik.js?v=7042011077791';
-import { dkHarita } from './soyunma.js?v=7042011077791';
-import { uretec, tohumla } from './simulasyon.js?v=7042011077791';
-import { rakiplikleriHesapla, derbiMi } from './rakiplik.js?v=7042011077791';
-import { aniYaz, konusmaAnisi, guven } from './hatira.js?v=7042011077791';
+import { gucCarpani, moralAcikMi } from './moral.js?v=82027428410077';
+import { karakter } from './kisilik.js?v=82027428410077';
+import { dkHarita } from './soyunma.js?v=82027428410077';
+import { uretec, tohumla } from './simulasyon.js?v=82027428410077';
+import { rakiplikleriHesapla, derbiMi } from './rakiplik.js?v=82027428410077';
+import { aniYaz, konusmaAnisi, guven } from './hatira.js?v=82027428410077';
+import { AYAR as BASIN, toplantiAc, toplantiCevap } from './basin.js?v=82027428410077';
 
 
 
 export const CESIT = { kural: 2, kisiKod: 2, istekAra: 3, istekPay: 0.25 };
  
 const YENI_TUR = new Set(['derbi', 'derbiSonra', 'dolu', 'donusSans', 'gencSans', 'gencYuk', 'ikinciMac', 'kaptanSoz', 'kaptanYedek', 'kaptanYeni', 'rakipDip', 'revir', 'sabir']);
+
+
+const toplantiVar = lig => !!lig.kurulus;
 export const SIKLIK = { kapali: 0, az: 0.2, normal: 0.55 };    
 const YUK = 14, DUS = 7, yv = x => Math.round(x * 100) / 100;
 
@@ -217,14 +221,15 @@ export function haftaninKarari(lig, kurallar, ek) {
   D.bahis = D.bahis.filter(x => x.hafta >= h);
   const p = D.siklik in SIKLIK ? SIKLIK[D.siklik] : SIKLIK.normal; if (!p || !moralAcikMi(kurallar) || h < 1 || d.kalan < 1) return { acik: null, biten };
   const od = lig.olayDefteri; if (od && od.sezon === (lig.sezon || null) && (od.gecmis || []).some(x => x.hafta === h)) return { acik: null, biten };    
-  const r = uretec(tohumla(['karar', lig.sezon, h, lig.macTuzu || ''].join('|'))), z = D.zincir.find(x => x.hafta <= h), zar = r(), ist = d.istek && d.K.some(o => o.id === d.istek.o) && istekSirasi(D, d.istek, h) ? d.istek : null; if (!z && !ist && zar >= p) return { acik: null, biten };
+  if (toplantiVar(lig)) { const a = toplantiAc(lig, D, d, D.siklik); if (a) { D.acik = a; D.gecmis.push({ kod: a.kod, tur: a.tur, hafta: h, o: a.o, sec: null }); return { acik: a, biten }; } }    
+  const r = uretec(tohumla(['karar', lig.sezon, h, lig.macTuzu || ''].join('|'))), z = D.zincir.find(x => x.hafta <= h), zar = r(), ist = d.istek && d.K.some(o => o.id === d.istek.o) && istekSirasi(D, d.istek, h) ? d.istek : null; if (!z && !ist && zar >= p * (toplantiVar(lig) ? BASIN.digerKat : 1)) return { acik: null, biten };
   let sec = null;
   if (ist) sec = { x: bak(ist.kod), v: { ...d, ...ist.v, o: d.K.find(o => o.id === ist.o) } };    
   else if (z) { D.zincir = D.zincir.filter(x => x !== z); sec = { x: bak(z.kod), v: d }; }
   else {
     const cikti = new Set(D.gecmis.map(x => x.kod)), son2 = D.gecmis.slice(-2).map(x => x.tur), kisi = new Set(D.gecmis.filter(x => h - x.hafta < 8 && x.o).map(x => x.o)), L = [];
     for (const x of KARARLAR) {
-      if (x.zincir || cikti.has(x.kod) || (D.kural !== CESIT.kural && YENI_TUR.has(x.kod))) continue; const v = { ...d }; let ok = false; try { ok = !!x.kos(v); } catch (e) { console.error('karar kosulu:', x.kod, e); }
+      if (x.zincir || (x.tur === 'basin' && toplantiVar(lig)) || cikti.has(x.kod) || (D.kural !== CESIT.kural && YENI_TUR.has(x.kod))) continue; const v = { ...d }; let ok = false; try { ok = !!x.kos(v); } catch (e) { console.error('karar kosulu:', x.kod, e); }
       if (ok && !(v.o && kisi.has(v.o.id))) L.push({ x, v, w: (son2.includes(x.tur) ? .35 : 1) * (x.once ? 3 : 1) });
     }
     if (D.kural === CESIT.kural) { const n = {}; for (const g of D.gecmis) n[konusu(g.kod)] = (n[konusu(g.kod)] || 0) + 1; const son = D.gecmis.length ? konusu(D.gecmis[D.gecmis.length - 1].kod) : null; for (const q of L) { const k = konusu(q.x.kod); q.w *= (k === son ? .2 : 1) / Math.pow(1 + (n[k] || 0), 2); } }    
@@ -259,7 +264,8 @@ function isle(lig, d, E, o, h, sonuc) {
 
  
 export function kararVer(lig, i, ek) {
-  const D = lig && lig.kararDefteri, a = D && D.acik, x = a && bak(a.kod), s = x && x.sec[i]; if (!s || a.hafta !== haftasi(lig)) return null;
+  const D = lig && lig.kararDefteri, a = D && D.acik; if (a && a.basin) { if (a.hafta !== haftasi(lig)) return null; const d = durumOku(lig, ek); return d && toplantiCevap(lig, D, d, i, (E, o) => isle(lig, d, E, o, a.hafta)); }
+  const x = a && bak(a.kod), s = x && x.sec[i]; if (!s || a.hafta !== haftasi(lig)) return null;
   const ozet = isle(lig, durumOku(lig, ek), s.e.map(e => (e[0] === 'bahis' ? ['bahis', { ...e[1], kod: a.kod, ad: s.ad }] : e)), a.o, a.hafta), k = D.gecmis.filter(q => q.kod === a.kod).pop();
   if (k) { k.sec = i; k.ad = s.ad; k.baslik = a.baslik; k.ozet = ozet; } D.acik = null;     return { ad: s.ad, ozet };
 }

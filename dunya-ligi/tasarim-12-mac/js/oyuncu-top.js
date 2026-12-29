@@ -1,5 +1,5 @@
  
-import * as T from '../varlik/three.module.min.js?v=7042011077791';
+import * as T from '../varlik/three.module.min.js?v=82027428410077';
 export const TOP_R = .11;
  
 const G = (1 + Math.sqrt(5)) / 2, birim = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };

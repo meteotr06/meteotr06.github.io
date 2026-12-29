@@ -1,8 +1,8 @@
  
-import { S, esc, kisaAd } from './motor.js?v=7042011077791';
-import * as M from './motor.js?v=7042011077791';
-import { IK } from './cizim.js?v=7042011077791';
-import { $, $$, E, EY, dil, etkin, foto, sayfaAc, sayfaKapat, titre } from './ekran.js?v=7042011077791';
+import { S, esc, kisaAd } from './motor.js?v=82027428410077';
+import * as M from './motor.js?v=82027428410077';
+import { IK } from './cizim.js?v=82027428410077';
+import { $, $$, E, EY, dil, etkin, foto, sayfaAc, sayfaKapat, titre } from './ekran.js?v=82027428410077';
 
 const yz = v => { const n = Math.round((v - 1) * 1000) / 10; return n ? `${n > 0 ? '+' : '−'}%${String(Math.abs(Math.abs(n) >= 10 ? Math.round(n) : n)).replace('.', ',')}` : 'aynı'; };
 const etkiYaz = ([a, b]) => `Gol beklentimiz <b class="${a > 1.0005 ? 'iyi' : a < .9995 ? 'kotu' : ''}">${yz(a)}</b>, rakibin <b class="${b < .9995 ? 'iyi' : b > 1.0005 ? 'kotu' : ''}">${yz(b)}</b>`;

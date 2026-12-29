@@ -1,6 +1,6 @@
 
 
-import { $, az } from './ekran.js?v=7042011077791';
+import { $, az } from './ekran.js?v=82027428410077';
 
  
 export const CEKIM = {

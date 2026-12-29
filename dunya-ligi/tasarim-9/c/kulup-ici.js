@@ -1,8 +1,9 @@
  
-import { kur as akisKur } from './dunya-akis.js?v=7042011077791';
-import { kur as odaKur } from './kulup-odasi.js?v=7042011077791';
-import { kur as torenKur } from './sezon-toreni.js?v=7042011077791';
-import { satilikIsle } from '../../js/satilik.js?v=7042011077791';
+import { kur as akisKur } from './dunya-akis.js?v=82027428410077';
+import { kur as odaKur } from './kulup-odasi.js?v=82027428410077';
+import { kur as torenKur } from './sezon-toreni.js?v=82027428410077';
+import { kur as basinKur } from './basin.js?v=82027428410077';
+import { satilikIsle } from '../../js/satilik.js?v=82027428410077';
 const C = window.C;
 export function kur(M) {
   const k = C.kacis, s1 = (v) => Math.max(0, v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), onda = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -66,7 +67,7 @@ export function kur(M) {
   }
   C.kulupIci = { gelisim, soyunma, risk, kapat, oda: () => C.kulupOdasi && C.kulupOdasi.ac(), kasa: () => C.kulupOdasi && C.kulupOdasi.ac('kasa'), toren: () => C.sezonToreni() };
    
-  const hazir = Promise.all([akisKur, odaKur, torenKur].map((f) => Promise.resolve().then(() => f(M)).catch((e) => console.warn('kulüp bölümü açılamadı', e))));
+  const hazir = Promise.all([akisKur, odaKur, torenKur, basinKur].map((f) => Promise.resolve().then(() => f(M)).catch((e) => console.warn('kulüp bölümü açılamadı', e))));
   
 
   const TOREN = 'dl9-toren', merkezde = () => !C.rota || C.rota().ad === 'merkez', sezonAn = () => { const l = M._ic.lig(); return `${(l && l.kurulus) || ''}|${(l && l.sezon) || ''}`; };

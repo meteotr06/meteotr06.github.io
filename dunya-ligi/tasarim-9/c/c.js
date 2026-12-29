@@ -219,7 +219,7 @@
     ust.innerHTML = `<img class="arma-k" src="${C.arma(v.biz.id)}" alt="${C.kacis(v.biz.ad)} arması">
       <nav class="sekmeler" aria-label="Odalar">${odalar.map(([k, ad, url]) =>
         url ? `<a class="sekme" href="${url}" ${k === aktif ? 'aria-current="page"' : ""}${k === "transfer" && v.pazar && v.pazar.karar ? ` data-karar="${v.pazar.karar}" aria-label="Transfer, ${v.pazar.karar} karar bekliyor"` : ""}>${ad}</a>`
-            : `<button class="sekme" type="button" data-yok="${ad}">${ad}</button>`).join("")}</nav>`;
+            : `<button class="sekme" type="button" data-yok="${ad}">${ad}</button>`).join("")}</nav>${C.yuzSor ? '<button class="yuz-ac" type="button" data-logosec>Oyuncu yüzlerini aç</button>' : ""}`;
     if (C._ustBak) removeEventListener("scroll", C._ustBak);
     C._ustBak = null;
     if (ust.classList.contains("ust-saydam")) {
@@ -250,7 +250,7 @@
     const basin = !!(v.kararlar.acik && v.kararlar.acik.cevap == null), ant = !!(v.antrenman.acik && v.antrenman.sec == null);
     const son = (v.pazar && v.pazar.son) || null;  
     const kalan = (basin ? 1 : 0) + (ant ? 1 : 0) + (son ? 1 : 0);
-    if (basin) return { kod: "basin", basinMi: v.kararlar.acik.basinMi, ad: v.kararlar.acik.basinMi ? "Basına cevap ver" : "Kararını ver", alt: v.kararlar.acik.baslik || `${kalan} karar bekliyor`, url: "merkez.html#adim-basin" };
+    if (basin) return { kod: "basin", basinMi: v.kararlar.acik.basinMi, ad: v.kararlar.acik.basinMi ? "Basın toplantısına gir" : "Kararını ver", alt: v.kararlar.acik.baslik || `${kalan} karar bekliyor`, url: "merkez.html#adim-basin" };
     if (ant) return { kod: "antrenman", ad: "Antrenmanı seç", alt: `${kalan} karar kaldı`, url: "merkez.html#adim-antrenman" };
     if (son) return { kod: "transfer", ad: son.ad, alt: son.alt, url: "transfer.html#karar" };
     return { kod: "mac", ad: "Maç önüne geç", alt: `${s.rakip} · ${s.gun}`, url: "mac.html?hal=onu" };
@@ -266,6 +266,12 @@
     const olc = () => { const r = b.getBoundingClientRect(), h = document.documentElement.style; if (b.isConnected && r.width > innerWidth * .8) h.setProperty("--ana-ust", `${Math.ceil(innerHeight - r.top + 2)}px`); else if (b.isConnected) h.removeProperty("--ana-ust"); };
     olc(); if (C.anaGoz) C.anaGoz.disconnect(); if (window.ResizeObserver) { C.anaGoz = new ResizeObserver(olc); C.anaGoz.observe(b); C.anaGoz.observe(document.documentElement); }
     return b;
+  };
+
+   
+  C.dilim = (kap) => {
+    const ilk = kap && !kap.childElementCount; let t = performance.now();
+    return async () => { if (!ilk) return true; if (performance.now() - t > 6) { await new Promise((r) => setTimeout(r)); t = performance.now(); } return kap.isConnected; };
   };
 
   C.hazir = () => {
@@ -303,6 +309,7 @@
     const v = await C.veri();
     const biz = v.biz, s = v.siradaki;
     C.vurguKur(biz.renkler[0]);
+    const dlm = C.dilim(document.getElementById("kulup"));
     C.ustKur("merkez", v);
 
      
@@ -329,6 +336,7 @@
         <p class="sahne-onem">Yönetimin hedefi: ${C.kacis(v.hedefler.ad || "veri yok")}</p>
       </div>` : `<div class="sahne-alt-blok"><h1 class="sahne-baslik"><span class="sahne-yazi">MAÇ YOK</span></h1></div>`;
 
+    if (!(await dlm())) return;
      
     yolKur(v);
     document.documentElement.style.setProperty("--yol-h", document.getElementById("yol").offsetHeight + "px");
@@ -347,6 +355,7 @@
       </div>` : ""}`;
 
      
+    if (!(await dlm())) return;
     const gk = v.haberler.gelenKutusu, kasaMsj = gk.find((m) => m.tur === "kasa");
     const oynamaz = v.kadro.liste.filter((p) => p.sakat > 0).sort((a, b) => a.sakat - b.sakat);
     const sm = v.sonMac;
@@ -370,7 +379,9 @@
       gkAc.querySelector(".ok-k").style.transform = ac ? "rotate(180deg)" : "";
     });
 
+    if (!(await dlm())) return;
     if (C.merkezPanel) { C.merkezPanel(v); C.panelYerles(); }
+    if (!(await dlm())) return;
     anaGuncelle(v);
     C.hazir();
     if (hedefAdim) setTimeout(() => { const id = String(hedefAdim).replace("adim-", ""); if (!yalnizGit && (id === "basin" || id === "antrenman")) adimAc(v, id); else adimaGit("adim-" + id); }, 350);
@@ -451,6 +462,8 @@
     }));
   }
   function adimAc(v, id) {
+     
+    if (id === "basin" && v.kararlar.acik && v.kararlar.acik.basinMi && C.basin && (!navigator.userActivation || navigator.userActivation.hasBeenActive) && C.basin.ac()) return;
     acikAdim = id; yolKur(v); anaGuncelle(v);
     const li = document.getElementById("adim-" + id);
     if (!li) return;
@@ -489,7 +502,9 @@
   C.lig = async () => {
     const v = await C.veri();
     C.vurguKur(v.biz.renkler[0]);
+    const dlm = C.dilim(document.getElementById("tablo"));
     C.ustKur("lig", v);
+    if (!(await dlm())) return;
     const tablo = v.tablo.liste, biz = v.biz, oyn = tablo[0].O, haftaSay = (tablo.length - 1) * 2;
      
     const basla = C.ligBasladi(v), bi = tablo.findIndex((t) => t.id === biz.id), yk = tablo[bi - 1] || tablo[bi + 1], pf = Math.abs(yk.P - tablo[bi].P), kalan = haftaSay - tablo[bi].O;
@@ -526,7 +541,9 @@
         }).join("")}</ol><p class="e13 ince t-aciklama"><span class="pc">O oynadığı maç · G galibiyet · B beraberlik · M mağlubiyet · A attığı gol · Y yediği gol · </span>AV averaj (attığı eksi yediği) · P puan<span class="lg-nok-ac"><i class="nok G"></i> kazandı <i class="nok B"></i> berabere <i class="nok M"></i> kaybetti<span class="lg-yeni">En yeni maç sağdaki büyük işaret.</span></span></p>`;
       acKur(document.getElementById("tablo"));
     };
+    if (!(await dlm())) return;
     ciz("puan");
+    if (!(await dlm())) return;
     document.querySelectorAll("[data-gor]").forEach((b) => b.addEventListener("click", () => {
       document.querySelectorAll("[data-gor]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       const t = document.getElementById("tablo"); t.classList.remove("degis"); void t.offsetWidth; t.classList.add("degis");
@@ -543,9 +560,11 @@
         <span class="fik-sag"><b class="sayi-k">${C.ligBasladi(v) ? `${f.rakipSira}. sırada` : ""}</b><span class="e13 ince">güç ${C.fmt(f.rakipGuc)}</span></span></button>`).join("")}</div>
       ${(() => { const n = v.fikstur.liste.length, guclu = v.fikstur.liste.filter((f) => f.rakipGuc > biz.ilk11Guc).length;
         return !n ? "" : `<p class="yardimci e13 fik-not"><span class="etiket">Yardımcı</span><span>Senin ilk 11 gücün ${biz.ilk11GucYazi}. ${n === 1 ? `Sıradaki rakibin ${guclu ? "senden güçlü" : "senden güçlü değil"}` : !guclu ? `Önündeki ${n} rakibin hiçbiri senden güçlü değil` : `Önündeki ${n} rakibin ${guclu === n ? "hepsi" : `${guclu} tanesi`} senden güçlü`}.</span></p>`; })()}</div>`;
+    if (!(await dlm())) return;
      
     document.getElementById("c-ana").classList.remove("yildizli"); if (C.sezonEnIyi && C.haftaMaclari(1).son) { const Y = C.sezonEnIyi(3); if (Y.length === 3) document.getElementById("c-ana").classList.add("yildizli"), document.getElementById("fikstur").insertAdjacentHTML("beforeend", `<div class="lg-yildiz"><div class="bolum-bas vit-bas"><span class="etiket">Sezonun yıldızları</span><span class="etiket">maç puanı</span></div>${C.vitrin(Y.map((x) => ({ p: x.p, ki: x.ki, ust: { yazi: x.puan, dugme: true }, alt: C.kacis(x.takim) })))}</div>`); }
     acKur(document.getElementById("fikstur"));
+    if (!(await dlm())) return;
     C.anaGuncelle(v);
     C.hazir();
   };

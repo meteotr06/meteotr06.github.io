@@ -1407,3 +1407,7 @@ html #c-ana.lig .t-satir.ben { position: sticky; top: 56px; bottom: var(--ana-us
 .canli-nokta::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #fff; opacity: 0; animation: nabiz-h 2.4s ease-out infinite; }
 @keyframes nabiz-h { 0% { transform: scale(1); opacity: .45; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
 @media (pointer: coarse) { .sahne-foto, .c-acilis-foto { animation: none !important; } .canli-nokta::after, .esles-cizgi, .serit-h.sira { animation-iteration-count: 3 !important; } }
+.yuz-ac { display: none; }
+@media (min-width: 1000px) { .yuz-ac { display: inline-flex; align-items: center; order: 9; margin-left: auto; min-height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: #fff; color: #0a0f14; font: 700 16px/1 var(--yazi, "Plus Jakarta Sans", sans-serif); cursor: pointer; } }
+@media (min-width: 1000px) and (hover: hover) { .yuz-ac:hover { background: #dfe7ee; } }
+.yuz-ac:focus-visible { outline: 3px solid var(--vurgu, #35d0b0); outline-offset: 3px; }

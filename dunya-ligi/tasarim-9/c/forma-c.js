@@ -1,9 +1,9 @@
 
 
-import * as M from '../motor.js?v=7042011077791';
-import { formaKucuk, formaTuval, haritaVar, kendiKit, kulupFormaTuval, kulupKit, logoYol, numara } from '../gorsel.js?v=7042011077791';
-import { kulupListesi, tabloAc } from './dunya-c.js?v=7042011077791';
-import { aramaAnahtari } from '../../js/arama.js?v=7042011077791';
+import * as M from '../motor.js?v=82027428410077';
+import { formaKucuk, formaTuval, haritaVar, kendiKit, kulupFormaTuval, kulupKit, logoYol, numara } from '../gorsel.js?v=82027428410077';
+import { kulupListesi, tabloAc } from './dunya-c.js?v=82027428410077';
+import { aramaAnahtari } from '../../js/arama.js?v=82027428410077';
 
 const C = window.C, BEN = 'ben', biz = () => M.K[M.S.biz], giyilen = () => biz().giy || null;
 export { haritaVar };

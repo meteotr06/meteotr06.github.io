@@ -13,25 +13,35 @@ const sure = (d, v) => { let t = d / v; for (let i = 0; i < 8; i++) t = d / v / 
  
 export const ucus = (V, j) => { const t = (j - V.m) / 60, s = t * (1 - .06 * t); return [V.p[0] + V.v[0] * s, Math.max(R, V.p[1] + V.v[1] * t - 4.905 * t * t), V.p[2] + V.v[2] * s]; };
 
-export function hazirla(veri) {
+ 
+export function kurOku(B) { const n = new DataView(B).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(B, 4, n))), K = { boy: J.boy }; for (const ad in J) { if (ad === 'boy') continue; const o = J[ad], [y, m] = o.y, a = new Int16Array(B, 4 + n + y, m * 154), L = []; for (let i = 0; i < m; i++) { const P = [], G = []; for (let j = 0; j < 22; j++) { const q = (i * 22 + j) * 3, r = m * 66 + (i * 22 + j) * 4; P.push([a[q] / 1000, a[q + 1] / 1000, a[q + 2] / 1000]); G.push([a[r] / 32767, a[r + 1] / 32767, a[r + 2] / 32767, a[r + 3] / 32767]); } L.push({ P, G }); }
+  K[ad] = { J: o.J, son: o.son, tut: o.tut, L: [L, ayna(L)], T: [o.T, o.T.map((q) => [-q[0], q[1], q[2]])] }; } return K; }
+const kayit = (H, K) => (K.kay ? H.KT[K.kay].L : H.KL)[K.yan > 0 ? 0 : 1];
+ 
+const PBOY = .95;
+function autYol(V) { if (V.yol) return V.yol; const L = []; let p = null, v = null; for (let j = 0; j < 170; j++) { if (!v) { const q = ucus(V, V.m + j), t = j / 60; if (V.p[1] + V.v[1] * t - 4.905 * t * t < R && j > 1) { const k = 1 - .12 * t; v = [V.v[0] * k * .82, Math.abs(V.v[1] - 9.81 * t) * .55, V.v[2] * k * .82]; } p = q; } else { v[1] -= 9.81 / 60; p = [p[0] + v[0] / 60, p[1] + v[1] / 60, p[2] + v[2] / 60]; if (p[1] < R) { p[1] = R; v[1] = Math.abs(v[1]) > .5 ? -v[1] * .55 : 0; v[0] *= .9; v[2] *= .9; } }
+    if (p[2] < PANO + R && p[1] < PBOY && L.length && L[L.length - 1][2] >= PANO + R) { if (!v) { const t = j / 60; v = [V.v[0], V.v[1] - 9.81 * t, V.v[2]]; } v = [v[0] * .6, v[1] * .6, Math.abs(v[2]) * .32]; p = [p[0], p[1], PANO + R + .001]; } L.push(p.slice()); }
+  Object.defineProperty(V, 'yol', { value: L, enumerable: false, configurable: true }); return L; }
+export function hazirla(veri, KT = null) {
   const D = veri('gol'), m = D.tem, o = [D.T[m][0], 0, D.T[m][2]], a = Math.PI - Math.atan2(D.T[m + 3][0] - o[0], D.T[m + 3][2] - o[2]), kat = (Q) => Q.P.map((p, i) => don(p, Q.G[i], o, 0, 0, a));
   const F = kat(D), ARK = [1, 2, 3, 4].map((i) => kat(veri('a' + i))), SUR = don(D.T, [], o, 0, 0, a).P, K = veri('d'), ko = K.P[0][0], B = veri('b'), KAL = K.P.map((p, i) => don(p, K.G[i], ko, 0, 0, 0));
   const G = [{ F, ARK, SUR }, null], KL = [KAL, ayna(KAL)], iz = (L) => L.map((q) => [q.P[0][0], q.P[0][2]]);
   G[1] = { F: ayna(F), ARK: ARK.map(ayna), SUR: SUR.map((q) => [-q[0], q[1], q[2]]) };
    
   const u0 = veri('u'), us = u0.P[u0.P.length - 1][0], ub = u0.P[0][0], U1 = u0.P.map((p, i) => don(p, u0.G[i], ub, 0, 0, -Math.atan2(us[0] - ub[0], us[2] - ub[2])));
-  return { m, n: F.length, G, KL, B, U: [U1, ayna(U1)], IZ: G.map((g) => ({ F: iz(g.F), A: g.ARK.map(iz) })) };
+  return { m, KT, n: F.length, G, KL, B, U: [U1, ayna(U1)], IZ: G.map((g) => ({ F: iz(g.F), A: g.ARK.map(iz) })) };
 }
 const tasi = (q, C) => [C.x + q[0] * C.c - q[1] * C.s, C.z + q[0] * C.s + q[1] * C.c];                               
 
  
-const gy = (H, C, n) => tasi(H.IZ[C.yon].F[Math.max(0, Math.min(H.n - 1, n))], n > C.k2 && C.G3 ? C.G3 : C), arkC = (C, i, n) => (n > C.k2 ? C.ark3 : C.ark)[i], ay = (H, C, i, n) => { const A = arkC(C, i, n); return A && tasi(H.IZ[C.yon].A[i][n], A); };
+const UB = 24, uz = (H, C, n) => { const q = H.U[C.UZ.v][Math.min(H.U[0].length - 1, n - C.k2 - 1 + UB)].P[0], o = H.U[C.UZ.v][UB].P[0]; return tasi([q[0] - o[0], q[2] - o[2]], C.UZ); };
+const gy = (H, C, n) => C.UZ && n > C.k2 ? uz(H, C, n) : tasi(H.IZ[C.yon].F[Math.max(0, Math.min(H.n - 1, n))], n > C.k2 && C.G3 ? C.G3 : C), arkC = (C, i, n) => (n > C.k2 ? C.ark3 : C.ark)[i], ay = (H, C, i, n) => { const A = arkC(C, i, n); return A && tasi(H.IZ[C.yon].A[i][n], A); };
  
 const cevir = (C, pv, q, k) => { const t = C.t + k * RAD, c = Math.cos(t), s = Math.sin(t); return { x: q[0] - pv[0] * c + pv[1] * s, z: q[1] - pv[0] * s - pv[1] * c, t, c, s, k }; };
 
  
 const kalYer = (q, K) => { const c = Math.cos(K.a), n = Math.sin(K.a); return [K.x + q[0] * c + q[2] * n, q[1], K.z - q[0] * n + q[2] * c]; };
-export const kalPoz = (H, K, n) => { const L = H.KL[K.yan > 0 ? 0 : 1], q = L[kalNo(n - K.K0, L.length)].P; return q.map((v) => kalYer(v, K)); };
+export const kalPoz = (H, K, n) => { const L = kayit(H, K), q = L[kalNo(n - K.K0, L.length)].P; return q.map((v) => kalYer(v, K)); };
 const ideal = (x, z) => { const D = Math.hypot(x, z), u = Math.min(1.25, D * .3); return [x / D * u, Math.max(.55, z / D * u)]; };
 const EL = new Set([8, 9, 16, 17]);
  
@@ -55,19 +65,31 @@ function kaleciPen(H, V, pen, tx, son) {
   return null;
 }
  
-function kurtarisYap(H, x, z, tut, son) {
-  const L = [], S = ideal(x, z), J = 60;
-  for (const k of [.6, .3, 0]) { const a = Math.atan2(x - S[0], z - S[1]) * k; for (const yan of [1, -1]) for (let ex = -1.6; ex <= 1.61; ex += .4) for (const ez of [0, .35, .7]) {
-    const K = { x: S[0] + ex, z: S[1] + ez, a, yan }, c = Math.hypot(ex, ez) * 1.6 + (.6 - k);
-    const A = H.KL[yan > 0 ? 0 : 1][J].P, e = Math.abs(A[17][0]) > Math.abs(A[9][0]) ? 17 : 9, U = [0, 1, 2].map((i) => A[e][i] - A[e - 1][i]), b = Math.hypot(...U), h = kalYer([A[e][0] + U[0] / b * .12, A[e][1] + U[1] / b * .12, A[e][2] + U[2] / b * .12 + .13], K);
-    if (h[2] < .3 || z - h[2] < 3) continue; const tx = x + (h[0] - x) * z / (z - h[2]); if (Math.abs(tx) > 3.3 || direkPay(x, z, tx) < .3) continue;
-    const d = Math.hypot(h[0] - x, h[2] - z), n = Math.max(Math.round(sure(d, topHizi(d)) * 60), 9 - SIC + J), t = n / 60, s = t * (1 - .06 * t); if (d / s < 15) continue;
-    const V = { m: H.m, p: [x, R, z], v: [(h[0] - x) / s, (h[1] - R + 4.905 * t * t) / t, (h[2] - z) / s], gol: null, nk: H.m + n, kp: h }; V.y = Math.atan2(V.v[0], V.v[2]); K.K0 = V.nk - J; K.c = c; K.tx = tx;
-    const tg = sure(Math.hypot(tx - x, z), d / s); if (R + V.v[1] * tg - 4.905 * tg * tg > 2.3) continue;
-     
-    if (tut) V.kv = [yan * .9 * Math.cos(a) + 1.9 * Math.sin(a), -.4, 1.9 * Math.cos(a) - yan * .9 * Math.sin(a)]; else { const g = Math.max(.1, DX + .5 - yan * h[0]) / 8.5; V.kv = [yan * 8.5, 1.6, Math.max(-2.6, Math.min(1.2, (.62 - h[2]) / g))]; }
-    K.V = V; L.push(K); } }
-  return L.sort((a, b) => a.c - b.c).find((K) => kalUygun(H, K, K.V, son, true)) || null;
+const ELK = new Set([8, 9, 16, 17]);
+function temizMi(H, K, V, a, b, el) { for (let n = a; n <= b; n += 3) for (const v of kalPoz(H, K, n)) if (v[2] < .12 || Math.hypot(Math.abs(v[0]) - DX, v[2]) < .24) return false;
+  for (let n = el ? Math.max(V.m, V.nk - 24) : V.m; n <= (el ? V.nk - 2 : V.nk + 23); n++) { const t = topYol(V, n), P = kalPoz(H, K, n); if (!el) for (const j of [9, 17]) if (Math.hypot(...[0, 1, 2].map((q) => P[j][q] + (P[j][q] - P[j - 1][q]) * .36 - t[q])) < .42) return false; for (let j = 0; j < 22; j++) { const u = Math.hypot(P[j][0] - t[0], P[j][1] - t[1], P[j][2] - t[2]); if (u < (ELK.has(j) ? (el ? 0 : .40) : el ? .17 : .42)) return false; } } return true; }
+ 
+function kurtarisYap(H, x, z, tut, son, hedef) {
+  if (!H.KT) return null; const L = [], S = ideal(x, z), a0 = Math.atan2(x - S[0], z - S[1]);
+  for (const kay of tut ? ['al', 'yk', 'g1', 'g2', 'g3'] : ['yu']) { const Q = H.KT[kay]; for (const yan of [1, -1]) for (const k of [1, .8, .6, .4, .2]) { const a = a0 * k, c = Math.cos(a), s = Math.sin(a), q = Q.T[yan > 0 ? 0 : 1][0], rx = q[0] * c + q[2] * s, rz = -q[0] * s + q[2] * c;
+    for (const dx of hedef ? [0, .2, -.2, .4, -.4, .6, -.6] : [0, .5, -.5, 1, -1, 1.5, -1.5, 2, -2]) { const tx = (hedef ? hedef.x : 0) + dx; if (Math.abs(tx) > 3.35 || (hedef && Math.abs(hedef.x) > .5 && tx * hedef.x < 0) || direkPay(x, z, tx) < .3) continue; for (let hz = .55; hz <= 3.4; hz += .15) { if (z - hz < 2.5) break; const hx = tx + (x - tx) * hz / z, K = { kay, x: hx - rx, z: hz - rz, a, yan }; if (K.z < .3 || Math.abs(K.x) > 3.1) continue; const uzk = Math.hypot(K.x - S[0], K.z - S[1]); if (uzk > 1.3) continue;
+      const h = [hx, q[1], hz], d = Math.hypot(hx - x, hz - z), n = Math.max(8, Math.round(sure(d, topHizi(d)) * 60)), t = n / 60, sr = t * (1 - .06 * t); if (d / sr < 15) continue;
+      const V = { m: H.m, p: [x, R, z], v: [(hx - x) / sr, (q[1] - R + 4.905 * t * t) / t, (hz - z) / sr], gol: null, nk: H.m + n, kp: h }; V.y = Math.atan2(V.v[0], V.v[2]); K.K0 = V.nk - Q.J; K.tx = tx; K.c = uzk * 1.6 + Math.abs(dx) * 1.2 + (hedef ? Math.abs(q[1] - hedef.y) * .9 : 0) + (1 - k) * .8;
+      const tg = sure(Math.hypot(tx - x, z), d / sr); if (R + V.v[1] * tg - 4.905 * tg * tg > (tut ? 2.3 : 2.36)) continue;
+      if (tut) { K.uz = Q.son - Q.J; } else {   const vz = -7.5, tc = hz / 7.5; V.kv = [V.v[0] * .3, (2.44 + .06 + R + .22 - q[1] + 4.905 * tc * tc) / tc, vz]; if (V.kv[1] > 7) continue; K.uz = 34; }
+      K.V = V; L.push(K); } } } }
+  L.sort((a, b) => a.c - b.c); let den = 0; for (const K of L) { if (den++ > 90) break; if (tut) elYol(H, K, K.V); if (temizMi(H, K, K.V, H.m, K.V.nk + K.uz, true)) return K; } return null;
+}
+ 
+function elYol(H, K, V) { V.el = H.KT[K.kay].T[K.yan > 0 ? 0 : 1].map((q) => kalYer(q, K)); V.kp = V.el[0]; }
+ 
+function autYap(H, x, z, hedef, son) {
+  if (!H.KT || !hedef) return null; const ust = hedef.y > 2.44, tx = hedef.x, d = Math.hypot(tx - x, z); if (ust ? hedef.y < 2.44 + .06 + R + .1 || Math.abs(tx) > 4.2 : Math.abs(tx) < DX + .06 + R + .06 || direkPay(x, z, tx) < .24) return null;
+    { const y = Math.atan2(tx - x, z), g = [-DX, DX].map((p) => Math.atan2(p - x, z)), s = y < g[0] ? g[0] - y : y > g[1] ? y - g[1] : 0; if (s > 20 * RAD || z < 1.2) return null; }
+  const n = Math.max(8, Math.round(sure(d, topHizi(d)) * 60)), t = n / 60, sr = t * (1 - .06 * t); if (d / sr < 15) return null; const V = { m: H.m, p: [x, R, z], v: [(tx - x) / sr, (hedef.y - R + 4.905 * t * t) / t, -z / sr], gol: null, nk: H.m + n, aut: ust ? 2 : 1, kp: [tx, hedef.y, 0] }; V.y = Math.atan2(V.v[0], V.v[2]); if (V.v[1] > 14) return null;
+  const Y = autYol(V); for (let j = V.nk - V.m; j < V.nk - V.m + 30 && Y[j][2] > -DER - .1; j++) { const p = Y[j]; if (ust ? p[1] < 2.44 + .06 + R + p[2] * .15 : Math.abs(p[0]) < DX + R + .03) return null; }    
+  const L = [], S = ideal(x, z), a0 = Math.atan2(x - S[0], z - S[1]); for (const [kay, on] of ust ? [['yu', 2], ['yu', 10], ['yu', -6]] : hedef.y < 1 ? [['al', 42], ['al', 50], ['yk', 30], ['yk', 36]] : [['yk', 30], ['yk', 36], ['al', 44]]) for (const k of [.9, .6, .3]) for (const ex of [0, .4, -.4, .8, -.8]) for (const ez of [0, .4]) { const yan = tx > 0 ? 1 : -1, K = { kay, x: S[0] + ex, z: S[1] + ez, a: a0 * k, yan, tx, uz: 20 }; K.K0 = V.nk - H.KT[kay].J + on; K.c = Math.hypot(ex, ez) * 1.5 + (.9 - k) + L.length * .001; K.V = V; L.push(K); }
+  L.sort((a, b) => a.c - b.c); return L.find((K) => temizMi(H, K, V, H.m, V.nk + 22, false)) || null;
 }
 
  
@@ -84,7 +106,7 @@ function arkYer(H, C, T, a0, b0, taban, once) {
   return S.map((s) => s && s.A);
 }
  
-function deger(H, C, K) { for (let n = H.m; n <= C.son; n += 3) { const q = gy(H, C, n), Cn = n > C.k2 && C.G3 ? C.G3 : C; if (Math.hypot(q[0] - K.x, q[1] - K.z) > 5) continue; const P = kalPoz(H, K, n); if (Math.min(Math.hypot(P[0][0] - q[0], P[0][2] - q[1]), Math.hypot(P[5][0] - q[0], P[5][2] - q[1])) > 2) continue; const g = H.G[C.yon].F[n].P; for (const j of [0, 5, 9, 11, 12, 13, 17, 19, 20, 21]) { const a = tasi([g[j][0], g[j][2]], Cn); for (const p of P) if (Math.hypot(p[0] - a[0], p[1] - g[j][1], p[2] - a[1]) < .36) return true; } } return false; }
+function deger(H, C, K) { for (let n = H.m; n <= (C.UZ ? C.k2 : C.son); n += 3) { const q = gy(H, C, n), Cn = n > C.k2 && C.G3 ? C.G3 : C; if (Math.hypot(q[0] - K.x, q[1] - K.z) > 5) continue; const P = kalPoz(H, K, n); if (Math.min(Math.hypot(P[0][0] - q[0], P[0][2] - q[1]), Math.hypot(P[5][0] - q[0], P[5][2] - q[1])) > 2) continue; const g = H.G[C.yon].F[n].P; for (const j of [0, 5, 9, 11, 12, 13, 17, 19, 20, 21]) { const a = tasi([g[j][0], g[j][2]], Cn); for (const p of P) if (Math.hypot(p[0] - a[0], p[1] - g[j][1], p[2] - a[1]) < .36) return true; } } return false; }
 
  
 const izle = (H, C, off, n) => { let x = off[0], z = off[1]; for (let j = -30; j <= 30; j += 6) { const q = gy(H, C, n + j); x += q[0] / 11; z += q[1] / 11; } return [x, z]; };
@@ -103,21 +125,21 @@ const ORAN = 16 / 9;
  
 function sigdir(p, N, pay) { const b = [0, 1, 2].map((i) => (Math.min(...N.map((q) => q[i])) + Math.max(...N.map((q) => q[i]))) / 2); let f = 0; for (let tur = 0; tur < 3; tur++) { const F = [b[0] - p[0], b[1] - p[1], b[2] - p[2]], d = Math.hypot(...F), i = F.map((v) => v / d), y = Math.hypot(i[0], i[2]), s = [-i[2] / y, 0, i[0] / y], u = [-i[0] * i[1] / y, y, -i[2] * i[1] / y]; let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const q of N) { const w = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], D = w[0] * i[0] + w[1] * i[1] + w[2] * i[2]; if (D < .8) return null; const X = (w[0] * s[0] + w[2] * s[2]) / D, Y = (w[0] * u[0] + w[1] * u[1] + w[2] * u[2]) / D; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
   f = 2 * Math.atan(Math.max((x1 - x0) / 2 / ORAN, (y1 - y0) / 2) * pay) / RAD; for (let q = 0; q < 3; q++) b[q] += (s[q] * (x0 + x1) / 2 + u[q] * (y0 + y1) / 2) * d; } return { b, f }; }
-function kaleKamera(H, C, a, b, digerleri, yakin) {
+function kaleKamera(H, C, a, b, digerleri, yakin) {  
   const dg2 = (n) => digerleri(n).slice(0, -2);
   const K = C.K, V = C.V, s = K.yan, top = [], NK = [], NG = [], y = s * (DX + .1); let en = null; for (let n = a; n <= b; n += 2) { const t = topYol(V, n); if (t) top.push([n, t]); if ((n - a) % 4) continue; for (const j of [0, 5, 9, 13, 17, 21]) NK.push(kalPoz(H, K, n)[j]); if (yakin) { const q = gy(H, C, n); NG.push([q[0] - .5, .02, q[1]], [q[0] + .5, 1.85, q[1]]); for (const j of [5, 9, 13, 17, 21]) { const e = H.G[C.yon].F[n].P[j], w = tasi([e[0], e[2]], C); NG.push([w[0], e[1], w[1]]); } } }
-  const son = V.gol ?? V.nk, N = [...NK, ...NG, [y, .1, 0], [y, 2.3, 0], ...top.filter(([n]) => yakin || n > son - 7).filter(([n, t]) => V.gol != null ? n <= V.gol + 2 || t[2] > 0 : n < V.nk + 12).map((q) => q[1])], A = [];
+  const son = V.gol ?? V.nk, N = [...NK, ...NG, ...(V.el && !yakin ? [] : [[y, .1, 0], [y, 2.3, 0]]), ...top.filter(([n]) => yakin || n > son - 7).filter(([n, t]) => V.gol != null ? n <= V.gol + 2 || t[2] > 0 : n < V.nk + (V.aut ? 7 : V.el ? 45 : 12)).map((q) => q[1])], A = [];
   if (yakin) { const m = gy(H, C, H.m), o = [(m[0] + V.p[0] + V.v[0] * .2) / 2, m[1] / 2]; for (let g = -80; g <= 80; g += 10) for (const r of [7.5, 9, 11, 13]) for (const h of [1.25, 2.3]) A.push([[o[0] + Math.sin(g * RAD) * r, h, o[1] + Math.cos(g * RAD) * r], (h > 2 ? 1 : 0) + Math.abs(r - 9) * .25]); }
   else for (const x of [4.9, 3.2, 1.4, 6.8, -.6, -2.6, -4.6, 8.8, -7]) for (const z of [9.4, 8, 6.6, 11.5]) A.push([[s * x, .85, z], Math.abs(x - 4.9) * .35 + Math.abs(z - 9.4) * .3]);
-  for (const [p, c0] of A) { if (en && c0 >= en.c) continue; const k = [p[0], p[2]]; if (!kamYer(k) || k[1] < 1.2) continue; const q = sigdir(p, N, 1.12); if (!q || q.f > (yakin ? 40 : 34)) continue; let c = c0 + Math.max(0, q.f - 26) * .15 + (yakin ? Math.max(0, Math.atan2(Math.abs(k[0] - K.x), k[1]) / RAD - 48) * .1 : 0), iyi = true, kapa = 0;
+  for (let [p, c0] of A) { if (V.nk) { const g = Math.abs(((Math.atan2(p[0] - K.x, p[2] - K.z) - K.a + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) / RAD; c0 += Math.max(0, g - 30) * .05; } if (en && c0 >= en.c) continue; const k = [p[0], p[2]]; if (!kamYer(k) || k[1] < 1.2) continue; const q = sigdir(p, N, 1.12); if (!q || q.f > (V.aut ? 44 : yakin ? 40 : 34)) continue; let c = c0 + Math.max(0, q.f - 26) * .15 + (yakin ? Math.max(0, Math.atan2(Math.abs(k[0] - K.x), k[1]) / RAD - 48) * .1 : 0), iyi = true, kapa = 0;
     for (let i = 1; i < top.length && iyi; i++) if (Math.hypot(top[i][1][0] - p[0], top[i][1][1] - p[1], top[i][1][2] - p[2]) < 1.3) iyi = false; for (let j = V.m; j < son && iyi; j += 2) { const t = ucus(V, j); if (Math.hypot(t[0] - p[0], t[1] - p[1], t[2] - p[2]) < 1.1) iyi = false; } if (!iyi) continue;
     for (let n = a; n <= b && iyi; n += 6) { const kk = kalPoz(H, K, n), h = [kk[0][0], kk[0][2]], g = gy(H, C, n), L = digerleri(n).slice(); L.pop(); L.pop(); for (const o of [...L, g]) { if (Math.hypot(o[0] - k[0], o[1] - k[1]) < 1.7) { iyi = false; break; } if (arada(k, h, o, .6) || (yakin && o !== g && arada(k, g, o, .5))) kapa++; } if (yakin && n < V.gol) { const w = Math.abs(((Math.atan2(g[0] - k[0], g[1] - k[1]) - Math.atan2(h[0] - k[0], h[1] - k[1]) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) / RAD; if (w < 6) c += .8; } }
       if (iyi) for (const [n, t] of top) { if (n < V.m + 3 || n > son + 6) continue; const h = [t[0], t[2]]; for (const o of [gy(H, C, n), ...dg2(n)]) if (arada(k, h, o, .42)) c += yakin ? .9 : .5; }
-    if (!iyi || kapa > 1) continue; c += kapa * 1.5; if (!en || c < en.c) en = { c, k: { kal: 1, f: +Math.max(yakin ? 20 : 22, q.f).toFixed(1), p, b: q.b, bul: .010, el: .010, ...(yakin ? { genis: 1 } : {}) } }; }
+    if (!iyi || kapa > 1) continue; c += kapa * 1.5; if (!en || c < en.c) en = { c, k: { kal: 1, f: +Math.max(yakin ? 20 : V.el ? 16 : 22, q.f).toFixed(1), p, b: q.b, bul: .010, el: .010, ...(yakin ? { genis: 1 } : {}) } }; }
   return en;
 }
  
-export function topYol(V, n) { if (n < V.m) return null; if (!(V.nk && n > V.nk)) return V.gol != null && n > V.gol ? ucus(V, V.gol) : ucus(V, n); let t = (n - V.nk) / 60, y = V.kp[1], u = V.kv[1], k = 0; const c = [V.kp[0] + V.kv[0] * t, 0, V.kp[2] + V.kv[2] * t]; for (;;) { const ts = (u + Math.sqrt(u * u + 19.62 * (y - R))) / 9.81; if (ts >= t || k > 4) { c[1] = Math.max(R, y + u * t - 4.905 * t * t); return c; } t -= ts; u = (9.81 * ts - u) * .55; y = R; k++; } }
+export function topYol(V, n) { if (n < V.m) return null; if (V.aut) { const L = autYol(V); return L[Math.min(L.length - 1, n - V.m)]; } if (V.el && n >= V.nk) return V.el[Math.min(V.el.length - 1, n - V.nk)]; if (!(V.nk && n > V.nk)) return V.gol != null && n > V.gol ? ucus(V, V.gol) : ucus(V, n); let t = (n - V.nk) / 60, y = V.kp[1], u = V.kv[1], k = 0; const c = [V.kp[0] + V.kv[0] * t, 0, V.kp[2] + V.kv[2] * t]; for (;;) { const ts = (u + Math.sqrt(u * u + 19.62 * (y - R))) / 9.81; if (ts >= t || k > 4) { c[1] = Math.max(R, y + u * t - 4.905 * t * t); return c; } t -= ts; u = (9.81 * ts - u) * .55; y = R; k++; } }
 
 
 
@@ -159,37 +181,56 @@ function bekYer(H, C, KES, eksik) {
 
  
 const KOSE = [2.95, 2.6, 2.25, 1.9];
-export function coz(H, { yer = null, yon = 0, tur = 'gol', tut = 0, pen = 0 } = {}) {
-  let [gx, gz] = yer || [yon ? -4.3 : 4.3, 15.5]; gz = Math.max(1.2, gz); const kur = tur === 'kurtaris', HL = [[0, 0]]; for (let r = .5; r <= (kur ? 1.5 : 4); r += .5) for (let i = 0; i < 12; i++) HL.push([Math.sin(i * RAD * 30) * r, Math.cos(i * RAD * 30) * r]);
+export function coz(H, { yer = null, yon = 0, tur = 'gol', tut = 0, pen = 0, hedef = null } = {}) {
+  let [gx, gz] = yer || [yon ? -4.3 : 4.3, 15.5]; gz = Math.max(1.2, gz); const kur = tur !== 'gol', HL = [[0, 0]]; for (let r = .5; r <= (kur ? 1.5 : 4); r += .5) for (let i = 0; i < 12; i++) HL.push([Math.sin(i * RAD * 30) * r, Math.cos(i * RAD * 30) * r]);
   if (pen) { gx = 0; gz = 11; HL.length = 1; }
   let en = null; const mz = H.IZ[yon];
   for (const [ex, ez] of HL) { const fark = Math.hypot(ex, ez), x = gx + ex, z = gz + ez; if (en && fark > Math.max(en.fark + .01, en.bed > 12 ? .51 : 0)) break;   if (z < 1.2 || Math.abs(x) > 33) continue; const L = [], D = Math.hypot(x, z), ac = Math.abs(Math.atan2(x, z)) / RAD, yn = x > 0 ? 1 : -1;
-    const ADAY = []; if (kur) { const q = kurtarisYap(H, x, z, tut, H.m + 80); if (q) ADAY.push([q.tx, q.V, q, q.c]); } else if (pen) KOSE.forEach((k, i) => ADAY.push([(pen & 1 ? 1 : -1) * k, null, null, ((i + (pen >> 2) * 2) % 4) * .5])); else for (const sg of [1, -1]) for (const k of KOSE) { const tx = sg * k; if (direkPay(x, z, tx) < .3) continue; const uzak = sg !== yn; ADAY.push([tx, null, null, (KOSE[0] - k) * 2 + (D < 1 ? 0 : ac > 30 ? (uzak ? 0 : 5) : ac > 8 ? (uzak ? 1.5 : 0) : 0)]); }
+    const ADAY = []; if (kur) { const q = tur === 'aut' ? autYap(H, x, z, hedef, H.m + 80) : kurtarisYap(H, x, z, tut, H.m + 80, hedef); if (q) ADAY.push([q.tx, q.V, q, q.c]); } else if (pen) KOSE.forEach((k, i) => ADAY.push([(pen & 1 ? 1 : -1) * k, null, null, ((i + (pen >> 2) * 2) % 4) * .5])); else for (const sg of [1, -1]) for (const k of KOSE) { const tx = sg * k; if (direkPay(x, z, tx) < .3) continue; const uzak = sg !== yn; ADAY.push([tx, null, null, (KOSE[0] - k) * 2 + (D < 1 ? 0 : ac > 30 ? (uzak ? 0 : 5) : ac > 8 ? (uzak ? 1.5 : 0) : 0)]); }
     for (const [tx, V0, K0, c0] of ADAY) { const tb = Math.atan2(tx - x, z); for (const de of [0, 4, -4, 8, -8]) { const t = tb + de * RAD, C = { x, z, t, c: Math.cos(t), s: Math.sin(t), yon, pen, son: 300, k2: 999 }; if (yolPay(mz.F, C, BASLA, H.m + 34) < .75) continue; L.push({ ...C, tx, V0, K0, de, h: fark * 10 + c0 + Math.abs(de) * .12 }); } }
     L.sort((a, b) => a.h - b.h); let den = 0; const ONB = {}; for (const C of L) { if (en && C.h >= en.bed) break; if (den++ > 7) break; const s = tamamla(H, C, kur, ONB); if (s && (!en || s.bed < en.bed)) { en = s; en.fark = fark; } } }
   if (!en) return null; en.gercek = yer; en.BK = bekYer(H, en, en.KES, [3, 5, 6, 4].filter((r, i) => !en.ark[i] || (!kur && !en.ark3[i])));
   if (pen) {   en.bekle = [3, 5, 6, 4].map((r, i) => (en.ark3[i] ? en.BK.find((q) => q.rol === r) || { x: (i % 2 ? 1 : -1) * 24, z: 44 + i * 2, a: Math.PI } : null)); en.BK = en.BK.filter((q) => !en.bekle.includes(q)); } return en;
 }
+const UZUN = 74;                                                   
 function tamamla(H, C, kur, ONB) {
   const { x, z } = C, D = Math.hypot(C.tx - x, z), h = C.pen ? ((C.pen * 5) % 7 - 3) * .16 : ((Math.abs(Math.round(x * 37 + z * 91)) % 7) - 3) * .09; let V = C.V0, K = C.K0; if (!kur) { if (ONB[C.tx] === undefined) { V = golTop(H, x, z, C.tx, Math.min(1.3, .62 + .032 * D) + h); K = V.gol == null ? null : C.pen ? kaleciPen(H, V, C.pen, C.tx, 300) : kaleciGol(H, V, x, z, C.tx, 300); ONB[C.tx] = K && [V, K]; } if (!ONB[C.tx]) return null; [V, K] = ONB[C.tx]; V = { ...V }; }
-  if (C.pen) V.pen = C.pen; C.V = V; C.K = K; const son = V.gol ?? V.nk, yakin = !!C.pen || son - H.m < 27, k1 = yakin ? H.m - 6 : H.m + 14 + Math.max(0, Math.round((son - H.m - 46) * .5)), k2 = kur ? V.nk + 24 : V.gol + 22; C.yakin = yakin; if (kur) C.son = k2;
-  C.k2 = k2; const T = [], F = H.IZ[C.yon].F; for (let n = 0; n <= C.son; n += 4) { const k = kalPoz(H, K, n); T[(n / 4) | 0] = [k[0], k[5], k[12], k[20], k[9]].map((q) => [q[0], q[2]]); }
+  if (C.pen) V.pen = C.pen; C.V = V; C.K = K; const son = V.gol ?? V.nk, yakin = !!C.pen || son - H.m < 27, k1 = C.dar ? H.m + 5 : yakin ? H.m - 6 : H.m + 14 + Math.max(0, Math.round((son - H.m - 46) * .5)); let k2 = kur ? Math.min(V.nk + (K.uz ?? 24), H.n - 76) : V.gol + 22; C.yakin = yakin; if (kur) { while (k2 > V.nk + 18 && Math.hypot(gy(H, { ...C, k2: 999 }, k2)[0] - kalPoz(H, K, k2)[0][0], gy(H, { ...C, k2: 999 }, k2)[1] - kalPoz(H, K, k2)[0][2]) < 1.5) k2--; C.son = k2; }
+  C.k2 = k2; const T = [], F = H.IZ[C.yon].F; for (let n = 0; n <= C.son + (kur ? UZUN : 0); n += 4) { const k = kalPoz(H, K, n); T[(n / 4) | 0] = [k[0], k[5], k[12], k[20], k[9]].map((q) => [q[0], q[2]]); }
   if (yolPay(F, C, BASLA, k2, T) < .6) return null; C.ark = C.pen ? [null, null, null, null] : arkYer(H, C, T, BASLA, k2, C); C.ark3 = C.ark;
   const DG = {}, dg = (n) => DG[n] || (DG[n] = dgYap(n)), dgYap = (n) => { const L = []; for (let i = 0; i < 4; i++) { const q = ay(H, C, i, n); if (q) L.push(q); } const k = kalPoz(H, K, n); L.push([k[0][0], k[0][2]], [k[5][0], k[5][2]]); return L; };
   let IK = {};  
    
   let en3 = null; if (!kur) { const e2 = gy(H, C, k2); let den = 0; for (const k of [0, 10, -10, 20, -20, 30, -30, 45, -45, 60, -60, 80, -80, 100, -100, 125, -125, 150, -150]) { if (yakin && Math.abs(k) > 45) break; const G3 = cevir(C, F[k2], e2, k); let iyi = yolPay(F, G3, k2 + 1, C.son, T) > .9; for (let n = k2 + 1; n <= C.son && iyi; n += 6) { const q = tasi(F[n], G3); if (q[1] < 1 && Math.abs(q[0]) < 9 || q[1] < -1.5 || Math.abs(q[0]) > 34.5) iyi = false; } if (!iyi) continue;
       C.G3 = G3; if (deger(H, C, K)) { C.G3 = null; continue; } C.ark3 = arkYer(H, C, T, k2 + 1, C.son, G3, C.ark); for (const n in DG) if (+n > k2) delete DG[n]; IK = {}; const a3 = izKamera(H, C, IK, [61, 7.52, 19, { y: .9, bul: .013, el: .012 }], k2 + 1, C.son, dg, .25); const bed = a3 && a3.c + Math.abs(k) / 25 + C.ark3.filter((v) => !v).length * 1.5; if (a3 && (!en3 || bed < en3.bed)) en3 = { bed, a3, G3, ark3: C.ark3 }; if (en3 && ++den > 2) break; }
-    if (!en3) return null; C.G3 = en3.G3; C.ark3 = en3.ark3; IK = {}; for (const n in DG) delete DG[n]; } else if (deger(H, C, K)) return null;
-  const a1 = izKamera(H, C, IK, [-50, 8.09, 22, { y: .95, bul: .012, top: yakin ? 0 : .8, el: .010 }], BASLA, k1, dg, .12); if (!a1) return null; const a2 = kaleKamera(H, C, k1 + 1, k2, dg, yakin && !kur); if (!a2) return null;
-  const KES = [[BASLA, k1, a1.k], [k1 + 1, k2, a2.k]]; if (en3) KES.push([k2 + 1, C.son, en3.a3.k]); return { ...C, KES, bed: C.h + a1.c + a2.c + K.c + (en3 ? en3.bed : 0) + C.ark.filter((v) => !v).length * 1.5 };
+    if (!en3) return null; C.G3 = en3.G3; C.ark3 = en3.ark3; IK = {}; for (const n in DG) delete DG[n]; } else { if (deger(H, C, K)) return null; en3 = uzul(H, C, dg, DG, T); if (!en3) return null; }
+  const a1 = izKamera(H, C, IK, [-50, 8.09, 22, { y: .95, bul: .012, top: yakin ? 0 : .8, el: .010 }], BASLA, k1, dg, .12); if (!a1) return null; const a2 = kaleKamera(H, C, k1 + 1, k2, dg, yakin && !C.dar); if (!a2) return kur && yakin && !C.dar ? tamamla(H, { ...C, dar: 1, G3: null, UZ: null }, kur, ONB) : null;
+  const KES = [[BASLA, k1, a1.k], [k1 + 1, k2, a2.k]]; if (kur && en3) { C.UZ = en3.UZ; C.G3 = en3.G3; C.ark3 = [null, null, null, null]; C.son = k2 + UZUN; } if (en3) KES.push([k2 + 1, C.son, en3.a3.k]); return { ...C, KES, bed: C.h + a1.c + a2.c + K.c + (en3 ? en3.bed : 0) + C.ark.filter((v) => !v).length * 1.5 };
+}
+ 
+function uzul(H, C, dg, DG, T) {
+  const k2 = C.k2, q = gy(H, C, k2), o = gy(H, C, k2 - 10), h0 = Math.atan2(q[0] - o[0], q[1] - o[1]), v = Math.abs(Math.round(C.x * 13 + C.z * 7)) % 2, a3 = C.ark3, son0 = C.son; let en = null; C.son = k2 + UZUN; C.ark3 = [null, null, null, null];
+  for (const da of [0, 30, -30, 60, -60, 90, -90, 125, -125, 160, -160, 180]) { const a = h0 + da * RAD; if (en && Math.abs(da) / 40 >= en.bed) break; C.UZ = { v, a, x: q[0], z: q[1], c: Math.cos(a), s: -Math.sin(a) }; C.G3 = { t: Math.PI - a }; for (const n in DG) if (+n > k2) delete DG[n]; let iyi = true; for (let n = k2 + 1; n <= C.son && iyi; n += 8) { const w = gy(H, C, n); if (w[1] < 1.2 || Math.abs(w[0]) > 33) iyi = false; const k = T[(n / 4) | 0]; if (k) for (const u of k) if (Math.hypot(u[0] - w[0], u[1] - w[1]) < 1) iyi = false; } if (!iyi) continue;
+    const k3 = izKamera(H, C, {}, [C.yon ? -22 : 22, 4.6, 19, { y: 1.45, by: 1.27, bul: .014, el: .008 }], k2 + 1, C.son, dg, .15); if (k3 && (!en || k3.c + Math.abs(da) / 40 < en.bed)) en = { bed: k3.c + Math.abs(da) / 40, a3: k3, UZ: C.UZ, G3: C.G3, ark3: C.ark3 }; }
+  C.UZ = null; C.G3 = null; C.ark3 = a3; C.son = son0; for (const n in DG) if (+n > k2) delete DG[n]; return en;
 }
  
 const durus = (H, q, b, n) => { const m = (b + n) % 208, j = m < 104 ? m : 208 - m; return don(H.B.P[j], H.B.G[j], H.B.P[b][0], q.x, q.z, q.a + 27 * RAD); };
  
-export function kur(H, C) {
-  const Y = H.G[C.yon], o = [0, 0, 0], koy = (q, A) => don(q.P, q.G, o, A.x, A.z, -A.t), KL = H.KL[C.K.yan > 0 ? 0 : 1].map((q) => don(q.P, q.G, o, C.K.x, C.K.z, C.K.a));
-  return { F: Y.F.map((q, n) => koy(q, n > C.k2 && C.G3 ? C.G3 : C)), SUR: don(Y.SUR, [], o, C.x, C.z, -C.t).P, ARK: Y.ARK.map((A, i) => (C.pen && C.ark3[i] ? A.map((q, n) => (n > C.k2 ? koy(q, C.ark3[i]) : durus(H, C.bekle[i], (i * 37 + 11) % 90, n))) : C.ark[i] && C.ark3[i] ? A.map((q, n) => koy(q, arkC(C, i, n))) : null)), KL, B: C.BK.map((q, i) => { const b = (i * 37) % 90, p = H.B.P[b][0], A = q.kos; const u = q.yur, UL = u && H.U[u.v]; return { rol: q.rol, b, kosSon: q.kosSon, bas: u ? u.bas : 0, U: u ? UL.slice(u.b).map((v) => don(v.P, v.G, UL[u.b].P[0], q.x, q.z, u.a)) : null, KOS: A ? H.G[A.ay].ARK[A.ix].slice(0, q.kosSon - A.geri + 1).map((v, n) => (n < BASLA - 21 - A.geri ? null : don(v.P, v.G, o, A.x, A.z, -A.t))) : null, geri: A ? A.geri : 0, F: H.B.P.slice(0, 105).map((v, j) => don(v, H.B.G[j], p, q.x, q.z, q.a + 27 * RAD)) }; }) };
+ 
+function kilit(F) {
+  if (!F || F.length < 12) return F; const N = F.length, G = 8, yum = (t) => t * t * (3 - 2 * t);
+  for (const u of [13, 21]) { const P0 = F.map((q) => q && q.P[u].slice()), D = F.map(() => [0, 0, 0]); let a = -1;
+    for (let n = 0; n <= N; n++) { const bas = n < N && F[n] && P0[n][2] < 300 && P0[n][1] < .03 && F[n].P[u - 1][1] < .165; if (bas && a < 0) a = n; if (bas || a < 0) continue; const b = n - 1; if (b - a > 4) { let en = 0; for (let k = a; k <= b; k++) en = Math.max(en, Math.hypot(P0[k][0] - P0[a][0], P0[k][2] - P0[a][2]));
+      if (en < .06) { const o = P0[(a + b) >> 1]; for (let k = Math.max(0, a - G); k <= Math.min(N - 1, b + G); k++) { if (!P0[k]) continue; const c = Math.max(a, Math.min(b, k)), w = yum(1 - Math.abs(k - c) / (G + 1)); D[k][0] += (o[0] - P0[c][0]) * w; D[k][2] += (o[2] - P0[c][2]) * w; } }
+      else for (let k = a; k <= b; k++) { const h = (i) => P0[Math.max(a, Math.min(b, i))], v = Math.hypot(h(k + 3)[0] - h(k - 3)[0], h(k + 3)[2] - h(k - 3)[2]) / 6; D[k][1] = .03 * yum(Math.min(1, v / .006)); } } a = -1; }
+    for (let k = 0; k < N; k++) if (F[k] && (D[k][0] || D[k][1] || D[k][2])) for (const [j, w] of [[u, 1], [u - 1, 1], [u - 2, .5]]) F[k].P[j] = F[k].P[j].map((q, i) => q + D[k][i] * w); }
+  return F;
+}
+export function kur(H, C) { const R = kurHam(H, C); if (C.K.kay) { const k = C.k2 + 1, bol = (A) => { if (A) { kilit(A.slice(0, k)); kilit(A.slice(k)); } }; bol(R.F); R.ARK.forEach(bol); kilit(R.KL); for (const q of R.B) { kilit(q.KOS); kilit(q.U); } } return R; }
+function kurHam(H, C) {
+  const Y = H.G[C.yon], o = [0, 0, 0], koy = (q, A) => don(q.P, q.G, o, A.x, A.z, -A.t), KL = kayit(H, C.K).map((q) => ({ ...don(q.P, q.G, o, C.K.x, C.K.z, C.K.a), ...(C.K.kay ? { boy: H.KT.boy } : {}) })), UL3 = C.UZ && H.U[C.UZ.v], yok = { x: 0, z: 420, t: 0 };
+  return { F: Y.F.map((q, n) => (UL3 && n > C.k2 ? ((w) => don(w.P, w.G, UL3[UB].P[0], C.UZ.x, C.UZ.z, C.UZ.a))(UL3[Math.min(UL3.length - 1, n - C.k2 - 1 + UB)]) : koy(q, n > C.k2 && C.G3 ? C.G3 : C))), SUR: don(Y.SUR, [], o, C.x, C.z, -C.t).P, ARK: Y.ARK.map((A, i) => (C.pen && C.ark3[i] ? A.map((q, n) => (n > C.k2 ? koy(q, C.ark3[i]) : durus(H, C.bekle[i], (i * 37 + 11) % 90, n))) : UL3 && C.ark[i] ? A.map((q, n) => koy(q, n > C.k2 ? yok : C.ark[i])) : C.ark[i] && C.ark3[i] ? A.map((q, n) => koy(q, arkC(C, i, n))) : null)), KL, B: C.BK.map((q, i) => { const b = (i * 37) % 90, p = H.B.P[b][0], A = q.kos; const u = q.yur, UL = u && H.U[u.v]; return { rol: q.rol, b, kosSon: q.kosSon, bas: u ? u.bas : 0, U: u ? UL.slice(u.b).map((v) => don(v.P, v.G, UL[u.b].P[0], q.x, q.z, u.a)) : null, KOS: A ? H.G[A.ay].ARK[A.ix].slice(0, q.kosSon - A.geri + 1).map((v, n) => (n < BASLA - 21 - A.geri ? null : don(v.P, v.G, o, A.x, A.z, -A.t))) : null, geri: A ? A.geri : 0, F: H.B.P.slice(0, 105).map((v, j) => don(v, H.B.G[j], p, q.x, q.z, q.a + 27 * RAD)) }; }) };
 }
  
 export const kisiKare = (q, n) => { if (q.U && n >= q.bas) return q.U[Math.min(q.U.length - 1, n - q.bas)]; if (q.R) return q.R[Math.max(0, Math.min(q.R.length - 1, n))]; if (q.KOS && n <= q.kosSon) return q.KOS[Math.max(0, n - q.geri)]; const m = (q.b + n) % 208; return q.F[m < 104 ? m : 208 - m]; };

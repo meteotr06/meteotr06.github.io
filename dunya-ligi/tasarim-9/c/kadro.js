@@ -24,7 +24,9 @@
   C.kadro = async () => {
     const [v] = await Promise.all([C.veri(), C.yuzHizaBekle()]);
     C.vurguKur(v.biz.renkler[0]);
+    const dlm = C.dilim(document.getElementById("k-saha"));
     C.ustKur("kadro", v);
+    if (!(await dlm())) return;
     const M = window.CB.M, biz = v.biz, liste = v.kadro.liste, ana = document.getElementById("c-ana");
     const byId = new Map(liste.map((p) => [p.id, p])), xi = M.bizXI();
     const oku = new Map(liste.map((p) => [p.id, C.oyuncuOku(M.OYUNCU.get(p.id), xi)]));
@@ -67,6 +69,7 @@
      
     const gorHtml = `<div class="k-gor-alan"><div class="dilim k-gor" role="group" aria-label="Görünüm"><button type="button" data-kgor="saha">Saha</button><button type="button" data-kgor="liste">Liste</button></div><button type="button" class="k-kars" data-karsilastir>Karşılaştır</button></div>`;
 
+    if (!(await dlm())) return;
      
     const eksik = ilk.filter((x) => x.p.sakat > 0).length, kazanc = Math.round((M.guc(M.ilk11(M.S.biz, M.S.takt.diz), M.anlikHam) - M.guc(xi, M.anlikHam)) * 10) / 10;
     const telHtml = `<div class="k-tel"><button type="button" class="kt-guc" data-guc aria-haspopup="dialog"><b>${C.kacis(biz.ilk11GucYazi)}</b><span${eksik ? ' class="uyari-yazi"' : ""}>${eksik ? `${eksik} oynayamaz` : "ilk 11 gücü"}</span></button><button type="button" class="kt-diz" data-diz aria-haspopup="dialog" aria-label="Diziliş ${C.kacis(biz.dizilis)}, değiştir"><b>${C.kacis(biz.dizilis)}</b>${C.simge.asagi}</button><button type="button" class="kt-daha" data-daha aria-haspopup="dialog"><b>Daha</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
@@ -86,6 +89,7 @@
     if (disi.length) document.getElementById("k-neden").append(` Kendi yerinde oynamayanlar: ${disi.slice(0, 3).map((x) => `${C.soyad(x.p.ad)} −${x.p.reytingAnlik - x.p.reytingYuvada}`).join(", ")}.`);
     const gorSec = (g) => { C.kadroGor = g; ana.dataset.kgor = g; document.querySelectorAll("#c-ana [data-kgor]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kgor === g))); };
 
+    if (!(await dlm())) return;
      
     const grup = {};
     ilk.forEach((x) => { (grup[x.y.mevkiYuvasi] = grup[x.y.mevkiYuvasi] || []).push(x); });
@@ -165,6 +169,7 @@
       sh.querySelectorAll(".k-oy-alt").forEach((e) => { const r = e.getBoundingClientRect(), d = r.right > a.right - 5 ? a.right - 5 - r.right : r.left < a.left + 5 ? a.left + 5 - r.left : 0; if (d) e.style.transform = `translateX(${d.toFixed(1)}px)`; });
     });
 
+    if (!(await dlm())) return;
      
     const H = C.tabloHucre, puanS = (n) => (n == null ? '<span class="yok">–</span>' : `<span class="${n >= 7 ? "iyi" : n < 6 ? "az" : ""}">${C.trSayi(n, 2)}</span>`);
     const satir = (id) => {

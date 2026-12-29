@@ -1,19 +1,19 @@
 
 
-import '../kayit-kapisi9.js?v=7042011077791';
-import './ayarlar.js?v=7042011077791';  
-import * as M from '../motor.js?v=7042011077791';
-import { LOGO_PAKET, armaUrl, formaUrl, formaVar, formaHazirla, armaHazirla, numara } from '../gorsel.js?v=7042011077791';
-import { macGoster } from './mac-c.js?v=7042011077791';
-import './ses-bagla.js?v=7042011077791';
-import './hareket.js?v=7042011077791';
-import { transferGoster } from './transfer.js?v=7042011077791';
-import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=7042011077791';  
-import { DISK, YAYIN } from '../yayin.js?v=7042011077791';
-import { kur as kariyerKur } from './kariyer-c.js?v=7042011077791';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=7042011077791';
-import { kur as kulupIciKur } from './kulup-ici.js?v=7042011077791';
-import '../disk-yedek.js?v=7042011077791';  
+import '../kayit-kapisi9.js?v=82027428410077';
+import './ayarlar.js?v=82027428410077';  
+import * as M from '../motor.js?v=82027428410077';
+import { LOGO_PAKET, armaUrl, formaUrl, formaVar, formaHazirla, armaHazirla, numara } from '../gorsel.js?v=82027428410077';
+import { macGoster } from './mac-c.js?v=82027428410077';
+import './ses-bagla.js?v=82027428410077';
+import './hareket.js?v=82027428410077';
+import { transferGoster } from './transfer.js?v=82027428410077';
+import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=82027428410077';  
+import { DISK, YAYIN } from '../yayin.js?v=82027428410077';
+import { kur as kariyerKur } from './kariyer-c.js?v=82027428410077';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=82027428410077';
+import { kur as kulupIciKur } from './kulup-ici.js?v=82027428410077';
+import '../disk-yedek.js?v=82027428410077';  
 
 const C = window.C;
 const K = M.K;
@@ -313,7 +313,7 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-ayarlar>Ayarlar</button></p>';  
-C.KUNYE = KUNYE; C.surum = '10.0';
+C.KUNYE = KUNYE; C.surum = '10.1';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
@@ -334,7 +334,8 @@ document.addEventListener('click', (e) => {
   el.querySelector('.k-kart').insertAdjacentHTML('beforeend', VERI_ATIF);
   document.body.appendChild(el); el.getBoundingClientRect(); el.classList.add('acik'); el.querySelector('.k-kapat').focus({ preventScroll: true });
 });
-const LOGO_YOK = YAYIN && !LOGO_PAKET ? `<section class="bolum" aria-label="Gerçek logolar ve fotoğraflar"><div class="cizgili"><button class="satir dokunur" type="button" data-logosec><span class="satir-orta"><span class="satir-ad">Gerçek logo ve fotoğrafları yükle</span><span class="satir-alt e13">Sendeki .dlp dosyasını seç, yalnız bu cihazda durur</span></span><span class="ok-k">${C.simge.ileri}</span></button></div></section>` : '';
+C.yuzSor = !!YAYIN && !LOGO_PAKET;  
+const LOGO_YOK = C.yuzSor ? `<section class="bolum" aria-label="Gerçek logolar ve fotoğraflar"><div class="cizgili"><button class="satir dokunur" type="button" data-logosec><span class="satir-orta"><span class="satir-ad">Oyuncu yüzlerini ve gerçek logoları aç</span><span class="satir-alt e13">Fotoğraf dosyanı seç, yalnız bu cihazda durur</span></span><span class="ok-k">${C.simge.ileri}</span></button></div></section>` : '';
 const ISKELET = {
   merkez: { sinif: '', ust: 'ust ust-saydam', html: `<section class="sahne sahne-merkez" data-foto aria-label="Sıradaki maç"><img class="sahne-foto" src="c/stad/gece-dolu-stat.webp" alt="" fetchpriority="high"><div class="sahne-perde"></div><div class="sahne-ic" id="sahne-ic"></div></section>
     <section class="bolum yol" id="yol" aria-label="Maça giden yol"></section><section class="bolum hedef" id="hedef" aria-label="Sezon hedefi"></section><section class="bolum" id="kulup" aria-label="Kulüp"></section>

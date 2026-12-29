@@ -1,15 +1,15 @@
  
-import { HAFTA_SAYI, K, S, UI, esc, kaydet, kayitUyari, siradaki, siraNo } from './motor.js?v=7042011077791';
-import { arma } from './gorsel.js?v=7042011077791';
-import { ortamYaz } from './ortam.js?v=7042011077791';
-import { $, E, EY, bildir, titre, sayfaAc, sayfaKapat } from './ekran.js?v=7042011077791';
-import { IK } from './cizim.js?v=7042011077791';
-import { takimKurAc } from './takim.js?v=7042011077791';
-import { tik } from './ses.js?v=7042011077791';
-import { DISK } from './yayin.js?v=7042011077791';
-import { UYARI_METNI } from '../js/kayit-oku.js?v=7042011077791';
-import { depo, dosyaSec, haftaAd, indir, kariyerDogrula, kariyerDosyasi, kariyerVar, oncekine, yeniKariyer, yukle } from './kariyer-islem.js?v=7042011077791';  
-import { kariyerPaketi } from './kariyer-paket.js?v=7042011077791';
+import { HAFTA_SAYI, K, S, UI, esc, kaydet, kayitUyari, siradaki, siraNo } from './motor.js?v=82027428410077';
+import { arma } from './gorsel.js?v=82027428410077';
+import { ortamYaz } from './ortam.js?v=82027428410077';
+import { $, E, EY, bildir, titre, sayfaAc, sayfaKapat } from './ekran.js?v=82027428410077';
+import { IK } from './cizim.js?v=82027428410077';
+import { takimKurAc } from './takim.js?v=82027428410077';
+import { tik } from './ses.js?v=82027428410077';
+import { DISK } from './yayin.js?v=82027428410077';
+import { UYARI_METNI } from '../js/kayit-oku.js?v=82027428410077';
+import { depo, dosyaSec, haftaAd, indir, kariyerDogrula, kariyerDosyasi, kariyerVar, oncekine, yeniKariyer, yukle } from './kariyer-islem.js?v=82027428410077';  
+import { kariyerPaketi } from './kariyer-paket.js?v=82027428410077';
 
 const OTURUM = 'dl7-giris', IPUCU = 'dl7-ipucu', iki = n => String(n).padStart(2, '0');
 export const girisGerek = P => { try { if (P.has('sifirla')) sessionStorage.setItem(OTURUM, '1'); return !window.frameElement && !sessionStorage.getItem(OTURUM); } catch { return false; } };  

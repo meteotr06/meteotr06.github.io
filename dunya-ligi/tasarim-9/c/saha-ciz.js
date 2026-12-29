@@ -1,8 +1,8 @@
 
 
-import { formaHazirla, kumasRenk } from '../gorsel.js?v=7042011077791';
+import { formaHazirla, kumasRenk } from '../gorsel.js?v=82027428410077';
 const ZAYIF = matchMedia('(pointer: coarse)').matches && (navigator.deviceMemory || 8) <= 4;
-import { zeminGl } from './saha-zemin.js?v=7042011077791';
+import { zeminGl } from './saha-zemin.js?v=82027428410077';
 
 const SW = 68, SL = 105, CX = SW / 2, PAY = 2.4, TAU = Math.PI * 2, DS = 20;
 const YUK = 110;
@@ -58,7 +58,7 @@ export function cizerAc(cv, o) {
 
    
   const olc = () => {
-    const r = cv.getBoundingClientRect(), d = Math.min(ZAYIF ? 1.5 : 3, window.devicePixelRatio || 1); if (!r.width || !r.height) return false;  
+    const r = cv.getBoundingClientRect(), d = Math.min(ZAYIF ? 1.5 : 3, window.devicePixelRatio || 1, Math.max(1, Math.sqrt((ZAYIF ? 350000 : 1600000) / (r.width * r.height || 1))));   if (!r.width || !r.height) return false;  
     if (r.width === W && r.height === H && d === dpr) return true;
     W = r.width; H = r.height; dpr = d; if ((W > H * 1.15) !== yatay) yon(!yatay); cv.width = Math.round(W * d); cv.height = Math.round(H * d); zemin = null; T.forEach((t) => { t.jet = {}; });
     const B = 8, ust = o.bant ? o.bant() : 0, kul = Math.max(60, H - ust - B), k = Math.min((W - 12) / (AW + 2 * PAY), kul / (DW + 2 * PAY));

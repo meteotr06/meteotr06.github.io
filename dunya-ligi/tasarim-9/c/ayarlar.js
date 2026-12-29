@@ -1,8 +1,8 @@
 
 
-import { golAnAcik, golAnSec } from './gol-an.js?v=7042011077791';
-import * as SES from '../ses.js?v=7042011077791';
-import { YAYIN } from '../yayin.js?v=7042011077791';
+import { golAnAcik, golAnSec, golAtakAcik, golAtakSec } from './gol-an.js?v=82027428410077';
+import * as SES from '../ses.js?v=82027428410077';
+import { YAYIN } from '../yayin.js?v=82027428410077';
 
 const AD = 'dl7-ayar', VARS = { yazi: 1, hareket: 0, para: 'yazi' };
 const oku = () => { try { const x = JSON.parse(localStorage.getItem(AD)) || {}; return { yazi: [1, 2, 3].includes(x.yazi) ? x.yazi : 1, hareket: x.hareket ? 1 : 0, para: x.para === 'rakam' ? 'rakam' : 'yazi', ...(x.sure > 0 ? { sure: Number(x.sure) } : {}) }; } catch { return { ...VARS }; } };
@@ -32,9 +32,12 @@ const ipucuAcik = () => { try { return Array.isArray(JSON.parse(localStorage.get
 
 export function kur(M, C) {
   let kutu = null, kirli = false, logoSay = 0, fotoSay = 0, logoYazi = '';
-  const logoDosyasi = () => { const g = document.createElement('input'); g.type = 'file'; g.hidden = true; g.id = 'ay-logo-dosya'; document.getElementById('ay-logo-dosya')?.remove(); document.body.append(g);
-    g.onchange = async () => { const d = g.files[0]; g.remove(); if (!d) return; logoYazi = 'Yükleniyor'; if (kutu) ciz(); try { await LP.paketYaz(d); M.kaydet(); location.reload(); } catch (h) { logoYazi = h && h.message === 'Failed to fetch' ? 'Dosya okunamadı.' : (h && h.message) || 'Dosya okunamadı.'; if (kutu) ciz(); else ac(); } }; g.click(); };
-  let LP = null; if (YAYIN) import('./logo-paketi.js?v=7042011077791').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
+  const logoDosyasi = () => { const g = document.createElement('input'); g.type = 'file'; g.multiple = true; g.hidden = true; g.id = 'ay-logo-dosya'; document.getElementById('ay-logo-dosya')?.remove(); document.body.append(g);
+    g.onchange = () => { const L = [...g.files]; g.remove(); logoYukle(L); }; g.click(); };
+  const logoYukle = async (L) => { if (!L.length || !LP) return; logoYazi = 'Yükleniyor'; if (kutu) ciz(); else C.bildir('Fotoğraf dosyası', 'Yükleniyor.'); try { for (const d of L) await LP.paketYaz(d); M.kaydet(); location.reload(); } catch (h) { logoYazi = h && h.message === 'Failed to fetch' ? 'Dosya okunamadı.' : (h && h.message) || 'Dosya okunamadı.'; if (kutu) ciz(); else ac(); } };
+   
+  if (YAYIN) { const dosyaMi = (e) => LP && e.dataTransfer && [...e.dataTransfer.types].includes('Files'); addEventListener('dragover', (e) => { if (dosyaMi(e)) e.preventDefault(); }); addEventListener('drop', (e) => { if (dosyaMi(e)) { e.preventDefault(); logoYukle([...e.dataTransfer.files]); } }); }
+  let LP = null; if (YAYIN) import('./logo-paketi.js?v=82027428410077').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
   C.paraRakam = paraRakam;
    
   if (M.MAC_SURE.includes(A.sure)) M.S.macSure = A.sure; else if (M.MAC_SURE.includes(M.S.macSure)) yaz({ sure: M.S.macSure });
@@ -47,11 +50,12 @@ export function kur(M, C) {
     const grup = (ad, ic) => `<section class="ay-grup"><h3>${ad}</h3>${ic}</section>`, git = (kod, ad, alt, ek = '') => `<button class="satir dokunur" type="button" ${kod}><span class="satir-orta"><span class="satir-ad">${ad}</span>${alt ? `<span class="satir-alt e13"${ek}>${alt}</span>` : ''}</span><span class="ok-k">${C.simge.ileri}</span></button>`;
     kutu.querySelector('.ay-ic').innerHTML = `<div class="cizgili ay-git">${YAYIN ? git('data-ay="logo"', 'Gerçek logo ve fotoğraflar', logoYazi || (logoSay ? `${logoSay.toLocaleString('tr-TR')} logo${fotoSay ? `, ${fotoSay.toLocaleString('tr-TR')} fotoğraf` : ''} yüklü` : 'Dosyanı seç, yalnız bu cihazda durur'), ' id="ay-logo" role="status"') : ''}${git('data-ay="kariyer"', 'Kariyer ve yedek', C.kacis((M.S.takimKuruldu && C.kayitDurumu && C.kayitDurumu().yazi) || 'Kaydet, yükle, takımı düzenle'))}</div>`
       + grup('Görünüş ve ses', dilim('Ses', 'ses', duzeyVar() ? DUZEY : [['0', 'Kapalı'], ['2', 'Açık']], sesOku()) + dilim('Yazı boyu', 'yazi', [[1, 'Normal'], [2, 'Büyük'], [3, 'En büyük']], A.yazi) + dilim('Para yazımı', 'para', [['yazi', '15 milyon ₺'], ['rakam', '15.000.000 ₺']], A.para) + anahtar('Hareketi azalt', 'hareket', !!A.hareket, 'Geçişler ve canlandırmalar durur'))
-      + grup('Maç', dilim('Kaç dakika sürsün', 'sure', M.MAC_SURE.map((d) => [d, d]), M.macSure()) + anahtar('Gerçek insanlı gol sahnesi', 'golan', golAnAcik(), 'Güçlü cihaz ister'))
+      + grup('Maç', dilim('Kaç dakika sürsün', 'sure', M.MAC_SURE.map((d) => [d, d]), M.macSure()) + anahtar('Gerçek insanlı gol sahnesi', 'golan', golAnAcik(), 'Güçlü cihaz ister') + anahtar('Golden önceki atak da görünsün', 'golatak', golAtakAcik(), 'Gol sahnesi beş saniye uzar'))
       + grup('Yardım', anahtar('İpuçları', 'ipucu', ipucuAcik(), 'Ekran başına bir kısa not') + `<div class="cizgili ay-git">${git('data-kunye', 'Kaynaklar ve lisanslar')}${YAYIN && logoSay ? '<button class="satir dokunur" type="button" data-ay="logosil"><span class="satir-orta"><span class="satir-ad">Logo ve fotoğrafları kaldır</span></span></button>' : ''}</div>`);
   }
   function sec(kod, v) {
     if (kod === 'golan') golAnSec(!golAnAcik());
+    if (kod === 'golatak') golAtakSec(!golAtakAcik());
     if (kod === 'ses') sesYaz(v);
     else if (kod === 'yazi') yaz({ yazi: +v });
     else if (kod === 'sure') { M.S.macSure = +v; yaz({ sure: +v }); M.kaydet(); kirli = true; }

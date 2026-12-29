@@ -1,3 +1,3 @@
  
-import { oynayanlar } from './mac-oynayan.js?v=7042011077791';
+import { oynayanlar } from './mac-oynayan.js?v=82027428410077';
 export const dkHarita = (m, taraf) => { const d = m && m[taraf + 'Dakika']; if (d && typeof d === 'object') return d; const o = {}; for (const id of oynayanlar(m, taraf) || []) o[id] = 90; return o; };
