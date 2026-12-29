@@ -27,14 +27,16 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "9.9",
+  "surum": "10.0",
   "tarih": "2026-12-29",
   "yeni": [
-   "Transfer ekranı telefonda baştan yapıldı: oyuncular ilk bakışta görünüyor",
-   "Penaltı golünün artık sahnesi var: kaleci çizgide bekler, bir köşeye atlar",
-   "Golden sonra kamera golcünün yüzüne yaklaşıyor",
-   "Gol sahnesinde aynı takımda birbirine benzeyen iki yüz kalmadı",
-   "Üst menü dar telefonda ve büyük yazıda düzgün duruyor",
+   "Lig ekranı telefonda baştan yapıldı: puan farkın ve kendi sıran hep gözünün önünde",
+   "Maç sonu üç sekmeye ayrıldı: özet, istatistik, puanlar",
+   "Kulüp odasında kupa, kasa, başarımlar ve kulüp tarihin düzenlendi",
+   "Ayarlar sadeleşti, logo ve kariyer dosyası en üstte",
+   "İlk haftada oyun sana takımının en zayıf yerini gösteriyor",
+   "Gol sahnesindeki altı futbolcu yüzü tek tek yenilendi: ten, kaş ve gözler daha gerçek",
+   "Telefonda Kadro ve Merkez ekranları daha çabuk açılıyor, boş dururken telefonu yormuyor",
    "Eski kaydın aynen sürüyor"
   ]
  },

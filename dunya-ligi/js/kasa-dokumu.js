@@ -36,10 +36,10 @@ export function kasaAkisi(lig, takimId) {
   const say = v => Number(v) || 0;
    
   const ara = (w, toplam) => {
-    const K = []; let tr = 0, kr = 0, pr = 0;
-    for (const x of (lig.transferler || [])) { if ((x.sezon || null) !== s || Number(x.hafta) !== w - 1) continue; if (x.tur === 'serbest') { if (x.kimdenId === takimId || x.kimeId === takimId) tr += say(x.satis) - say(x.alis); continue; } if (x.kimdenId === takimId) { tr -= say(x.nakit); if (say(x.nakit) < 0) tr -= say(x.vergi); pr -= say(x.imzaPrimi); } else if (x.kimeId === takimId) { tr += say(x.nakit); if (say(x.nakit) > 0) tr -= say(x.vergi); }  }
+    const K = []; let tr = 0, kr = 0, pr = 0, sat = 0, al = 0; const ayir = o => { const f = tr - o; if (f > 0) sat += f; else al += f; };  
+    for (const x of (lig.transferler || [])) { if ((x.sezon || null) !== s || Number(x.hafta) !== w - 1) continue; if (x.tur === 'serbest') { if (x.kimdenId === takimId || x.kimeId === takimId) { tr += say(x.satis) - say(x.alis); sat += say(x.satis); al -= say(x.alis); } continue; } const o_ = tr; if (x.kimdenId === takimId) { tr -= say(x.nakit); if (say(x.nakit) < 0) tr -= say(x.vergi); pr -= say(x.imzaPrimi); } else if (x.kimeId === takimId) { tr += say(x.nakit); if (say(x.nakit) > 0) tr -= say(x.vergi); } ayir(o_); }
     if (takimId === 'ben') for (const g of ((lig.kararDefteri || {}).sezon === s && lig.kararDefteri.gecmis) || []) if (g.hafta === w - 1) for (const o of g.ozet || []) { const m = /^Kasa: ([+−-])(\d+(?:,\d+)?)/.exec(o); if (m) kr += (m[1] === '+' ? 1 : -1) * Number(m[2].replace(',', '.')); }
-    const kal = toplam == null ? 0 : yuv(toplam - tr - pr - kr);     if (yuv(tr)) K.push(['transfer', 'Transfer', yuv(tr)]); if (yuv(pr)) K.push(['imza', 'İmza parası', yuv(pr)]); if (yuv(kr)) K.push(['karar', 'Kararların', yuv(kr)]); if (kal) K.push(['diger', 'Diğer', kal]); return K;
+    const kal = toplam == null ? 0 : yuv(toplam - yuv(sat) - yuv(al) - pr - kr);     if (yuv(sat)) K.push(['satis', 'Oyuncu satışı', yuv(sat)]); if (yuv(al)) K.push(['alis', 'Oyuncu alımı', yuv(al)]); if (yuv(pr)) K.push(['imza', 'İmza parası', yuv(pr)]); if (yuv(kr)) K.push(['karar', 'Kararların', yuv(kr)]); if (kal) K.push(['diger', 'Diğer', kal]); return K;
   };
   const topla = (K) => yuv(K.reduce((a, x) => a + x[2], 0)), KP = lig.kupa && lig.kupa.sezon === s ? lig.kupa : null, kupaPara = yuv(say(((KP || {}).odul || {})[takimId])); let kupaSatirda = false;
    

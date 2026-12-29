@@ -1,13 +1,13 @@
 
 
-import * as M from '../motor.js?v=17805863106944';
+import * as M from '../motor.js?v=7042011077791';
 
 const azMq = matchMedia('(prefers-reduced-motion: reduce)');
 const azSec = () => { try { return localStorage.getItem('dl7-hareket'); } catch { return null; } };
 const az = () => azSec() === 'sade' || (azSec() !== 'tam' && azMq.matches);
 
 const BOY = 105, EN = 68;
-import { sutYolu, sutZ } from '../../js/sut-yolu.js?v=17805863106944';  
+import { sutYolu, sutZ } from '../../js/sut-yolu.js?v=7042011077791';  
 const SAKIN = 1.6;  
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => x * x * (3 - 2 * x);
  
@@ -17,7 +17,7 @@ const ONEM = (e) => (e.tur === 'gol' ? 100 : e.tur === 'sut' ? 20 + 60 * (e.xg |
 let isci = null, isNo = 0, saklanan = { m2: null, h: null }; const bekler = new Map();
 const isciAc = () => {
   if (isci !== null) return isci; const dus = () => { isci = false; const L = [...bekler.values()]; bekler.clear(); L.forEach((f) => f(null)); };
-  try { isci = new Worker(new URL('./iz-isci.js?v=17805863106944', import.meta.url), { type: 'module' }); isci.onmessage = (e) => { const f = bekler.get(e.data.no); bekler.delete(e.data.no); if (f) f(e.data.hata ? null : e.data); }; isci.onerror = dus; } catch { dus(); } return isci;
+  try { isci = new Worker(new URL('./iz-isci.js?v=7042011077791', import.meta.url), { type: 'module' }); isci.onmessage = (e) => { const f = bekler.get(e.data.no); bekler.delete(e.data.no); if (f) f(e.data.hata ? null : e.data); }; isci.onerror = dus; } catch { dus(); } return isci;
 };
  
 const topOran = (k, uc) => (uc ? k * (1.3 - .3 * k) : k);  
@@ -93,11 +93,13 @@ export function saha2bAc(cv, c, o) {
     if (seg !== g || !g.bitince || zs - g.t0 < g.dur) return; while (seg === g && g.kanca.length) g.kanca.shift()[1](); if (g.bitince) { const f = g.bitince; g.bitince = null; f(true); }
   };
    
-  let cizSon = -1e9;
+  let cizSon = -1e9, bekZ = 0;
+   
+  const tel = matchMedia('(pointer: coarse)').matches, ARALIK = tel ? ((navigator.deviceMemory || 8) <= 4 ? 30 : 15.5) : 10.5;
   const kare = (t) => {
     if (bitti) return; if (!cv.isConnected) { api.bit(); if (AKTIF === api) AKTIF = null; return; }
     const dt = kis(t - son, 0, 250); son = t; if (!document.hidden && !(o.dur && o.dur())) zs += dt * carpan;
-    const bek = !!(o.dur && o.dur()); if (t - cizSon >= (bek ? 500 : 10.5)) { cizSon = t; ciz(); } kancaBak(); raf = az() ? 0 : requestAnimationFrame(kare);
+    const bek = !!(o.dur && o.dur()); if (t - cizSon >= (bek ? 500 : ARALIK)) { cizSon = t; ciz(); } kancaBak(); if (az()) raf = 0; else if (bek) bekZ = setTimeout(() => { raf = requestAnimationFrame(kare); }, 250); else raf = requestAnimationFrame(kare);  
   };
    
    
@@ -134,7 +136,7 @@ export function saha2bAc(cv, c, o) {
     gec() { if (seg && seg.bitince) seg.t0 = Math.min(seg.t0, zs - seg.dur); },
     hiz(x) { carpan = x; },
     durum: () => ({ hazir: !!iz && !aliniyor && !M.sahaIzBayat(), isci: !!isci, karisim: !!(seg?.once && seg.blend && zs - seg.t0 < seg.blend), yr: seg?.yr ?? null, sn: seg?.sn ?? null, pencere: seg ? [seg.a, seg.b] : null, akti: seg ? kis((zs - seg.t0) / seg.dur, 0, 9) : null, zs, oyuncu: cizim?.oyn?.length ?? 0, top: cizim?.top ?? null, sahip: cizim?.sahipId ?? null, ekran: o.cizer.ekran(), cizer: o.cizer.durum() }),
-    bit() { bitti = true; cancelAnimationFrame(raf); if (seg && seg.bitince) { const f = seg.bitince; seg.bitince = null; f(false); } },
+    bit() { bitti = true; cancelAnimationFrame(raf); clearTimeout(bekZ); if (seg && seg.bitince) { const f = seg.bitince; seg.bitince = null; f(false); } },
   };
   AKTIF = api; izAl(); raf = requestAnimationFrame(kare); return api;
 }

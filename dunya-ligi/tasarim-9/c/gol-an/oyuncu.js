@@ -1,11 +1,11 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=17805863106944';
-import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=17805863106944';
-import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=17805863106944';
-import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=17805863106944';
-export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=17805863106944';
-export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=17805863106944';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=7042011077791';
+import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=7042011077791';
+import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=7042011077791';
+import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=7042011077791';
+export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=7042011077791';
+export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=7042011077791';
 export { KITLER, cesitle };
 const YOL = new URL('../../../tasarim-12-mac/varlik/oyuncu/', import.meta.url).href, YAZI = new URL('../../../tasarim-12-mac/yazi/', import.meta.url).href;
 export const AYAR = { pc: { govde: 1024, kafa: 768, sac: 512, yakin: 150, orta: 42, detay: 1, leke: .62 }, tel: { govde: 512, kafa: 384, sac: 256, yakin: 230, orta: 46, detay: 0, leke: .62 } };    

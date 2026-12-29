@@ -1,13 +1,13 @@
 
 
-import * as M from '../motor.js?v=17805863106944';
-import { YAYIN } from '../yayin.js?v=17805863106944';
-import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=17805863106944';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=17805863106944';
-import { cizerAc } from './saha-ciz.js?v=17805863106944';
-import { golAnBit, golAnKur, golAnOynat, golAnSira, uyar, uyarKurtaris } from './gol-an.js?v=17805863106944';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=17805863106944';
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=17805863106944';
+import * as M from '../motor.js?v=7042011077791';
+import { YAYIN } from '../yayin.js?v=7042011077791';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=7042011077791';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=7042011077791';
+import { cizerAc } from './saha-ciz.js?v=7042011077791';
+import { golAnBit, golAnKur, golAnOynat, golAnSira, uyar, uyarKurtaris } from './gol-an.js?v=7042011077791';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=7042011077791';
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=7042011077791';
 
 const C = window.C;
 const K = M.K;
@@ -54,7 +54,7 @@ async function macOnu() {
   ustBaslik('Maç önü', s.hAd);
   const tb = v.tablo.liste.find((t) => t.id === biz.id), tr = v.tablo.liste.find((t) => t.id === s.rakipId);
   const kit = macKiti(s.ev, s.dep), bizS = s.ev === biz.id ? 0 : 1, rakS = 1 - bizS;
-  const fUrl = (ki, si, kl) => formaUrl(ki, { kt: kl ? kit.kl[si] : kit[si], w: 280 });
+  const fUrl = (ki, si, kl) => C.gecForma(ki, { kt: kl ? kit.kl[si] : kit[si], w: 280 });
   const bek = M.beklenen(s.ev, s.dep), [bG, rG] = bizS === 0 ? [bek.lev, bek.ldep] : [bek.ldep, bek.lev];
   const ilk11 = biz.ilk11.map((y) => ({ y, p: v.kadro.liste.find((p) => p.id === y.oyuncuId) })).filter((x) => x.p);
   const ilkSet = new Set(ilk11.map((x) => x.p.id));
@@ -75,13 +75,13 @@ async function macOnu() {
     ...ilk11.map((x) => ({ p: x.p, m: x.y.mevkiYuvasi, x: x.y.yer[0], y: x.y.yer[1], biz: 1, sol: bizS === 0, guc: x.p.reytingYuvada, kotu: x.p.reytingYuvada < x.p.reytingAnlik, kond: x.p.kondHam, no: x.p.numara, f: x.y.mevkiYuvasi === 'KL' ? bizKaleci : bizForma })),
     ...rakipXI.map((x) => ({ p: x.p, m: x.slot, x: x.x, y: x.y, biz: 0, sol: bizS === 1, guc: Math.round(M.anlikHam(x.p) * x.k), kotu: false, kond: null, no: '', f: fUrl(s.rakipId, rakS, x.slot === 'KL') }))], [biz.dizilis, (rakipXI[0] || {}).diz]);
   const sakatSay = yedekler.filter((p) => p.sakat > 0).length;
-  const bizR = C.okunurRenk(biz.renkler[0], 4.5), rakR = C.okunurRenk(K[s.rakipId].renk[0], 4.5);
+  const renk2 = bizS === 0 ? C.ikiRenk(biz.renkler, K[s.rakipId].renk) : C.ikiRenk(K[s.rakipId].renk, biz.renkler), bizR = renk2[bizS], rakR = renk2[1 - bizS];  
   const sure = M.macSure();
    
   const yan = (b, r) => (bizS === 0 ? [b, r] : [r, b]);
   const [T1, T2] = yan({ id: biz.id, ad: biz.ad, kisa: biz.kisa, diz: biz.dizilis, guc: biz.ilk11GucYazi, g: biz.ilk11Guc, bek: bG, renk: bizR, t: tb, f: fUrl(biz.id, bizS), y: 'biz' }, { id: s.rakipId, ad: s.rakip, kisa: s.rakipKisa, diz: (rakipXI[0] || {}).diz || '', on: 'muhtemel ', guc: tr1(s.rakipIlk11Guc), g: s.rakipIlk11Guc, bek: rG, renk: rakR, t: tr, f: fUrl(s.rakipId, rakS), y: 'rak' });
    
-  const formaKart = (t, ic) => `<button type="button" class="forma-kart" data-yan="${t.y}" aria-pressed="${t.y === 'biz'}" aria-label="${C.kacis(t.ad)}, ${ic ? 'iç saha' : 'deplasman'}, güç ${t.guc}, ilk 11’i göster"><img src="${t.f}" alt=""><span class="forma-yazi"><b>${C.kacis(t.ad)}</b><span class="e13"><span class="onu-ic">${ic ? 'iç saha' : 'deplasman'}</span><span class="onu-guc">güç ${t.guc}</span></span></span><span class="onu-sec">${t.y === 'biz' ? 'Bizim 11' : 'Rakip 11'}</span></button>`;
+  const formaKart = (t, ic) => `<button type="button" class="forma-kart" data-yan="${t.y}" aria-pressed="${t.y === 'biz'}" aria-label="${C.kacis(t.ad)}, ${ic ? 'iç saha' : 'deplasman'}, güç ${t.guc}, ilk 11’i göster"><img src="${t.f}" alt=""><span class="forma-yazi" style="--uz:${Math.max(...String(t.ad).split(/[\s-]+/).map((s) => s.length))}"><b>${C.kacis(t.ad)}</b><span class="e13"><span class="onu-ic">${ic ? 'iç saha' : 'deplasman'}</span><span class="onu-guc">güç ${t.guc}</span></span></span><span class="onu-sec">${t.y === 'biz' ? 'Bizim 11' : 'Rakip 11'}</span></button>`;
   k.innerHTML = `
     <section class="sahne sahne-onu" data-foto>
       <picture><source media="(min-aspect-ratio: 5/4)" srcset="c/stad/gece-dolu-genis.webp"><img class="sahne-foto" src="c/stad/gece-dolu-genis-dik.webp" alt="" fetchpriority="high"></picture>
@@ -389,7 +389,7 @@ const kolHtml = (k, ad, simge, n) => `<button class="kontrol" type="button" data
 function tepsiYaz() {
   const c = M.S.canli, el = document.getElementById('c-tepsi-ic'); if (!c || !el) return;
   const ist = istatGor(c), g = gorunur(c), ol = c.ol.filter((o) => g(o) && ONEMLI.has(o.tip) && o.tip !== 'bitis').reverse();
-  const evR = C.okunurRenk(K[c.ev].renk[0], 4.5), depR = C.okunurRenk(K[c.dep].renk[0], 4.5);
+  const [evR, depR] = C.ikiRenk(K[c.ev].renk, K[c.dep].renk);
   const satir = (ad, e, d, kk = 0) => `<div class="kars-satir"><b class="kars-d">${C.fmt(e, kk)}</b><span class="kars-ad">${ad}</span><b class="kars-d sag">${C.fmt(d, kk)}</b>${cubuk(e, d, evR, depR)}</div>`;
   const topT = ist.top[0] + ist.top[1];
   el.innerHTML = `<div class="kars-bas"><span class="kars-takim"><img src="${C.arma(c.ev)}" alt=""><b>${C.kacis(kisa(c.ev))}</b></span><span class="etiket">${dkYaz(c, Math.max(0, c.t))}</span><span class="kars-takim sag"><b>${C.kacis(kisa(c.dep))}</b><img src="${C.arma(c.dep)}" alt=""></span></div>
@@ -403,7 +403,7 @@ function yaz() {
   document.getElementById('dk-yazi').textContent = c.t < 0 ? 'başlıyor' : dkYaz(c, c.t);
    
   const su = document.getElementById('k-sure'), zo = document.getElementById('z-olay'); if (su) { su.style.width = `${(Math.max(0, Math.min(1, (c.t + 1) / n)) * 100).toFixed(1)}%`; su.nextElementSibling.style.left = `${(c.b1 / n * 100).toFixed(1)}%`; }
-  if (zo) { const L = c.ol.filter((o) => (o.tip === 'gol' || o.tip === 'kirmizi') && g(o)), an = L.length + '|' + (L.length ? L[L.length - 1].t : ''); if (zo.dataset.an !== an) { zo.dataset.an = an; zo.innerHTML = L.map((o) => `<i class="z-${o.tip}" style="left:${((o.t + .5) / n * 100).toFixed(1)}%${o.tip === 'gol' ? `;background:${C.renkCss(C.okunurRenk(K[o.s ? c.dep : c.ev].renk[0], 4.5))}` : ''}"></i>`).join(''); } }
+  if (zo) { const L = c.ol.filter((o) => (o.tip === 'gol' || o.tip === 'kirmizi') && g(o)), an = L.length + '|' + (L.length ? L[L.length - 1].t : ''); if (zo.dataset.an !== an) { zo.dataset.an = an; zo.innerHTML = L.map((o) => `<i class="z-${o.tip}" style="left:${((o.t + .5) / n * 100).toFixed(1)}%${o.tip === 'gol' ? `;background:${C.renkCss(C.ikiRenk(K[c.ev].renk, K[c.dep].renk)[o.s ? 1 : 0])}` : ''}"></i>`).join(''); } }
   const tp = document.getElementById('c-tepsi'); if (tp && (tp.classList.contains('acik') || tp.classList.contains('yanda'))) tepsiYaz();
 }
 const kararYaz = () => { const d = mdDurum(); kolYaz(d); yardimciYaz(d); };
@@ -412,7 +412,7 @@ const kararYaz = () => { const d = mdDurum(); kolYaz(d); yardimciYaz(d); };
 function tribunYaz(ek = 0) { const c = M.S.canli; if (!sesAcik() || !c || !ekranda() || document.hidden) return; tribun(Math.min(.95, .26 + Math.abs(c.mom[Math.max(0, c.t)] || 0) * .3 + ek)); }
 
  
-const takimNokta = (c, s) => `<i class="akis-n" style="background:${C.okunurRenk(K[s ? c.dep : c.ev].renk[0], 3)}"></i>`;
+const takimNokta = (c, s) => `<i class="akis-n" style="background:${C.renkCss(C.ikiRenk(K[c.ev].renk, K[c.dep].renk)[s ? 1 : 0])}"></i>`;
 let akisZ = 0, akisT = -9;
 function akisYaz(c, o, tut = 2200) {
   const el = document.getElementById('akis'); if (!el) return; akisZ = performance.now() + tut; akisT = c.t; el.classList.remove('eski');
@@ -423,7 +423,7 @@ let bantZ = 0, bantB = 0;
 const KART_S = { sari: '<i class="kart-i"></i>', kirmizi: '<i class="kart-i k"></i>', sakat: '<i class="arti-i"></i>', degisik: '<i class="gir-i"></i>' };
 function bantYaz(c, o, { tur, ad, alt = '', p = null, simge = '', sinif = '', ms = 2600, kim = o.s }) {  
   const el = document.getElementById('an-bant'); if (!el) return; const s = kim, ki = s === undefined ? null : s ? c.dep : c.ev;
-  el.style.setProperty('--takim', ki === null ? 'var(--vurgu)' : C.renkCss(C.okunurRenk(K[ki].renk[0], 4.5)));
+  el.style.setProperty('--takim', ki === null ? 'var(--vurgu)' : C.renkCss(C.ikiRenk(K[c.ev].renk, K[c.dep].renk)[s ? 1 : 0]));
   const yz_ = p ? C.yuz(p, 'yuz-k') : '', arma = ki === null ? '' : `<img src="${C.arma(ki)}" alt="">`;
   el.innerHTML = `<span class="an-sol">${yz_ || (ki === null ? `<span class="an-duduk">${C.simge.duduk}</span>` : arma)}</span><span class="an-orta"><span class="an-tur">${simge}${yz_ && arma ? arma : ''}${C.kacis(tur)}</span><span class="an-satir"><b>${C.kacis(ad)}</b>${alt ? ` <span>${C.kacis(alt)}</span>` : ''}</span></span><b class="an-dk">${o.t >= 0 ? dkYaz(c, o.t) : ''}</b>`;
   el.className = `an-bant ${sinif}`; void el.offsetWidth; el.classList.add('acik'); bantB = performance.now() + ms; clearTimeout(bantZ); bantZ = setTimeout(bantKapat, ms);
@@ -558,7 +558,7 @@ function ligGolu(g, c) {
 function golAfisi(g, c) {
   const el = document.getElementById('gol-ekran'); if (!el) return;
   const ti = g.s, takim = ti ? c.dep : c.ev, ng = ligGolu(g, c);
-  el.style.setProperty('--takim', C.renkCss(C.okunurRenk(K[takim].renk[0], 4.5)));
+  el.style.setProperty('--takim', C.renkCss(C.ikiRenk(K[c.ev].renk, K[c.dep].renk)[ti ? 1 : 0]));
   el.innerHTML = `<div class="gol-bant">
       <p class="gol-kelime">Gol</p>
       <div class="gol-ikili">${C.yuz(g.id && M.OYUNCU.get(g.id), 'yuz-gol')}<img class="gol-forma" src="${golForma(g, c)}" alt=""></div>
@@ -743,10 +743,10 @@ async function macSonu() {
     : (sm.olaylar || []).filter((o) => ANLAR.has(o.tip)).map((o) => ({ dk: String(o.lab).replace(/'/g, '’'), takim: o.s ? dep : ev, ad: o.ad, alt: ozel(o) || [say(o), o.pen ? 'penaltı' : ''].filter(Boolean).join(' · '), sk: '', kart: o.tip === 'kirmizi' }));
    
   const yb = c && c.puan && c.puan.length ? c.puan.slice().sort((a, b) => b.v - a.v)[0] : null, yp = yb ? M.OYUNCU.get(yb.id) || { id: yb.id, ad: yb.ad || '', ki: yb.ki } : null;
-  const yildiz = yp && yp.ad ? `<section class="bolum mo-yildiz" aria-label="Maçın adamı"><div class="satir">${C.yuz(yp, 'yuz-b') || `<img class="t-arma" src="${C.arma(yb.ki ?? yp.ki)}" alt="">`}<span class="satir-orta"><span class="etiket">Maçın adamı</span><span class="satir-ad">${C.kacis(yp.ad)}</span><span class="satir-alt e13">${[C.kacis(K[yb.ki ?? yp.ki].ad), yb.gol ? `${yb.gol} gol` : '', yb.asist ? `${yb.asist} asist` : ''].filter(Boolean).join(' · ')}</span></span><span class="mo-puan"><b>${tr1(yb.v)}</b><small class="e13 ince">maç puanı</small></span></div></section>` : '';
+  const yildiz = yp && yp.ad ? `<section class="bolum mo-yildiz" aria-label="Maçın oyuncusu"><div class="satir">${C.yuz(yp, 'yuz-b') || `<img class="t-arma" src="${C.arma(yb.ki ?? yp.ki)}" alt="">`}<span class="satir-orta"><span class="etiket">Maçın oyuncusu</span><span class="satir-ad">${C.kacis(yp.ad)}</span><span class="satir-alt e13">${[C.kacis(K[yb.ki ?? yp.ki].ad), yb.gol ? `${yb.gol} gol` : '', yb.asist ? `${yb.asist} asist` : ''].filter(Boolean).join(' · ')}</span></span><span class="mo-puan"><b>${tr1(yb.v)}</b><small class="e13 ince">maç puanı</small></span></div></section>` : '';
   let istHtml = '';
   if (c) {
-    const ist = M.istatAn(c, c.dak.length - 1), evR = C.okunurRenk(K[ev].renk[0], 4.5), depR = C.okunurRenk(K[dep].renk[0], 4.5), topT = ist.top[0] + ist.top[1];
+    const ist = M.istatAn(c, c.dak.length - 1), [evR, depR] = C.ikiRenk(K[ev].renk, K[dep].renk), topT = ist.top[0] + ist.top[1];
     const satirlar = [topT > 0 ? ['Topla oynama %', Math.round(ist.top[0] / topT * 100), 100 - Math.round(ist.top[0] / topT * 100), 0] : null, ['Şut', ist.sut[0], ist.sut[1], 0], ['İsabetli şut', ist.isabet[0], ist.isabet[1], 0], ['Beklenen gol', ist.xg[0], ist.xg[1], 2], ['Korner', ist.korner[0], ist.korner[1], 0], ['Faul', ist.faul[0], ist.faul[1], 0], ['Sarı kart', ist.sari[0], ist.sari[1], 0], ['Kırmızı kart', ist.kirmizi[0], ist.kirmizi[1], 0]].filter(Boolean);
     istHtml = `<section class="bolum mo-ist" aria-label="İstatistik">
       <div class="kars-bas"><span class="kars-takim"><img src="${C.arma(ev)}" alt=""><b>${C.kacis(kisa(ev))}</b></span><span class="etiket">İstatistik</span><span class="kars-takim sag"><b>${C.kacis(kisa(dep))}</b><img src="${C.arma(dep)}" alt=""></span></div>

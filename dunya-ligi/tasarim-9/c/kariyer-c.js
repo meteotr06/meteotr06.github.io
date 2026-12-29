@@ -1,12 +1,12 @@
 
 
-import * as I from '../kariyer-islem.js?v=17805863106944';
-import { UYARI_METNI } from '../../js/kayit-oku.js?v=17805863106944';
-import { DISK, YAYIN } from '../yayin.js?v=17805863106944';
-import { kur as takimKur } from './takim-kur.js?v=17805863106944';
-import { kur as ayarKur } from './ayarlar.js?v=17805863106944';
-import { kur as ilkGunKur } from './ilk-gun.js?v=17805863106944';
-import { kur as macSonuKur } from './mac-sonu.js?v=17805863106944';
+import * as I from '../kariyer-islem.js?v=7042011077791';
+import { UYARI_METNI } from '../../js/kayit-oku.js?v=7042011077791';
+import { DISK, YAYIN } from '../yayin.js?v=7042011077791';
+import { kur as takimKur } from './takim-kur.js?v=7042011077791';
+import { kur as ayarKur } from './ayarlar.js?v=7042011077791';
+import { kur as ilkGunKur } from './ilk-gun.js?v=7042011077791';
+import { kur as macSonuKur } from './mac-sonu.js?v=7042011077791';
 export function kur(M, C) {
   let kutu = null, onceki = null; const k = C.kacis;
   const kapat = () => { const e = kutu; kutu = null; if (e) { e.classList.remove('acik'); setTimeout(() => e.remove(), 260); } };
@@ -55,7 +55,8 @@ export function kur(M, C) {
     y.textContent = `Yeni kariyer · ${M.K.length} takım · ${M.HAFTA_SAYI} hafta`; a.classList.add('secim'); a.querySelector('#c-yeniden').hidden = true;
     const guc = M.guc(M.bizXI(), M.anlikHam).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), bag = (kod, ad) => `<button class="c-acilis-bag" type="button" data-ka="${kod}">${ad}</button>`;
     const ana = (kod, ad, alt) => `<button class="ana" type="button" data-ka="${kod}"${kod === 'hazir' ? ' id="c-hazir"' : ''}><span class="ana-yazi"><span class="ana-ad">${ad}</span><span class="ana-alt">${alt}</span></span><span class="ana-ok">${C.simge.ileri}</span></button>`;
-    a.querySelector('.c-acilis-ic').insertAdjacentHTML('beforeend', `<div class="c-acilis-arma" role="img" aria-label="Ligdeki rakipler">${M.K.map((x, i) => (i === M.S.biz ? '' : `<img src="${C.armaUrl(i)}" alt="">`)).join('')}</div><div class="c-acilis-sec"></div>`);
+    a.querySelector('.c-acilis-ic').insertAdjacentHTML('beforeend', `<div class="c-acilis-arma" role="img" aria-label="Ligdeki rakipler">${M.K.map((x, i) => (i === M.S.biz ? '' : `<img data-arma="${i}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">`)).join('')}</div><div class="c-acilis-sec"></div>`);
+    (async () => { for (const e of a.querySelectorAll('.c-acilis-arma img[data-arma]')) { const i = +e.dataset.arma; if (C.armaHazirla) await C.armaHazirla(i); e.src = C.armaUrl(i); } })().catch((h) => console.warn(h));
     const kutucuk = a.querySelector('.c-acilis-sec'); let disk = null, eski = null;
     const yaz = () => { kutucuk.innerHTML = (disk ? ana('disk', 'Kariyerime devam et', kim(disk.d)) : ana('hazir', 'Hazır takımla başla', `${k(biz.ad)} · ilk 11 gücü ${guc}`)) + (kilit ? '' : bag('kur', 'Takımını kendin kur')) + (disk ? bag('hazir', 'Hazır takımla yeni kariyer') : '') + (eski && !disk ? bag('onceki', 'Önceki kariyere dön') : '') + `<button class="c-acilis-bag" type="button" data-kariyer>${eski && disk ? 'Öbür kariyerlerim' : 'Kayıtlı kariyer aç'}</button>`; if (YAYIN && window.OyunYukle && !window.OyunYukle.kurulu()) { const b = document.createElement('button'); b.className = 'c-acilis-bag'; b.type = 'button'; b.textContent = 'Oyunu yükle'; kutucuk.append(b); window.OyunYukle.dugme(b); } };
     yaz();

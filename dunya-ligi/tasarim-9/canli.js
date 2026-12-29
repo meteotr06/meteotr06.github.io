@@ -1,6 +1,6 @@
 
 
-import { az } from './ekran.js?v=17805863106944';
+import { az } from './ekran.js?v=7042011077791';
 
 const VARLIK = 'img.arma, img.forma, .gl-p img, .kb img, .oy img, img.uzak, .foto img, img.foto, .ks-yz';
 const sur = new WeakMap();

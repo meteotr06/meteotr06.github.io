@@ -65,6 +65,11 @@
     for (let i = 0; i < 60 && C.kontrast(rgb, ZEMIN) < hedef; i++) { l = Math.min(0.92, l + 0.012); rgb = hslRgb([h, s, l]); }
     return rgb;
   };
+   
+  C.ikiRenk = (r1, r2) => {
+    const o = (h) => C.okunurRenk(h, 4.5), uz = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), A = o(r1[0]), B = [r2[0], r2[1], "#D5DEE6", "#F2B84B"].filter(Boolean).map(o);
+    return [A, B.find((x) => uz(A, x) >= 110) || B[0]];
+  };
   C.renkCss = (rgb, a) => (a === undefined ? `rgb(${rgb.join(",")})` : `rgba(${rgb.join(",")},${a})`);
   C.vurguKur = (hex) => {
     const rgb = C.okunurRenk(hex);
@@ -257,6 +262,9 @@
     alan.innerHTML = `<button class="ana" type="button" data-ana><span class="ana-yazi"><span class="ana-ad">${C.kacis(ad)}</span>${alt ? `<span class="ana-alt">${C.kacis(alt)}</span>` : ""}</span><span class="ana-ok">${C.simge.ileri}</span></button>`;
     const b = alan.querySelector(".ana");
     b.addEventListener("click", (e) => tik(e, b));
+     
+    const olc = () => { const r = b.getBoundingClientRect(), h = document.documentElement.style; if (b.isConnected && r.width > innerWidth * .8) h.setProperty("--ana-ust", `${Math.ceil(innerHeight - r.top + 2)}px`); else if (b.isConnected) h.removeProperty("--ana-ust"); };
+    olc(); if (C.anaGoz) C.anaGoz.disconnect(); if (window.ResizeObserver) { C.anaGoz = new ResizeObserver(olc); C.anaGoz.observe(b); C.anaGoz.observe(document.documentElement); }
     return b;
   };
 
@@ -308,7 +316,7 @@
       </div>` : s ? `
       <div class="esles-arma" aria-hidden="true"><img src="${C.arma(biz.id)}" alt=""><span class="esles-cizgi"></span><img src="${C.arma(s.rakipId)}" alt=""></div>
       <div class="sahne-alt-blok">
-        <p class="etiket acik sahne-ust"><span class="canli-nokta" aria-hidden="true"></span>${C.kacis(s.hAd)} · ${C.kacis(s.tarihGun)}${s.hava ? ` · <span class="hava">${C.kacis(s.hava)}</span>` : ''}</p>
+        <p class="etiket acik sahne-ust"><span class="canli-nokta" aria-hidden="true"></span><span class="hafta-gun">${C.kacis(s.hAd)} · ${C.kacis(s.tarihGun)}</span>${s.hava ? `<span class="hap-n" aria-hidden="true">·</span><span class="hava">${C.kacis(s.hava)}</span>` : ''}</p>
         <h1 class="sahne-baslik"><span class="sahne-yazi">${C.kacis(C.buyuk(s.gun))}</span><span class="sahne-ince">${C.kacis(s.rakip)} ${s.icSaha ? "sahana geliyor" : "seni bekliyor"}</span></h1>${C.onem(v) ? `<p class="sahne-onem">${C.onem(v)}</p>` : ""}
         <div class="geri-sayim" role="note">
           <span class="gs-simge" aria-hidden="true">${C.simge.saat}</span><span class="etiket gs-etiket">Maç</span><b class="gs-deger gs-yazi">sen başlatınca</b>
@@ -483,10 +491,11 @@
     C.vurguKur(v.biz.renkler[0]);
     C.ustKur("lig", v);
     const tablo = v.tablo.liste, biz = v.biz, oyn = tablo[0].O, haftaSay = (tablo.length - 1) * 2;
-    document.getElementById("lig-bas").innerHTML = `<div class="bolum-bas lig-bas-ic"><span class="etiket">${C.kacis(v._uretim.sezon)} · ${oyn}/${haftaSay} hafta · ${tablo.length} takım</span></div>${C.cevreYazi && C.cevreYazi(v) ? `<p class="lig-cevre">${C.kacis(C.cevreYazi(v))}</p>` : ""}
-      <div class="dilim lig-gorunum" role="group" aria-label="Tablo görünümü">
+     
+    const basla = C.ligBasladi(v), bi = tablo.findIndex((t) => t.id === biz.id), yk = tablo[bi - 1] || tablo[bi + 1], pf = Math.abs(yk.P - tablo[bi].P), kalan = haftaSay - tablo[bi].O;
+    document.getElementById("lig-bas").innerHTML = `<div class="lg-ozet"><button type="button" id="lg-ben" aria-label="${basla ? `${tablo[bi].sira}. sıradasın. ` : ""}Tabloda kendi satırına git"><b>${basla ? `${tablo[bi].sira}.` : "–"}</b><span>sıran</span></button>${basla ? `<button type="button" class="lg-yakin" data-takim="${yk.id}"><b>${pf ? `${pf} puan ${bi ? "geridesin" : "öndesin"}` : "Puanlar eşit"}</b><span>${yk.sira}. ${C.kacis(yk.ad)}</span></button>` : `<div class="lg-yakin"><b>Lig başlıyor</b><span>${tablo.length} takım</span></div>`}<div><b>${kalan > 0 ? `${kalan} maç` : "Bitti"}</b><span>${kalan > 0 ? "kaldı" : C.kacis(v._uretim.sezon)}</span></div></div>
+      <div class="lg-sec" role="group" aria-label="Lig görünümü">
         <button type="button" data-gor="puan" aria-pressed="true">Puan</button>
-        <button type="button" data-gor="form" aria-pressed="false">Form</button>
         <button type="button" data-gor="mac" aria-pressed="false">Maçlar</button>
         <button type="button" data-gor="iyi" aria-pressed="false">En iyiler</button></div>`;
      
@@ -496,25 +505,25 @@
       return `${haftaBar(`${hafta}. hafta`, 1, s.toplam)}<ol class="t-liste hafta-mac">${s.maclar.map((m) => `<li class="hm${m.ben ? " ben" : ""}"><span class="hm-ev">${C.kacis(m.evAd)}<img src="${C.arma(m.ev)}" alt=""></span><b class="hm-skor${m.skor ? "" : " yok"}">${m.skor ? `${m.skor[0]}–${m.skor[1]}` : "–"}</b><span class="hm-dep"><img src="${C.arma(m.dep)}" alt="">${C.kacis(m.depAd)}</span></li>`).join("")}</ol>${s.maclar.some((m) => m.skor) ? "" : `<p class="e13 ince hm-not">Bu hafta daha oynanmadı.</p>`}`; };
     const iyilerHtml = () => { const son = C.haftaMaclari(1).son; if (!son) return `<p class="ince hm-not">İlk hafta oynanınca haftanın en iyileri burada görünür.</p>`; hafta = Math.max(1, Math.min(son, hafta || son)); const G = C.haftaEnIyi(hafta), S = C.sezonEnIyi(10);
       const ek = (x) => [x.gol ? `${x.gol} gol` : "", x.asist ? `${x.asist} asist` : ""].filter(Boolean).join(" · ");
-      return `${haftaBar(`${hafta}. haftanın 11’i`, 1, son)}<div class="h11">${G.map((L) => `<div class="h11-hat">${L.map((x) => `<button type="button" data-oy="${x.id}" class="h11-k${x.ben ? " ben" : ""}"><span class="h11-f">${C.yuz(x.p) || `<img src="${C.formaUrl(x.ki, x.mevki === "KL" ? "kl" : undefined)}" alt="">`}<b>${x.puan}</b></span><span class="h11-ad">${C.kacis(C.soyad(x.ad))}</span><span class="e13 ince">${ek(x) || C.kacis(x.takim)}</span></button>`).join("")}</div>`).join("")}</div>
-        <div class="bolum-bas h11-bas"><span class="etiket">Sezonun en iyileri</span><span class="etiket">maç puanı ortalaması</span></div>
-        <ol class="t-liste en-iyi">${S.map((x, i) => `<li class="t-satir yuzlu${x.ben ? " ben" : ""}"><span class="sira sayi">${i + 1}</span>${C.yuz(x.p) || `<img class="t-arma" src="${C.formaUrl(x.ki, x.mevki === "KL" ? "kl" : undefined)}" alt="">`}<button type="button" class="t-ad" data-oy="${x.id}">${C.kacis(x.ad)}<span class="e13 ince iyi-alt">${C.kacis(x.takim)}${ek(x) ? " · " + ek(x) : ""}</span></button><img class="iyi-arma" src="${C.arma(x.ki)}" alt=""><span class="sut kalin">${x.puan}</span></li>`).join("")}</ol>`; };
+      return `<div class="iy-11">${haftaBar(`${hafta}. haftanın 11’i`, 1, son)}<div class="h11">${G.map((L) => `<div class="h11-hat">${L.map((x) => `<button type="button" data-oy="${x.id}" class="h11-k${x.ben ? " ben" : ""}"><span class="h11-f">${C.yuz(x.p) || `<img src="${C.formaUrl(x.ki, x.mevki === "KL" ? "kl" : undefined)}" alt="">`}<b>${x.puan}</b></span><span class="h11-ad">${C.kacis(C.soyad(x.ad))}</span><span class="e13 ince">${ek(x) || C.kacis(x.takim)}</span></button>`).join("")}</div>`).join("")}</div></div>
+        <div class="iy-sz"><div class="bolum-bas h11-bas"><span class="etiket">Sezonun en iyileri</span><span class="etiket">maç puanı ortalaması</span></div>
+        <ol class="t-liste en-iyi">${S.map((x, i) => `<li class="t-satir yuzlu${x.ben ? " ben" : ""}"><span class="sira sayi">${i + 1}</span>${C.yuz(x.p) || `<img class="t-arma" src="${C.formaUrl(x.ki, x.mevki === "KL" ? "kl" : undefined)}" alt="">`}<button type="button" class="t-ad" data-oy="${x.id}">${C.kacis(x.ad)}<span class="e13 ince iyi-alt">${C.kacis(x.takim)}${ek(x) ? " · " + ek(x) : ""}</span></button><img class="iyi-arma" src="${C.arma(x.ki)}" alt=""><span class="sut kalin">${x.puan}</span></li>`).join("")}</ol></div>`; };
      
     const acKur = (kok) => { kok.querySelectorAll("[data-takim]").forEach((b) => b.addEventListener("click", () => C.takimAc && C.takimAc(+b.dataset.takim))); kok.querySelectorAll("[data-oy]").forEach((b) => b.addEventListener("click", () => C.oyuncuAc && C.oyuncuAc(b.dataset.oy))); };
-    const bizI = tablo.findIndex((t) => t.id === biz.id);
+    const ad3 = { G: "galibiyet", B: "beraberlik", M: "mağlubiyet" }, nok = (L) => L.map((r) => `<i class="nok ${r}" title="${ad3[r]}"></i>`).join("");
     const ciz = (gor) => {
+      document.getElementById("c-ana").dataset.lg = gor;
       if (gor === "mac" || gor === "iyi") { const k = document.getElementById("tablo"); k.innerHTML = gor === "mac" ? maclarHtml() : iyilerHtml(); acKur(k); k.querySelectorAll("[data-hf]").forEach((b) => b.addEventListener("click", () => { const y = b.dataset.hf; hafta += Number(y); ciz(gor); const q = k.querySelector(`[data-hf="${y}"]`); if (q && !q.disabled) q.focus({ preventScroll: true }); })); return; }
-      const genis = gor === "puan";  
+      const genis = true;  
       const son0 = C.haftaMaclari(1), sirH = son0.son + 1, SR = new Map(); if (sirH <= son0.toplam) C.haftaMaclari(sirH).maclar.forEach((m) => { SR.set(m.ev, [m.dep, m.depAd, "iç saha"]); SR.set(m.dep, [m.ev, m.evAd, "dış saha"]); });
-      const bas = gor === "puan" ? `<span class="sut pc">O</span><span class="sut pc">G</span><span class="sut pc">B</span><span class="sut pc">M</span><span class="sut pc">A</span><span class="sut pc">Y</span><span class="sut">AV</span><span class="sut">P</span><span class="sut pc g-form">Son maçlar</span><span class="sut pc g-rakip">${SR.size ? "Sıradaki" : ""}</span>` : `<span class="sut-form">Son ${Math.max(...tablo.map((t) => t.form.length))}</span>`;
+      const bas = `<span class="sut pc">O</span><span class="sut pc">G</span><span class="sut pc">B</span><span class="sut pc">M</span><span class="sut pc">A</span><span class="sut pc">Y</span><span class="sut g-av">AV</span><span class="sut g-p">P</span><span class="sut g-form">Son maçlar</span><span class="sut pc g-rakip">${SR.size ? "Sıradaki" : ""}</span>`;
       document.getElementById("tablo").innerHTML = `<div class="t-bas e13${genis ? " genis" : ""}" aria-hidden="true"><span class="sira">#</span><span class="t-ad">Takım</span>${bas}</div>
         <ol class="t-liste">${tablo.map((t, ti) => {
           const ben = t.id === biz.id;
-          const sag = gor === "puan" ? `<span class="sut pc">${t.O}</span><span class="sut pc">${t.G}</span><span class="sut pc">${t.B}</span><span class="sut pc">${t.M}</span><span class="sut pc">${t.AG}</span><span class="sut pc">${t.YG}</span><span class="sut">${t.AV > 0 ? "+" : ""}${C.fmt(t.AV, 0)}</span><span class="sut kalin">${t.P}</span><span class="sut pc g-form">${t.form.map((r) => `<i class="nok ${r}" title="${r === "G" ? "galibiyet" : r === "B" ? "beraberlik" : "mağlubiyet"}"></i>`).join("")}</span><span class="sut pc g-rakip">${SR.has(t.id) ? `<img src="${C.arma(SR.get(t.id)[0])}" alt="${C.kacis(SR.get(t.id)[1])}" title="${C.kacis(SR.get(t.id)[1])} · ${SR.get(t.id)[2]}">` : ""}</span>`
-            : `<span class="sut-form form">${t.form.map((r) => `<span class="cip ${r}" title="${r === "G" ? "galibiyet" : r === "B" ? "beraberlik" : "mağlubiyet"}">${r}</span>`).join("")}</span>`;
-          return `<li class="t-satir${genis ? " genis" : ""}${ben ? " ben" : Math.abs(ti - bizI) <= 2 ? " cevre" : ""}${v.siradaki && t.id === v.siradaki.rakipId ? " rakip" : ""}">
-            <span class="sira sayi">${C.ligBasladi(v) ? t.sira : "–"}</span><img class="t-arma" src="${C.arma(t.id)}" alt=""><button type="button" class="t-ad" data-takim="${t.id}" aria-label="${C.kacis(t.ad)}, ${C.ligBasladi(v) ? `${t.sira}. sırada, ` : ""}${t.P} puan. Takım sayfasını aç">${C.kacis(t.ad)}${ben ? ` <span class="e13 vurgu-yazi">sen</span>` : ""}</button>${sag}</li>`;
-        }).join("")}</ol><p class="e13 ince t-aciklama">${gor === "puan" ? '<span class="pc">O oynadığı maç · G galibiyet · B beraberlik · M mağlubiyet · A attığı gol · Y yediği gol · </span>AV averaj (attığı eksi yediği) · P puan' : "G galibiyet · B beraberlik · M mağlubiyet"}</p>`;
+          const sag = `<span class="sut pc">${t.O}</span><span class="sut pc">${t.G}</span><span class="sut pc">${t.B}</span><span class="sut pc">${t.M}</span><span class="sut pc">${t.AG}</span><span class="sut pc">${t.YG}</span><span class="sut g-av">${t.AV > 0 ? "+" : ""}${C.fmt(t.AV, 0)}</span><span class="sut kalin g-p">${t.P}</span><span class="sut g-form">${nok(t.form)}</span><span class="sut pc g-rakip">${SR.has(t.id) ? `<img src="${C.arma(SR.get(t.id)[0])}" alt="${C.kacis(SR.get(t.id)[1])}" title="${C.kacis(SR.get(t.id)[1])} · ${SR.get(t.id)[2]}">` : ""}</span>`;
+          return `<li class="t-satir${genis ? " genis" : ""}${ben ? " ben" : Math.abs(ti - bi) <= 2 ? " cevre" : ""}${v.siradaki && t.id === v.siradaki.rakipId ? " rakip" : ""}">
+            <span class="sira sayi">${C.ligBasladi(v) ? t.sira : "–"}</span><img class="t-arma" src="${C.arma(t.id)}" alt=""><button type="button" class="t-ad" data-takim="${t.id}" aria-label="${C.kacis(t.ad)}, ${C.ligBasladi(v) ? `${t.sira}. sırada, ` : ""}${t.P} puan${t.form.length ? `, son maçları ${t.form.map((r) => ad3[r]).join(", ")}` : ""}. Takım sayfasını aç">${C.kacis(t.ad)}${ben ? ` <span class="e13 vurgu-yazi">sen</span>` : ""}</button>${sag}</li>`;
+        }).join("")}</ol><p class="e13 ince t-aciklama"><span class="pc">O oynadığı maç · G galibiyet · B beraberlik · M mağlubiyet · A attığı gol · Y yediği gol · </span>AV averaj (attığı eksi yediği) · P puan<span class="lg-nok-ac"><i class="nok G"></i> kazandı <i class="nok B"></i> berabere <i class="nok M"></i> kaybetti<span class="lg-yeni">En yeni maç sağdaki büyük işaret.</span></span></p>`;
       acKur(document.getElementById("tablo"));
     };
     ciz("puan");
@@ -523,16 +532,19 @@
       const t = document.getElementById("tablo"); t.classList.remove("degis"); void t.offsetWidth; t.classList.add("degis");
       ciz(b.dataset.gor);
     }));
+    acKur(document.getElementById("lig-bas"));
      
-    document.getElementById("fikstur").innerHTML = `<div class="bolum-bas"><span class="etiket">${v.fikstur.liste.length === 1 ? "Son maçın" : `Önündeki ${v.fikstur.liste.length} maç`}</span><span class="etiket">rakibin sırası · gücü</span></div>
+    document.getElementById("lg-ben").addEventListener("click", () => { const p = document.querySelector('[data-gor="puan"]'); if (p.getAttribute("aria-pressed") !== "true") p.click(); const y = document.querySelector("#tablo .t-satir.ben"); if (!y) return; y.style.position = "static";   y.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); y.style.position = ""; y.querySelector("button").focus({ preventScroll: true }); });
+     
+    document.getElementById("fikstur").innerHTML = `<div class="lg-on"><div class="bolum-bas"><span class="etiket">${!v.fikstur.liste.length ? "Lig bitti" : v.fikstur.liste.length === 1 ? "Son maçın" : `Önündeki ${v.fikstur.liste.length} maç`}</span></div>${v.fikstur.liste.length ? "" : `<p class="yardimci">Bu sezon ligde maçın kalmadı.</p>`}
       <div class="cizgili">${v.fikstur.liste.map((f, i) => `<button type="button" class="satir dokunur fik${i === 0 ? " ilk" : ""}" data-takim="${f.rakipId}">
         <img class="t-arma" src="${C.arma(f.rakipId)}" alt="">
-        <span class="satir-orta"><span class="satir-ad">${C.kacis(f.rakip)}</span><span class="satir-alt e13">${f.hafta}. hafta · ${C.kacis(f.gun)} · ${f.icSaha ? "iç saha" : "dış saha"}</span></span>
-        <span class="fik-sag"><b class="sayi-k">${C.ligBasladi(v) ? `${f.rakipSira}.` : "–"}</b><span class="e13 ince">${C.fmt(f.rakipGuc)}</span></span></button>`).join("")}</div>
+        <span class="satir-orta"><span class="satir-ad">${C.kacis(f.rakip)}</span><span class="satir-alt e13"><span class="pc-h">${f.hafta}. hafta · </span>${C.kacis(f.gun).replace(/ ([^ ]+)$/, "<span class=gun-ad> $1</span>")} · ${f.icSaha ? "iç saha" : "dış saha"}</span></span>
+        <span class="fik-sag"><b class="sayi-k">${C.ligBasladi(v) ? `${f.rakipSira}. sırada` : ""}</b><span class="e13 ince">güç ${C.fmt(f.rakipGuc)}</span></span></button>`).join("")}</div>
       ${(() => { const n = v.fikstur.liste.length, guclu = v.fikstur.liste.filter((f) => f.rakipGuc > biz.ilk11Guc).length;
-        return `<p class="yardimci e13 fik-not"><span class="etiket">Yardımcı</span><span>Senin ilk 11 gücün ${biz.ilk11GucYazi}. ${n === 1 ? `Sıradaki rakibin ${guclu ? "senden güçlü" : "senden güçlü değil"}` : !guclu ? `Önündeki ${n} rakibin hiçbiri senden güçlü değil` : `Önündeki ${n} rakibin ${guclu === n ? "hepsi" : `${guclu} tanesi`} senden güçlü`}.</span></p>`; })()}`;
+        return !n ? "" : `<p class="yardimci e13 fik-not"><span class="etiket">Yardımcı</span><span>Senin ilk 11 gücün ${biz.ilk11GucYazi}. ${n === 1 ? `Sıradaki rakibin ${guclu ? "senden güçlü" : "senden güçlü değil"}` : !guclu ? `Önündeki ${n} rakibin hiçbiri senden güçlü değil` : `Önündeki ${n} rakibin ${guclu === n ? "hepsi" : `${guclu} tanesi`} senden güçlü`}.</span></p>`; })()}</div>`;
      
-    if (C.sezonEnIyi && C.haftaMaclari(1).son) { const Y = C.sezonEnIyi(3); if (Y.length === 3) document.getElementById("fikstur").insertAdjacentHTML("beforeend", `<div class="bolum-bas vit-bas"><span class="etiket">Sezonun yıldızları</span><span class="etiket">maç puanı</span></div>${C.vitrin(Y.map((x) => ({ p: x.p, ki: x.ki, ust: { yazi: x.puan, dugme: true }, alt: C.kacis(x.takim) })))}`); }
+    document.getElementById("c-ana").classList.remove("yildizli"); if (C.sezonEnIyi && C.haftaMaclari(1).son) { const Y = C.sezonEnIyi(3); if (Y.length === 3) document.getElementById("c-ana").classList.add("yildizli"), document.getElementById("fikstur").insertAdjacentHTML("beforeend", `<div class="lg-yildiz"><div class="bolum-bas vit-bas"><span class="etiket">Sezonun yıldızları</span><span class="etiket">maç puanı</span></div>${C.vitrin(Y.map((x) => ({ p: x.p, ki: x.ki, ust: { yazi: x.puan, dugme: true }, alt: C.kacis(x.takim) })))}</div>`); }
     acKur(document.getElementById("fikstur"));
     C.anaGuncelle(v);
     C.hazir();

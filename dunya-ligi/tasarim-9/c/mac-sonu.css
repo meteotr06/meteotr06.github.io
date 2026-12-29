@@ -25,3 +25,21 @@
   body[data-hal="son"] #mac:not(:has(.mo-ist)):not(:has(.mo-gol)) > .ms-uc { grid-column: 1 / -1; }
   .ms-takim { flex-direction: row; justify-content: flex-end; gap: 16px; } .ms-takim.sag { flex-direction: row-reverse; } .ms-takim b { font-size: 20px; } .ms-takim img { width: 70px; height: 80px; } .ms-sayi { font-size: 84px; }
 }
+body[data-hal="son"] { --yb: 1; } html[data-yazi="2"] body[data-hal="son"] { --yb: 1.07; } html[data-yazi="3"] body[data-hal="son"] { --yb: 1.14; }
+.ms-atan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 92px; width: 100%; max-width: 720px; } .ms-atan ul { list-style: none; margin: 0; padding: 0; text-align: center; }
+.ms-atan li { padding: 2px 0; font: 600 calc(18px * var(--yb))/1.2 var(--bs); letter-spacing: .01em; overflow-wrap: anywhere; } .ms-atan b { font-weight: 700; } .ms-atan span { color: #C5CFD8; font-variant-numeric: tabular-nums; } .ms-atan .kart-k { display: inline-block; vertical-align: -2px; margin-right: 5px; }
+.ms-sec { display: none; } .kars-cubuk { height: 6px; } .kars-cubuk i { border-radius: 3px; }
+@media (min-width: 1000px) { .ms-atan ul { text-align: right; } .ms-atan ul + ul { text-align: left; } .ms-atan { gap: 0 180px; } .sahne-son { height: 330px; } }
+@media (max-width: 999px) {
+  .sahne-son { height: auto; min-height: 268px; display: flex; align-items: flex-end; } .sahne-son .ms-ic { position: relative; left: auto; right: auto; bottom: auto; width: 100%; padding: 34px var(--b4) 12px; gap: 6px; }
+  .ms-sec { display: grid; margin: 4px var(--b4) 2px; }
+  body[data-hal="son"] #mac { display: flex; flex-direction: column; } body[data-hal="son"] #mac > * { flex: none; } body[data-hal="son"] #mac > .bolum { padding-top: 6px; padding-bottom: 4px; }
+  body[data-hal="son"] #mac > .ms-ac { display: none; }
+  body[data-hal="son"] #mac:is([data-ms="ist"], [data-ms="puan"]) > :is(.ms-uc, .mo-yildiz, .mo-gol), body[data-hal="son"] #mac:not([data-ms="ist"]) > .mo-ist { display: none; }
+  body[data-hal="son"] #mac[data-ms="puan"] > .ms-puan[hidden], body[data-hal="son"] #mac[data-ms="puan"] > .ms-puan { display: block; } body[data-hal="son"] #mac:not([data-ms="puan"]) > .ms-puan { display: none; }
+  body[data-hal="son"] #mac > .mo-yildiz { order: 0; } body[data-hal="son"] #mac > :is(.sahne, .ms-sec) { order: -1; } body[data-hal="son"] #mac > .ms-uc { order: 1; } body[data-hal="son"] #mac > .mo-gol { order: 2; } body[data-hal="son"] #mac > :is(.mo-ist, .ms-puan) { order: 2; } body[data-hal="son"] #mac > .kunye { order: 3; } body[data-hal="son"] #mac > .alt-bosluk { order: 4; }
+  body[data-hal="son"] #mac :is(.etiket, .e13, small, .kars-ad, .kunye-ac) { font-size: calc(15px * var(--yb)); } body[data-hal="son"] #mac > .bolum .etiket { letter-spacing: 0; text-transform: none; font-weight: 600; color: var(--metin-2); } body[data-hal="son"] .kars-bas .etiket { visibility: hidden; } body[data-hal="son"] #mac .mo-iki small { font: 500 calc(16px * var(--yb))/1.25 var(--bs); letter-spacing: .01em; opacity: 1; color: var(--metin-2); }
+  body[data-hal="son"] .ust-sag { font-size: 15px; letter-spacing: 0; text-transform: none; }
+  body[data-hal="son"] #mac > .mo-yildiz .satir { min-height: 64px; } body[data-hal="son"] .mo-yildiz .satir-ad { font: 700 calc(20px * var(--yb))/1.2 var(--bs); } body[data-hal="son"] .mo-iki li b { font: 700 calc(18px * var(--yb))/1.2 var(--bs); } body[data-hal="son"] .mo-iki strong { font: 800 calc(21px * var(--yb))/1 var(--bs); }
+  body[data-hal="son"] .kars-d { font: 800 calc(20px * var(--yb))/1.1 var(--bs); } body[data-hal="son"] .kars-satir { min-height: 46px; }
+}

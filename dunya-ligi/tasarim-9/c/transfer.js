@@ -1,10 +1,10 @@
 
 
-import * as M from '../motor.js?v=17805863106944';
-import { formaUrl, klMi, numara } from '../gorsel.js?v=17805863106944';
-import { aramaAnahtari } from '../../js/arama.js?v=17805863106944';
-import * as DK from './dunya-c.js?v=17805863106944';
-import * as SA from '../../js/satilik.js?v=17805863106944';
+import * as M from '../motor.js?v=7042011077791';
+import { formaUrl, klMi, numara } from '../gorsel.js?v=7042011077791';
+import { aramaAnahtari } from '../../js/arama.js?v=7042011077791';
+import * as DK from './dunya-c.js?v=7042011077791';
+import * as SA from '../../js/satilik.js?v=7042011077791';
 
 const C = window.C, K = M.K, P = M.pazar, TAKIP = 'dl7-takip-v1';
 const para = (v) => C.paraSayi(v), y1 = (v) => Math.round(v * 10) / 10, y2 = (v) => Math.round(v * 100) / 100;
@@ -98,7 +98,7 @@ const kisaAd = (p) => { const a = p.ad.trim(), so = C.soyad(a); return a.length 
 function satirTel(x, ek, k) {
   const p = x.p, ben = ligde(p) && p.ki === M.S.biz, sol = simgeSol(p), kod = /tr-mevki/.test(sol), kl = k && !ligde(p) ? '' : `${k ? 'bu kariyerde ' : ''}${kulup(p)}`; let kt = '';
   if (!ben) { if (ek != null) kt = kYaz(ek); else if (kBellek.has(p.id)) kt = kYaz(kBellek.get(p.id)); else { kBekle.set(p.id, p); kDoldur(); kt = kYaz(null, p.id); } }
-  return `<button class="satir oyuncu dokunur tr-s tt-s" type="button" data-oy="${C.kacis(p.id)}">${sol}<span class="satir-orta"><span class="satir-ad">${C.kacis(kisaAd(p))}</span><span class="satir-alt">${kod ? '' : `${C.kacis(p.mevki)} · `}${kl ? (dar() ? `${yas(p)} · ${C.kacis(kl)}` : `${C.kacis(kl)}, ${yas(p)}`) : `${yas(p)} yaş`}${M.kurguMu && M.kurguMu(p) ? ' · kurgu' : ''}</span></span><span class="tt-bedel">${x.fiyat == null ? 'kadronda' : para(x.fiyat)}${kt}</span><b class="tt-guc">${guc(p)}</b></button>`;
+  return `<button class="satir oyuncu dokunur tr-s tt-s" type="button" data-oy="${C.kacis(p.id)}">${sol}<span class="satir-orta"><span class="satir-ad">${C.kacis(kisaAd(p))}</span><span class="satir-alt">${kod ? '' : `${C.kacis(p.mevki)} · `}${kl ? (dar() ? (document.documentElement.dataset.yazi === '3' ? `${yas(p)} yaş` : `${yas(p)} · ${C.kacis(kl)}`) : `${C.kacis(kl)}, ${yas(p)}`) : `${yas(p)} yaş`}${M.kurguMu && M.kurguMu(p) ? ' · kurgu' : ''}</span></span><span class="tt-bedel">${x.fiyat == null ? 'kadronda' : para(x.fiyat)}${kt}</span><b class="tt-guc">${guc(p)}</b></button>`;
 }
  
 function basTel(d, s) {
@@ -126,7 +126,7 @@ function suzPanel() {
 }
  
 const notSoz = () => { const d = P.donem(), s = P.sinir(), dolu = s.simdi >= s.toplam; if (M.S.asama === 'canli') return 'Maç sürüyor. Transfer maç bitince yapılır.'; if (sz.yDustu && !sz.yeter && sz.kaynak === 'dunya') return 'Kasan kimseye yetmiyor, herkesi görüyorsun.';
-  if (!d.acik) return sz.kaynak === 'lig' ? 'Ligden alım kapalı, beğendiğini takibe al.' : dolu ? 'Lig dışından alınır, yerine biri gider.' : 'Şimdi yalnız lig dışından alınır.'; return dolu ? 'Kadron dolu: gelenin yerine biri gider.' : ''; };
+  if (!d.acik) return sz.kaynak === 'lig' ? 'Ligden alım kapalı, beğendiğini takibe al.' : dolu ? 'Lig dışından alınır, yerine biri gider.' : 'Şimdi yalnız lig dışından alınır.'; const z = C.zayifHat && C.zayifHat(); if (z && sz.kaynak === 'lig' && onL && onL[0] && M.HAT[onL[0].p.mevki] === z.hat && !sz.hat && !sz.q.trim()) return `İlk öneri en zayıf yerine: ${z.ad}${dolu ? '. Kadron dolu, gelenin yerine biri gider' : ''}.`; return dolu ? 'Kadron dolu: gelenin yerine biri gider.' : ''; };
 const notYaz = () => { const e = document.getElementById('tr-oneri'); if (!e) return; const s = notSoz(); let p = e.querySelector('.tt-not'); if (!s) { if (p) p.remove(); return; } if (!p) { p = document.createElement('p'); p.className = 'tt-not'; e.prepend(p); } if (p.textContent !== s) p.textContent = s; };
 function oneriTel(el, d, bekle) {
   const goster = d.acik && sz.kaynak === 'lig' && !sz.hat && !sz.q.trim() && sz.sirala === 'guc'; let ic = '';
@@ -166,8 +166,9 @@ export function oneriBul() {
   }
   for (const x of L) x.k = katki(x.p, x.birak);
   L.sort((a, b) => a.zor - b.zor || b.k.f - a.k.f || a.talep - b.talep || (a.p.id < b.p.id ? -1 : 1));
+  const zy = C.zayifHat && C.zayifHat(); if (zy) { const i = L.findIndex((x) => x.k.f > 0 && M.HAT[x.p.mevki] === zy.hat); if (i > 0) L.unshift(L.splice(i, 1)[0]); }  
   const S = [], var_ = new Set(); for (const x of L) if (S.length < 3 && x.k.f > 0 && !var_.has(x.p.mevki)) { S.push(x); var_.add(x.p.mevki); }
-  return S.sort((a, b) => b.k.f - a.k.f || a.talep - b.talep);
+  const on = (x) => (zy && M.HAT[x.p.mevki] === zy.hat ? 1 : 0); return S.sort((a, b) => on(b) - on(a) || b.k.f - a.k.f || a.talep - b.talep);
 }
 function oneriYaz() {
   const el = document.getElementById('tr-oneri'); if (!el) return; const d = P.donem(); if (tel()) { oneriTel(el, d); return; }
@@ -176,8 +177,8 @@ function oneriYaz() {
     if (sz.kaynak !== 'lig') return; const Y = [], hat = new Set(); for (const x of P.liste({ kaynak: 'lig', sirala: 'guc' }, 1e9).satir) { const h = C.HAT[x.p.mevki]; if (h === C.HAT.KL || hat.has(h)) continue; hat.add(h); Y.push(x); if (Y.length === 3) break; }
     if (Y.length === 3) el.insertAdjacentHTML('beforeend', `<div class="bolum-bas vit-bas"><span class="etiket">Her hattın en güçlüsü</span><span class="etiket">güç · bedeli</span></div>${C.vitrin(Y.map((x) => ({ p: x.p, ki: x.p.ki, ust: { yazi: guc(x.p), dugme: true }, alt: para(x.fiyat) })))}`);
     return; }
-  const L = oneriBul();
-  el.innerHTML = `<div class="bolum-bas"><span class="etiket">Paranın yettiği en iyiler</span><span class="etiket">ilk 11’e katkısı · istenen</span></div>${L.length ? `<div class="cizgili">${L.map((x) => satir({ p: x.p, fiyat: Math.max(0, x.talep) }, fark(x.k.f))).join('')}</div>` : `<p class="yardimci"><span class="etiket">Yardımcı</span><span>Kasandaki ${para(P.kasa())} ile bugün alabileceğin, ilk 11’ini güçlendirecek oyuncu ligde yok.</span></p>`}`;
+  const L = oneriBul(), zy = C.zayifHat && C.zayifHat(), zi = zy && L[0] && M.HAT[L[0].p.mevki] === zy.hat ? `<p class="e13 ince">İlk öneri en zayıf yerine: ${zy.ad}.</p>` : '';
+  el.innerHTML = `<div class="bolum-bas"><span class="etiket">Paranın yettiği en iyiler</span><span class="etiket">ilk 11’e katkısı · istenen</span></div>${zi}${L.length ? `<div class="cizgili">${L.map((x) => satir({ p: x.p, fiyat: Math.max(0, x.talep) }, fark(x.k.f))).join('')}</div>` : `<p class="yardimci"><span class="etiket">Yardımcı</span><span>Kasandaki ${para(P.kasa())} ile bugün alabileceğin, ilk 11’ini güçlendirecek oyuncu ligde yok.</span></p>`}`;
 }
 
  

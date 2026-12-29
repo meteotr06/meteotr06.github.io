@@ -40,7 +40,15 @@ addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || !docum
 function flas(s, n) {
   if (!s || sade()) return; for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = 'cn-fl'; e.style.left = 4 + Math.random() * 92 + '%'; e.style.top = 14 + Math.random() * 26 + '%'; s.appendChild(e); const a = e.animate([{ opacity: 0, scale: .5 }, { opacity: 1, scale: 2.2, offset: .14 }, { opacity: .5, scale: 1.2, offset: .4 }, { opacity: 0, scale: .8 }], { duration: 460, delay: i * (n > 3 ? 45 : 300), fill: 'both' }); a.onfinish = a.oncancel = () => e.remove(); }
 }
-setInterval(() => { if (sayfa() === 'merkez' && scrollY < 200 && !sade()) flas(document.querySelector('.sahne-merkez'), 1 + (Math.random() * 2 | 0)); }, 2600);
+ 
+const telefon = matchMedia('(pointer: coarse)'), benim = (a) => { const t = a.effect?.target; return a.animationName === 'cn-cizgi' || (a.constructor.name === 'Animation' && t?.classList?.contains('sahne-foto')); };  
+let flasZ = 0, uyuZ = 0, uyuyan = [];
+const flasKur = () => { if (flasZ || sayfa() !== 'merkez' || document.hidden) return; flasZ = setTimeout(() => { flasZ = 0; if (sayfa() === 'merkez' && scrollY < 200 && !sade()) flas(document.querySelector('.sahne-merkez'), 1 + (Math.random() * 2 | 0)); flasKur(); }, 2600); };
+const uyu = () => { uyuZ = 0; if (macta()) return; clearTimeout(flasZ); flasZ = 0; uyuyan = document.getAnimations().filter((a) => { return a.playState === 'running' && a.effect?.getTiming().iterations === Infinity && benim(a); }); uyuyan.forEach((a) => a.pause()); };
+const uyan = () => { if (uyuyan.length) { uyuyan.forEach((a) => { if (a.playState === 'paused') a.play(); }); uyuyan = []; } flasKur(); clearTimeout(uyuZ); uyuZ = telefon.matches ? setTimeout(uyu, 6000) : 0; };
+for (const t of ['pointerdown', 'scroll', 'keydown', 'hashchange']) addEventListener(t, uyan, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(flasZ); flasZ = 0; } else uyan(); });
+setTimeout(uyan, 0);
 
  
 const BOLUM = '.bolum, .kars-satir, .k-kart .satir', CUBUK = '.kars-cubuk i, .serit-h', gorulen = new Set();

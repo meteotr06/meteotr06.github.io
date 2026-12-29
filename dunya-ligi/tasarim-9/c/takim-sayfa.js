@@ -52,8 +52,11 @@
     el.dataset.kutu = el.querySelectorAll(".pn").length;
     el.querySelectorAll("[data-takim]").forEach((b) => b.addEventListener("click", () => C.takimAc(+b.dataset.takim))); el.querySelectorAll("[data-oy]").forEach((b) => b.addEventListener("click", () => C.oyuncuAc(b.dataset.oy)));
      
-    const m = M(), hd = document.getElementById("hedef"), al = (f) => { if (typeof m[f] !== "function") return null; try { return m[f](); } catch (e) { console.warn(e); return null; } }, gv = al("guvenDurumu"), pl = al("yukselisPlani"), isler = pl && Array.isArray(pl.isler) ? pl.isler : [], GIT = { kadro: ["kadro.html", "Kadro"], transfer: ["transfer.html", "Transfer"], antrenman: ["merkez.html#adim-antrenman", "Antrenman"] };
+    const m = M(), hd = document.getElementById("hedef"), al = (f) => { if (typeof m[f] !== "function") return null; try { return m[f](); } catch (e) { console.warn(e); return null; } }, gv = al("guvenDurumu"), GIT = { kadro: ["kadro.html", "Kadro"], transfer: ["transfer.html", "Transfer"], antrenman: ["merkez.html#adim-antrenman", "Antrenman"] };
     const isYaz = (is, i) => { const g = GIT[is.git], para = is.olcu !== "aranacak" && (is.tur === "transfer" || is.tur === "sozlesme");   return `<div class="pn-is"><span><b>${k(is.ad)}:</b> ${k(C.yazi(yaz(is)))}<small class="ince">${k(C.yazi(is.alt || ""))}</small></span>${is.uygula ? `<button type="button" class="pn-uyg" data-is="${i}"${para ? " data-onay" : ""}>${k(is.dugme || "Uygula")}</button>` : g ? `<a class="pn-uyg" href="${g[0]}">${g[1]}</a>` : ""}</div>`; };
+     
+    const planYaz = (pl) => { const isler = pl && Array.isArray(pl.isler) ? pl.isler : [];
+    if (hd) hd.querySelectorAll(".pn-kapilar").forEach((x) => x.remove());
     const sat = `${yaz(gv) ? `<div class="pn-kapi"><span class="etiket">Yönetimin güveni</span><span>${k(yaz(gv))}${gv.uyari ? ` <span class="uyari-yazi">${k(yaz(gv.uyari))}</span>` : ""}</span></div>` : ""}${isler.length ? `<div class="pn-kapi"><span class="etiket">Yükselmek için en etkili ${isler.length > 1 ? `${isler.length} iş` : "iş"}</span>${isler.map(isYaz).join("")}</div>` : ""}`;
     if (hd && sat) hd.insertAdjacentHTML("beforeend", `<div class="pn-kapilar">${sat}</div>`);
     if (hd) hd.querySelectorAll(".pn-uyg[data-is]").forEach((b) => b.addEventListener("click", () => {
@@ -61,6 +64,10 @@
       const is = isler[+b.dataset.is]; b.disabled = true; if (is.dugme) b.textContent = "Aranıyor"; let r = null; try { r = is.uygula(); } catch (e) { console.warn(e); }
       Promise.resolve(r).then((q) => { const ol = q !== null && !(q && q.tamam === false); return C.merkez().then(() => ol && is.dugme ? null : C.bildir(ol ? is.ad + ": yapıldı" : is.ad + ": olmadı", ol ? is.bitti || yaz(is) : (q && q.sebep) || "Bu hafta yapılamıyor.")); }).catch(C.hata);
     }));
+    };
+    const sira = C.planSira = (C.planSira || 0) + 1;
+    if (typeof m.yukselisParcali !== "function" || m.yukselisHazirMi()) planYaz(al("yukselisPlani"));
+    else { planYaz(null); m.yukselisParcali(() => new Promise((r) => setTimeout(r, 16))).then((pl) => { if (sira === C.planSira && hd && hd.isConnected) planYaz(pl); }).catch((e) => console.warn(e)); }
   };
 
    

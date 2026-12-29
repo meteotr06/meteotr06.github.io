@@ -9,11 +9,11 @@
  
  
 
-import { ligKur, kadroCek, haftaOynat } from './lig.js?v=17805863106944';
-import { uretec, tohumla, macOynat } from './simulasyon.js?v=17805863106944';
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=17805863106944';
-import { sentetikHavuz } from './prim-olcum.js?v=17805863106944';
-import { ozetAc } from './mac-depo.js?v=17805863106944';
+import { ligKur, kadroCek, haftaOynat } from './lig.js?v=7042011077791';
+import { uretec, tohumla, macOynat } from './simulasyon.js?v=7042011077791';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=7042011077791';
+import { sentetikHavuz } from './prim-olcum.js?v=7042011077791';
+import { ozetAc } from './mac-depo.js?v=7042011077791';
 
 export const NEDEN_ESIK = { ustunluk: 0.35, surpriz: 0.25, sans: 0.8 };
 const c2 = x => (Math.round(Number(x) * 100) / 100).toFixed(2).replace('.', ',');
@@ -139,7 +139,7 @@ export function macNedenKisa(mac, takimId, secenek) {
   const L = [], ek = (tur, etki, baslik, alt, kanit) => { if (Number.isFinite(etki) && etki * yon >= K.esik) koy(tur, yon, r2(etki), baslik, alt, kanit); };
   const kkL = ol.filter(kendiGol), kkB = kkL.filter(o => o.takim === takimId).length, kkR = kkL.length - kkB, gB = gol[0] - kkB, gR = gol[1] - kkR;    
   if (yon) {
-    if (us === yon && f) ek('guc', guc, yon > 0 ? 'Maça güçlü taraf olarak çıktın' : 'Rakip sahaya daha güçlü çıktı', 'güce göre beklenen gol ' + iki(g) + '.', { beklenen: g });
+    if (us === yon && f) ek('guc', guc, yon > 0 ? 'Maça güçlü taraf olarak çıktın' : 'Rakip sahaya daha güçlü çıktı', 'maçtan önce, güçlere göre beklenen gol ' + iki(g) + '.', { beklenen: g });
     const gun = m0[0] - m0[1] - guc; ek('gun', gun, yon > 0 ? 'Takımın gününde oynadı' : 'Takımın gününde değildi', 'o günkü oyun beklenen farkı ' + v1(Math.abs(gun)) + ' gol ' + (yon > 0 ? 'lehine' : 'aleyhine') + ' çevirdi.', { gun: r2(gun) });
     if (kb.kartli) { const kart = m1[0] - m1[1] - (m0[0] - m0[1]), kr = ol.find(o => o.tur === 'kirmizi' && (o.takim === takimId) === (yon < 0)); if (kr) ek('kart', kart, (yon > 0 ? 'Rakip ' : '') + dkS(kr) + '. dakikada kırmızı kart ' + (yon > 0 ? 'gördü' : 'gördün'), 'bu, beklenen farkı ' + v1(Math.abs(kart)) + ' gol değiştirdi.', { dakika: kr.dakika, kart: r2(kart) }); }
     if (!kb.bilinmiyor) {

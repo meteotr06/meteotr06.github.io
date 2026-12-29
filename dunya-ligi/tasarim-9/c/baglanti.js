@@ -1,19 +1,19 @@
 
 
-import '../kayit-kapisi9.js?v=17805863106944';
-import './ayarlar.js?v=17805863106944';  
-import * as M from '../motor.js?v=17805863106944';
-import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=17805863106944';
-import { macGoster } from './mac-c.js?v=17805863106944';
-import './ses-bagla.js?v=17805863106944';
-import './hareket.js?v=17805863106944';
-import { transferGoster } from './transfer.js?v=17805863106944';
-import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=17805863106944';  
-import { DISK, YAYIN } from '../yayin.js?v=17805863106944';
-import { kur as kariyerKur } from './kariyer-c.js?v=17805863106944';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=17805863106944';
-import { kur as kulupIciKur } from './kulup-ici.js?v=17805863106944';
-import '../disk-yedek.js?v=17805863106944';  
+import '../kayit-kapisi9.js?v=7042011077791';
+import './ayarlar.js?v=7042011077791';  
+import * as M from '../motor.js?v=7042011077791';
+import { LOGO_PAKET, armaUrl, formaUrl, formaVar, formaHazirla, armaHazirla, numara } from '../gorsel.js?v=7042011077791';
+import { macGoster } from './mac-c.js?v=7042011077791';
+import './ses-bagla.js?v=7042011077791';
+import './hareket.js?v=7042011077791';
+import { transferGoster } from './transfer.js?v=7042011077791';
+import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=7042011077791';  
+import { DISK, YAYIN } from '../yayin.js?v=7042011077791';
+import { kur as kariyerKur } from './kariyer-c.js?v=7042011077791';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=7042011077791';
+import { kur as kulupIciKur } from './kulup-ici.js?v=7042011077791';
+import '../disk-yedek.js?v=7042011077791';  
 
 const C = window.C;
 const K = M.K;
@@ -74,10 +74,32 @@ const armaAc = (u) => new Promise((coz) => {
     const yeni = z.toDataURL('image/png'); acikArma.set(u, yeni); document.querySelectorAll('img').forEach((e) => { if (e.getAttribute('src') === u) e.src = yeni; }); coz();
   }; im.src = u;
 });
-const armalariAc = async () => { for (const u of new Set(K.map((k, i) => armaUrl(i)))) if (!acikArma.has(u)) await armaAc(u); };
+const kare = () => new Promise((r) => { if (document.hidden) setTimeout(r, 0); else requestAnimationFrame(() => setTimeout(r, 0)); });
+C.armaHazirla = async (i) => { await kare(); await armaHazirla(i); };
+const armalariAc = async () => { for (let i = 0; i < K.length; i++) { await C.armaHazirla(i); const u = armaUrl(i); if (!acikArma.has(u)) await armaAc(u); } };
 C.armalariAc = armalariAc;
-C.formaUrl = (ki, tur) => formaUrl(ki, { kl: tur === 'kl', w: 120 });  
-C.formaSirt = (ki, tur) => formaUrl(ki, { kl: tur === 'kl', arka: true, w: 150 });  
+ 
+const BOS = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', fzB = new Map(); let fzNo = 0, fzSira = Promise.resolve();
+const fzYaz = (yer, url) => { for (const e of document.querySelectorAll('img[src$="' + yer + '"], [data-forma$="' + yer + '"], [style*="' + yer + '"]')) {
+  if (e.getAttribute('src')?.endsWith(yer)) e.src = url;
+  const st = e.getAttribute('style'); if (st && st.includes(yer)) e.setAttribute('style', st.split(BOS + yer).join(url));
+  if (e.dataset.forma?.endsWith(yer)) { e.dataset.forma = url; const k = e.parentElement; if (k) C.kimlikleriBoya(k); } } };
+const gecForma = (ki, o) => {
+  const var_ = formaVar(ki, o); if (var_) return var_;
+  const an = ki + '|' + JSON.stringify(o); let k = fzB.get(an);
+  if (!k) { const yer = '#fz' + (++fzNo) + 'z'; k = { yer }; fzB.set(an, k);
+    k.is = fzSira = fzSira.then(() => formaHazirla(ki, o)).then((url) => { fzB.delete(an); fzOldu.set(yer, url); fzYaz(yer, url); requestAnimationFrame(() => fzYaz(yer, url)); return url; }).catch((h) => { console.warn(h); fzB.delete(an); const u = formaUrl(ki, o); fzYaz(yer, u); return u; });
+    fzBekle[yer] = k.is; }
+  return BOS + k.yer;
+};
+const fzBekle = {}, fzOldu = new Map(), renk0 = C.formaRengi, FZ = '[src*="#fz"], [data-forma*="#fz"], [style*="#fz"]';
+new MutationObserver((L) => { if (!fzOldu.size) return; const yerler = new Set(); for (const m of L) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue;
+  for (const e of [...(n.matches(FZ) ? [n] : []), ...n.querySelectorAll(FZ)]) for (const x of (e.outerHTML.slice(0, 4000).match(/#fz\d+z/g) || [])) yerler.add(x); }
+  for (const y of yerler) if (fzOldu.has(y)) fzYaz(y, fzOldu.get(y)); }).observe(document.body, { childList: true, subtree: true });
+C.formaRengi = (url) => { const m = /#fz\d+z$/.exec(url); return m && fzBekle[m[0]] ? fzBekle[m[0]].then((u) => renk0(u)) : renk0(url); };
+C.gecForma = gecForma;
+C.formaUrl = (ki, tur) => gecForma(ki, { kl: tur === 'kl', w: 120 });  
+C.formaSirt = (ki, tur) => gecForma(ki, { kl: tur === 'kl', arka: true, w: 150 });  
 
 
 
@@ -291,7 +313,7 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-ayarlar>Ayarlar</button></p>';  
-C.KUNYE = KUNYE; C.surum = '9.9';
+C.KUNYE = KUNYE; C.surum = '10.0';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;

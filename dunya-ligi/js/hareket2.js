@@ -1,11 +1,11 @@
 
 
-import { BOY, EN } from './motor2.js?v=17805863106944';
+import { BOY, EN } from './motor2.js?v=7042011077791';
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 
 
-import { sutYolu } from './sut-yolu.js?v=17805863106944';
+import { sutYolu } from './sut-yolu.js?v=7042011077791';
 const uzak = (a, b) => Math.sqrt(a * a + b * b);  
 const DAV = { tepki: [.35, .95], olu: 2.4, sure: [1.1, 3.2], hat: .75, adam: .55, ara: 1.5 };
 const sac = (i, n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };

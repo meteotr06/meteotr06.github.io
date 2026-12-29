@@ -1,7 +1,8 @@
 
 
-import { formaUrl, kumasRenk } from '../gorsel.js?v=17805863106944';
-import { zeminGl } from './saha-zemin.js?v=17805863106944';
+import { formaHazirla, kumasRenk } from '../gorsel.js?v=7042011077791';
+const ZAYIF = matchMedia('(pointer: coarse)').matches && (navigator.deviceMemory || 8) <= 4;
+import { zeminGl } from './saha-zemin.js?v=7042011077791';
 
 const SW = 68, SL = 105, CX = SW / 2, PAY = 2.4, TAU = Math.PI * 2, DS = 20;
 const YUK = 110;
@@ -34,7 +35,7 @@ const NOKTA = [[CX, 11], [CX, SL - 11], [CX, SL / 2]];
  
 export function cizerAc(cv, o) {
   const g = cv.getContext('2d'), cevir = o.biz === o.c.dep;
-  let W = 0, H = 0, dpr = 1, gor = o.gorunum === 'yayin' ? 'yayin' : 'ustten', sahne = false, cokYakin = false, odakId = null, zemin = null, doku = null, gece = null, tribun = null, bitti = false, son = 0, bekleyenAd = null, adZ = 0, gorulenAd = null, sonA = null;
+  let W = 0, H = 0, dpr = 1, gor = o.gorunum === 'yayin' ? 'yayin' : 'ustten', sahne = false, cokYakin = false, odakId = null, zemin = null, doku = null, gece = null, tribun = null, bitti = false, son = 0, bekleyenAd = null, adZ = 0, gorulenAd = null, sonA = null, sonL = [];
   const U = { k: 4, ox: 0, oy: 0 }, kam = { x: CX, y: SL / 2, gen: 46, hazir: false }, iz = [], kisi = new Map(), arka = new Map(), sirt = new Map();
   const T = [0, 1].map((s) => { const kt = o.kit[s], kl = o.kit.kl[s]; return { ki: s ? o.c.dep : o.c.ev, kt, kl, renk: o.renk[s], ham: {}, jet: {}, gov: {}, sort: koyu(kt.b || kt.a, .72), corap: koyu(kt.a, .62), klSort: koyu(kl.a, .4), klCorap: koyu(kl.a, .55), kol: (kt.p && kt.p.kol) || (kt.ds === 9 ? kt.b : kt.a) || kt.a, klKol: kl.a }; });
   const yayinda = () => sahne || gor === 'yayin';
@@ -50,14 +51,14 @@ export function cizerAc(cv, o) {
    
   let yan = null;
   resim('c/stad/tribun-yayin.webp').then((im) => { tribun = im; if (!im) return; zemin = null; yan = [0, 1].map((sag) => { const z = tuval(im.height, im.width), q = z.getContext('2d'); q.setTransform(0, 1, sag ? -1 : 1, 0, sag ? im.height : 0, 0); q.drawImage(im, 0, 0); q.setTransform(1, 0, 0, 1, 0, 0); const f = q.createLinearGradient(0, 0, im.height, 0); f.addColorStop(sag ? 0 : 1, 'rgba(6,10,14,.42)'); f.addColorStop(sag ? 1 : 0, 'rgba(6,10,14,.86)'); q.fillStyle = f; q.fillRect(0, 0, im.height, im.width); return z; }); });
-  T.forEach((t, s) => { for (const [ad, ek] of [['on', { kt: t.kt }], ['kl', { kt: t.kl, kl: 1 }], ['arka', { kt: t.kt, arka: true }], ['klArka', { kt: t.kl, arka: true, kl: 1 }]]) resim(formaUrl(t.ki, { ...ek, w: 200 })).then((im) => { t.ham[ad] = im; t.jet = {}; t.gov = {}; }); });
+  T.forEach((t, s) => { for (const [ad, ek] of [['on', { kt: t.kt }], ['kl', { kt: t.kl, kl: 1 }], ['arka', { kt: t.kt, arka: true }], ['klArka', { kt: t.kl, arka: true, kl: 1 }]]) formaHazirla(t.ki, { ...ek, w: 200 }).then(resim).then((im) => { t.ham[ad] = im; t.jet = {}; t.gov = {}; }); });
    
-  const sirtlar = (o.sirt || []).slice(), sirtYap = () => { const p = sirtlar.shift(); if (!p || bitti) return; const t = T[cevir ? 1 : 0]; resim(formaUrl(t.ki, { kt: p.kl ? t.kl : t.kt, kl: p.kl, arka: true, no: p.no, w: 200 })).then((im) => { if (im) { arka.set(p.id, kucult(im, 64, 80, GOVDE)); sirt.set(p.id, { im, h: 0 }); } (window.requestIdleCallback || setTimeout)(sirtYap); }); };
+  const sirtlar = (o.sirt || []).slice(), sirtYap = () => { const p = sirtlar.shift(); if (!p || bitti) return; const t = T[cevir ? 1 : 0]; formaHazirla(t.ki, { kt: p.kl ? t.kl : t.kt, kl: p.kl, arka: true, no: p.no, w: 200 }).then(resim).then((im) => { if (im) { arka.set(p.id, kucult(im, 64, 80, GOVDE)); sirt.set(p.id, { im, h: 0 }); } (window.requestIdleCallback || setTimeout)(sirtYap); }); };
   (window.requestIdleCallback || setTimeout)(sirtYap);
 
    
   const olc = () => {
-    const r = cv.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1); if (!r.width || !r.height) return false;
+    const r = cv.getBoundingClientRect(), d = Math.min(ZAYIF ? 1.5 : 3, window.devicePixelRatio || 1); if (!r.width || !r.height) return false;  
     if (r.width === W && r.height === H && d === dpr) return true;
     W = r.width; H = r.height; dpr = d; if ((W > H * 1.15) !== yatay) yon(!yatay); cv.width = Math.round(W * d); cv.height = Math.round(H * d); zemin = null; T.forEach((t) => { t.jet = {}; });
     const B = 8, ust = o.bant ? o.bant() : 0, kul = Math.max(60, H - ust - B), k = Math.min((W - 12) / (AW + 2 * PAY), kul / (DW + 2 * PAY));
@@ -139,18 +140,27 @@ export function cizerAc(cv, o) {
   const govde = (t, p) => { const ark = p.arka, ad = p.kl ? (ark ? 'klArka' : 'kl') : ark ? 'arka' : 'on'; if (ark && arka.has(p.id)) return arka.get(p.id); const im = t.ham[ad]; return im ? t.gov[ad] || (t.gov[ad] = kucult(im, 64, 80, GOVDE)) : null; };
    
   const roz = new Map(), rozet = (no) => { const h = jetBoy(), an = no + '|' + h + '|' + dpr; let z = roz.get(an); if (!z) { if (roz.size > 80) roz.clear(); const r = Math.max(8, h * .21); z = tuval(r * 2 * dpr + 2, r * 2 * dpr + 2); const q = z.getContext('2d'), c = z.width / 2; q.fillStyle = 'rgba(8,12,16,.86)'; q.beginPath(); q.arc(c, c, r * dpr, 0, 7); q.fill(); q.fillStyle = '#FFFFFF'; q.font = `800 ${Math.round(r * 1.3 * dpr)}px "Plus Jakarta Sans",system-ui,sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(String(no), c, c + r * .07 * dpr); roz.set(an, z); } return z; };
-   
+  
+
+  const KUC = .75;
   const ayir = (L, dt) => {
-    const h = jetBoy() / U.k, en = h * .8, D = L.map(() => [0, 0]), sinir = h * .9, f = Math.min(1, dt / 170);
-    for (let tur = 0; tur < 8; tur++) { let var_ = false; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const p = L[i], q = L[j]; let dx = q.x + D[j][0] - p.x - D[i][0], dy = q.y + D[j][1] - p.y - D[i][1], m = Math.hypot(dx, dy); if (m >= en) continue; if (m < .05) { dx = .04 + i * .002; dy = .03 - j * .002; m = Math.hypot(dx, dy); } var_ = true; const it = (en - m) / m * .9, a = p.top ? 0 : q.top ? 1 : .5; D[i][0] -= dx * it * a; D[i][1] -= dy * it * a; D[j][0] += dx * it * (1 - a); D[j][1] += dy * it * (1 - a); } if (!var_) break; }
-    L.forEach((p, i) => { const k = kisi.get(p.id), m = Math.hypot(...D[i]), o = m > sinir ? sinir / m : 1; if (k.sx === undefined) k.sx = k.sy = 0; k.sx += (D[i][0] * o - k.sx) * f; k.sy += (D[i][1] * o - k.sy) * f; p.x += k.sx; p.y += k.sy; [p.a, p.d] = bak(p.x, p.y); k.cx = p.a; k.cy = p.d; });
+    const h = jetBoy() / U.k, n = L.length, D = L.map(() => [0, 0]), f = Math.min(1, dt / 170), fo = Math.min(1, dt / 260);
+    L.forEach((p, i) => { let y = 0; for (let j = 0; j < n; j++) if (j !== i) y += kis(1.9 - Math.hypot(L[j].x - p.x, L[j].y - p.y) / h, 0, 1); const k = kisi.get(p.id), he = kis(1.36 - .12 * y, KUC, 1); if (k.o === undefined) k.o = 1; k.o += (he - k.o) * fo; p.o = k.o; });
+    for (let tur = 0; tur < 24; tur++) { let var_ = false; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const p = L[i], q = L[j], en = h * .84 * (p.o + q.o) / 2; let dx = q.x + D[j][0] - p.x - D[i][0], dy = q.y + D[j][1] - p.y - D[i][1], m = Math.hypot(dx, dy); if (m >= en - .02) continue; if (m < .05) { dx = .04 + i * .002; dy = .03 - j * .002; m = Math.hypot(dx, dy); } var_ = true; const it = (en - m) / m * .9, a = p.top ? 0 : q.top ? 1 : .5; D[i][0] -= dx * it * a; D[i][1] -= dy * it * a; D[j][0] += dx * it * (1 - a); D[j][1] += dy * it * (1 - a); } if (!var_) break; }
+    L.forEach((p, i) => { const k = kisi.get(p.id), m = Math.hypot(...D[i]), s = h * .9, o = m > s ? s / m : 1; if (k.sx === undefined) k.sx = k.sy = 0; k.sx += (D[i][0] * o - k.sx) * f; k.sy += (D[i][1] * o - k.sy) * f; p.x += k.sx; p.y += k.sy; [p.a, p.d] = bak(p.x, p.y); k.cx = p.a; k.cy = p.d; });
+  };
+   
+  const ayirY = (L, dt) => {
+    const n = L.length, D = L.map(() => [0, 0]), f = Math.min(1, dt / 200), EA = 1.42 * BUYUT / 1.62, ED = 1.9;
+    for (let tur = 0; tur < 16; tur++) { let var_ = false; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const p = L[i], q = L[j], da = q.a + D[j][0] - p.a - D[i][0], dd = q.d + D[j][1] - p.d - D[i][1], m = Math.hypot(da / EA, dd / ED); if (m >= .99) continue; var_ = true; const yo = Math.abs(da) > .05 ? Math.sign(da) : (i + j) % 2 ? 1 : -1, it = (EA * Math.sqrt(Math.max(0, 1 - (dd / ED) ** 2)) - Math.abs(da)) * .9 * yo, a = p.top ? 0 : q.top ? 1 : .5; D[i][0] -= it * a; D[j][0] += it * (1 - a); } if (!var_) break; }
+    L.forEach((p, i) => { const k = kisi.get(p.id), h = kis(D[i][0], -1.3, 1.3); k.ya = (k.ya || 0) + (h - (k.ya || 0)) * f; p.a += k.ya; if (yatay) p.y += k.ya; else p.x += k.ya; });
   };
   const figurU = (p) => {
-    const t = T[p.s], n = izdU(p.x, p.y), h = jetBoy(), im = sirtJeton(p) || jeton(t, p.kl), w = im ? h * im.width / im.height : h * .86;
+    const t = T[p.s], n = izdU(p.x, p.y), h = jetBoy() * (p.o || 1), im = sirtJeton(p) || jeton(t, p.kl), w = im ? h * im.width / im.height : h * .86;
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(n.x, n.y + h * .46, h * .3, h * .085, 0, 0, 7); g.fill();  
     if (p.top) { g.beginPath(); g.arc(n.x, n.y, h * .68, 0, 7); g.strokeStyle = 'rgba(4,8,12,.55)'; g.lineWidth = 4; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2; g.stroke(); }
     if (im) g.drawImage(im, n.x - w / 2, n.y - h * .55, w, h); else { g.fillStyle = t.kt.a; g.beginPath(); g.arc(n.x, n.y, h * .4, 0, 7); g.fill(); }
-    const no = !sirt.has(p.id) && o.no ? o.no(p.id) : 0; if (no) { const z = rozet(no), b = z.width / dpr; g.drawImage(z, n.x - b / 2, n.y + h * .12 - b / 2, b, b); }
+    const no = !sirt.has(p.id) && o.no ? o.no(p.id) : 0; if (no && p.o > .78) { const z = rozet(no), b = z.width / dpr; g.globalAlpha = kis((p.o - .78) / .06, 0, 1); g.drawImage(z, n.x - b / 2, n.y + h * .12 - b / 2, b, b); g.globalAlpha = 1; }
   };
   const golgeY = (L) => {
     const I = ISIK.map(([x, y]) => izdY(x, y, 0)); for (const p of L) { const n = izdY(p.x, p.y, 0); if (!n || n.y < -30 || n.y > H + 40) continue; const b = 1.05 * n.k * BUYUT; g.fillStyle = 'rgba(0,0,0,.14)';
@@ -204,11 +214,11 @@ export function cizerAc(cv, o) {
     if (yayinda()) {
        
       const gen = yatay ? kis(W / 20, 46, 64) * (sahne ? (cokYakin ? .56 : .74) : 1) : sahne ? (cokYakin ? 27 : 35) : 45, od = odakId && kisi.get(odakId), ta = od ? od.x : bak(tx, ty)[0], oy_ = od ? od.y : td, ucu = (sy) => { const F = (W / kam.gen) * (YUK / SN), u = (H * .5 - sy) / F, s = YUK / Math.max(.05, SN - u * CS); return s * (u * SN + CS) - YUK / Math.tan(TH); }, a0 = -4 - ucu(H), a1 = DW + (yatay ? 17 : 12) - ucu(0), hx = kis(ta, gen / 2 - 5, AW - gen / 2 + 5), hy = a0 > a1 ? (a0 + a1) / 2 : kis(oy_ + (sahne ? 0 : 2), a0, a1), f = kam.hazir ? 1 - Math.exp(-dt / (sahne ? 300 : 420)) : 1; kam.x += (hx - kam.x) * f; kam.y += (hy - kam.y) * f; kam.gen += (gen - kam.gen) * (kam.hazir ? 1 - Math.exp(-dt / 700) : 1); if (A) kam.hazir = true;
-      zeminYay(); pano(); cizgiler(g, izdY, (k) => Math.max(1, .13 * k), 'rgba(238,243,249,.62)'); if (L) { const S = L.slice().sort((a, b) => b.d - a.d); kaleY(SL); if (yatay) kaleY(0); golgeY(S); izCiz(t); let c = false; for (const p of S) { if (!c && p.d < td) { topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0)); c = true; } figurY(p); } if (!c) topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0)); if (!yatay) kaleY(0); }
+      zeminYay(); pano(); cizgiler(g, izdY, (k) => Math.max(1, .13 * k), 'rgba(238,243,249,.62)'); if (L) { ayirY(L, dt); sonL = L; const S = L.slice().sort((a, b) => b.d - a.d); kaleY(SL); if (yatay) kaleY(0); golgeY(S); izCiz(t); let c = false; for (const p of S) { if (!c && p.d < td) { topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0)); c = true; } figurY(p); } if (!c) topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0)); if (!yatay) kaleY(0); }
       const v = g.createRadialGradient(W / 2, H * .52, Math.min(W, H) * .36, W / 2, H * .52, Math.max(W, H) * .74); v.addColorStop(0, 'rgba(4,7,10,0)'); v.addColorStop(1, 'rgba(4,7,10,.5)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
     } else {
       if (zemin) g.drawImage(zemin, 0, 0, W, H); else { g.fillStyle = ZEMIN; g.fillRect(0, 0, W, H); }
-      if (L) { ayir(L, dt); izCiz(t); for (const p of L.slice().sort((a, b) => b.d - a.d || a.a - b.a)) figurU(p); const s = L.find((p) => p.top), u = s ? Math.hypot(s.a - bak(tx, ty)[0], s.d - td) : 9, f = Math.max(0, 1 - u / 2.6), h = jetBoy(); topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0), f * h * .3, f * h * .5); }  
+      if (L) { ayir(L, dt); sonL = L; izCiz(t); for (const p of L.slice().sort((a, b) => b.d - a.d || a.a - b.a)) figurU(p); const s = L.find((p) => p.top), u = s ? Math.hypot(s.a - bak(tx, ty)[0], s.d - td) : 9, f = Math.max(0, 1 - u / 2.6), h = jetBoy(); topCiz(tx, ty, ek.z || 0, 1 - (A.topSil || 0), f * h * .3, f * h * .5); }  
     }
     if (!A) { g.fillStyle = 'rgba(233,237,241,.82)'; g.font = '600 15px "Plus Jakarta Sans",system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(ek.hazir ? '' : 'Takımlar yerlerini alıyor', W / 2, H / 2); }
     if (A && isaretL.length) isaretCiz(t); etiketYaz(L, t);
@@ -224,7 +234,7 @@ export function cizerAc(cv, o) {
      
     odak(id) { odakId = id || null; },
     isaret(id, tur) { if (id) isaretL.push({ id, tur, t0: performance.now() }); },
-    ekran: () => { if (!sonA) return null; const P = (xy) => { const n = izd(...dunya(xy), 0) || { x: -999, y: -999 }; return [n.x * dpr, n.y * dpr]; }; return { top: P(sonA.top), oyn: sonA.oyn.map((p) => [p.id, ...P(p.xy)]) }; },
+    ekran: () => { if (!sonA) return null; const P = (xy) => { const n = izd(...dunya(xy), 0) || { x: -999, y: -999 }; return [n.x * dpr, n.y * dpr]; }; return { top: P(sonA.top), oyn: sonA.oyn.map((p) => [p.id, ...P(p.xy)]), ciz: sonL.map((p) => { if (yayinda()) { const n = izdY(p.x, p.y, 0); if (!n || n.y > H || n.y < 0) return null; const h = 1.85 * n.k * BUYUT; return [p.id, n.x - .2 * h, n.y - .885 * h, n.x + .2 * h, n.y - .55 * h, h, n.y]; } const n = izdU(p.x, p.y), h = jetBoy() * (p.o || 1), w = h * .866 * .86; return [p.id, n.x - w / 2, n.y - h * .5, n.x + w / 2, n.y + h * .38, h, n.y]; }).filter(Boolean) }; },
     durum: () => ({ gorunum: gor, sahne, yayinda: yayinda(), olcek: U.k, yatay, saha: [U.ox, U.oy, AW * U.k, DW * U.k], tuval: [W, H, dpr], jeton: jetBoy(), hazir: !!doku && T.every((t) => t.ham.on && t.ham.kl), sirt: arka.size, top: Math.max(4.6, .8 * U.k), kam: { ...kam }, yazan: gorulenAd }),
     bit() { bitti = true; },
   };

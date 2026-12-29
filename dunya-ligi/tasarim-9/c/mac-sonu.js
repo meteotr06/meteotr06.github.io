@@ -1,6 +1,6 @@
 
 
-import * as M from '../motor.js?v=17805863106944';
+import * as M from '../motor.js?v=7042011077791';
 
 const tr1 = (x) => x.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const tr2 = (x) => (globalThis.C && globalThis.C.fmt ? globalThis.C.fmt(x, 2) : x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));  
@@ -54,7 +54,7 @@ export function siradakiYazi() {
   const S = M.S, n = M.siradaki(); if (!n) return { ad: 'Sezonun özetini gör', alt: M.kupaGorunum()?.bitti ? 'Lig ve kupa bitti' : 'Lig bitti' };
   const ad = M.K[n.rakip].ad; if (n.kupa) return { ad: `Sıradaki: ${ad}, kupada`, alt: `${n.kupa} · kazanan ${n.kupa === 'Final' ? 'kupayı alır' : 'tur atlar'}`, n };
   const f = S.tablo[n.rakip].p - S.tablo[S.biz].p;
-  return { ad: `Sıradaki: ${ad}, ${n.ic ? 'iç saha' : 'deplasman'}`, alt: f > 0 ? `Senden ${f} puan önde` : f < 0 ? `Senden ${-f} puan geride` : 'Seninle aynı puanda', n, fark: f };
+  return { ad: `Sıradaki: ${ad}`, alt: `${n.ic ? 'İç saha' : 'Dış saha'} · ${f > 0 ? `senden ${f} puan önde` : f < 0 ? `senden ${-f} puan geride` : 'seninle aynı puanda'}`, n, fark: f };
 }
 
  
@@ -120,9 +120,14 @@ export function goller(v) {
   uz.forEach((a, i) => { if (a) L.push({ dk: '', takim: i ? v.dep : v.ev, tip: 'gol', sk: '', ad: `${M.K[i ? v.dep : v.ev].ad} uzatmada ${a > 1 ? `${a} gol` : 'gol'} attı`, alt: a > 1 ? 'Gol atanların adı kayıtta yok' : 'Golü atanın adı kayıtta yok' }); });  
   return L;
 }
+ 
+function atanlar(v, G) {
+  const C = window.C, L = [v.ev, v.dep].map((ki) => { const n = new Map(); for (const g of G) if (g.takim === ki && g.dk && g.tip !== 'penkacti') { const a = g.tip + '|' + g.ad; if (!n.has(a)) n.set(a, { ad: g.ad, tip: g.tip, dk: [] }); n.get(a).dk.push(g.dk + (/(^| )penaltı/.test(g.alt) && g.tip === 'gol' ? ' P' : '')); } return [...n.values()]; }), uz = v.tur && v.tur.uzatma ? v.tur.uzatma : [0, 0], KK = ' (kendi kalesine)';
+  return L[0].length + L[1].length + uz[0] + uz[1] ? `<div class="ms-atan">${L.map((q, i) => `<ul>${q.map((x) => `<li>${x.tip === 'kirmizi' ? '<i class="kart-k" role="img" aria-label="kırmızı kart"></i>' : ''}<b>${C.kacis(C.soyad(x.ad.replace(KK, '')))}</b> <span>${C.kacis(x.dk.join(', '))}${x.ad.endsWith(KK) ? ', kendi kalesine' : ''}</span></li>`).join('')}${uz[i] ? `<li><span>uzatmada ${uz[i] > 1 ? `${uz[i]} gol` : 'gol'}</span></li>` : ''}</ul>`).join('')}</div>` : '';
+}
 function istatistik(v) {
   const C = window.C, { r, ev, dep } = v; if (!r) return '';
-  const s = r.ist, R = [ev, dep].map((x) => C.renkCss(C.okunurRenk(M.K[x].renk[0], 4.5))), T = s.top[0] + s.top[1], pay = T > 0 ? Math.round(s.top[0] / T * 100) : 0;
+  const s = r.ist, R = C.ikiRenk(M.K[ev].renk, M.K[dep].renk).map((x) => C.renkCss(x)), T = s.top[0] + s.top[1], pay = T > 0 ? Math.round(s.top[0] / T * 100) : 0;
   const L = [T > 0 ? ['Topla oynama %', pay, 100 - pay, 0] : null, ['Şut', ...s.sut, 0], ['İsabetli şut', ...s.isabet, 0], ['Beklenen gol', ...s.xg, 2], ['Korner', ...s.korner, 0], ['Faul', ...s.faul, 0], ['Sarı kart', ...s.sari, 0], s.kirmizi[0] + s.kirmizi[1] ? ['Kırmızı kart', ...s.kirmizi, 0] : null].filter(Boolean);
   const cub = (a, b) => `<span class="kars-cubuk${a + b > 0 ? '' : ' bos'}" aria-hidden="true"><i style="width:${(a + b > 0 ? a / (a + b) * 100 : 50).toFixed(1)}%;background:${R[0]}"></i><i style="background:${R[1]}"></i></span>`;
   return `<section class="bolum mo-ist" aria-label="İstatistik"><div class="kars-bas"><span class="kars-takim"><img src="${C.arma(ev)}" alt=""><b>${C.kacis(kisa(ev))}</b></span><span class="etiket">İstatistik</span><span class="kars-takim sag"><b>${C.kacis(kisa(dep))}</b><img src="${C.arma(dep)}" alt=""></span></div>
@@ -142,18 +147,20 @@ export async function macSonuCiz() {
   bas(v.kup ? 'Kupa' : `${v.c ? v.c.h : v.sm.hafta}. hafta`);
   const G = goller(v), L = satirlar(v), { ev, dep, sk, bizEv } = v, takimlar = [ev, dep], P = puanL(v);
   const yb = P.length ? P.slice().sort((a, b) => b.v - a.v)[0] : null, yp = yb ? M.OYUNCU.get(yb.id) || { id: yb.id, ad: yb.ad || '', ki: yb.ki } : null, yki = yb ? yb.ki ?? yp.ki : 0;
-  const yildiz = yp && yp.ad ? `<section class="bolum mo-yildiz" aria-label="Maçın adamı"><div class="satir">${C.yuz(yp, 'yuz-b') || `<img class="t-arma" src="${C.arma(yki)}" alt="">`}<span class="satir-orta"><span class="etiket">Maçın adamı</span><span class="satir-ad">${C.kacis(yp.ad)}</span><span class="satir-alt e13">${[C.kacis(M.K[yki].ad), yb.gol ? `${yb.gol} gol` : '', yb.asist ? `${yb.asist} asist` : ''].filter(Boolean).join(' · ')}</span></span><span class="mo-puan"><b>${tr1(yb.v)}</b><small class="e13 ince">maç puanı</small></span></div></section>` : '';
+  const yildiz = yp && yp.ad ? `<section class="bolum mo-yildiz" aria-label="Maçın oyuncusu"><div class="satir">${C.yuz(yp, 'yuz-b') || `<img class="t-arma" src="${C.arma(yki)}" alt="">`}<span class="satir-orta"><span class="etiket">Maçın oyuncusu</span><span class="satir-ad">${C.kacis(yp.ad)}</span><span class="satir-alt e13">${[C.kacis(M.K[yki].ad), yb.gol ? `${yb.gol} gol` : '', yb.asist ? `${yb.asist} asist` : ''].filter(Boolean).join(' · ')}</span></span><span class="mo-puan"><b>${tr1(yb.v)}</b><small class="e13 ince">maç puanı</small></span></div></section>` : '';
   const satir = (x) => { const p = x.oyuncu && M.OYUNCU.get(x.oyuncu), im = (p && C.yuz(p)) || `<span class="satir-simge ${x.renk}">${C.simge[x.simge]}</span>`, ic = `${im}<span class="satir-orta"><span class="satir-ad">${C.kacis(x.ad)}</span><span class="satir-alt e13">${C.kacis(x.alt)}</span></span>`; return x.git ? `<a class="satir dokunur" href="${x.git}">${ic}<span class="ok-k">${C.simge.ileri}</span></a>` : `<div class="satir">${ic}</div>`; };
   k.innerHTML = `
     <section class="sahne sahne-son" data-foto>
       <picture><source media="(min-aspect-ratio: 5/4)" srcset="c/stad/gece-dolu-genis.webp"><img class="sahne-foto" src="c/stad/gece-dolu-genis-dik.webp" alt="" fetchpriority="high"></picture>
       <div class="sahne-perde"></div>
       <div class="sahne-ic ms-ic">
-        <p class="etiket acik sahne-ust">${v.kup ? C.kacis(v.kup.etiket) : bizEv ? 'İç saha' : 'Deplasman'}</p>
+        <p class="etiket acik sahne-ust">${v.kup ? C.kacis(v.kup.etiket) : bizEv ? 'İç saha' : 'Dış saha'}</p>
         <h1 class="sahne-yazi ms-sonuc">${C.kacis(C.buyuk(v.sonuc))}</h1>
         <div class="ms-skor" role="img" aria-label="${C.kacis(M.K[ev].ad)} ${sk[0]}, ${C.kacis(M.K[dep].ad)} ${sk[1]}">${takimlar.map((x, i) => `<div class="ms-takim${i ? ' sag' : ''}"><img src="${C.arma(x)}" alt=""><b>${C.kacis(M.K[x].ad)}</b></div>`).join(`<div class="ms-sayi"><span>${sk[0]}</span><i>–</i><span>${sk[1]}</span></div>`)}</div>
+        ${atanlar(v, G)}
       </div>
     </section>
+    ${v.r || P.length ? `<div class="lg-sec ms-sec" role="group" aria-label="Maç sonu görünümü"><button type="button" data-ms="ozet" aria-pressed="true">Özet</button>${v.r ? '<button type="button" data-ms="ist" aria-pressed="false">İstatistik</button>' : ''}${P.length ? '<button type="button" data-ms="puan" aria-pressed="false">Puanlar</button>' : ''}</div>` : ''}
     ${L.length ? `<section class="bolum ms-uc" aria-label="Bu maçtan sonra"><div class="cizgili">${L.map(satir).join('')}</div></section>` : ''}
     ${yildiz}
     ${G.length ? `<section class="bolum mo-gol ms-gol" aria-label="Goller"><div class="bolum-bas"><span class="etiket">${G.some((g) => g.tip !== 'gol') ? 'Goller ve önemli anlar' : 'Goller'}</span></div>
@@ -162,6 +169,7 @@ export async function macSonuCiz() {
     ${P.length ? `<section class="bolum ms-ac"><button class="satir dokunur" type="button" aria-expanded="false" aria-controls="ms-puan"><span class="satir-simge">${C.simge.yildiz}</span><span class="satir-orta"><span class="satir-ad">Oyuncu puanları</span></span><span class="ok-k">${C.simge.asagi}</span></button></section>` : ''}
     ${puanlar(v)}
     ${C.KUNYE}<div class="alt-bosluk"></div>`;
+  k.dataset.ms = 'ozet'; k.querySelectorAll('.ms-sec button').forEach((b) => b.addEventListener('click', () => { k.dataset.ms = b.dataset.ms; k.querySelectorAll('.ms-sec button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   const pa = k.querySelector('.ms-ac button'); if (pa) pa.addEventListener('click', () => { const e = document.getElementById('ms-puan'); e.hidden = !e.hidden; pa.setAttribute('aria-expanded', String(!e.hidden)); pa.querySelector('.ok-k').classList.toggle('acik', !e.hidden); if (!e.hidden) e.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   if (v.dugme) C.anaKur(v.dugme.ad, v.dugme.alt, (e, b) => { b.disabled = true; b.classList.add('gidiyor'); setTimeout(() => M.sonrakiHafta(), 0); });
   else C.anaKur('Merkeze dön', '', () => C.git('merkez.html'));

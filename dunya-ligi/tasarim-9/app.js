@@ -1,35 +1,35 @@
 
 
  
-import './kayit-kapisi9.js?v=17805863106944';
-import { isikRengi } from './salon.js?v=17805863106944';
-import { K, OYUNCU, S, setS, UI, basla, kaydet, lum, macaCik, parlak, sinama, sonrakiHafta, sonucaAtla, yeniOyun, yeniSezon, yukle, esc, N } from './motor.js?v=17805863106944';
-import { IK } from './cizim.js?v=17805863106944';
-import * as M from './motor.js?v=17805863106944';
-import { arma } from './gorsel.js?v=17805863106944';
-import { $, $$, ui, EY, E, az, titre, canlandir, sayfaAc, sayfaKapat, bildir, YAY, say, fotoAtif, fotoKullan, fotoListesi } from './ekran.js?v=17805863106944';
-import { sesAcik, sesDegis, tik, tribun } from './ses.js?v=17805863106944';
-import { merkezOda } from './merkez.js?v=17805863106944';
-import './karar.js?v=17805863106944';
-import { kadroOda, taktikOda } from './kadro.js?v=17805863106944';
-import { ligOda } from './lig.js?v=17805863106944';
-import { pazarOda, pazarAcik } from './pazar.js?v=17805863106944';
-import { macOda } from './mac.js?v=17805863106944';
-import { takimKurAc } from './takim.js?v=17805863106944';
-import { ortamUygula } from './ortam.js?v=17805863106944';
-import { girisAc, girisGerek, ipucuBak } from './giris.js?v=17805863106944';
-import { akis, bekleyenKarar, macaGec } from './akis.js?v=17805863106944';
-import './macgiris.js?v=17805863106944';
-import './macsaati.js?v=17805863106944';
-import './toren.js?v=17805863106944';
-import './canli.js?v=17805863106944';
-import './gecis.js?v=17805863106944';
-import './soylenti.js?v=17805863106944';
-import './soyunma.js?v=17805863106944';
-import './antrenman.js?v=17805863106944';
-import { YAYIN } from './yayin.js?v=17805863106944';
-import './disk-yedek.js?v=17805863106944';  
-if (M.KOPRU) await import('./taktik.js?v=17805863106944');
+import './kayit-kapisi9.js?v=7042011077791';
+import { isikRengi } from './salon.js?v=7042011077791';
+import { K, OYUNCU, S, setS, UI, basla, kaydet, lum, macaCik, parlak, sinama, sonrakiHafta, sonucaAtla, yeniOyun, yeniSezon, yukle, esc, N } from './motor.js?v=7042011077791';
+import { IK } from './cizim.js?v=7042011077791';
+import * as M from './motor.js?v=7042011077791';
+import { arma } from './gorsel.js?v=7042011077791';
+import { $, $$, ui, EY, E, az, titre, canlandir, sayfaAc, sayfaKapat, bildir, YAY, say, fotoAtif, fotoKullan, fotoListesi } from './ekran.js?v=7042011077791';
+import { sesAcik, sesDegis, tik, tribun } from './ses.js?v=7042011077791';
+import { merkezOda } from './merkez.js?v=7042011077791';
+import './karar.js?v=7042011077791';
+import { kadroOda, taktikOda } from './kadro.js?v=7042011077791';
+import { ligOda } from './lig.js?v=7042011077791';
+import { pazarOda, pazarAcik } from './pazar.js?v=7042011077791';
+import { macOda } from './mac.js?v=7042011077791';
+import { takimKurAc } from './takim.js?v=7042011077791';
+import { ortamUygula } from './ortam.js?v=7042011077791';
+import { girisAc, girisGerek, ipucuBak } from './giris.js?v=7042011077791';
+import { akis, bekleyenKarar, macaGec } from './akis.js?v=7042011077791';
+import './macgiris.js?v=7042011077791';
+import './macsaati.js?v=7042011077791';
+import './toren.js?v=7042011077791';
+import './canli.js?v=7042011077791';
+import './gecis.js?v=7042011077791';
+import './soylenti.js?v=7042011077791';
+import './soyunma.js?v=7042011077791';
+import './antrenman.js?v=7042011077791';
+import { YAYIN } from './yayin.js?v=7042011077791';
+import './disk-yedek.js?v=7042011077791';  
+if (M.KOPRU) await import('./taktik.js?v=7042011077791');
 
  
 const SEKME = [['merkez', 'Merkez'], ['kadro', 'Kadro'], ['taktik', 'Taktik'], ['mac', 'Maç'], ['pazar', 'Transfer'], ['lig', 'Lig']];

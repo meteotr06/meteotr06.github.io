@@ -1,7 +1,7 @@
 
 
-import { bekciKur, haberVer, kopyaSor, sayfayaBagla, zsiz } from './c/kayit-bekcisi.js?v=17805863106944';  
-import { YAYIN } from './yayin.js?v=17805863106944';
+import { bekciKur, haberVer, kopyaSor, sayfayaBagla, zsiz } from './c/kayit-bekcisi.js?v=7042011077791';  
+import { YAYIN } from './yayin.js?v=7042011077791';
 const KAYIT = 'dl7-lig-v1', DURUM = 'dl7-durum-v1', NO = 'dl9-kayit-no', ANA = [KAYIT, DURUM];
 const METIN = {
   ilerledi: ['Bu kariyer başka bir pencerede ilerledi.', 'Kaldığın yerden devam etmek için yenile.'],
