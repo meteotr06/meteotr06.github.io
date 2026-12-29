@@ -19,7 +19,7 @@
 
   /* ---------- panolar ---------- */
   var acikP = null, donus = null;
-  function panoAc(p, d) { if (acikP) panoKapat(true); acikP = p; donus = d || document.activeElement; p.classList.add("ac"); $("#giris").inert = $("#mola").inert = true; var o = p.querySelector(".sekmeler [aria-selected=true]") || p.querySelector(".govde button:not([hidden]):not(:disabled)") || p.querySelector(".kapat"); if (o) o.focus({ preventScroll: true }); }
+  function panoAc(p, d) { if (acikP) panoKapat(true); acikP = p; donus = d || document.activeElement; p.classList.add("ac"); $("#giris").inert = $("#mola").inert = true; var o = p.querySelector(".sekmeler [aria-selected=true]") || p.querySelector(".govde button:not([hidden]):not(:disabled)") || p.querySelector(".uc") || p.querySelector(".kapat"); if (o) o.focus({ preventScroll: true }); }
   function panoKapat(sessizce) { if (!acikP) return; acikP.classList.remove("ac"); acikP = null; $("#giris").inert = $("#mola").inert = false; if (!sessizce && donus && donus.isConnected) donus.focus({ preventScroll: true }); donus = null; }
   $$(".pano").forEach(function (p) { p.querySelector(".kapat").addEventListener("click", function () { panoKapat(); }); });
   $("#gorevTus").addEventListener("click", function () { kartYaz(); ["yaris", "donus"].forEach(function (a) { $("#" + a + "Ac").hidden = !(window.SEFER && SEFER.GOREV && SEFER.GOREV[a] && !(SEFER.A && SEFER.A.kapali && SEFER.A.kapali.indexOf(a) >= 0)); }); panoAc($("#gorevPano"), this); });
@@ -42,7 +42,7 @@
     if (s && s.ad) return { ad: s.ad, neden: s.neden || "", gorev: s.gorev || "", git: function () { if (typeof s.bas === "function") { dene(function () { d.ses.ac(); }); dene(function () { d.TEL.tamEkran(); }); s.bas(); } else basla(s.bas); } };
     return { ad: S.E.ilkAd, neden: S.E.hazirNeden, git: function () { $("#akinAc").click(); }, yedek: true };
   }
-  function anaYaz() { var s = siradaki(); $("#ucAd").textContent = S.E.uc + " · " + s.ad; $("#ucNeden").textContent = s.neden; $("#ucNeden").hidden = !s.neden; $("#ucakTus").hidden = !(window.UCAKLAR && dene(function () { return UCAKLAR.liste().length; }, 0)); }
+  function anaYaz() { var s = siradaki(); $("#ucAd").textContent = "Uç"; $("#ucNeden").textContent = s.ad; $("#uc").title = s.neden || ""; $("#ucakAd").textContent = dene(function () { var u = UCAKLAR.kart(); return u.ad === "f16_gosteri" ? "Gösteri" : u.baslik || u.ad; }, "Uçak").replace(/^(Eurofighter|JAS 39) | Phantom$/, "").replace(/F-(?=\d)/g, "F-\u2060"); $("#oncekiU").hidden = $("#sonrakiU").hidden = $("#ucakTus").hidden = !(window.UCAKLAR && dene(function () { return UCAKLAR.liste().length; }, 0)); }
   $("#uc").addEventListener("click", function () { siradaki().git(); });
   /* arkadas cagrisi (#m=): bozuk baglantinin sebebi tek cumleyle yazar */
   function hazirOl() { var b = window.SEFER && SEFER.baglanti ? dene(function () { return SEFER.baglanti(); }, null) : null; $("#ucNot").textContent = b && !b.ok && b.neden ? b.neden : ""; anaYaz(); $("#uc").disabled = $("#gorevTus").disabled = false; $("#nisanNot").textContent = dok() ? "" : S.NISAN_GERCEK; if (dok()) $("#duyAd").textContent = "Parmak hızı"; sesUygula(); sarsUygula(); }
@@ -66,19 +66,25 @@
   }
 
   /* ---------- ucak secimi ---------- */
-  var UCAD = { boy: "Boy", aciklik: "Kanat açıklığı", art: "En büyük itki", g: "En sert dönüş", don: "Tam dönüş, 720 km/sa", yuv: "Tam yuvarlanma" };
+  var UCAD = { boy: "Boy", aciklik: "Kanat açıklığı", art: "Motor itkisi", g: "En sert dönüş", don: "Tam dönüş", yuv: "Yuvarlanma" };
   /* secilen ucagin sayilari kartlarin altinda, tek yerde */
   function ucakSayi(u) {
-    var k = $("#ucakD"), sy = u.sayilar, dl = el("dl"); $("#f16Sec").hidden = u.ad !== "f16"; k.textContent = ""; if (!sy) return; k.append(el("h3", u.baslik || u.ad)); Object.keys(sy).filter(function (a) { return !Array.isArray(sy[a]) || UCAD[a]; }).map(function (a) { var v = sy[a]; return Array.isArray(v) ? [UCAD[a], S.say(v[0]) + " " + v[1]] : [a, v]; }).slice(0, 6).forEach(function (x) { var s = el("div"); s.append(el("dt", x[0]), el("dd", S.say(x[1]))); dl.append(s); }); k.append(dl);
-    if (u.veri) k.append(el("p", u.veri === "yaklaşık" ? "Uçuş verisi yaklaşık" : u.veri === "ölçülü" ? "Uçuş verisi ölçülü" : u.veri));
+    var k = $("#ucakD"), sy = u.sayilar, dl = el("dl"); $("#f16Sec").hidden = u.ad !== "f16"; k.textContent = ""; if (!sy) return; $("#uB").textContent = (u.baslik || u.ad).replace(/F-(?=\d)/g, "F-\u2060"); Object.keys(sy).filter(function (a) { return !Array.isArray(sy[a]) || UCAD[a]; }).map(function (a) { var v = sy[a]; return Array.isArray(v) ? [UCAD[a], S.say(v[0]) + " " + v[1], a, v[0]] : [a, v]; }).filter(function (x) { return [UCAD.don, UCAD.yuv, UCAD.art].indexOf(x[0]) >= 0; }).forEach(function (x) { var s = el("div"), t = el("dt", x[0]), b = el("dd", S.say(x[1])), az = x[2] !== "art", T = dene(function () { return UCAKLAR.liste(); }, []).filter(function (y) { return y.uculur !== false && y.sayilar && Array.isArray(y.sayilar[x[2]]); }).map(function (y) { return y.sayilar[x[2]][0]; }); t.append(el("small", az ? "az olan iyi" : "çok olan iyi")); if (T.length > 1 && x[3] === Math[az ? "min" : "max"].apply(null, T)) { b.className = "enIyi"; b.title = "En iyisi"; } s.append(t, b); dl.append(s); }); k.append(dl);
+    k.append(el("p", "Çizili: en iyi" + (u.veri === "yaklaşık" ? " · yaklaşık" : "")));
   }
   function ucaklar() {
     var k = $("#ucakL"); k.textContent = ""; var L = dene(function () { return UCAKLAR.liste(); }, []), se = dene(function () { return UCAKLAR.secili(); }, ""); if (se && se.ad) se = se.ad;
     L.forEach(function (u) {
-      var b = el("button", null, "ucakK kart"); b.setAttribute("aria-pressed", u.ad === se); if (u.uculur === false) return; b.append(resim("ucak-" + u.ad), el("b", u.baslik || u.ad)); if (u.soz) b.append(el("span", u.soz.replace(/F-(?=\d)/g, "F-\u2060")));   /* "F-16" satir sonunda bolunmez */ if (u.ad === se) ucakSayi(u);
-      b.addEventListener("click", function () { dene(function () { UCAKLAR.sec(u.ad); }); ucakSayi(u); $$(".ucakK", k).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); }); k.append(b);
+      var b = el("button", null, "ucakK"); b.setAttribute("aria-pressed", u.ad === se); if (u.uculur === false) return; b.append(resim("ucak-" + u.ad), el("b", u.ad === "f16_gosteri" ? "Gösteri" : (u.baslik || u.ad).replace(/^(Eurofighter|JAS 39) | Phantom$/, "").replace(/F-(?=\d)/g, "F-\u2060"))); b.title = u.soz || ""; if (u.ad === se) ucakSayi(u);
+      b.addEventListener("click", function () { dene(function () { UCAKLAR.sec(u.ad); }); ucakSayi(u); $$(".ucakK", k).forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); anaYaz(); }); k.append(b);
     });
   }
+
+  $("#ucakUc").addEventListener("click", function () { panoKapat(true); $("#uc").click(); });
+  /* ana ekranda ucak degistirme: iki ok ya da yana kaydirma */
+  function ucakGec(y) { var L = dene(function () { return UCAKLAR.liste().filter(function (u) { return u.uculur !== false; }); }, []), i = L.map(function (u) { return u.ad; }).indexOf(dene(function () { return UCAKLAR.kart().ad; }, "")); if (L.length < 2) return; dene(function () { UCAKLAR.sec(L[(i + y + L.length) % L.length].ad); }); anaYaz(); }
+  $("#oncekiU").addEventListener("click", function () { ucakGec(-1); }); $("#sonrakiU").addEventListener("click", function () { ucakGec(1); });
+  var kayX = null, kayY = 0; $("#giris").addEventListener("pointerdown", function (e) { if (!e.isPrimary) { kayX = null; return; } kayX = e.target.id === "giris" && !$("#oncekiU").hidden ? e.clientX : null; kayY = e.clientY; }); addEventListener("pointerup", function (e) { if (kayX === null || !e.isPrimary) return; var x = e.clientX - kayX, y = e.clientY - kayY; kayX = null; if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5) ucakGec(x < 0 ? 1 : -1); }); addEventListener("pointercancel", function () { kayX = null; });
 
   /* ---------- defter: SEFER yoksa cihazdaki gercek rekorlar ---------- */
   var sure = function (t) { var m = Math.floor(t / 60); return (m ? m + " dakika " : "") + Math.round(t % 60) + " saniye"; };
