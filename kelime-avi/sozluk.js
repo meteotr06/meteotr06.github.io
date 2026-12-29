@@ -116,7 +116,7 @@ const SOZLUK=[
 {"k": "ERİNÇ", "tur": "isim", "bugun": "huzur", "anlam": "Derdi, eksiği olmamanın verdiği iç rahatlığı.", "cumle": "Sınavlar bitince içini bir erinç kapladı.", "koken": "Türkçe"},
 {"k": "ERKÂN", "tur": "isim", "bugun": "üst düzey kişiler", "anlam": "Bir toplulukta ya da kurumda önde gelenler.", "cumle": "Törene ordunun erkânı da katıldı.", "koken": "Arapça"},
 {"k": "ESİN", "tur": "isim", "bugun": "ilham", "anlam": "Birden akla gelen, insanı yaratmaya iten düşünce.", "cumle": "Şair esinini denizden alıyordu.", "koken": "Türkçe"},
-{"k": "ESRİK", "tur": "sıfat", "bugun": "sarhoş", "anlam": "Kendinden geçmiş, sarhoş.", "cumle": "Esrik adam sağa sola çarparak yürüyordu.", "koken": "Türkçe"},
+{"k": "ESRİK", "tur": "sıfat", "bugun": "kendinden geçmiş", "anlam": "Kendinden geçmiş, sarhoş.", "cumle": "Esrik adam sağa sola çarparak yürüyordu.", "koken": "Türkçe"},
 {"k": "ESVAP", "tur": "isim", "bugun": "giysi", "anlam": "Üste giyilen şeylerin hepsi.", "cumle": "Bayram esvabını gece başucuna koydu.", "koken": "Arapça"},
 {"k": "EŞKÂL", "tur": "isim", "bugun": "dış görünüş", "anlam": "Bir kimsenin boyu, yüzü ve giyimiyle görünüşü.", "cumle": "Görgü tanığı hırsızın eşkâlini anlattı.", "koken": "Arapça"},
 {"k": "EŞRAF", "tur": "isim", "bugun": "ileri gelenler", "anlam": "Bir yörenin varlıklı ve sözü dinlenen kişileri.", "cumle": "Kasabanın eşrafı köprü için para topladı.", "koken": "Arapça"},

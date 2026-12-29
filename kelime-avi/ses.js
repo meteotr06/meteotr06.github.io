@@ -33,7 +33,7 @@ function ses(ad,g=1){ if(ad==="adim")return adimCal(g); return cal(SES.b[ad],g) 
 const kayit=(ad,g=1,hiz=1,bas=0,sur=0)=>{ if(!SES.acik||!SES.x||!SES.b[ad])return; const k=SES.x.createBufferSource(),v=SES.x.createGain();k.buffer=SES.b[ad];k.playbackRate.value=hiz;v.gain.value=g;k.connect(v).connect(dunya());k.start(SES.x.currentTime+bas);if(sur){const t=SES.x.currentTime+bas;v.gain.setValueAtTime(g,t+sur*.4);v.gain.linearRampToValueAtTime(0,t+sur);k.stop(t+sur+.02)}return k };          // odanin icinde, YERX yerinde
 const sesAc=async u=>SES.x.decodeAudioData(await(await fetch(ADRS(u))).arrayBuffer());
 async function sesBaslat(){ if(!SES.acik)return; const A=window.AudioContext||window.webkitAudioContext; if(!A)return; SES.x??=new A(); if(SES.x.state!=="running")SES.x.resume().catch(()=>{}); if(SES.yuk)return; SES.yuk=1;
-  await Promise.all(KISA.filter(a=>!SES.b[a]).map(async a=>{try{SES.b[a]=await sesAc(GS(a))}catch(e){}})); SES.yuk=0; muzik(); ortam(); setTimeout(beyaz,200) }
+  await Promise.all(KISA.filter(a=>!SES.b[a]).map(async a=>{try{SES.b[a]=await sesAc(GS(a))}catch(e){}})); SES.yuk=0; setTimeout(muzik,D.hazT&&performance.now()-D.hazT>4000?0:1500); ortam(); setTimeout(beyaz,200) }
 async function kayitAl(ad){ const L=(YERK[ad]||[]).filter(a=>!(a in SES.b)); if(!L.length)return; let n=0;
   await Promise.all(L.map(async a=>{SES.b[a]=null;try{SES.b[a]=await sesAc(GS(a));n++}catch(e){delete SES.b[a]}}));
   for(const k in YERK)if(k!==ad)for(const a of YERK[k])if(SES.b[a]&&!YERK[ad].includes(a))delete SES.b[a]; if(n&&ORT?.ad===ad){ORT.ad="";ortam()} }          // bellekte tek yerin ortam kaydi durur
