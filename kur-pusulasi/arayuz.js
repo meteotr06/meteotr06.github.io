@@ -556,8 +556,10 @@ function listeAcik() { return cihazTuru() === "pc" || $("#tumPanel").open; }
 // ---------- UYARILAR ----------
 // Faiz güncelleme hatırlatması ve tetiklenen kur alarmları burada görünür.
 
-// Doğrulanmış TCMB Para Politikası Kurulu tarihi. Yenisi açıklanınca buraya eklenir.
-const PPK_TARIHLERI = ["2026-09-10"];
+// TCMB Para Politikası Kurulu toplantıları (2027 takvimi, 18.12.2026'da açıklandı).
+// Toplantı özeti ve enflasyon raporu günleri burada YOK. 2028 takvimi açıklanınca eklenir.
+const PPK_TARIHLERI = ["2026-10-22", "2026-12-10", "2027-01-21", "2027-03-18", "2027-04-22", "2027-06-10",
+    "2027-07-22", "2027-09-16", "2027-10-21", "2027-12-16"];
 /* SIRADAKI toplanti yalniz GELECEKTEKI dogrulanmis tarihtir. Analizde
    "Siradaki TCMB toplantisi: 10 Eylul 2026" sabit yaziliydi; tarih gecince
    yanlis bilgi oldu. Dogrulanmis yeni tarih yoksa satir hic yazilmaz. */
@@ -568,7 +570,8 @@ function siradakiPPK() {
 }
 function faizHatirlatmasi() {
     const bugun = isoTarih(new Date());
-    const sonGuncelleme = durum.ayar.faizGuncelleme || null;
+    // Hiç düzenlenmemişse oranlar bizim listemizdendir; onun tarihi geçerlidir.
+    const sonGuncelleme = durum.ayar.faizGuncelleme || FAIZ_TARIHI;
 
     // 1) Toplantı olmuş ama faiz hâlâ güncellenmemiş
     const gecmisPPK = PPK_TARIHLERI.filter(t => t <= bugun).sort();
@@ -1156,8 +1159,7 @@ function faizHesapla() {
            <button type="button" data-stopaj="${oranYaz(stopajKademe)}">%${oranYaz(stopajKademe)} yap</button>
            <details><summary>Oranlar nereden?</summary><p class="kucuk">Vadeye göre: 183 güne kadar %17,5 · 366 güne kadar
            %15 · daha uzun %10. Dayanak: 09.07.2025 tarihli Cumhurbaşkanı
-           Kararı; süre 11444 sayılı Karar ile 31.12.2026'ya uzatıldı
-           (R.G. 20.06.2026/33286). Karardan önce açılmış ve vadesi süren
+           Kararı (sayı 10041). Karardan önce açılmış ve vadesi süren
            hesaplarda açılış tarihindeki oran geçerlidir.</p></details></div>`
         : "";
 
@@ -1401,7 +1403,7 @@ function ekonomiCiz() {
     // Faizin en son ne zaman güncellendiği
     $("#faizGuncelBilgi").innerHTML = durum.ayar.faizGuncelleme
         ? `Son güncelleme: <b>${tarihYaz(durum.ayar.faizGuncelleme)}</b>.`
-        : `Bu oranlar varsayılan değerlerdir; doğruluğunu kontrol edip kaydedin.`;
+        : `Oranlar <b>${tarihYaz(FAIZ_TARIHI)}</b> tarihinde kaynaklardan alındı. Enflasyon Kasım 2026, mevduat 18 Aralık haftasının ortalaması.`;
 }
 
 // ---------- PORTFÖY ----------
@@ -1799,9 +1801,7 @@ async function veriYukle() {
         makroCek().then(m => {
             if (!m || !Object.keys(m).length) return;
             durum.makro = m;
-            if (m.enflasyon && m.enflasyon.length && !localStorage.getItem(KAYIT_ADI)) {
-                durum.ayar.enflasyon = Math.round(m.enflasyon[m.enflasyon.length - 1].deger * 100) / 100;
-            }
+            // Dünya Bankası yıllık ortalaması varsayılanı EZMEZ: listemizdeki son 12 aylık TÜFE daha yenidir.
             if (sayfaAcik("sEkonomi")) ekonomiCiz();
             kaydet();
         });

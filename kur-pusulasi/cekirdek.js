@@ -18,37 +18,44 @@ const ONS_GRAM = 31.1034768;   // 1 ons kaç gram (altın/gümüş çevirisi iç
 const IS_GUNU_YIL = 252;       // borsa/kur yılında yaklaşık iş günü sayısı
 const AYAR_22 = 0.916;         // 22 ayar bilezik saflık oranı
 
+/* ELLE YAZILMIS FAIZLERIN TARIHI. Liste 2025'ten kalmisti: 29 paranin 20 kadari eskiydi,
+   TCMB %37 yaziyordu (22.10.2026'dan beri %36). Hepsi 29.12.2026'da kaynaktan yenilendi:
+   USD federalreserve.gov (09.12, 4,00-4,25 bandinin ustu) · EUR ecb.europa.eu mevduat (23.12) ·
+   JPY boj.or.jp (18.12) · ILS boi.org.il · digerleri FAIZ-KAYNAKLARI.md icinde. SGD = gecelik SORA.
+   Bir oran degisince bu tarih de degisir; ekranda yazar. */
+const FAIZ_TARIHI = "2026-12-29";
+
 // Takip edilen paralar. "faiz" = o paranın yıllık faizi (parite hesabında kullanılır).
 const PARALAR = [
-    { kod: "USD", ad: "Amerikan Doları", simge: "$", bayrak: "USD", faiz: 4.00 },
-    { kod: "EUR", ad: "Euro", simge: "€", bayrak: "EUR", faiz: 2.00 },
+    { kod: "USD", ad: "Amerikan Doları", simge: "$", bayrak: "USD", faiz: 4.25 },
+    { kod: "EUR", ad: "Euro", simge: "€", bayrak: "EUR", faiz: 2.75 },
     { kod: "GBP", ad: "İngiliz Sterlini", simge: "£", bayrak: "GBP", faiz: 4.00 },
-    { kod: "CHF", ad: "İsviçre Frangı", simge: "Fr", bayrak: "CHF", faiz: 0.25 },
-    { kod: "JPY", ad: "Japon Yeni (100)", simge: "¥", bayrak: "JPY", faiz: 0.50, carpan: 100 },
+    { kod: "CHF", ad: "İsviçre Frangı", simge: "Fr", bayrak: "CHF", faiz: 0.00 },
+    { kod: "JPY", ad: "Japon Yeni (100)", simge: "¥", bayrak: "JPY", faiz: 1.50, carpan: 100 },
     { kod: "CAD", ad: "Kanada Doları", simge: "C$", bayrak: "CAD", faiz: 2.75 },
-    { kod: "AUD", ad: "Avustralya Doları", simge: "A$", bayrak: "AUD", faiz: 3.60 },
+    { kod: "AUD", ad: "Avustralya Doları", simge: "A$", bayrak: "AUD", faiz: 4.85 },
     { kod: "SEK", ad: "İsveç Kronu", simge: "kr", bayrak: "SEK", faiz: 2.00 },
-    { kod: "NOK", ad: "Norveç Kronu", simge: "kr", bayrak: "NOK", faiz: 4.00 },
-    { kod: "DKK", ad: "Danimarka Kronu", simge: "kr", bayrak: "DKK", faiz: 2.10 },
+    { kod: "NOK", ad: "Norveç Kronu", simge: "kr", bayrak: "NOK", faiz: 4.50 },
+    { kod: "DKK", ad: "Danimarka Kronu", simge: "kr", bayrak: "DKK", faiz: 2.35 },
     { kod: "CNY", ad: "Çin Yuanı", simge: "¥", bayrak: "CNY", faiz: 3.00 },
     { kod: "RON", ad: "Rumen Leyi", simge: "lei", bayrak: "RON", faiz: 6.50 },
-    { kod: "PLN", ad: "Polonya Zlotisi", simge: "zł", bayrak: "PLN", faiz: 5.00 },
-    { kod: "CZK", ad: "Çek Korunası", simge: "Kč", bayrak: "CZK", faiz: 3.50 },
-    { kod: "HUF", ad: "Macar Forinti", simge: "Ft", bayrak: "HUF", faiz: 6.50 },
-    { kod: "INR", ad: "Hindistan Rupisi", simge: "₹", bayrak: "INR", faiz: 5.50 },
-    { kod: "KRW", ad: "Güney Kore Wonu", simge: "₩", bayrak: "KRW", faiz: 2.50 },
-    { kod: "SGD", ad: "Singapur Doları", simge: "S$", bayrak: "SGD", faiz: 2.00 },
-    { kod: "HKD", ad: "Hong Kong Doları", simge: "HK$", bayrak: "HKD", faiz: 4.00 },
+    { kod: "PLN", ad: "Polonya Zlotisi", simge: "zł", bayrak: "PLN", faiz: 3.75 },
+    { kod: "CZK", ad: "Çek Korunası", simge: "Kč", bayrak: "CZK", faiz: 4.00 },
+    { kod: "HUF", ad: "Macar Forinti", simge: "Ft", bayrak: "HUF", faiz: 5.50 },
+    { kod: "INR", ad: "Hindistan Rupisi", simge: "₹", bayrak: "INR", faiz: 6.00 },
+    { kod: "KRW", ad: "Güney Kore Wonu", simge: "₩", bayrak: "KRW", faiz: 3.25 },
+    { kod: "SGD", ad: "Singapur Doları", simge: "S$", bayrak: "SGD", faiz: 1.97 },
+    { kod: "HKD", ad: "Hong Kong Doları", simge: "HK$", bayrak: "HKD", faiz: 4.50 },
     { kod: "NZD", ad: "Yeni Zelanda Doları", simge: "NZ$", bayrak: "NZD", faiz: 3.00 },
-    { kod: "BRL", ad: "Brezilya Reali", simge: "R$", bayrak: "BRL", faiz: 14.00 },
-    { kod: "MXN", ad: "Meksika Pesosu", simge: "$", bayrak: "MXN", faiz: 7.50 },
-    { kod: "ZAR", ad: "Güney Afrika Randı", simge: "R", bayrak: "ZAR", faiz: 7.00 },
-    { kod: "ILS", ad: "İsrail Şekeli", simge: "₪", bayrak: "ILS", faiz: 4.50 },
-    { kod: "IDR", ad: "Endonezya Rupiahı (100)", simge: "Rp", bayrak: "IDR", faiz: 5.00, carpan: 100 },
-    { kod: "THB", ad: "Tayland Bahtı", simge: "฿", bayrak: "THB", faiz: 1.50 },
+    { kod: "BRL", ad: "Brezilya Reali", simge: "R$", bayrak: "BRL", faiz: 13.75 },
+    { kod: "MXN", ad: "Meksika Pesosu", simge: "$", bayrak: "MXN", faiz: 6.25 },
+    { kod: "ZAR", ad: "Güney Afrika Randı", simge: "R", bayrak: "ZAR", faiz: 7.25 },
+    { kod: "ILS", ad: "İsrail Şekeli", simge: "₪", bayrak: "ILS", faiz: 3.25 },
+    { kod: "IDR", ad: "Endonezya Rupiahı (100)", simge: "Rp", bayrak: "IDR", faiz: 6.25, carpan: 100 },
+    { kod: "THB", ad: "Tayland Bahtı", simge: "฿", bayrak: "THB", faiz: 1.00 },
     { kod: "MYR", ad: "Malezya Ringgiti", simge: "RM", bayrak: "MYR", faiz: 2.75 },
-    { kod: "PHP", ad: "Filipin Pesosu", simge: "₱", bayrak: "PHP", faiz: 5.00 },
-    { kod: "ISK", ad: "İzlanda Kronu (100)", simge: "kr", bayrak: "ISK", faiz: 7.50, carpan: 100 }
+    { kod: "PHP", ad: "Filipin Pesosu", simge: "₱", bayrak: "PHP", faiz: 5.75 },
+    { kod: "ISK", ad: "İzlanda Kronu (100)", simge: "kr", bayrak: "ISK", faiz: 8.00, carpan: 100 }
 ];
 
 // Maden ve kripto: fiyatları dolar üzerinden gelir, TL'ye kurla çevrilir.
@@ -80,10 +87,10 @@ function kriptoMu(kod) {
 
 // Türkiye faizi ve varsayılan ayarlar
 const VARSAYILAN_AYAR = {
-    tlFaiz: 37.0,               // TCMB 1 hafta repo (politika faizi)
+    tlFaiz: 36.0,               // TCMB 1 hafta repo (22.10.2026; 10.12.2026 toplantisinda sabit)
     tlFaizNot: "TCMB 1 hafta repo",
-    mevduatFaiz: 37.0,          // bankaların verdiği ortalama mevduat faizi (kullanıcı düzenler)
-    enflasyon: 34.88,           // yıllık TÜFE (Dünya Bankası 2025)
+    mevduatFaiz: 44.07,         // TCMB agirlikli ortalama TL mevduat faizi, 18.12.2026 haftasi
+    enflasyon: 30.08,           // yıllık TÜFE, Kasım 2026 (TÜİK, 03.12.2026)
     pariteAgirlik: 60,          // tahminde faiz paritesinin ağırlığı (%)
     /* TEMA — varsayilan "otomatik": TELEFONUN kip ayarini dinler.
 
@@ -1377,7 +1384,7 @@ function ekonomistAnalizi(kod, ozet, tahminler, karne, ayar, ekBilgi) {
     });
 
     // 5) Taşıma (carry) karşılaştırması — hesap, tavsiye değil
-    const bb = basabasKuru(ozet.son, ayar.mevduatFaiz, yFaiz, 30, 15);
+    const bb = basabasKuru(ozet.son, ayar.mevduatFaiz, yFaiz, 30, mevduatStopajOrani(30));
     const tAy = tahminler.find(t => t.gun === 30);
     if (tAy) {
         const fark = (tAy.merkez - bb.kur) / bb.kur * 100;
@@ -1809,6 +1816,13 @@ function ayarOku() {
         delete ayar.mod; delete ayar.renk;
         // Eskiden ham ondalık kaydedilmiş olabilir (34.8811629820306 gibi) — temizle
         if (typeof ayar.enflasyon === "number") ayar.enflasyon = Math.round(ayar.enflasyon * 100) / 100;
+        /* Oranları HİÇ düzenlememiş kullanıcının kaydında bizim ESKİ varsayılanlarımız
+           duruyor. Yalnız onlar yenilenir; kendi yazdığı orana dokunulmaz. */
+        if (!ayar.faizGuncelleme) {
+            [["tlFaiz", 37], ["mevduatFaiz", 37], ["enflasyon", 34.88]].forEach(function (x) {
+                if (ayar[x[0]] === x[1]) ayar[x[0]] = VARSAYILAN_AYAR[x[0]];
+            });
+        }
         return ayar;
     } catch (e) {
         return Object.assign({}, VARSAYILAN_AYAR, { portfoy: [] });
