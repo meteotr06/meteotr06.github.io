@@ -1,6 +1,6 @@
 // Telefonda tek başına çalışan Muhittin'in beyni: kurallar ve hesap. Ağ yalnız hava, kur ve ansiklopedi için kullanılır. Kişiler, notlar ve düzeltmeler yalnız bu telefonda durur.
 import { sozleAyar, oku as ayarOku } from './ayar.js';
-import { adaylar, kisiSoz, onceki } from './tur6.js'; import { duzelt, duzeltme, eksikYaz, gelisim } from './tur9.js'; import { yedinci } from './tur7.js'; import { sekizinci } from './tur8.js'; import { benzer, tahmin } from './tur10.js'; import { yazim } from './tur11.js';
+import { adaylar, kisiSoz, onceki } from './tur6.js'; import { duzelt, duzeltme, eksikYaz, gelisim } from './tur9.js'; import { yedinci } from './tur7.js'; import { sekizinci } from './tur8.js'; import { benzer, tahmin } from './tur10.js'; import { yazim } from './tur11.js'; import { onikinci, okulOzet } from './tur12.js';
 import { gunluk, ekAt, ikiSayi, yerAdi, adSade, bol, YALIN } from './gunluk.js';
 export const kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[’'`´]/g, "'").replace(/[.!?,;:…]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
 // Gündelik yazım: harf eksikleri, kısaltmalar, bitişik soru ekleri. Yalnız komutu anlamak için; kaydedilen söz kullanıcının yazdığı gibi kalır
@@ -271,7 +271,7 @@ async function sorIc(ham, android = true) {
 // Günlük rapor: yalnız bilineni söyler; şehir yoksa ya da ağ yoksa o parça atlanır
 async function rapor(d) {
   const z = new Date(), sa = z.getHours(), L = [], h = d.sehir ? await hava('hava').catch(() => null) : null, k = await al('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY').catch(() => null);
-  const yag = +(h?.soz.match(/ihtimali yüzde (\d+)/) || [])[1]; if (k?.rates?.TRY) L.push(`Dolar ${sayiYaz(Math.round(k.rates.TRY * 100) / 100)} lira (resmî kur, ${tarih(new Date(k.date + 'T12:00')).replace(/ \d{4}/, '')})`); if (d.not.length) L.push(...d.not.slice(-4).map((n) => 'Notun: ' + n.y));
+  const yag = +(h?.soz.match(/ihtimali yüzde (\d+)/) || [])[1]; if (k?.rates?.TRY) L.push(`Dolar ${sayiYaz(Math.round(k.rates.TRY * 100) / 100)} lira (resmî kur, ${tarih(new Date(k.date + 'T12:00')).replace(/ \d{4}/, '')})`); L.unshift(...okulOzet(d, z)); if (d.not.length) L.push(...d.not.slice(-4).map((n) => 'Notun: ' + n.y));
   return { soz: `${sa >= 4 && sa < 12 ? 'Günaydın' : sa < 18 && sa > 4 ? 'Merhaba' : 'İyi akşamlar'} reğis. Bugün ${tarih(z)}. ${h && !h.bekle ? h.soz + (yag >= 50 ? ' Şemsiyeni al.' : '') : d.sehir ? 'Havaya şu an bakamadım.' : 'Şehrini söylersen havayı da eklerim.'}`, liste: L, kaynak: h?.kaynak, rapor: true, duygu: 'mutlu', ...(d.sehir ? {} : { secenek: ['Hava nasıl'] }) };
 }
 const DUYGU = [['utan', /seni seviyorum|aferin|süpersin|adamsın|harikasın|bravo|yakışıklı|tatlısın|canımsın|(çok )?(iyi|güzel|zeki|akıllı)sin|helal|(^|\s)(utan|utandın|kızar)(?=\s|$)/], ['kizgin', /salak|aptal|gerizeka|kötüsün|beceriksiz|işe yaramaz/], ['uzgun', /üzgünüm|moralim|ağlı|canım sık/], ['mutlu', /teşekkür|sağ ?ol|eyvallah|fıkra|iyiyim|sevindim|yaşasın/]];
@@ -306,6 +306,7 @@ async function coz(ham, android, d, derin = 0) {
 
   s = anla(s); if (d.ders[s]) return calis(d.ders[s], android, derin + 1);
   { const a = sozleAyar(s); if (a) { if (a.sesSec === 'erkek' && android) a.ac = ['Ses ayarını aç', eylem('com.android.settings.TTS_SETTINGS')]; return a; } }
+  { const g = await onikinci(s, ham, android, d, ARAC, once); if (g) return g; }
   { const g = gunluk(s, ham, android, d, ARAC, once); if (g) return g; }
   if ((m = s.match(/^(?:şehrim|yaşadığım yer|ben) (\S+?)(?:'?[dt][ae](?:yım|yim|yaşıyorum| yaşıyorum))?$/)) && /^(şehrim|yaşadığım)|yaşıyorum$/.test(s)) { d.sehir = m[1]; yaz(d); return { soz: `Tamam, hava deyince ${buyuk(m[1])} için bakarım.` }; }
   if (/^(birini |telefonla )?ara$|^(whatsapp )?mesaj (at|yaz|gönder)$/.test(s)) { const a = /ara$/.test(s), K = Object.keys(d.kisi).slice(-5).reverse().map(buyuk); bekle = { tur: 'kime', is: a ? 'ara' : 'mesaj' }; return { soz: a ? 'Kimi arayayım?' : 'Kime yazayım?', secenek: [...K, 'Kişi ekle'], ekleSon: K.length > 0 }; }
@@ -435,7 +436,7 @@ async function coz(ham, android, d, derin = 0) {
   if (/nasılsın|iyi misin/.test(s)) return { soz: 'İyiyim, sen nasılsın?' }; if (/^(iyiyim|iyi|fena değil)(?=\s|$)/.test(s)) return { soz: 'Sevindim.' };
   if (/teşekkür|sağ ?ol|eyvallah/.test(s)) return { soz: sec(['Rica ederim.', 'Ne demek reğis.']) };
   if (/adın ne|kimsin/.test(s)) return { soz: 'Ben Muhittin Palabıyık. Telefonunda bilgisayarsız çalışan halimim.' };
-  if (/neler yap(abil)?|ne yapabil|yardım/.test(s)) { const k = Object.keys(d.kisi).find((x) => ekli(x, 'i')) || 'annem'; return { soz: 'Bunları yaparım. Birine dokun.', grup: [['Kişiler', [araSoz(k), `${ilk(ekli(k, 'e'))} geliyorum yaz`]], ['Zaman', ['10 dakika süre tut', 'Yediye alarm kur']], ['Bilgi', ['Yarın hava nasıl', 'Dolar kaç lira']], ['Telefon', ['YouTube aç', 'Feneri yak']], ['Not ve hesap', ['Notlarımı oku', '125 çarpı 48']]], altNot: 'Bana yeni söz de öğretebilirsin: “Film gecesi dersem YouTube aç.”' }; }
+  if (/neler yap(abil)?|ne yapabil|yardım/.test(s)) { const k = Object.keys(d.kisi).find((x) => ekli(x, 'i')) || 'annem'; return { soz: 'Bunları yaparım. Birine dokun.', grup: [['Kişiler', [araSoz(k), `${ilk(ekli(k, 'e'))} geliyorum yaz`]], ['Zaman', ['10 dakika süre tut', 'Yediye alarm kur']], ['Okul', ['Ders programım', 'Sınavlarım', 'Beni sına']], ['Bilgi', ['Yarın hava nasıl', 'Dolar kaç lira']], ['Telefon', ['YouTube aç', 'Feneri yak']], ['Not ve hesap', ['Notlarımı oku', '125 çarpı 48']]], altNot: 'Bana yeni söz de öğretebilirsin: “Film gecesi dersem YouTube aç.”' }; }
   if (/canım sık|üzgünüm|moralim bozuk|sıkıldım/.test(s)) return { ...(/sıkıl/.test(s) ? { secenek: ['Oyunlar aç', 'Fıkra anlat'] } : {}), soz: /sıkıl/.test(s) ? 'Bir oyun açalım mı?' : 'Üzüldüm. Anlatmak istersen dinlerim. Bazen güvendiğin birini aramak da iyi gelir.' };
 
   // bilgi

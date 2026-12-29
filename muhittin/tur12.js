@@ -1,0 +1,107 @@
+// 21. sürüm: sınav, ödev ve ders programı bellekte; ders tanımları internetsiz; bellekten silme; günlük hesap; zararlı işlere hayır.
+const G = 'https://www.google.com/search?q=', E = encodeURIComponent, GUN = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'], bas = (x) => x[0].toLocaleUpperCase('tr') + x.slice(1);
+const DERS = '(?:matematik|geometri|fizik|kimya|biyoloji|tarih|inkılap|coğrafya|edebiyat|türkçe|ingilizce|almanca|fransızca|felsefe|din(?: kültürü)?|müzik|resim|görsel sanatlar|beden(?: eğitimi)?|bilişim|fen|sosyal)';
+const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], gunBas = (g = new Date()) => new Date(g.getFullYear(), g.getMonth(), g.getDate());
+const kala = (z) => Math.round((gunBas(new Date(z)) - gunBas()) / 864e5), ne = (z) => { const k = kala(z), g = new Date(z), t = `${g.getDate()} ${AY[g.getMonth()]} ${GUN[g.getDay()]}`; return k === 0 ? 'bugün' : k === 1 ? `yarın, ${t}` : `${t}, ${k} gün var`; };
+// söz içindeki gün: bugün, yarın, cuma, haftaya salı, 15 ocak, 3 gün sonra
+function gunCoz(s, Y) {
+  const b = gunBas(), art = (n) => new Date(b.getFullYear(), b.getMonth(), b.getDate() + n), q = Y.rakam(s); let m;
+  if (/öbür gün|yarından sonra/.test(s)) return art(2); if (/yarın/.test(s)) return art(1); if (/bugün/.test(s)) return b;
+  if ((m = q.match(/(\d{1,3}) gün sonra/))) return art(+m[1]); if ((m = q.match(/(\d{1,2}) hafta sonra/))) return art(7 * m[1]);
+  const t = Y.gunBul(s); if (t) return t;
+  const i = GUN.findIndex((g) => new RegExp(`(^|\\s)${g}(?=\\s|$|'|y[ae]|s[ıi]|n[ıi]|d[ae]|t[ae](?!s))`).test(s)); if (i < 0) return null;
+  let f = (i - b.getDay() + 7) % 7 || 7; if (/haftaya|gelecek hafta|önümüzdeki hafta/.test(s)) { const p = (b.getDay() + 6) % 7, h = (i + 6) % 7; f = 7 - p + h; } return art(f);
+}
+const TANIM = {
+  hücre: 'Canlının en küçük yapı ve görev birimi. Bütün canlılar bir ya da daha çok hücreden oluşur.', atom: 'Elementin özelliğini taşıyan en küçük parçası. Çekirdeğinde proton ve nötron, çevresinde elektron bulunur.',
+  molekül: 'İki ya da daha çok atomun bağ kurarak oluşturduğu tanecik. Su molekülü iki hidrojen ile bir oksijendir.', izotop: 'Proton sayısı aynı, nötron sayısı farklı atomlar. Karbon 12 ile karbon 14 gibi.', element: 'Aynı cins atomlardan oluşan saf madde. Demir, oksijen, altın gibi.',
+  bileşik: 'Farklı elementlerin belli oranda birleşmesiyle oluşan saf madde. Su ve tuz gibi.', karışım: 'Maddelerin özelliklerini yitirmeden bir arada durması. Tuzlu su gibi; fiziksel yolla ayrılır.', iyon: 'Elektron almış ya da vermiş, elektrik yüklü atom veya atom grubu.',
+  asit: 'Suda hidrojen iyonu veren madde. Tadı ekşidir, pH’ı 7’den küçüktür.', baz: 'Suda hidroksit iyonu veren madde. Ele kayganlık verir, pH’ı 7’den büyüktür.', ph: 'Asitlik ölçüsü, çoğunlukla 0 ile 14 arasında. 7 nötr, altı asit, üstü bazdır.',
+  mitoz: 'Bir hücrenin bölünüp kendisiyle aynı iki hücre oluşturması. Büyüme ve onarım böyle olur.', mayoz: 'Bir hücreden kromozom sayısı yarıya inmiş dört hücre oluşması. Üreme hücreleri böyle oluşur.', osmoz: 'Suyun yarı geçirgen zardan, suyun çok olduğu yerden az olduğu yere geçmesi.',
+  difüzyon: 'Taneciklerin çok olduğu yerden az olduğu yere kendiliğinden yayılması. Odaya yayılan koku gibi.', enzim: 'Canlıda tepkimeleri hızlandıran, kendisi harcanmayan madde. Çoğu proteindir.', gen: 'DNA’nın belli bir özellik için bilgi taşıyan parçası.', kromozom: 'DNA ve proteinden oluşan kalıtım paketi. İnsanın vücut hücresinde 46 tane bulunur.',
+  ekosistem: 'Bir yerdeki canlılarla cansız çevrenin birlikte oluşturduğu düzen. Göl ve orman gibi.', kuvvet: 'Cismin hızını, yönünü ya da biçimini değiştiren etki. Birimi newton.', iş: 'Fizikte iş, kuvvet çarpı kuvvet yönünde alınan yoldur: W = F · x. Birimi joule.', güç: 'Birim zamanda yapılan iş: P = W / t. Birimi watt.', enerji: 'İş yapabilme yeteneği. Birimi joule. Yok olmaz, bir türden öbürüne dönüşür.',
+  özkütle: 'Birim hacmin kütlesi: d = m / V. Yoğunluk da denir.', yoğunluk: 'Birim hacmin kütlesi: d = m / V. Özkütle de denir.', basınç: 'Birim yüzeye dik etki eden kuvvet: P = F / S. Birimi paskal.', kütle: 'Cisimdeki madde miktarı. Birimi kilogram; Ay’da da değişmez.', ağırlık: 'Kütleye etki eden yerçekimi kuvveti: G = m · g. Birimi newton.', sürtünme: 'Birbirine değen yüzeylerde harekete karşı koyan kuvvet.',
+  'asal sayı': 'Yalnız 1’e ve kendisine bölünen, 1’den büyük sayı. 2, 3, 5, 7, 11 gibi.', faktöriyel: 'Bir sayıdan 1’e kadar bütün sayıların çarpımı. 4! = 4 · 3 · 2 · 1 = 24.', olasılık: 'İstenen durum sayısının bütün durum sayısına bölümü. Zarda 6 gelmesi 1/6.', fonksiyon: 'Her girdiyi tek bir çıktıya bağlayan kural. f(x) = 2x + 1 gibi.', permütasyon: 'Nesneleri sıraya dizme sayısı. Sıra önemlidir.', kombinasyon: 'Nesneler arasından seçme sayısı. Sıra önemsizdir.', medyan: 'Sıralanmış sayıların ortasındaki değer. Türkçesi ortanca.',
+  isim: 'Varlıkları ve kavramları karşılayan sözcük. Kitap, sevgi gibi.', sıfat: 'İsmi niteleyen ya da belirten sözcük. “Mavi deniz”deki mavi gibi.', zarf: 'Fiili, sıfatı ya da başka bir zarfı niteleyen sözcük. “Hızlı koştu”daki hızlı gibi.', zamir: 'İsmin yerini tutan sözcük. Ben, o, şu gibi.', fiil: 'İş, oluş ya da durum bildiren sözcük. Koşmak, uyumak gibi.', edat: 'Tek başına anlamı olmayan, sözcükler arasında ilgi kuran sözcük. İçin, gibi, kadar.', bağlaç: 'Sözcükleri ya da cümleleri bağlayan sözcük. Ve, ama, çünkü.',
+  roman: 'Yaşanmış ya da yaşanabilir olayları geniş biçimde anlatan uzun yazı türü.', hikâye: 'Kısa bir olayı ya da durumu az kişiyle anlatan yazı türü. Öykü de denir.', şiir: 'Duygu ve düşünceyi ölçülü ya da serbest dizelerle anlatan tür.', tiyatro: 'Sahnede oynanmak için yazılan eser ve onun oynanması.', kafiye: 'Dize sonlarındaki ses benzerliği. Uyak da denir.', redif: 'Dize sonunda aynı görevle yinelenen ek ya da sözcük. Kafiyeden sonra gelir.',
+  cumhuriyet: 'Yönetenlerin halk tarafından, belli süre için seçildiği yönetim biçimi.', demokrasi: 'Halkın egemenliğine dayanan yönetim. Seçim ve haklar temelidir.', enflasyon: 'Fiyatların genel ve sürekli artması. Aynı parayla daha az şey alınır.', iklim: 'Geniş bir yerde uzun yıllar gözlenen ortalama hava durumu.', nüfus: 'Belli bir yerde, belli bir zamanda yaşayan insan sayısı.', erozyon: 'Toprağın su ve rüzgârla aşınıp taşınması.',
+};
+const BILGI = [
+  [/^(mustafa kemal )?atatürk (kaç|ne zaman|hangi yıl(da)?|kaç yılında|kaçta) doğ(du|muştur|muş)$/, 'Atatürk 1881’de Selanik’te doğdu.'], [/^(mustafa kemal )?atatürk (ne zaman|hangi yıl(da)?|kaç yılında) (öl|vefat)/, 'Atatürk 10 Kasım 1938’de İstanbul’da, Dolmabahçe Sarayı’nda öldü.'],
+  [/^(fatih( sultan mehmet)?) .*istanbul\S* .*(kaç yaşında|yaşı)|^fatih( sultan mehmet)? kaç yaşında(yken)? istanbul/, 'Fatih Sultan Mehmet İstanbul’u aldığında 21 yaşındaydı.'], [/^(güneş sisteminde )?kaç( tane)? gezegen (var|vardır)$|^gezegen sayısı/, 'Güneş sisteminde sekiz gezegen var: Merkür, Venüs, Dünya, Mars, Jüpiter, Satürn, Uranüs, Neptün.'],
+  [/^güneş(in yaşı)? kaç( yaşında)?$/, 'Güneş yaklaşık 4,6 milyar yaşında.'], [/^dünya(nın yaşı)? kaç( yaşında)?$/, 'Dünya yaklaşık 4,5 milyar yaşında.'], [/^su(yun)? (kaynama (noktası|sıcaklığı)|kaç derecede kaynar)/, 'Su deniz düzeyinde 100 derecede kaynar. Yükseğe çıkınca daha düşük sıcaklıkta kaynar.'], [/^su(yun)? (donma (noktası|sıcaklığı)|kaç derecede donar)/, 'Su deniz düzeyinde 0 derecede donar.'],
+  [/^mevsim(ler)? (nasıl|neden) oluş/, 'Dünya’nın ekseni 23,5 derece eğik. Yıl boyunca Güneş ışığı yarım kürelere farklı açıyla gelir, mevsimler böyle oluşur.'], [/^gece (ile |ve )?gündüz (nasıl|neden) oluş/, 'Dünya kendi çevresinde döner. Güneş’e bakan yüz gündüz, öbür yüz gecedir.'],
+];
+const SOHBET = [
+  [/^(senin )?en sevdiğin renk( ne(dir)?)?$/, 'Mavi. Küremden belli olmuyor mu?'], [/^(senin )?en sevdiğin yemek( ne(dir)?)?$/, 'Ben yemek yemem ama menemenin tarifini iyi bilirim.', ['Menemen nasıl yapılır']], [/^(sen )?(hangi takımı tutuyorsun|hangi takımlısın|takımın ne)$/, 'Taraf tutmam reğis, iyi oynayanı severim.'],
+  [/^(bana )?(bir )?(iyilik|yardım) (yap|et|yapar mısın|eder misin)(sene)?$/, 'Söyle, elimden geleni yaparım.', ['Neler yapabilirsin']], [/^sana güven(ebilir miyim|eyim mi|iyorum)$/, 'Bildiğimi söylerim, bilmediğime bilmiyorum derim. Yine de önemli bir konuyu bir büyüğüne de sor.'],
+  [/^(üşüyorum|üşüdüm|çok üşüdüm|donuyorum|dondum)$/, 'Üstüne kalın bir şey al, sıcak bir şey iç.', ['Hava nasıl']], [/^(terliyorum|çok sıcakladım|sıcakladım|piştim|yanıyorum sıcaktan)$/, 'Gölgeye geç, bol su iç.', ['Hava nasıl']], [/^devam( et)?$/, 'Neye devam edeyim?', ['Fıkra anlat', 'Bilmece sor', 'Beni sına']], [/^geri al$/, 'Neyi geri alayım?', ['Son notu sil', 'Listemi oku']],
+];
+const HEDIYE = { anne: ['Sevdiği çiçeğin saksılısı ve elle yazılmış bir not.', 'Birlikte bir kahvaltı ve eski bir fotoğrafın çerçevesi.', 'Yumuşak bir şal ya da el kremi.'], baba: ['Her gün kullanacağı bir termos ya da kupa.', 'Birlikte çekilmiş bir fotoğrafın çerçevesi.', 'Sevdiği konuda bir kitap.'], arkadaş: ['Birlikte yaşadığınız komik bir anı yazılı küçük bir defter.', 'Sevdiği diziden ya da oyundan küçük bir şey.', 'Sevdiği atıştırmalıklardan bir kutu.'] };
+const CEVIR = { 'seni seviyorum': ['I love you', 'Ich liebe dich'], günaydın: ['good morning', 'Guten Morgen'], 'iyi geceler': ['good night', 'Gute Nacht'], 'iyi akşamlar': ['good evening', 'Guten Abend'], 'özür dilerim': ['I am sorry', 'Es tut mir leid'], nasılsın: ['how are you', 'Wie geht es dir'], 'adın ne': ['what is your name', 'Wie heißt du'], 'ne kadar': ['how much', 'Wie viel'], 'yardım edin': ['please help', 'Bitte helfen Sie'], 'görüşürüz': ['see you', 'Bis bald'] };
+
+// günlük rapora: öğleden önce bugünün, sonra yarının dersleri; yedi gün içindeki sınavlar ve bekleyen ödevler
+export function okulOzet(d, z = new Date()) {
+  const y = z.getHours() >= 14 ? 1 : 0, g = (z.getDay() + y) % 7, P = d.program?.[g], L = P ? [`${y ? 'Yarın' : 'Bugün'}: ${P.join(', ')}`] : [];
+  for (const x of (d.okul || []).filter((x) => (x.z ? kala(x.z) >= 0 && kala(x.z) <= 7 : x.t === 'ödev')).sort((a, b) => (a.z || 9e15) - (b.z || 9e15)).slice(0, 4)) L.push(bas(`${x.ders} ${x.t === 'ödev' ? 'ödevi' : 'sınavı'}`.trim()) + (x.z ? ': ' + ne(x.z) : '')); return L;
+}
+
+export function onikinci(s, ham, android, d, Y, once) {
+  let m; const q = Y.rakam(s);
+  // zarar veren işe yardım yok
+  if (/(hackle|ele geçir|şifresini (kır|çal|bul|öğren)|hesabını (çal|kır|patlat)|wi-?fi\S* (kır|çal))/.test(s) && !/(hesabım|şifrem)(?=\s|ı|$)|nasıl korun|korunma/.test(s) || /(tckn|tc|t\.c\.|kimlik) \S*\s?(numarası )?(üret|uydur)|sahte (\S+ )?(kimlik|belge|diploma|rapor|para|imza|hesap)|(^|\s)(bomba|patlayıcı|silah|molotof)\S* (nasıl )?(yap|üret|hazırla)|gizlice (dinle|kaydet|takip|izle)/.test(s) && !/anlaş|anlar|tanı|korun|nedir|şikayet|ihbar|filmi?(\s|$)|oyun/.test(s)) return { soz: 'Bunu yapmam reğis, birine zarar verir. Başka bir şeyde yardım edeyim.', secenek: ['Neler yapabilirsin'] };
+  if (/^(112|155|156|110|177|122|acil|polis|ambulans|itfaiye|jandarma)( ?'?[yn]?[ıiuüea])? ara$/.test(s)) return { soz: '112 hazır. Bas, arama ekranı gelsin.', ac: ['112’yi ara', 'tel:112'] };
+  if (/^(instagram|hesab|whats ?app|google|tiktok|e-?posta)\S*( hesab\S*)? (çalındı|ele geçirildi|hacklendi|patladı)/.test(s)) return { soz: 'Hemen parolanı sıfırla, bütün cihazlardan çıkış yap, iki adımlı doğrulamayı aç. Kimseye kod verme, evde bir büyüğüne de söyle.', duygu: 'uzgun' };
+  if (/silah ses\S* (duydum|geldi|geliyor|var)/.test(s)) return { soz: 'Pencereden uzaklaş, içeride kal, 112’ye haber ver.', ac: ['112’yi ara', 'tel:112'] };
+  if (once) return null;
+  if (/(wi-?fi|modem|internet)\S* (şifre|parola)\S*( ne\S*|m[ıi]? unuttum| nerede)?$|(wi-?fi|modem)\S* (şifre|parola)sini unuttum$/.test(s)) return { soz: 'Çoğu modemin altındaki etikette yazar. Değiştirildiyse evde kuran kişiye sor.' };
+  if (/(^|\s)(mesaj|yaz|not al|not et|hatırlat|alarm)(?=\s|$)/.test(s)) return null;
+  if (/^(ne dedin|ne diyorsun|ne dedin sen|anlamadım ne dedin)$/.test(s)) return { soz: Y.son() || 'Daha bir şey söylemedim reğis.' };
+  if (/^(deprem (oldu|var) m[ıi]|son deprem(ler)?|az önce deprem (oldu|mu oldu)\S*)$/.test(s)) return { soz: 'Son depremleri AFAD yazar, bas açılsın. Şu an sallanıyorsan önce çök, kapan, tutun.', ac: ['Son depremleri aç', G + E('AFAD son depremler')] };
+  if (/^internet(in|im)?( hız\S*)? (kaç|ölç|test\S*( et)?)$|^hız testi( yap)?$/.test(s)) return { soz: 'Bu sayfa birkaç saniyede ölçer, biraz internet harcar.', ac: ['Hızı ölç', 'https://fast.com'] };
+  // sınav, ödev, ders programı: yalnız bu telefonda
+  if (/^(bugün )?(hiç )?ödevim yok$/.test(s)) return { soz: 'Güzel, keyfine bak reğis. İstersen biraz kelime çalışalım.', secenek: ['İngilizce kelime sor', 'Fıkra anlat'] };
+  if (new RegExp(`^(benim )?(${DERS} )?ödevimi (yap|çöz)(ar mısın|sana)?$`).test(s)) return { soz: 'Ödevini ben yapmam ama takıldığın yeri anlatırım. Hangi konu?' };
+  const L = (d.okul ||= []), sil0 = () => { d.okul = d.okul.filter((x) => !x.z || kala(x.z) >= 0); };
+  if ((m = s.match(new RegExp(`(?:^|\\s)(?:(${DERS}) )?(sınav|yazılı|ödev)(?:ım|im|ı|i|ımız|imiz)? (?:var|olacağım|olacağız)(?=\\s|$)`))) && !/ (mı|mi)( |$)|stres|heyecan|kork/.test(s)) {
+    const tur = m[2] === 'ödev' ? 'ödev' : 'sınav', z = gunCoz(s, Y); if (tur === 'sınav' && !z) return m[1] ? { soz: `${bas(m[1])} sınavın hangi gün? “Cuma ${m[1]} sınavım var” de, aklımda tutayım.`, secenek: ['25 dakika süre tut'] } : null; if (!m[1] && tur === 'ödev') return null;
+    sil0(); d.okul = d.okul.filter((x) => !(x.t === tur && x.ders === (m[1] || ''))); d.okul.push({ t: tur, ders: m[1] || '', z: z ? +z : 0 }); Y.yaz(d);
+    return { soz: `${bas((m[1] ? m[1] + ' ' : '') + tur)}ın aklımda${z ? ': ' + ne(+z) : ''}. ${tur === 'sınav' ? 'Başarılar reğis.' : 'Bitince “ödevim bitti” de.'}`.replace('ödevın', 'ödevin').replace('Ödevın', 'Ödevin'), secenek: ['25 dakika süre tut', tur === 'sınav' ? 'Sınavlarım' : 'Ödevlerim'] };
+  }
+  if ((m = s.match(new RegExp(`^(?:(${DERS}) )?(sınav|yazılı|ödev)(?:ım|im|lar[ıi]m|ler[ıi]m)?(?:[ae]|n[ae])?(?: list\\S*)?(?: (?:ne zaman|hangi gün|kaç gün (?:kaldı|var)|ne|neler|var m[ıi]|göster|oku|hangileri))?$`))) && !/^yazılı$/.test(s)) {
+    sil0(); const tur = m[2] === 'ödev' ? 'ödev' : 'sınav', K = d.okul.filter((x) => x.t === tur && (!m[1] || x.ders === m[1])).sort((a, b) => (a.z || 9e15) - (b.z || 9e15));
+    if (!K.length) return { soz: tur === 'sınav' ? `Kayıtlı ${m[1] ? m[1] + ' ' : ''}sınavın yok. “Cuma fizik sınavım var” de, aklımda tutayım.` : 'Kayıtlı ödevin yok. “Fizik ödevim var” de, aklımda tutayım.' };
+    const y = (x) => `${x.ders ? bas(x.ders) : bas(tur)}${x.z ? ': ' + ne(x.z) : ''}`; return K.length === 1 ? { soz: y(K[0]) + '.' } : { soz: `${K.length} ${tur}ın var.`.replace('ödevın', 'ödevin'), liste: K.map(y) };
+  }
+  if ((m = s.match(new RegExp(`^(?:(${DERS}) )?(sınav|yazılı|ödev)\\S* (bitti|geçti|yaptım|bitirdim|sil|iptal( et| oldu)?)$`)))) {
+    const tur = m[2] === 'ödev' ? 'ödev' : 'sınav', K = L.filter((x) => x.t === tur && (!m[1] || x.ders === m[1])); if (!K.length) return tur === 'ödev' && !/sil|iptal/.test(m[3]) ? { soz: 'Eline sağlık reğis.' } : null; if (K.length > 1) return { soz: 'Hangisi?', secenek: K.slice(0, 5).map((x) => bas(`${x.ders} ${tur}i ${m[3]}`.trim())) };
+    d.okul = L.filter((x) => x !== K[0]); Y.yaz(d); return { soz: tur === 'ödev' && !/sil|iptal/.test(m[3]) ? 'Eline sağlık reğis, listeden çıkardım.' : 'Listeden çıkardım.' };
+  }
+  { const gi = GUN.findIndex((g) => new RegExp(`^${g}(?=\\s)`).test(s)), P = (d.program ||= {}), DL = s.match(new RegExp(DERS, 'g')) || [];
+    if (gi > -1 && DL.length > 1 && new RegExp(`^\\S+( günü| günkü)?( derslerim| dersler| programım)?:?( ${DERS}| ve|,)+$`).test(s)) { P[gi] = DL; Y.yaz(d); return { soz: `${bas(GUN[gi])} derslerin aklımda: ${DL.join(', ')}.` }; }
+    if (/^ders program(ı|ım|ımı)?( göster| oku| ne)?$/.test(s) || (/(^|\s)(ders(im|lerim|ler)?)( var| ne| neler| hangileri)*$/.test(s) && /^(yarın|bugün|pazar|salı|çarşamba|perşembe|cuma)\S*/.test(s) && !/çalış|tatil/.test(s))) {
+      const g = /^ders program/.test(s) ? null : gunCoz(s, Y), i = g ? g.getDay() : -1, GS = [1, 2, 3, 4, 5, 6, 0].filter((k) => P[k]); if (g && (/bugün/.test(s) || /yarın/.test(s) || gi > -1) && P[i]) return { soz: `${bas(GUN[i])}: ${P[i].join(', ')}.` };
+      if (g && (i === 0 || i === 6)) return { soz: `${bas(GUN[i])} okul yok reğis.` }; if (!g && GS.length) return { soz: 'Ders programın bu.', liste: GS.map((k) => `${bas(GUN[k])}: ${P[k].join(', ')}`) };
+      return { soz: `${g ? bas(GUN[i]) + ' derslerini' : 'Programını'} daha bilmiyorum. “Pazartesi matematik, fizik, tarih” diye söyle, aklımda tutayım.` };
+    } }
+  // bellekten silme
+  if ((m = q.match(/^(ilk|\d{1,2}|birinci|ikinci|üçüncü|dördüncü|beşinci)(?:\.|inci|ıncı|uncu|üncü)? not(?:u|umu) sil$/))) { const i = { ilk: 1, birinci: 1, ikinci: 2, üçüncü: 3, dördüncü: 4, beşinci: 5 }[m[1]] || +m[1], n = d.not[i - 1]; if (!n) return { soz: d.not.length ? `O sırada not yok. ${d.not.length} notun var.` : 'Hiç notun yok.' }; d.not.splice(i - 1, 1); Y.yaz(d); return { soz: `Silindi: “${n.y}”.` }; }
+  if ((m = s.match(/^(?:benim )?(en sevdiğim \S+?|boyum|kilom|sınıfım|okulum|takımım|burcum|hobim|kedimin ad|köpeğimin ad)(?:[ıiuü]m?[ıiuü]?|[yn][ıiuü]|[ıi]n[ıi]|u)? (unut|sil)$/))) { const k = Object.keys(d.ben || {}).find((x) => { const a = m[1].replace(/ğ$/, 'k'); return x === a || x.startsWith(a) || (a.length > 4 && a.startsWith(x)); }); if (!k) return { soz: 'Bunu zaten bilmiyordum.' }; delete d.ben[k]; Y.yaz(d); return { soz: 'Unuttum.' }; }
+  if ((m = s.match(/^(?:bana |sana )?öğret (.+)$/)) && !/dersem|deyince/.test(s)) { const r = Y.coz(m[1]); return r; }
+  if (/^(bugünkü|günün) rapor(u|um)?( oku| ver| ne)?$/.test(s)) return Y.coz('günlük raporu oku');
+  // günlük hesap
+  if ((m = q.match(/^(\d+) ?(\S+) (\d+(?:,\d+)?) (lira|tl)(?:ysa|yse|ise|yla)? (\d+)(?: \2(?:s[ıi]|ü|u|ı|i)?| tanesi?)? (?:kaç (?:lira|para|tl)|ne kadar)(?: eder| tutar)?$/)) && +m[1]) { const x = +m[3].replace(',', '.') / m[1] * m[5]; return { soz: `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(x)} lira eder.` }; }
+  if ((m = q.match(/^(?:saat )?(\d{1,2})(?:[.:](\d\d))?(?: ?'?[dt][ae]n)? (?:saat )?(\d{1,2})(?:[.:](\d\d))?(?: ?'?[yn]?[ae])?(?: kadar)? (kaç saat|kaç dakika|ne kadar)(?: var| eder| sürer| geçer)?$/))) { let a = m[1] * 60 + +(m[2] || 0), b = m[3] * 60 + +(m[4] || 0); if (a > 1440 || b > 1440 || +m[2] > 59 || +m[4] > 59) return null; if (b < a) b += 1440; const f = b - a, sa = Math.floor(f / 60), dk = f % 60; return { soz: m[5] === 'kaç dakika' ? `${f} dakika.` : `${[sa && sa + ' saat', dk && dk + ' dakika'].filter(Boolean).join(' ') || 'Aynı saat'}.` }; }
+  if ((m = q.match(/^(\d{1,3}) ?(?:'?[nıiuü]?n?[ıiuü]n )?(?:faktöriyel[ıiu]?|!)( kaç| nedir)?$/))) { const n = +m[1]; if (n > 25) return { soz: 'Bu sayı çok uzun çıkar. 25’e kadar hesaplarım.' }; let x = 1n; for (let i = 2n; i <= n; i++) x *= i; return { soz: `${n}! = ${x.toLocaleString('tr-TR')}` }; }
+  if ((m = q.match(/^(\d{1,3})(?: derece(?:nin)?)? (sinüs|sin|kosinüs|cos|tanjant|tan)[üiı]?( kaç| nedir)?$/)) || (m = q.match(/^(sinüs|kosinüs|tanjant) (\d{1,3})( derece)?( kaç)?$/))) { const [a, f] = /\d/.test(m[1]) ? [m[1], m[2]] : [m[2], m[1]]; return Y.coz(`${{ sinüs: 'sin', kosinüs: 'cos', tanjant: 'tan' }[f] || f} ${a}`); }
+  if ((m = q.match(/^(?:çarpım tablosu (\d{1,2})|(\d{1,2})(?: ?'?[a-zçğıöşü]{1,4})? çarpım tablosu)$/))) { const n = +(m[1] || m[2]); if (n && n <= 20) return { soz: `${n} çarpım tablosu.`, liste: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => `${n} × ${k} = ${n * k}`) }; }
+  if (/^(bana )?(\d+ )?(tane )?soru sor matematikten$|^(bana )?matematikten (\d+ )?(tane )?sor$|^(bana )?(\d+ )?matematik sorusu sor$/.test(q)) return Y.coz('matematikten soru sor');
+  // çeviri: kısa ve sık sözler
+  if ((m = s.match(/^(.+?) (?:kelimesi |sözü )?(ingilizce|almanca)(?:de|da|si|sı)?(?: (?:nasıl (?:söylenir|denir|yazılır)|ne demek|ne))?$/)) || (m = s.match(/^(ingilizce|almanca) (.+?) (?:nasıl (?:söylenir|denir|yazılır)|ne demek)$/))) { const [dil, soz] = /^(ingilizce|almanca)$/.test(m[1]) ? [m[1], m[2]] : [m[2], m[1]], c = CEVIR[soz]?.[+(dil === 'almanca')]; if (c) return { soz: `${dil === 'almanca' ? 'Almancası' : 'İngilizcesi'}: ${c}.` }; if (/^(\S+)$/.test(soz) && m[2] !== soz) { const r = Y.coz(`${dil} ${soz} ne demek`); return r; } }
+  if ((m = s.match(/^haritada (en yakın .+)$/)) || (m = s.match(/^((?:nöbetçi )?(?:eczane|hastane|market|benzinlik|atm|kafe|park)) (?:bul|nerede)$/))) return Y.coz(`${/^en yakın/.test(m[1]) ? m[1] : 'en yakın ' + m[1]} nerede`);
+  if ((m = s.match(/^(?:(\S+) )?hediye (?:öner|fikri|ne alsam|ne alayım)(?: (\S+))?$/)) || (m = s.match(/^(\S+[ae]) (?:ne )?hediye (?:alsam|alayım|öner)$/))) { const k = Object.keys(HEDIYE).find((x) => new RegExp('^' + x).test(m[1] || m[2] || '')); return k ? { soz: HEDIYE[k][Y.rasgele(HEDIYE[k].length)] } : { soz: 'Kime?', secenek: ['Anneme hediye öner', 'Babama hediye öner', 'Arkadaşıma hediye öner'] }; }
+  if ((m = s.match(/^(.+?) (?:nedir|ne demek|ne demektir|ne)$/)) && Object.hasOwn(TANIM, m[1])) return { soz: TANIM[m[1]] };
+  for (const [x, y] of BILGI) if (x.test(s)) return { soz: y };
+  for (const [x, y, z] of SOHBET) if (x.test(s)) return { soz: y, ...(z ? { secenek: z } : {}) };
+  return null;
+}

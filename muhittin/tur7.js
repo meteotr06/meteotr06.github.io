@@ -14,7 +14,7 @@ const SAGLIK = [
   [/bayıldı(?![mk])|bayılan (birine|biri)/, 'Sırtüstü yatır, ayaklarını biraz kaldır, yakasını aç. Nefes almıyorsa ya da bir dakikada ayılmıyorsa 112.', 1],
   [/(gözüme|gözümün içine) .*(kaçtı|girdi|sıçradı)/, 'Ovma. Bol temiz suyla yıka. Temizlik malzemesi kaçtıysa 15 dakika yıka ve doktora git.'],
   [/zehirlen(di|dim|me)|(çamaşır suyu|deterjan|ilaç) (içti|yuttu)/, 'Kusturma, bir şey içirme. Ne içtiğini öğren, kutusunu yanına al ve hemen 112’yi ara.', 1],
-  [/deprem (oldu|oluyor|anında|olursa|sırasında)/, 'Sarsıntıda çök, kapan, sağlam bir şeye tutun. Bitince gazı kapat, merdivenden in, asansöre binme. Açık alana çık.'],
+  [/deprem (oldu(?! m[uı])|oluyor|anında|olursa|sırasında)/, 'Sarsıntıda çök, kapan, sağlam bir şeye tutun. Bitince gazı kapat, merdivenden in, asansöre binme. Açık alana çık.'],
   [/gaz (kokuyor|kokusu)/, 'Işığa, düğmeye, fişe dokunma. Pencereleri aç, vanayı kapat, dışarı çık. Sonra dışarıdan 187’yi ara.'],
   [/yangın (çıktı|var)|ev yanıyor/, 'Hemen dışarı çık, eğilerek yürü, asansöre binme. Dışarıdan 112’yi ara.', 1]];
 // Beklemeyecek durumlar: kısa söz bile yeter, başka hiçbir kural önüne geçmez
