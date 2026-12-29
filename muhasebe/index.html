@@ -177,6 +177,12 @@ h1,h2,h3,p,ul{margin:0; padding:0;} ul{list-style:none;}
 .form-alt{display:flex; gap:8px; padding:6px 16px 14px;}
 .form-alt .dugme{background:var(--tur); color:var(--renkli-yazi); flex:1 1 auto; font-variant-numeric:tabular-nums;}
 .form-alt .sil{flex:0 0 auto; background:var(--gider-z); color:var(--gider);}
+.hs-bakiye{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:2px 16px 6px; color:var(--yazi2); font-size:.9375rem;} .hs-bakiye b{font-size:1.75rem; line-height:1.15; color:var(--yazi); font-variant-numeric:tabular-nums;}
+body:has(#perde-hesap.acik) .bildirim{z-index:960; bottom:auto; top:calc(10px + env(safe-area-inset-top));}
+#form-hesap{--tur:var(--vurgu);} #form-hesap h2{overflow-wrap:anywhere;} #form-hesap .form-ic{padding-bottom:18px;}
+.hs-iki{display:flex; gap:8px; margin-top:4px;} .hs-iki .dugme{flex-direction:column; gap:1px;} .hs-iki small{font-size:.8125rem; font-weight:500;}
+#hs-kasa{background:var(--gelir); color:var(--renkli-yazi);} #form-hesap.x #hs-kasa{background:var(--gider);}
+.hs-liste h3{font-size:.875rem; font-weight:600; color:var(--yazi2); padding:10px 0 2px;} .hs-liste li + li{border-top:1px solid var(--cizgi);} .hs-liste li{display:flex; align-items:center;} .hs-liste .satir{flex:1; min-width:0;} .hs-liste .kare{width:44px; margin-right:-10px;}
 #form-cari{--tur:var(--vurgu);} #form-cari .dugme:not(.sil),#form-cari .secenek [aria-pressed="true"]{color:var(--vurgu-yazi);}
 #form-cari .form-ic{gap:14px; padding-bottom:12px;}
 
@@ -252,7 +258,7 @@ details p{padding:0 0 16px;}
   #perde-kasa .kare{display:none;} #perde-kasa .duzen .kare{display:grid;}
   .form-ust{padding-right:16px;}
   .tutar input{font-size:min(2.75rem,calc(28vw / var(--n,8)));}
-  #perde-cari{align-items:center;} #perde-cari .form{border-radius:22px; max-width:460px;}
+  #perde-cari,#perde-hesap{align-items:center;} #perde-cari .form,#perde-hesap .form{border-radius:22px; max-width:460px;}
   #sayfa-ayar.aktif{grid-area:3/2/4/4; overflow-y:auto; max-width:none; margin:0; padding:8px 40px 40px; display:grid; grid-template-columns:1fr 1fr; gap:0 48px; align-content:start; background:var(--arka); z-index:2;}
   .bildirim{top:76px; bottom:auto; left:28px; right:auto; width:calc(27vw - 52px); min-width:278px; background:var(--ust-yazi); color:var(--ust);} html[data-ton="koyu"] .bildirim{color:#0f1f19;} #cari-liste .bos svg{display:none;} .kurulum-serit{bottom:20px !important;}
 }
@@ -379,7 +385,8 @@ details p{padding:0 0 16px;}
         <summary><h2>Cari hesap nedir, neden ayrı tutulur?</h2><svg class="im"><use href="#i-ileri"/></svg></summary>
         <p>Kasa, elinizdeki parayı gösterir; cari ise kimden alacaklı, kime borçlu
         olduğunuzu. Veresiye satış yaptığınızda kasaya para girmez ama cari alacağınız
-        artar. Bu ikisini ayırmadan kârlı görünüp parasız kalmak çok sık yaşanır;
+        artar. Bunun için <b>Cari</b> bölümünde kişiye dokunun, “Veresiye yaz” deyin; parayı alınca
+        “Tahsilat al” hem kasaya gelir yazar hem borcu düşer. Bu ikisini ayırmadan kârlı görünüp parasız kalmak çok sık yaşanır;
         uygulamanın ikisini ayrı göstermesinin sebebi budur.</p>
       </details>
       <details>
@@ -443,6 +450,29 @@ details p{padding:0 0 16px;}
       <div class="form-alt">
         <button type="button" class="dugme sil" id="f-sil" hidden>Sil</button>
         <button type="submit" class="dugme" id="f-kaydet">Kaydet</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Bir carinin hesabi: veresiye, tahsilat, hareketler ===== -->
+  <div class="perde" id="perde-hesap">
+    <form class="form" id="form-hesap" aria-labelledby="hs-ad" novalidate autocomplete="off">
+      <div class="form-ust">
+        <h2 id="hs-ad"></h2>
+        <button type="button" class="baglanti" id="hs-duzelt">Düzelt</button>
+        <button type="button" class="kare" data-kapat aria-label="Kapat" title="Kapat"><svg class="im"><use href="#i-kapat"/></svg></button>
+      </div>
+      <p class="hs-bakiye"><b id="hs-tutar"></b><span id="hs-durum"></span></p>
+      <div class="form-ic">
+        <div><label class="etiket" for="hs-yaz">Tutar</label>
+          <div class="tutar"><input id="hs-yaz" inputmode="decimal" placeholder="0" enterkeyhint="done" aria-describedby="hs-hata"><span aria-hidden="true">₺</span></div></div>
+        <p class="hata" id="hs-hata" role="alert" hidden></p>
+        <input class="alan" id="hs-not" placeholder="Not ekle" aria-label="Not (isteğe bağlı)" enterkeyhint="done" maxlength="200">
+        <div class="hs-iki">
+          <button type="button" class="dugme sade" id="hs-borc"><b></b><small></small></button>
+          <button type="button" class="dugme" id="hs-kasa"><b></b><small></small></button>
+        </div>
+        <div class="hs-liste" id="hs-liste"></div>
       </div>
     </form>
   </div>
@@ -545,12 +575,19 @@ function dbSuz(ham){
   (Array.isArray(ham.cariler)?ham.cariler:[]).forEach(c=>{
     const saglam = c && typeof c==="object" &&
                    (c.acilis==null || (typeof c.acilis==="number" && isFinite(c.acilis)));
-    if(saglam) cikti.cariler.push(c);
+    if(saglam){ cikti.cariler.push(c);
+      if(c.veresiye!=null && veresiyeler(c).length!==c.veresiye.length) cikti.atilan++; }
     else { cikti.atilan++; cikti.atilanCari.push(c); }
   });
   return cikti;
 }
 
+/* Veresiye satis ve tedarikciye borc carinin KENDI icinde durur: [{id, tarih, tutar, aciklama}].
+   Arti = bana borc, eksi = benim borcum. Kasa kaydi degildir, kara karismaz; eski surum gorurse
+   alani oldugu gibi saklar. Okunamayan satir silinmez, yalniz toplama girmez ve soylenir. */
+function veresiyeler(c){
+  return (Array.isArray(c.veresiye)?c.veresiye:[]).filter(v=>v && typeof v==="object" && Number.isSafeInteger(v.tutar) && /^\d{4}-\d{2}-\d{2}$/.test(v.tarih||""));
+}
 let db;
 try{ db = dbSuz(JSON.parse(Hafiza.oku("muhasebe_mobil") || "null")); }
 catch(e){ db = dbSuz(null); }   // bozuk/yarim JSON de sayfayi coldurmesin
@@ -599,7 +636,7 @@ function yedekOku(metin){
   const v = h && h.veri ? h.veri : h;
   if(!v || !Array.isArray(v.hareketler) || !Array.isArray(v.cariler)) return null;
   const y = dbSuz(v);
-  y.hareketler.concat(y.cariler).forEach(k=>{ if(Number.isFinite(k.id) && k.id>=y.sayac) y.sayac=k.id+1; });
+  y.hareketler.concat(y.cariler, y.cariler.flatMap(veresiyeler)).forEach(k=>{ if(Number.isFinite(k.id) && k.id>=y.sayac) y.sayac=k.id+1; });
   return {db:y, tarih:/^\d{4}-\d{2}-\d{2}$/.test(h.tarih||"") ? h.tarih : ""};
 }
 function yedekUygula(y){
@@ -868,10 +905,11 @@ function hareketleriCiz(){
       son=h.tarih;
     }
     /* Yon uc yoldan soylenir: simge, eksi/arti isareti ve renk. */
+    const kim=h.cari!=null && (db.cariler.find(c=>c.id===h.cari)||{}).ad, alt=[kim,h.aciklama].filter(Boolean).join(" · ");
     m+='<li><button type="button" class="satir'+(h===yeniKayit?" yeni-satir":"")+'" data-i="'+i+'" aria-label="'+
-      kacir(`${g?"Gelir":"Gider"}, ${h.kategori||"kategorisiz"}, ${para(h.tutar)}, ${tarihGoster(h.tarih)}${h.aciklama?", "+h.aciklama:""}. Düzeltmek ya da silmek için açın.`)+'">'+
+      kacir(`${g?"Gelir":"Gider"}, ${h.kategori||"kategorisiz"}, ${para(h.tutar)}, ${tarihGoster(h.tarih)}${alt?", "+alt:""}. Düzeltmek ya da silmek için açın.`)+'">'+
       '<span class="yon'+(g?"":" x")+'">'+simge(g?"arti":"eksi")+'</span><span class="orta"><b>'+(kacir(h.kategori)||"Kategorisiz")+'</b>'+
-      (h.aciklama?'<small>'+kacir(h.aciklama)+'</small>':"")+'</span><span class="tut '+(g?"gelir":"gider")+'">'+isaretli(h.tur,h.tutar)+'</span></button></li>';
+      (alt?'<small>'+kacir(alt)+'</small>':"")+'</span><span class="tut '+(g?"gelir":"gider")+'">'+isaretli(h.tur,h.tutar)+'</span></button></li>';
   });
   m+="</ul>";
   if(hs.length>satirSiniri) m+='<button type="button" class="baglanti" data-devam>'+(hs.length-satirSiniri)+' eski kaydı göster</button>';
@@ -910,6 +948,7 @@ function cariBakiye(c){
     if(h.tur==="gelir") b -= h.tutar;
     else if(h.tur==="gider") b += h.tutar;
   });
+  veresiyeler(c).forEach(v=>{ b += v.tutar; });
   return b;
 }
 function carileriCiz(){
@@ -924,14 +963,14 @@ function carileriCiz(){
   cariListe=db.cariler.map(c=>({c, b:cariBakiye(c)})).sort((p,q)=>(q.b>0)-(p.b>0) || (q.b!==0)-(p.b!==0) || Math.abs(q.b)-Math.abs(p.b));
   el.innerHTML="<ul>"+cariListe.map(({c,b},i)=>{
     const durum=b>0?"bana borçlu":b<0?"ben borçluyum":"hesap kapalı", tur=c.tur==="musteri"?"Müşteri":"Tedarikçi";
-    return '<li><button type="button" class="satir" data-i="'+i+'" aria-label="'+kacir(`${c.ad}, ${tur}, ${para(b)}, ${durum}. Düzeltmek ya da silmek için açın.`)+'">'+
+    return '<li><button type="button" class="satir" data-i="'+i+'" aria-label="'+kacir(`${c.ad}, ${tur}, ${para(b)}, ${durum}. Hesabını açın.`)+'">'+
       '<span class="orta"><b>'+(kacir(c.ad)||"Adsız")+'</b><small>'+tur+' · '+durum+'</small></span>'+
       '<span class="tut '+(b>0?"gelir":b<0?"gider":"")+'">'+tl(b)+'</span></button></li>';
   }).join("")+"</ul>";
 }
-$("cari-liste").onclick=e=>{ const b=e.target.closest(".satir"); if(b) cariAc(cariListe[+b.dataset.i].c); };
+$("cari-liste").onclick=e=>{ const b=e.target.closest(".satir"); if(b) hesapAc(cariListe[+b.dataset.i].c); };
 
-function ciz(){ kaydet(); ozetCiz(); hareketleriCiz(); carileriCiz(); atilanUyar(); }
+function ciz(){ kaydet(); ozetCiz(); hareketleriCiz(); carileriCiz(); atilanUyar(); if(acikPerde===$("perde-hesap")) hesapCiz(); }
 
 /* BASKA SEKME YAZINCA disktekini yeniden oku; yoksa son kaydeden otekinin
    kayitlarini siler (olculdu 03.09.2026). ciz() degil alt cizimler: ciz()
@@ -969,7 +1008,7 @@ function degistir(ad, eski, yeni){
 /* Acik ekran varken klavye odagi disari kacmaz. `inert` kullanilmiyor: her
    acilista butun listeyi yeniden bicimletiyordu (6 kat yavas islemcide olculdu). */
 document.addEventListener("focusin", e=>{
-  if(acikPerde && !acikPerde.contains(e.target)) acikPerde.querySelector("button").focus({preventScroll:true});
+  if(acikPerde && !acikPerde.contains(e.target) && !$("bildirim").contains(e.target)) acikPerde.querySelector("button").focus({preventScroll:true});
 });
 document.addEventListener("keydown", e=>{
   if(e.key!=="Tab" || !acikPerde) return;
@@ -1112,6 +1151,66 @@ $("f-sil").onclick=()=>{
   const k=duzenK; if(!k) return;
   degistir("hareketler", k, null); perdeKapat(); kasaHazirla("gelir"); ciz();
   bildir("Silindi: "+(k.kategori||"Kategorisiz")+", "+para(k.tutar), ()=>degistir("hareketler", null, k));
+};
+
+// ============ Cari hesabi ============
+/* Veresiye kasaya girmez, yalniz bakiyeyi buyutur. Tahsilat ve odeme gercek kasa kaydidir:
+   gelir/gider listesinde gorunur, orada duzeltilir ya da silinir, bakiye ona uyar. */
+let hesapNo=null;
+const hesapCari=()=>db.cariler.find(c=>c.id===hesapNo);
+function hesapAc(c){
+  hesapNo=c.id; $("bildirim").hidden=true; $("hs-yaz").value=""; $("hs-not").value=""; hataYaz("hs-hata",""); hesapCiz();
+  $("form-hesap").querySelector(".form-ic").scrollTop=0; perdeAc($("perde-hesap"), genis.matches?$("hs-yaz"):$("hs-duzelt"));
+}
+function hesapCiz(){
+  const c=hesapCari(); if(!c){ perdeKapat(); return; }
+  const m=c.tur==="musteri", b=cariBakiye(c);
+  $("hs-ad").textContent=c.ad||"Adsız"; $("form-hesap").classList.toggle("x",!m);
+  $("hs-tutar").textContent=para(Math.abs(b)); $("hs-durum").textContent=b>0?"bana borçlu":b<0?"ben borçluyum":"hesap kapalı";
+  [["hs-borc",m?"Veresiye yaz":"Borç yaz",m?"alacağım artar":"borcum artar"],["hs-kasa",m?"Tahsilat al":"Ödeme yap",m?"kasaya girer":"kasadan çıkar"]]
+    .forEach(([id,ad,alt])=>{ $(id).children[0].textContent=ad; $(id).children[1].textContent=alt; });
+  const s=db.hareketler.filter(h=>h.cari===c.id).map(h=>({h, id:h.id, tarih:h.tarih, ad:h.tur==="gelir"?"Tahsilat":"Ödeme", not:h.aciklama, k:h.tur==="gelir"?-h.tutar:h.tutar}))
+    .concat(veresiyeler(c).map(v=>({v, id:v.id, tarih:v.tarih, ad:v.tutar>0?"Veresiye":"Borç", not:v.aciklama, k:v.tutar})))
+    .sort((p,q)=>p.tarih<q.tarih?1:p.tarih>q.tarih?-1:q.id-p.id);
+  const satir=(x,i)=>{
+    const ic='<span class="orta"><b>'+x.ad+'</b><small>'+kacir([x.tarih&&gunAdi(x.tarih),x.not].filter(Boolean).join(" · "))+'</small></span><span class="tut">'+(x.k>0?"+":"")+tl(x.k)+'</span>';
+    return "<li>"+(x.h?'<button type="button" class="satir" data-h="'+i+'" aria-label="'+kacir(`${x.ad}, ${para(x.h.tutar)}, ${tarihGoster(x.tarih)}. Düzeltmek ya da silmek için açın.`)+'">'+ic+'</button>'
+      :'<div class="satir">'+ic+'</div>'+(x.v?'<button type="button" class="kare" data-v="'+i+'" aria-label="'+kacir(`${x.ad}, ${para(Math.abs(x.k))}, sil`)+'" title="Sil"><svg class="im" aria-hidden="true"><use href="#i-kapat"/></svg></button>':""))+"</li>";
+  };
+  if(c.acilis) s.push({ad:"Açılış bakiyesi", k:c.acilis});
+  $("hs-liste").innerHTML=s.length?"<h3>Hesap hareketleri</h3><ul>"+s.map(satir).join("")+"</ul>":""; $("hs-liste")._s=s;
+}
+function hesapYaz(kasa){
+  gunTazele();
+  const c=hesapCari(), k=kurusa($("hs-yaz").value), m=c.tur==="musteri", not=$("hs-not").value.trim();
+  if(k==null || k<=0){ hataYaz("hs-hata","Önce tutarı yazın. Örnek: 1500 ya da 1.500,50"); $("hs-yaz").focus(); return; }
+  let geri;
+  if(kasa){
+    const h={id:yeniId(), tarih:bugun(), tur:m?"gelir":"gider", tutar:k, kategori:m?"Satış":"Alış", aciklama:not, cari:c.id};
+    degistir("hareketler", null, h); geri=()=>degistir("hareketler", h, null);
+  }else{
+    const v={id:yeniId(), tarih:bugun(), tutar:m?k:-k, aciklama:not};
+    veresiyeDegis(c.id, l=>l.concat(v)); geri=()=>veresiyeDegis(c.id, l=>l.filter(x=>!x || x.id!==v.id));
+  }
+  $("hs-yaz").value=""; $("hs-yaz").oninput(); $("hs-not").value=""; if(!genis.matches) document.activeElement.blur(); ciz();
+  const b=cariBakiye(hesapCari());
+  bildir(`${kasa?(m?"Tahsilat":"Ödeme"):(m?"Veresiye":"Borç")} yazıldı: ${para(k)}`, geri, `Yazıldı: ${para(k)}. ${c.ad}: ${para(Math.abs(b))} ${$("hs-durum").textContent}.`);
+}
+/* Listeye islem uygulanir, saklanan kopya geri konmaz: arada yazilan baska kayit kaybolmaz. */
+function veresiyeDegis(no, is){
+  const c=db.cariler.find(x=>x.id===no); if(!c) return;
+  degistir("cariler", c, Object.assign({}, c, {veresiye:is(Array.isArray(c.veresiye)?c.veresiye:[])}));
+}
+$("hs-borc").onclick=()=>hesapYaz(false);
+$("hs-kasa").onclick=()=>hesapYaz(true);
+$("hs-yaz").oninput=function(){ this.style.setProperty("--n", Math.max(8,this.value.length)); hataYaz("hs-hata",""); };
+$("form-hesap").onsubmit=e=>{ e.preventDefault(); document.activeElement.blur(); };
+$("hs-duzelt").onclick=()=>{ const c=hesapCari(); perdeKapat(); cariAc(c); };
+$("hs-liste").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return; const x=$("hs-liste")._s[+(b.dataset.h||b.dataset.v)];
+  if(x.h){ perdeKapat(); kasaAc(x.h.tur, x.h); return; }
+  const no=hesapNo; veresiyeDegis(no, l=>l.filter(v=>v!==x.v)); ciz();
+  bildir("Silindi: "+x.ad+", "+para(Math.abs(x.k)), ()=>veresiyeDegis(no, l=>l.concat(x.v)));
 };
 
 // ============ Cari ekleme ============

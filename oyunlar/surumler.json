@@ -14,12 +14,12 @@
   ]
  },
  "kelime-avi": {
-  "surum": "10",
+  "surum": "11",
   "tarih": "2026-12-29",
   "yeni": [
-   "Yürüyüş yenilendi: ayak yere basıyor, adım daha canlı",
-   "Sisli sokak çok daha hafif çiziliyor",
-   "Zayıf telefonda daha az iş yapıyor"
+   "Bütün ekranlar baştan: daha aydınlık, okunaklı ve sade",
+   "Beklerken karakter canlı duruyor",
+   "Ana ekran zayıf telefonda daha hafif"
   ],
   "yukle": false
  },

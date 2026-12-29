@@ -8,7 +8,7 @@ const SAHNELER=[
  {ad:"okul", yer:"Okul koridoru", git:"Okula git", icin:"okulda", kelime:"İSTİBDAT", bugun:"baskı yönetimi", balon:["İstibdat mı?","İstibdatta gazeteler susturulmuş. Ne demek?"], sez:["Baskı","Özgürlük"],
   anlam:"Tek kişinin, halka hak ve özgürlük tanımadan sürdürdüğü baskı yönetimi.", cumle:"<b>İstibdat</b> Dönemi’nde gazeteler sansürlenirdi.",
   kullanim:"Tarih dersinde “İstibdat Dönemi”, Osmanlı Meclisinin kapalı kaldığı 1878-1908 yıllarını anlatır. Mehmet Âkif’in bu adda bir şiiri vardır.", yanlis:["seçim kampanyası","savaş hazırlığı","halk oylaması"], esya:{x:.35,y:2.75,w:2.46,h:.93}},
- {ad:"sokak", yer:"Sokak", git:"Sokağa çık", icin:"sokakta", kelime:"BENGÜ", bugun:"sonsuz", balon:["Bengü mü?","Taşa kazınan söz bengü kalırmış. Nasıl?"], sez:["Sonsuz","Kısa ömürlü"],
+ {ad:"sokak", yer:"Sokak", git:"Sokağa çık", icin:"sokakta", kelime:"BENGÜ", bugun:"sonsuz", balon:["Bengü mü?","Taşa kazınan söz bengü kalırmış. Ne demek?"], sez:["Sonsuz","Kısa ömürlü"],
   anlam:"Hiç bitmeyecek, hep var olacak olan.", cumle:"Taşa kazınan söz <b>bengü</b> kalır.",
   kullanim:"Göktürkler sözleri silinmesin diye taşa kazımış, bu taşlara “bengü taş” demiştir. Bugünkü sözlükte “bengi” diye yazılır.", yanlis:["kısa","eski","güzel"], esya:{x:.30,y:2.48,w:1.5,h:.45}},
  {ad:"otobus", yer:"Otobüs", git:"Otobüse bin", icin:"otobüste", kelime:"HODBİN", bugun:"bencil", balon:["Hodbin…","Hodbin insan paylaşmazmış. Ne demek?"], sez:["Bencil","Cömert"],
