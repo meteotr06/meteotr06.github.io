@@ -164,7 +164,7 @@ export function ekranKur({ az, E, HX, HY0, HY1 }) {
   return { hudCiz, radarCiz, motorCiz, kucukCiz };
 }
 export async function kokpitKur({ az }) {
-  const yukle = (ad) => new Promise((ok, h) => resimAl("veri/f16/" + ad, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = az ? 2 : 8; ok(t); }, h));
+  const yukle = (ad) => new Promise((ok, h) => resimAl("veri/f16/" + ad, (t) => { /* 86: 4 GB telefonda kokpit resmi yarim boy (kartta 21 yerine 5 MB) */ const im = t.image; if (az && navigator.deviceMemory <= 4 && im && im.width > 1024) { const k = document.createElement("canvas"); k.width = im.width >> 1; k.height = im.height >> 1; const c = k.getContext("2d"); c.imageSmoothingQuality = "high"; c.drawImage(im, 0, 0, k.width, k.height); t.image = k; t.needsUpdate = true; } t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = az ? 2 : 8; ok(t); }, h));
   const bas = await binOku("f16_ic.bin"), grup = new THREE.Group(), hare = [], dok = {}, lamba = {}, parca = { gazkolu: [], kol: [] };
   await Promise.all([...new Set(bas.filter((g) => g.d && !g.ad.startsWith("ekran")).map((g) => g.d))].map(async (d) => { dok[d] = await yukle(d === "ic" ? (az ? "ic_k.webp" : "ic.webp") : "ic_" + d + ".webp"); }));
   /* isik kapanmasi (alfa kanali) yalniz ortam isigina uygulanir; gunes golgeyle gelir */

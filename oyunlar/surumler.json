@@ -1,9 +1,11 @@
 {
  "gokkubbe": {
-  "surum": "85",
+  "surum": "86",
   "kayit": "78",
   "tarih": "2026-12-29",
   "yeni": [
+   "Telefonda açılışta yaklaşık 2 MB daha az dosya bekliyor, zemin uçarken yerleşiyor",
+   "Zayıf telefonda daha az bellek harcıyor",
    "Telefonu daha az yoruyor: hafif görüntüyle açılıyor, telefon rahatsa güzelleşiyor",
    "Zayıf telefonda baştan düzenli 30 kare",
    "Menü dokunulmayınca dinleniyor",
