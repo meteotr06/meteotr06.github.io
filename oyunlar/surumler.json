@@ -1,16 +1,16 @@
 {
  "gokkubbe": {
-  "surum": "83",
+  "surum": "84",
   "kayit": "78",
   "tarih": "2026-12-29",
   "yeni": [
+   "Hedef kendi uçağının arkasında kalınca işareti kenara kayıyor, ok yerini gösteriyor",
    "İlk uçuşta parmak izi, uçağı nasıl döndüreceğini gösteriyor",
    "Nişan hedefi tutunca Ateş düğmesi parlıyor",
    "Dik tutulan telefonda düğmeler sağ kenarda, başparmağın altında",
    "Hedef yazıları düğmelerin ve göstergelerin altında kalmıyor",
    "Oyunun bağlantısını paylaşınca resimli kart çıkıyor",
-   "Yeni ana ekran: tek dokunuşla uçuyorsun",
-   "Yeni uçak sayfası: en iyi değerin altı çizili"
+   "Yeni ana ekran: tek dokunuşla uçuyorsun"
   ]
  },
  "kelime-avi": {
