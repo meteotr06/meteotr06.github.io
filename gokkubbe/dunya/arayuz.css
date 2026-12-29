@@ -203,6 +203,6 @@ body:not(.ucus) #parmakIz,body:is(.mola,.bitti,.atladi,.egitim) #parmakIz{displa
 body.dokunmatik #atesTus.hazir{background:#07101aeb;border:3px solid var(--k);color:var(--k)}body.dokunmatik #atesTus.hazir::before{background:var(--k)}
 
 /* 84: iki sozcuklu hareket adi dugmenin kenarina degmez, iki satira iner */
-body.dokunmatik #harTus{padding-left:12px;padding-right:12px}
+body.dokunmatik #harTus{padding-left:6px;padding-right:6px}
 /* kenara kayan ya da ekran disini gosteren kilitli ok kirmizi degil: kirmizi yalniz tehlikedir */
 #hedef.ok.tamk{color:#ffb020!important}

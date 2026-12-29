@@ -46,9 +46,11 @@
     var u = D.u, h = D.sv.hd, d = [h.poz[0] - u.poz[0], h.poz[1] - u.poz[1], h.poz[2] - u.poz[2]], y = Math.atan2(d[0], -d[2]) - Math.atan2(u.v[0], -u.v[2]), g = Math.asin(d[1] / (boy(d) || 1)) - Math.asin(u.v[1] / (boy(u.v) || 1)), m;
     y = Math.atan2(Math.sin(y), Math.cos(y)); m = Math.hypot(y, g); return m < 0.05 ? null : [y / m, -g / m];
   }
-  var pE = null, pA = "";
+  var pE = null, pA = "", pG = false;
+  /* hedef karesi ya da uzaklik yazisi halkaya degiyorsa halka cekilir: sayi okunur kalir. Cikarken pay daha genis: sinirda yanip sonmez */
+  function halkada(h, w, H) { if (!h || h.style.display !== "block" || !/kutu/.test(h.className) || h._x === undefined) return pG = false; var X = w * .26, Y = H * .62, dx = Math.max(0, Math.abs(h._x - X) - 44), dy = Math.max(0, h._y - 26 - Y, Y - h._y - 50); return pG = Math.hypot(dx, dy) < 62 + (pG ? 22 : 4); }
   function parmak(y) {
-    try { var kol = kok.document && kok.document.getElementById("kol"); if (y && kol && kol.style.display === "block") y = null; if (!y && !pE) return;
+    try { var kol = kok.document && kok.document.getElementById("kol"); if (y && kol && kol.style.display === "block") y = null; if (y && halkada(kok.document.getElementById("hedef"), kok.innerWidth, kok.innerHeight)) y = null; if (!y && !pE) return;
       if (!pE) { pE = kok.document.createElement("div"); pE.id = "parmakIz"; pE.setAttribute("aria-hidden", "true"); pE.innerHTML = "<i></i>"; kok.document.body.appendChild(pE); }
       var a = y ? Math.round(y[0] * 12) * 4 + "px," + Math.round(y[1] * 12) * 4 + "px" : ""; if (a === pA) return; pA = a; pE.style.display = y ? "block" : "none"; if (y) { a = a.split(","); pE.style.setProperty("--dx", a[0]); pE.style.setProperty("--dy", a[1]); } } catch (x) { /* olsun */ }
   }
@@ -70,5 +72,5 @@
     s.bildi.hiz = 1; return true;
   }
   try { if (kok.addEventListener) ["keydown", "wheel", "pointerdown", "pointermove"].forEach(function (t) { kok.addEventListener(t, function (e) { var D = kok.DUNYA; if (S && D && D.u === U0) gazEli(S, D, e); }, { capture: true, passive: true }); }); } catch (e) { /* olsun */ }
-  kok.ILKDERS = { parmakYonu: parmakYonu, A: A, IP: IP, yeni: yeni, adim: adim, atla: atla, kare: kare, surer: function () { return surer(S); }, ipucu: function () { return S ? S.yazi : ""; }, atlaYazi: function () { return surer(S) && S.cikan.length ? (dokMu() ? "İpuçlarını kapat" : "Enter: ipuçlarını kapat") : ""; } };
+  kok.ILKDERS = { parmakYonu: parmakYonu, halkada: halkada, A: A, IP: IP, yeni: yeni, adim: adim, atla: atla, kare: kare, surer: function () { return surer(S); }, ipucu: function () { return S ? S.yazi : ""; }, atlaYazi: function () { return surer(S) && S.cikan.length ? (dokMu() ? "İpuçlarını kapat" : "Enter: ipuçlarını kapat") : ""; } };
 })(typeof window !== "undefined" ? window : this);

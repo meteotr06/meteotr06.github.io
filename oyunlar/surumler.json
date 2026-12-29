@@ -1,17 +1,15 @@
 {
  "gokkubbe": {
-  "surum": "84",
+  "surum": "85",
   "kayit": "78",
   "tarih": "2026-12-29",
   "yeni": [
-   "Hedef kendi uçağının arkasında kalınca işareti kenara kayıyor, ok yerini gösteriyor",
-   "İlk uçuşta parmak izi, uçağı nasıl döndüreceğini gösteriyor",
-   "Nişan hedefi tutunca Ateş düğmesi parlıyor",
-   "Dik tutulan telefonda düğmeler sağ kenarda, başparmağın altında",
-   "Hedef yazıları düğmelerin ve göstergelerin altında kalmıyor",
-   "Oyunun bağlantısını paylaşınca resimli kart çıkıyor",
-   "Yeni ana ekran: tek dokunuşla uçuyorsun"
-  ]
+   "Telefonu daha az yoruyor: hafif görüntüyle açılıyor, telefon rahatsa güzelleşiyor",
+   "Zayıf telefonda baştan düzenli 30 kare",
+   "Menü dokunulmayınca dinleniyor",
+   "Gelen füzenin kaç saniyede varacağı artık doğru",
+   "Kopan kanadın dumanı kesintisiz, hasarlı uçakta görüş daha açık"
+ ]
  },
  "kelime-avi": {
   "surum": "13",

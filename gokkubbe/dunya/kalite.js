@@ -14,8 +14,8 @@ const TABLO = {
 let D = null, DOK = false, ara = new URLSearchParams(location.search); const oku = () => { try { return localStorage.getItem(AD) || ""; } catch (e) { return ""; } }, yaz = (x) => { try { localStorage.setItem(AD, x); } catch (e) { /* gizli pencere */ } };
 /* kayit bicimi: "hafif" (oyuncu secti) ya da "oto:dengeli" (kendiliginden, son bulundugu yer) */
 let secim = "oto", kademe = "guzel", ilkMi = true; { const q = ara.get("kalite") || oku(), m = /^(?:(oto):)?(hafif|dengeli|guzel)$/.exec(q); if (m) { secim = m[1] ? "oto" : m[2]; kademe = m[2]; ilkMi = false; } }
-/* ilk acilis: telefonda bellege (4 GB ve alti Hafif: giris seviyesi telefon 8 cekirdekli olsa da yavas), bilgisayarda cekirdek sayisina gore. Bellegi soylemeyen tarayici (iPhone) Dengeli'den baslar. deviceMemory en cok 8 der */
-const ilkKademe = (tel) => { const b = navigator.deviceMemory, c = navigator.hardwareConcurrency || 4; return tel ? (b >= 8 ? "guzel" : b && b <= 4 ? "hafif" : "dengeli") : (c <= 2 || (b && b <= 3) ? "hafif" : c <= 4 || (b && b <= 4) ? "dengeli" : "guzel"); };
+/* ilk acilis: telefon hep Hafif (rahatsa olc() yukseltir), bilgisayar cekirdek sayisina gore. deviceMemory en cok 8 der */
+const ilkKademe = (tel) => { const b = navigator.deviceMemory, c = navigator.hardwareConcurrency || 4; return tel ? "hafif" /* 85: her telefon en hafifle baslar, rahat kalirsa kendisi yukselir */ : (c <= 2 || (b && b <= 3) ? "hafif" : c <= 4 || (b && b <= 4) ? "dengeli" : "guzel"); };
 /* 4 GB ve alti telefonda Hafif'in daha hafifi: ucagin golgesi 4 karede bir, yakin arazi daha erken seyrelir, 12 km'den uzaktaki alcak simge yapi cizilmez (o uzaklikta 40 m'lik yapi 3 noktadan kucuk; simge.js okur) */
 const zayif = () => DOK && navigator.deviceMemory <= 4, ZAYIF = Object.assign({}, TABLO.hafif.telefon, { zemin: [1800, 5200, 13000], ucakGolge: 4, alcak: 12000 });
 const ayar = () => kademe === "hafif" && zayif() ? ZAYIF : TABLO[kademe][DOK ? "telefon" : "pc"];
@@ -140,7 +140,7 @@ function adim() {
   { const q = D.F16 && govdeler.get(D.F16.grup), gun = !(DOK && a.tek && a.ucakGolge >= 2) || D.kamTur() === 1 || sayK % a.ucakGolge === 0; if (q && q.hazir) for (const y of q.G) if (y.mesh) y.mesh.material.visible = gun; }
 }
 function hazirlaGovde(F, golgeli) { if (!F || !F.grup || govdeler.has(F.grup)) return F && govdeUygula(F, ayar()); const it = govdeKur(F, golgeli); if (window.YUKLE) window.YUKLE.sirala("uçak parçaları", it, 4).then(() => govdeUygula(F, ayar())).catch((e) => { D.olcum.yiginHata = String(e.message || e); }); else { while (!it.next().done); govdeUygula(F, ayar()); } }
-let basladi = false, gemiTamam = false; function basla() { basladi = true; if (ilkMi) { kademe = ilkKademe(DOK); yaz("oto:" + kademe); ilkMi = false; } uygula(); sonF = D.F16; hazirlaGovde(D.F16, true); sonRF = D.RF; hazirlaGovde(D.RF, false); if (window.YUKLE) window.YUKLE.sirala("gemi", gemiAyikla(), 3).then(() => { gemiTamam = true; }).catch((e) => { gemiTamam = true; D.olcum.gemiHata = String(e.message || e); }); else gemiTamam = true; dugmeler(); }
+let basladi = false, gemiTamam = false; function basla() { basladi = true; if (ilkMi) { if (DOK) O.bekle = 30; /* hafif baslayan guclu telefon yarim dakika rahat ucunca bir kademe cikar */ kademe = ilkKademe(DOK); yaz("oto:" + kademe); ilkMi = false; } uygula(); sonF = D.F16; hazirlaGovde(D.F16, true); sonRF = D.RF; hazirlaGovde(D.RF, false); if (window.YUKLE) window.YUKLE.sirala("gemi", gemiAyikla(), 3).then(() => { gemiTamam = true; }).catch((e) => { gemiTamam = true; D.olcum.gemiHata = String(e.message || e); }); else gemiTamam = true; dugmeler(); }
 
 /* ---- ayar ekrani: arayuz.js kendi dugmelerini cizer (#kaliteL). O yoksa buradan eklenir ---- */
 const liste = () => ["oto", ...SIRA].map((ad) => ({ ad, baslik: YAZI[ad] })), secili = () => secim;
