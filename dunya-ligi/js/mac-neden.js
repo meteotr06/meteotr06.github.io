@@ -9,11 +9,11 @@
  
  
 
-import { ligKur, kadroCek, haftaOynat } from './lig.js?v=9395057541854';
-import { uretec, tohumla, macOynat } from './simulasyon.js?v=9395057541854';
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=9395057541854';
-import { sentetikHavuz } from './prim-olcum.js?v=9395057541854';
-import { ozetAc } from './mac-depo.js?v=9395057541854';
+import { ligKur, kadroCek, haftaOynat } from './lig.js?v=102854611696500';
+import { uretec, tohumla, macOynat } from './simulasyon.js?v=102854611696500';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=102854611696500';
+import { sentetikHavuz } from './prim-olcum.js?v=102854611696500';
+import { ozetAc } from './mac-depo.js?v=102854611696500';
 
 export const NEDEN_ESIK = { ustunluk: 0.35, surpriz: 0.25, sans: 0.8 };
 const c2 = x => (Math.round(Number(x) * 100) / 100).toFixed(2).replace('.', ',');

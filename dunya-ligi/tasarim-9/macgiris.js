@@ -1,11 +1,11 @@
  
-import { HAT, K, S, bizXI, aiXI, esc, siraNo } from './motor.js?v=9395057541854';
-import * as M from './motor.js?v=9395057541854';
-import { arma, formaTuval, formaUrl, macKiti, numara } from './gorsel.js?v=9395057541854';
-import { ortam } from './ortam.js?v=9395057541854';
-import { $, E, EY, bildir, dil, sahneIzle, soyad } from './ekran.js?v=9395057541854';
-import { tribun, tik } from './ses.js?v=9395057541854';
-import { CEKIM, cikis, kar, oynat, resim, sinemaVar, yumus } from './sinema.js?v=9395057541854';
+import { HAT, K, S, bizXI, aiXI, esc, siraNo } from './motor.js?v=102854611696500';
+import * as M from './motor.js?v=102854611696500';
+import { arma, formaTuval, formaUrl, macKiti, numara } from './gorsel.js?v=102854611696500';
+import { ortam } from './ortam.js?v=102854611696500';
+import { $, E, EY, bildir, dil, sahneIzle, soyad } from './ekran.js?v=102854611696500';
+import { tribun, tik } from './ses.js?v=102854611696500';
+import { CEKIM, cikis, kar, oynat, resim, sinemaVar, yumus } from './sinema.js?v=102854611696500';
 
 const YER = 'dl7-macgiris', SEC = { onemli: ['Önemli maçta tam', 'İlk maçında, rakiplik ve sezon sonu maçlarında tam sahne; ötekilerde kısa'], tam: ['Her maçta tam', 'Tünel, eşleşme kartı ve ilk 11, yaklaşık 12 saniye'], yok: ['Kapalı', 'Maç hemen başlar'] };
 const zorla = new URLSearchParams(location.search).get('macgiris');  

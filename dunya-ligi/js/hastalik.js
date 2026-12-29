@@ -1,7 +1,7 @@
 
 
-import { kondisyonAcikMi, kondisyonDefteriHazirla, VARSAYILAN_KONDISYON } from './kondisyon.js?v=9395057541854';
-import { uretec, tohumla } from './simulasyon.js?v=9395057541854';
+import { kondisyonAcikMi, kondisyonDefteriHazirla, VARSAYILAN_KONDISYON } from './kondisyon.js?v=102854611696500';
+import { uretec, tohumla } from './simulasyon.js?v=102854611696500';
 
 export const VARSAYILAN_HASTALIK = {
   acik: true,

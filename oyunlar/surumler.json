@@ -24,13 +24,15 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "9.6",
-  "tarih": "2026-12-28",
+  "surum": "9.7",
+  "tarih": "2026-12-29",
   "yeni": [
-   "Büyük kurtarışlar da gerçek insanlı sahneyle geliyor (telefonda Ayarlar’dan açılır)",
-   "Sahnedeki adlar ve numaralar o an sahadaki on birden",
-   "Savunmacılar rakiple kale arasında duruyor",
-   "Logo ve fotoğraf dosyasını yükleme satırı ana ekranda ve kadroda",
+   "Yeni açılış: tünelden stada bakıyorsun, tek düğmeyle sahaya çıkıyorsun",
+   "Kendi logonu tasarla ya da resmini yükle, kaydır ve büyüt",
+   "Gerçek insanlı gol sahnesi golün atıldığı yerden oynuyor, rakibin gollerinde de",
+   "Oyuncular daha doğal koşuyor ve yerini daha iyi alıyor",
+   "Logo ve fotoğraf dosyasına ek dosya yüklenebiliyor",
+   "Kasan boşken Transfer ekranı artık boş kalmıyor",
    "Eski kaydın aynen sürüyor"
   ]
  },

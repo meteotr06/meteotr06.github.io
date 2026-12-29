@@ -1,12 +1,12 @@
  
-import { secim as sinemaSecim } from './macgiris.js?v=9395057541854';    
-import { K, OYUNCU, S, enUzunSeri, esc, kaydet, kaliplar, sampiyonluk, ligKalibi, kalipDegisebilir, ligKalibiSec, benKulupSec, ayniKulupNo } from './motor.js?v=9395057541854';
-import { IK } from './cizim.js?v=9395057541854';
-import { kulupKit, logoYol, YAKA_TIP, DOKU_TIP, formaYT, ESIK, FDESEN, FM_VARSAYILAN, FORMA_DESEN, NUMARA_TIP, eskidenFm, formaP, pKit, depKit, depOneri, formaFark, formaKucuk, formaTuval, gozFark, kit, macKiti, numara, numaraOkunur, numaraVer, numaralar } from './gorsel.js?v=9395057541854';
-import { $, $$, E, EY, bildir, canlandir, sayfaAc, sayfaKapat, soyad, titre, ITIS } from './ekran.js?v=9395057541854';
-import { statCiz, statHazir, statAn } from './stat.js?v=9395057541854';
-import { ALAN, HARF, KENAR, SEKIL, SIMGE, SIMGE_ODUL, armaTuval, kulupTarif, tarifTam } from './armaci.js?v=9395057541854';
-import { tik } from './ses.js?v=9395057541854';
+import { secim as sinemaSecim } from './macgiris.js?v=102854611696500';    
+import { K, OYUNCU, S, enUzunSeri, esc, kaydet, kaliplar, sampiyonluk, ligKalibi, kalipDegisebilir, ligKalibiSec, benKulupSec, ayniKulupNo } from './motor.js?v=102854611696500';
+import { IK } from './cizim.js?v=102854611696500';
+import { kulupKit, logoYol, YAKA_TIP, DOKU_TIP, formaYT, ESIK, FDESEN, FM_VARSAYILAN, FORMA_DESEN, NUMARA_TIP, eskidenFm, formaP, pKit, depKit, depOneri, formaFark, formaKucuk, formaTuval, gozFark, kit, macKiti, numara, numaraOkunur, numaraVer, numaralar } from './gorsel.js?v=102854611696500';
+import { $, $$, E, EY, bildir, canlandir, sayfaAc, sayfaKapat, soyad, titre, ITIS } from './ekran.js?v=102854611696500';
+import { statCiz, statHazir, statAn } from './stat.js?v=102854611696500';
+import { ALAN, HARF, KENAR, SEKIL, SIMGE, SIMGE_ODUL, armaTuval, kulupTarif, tarifTam } from './armaci.js?v=102854611696500';
+import { tik } from './ses.js?v=102854611696500';
 
 const PALET = [['Zümrüt', '#0B6E5B'], ['Yeşil', '#2E8B3A'], ['Altın', '#F2C14E'], ['Sarı', '#FFD800'], ['Turuncu', '#F57C00'], ['Kırmızı', '#C8102E'], ['Bordo', '#7B1E2B'], ['Pembe', '#E0457B'], ['Mor', '#6A1B9A'], ['Lacivert', '#12306B'], ['Gök', '#1FA4DB'], ['Beyaz', '#F5F7F7'], ['Siyah', '#14171A']];
  

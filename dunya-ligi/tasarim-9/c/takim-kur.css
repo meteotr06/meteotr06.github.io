@@ -30,10 +30,9 @@ html.tk2-acik { overflow: hidden; }
 .tk2-arma-iz { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tk2-arma-iz button, .tk2-serit button { border-radius: 14px; border: 1px solid var(--cizgi-2); background: var(--yuzey); display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .tk2-arma-iz button { min-width: 0; height: 84px; } .tk2-arma-iz canvas { width: 56px; height: auto; }
-.tk2-logo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; } .tk2-logo img { width: 56px; height: 56px; object-fit: contain; }
-.tk2-logo-sec { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--cizgi-2); background: var(--yuzey); font-weight: 600; cursor: pointer; }
+.tk2-logo-sec { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border-radius: 12px; border: 1px solid var(--cizgi-2); background: var(--yuzey); font-weight: 600; font-size: max(15px, var(--t-etiket)); line-height: 1.25; cursor: pointer; }
 .tk2-logo-sec input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .tk2-logo-sec:focus-within { outline: 2px solid var(--vurgu); outline-offset: 2px; }
-#tk2-logo-uyari:not(:empty) { margin-top: 8px; }
+#tk2-logo-uyari { color: var(--uyari); font-size: max(15px, var(--t-etiket)); line-height: 1.4; } #tk2-logo-uyari:not(:empty) { margin-top: 8px; }
 .tk2-arma-iz button[aria-pressed="true"], .tk2-serit button[aria-pressed="true"], .tk2-lig button[aria-pressed="true"], #tk2-liste button[aria-pressed="true"] { border-color: var(--vurgu); background: var(--vurgu-zemin); }
 .tk2-serit { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; overscroll-behavior-x: contain; }
 .tk2-serit button { flex: 0 0 92px; min-height: 104px; padding: 8px 4px; gap: 6px; } .tk2-serit canvas { width: 54px; height: auto; } .tk2-serit span { font-size: var(--t-etiket); line-height: 1.2; text-align: center; }
@@ -58,7 +57,7 @@ html.tk2-acik { overflow: hidden; }
 html[data-yazi="3"] .tk2-bas { flex-wrap: wrap; }
 .tk2-ac { width: 100%; min-height: 48px; margin-top: 10px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-radius: 12px; border: 1px solid var(--cizgi-2); font-weight: 600; text-align: left; } .tk2-ac i { font: 600 22px/1 var(--pj); }
 .tk2-sat { margin-top: 12px; display: grid; gap: 6px; }
-.tk2-cipler { display: flex; flex-wrap: wrap; gap: 8px; } .tk2-ac + .tk2-cipler { margin: 12px 0 10px; }
+.tk2-cipler { display: flex; flex-wrap: wrap; gap: 8px; } #tk2-armalar .tk2-cipler { margin-bottom: 10px; }
 .tk2-cipler button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--cizgi-2); font-weight: 600; } .tk2-cipler button[aria-pressed="true"] { border-color: var(--vurgu); background: var(--vurgu-zemin); }
 .tk2-sat + .tk2-palet { margin: 10px 0 0; } .tk2-palet .tk2-yokr { grid-column: span 2; font-weight: 600; font-size: var(--t-etiket); }
 .tk2-dep-renk { margin-top: 10px; } .tk2-dep-renk [aria-pressed="true"] { outline: 3px solid #FFFFFF; outline-offset: -1px; }
@@ -67,3 +66,22 @@ html[data-yazi="3"] .tk2-bas { flex-wrap: wrap; }
 .tk2-kucuk { display: flex; align-items: center; gap: 10px; color: #DDE3E8; font-size: var(--t-etiket); } .tk2-kucuk img { object-fit: contain; } .tk2-kucuk [data-km="24"] { width: 24px; height: 26px; } .tk2-kucuk [data-km="40"] { width: 40px; height: 44px; }
 @media (max-width: 999px) { .tk2-kucuk { display: none; } }
 @media (max-width: 480px) { .tk2-cipler { gap: 6px; } .tk2-cipler > button { flex: 1 1 auto; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 15px; white-space: nowrap; } }
+#tk2-armalar .bolum-bas { margin-bottom: 8px; }
+.tk2-kl { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--cizgi-2); font-weight: 600; font-size: max(15px, var(--t-etiket)); line-height: 1.25; text-align: left; } .tk2-kl img { flex: none; width: 28px; height: 28px; object-fit: contain; }
+.tk2-kl[aria-pressed="true"] { border-color: var(--vurgu); background: var(--vurgu-zemin); }
+.tk2-form .tk2-yollar { margin-bottom: 10px; } .tk2-yollar button { min-width: 0; padding: 0 4px; line-height: 1.2; }
+.tk2-arma-alt { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 4px; } .tk2-arma-alt > .ince { flex: 1; min-width: 0; }
+#tk2-armalar .ince, #tk2-armalar .tk2-bag, #tk2-armalar .tk2-serit span { font-size: max(15px, var(--t-etiket)); line-height: 1.25; }
+.tk2-logo-ilk { display: flex; justify-content: center; min-height: 84px; font-size: var(--t-govde); } .tk2-logo-not { margin-top: 8px; }
+.tk2-ayar { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 14px; align-items: center; }
+#tk2-kadraj { display: block; width: 168px; height: 168px; border-radius: 14px; background: var(--zemin-2); box-shadow: inset 0 0 0 1px var(--cizgi-2); touch-action: none; cursor: grab; } #tk2-kadraj:active { cursor: grabbing; }
+.tk2-ayar-yan { display: grid; justify-items: start; gap: 4px; } .tk2-ayar-yan .tk2-bag { min-width: 44px; padding: 0; text-align: left; } .tk2-ayar-yan > p { padding-bottom: 4px; }
+.tk2-boy { display: flex; align-items: center; gap: 14px; margin-top: 6px; font-weight: 600; font-size: max(15px, var(--t-etiket)); }
+.tk2-boy input { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; cursor: pointer; }
+.tk2-boy input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #FFFFFF var(--v, 20%), rgba(255, 255, 255, .22) var(--v, 20%)); }
+.tk2-boy input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #FFFFFF; }
+.tk2-boy input::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .22); } .tk2-boy input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #FFFFFF; }
+@media (max-width: 350px) { .tk2-ayar { grid-template-columns: 132px minmax(0, 1fr); gap: 10px; } #tk2-kadraj { width: 132px; height: 132px; } }
+@media (hover: hover) { .tk2-kl:hover, .tk2-logo-sec:hover, .tk2-arma-iz button:hover, .tk2-arma-serit button:hover, #tk2-armalar .tk2-cipler button:hover { border-color: rgba(255, 255, 255, .34); } .tk2-kl[aria-pressed="true"]:hover, .tk2-arma-iz button[aria-pressed="true"]:hover, .tk2-arma-serit button[aria-pressed="true"]:hover, #tk2-armalar .tk2-cipler button[aria-pressed="true"]:hover { border-color: var(--vurgu); } }
+.tk2-form .etiket { color: var(--metin-2); }
+@media (max-width: 999px) { .tk2-form .etiket, .tk2-form .e13, .tk2 .tk2-bag, .tk2-serit span, #tk2-uyari, #tk2-ulke { font-size: max(15px, var(--t-etiket)); } .tk2-form .etiket { letter-spacing: .04em; } }

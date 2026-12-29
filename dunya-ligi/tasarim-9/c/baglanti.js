@@ -1,19 +1,19 @@
 
 
-import '../kayit-kapisi9.js?v=9395057541854';
-import './ayarlar.js?v=9395057541854';  
-import * as M from '../motor.js?v=9395057541854';
-import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=9395057541854';
-import { macGoster } from './mac-c.js?v=9395057541854';
-import './ses-bagla.js?v=9395057541854';
-import './hareket.js?v=9395057541854';
-import { transferGoster } from './transfer.js?v=9395057541854';
-import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=9395057541854';  
-import { DISK, YAYIN } from '../yayin.js?v=9395057541854';
-import { kur as kariyerKur } from './kariyer-c.js?v=9395057541854';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=9395057541854';
-import { kur as kulupIciKur } from './kulup-ici.js?v=9395057541854';
-import '../disk-yedek.js?v=9395057541854';  
+import '../kayit-kapisi9.js?v=102854611696500';
+import './ayarlar.js?v=102854611696500';  
+import * as M from '../motor.js?v=102854611696500';
+import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=102854611696500';
+import { macGoster } from './mac-c.js?v=102854611696500';
+import './ses-bagla.js?v=102854611696500';
+import './hareket.js?v=102854611696500';
+import { transferGoster } from './transfer.js?v=102854611696500';
+import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=102854611696500';  
+import { DISK, YAYIN } from '../yayin.js?v=102854611696500';
+import { kur as kariyerKur } from './kariyer-c.js?v=102854611696500';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=102854611696500';
+import { kur as kulupIciKur } from './kulup-ici.js?v=102854611696500';
+import '../disk-yedek.js?v=102854611696500';  
 
 const C = window.C;
 const K = M.K;
@@ -291,7 +291,7 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-ayarlar>Ayarlar</button></p>';  
-C.KUNYE = KUNYE; C.surum = '9.6';
+C.KUNYE = KUNYE; C.surum = '9.7';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
@@ -299,7 +299,7 @@ const VERI_ATIF = `<div class="cizgili"><div class="satir"><span class="satir-or
   <div class="satir"><span class="satir-orta"><span class="satir-ad">Gol sahnesi</span><span class="satir-alt e13">İnsan modelleri ve sevinç hareketi: ${dis('https://github.com/microsoft/Microsoft-Rocketbox', 'Microsoft Rocketbox')} (MIT, Copyright 2020 Microsoft). Koşu ve vuruş: ${dis('http://mocap.cs.cmu.edu', 'CMU Graphics Lab Motion Capture Database')}. Kalecinin yan adımı: ${dis('https://www.ianxmason.com/100style/', 'The 100STYLE Dataset')}, Ian Mason (${dis('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}; kendi iskeletimize çevrildi, kısaltıldı, dalış eklendi). Çizim: three.js (MIT).</span></span></div>
   <div class="satir"><span class="satir-orta"><span class="satir-ad">Yazı tipleri</span><span class="satir-alt e13">Big Shoulders: Copyright 2019 The Big Shoulders Project Authors. Plus Jakarta Sans: Copyright 2020 The Plus Jakarta Sans Project Authors.</span></span><a class="e13 ince atif" href="c/fonts/OFL.txt" target="_blank" rel="noopener">OFL 1.1</a></div></div>`;
 const ATIF = [[YAYIN ? 'Merkez, maç önü ve gol ekranı' : 'Merkez', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, aydınlatıldı, pano yazıları kapatıldı'],
-  ['Açılış', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, yazılar kapatıldı, saha karartılıp bulanıklaştırıldı'],
+  ['Açılış', 'CampNouPano2010', 'Niels Elgaard Larsen', 'CampNouPano2010.jpg', 'CC BY-SA 3.0', 'kırpıldı, yazılar kapatıldı, tribün aydınlatıldı, çim bilgisayarda çizildi'], ['Açılış, tünel', 'The Tunnel of Hope', 'Udit Kapoor', 'The_Tunnel_of_Hope.jpg', 'CC BY-SA 4.0', 'kırpıldı, gece rengine çevrildi, ağzı saydam yapıldı'],
   ['Akşam stadı', 'Signal Iduna Park, Dortmund, Germany (Unsplash)', 'Marvin Ronsdorf', 'Signal_Iduna_Park,_Dortmund,_Germany_(Unsplash).jpg', 'CC0 1.0', 'kırpıldı, yazılar kapatıldı'],
   ['Maçın çimi ve tribünü', 'Estádio Nilton Santos 2017', 'Phill ad', 'Est%C3%A1dio_Nilton_Santos_2017.jpg', 'CC BY-SA 4.0', 'kırpıldı, renklendirildi, yazı ve armalar kapatıldı']];
 document.addEventListener('click', (e) => {
@@ -358,7 +358,7 @@ function ac() {
   else if (r.ad === 'transfer') is = transferGoster(r.alt);
   else if (r.ad === 'forma') is = formaGoster(r.alt);
   else is = macGoster(r.alt || 'onu');
-  Promise.resolve(is).catch(C.hata).finally(() => { if (!acilisBitti) { acilisBitti = true; const a = document.getElementById('c-acilis'); if (a) { a.classList.add('git'); setTimeout(() => a.remove(), 400); } } });
+  Promise.resolve(is).catch(C.hata).finally(() => { if (!acilisBitti) { acilisBitti = true; const a = document.getElementById('c-acilis'); const kapat = () => a && a.remove(); if (a && window.Acilis) window.Acilis.hazir(C, kapat); else kapat(); } });  
 }
  
 document.addEventListener('click', (e) => {
@@ -388,7 +388,7 @@ if (YAYIN && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.
 window.CB = { M, S: () => M.S, veri: () => C.motorVeri(), rota: rotaOku };
 const kariyerAc = kariyerKur(M, C); if (M.kayitUyari) setTimeout(kariyerAc, 900);  
 if (!M.S.takimKuruldu) {
-  C.kariyer.acilis(ac);
+  C.kariyer.acilis(ac); if (window.Acilis) window.Acilis.yeni();
 } else {
   if (M.S.asama === 'canli' && M.S.canli && !M.S.canli.bitti) { if (rotaOku().ad !== 'mac') history.replaceState(null, '', '#mac/canli'); M.basla(); }
   ac();
