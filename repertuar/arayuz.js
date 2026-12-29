@@ -1084,7 +1084,7 @@ function baglantilariKur() {
     var d = $('tanitimKutu'), k = document.createElement('div'), v = document.createElement('video');
     k.className = 'tanitim-kutu'; v.muted = true; v.controls = true; v.preload = 'none';
     v.setAttribute('playsinline', '');
-    v.setAttribute('aria-label', 'Tanıtım videosu: ton ve kapo değişir, akorlar yenilenir; şemalar, kayan sözler ve set görünür.');
+    v.setAttribute('aria-label', 'Tanıtım videosu: şarkı listesi açılır, ton değişince akorlar yenilenir, sözler kendi kayar.');
     v.poster = '/tanitim/repertuar-kapak.webp'; v.src = '/tanitim/repertuar.mp4';
     v.onended = function () { k.replaceWith(d); d.focus({ preventScroll: true }); };
     k.appendChild(v); d.replaceWith(k); v.focus({ preventScroll: true });
