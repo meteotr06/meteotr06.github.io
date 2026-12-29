@@ -55,7 +55,7 @@ export function bedenle(P, bas, son, b, S = null) {
   }
 }
  
-export const sakalPay = (x, y, z) => { x = Math.abs(x); const yanak = T3(1.655, 1.612, y) * T3(-.02, .03, z), favori = T3(.052, .066, x) * T3(1.715, 1.66, y) * T3(-.01, .02, z) * T3(.09, .06, z), dudak = T3(.030, .020, x) * T3(1.588, 1.594, y) * T3(1.616, 1.609, y) * T3(.10, .115, z), burun = T3(.026, .016, x) * T3(1.622, 1.632, y); return Math.max(yanak, favori) * (1 - dudak * .85) * (1 - burun) * T3(1.525, 1.55, y); };
+export const sakalPay = (x, y, z, tur = 0) => { x = Math.abs(x); const biyik = T3(.034, .022, x) * T3(1.606, 1.612, y) * T3(1.626, 1.619, y) * T3(.085, .10, z), keci = T3(.034, .021, x) * T3(1.594, 1.586, y) * T3(1.532, 1.548, y) * T3(.045, .075, z); if (tur === 2) return biyik; if (tur === 1) return Math.max(biyik * .9, keci); const yanak = T3(1.655, 1.612, y) * T3(-.02, .03, z), favori = T3(.052, .066, x) * T3(1.715, 1.66, y) * T3(-.01, .02, z) * T3(.09, .06, z), dudak = T3(.030, .020, x) * T3(1.588, 1.594, y) * T3(1.616, 1.609, y) * T3(.10, .115, z), burun = T3(.026, .016, x) * T3(1.622, 1.632, y); const tam = Math.max(yanak, favori) * (1 - dudak * .85) * (1 - burun) * T3(1.525, 1.55, y); return tur === 3 ? tam * Math.max(T3(1.592, 1.576, y), T3(.050, .060, x)) : tam; };
 export function yuzle(P, bas, son, k, sac = false, sacHacim = 0) {
   const f = k.kafa || {}, hc = Math.min(.98, k.sacKes ?? k.sacOlc ?? .98); for (let v = bas; v < son; v++) {
     const i = v * 3; let x = P[i], y = P[i + 1], z = P[i + 2]; const w = T3(1.53, 1.57, y); if (sac) { y = 1.755 + (y - 1.755) * hc; x *= 1 + (hc - 1) * .25; z = .02 + (z - .02) * (1 + (hc - 1) * .15); }

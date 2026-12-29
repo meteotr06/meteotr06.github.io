@@ -46,12 +46,12 @@
  
  
 
-import { oynananDk, oynayanlar } from './mac-oynayan.js?v=145276521864060';
-import { keskinlikCarpani } from './keskinlik.js?v=145276521864060';
-import { cezaliMi } from './ceza.js?v=145276521864060';
-import { tdSakatlikKati, tdToparlanmaEki, tdYargiHatasi } from './teknikdirektor.js?v=145276521864060';
-import { tavirAyari, yorgunlukPayi, tavirSecimi, tavirAcikMi } from './tavir.js?v=145276521864060';
-import { ilkOnbir, takimGucu, uretec, tohumla } from './simulasyon.js?v=145276521864060';
+import { oynananDk, oynayanlar } from './mac-oynayan.js?v=17805863106944';
+import { keskinlikCarpani } from './keskinlik.js?v=17805863106944';
+import { cezaliMi } from './ceza.js?v=17805863106944';
+import { tdSakatlikKati, tdToparlanmaEki, tdYargiHatasi } from './teknikdirektor.js?v=17805863106944';
+import { tavirAyari, yorgunlukPayi, tavirSecimi, tavirAcikMi } from './tavir.js?v=17805863106944';
+import { ilkOnbir, takimGucu, uretec, tohumla } from './simulasyon.js?v=17805863106944';
 
 
 

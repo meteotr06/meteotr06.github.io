@@ -6,7 +6,7 @@ const AY_FAVORI = 'dunyaligi.favoriler';
 const AY_SON_SAYFA = 'dunyaligi.sonSayfa';
 
  
-import { aramaAnahtari, oyuncuSuzgeci } from './arama.js?v=145276521864060';
+import { aramaAnahtari, oyuncuSuzgeci } from './arama.js?v=17805863106944';
 export const FAVORI_ENCOK = 12;
 
 

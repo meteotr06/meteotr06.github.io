@@ -1,17 +1,17 @@
 
 
 
-import { seritleriBagla } from './secim-seridi.js?v=145276521864060';
-import { GECISLER, GECIS_NOT, gecisOku, gecisYaz } from './gecis.js?v=145276521864060';
+import { seritleriBagla } from './secim-seridi.js?v=17805863106944';
+import { GECISLER, GECIS_NOT, gecisOku, gecisYaz } from './gecis.js?v=17805863106944';
 import {
   KATEGORILER, FAVORI_ENCOK, kacis, maddeKimligi, maddeyiBul,
   tumMaddeler, favorileriOku, favoriCevir, ara,
   sayfaSahibi, kulupVurgusu,
-} from './kabuk.js?v=145276521864060';
+} from './kabuk.js?v=17805863106944';
 
 
-import { armaKoleksiyonSvg, armalariYukle } from './armakoleksiyon.js?v=145276521864060';
-import { sebep as rolSebebi, rolAdi } from './roller.js?v=145276521864060';
+import { armaKoleksiyonSvg, armalariYukle } from './armakoleksiyon.js?v=17805863106944';
+import { sebep as rolSebebi, rolAdi } from './roller.js?v=17805863106944';
 
 let _kbArmaHazir = false;
 

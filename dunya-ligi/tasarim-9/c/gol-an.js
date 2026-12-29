@@ -5,7 +5,7 @@ const oku = () => { try { return localStorage.getItem(TER); } catch { return nul
 export const guclu = () => matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && (navigator.deviceMemory || 0) >= 8 && (navigator.hardwareConcurrency || 0) >= 8;
 export const golAnAcik = () => { const v = oku(); return v === '1' || (v !== '0' && guclu()); };
 export const golAnSec = (a) => { try { localStorage.setItem(TER, a ? '1' : '0'); } catch {   } if (!a) golAnBit(); };
-export const uyar = (o) => !!o && o.tip === 'gol' && !o.pen && !o.kk && !o.kafa && (o.cins === 'acik' || o.cins === 'kontra');  
+export const uyar = (o) => !!o && o.tip === 'gol' && !o.kk && !o.kafa && (!!o.pen || o.cins === 'acik' || o.cins === 'kontra' || (o.cins === 'serbest' && !!o.asistId));  
 export const uyarKurtaris = (o) => !!o && o.tip === 'kurtaris' && !o.kafa && (o.cins === 'acik' || o.cins === 'kontra');
  
 const gonder = () => { try { if (hal === 'hazir' && SIRA.length) cer.contentWindow.sirada(SIRA); } catch (h) { console.warn('gol sahnesi:', h); } };

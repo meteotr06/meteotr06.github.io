@@ -1,8 +1,8 @@
 
 
-import { golAnAcik, golAnSec } from './gol-an.js?v=145276521864060';
-import * as SES from '../ses.js?v=145276521864060';
-import { YAYIN } from '../yayin.js?v=145276521864060';
+import { golAnAcik, golAnSec } from './gol-an.js?v=17805863106944';
+import * as SES from '../ses.js?v=17805863106944';
+import { YAYIN } from '../yayin.js?v=17805863106944';
 
 const AD = 'dl7-ayar', VARS = { yazi: 1, hareket: 0, para: 'yazi' };
 const oku = () => { try { const x = JSON.parse(localStorage.getItem(AD)) || {}; return { yazi: [1, 2, 3].includes(x.yazi) ? x.yazi : 1, hareket: x.hareket ? 1 : 0, para: x.para === 'rakam' ? 'rakam' : 'yazi', ...(x.sure > 0 ? { sure: Number(x.sure) } : {}) }; } catch { return { ...VARS }; } };
@@ -34,7 +34,7 @@ export function kur(M, C) {
   let kutu = null, kirli = false, logoSay = 0, fotoSay = 0, logoYazi = '';
   const logoDosyasi = () => { const g = document.createElement('input'); g.type = 'file'; g.hidden = true; g.id = 'ay-logo-dosya'; document.getElementById('ay-logo-dosya')?.remove(); document.body.append(g);
     g.onchange = async () => { const d = g.files[0]; g.remove(); if (!d) return; logoYazi = 'Yükleniyor'; if (kutu) ciz(); try { await LP.paketYaz(d); M.kaydet(); location.reload(); } catch (h) { logoYazi = h && h.message === 'Failed to fetch' ? 'Dosya okunamadı.' : (h && h.message) || 'Dosya okunamadı.'; if (kutu) ciz(); else ac(); } }; g.click(); };
-  let LP = null; if (YAYIN) import('./logo-paketi.js?v=145276521864060').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
+  let LP = null; if (YAYIN) import('./logo-paketi.js?v=17805863106944').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
   C.paraRakam = paraRakam;
    
   if (M.MAC_SURE.includes(A.sure)) M.S.macSure = A.sure; else if (M.MAC_SURE.includes(M.S.macSure)) yaz({ sure: M.S.macSure });

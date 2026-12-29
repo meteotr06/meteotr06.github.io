@@ -1,7 +1,7 @@
 
 
 
-import { MOTIF } from './arma-motif.js?v=145276521864060';
+import { MOTIF } from './arma-motif.js?v=17805863106944';
 export const SEKIL = [['yuvarlak', 'Yuvarlak'], ['kalkan', 'Kalkan'], ['yuvarlakDip', 'Yuvarlak dip'], ['sivriDip', 'Sivri dip'], ['omuzlu', 'Omuzlu'], ['kavisli', 'Kavisli'], ['tacli', 'Taçlı'], ['oval', 'Oval'], ['rozet', 'Rozet'], ['altigen', 'Altıgen']];
 export const ALAN = [['duz', 'Düz'], ['cubuk', 'Çubuklu'], ['yarim', 'Yarım'], ['ceyrek', 'Dörtlü'], ['kusak', 'Çapraz'], ['bant', 'Bantlı'], ['v', 'Ok'], ['halka', 'Halkalı']];
  

@@ -16,10 +16,10 @@
  
  
 
-import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=145276521864060';
-import { fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=145276521864060';
-import { sozAyari } from './soz.js?v=145276521864060';
-import { karakter, kisilikKaynagi } from './kisilik.js?v=145276521864060';
+import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=17805863106944';
+import { fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=17805863106944';
+import { sozAyari } from './soz.js?v=17805863106944';
+import { karakter, kisilikKaynagi } from './kisilik.js?v=17805863106944';
 
 export const VARSAYILAN_RIZA = {
   hirsAgirligi: 1.0,      

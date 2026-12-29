@@ -1,19 +1,19 @@
 
 
-import '../kayit-kapisi9.js?v=145276521864060';
-import './ayarlar.js?v=145276521864060';  
-import * as M from '../motor.js?v=145276521864060';
-import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=145276521864060';
-import { macGoster } from './mac-c.js?v=145276521864060';
-import './ses-bagla.js?v=145276521864060';
-import './hareket.js?v=145276521864060';
-import { transferGoster } from './transfer.js?v=145276521864060';
-import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=145276521864060';  
-import { DISK, YAYIN } from '../yayin.js?v=145276521864060';
-import { kur as kariyerKur } from './kariyer-c.js?v=145276521864060';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=145276521864060';
-import { kur as kulupIciKur } from './kulup-ici.js?v=145276521864060';
-import '../disk-yedek.js?v=145276521864060';  
+import '../kayit-kapisi9.js?v=17805863106944';
+import './ayarlar.js?v=17805863106944';  
+import * as M from '../motor.js?v=17805863106944';
+import { LOGO_PAKET, armaUrl, formaUrl, numara } from '../gorsel.js?v=17805863106944';
+import { macGoster } from './mac-c.js?v=17805863106944';
+import './ses-bagla.js?v=17805863106944';
+import './hareket.js?v=17805863106944';
+import { transferGoster } from './transfer.js?v=17805863106944';
+import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=17805863106944';  
+import { DISK, YAYIN } from '../yayin.js?v=17805863106944';
+import { kur as kariyerKur } from './kariyer-c.js?v=17805863106944';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=17805863106944';
+import { kur as kulupIciKur } from './kulup-ici.js?v=17805863106944';
+import '../disk-yedek.js?v=17805863106944';  
 
 const C = window.C;
 const K = M.K;
@@ -291,7 +291,7 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-ayarlar>Ayarlar</button></p>';  
-C.KUNYE = KUNYE; C.surum = '9.8';
+C.KUNYE = KUNYE; C.surum = '9.9';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;
@@ -321,7 +321,7 @@ const ISKELET = {
     ${KUNYE}<div class="alt-bosluk"></div>` },
   kadro: { sinif: 'kadro', ust: 'ust', html: `<section class="kadro-bas" id="kadro-bas" aria-label="Kadro özeti"></section>${LOGO_YOK}<section class="k-saha-kutu" id="k-saha" aria-label="İlk 11 sahada"></section><section class="bolum" id="k-liste" aria-label="Oyuncular"></section>
     <p class="kunye">Büyük sayı bugünkü gücü, küçük sayı normal gücü.</p>${KUNYE}<div class="alt-bosluk"></div>` },
-  transfer: { sinif: 'transfer', ust: 'ust', html: `<section class="kadro-bas" id="tr-bas" aria-label="Transfer özeti"></section><section class="bolum" id="tr-karar" aria-label="Bekleyen kararlar" hidden></section><section class="bolum tr-profil" id="tr-profil" aria-label="Seçilen oyuncu" hidden></section><section class="bolum" id="tr-oneri" aria-label="Yardımcının önerisi"><div class="bolum-bas"><span class="etiket">Sana en çok katacaklar</span></div><p class="tr-bos" role="status">Yardımcın kadroyu inceliyor.</p></section>
+  transfer: { sinif: 'transfer', ust: 'ust', html: `<section class="kadro-bas" id="tr-bas" aria-label="Transfer özeti"></section><section class="bolum" id="tr-karar" aria-label="Bekleyen kararlar" hidden></section><section class="bolum tr-profil" id="tr-profil" aria-label="Seçilen oyuncu" hidden></section><section class="bolum" id="tr-oneri" aria-label="Yardımcının önerisi"><div class="bolum-bas"><span class="etiket">Paranın yettiği en iyiler</span></div><p class="tr-bos" role="status">Yardımcın kadroyu inceliyor.</p></section>
     <section class="bolum" id="tr-piyasa" aria-label="Piyasa"><div class="bolum-bas"><span class="etiket" id="tr-say">Piyasa</span><span class="etiket" id="tr-sag">güç · bedeli</span></div><div id="tr-ust"></div><div id="tr-liste"></div></section>
     <p class="kunye">≈ işareti, bedelin ya da gücün tahmin olduğunu gösterir.</p>${KUNYE}<div class="alt-bosluk"></div>` },
   ...(haritaVar() ? { forma: FORMA_ISKELET } : {}),

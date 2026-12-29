@@ -1,11 +1,11 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=145276521864060';
-import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=145276521864060';
-import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=145276521864060';
-import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=145276521864060';
-export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=145276521864060';
-export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=145276521864060';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=17805863106944';
+import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=17805863106944';
+import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=17805863106944';
+import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=17805863106944';
+export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=17805863106944';
+export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=17805863106944';
 export { KITLER, cesitle };
 const YOL = new URL('../../../tasarim-12-mac/varlik/oyuncu/', import.meta.url).href, YAZI = new URL('../../../tasarim-12-mac/yazi/', import.meta.url).href;
 export const AYAR = { pc: { govde: 1024, kafa: 768, sac: 512, yakin: 150, orta: 42, detay: 1, leke: .62 }, tel: { govde: 512, kafa: 384, sac: 256, yakin: 230, orta: 46, detay: 0, leke: .62 } };    
@@ -53,13 +53,20 @@ function giydir(M, o, c) {
 }
 
  
+const sacNo = (k) => k.sacTur ?? k.kafaTur;
+ 
+const GORUNUM = { '02': [['02', 0, 0], ['', 0, .8], ['08', 1, .8], ['', 2, .8]], '05': [['', 0, 0], ['08', 0, .75], ['', 3, .8], ['08', 2, .7]], '08': [['08', 0, 0], ['', 0, .85], ['', 1, .85], ['08', 3, .8]], 10: [['10', 0, 0], ['', 1, .7], ['08', 0, .5], ['', 2, .7]], 12: [['', 0, 0], ['', 0, .95], ['', 1, .9], ['', 2, .85]], 13: [['', 0, .15], ['', 0, .95], ['', 1, .9], ['', 2, .9]] };
+ 
+const YUZLER = [{}, { en: .075, cene: .13, burunEn: .24, uz: -.004, ceneUc: .005, kas: -.003 }, { en: -.075, cene: -.10, burun: .007, uz: .011, elmacik: .004, kas: .004 }, { en: .02, cene: .05, burun: -.004, burunEn: -.14, agizEn: -.11, alin: .007, gozAra: .0022 }];
+function ayir(L) { const S = {}; for (const k of L) { const a = k.takim + k.kafaTur, j = S[a] = (S[a] ?? -1) + 1, G = GORUNUM[k.kafaTur], g = G && G[j % G.length], y = YUZLER[j % YUZLER.length]; if (!g) continue; k.sacTur = g[0]; k.sakalTur = g[1]; k.sakal = g[2]; for (const n in y) k.kafa[n] = y[n]; } return L; }
+ 
 function kademeKur(D, L, ad, kat, yuzYer) {
-  const Q = L.map((k) => (kat === 's' ? (D.h.parca['sac' + k.kafaTur] ? [parca(D, 'sac' + k.kafaTur)] : []) : [parca(D, (k.kaleci ? 'kaleci' : 'govde') + kat), parca(D, 'kafa' + k.kafaTur + kat)])), N = Q.reduce((s, q) => s + q.reduce((a, p) => a + p.n, 0), 0), U = Q.reduce((s, q) => s + q.reduce((a, p) => a + p.u, 0), 0);
+  const Q = L.map((k) => (kat === 's' ? (D.h.parca['sac' + sacNo(k)] ? [parca(D, 'sac' + sacNo(k))] : []) : [parca(D, (k.kaleci ? 'kaleci' : 'govde') + kat), parca(D, 'kafa' + k.kafaTur + kat)])), N = Q.reduce((s, q) => s + q.reduce((a, p) => a + p.n, 0), 0), U = Q.reduce((s, q) => s + q.reduce((a, p) => a + p.u, 0), 0);
   const poz = new Float32Array(N * 3), nor = new Int8Array(N * 4), uv = new Uint16Array(N * 2), kem = new Uint16Array(N * 4), agr = new Uint8Array(N * 4), bil = new Uint8Array(N * 4), yz = kat === '0' ? new Float32Array(N) : null, IND = new Uint32Array(U * 3), yer = []; let v = 0, t = 0;
   L.forEach((k, i) => {
     const b = t; Q[i].forEach((p, j) => {
       poz.set(p.P, v * 3); for (let a = 0; a < p.n; a++) { nor[(v + a) * 4] = p.nor[a * 3]; nor[(v + a) * 4 + 1] = p.nor[a * 3 + 1]; nor[(v + a) * 4 + 2] = p.nor[a * 3 + 2]; } uv.set(p.uv, v * 2); agr.set(p.agr, v * 4); bil.set(p.bilgi, v * 4); for (let a = 0; a < p.n * 4; a++) kem[v * 4 + a] = p.kem[a] + i * KN;
-      if (kat === 's') yuzle(poz, v, v + p.n, k, true); else if (j) { if (k.sakal) for (let a = 0; a < p.n; a++) bil[(v + a) * 4 + 3] = 255 * Math.min(1, k.sakal * sakalPay(p.P[a * 3], p.P[a * 3 + 1], p.P[a * 3 + 2])); yuzle(poz, v, v + p.n, k, false, kat === '0' ? 0 : { '02': .10, '08': .055, 10: .06, 12: .03 }[k.kafaTur] || 0); if (yz) for (let a = 0; a < p.n; a++) yz[v + a] = yuzYer[k.kafaTur] + a + 1; } else bedenle(poz, v, v + p.n, k.beden, p.bilgi);
+      if (kat === 's') yuzle(poz, v, v + p.n, k, true); else if (j) { if (k.sakal) for (let a = 0; a < p.n; a++) bil[(v + a) * 4 + 3] = 255 * Math.min(1, k.sakal * sakalPay(p.P[a * 3], p.P[a * 3 + 1], p.P[a * 3 + 2], k.sakalTur)); yuzle(poz, v, v + p.n, k, false, kat === '0' ? 0 : { '02': .10, '08': .055, 10: .06, 12: .03 }[k.kafaTur] || 0); if (yz) for (let a = 0; a < p.n; a++) yz[v + a] = yuzYer[k.kafaTur] + a + 1; } else bedenle(poz, v, v + p.n, k.beden, p.bilgi);
       for (let a = 0; a < p.u * 3; a++) IND[t * 3 + a] = p.ind[a] + v; v += p.n; t += p.u;
     }); yer.push([b, t - b]);
   });
@@ -93,7 +100,7 @@ const T3 = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x);
  
 const AD_EV = ['Tuna', 'Akbel', 'Sarper', 'Gürel', 'Ötüken', 'Yalın', 'Karsu', 'Demiray', 'Bozok', 'Erkal', 'Işıldar'], AD_DEP = ['Nadir', 'Uçar', 'Selvi', 'Toprak', 'Köksal', 'Ergün', 'Çınar', 'Aytaç', 'Şahan', 'Göktan', 'Pekin'], MEVKI = ['KL', 'SĞB', 'SLB', 'STP', 'STP', 'DOS', 'KNT', 'OS', 'FRV', 'OOS', 'KNT'];
  
-const OZEL = { ev9: { ten: .78, kafaTur: '08', sac: 'siyah', sakal: .75, sacOlc: .85 }, ev10: { ten: .60, kafaTur: '05', sac: 'koyu', sakal: 0 }, ev7: { ten: .22, kafaTur: '12', sac: 'siyah', sakal: .2 }, ev6: { ten: .95, kafaTur: '13', sac: 'koyu' }, dep1: { ten: .86, kafaTur: '08', sac: 'koyu', sakal: .35 } };
+const OZEL = { ev9: { ten: .78, kafaTur: '08', sac: 'siyah', sakal: .75, sacOlc: .85 }, ev10: { ten: .60, kafaTur: '05', sac: 'koyu', sakal: 0 }, ev7: { ten: .22, kafaTur: '12', sac: 'siyah', sakal: .2 }, ev6: { ten: .95, kafaTur: '13', sac: 'koyu' }, dep1: { ten: .86, kafaTur: '08', sac: 'koyu', sakal: .35 }, dep9: { ten: .66, kafaTur: '05', sac: 'siyah' } };
 export const ornekKadro = () => [...[['ev', AD_EV], ['dep', AD_DEP]].flatMap(([t, A]) => A.map((ad, i) => ({ ad, no: i + 1, takim: t, mevki: MEVKI[i], kaleci: i === 0, ...(OZEL[t + (i + 1)] || {}) }))), { ad: 'Hakem', no: 0, takim: 'hakem', ten: .8, sac: 'kir', kafaTur: '13' }];
 
  
@@ -106,12 +113,12 @@ export async function armaKoy(yol) {
   ARMA.var.set(R[0] ? 1 : 0, R[1] ? 1 : 0); d.needsUpdate = true;
 }
 export async function oyuncularKur({ kisiler = ornekKadro(), kitler = KITLER, kalite = 'pc', ayar = {} } = {}) {
-  const A = { ...AYAR[kalite], ...ayar }, L = cesitle(kisiler), n = L.length, D = await dosya(), KAFA = ['02', '05', '08', '10', '12', '13'], SACLAR = ['02', '08', '10'], kitAd = Object.keys(kitler);
+  const A = { ...AYAR[kalite], ...ayar }, L = ayir(cesitle(kisiler)), n = L.length, D = await dosya(), KAFA = ['02', '05', '08', '10', '12', '13'], SACLAR = ['02', '08', '10'], kitAd = Object.keys(kitler);
   if (n > YS * YA) throw new Error('en çok 36 kişi');
   const [govdeT, kafaT, sacT, yazi] = await Promise.all([katDoku(['oyuncu-govde.webp', 'kaleci-golge.webp', 'oyuncu-maske.webp', 'oyuncu-govde-n.webp', 'kaleci-govde-n.webp'], A.govde), katDoku([...KAFA.map((k) => `kafa${k}.webp`), ...KAFA.map((k) => `kafa${k}-n.webp`)], A.kafa), katDoku(SACLAR.map((k) => `sac${k}.webp`), A.sac, 4), yaziDoku(L, kalite === 'tel' ? 128 : 256)]);
    
   const KS = YS * YA, sat = KS + kitAd.length, V = new Float32Array(SUT * sat * 4), kisiT = new T.DataTexture(V, SUT, sat, T.RGBAFormat, T.FloatType), koy = (r, s, a) => V.set(a, (r * SUT + s) * 4), kitNo = (k) => kitAd.indexOf(k.kit || (k.takim === 'hakem' ? 'hakem' : k.takim + (k.kaleci ? 'Kaleci' : '')));
-  L.forEach((k, i) => { const kn = kitNo(k); if (kn < 0) throw new Error('forma yok: ' + k.takim); koy(i, 0, [...k.tenR, kn]); koy(i, 1, [...k.sacR, k.kafaNo]); koy(i, 2, [...lin(k.krampon), k.corapBoy]); koy(i, 3, [...k.gozR, k.kaleci ? 1 : 0]); koy(i, 6, [k.takim === 'hakem' ? -1 : i, k.kirisik, .5, Math.max(0, SACLAR.indexOf(k.kafaTur))]); });
+  L.forEach((k, i) => { const kn = kitNo(k); if (kn < 0) throw new Error('forma yok: ' + k.takim); koy(i, 0, [...k.tenR, kn]); koy(i, 1, [...k.sacR, k.kafaNo]); koy(i, 2, [...lin(k.krampon), k.corapBoy]); koy(i, 3, [...k.gozR, k.kaleci ? 1 : 0]); koy(i, 6, [k.takim === 'hakem' ? -1 : i, k.kirisik, .5, Math.max(0, SACLAR.indexOf(sacNo(k)))]); });
   kitAd.forEach((a, i) => { const f = kitler[a], r = KS + i, K = (s, c, x = 0) => koy(r, s, [...lin(c || f.govde), x]); K(0, f.govde, f.desen || 0); K(1, f.desenR, f.desenN || 5); K(2, f.kol); K(3, f.yaka); K(4, f.manset); K(5, f.yan); K(6, f.sort); K(7, f.corap); K(8, f.corapB); K(9, f.yazi); K(10, f.kontur); K(11, f.eldiven); K(12, f.serit, f.serit && f.serit !== f.govde ? 1 : 0); K(13, f.sortYan, a.startsWith('ev') ? 1 : a.startsWith('dep') ? 2 : 0); });
    
   const YE = 1024, yuzYer = {}, KO = Object.fromEntries(KAFA.map((k) => [k, D.h.yuz[k]])); let top_ = 0; for (const k of KAFA) { yuzYer[k] = top_; top_ += KO[k].n; } const yb = Math.ceil(top_ * 5 / YE), YV = new Uint8Array(YE * yb * 4).fill(128), olcek = Math.max(...KAFA.map((k) => KO[k].olcek)); for (const k of KAFA) { const q = KO[k], S = new Int8Array(D.b, D.o + q.yer, q.n * 15), o = q.olcek / olcek; for (let e = 0; e < 5; e++) for (let v = 0; v < q.n; v++) { const y = ((yuzYer[k] + v) * 5 + e) * 4; for (let c = 0; c < 3; c++) YV[y + c] = Math.round(S[(e * q.n + v) * 3 + c] * o) + 128; } } const yuzT = new T.DataTexture(YV, YE, yb); yuzT.needsUpdate = true;

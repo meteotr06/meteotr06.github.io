@@ -1,13 +1,13 @@
 
 
-import * as M from '../motor.js?v=145276521864060';
-import { YAYIN } from '../yayin.js?v=145276521864060';
-import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=145276521864060';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=145276521864060';
-import { cizerAc } from './saha-ciz.js?v=145276521864060';
-import { golAnBit, golAnKur, golAnOynat, golAnSira, uyar, uyarKurtaris } from './gol-an.js?v=145276521864060';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=145276521864060';
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=145276521864060';
+import * as M from '../motor.js?v=17805863106944';
+import { YAYIN } from '../yayin.js?v=17805863106944';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=17805863106944';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=17805863106944';
+import { cizerAc } from './saha-ciz.js?v=17805863106944';
+import { golAnBit, golAnKur, golAnOynat, golAnSira, uyar, uyarKurtaris } from './gol-an.js?v=17805863106944';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=17805863106944';
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=17805863106944';
 
 const C = window.C;
 const K = M.K;
@@ -223,7 +223,7 @@ function golAnKisi(c, o) {
   let h = 0; for (const x of String(o.id)) h = (h * 31 + x.charCodeAt(0)) >>> 0;  
    
   const kor = o.tip === 'kurtaris' && c.ol.some((x) => x.tip === 'korner' && x.s === o.s && x.yr === o.yr && x.sn >= o.sn && x.sn - o.sn < 5.3);
-  return { tur: o.tip === 'kurtaris' ? 'kurtaris' : 'gol', tut: o.tip === 'kurtaris' && !kor ? 1 : 0, yon: h % 4 === 0 ? 1 : 0, rakip: o.s === golAnTaraf ? 0 : 1, yer: golAnYer(o), takim, ad: takim[0][8]?.ad, no: takim[0][8]?.no };
+  return { tur: o.tip === 'kurtaris' ? 'kurtaris' : 'gol', tut: o.tip === 'kurtaris' && !kor ? 1 : 0, yon: h % 4 === 0 ? 1 : 0, rakip: o.s === golAnTaraf ? 0 : 1, yer: o.pen ? [0, 11] : golAnYer(o), pen: o.pen ? 1 + (h + o.t * 3) % 8 : 0, takim, ad: takim[0][8]?.ad, no: takim[0][8]?.no };
 }
 let sahne = null, cizer = null, golAcik = false;
  
@@ -268,7 +268,7 @@ function planla(c) {
 }
 const bosta = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 200);
 let formaIs = 0;
-const golAnSirala = (c) => { if (golAnTaraf < 0) return; try { golAnSira(c.ol.filter((o) => o.t > c.t && o.id && (uyar(o) || (o.xg >= BUYUK && uyarKurtaris(o)))).map((o) => { const { tur, yon, tut, yer } = golAnKisi(c, o); return { tur, yon, tut, yer }; })); } catch (h) { console.warn('gol sahnesi sırası:', h); } };
+const golAnSirala = (c) => { if (golAnTaraf < 0) return; try { golAnSira(c.ol.filter((o) => o.t > c.t && o.id && (uyar(o) || (o.xg >= BUYUK && uyarKurtaris(o)))).map((o) => { const { tur, yon, tut, yer, pen } = golAnKisi(c, o); return { tur, yon, tut, yer, pen }; })); } catch (h) { console.warn('gol sahnesi sırası:', h); } };
 function formaHazirla(c) { const no = ++formaIs, L = c.ol.filter((o) => o.tip === 'gol' && o.t > c.t), bir = () => { if (no !== formaIs || !ekranda() || !L.length) return; golForma(L.shift(), c); bosta(bir); }; bosta(bir); }
  
 let bekMod = '';
