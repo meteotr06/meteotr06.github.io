@@ -64,10 +64,10 @@ const EKLER={
   },
   {
    "id": "bas",
-   "k": "BAŞAT",
-   "bugun": "baskın",
-   "anlam": "Benzerleri arasında en güçlü olan, en çok göze çarpan.",
-   "cumle": "Tabloda üç renk var, <b>başat</b> olan kırmızı: Göze ilk o çarpıyor.",
+   "k": "MÜPHEM",
+   "bugun": "belirsiz",
+   "anlam": "Ne olduğu açıkça anlaşılmayan, bulanık.",
+   "cumle": "Siste <b>müphem</b> bir gölge gördük, kim olduğunu çıkaramadık.",
    "tip": "cikartma",
    "x": -2.72,
    "y": 1.3,
@@ -77,38 +77,38 @@ const EKLER={
     58,
     52
    ],
-   "kullanim": "Bir grupta en baskın olan için söylenir. “Başat rol” diye de geçer.",
+   "kullanim": "Roman ve öykülerde silik gölgeler ve duygular anlatılırken geçer.",
    "yanlis": [
-    "soluk",
-    "eksik",
-    "ucuz"
+    "parlak",
+    "kalabalık",
+    "sessiz"
    ]
   }
  ],
  "okul": [
   {
    "id": "ozd",
-   "k": "ÖZDEK",
-   "bugun": "madde",
-   "anlam": "Kütlesi olan ve yer kaplayan her şey: taş, su, hava.",
-   "cumle": "Su da taş da birer <b>özdektir</b>.",
+   "k": "MAHLAS",
+   "bugun": "takma ad",
+   "anlam": "Şairin eserlerine imza olarak koyduğu, kendi seçtiği ad.",
+   "cumle": "Şair gerçek adını değil, <b>mahlasını</b> afişe yazdırdı.",
    "tip": "not",
    "x": 0.62,
    "y": 1.25,
    "h": 0.17,
-   "kullanim": "“Madde” yerine önerilen Türkçe kelimedir. Felsefe yazılarında geçer.",
+   "kullanim": "Divan şairleri Fuzuli, Baki gibi mahlaslarla bilinir.",
    "yanlis": [
-    "canlı",
-    "ses",
-    "renk"
+    "unvan",
+    "soyad",
+    "rütbe"
    ]
   },
   {
    "id": "tin",
-   "k": "TİN",
-   "bugun": "ruh",
-   "anlam": "İnsanın düşünen ve duyan yanı, ruh.",
-   "cumle": "Müzik bedeni değil <b>tini</b> besler.",
+   "k": "TEMAYÜL",
+   "bugun": "eğilim",
+   "anlam": "Bir şeye doğru kayan ilgi; bir yöne meyletme.",
+   "cumle": "Gençlerde telefona <b>temayül</b> öyle artmış ki masada bile konuşan kalmamış.",
    "tip": "not",
    "x": -0.42,
    "y": 1.05,
@@ -118,11 +118,11 @@ const EKLER={
     214,
     226
    ],
-   "kullanim": "Felsefe ve psikoloji yazılarında geçer. Eski Türkçede “nefes” demekti.",
+   "kullanim": "“Meyil” ve “meyletmek” sözleri aynı kökten gelir.",
    "yanlis": [
-    "mide",
-    "kas",
-    "ses"
+    "direnç",
+    "korku",
+    "alışveriş"
    ]
   },
   {
@@ -228,10 +228,10 @@ const EKLER={
   },
   {
    "id": "bor",
-   "k": "BÖRÜ",
-   "bugun": "kurt",
-   "anlam": "Sürüyle avlanan yırtıcı hayvan, kurt.",
-   "cumle": "Gece <b>börü</b> sürüye dalınca köpekler havladı.",
+   "k": "TEFEKKÜR",
+   "bugun": "düşünme",
+   "anlam": "Bir konu üzerinde uzun uzun, derinlemesine düşünme.",
+   "cumle": "Tatilde sessiz bir köyde <b>tefekküre</b> daldım.",
    "tip": "afis",
    "x": 0.97,
    "y": 1.75,
@@ -241,29 +241,29 @@ const EKLER={
     84,
     74
    ],
-   "kullanim": "Oğuz Kağan Destanı’nda orduya bir kurt yol gösterir. Orhun Yazıtları’nda “böri” diye geçer.",
+   "kullanim": "“Tefekkür etmek” kalıbıyla eski kitaplarda geçer.",
    "yanlis": [
-    "kuzu",
-    "balık",
-    "yağmur"
+    "gezinme",
+    "dinlenme",
+    "uyuma"
    ]
   },
   {
    "id": "uz",
-   "k": "UZ",
-   "bugun": "becerikli",
-   "anlam": "Elinden iş gelen, yaptığını düzgün ve güzel yapan.",
-   "cumle": "Eli <b>uz</b> bir marangozdu, yaptığı dolap hiç gıcırdamazdı.",
+   "k": "FERAGAT",
+   "bugun": "vazgeçme",
+   "anlam": "Bir hakkından ya da isteğinden kendi isteğiyle çekilme.",
+   "cumle": "Kardeşi için hayalindeki odadan <b>feragat</b> etti, küçük odaya taşındı.",
    "tip": "tabela",
    "x": -0.66,
    "y": 2.05,
    "h": 0.17,
    "aci": 0,
-   "kullanim": "“Eli uz” diye kullanılır; “uzman” ile akrabadır. Masaldaki “az gittik uz gittik”te ise “uzak” demektir.",
+   "kullanim": "Hukukta “davadan feragat” diye bir terim vardır.",
    "yanlis": [
-    "titrek",
-    "ağır",
-    "boş"
+    "kıskanma",
+    "pazarlık",
+    "itiraz"
    ]
   },
   {
@@ -292,10 +292,10 @@ const EKLER={
  "otobus": [
   {
    "id": "gon",
-   "k": "GÖNENÇ",
-   "bugun": "refah",
-   "anlam": "Geçim derdi olmadan, bolluk içinde yaşama.",
-   "cumle": "Herkes iş bulunca köy <b>gönence</b> kavuştu.",
+   "k": "MÜREFFEH",
+   "bugun": "varlıklı",
+   "anlam": "Parası, rahatı yerinde olan, bolluk içinde yaşayan.",
+   "cumle": "Dedesi, yoksul kasabasını <b>müreffeh</b> bir yere dönüştüren belediye başkanıydı.",
    "tip": "cikartma",
    "x": -0.36,
    "y": 1.37,
@@ -306,45 +306,45 @@ const EKLER={
     72
    ],
    "isiksiz": 1,
-   "kullanim": "“Refah” yerine kullanılan Türkçe kelimedir: “Yurtta istediğimiz gönenci sağlamak için çok çalışmalıyız.”",
+   "kullanim": "“Müreffeh” kelimesi “refah” ile aynı kökten gelir.",
    "yanlis": [
-    "ün",
-    "özgürlük",
-    "su"
+    "hasta",
+    "yorgun",
+    "kalabalık"
    ]
   },
   {
    "id": "sin",
-   "k": "SINMAK",
-   "bugun": "kırılmak",
-   "anlam": "Parçalanmak, sağlamlığını yitirmek; savaşta bozguna uğramak.",
-   "cumle": "Dal rüzgâra dayanamadı, çat diye <b>sındı</b>.",
+   "k": "BELAGAT",
+   "bugun": "iyi konuşma",
+   "anlam": "Sözü doğru ve etkili kullanıp dinleyeni ikna etme sanatı.",
+   "cumle": "Hocanın <b>belagati</b> sayesinde sıkıcı konu bile ilgimizi çekti.",
    "tip": "kagit",
    "x": 1.14,
    "y": 0.72,
    "h": 0.28,
-   "kullanim": "Bugün yalnız bazı yörelerde söylenir. Fuzûlî gibi eski şairler onu “kırılmak” anlamında kullanır.",
+   "kullanim": "Edebiyatta söz sanatlarını inceleyen bilim dalının adıdır.",
    "yanlis": [
-    "uzamak",
-    "yeşermek",
-    "eğilmek"
+    "güzel yazı",
+    "hızlı okuma",
+    "hafıza gücü"
    ]
   },
   {
    "id": "esr",
-   "k": "ESRİK",
-   "bugun": "sarhoş",
-   "anlam": "Kendinden geçmiş, sarhoş.",
-   "cumle": "<b>Esrik</b> adam sağa sola çarparak yürüyordu.",
+   "k": "TECESSÜS",
+   "bugun": "merak",
+   "anlam": "Başkalarının sırrını ya da işin iç yüzünü öğrenmeye çalışma.",
+   "cumle": "Komşumuz <b>tecessüsüne</b> o kadar yenildi ki her akşam camdan bizi izlemeye başladı.",
    "tip": "bilet",
    "x": 1.0,
    "y": -0.11,
    "h": 0.16,
-   "kullanim": "Eski şiirde mecaz da olur: Yunus Emre’nin “Yine esridi Yûnus” sözü, coşup kendinden geçmeyi anlatır.",
+   "kullanim": "“Casus” ile aynı kökten gelir; gizlice araştırmayı anlatır.",
    "yanlis": [
-    "dikkatli",
-    "çevik",
-    "ciddi"
+    "sabır",
+    "acele",
+    "kıskançlık"
    ]
   },
   {
@@ -430,10 +430,10 @@ const EKLER={
   },
   {
    "id": "cal",
-   "k": "ÇALAP",
-   "bugun": "Tanrı",
-   "anlam": "Eski Anadolu şairlerinin Allah için kullandığı ad.",
-   "cumle": "Yunus Emre’ye atfedilen şiirde dertli dolap der ki: “Böyle emreylemiş <b>Çalap</b>.”",
+   "k": "MÜTEBESSİM",
+   "bugun": "gülümseyen",
+   "anlam": "Yüzünde hafif bir gülümseme olan.",
+   "cumle": "Kapıyı açan <b>mütebessim</b> teyze bizi içeri çağırdı.",
    "tip": "kitap",
    "x": 2.06,
    "y": 0.755,
@@ -444,29 +444,29 @@ const EKLER={
     44
    ],
    "aci": 0.14,
-   "kullanim": "Yunus Emre’ye atfedilen “Dertli Dolap” şiirinde geçer. Bugün yalnız eski şiirlerde kalmıştır.",
+   "kullanim": "“Tebessüm” (gülümseme) ile aynı kökten; sözlükte “güleç” diye geçer.",
    "yanlis": [
-    "ırmak",
-    "komşu",
-    "rüzgâr"
+    "kızgın",
+    "utangaç",
+    "yorgun"
    ]
   },
   {
- "id": "yas",
- "k": "NİSYAN",
- "bugun": "unutma",
- "anlam": "Bir şeyin akıldan silinip gitmesi.",
- "cumle": "Adları <b>nisyandan</b> kurtarmak için eski fotoğrafın arkasına yazdım.",
- "tip": "not",
- "x": 0.46,
- "y": 0.44,
- "h": 0.2,
- "kullanim": "“İnsan nisyan ile maluldür.” sözü bugün de söylenir: İnsan unutmaya yatkındır.",
- "yanlis": [
-  "kalabalık",
-  "kavga",
-  "yalan"
- ]
-}
+   "id": "yas",
+   "k": "NİSYAN",
+   "bugun": "unutma",
+   "anlam": "Bir şeyin akıldan silinip gitmesi.",
+   "cumle": "Adları <b>nisyandan</b> kurtarmak için eski fotoğrafın arkasına yazdım.",
+   "tip": "not",
+   "x": 0.46,
+   "y": 0.44,
+   "h": 0.2,
+   "kullanim": "“İnsan nisyan ile maluldür.” sözü bugün de söylenir: İnsan unutmaya yatkındır.",
+   "yanlis": [
+    "kalabalık",
+    "kavga",
+    "yalan"
+   ]
+  }
  ]
 };

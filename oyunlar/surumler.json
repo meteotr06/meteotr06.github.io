@@ -14,14 +14,12 @@
   ]
  },
  "kelime-avi": {
-  "surum": "9",
-  "tarih": "2026-12-28",
+  "surum": "10",
+  "tarih": "2026-12-29",
   "yeni": [
-   "Işıkların kısıldığı sahne artık herkese geliyor (Karakter ekranından kapatılabilir)",
-   "Tekrar ve Karakter ekranları yenilendi",
-   "Arkadaşın yalnız ona dokununca konuşuyor",
-   "Ana menü daha sade ve okunaklı",
-   "Eski kaydın aynen duruyor"
+   "Yürüyüş yenilendi: ayak yere basıyor, adım daha canlı",
+   "Sisli sokak çok daha hafif çiziliyor",
+   "Zayıf telefonda daha az iş yapıyor"
   ],
   "yukle": false
  },
