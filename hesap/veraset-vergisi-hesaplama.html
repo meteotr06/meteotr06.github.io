@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Veraset ve İntikal Vergisi Hesaplama 2026 — Miras ve Bağış</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/veraset-vergisi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,80 +64,96 @@
 <meta property="og:image:alt" content="Veraset ve İntikal Vergisi Hesaplama 2026 — Miras ve Bağış" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/veraset-vergisi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Veraset ve İntikal Vergisi Hesaplama</h1>
-    <p class="ozet">Aynı para <b>mirasla</b> gelirse %1'den, <b>bağışla</b> gelirse %10'dan başlar. İstisna da farklı — fark birkaç kat olabilir.</p>
+<main id="icerik" tabindex="-1">
+<h1>Veraset ve İntikal Vergisi Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">7338 <b>md.4-16-19</b></span><span class="etiket-rozet">Tebliğ <b>Seri No: 57</b></span><span class="etiket-rozet">6 taksit</span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Size düşen tutar (TL)
-                    <input id="hisse" type="text" inputmode="decimal" value="5000000" />
-                </label>
-                <label>Nasıl geldi
-                    <select id="tur">
-                        <option value="veraset">Miras (ölüm sebebiyle)</option>
-                        <option value="ivazsiz">Bağış / ivazsız intikal</option>
-                    </select>
-                </label>
-                <label>Yakınlık (mirasta)
-                    <select id="yakinlik">
-                        <option value="furug">Çocuk/torun ya da eş (çocuk varken)</option>
-                        <option value="esTek">Eş — çocuk/torun yokken</option>
-                        <option value="diger">Kardeş, anne-baba, yeğen, diğer</option>
-                    </select>
-                </label>
-            </div>
-            <p class="kucuk"><b>Size düşen tutar</b>, mirasın tamamı değil <b>kendi
-            hissenize</b> düşen kısımdır — istisna da vergi de kişi başına uygulanır.
-            Değer olarak vergi değeri (emlak vergi değeri, borsa değeri gibi) esas alınır;
-            piyasa fiyatı ile aynı olmayabilir.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Size düşen tutar (TL)
+<input id="hisse" type="text" inputmode="decimal" value="5000000" />
+</label>
+<label class="tam">Nasıl geldi
+<select id="tur">
+<option value="veraset">Miras (ölüm sebebiyle)</option>
+<option value="ivazsiz">Bağış / ivazsız intikal</option>
+</select>
+</label>
+<label class="tam">Yakınlık (mirasta)
+<select id="yakinlik">
+<option value="furug">Çocuk/torun ya da eş (çocuk varken)</option>
+<option value="esTek">Eş — çocuk/torun yokken</option>
+<option value="diger">Kardeş, anne-baba, yeğen, diğer</option>
+</select>
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk"><b>Size düşen tutar</b>, mirasın tamamı değil <b>kendi
+hissenize</b> düşen kısımdır — istisna da vergi de kişi başına uygulanır.
+Değer olarak vergi değeri (emlak vergi değeri, borsa değeri gibi) esas alınır;
+piyasa fiyatı ile aynı olmayabilir.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>İki ayrı tarife: miras mı, bağış mı?</h2>
-        <p>Aynı tutar, geliş biçimine göre çok farklı vergilenir. Miras yoluyla intikalde
-        oranlar <b>%1'den %10'a</b> kadar; bağış (ivazsız intikal) yoluyla <b>%10'dan
-        %30'a</b>. Üstelik istisnalar da farklı: mirasta çocuk/eş için milyonlarca liralık
-        istisna varken, bağışta istisna <b>66.935 ₺</b>'dir.</p>
-        <p>Bu yüzden “sağlığımda devretsem mi, miras kalsa mı?” sorusunun cevabı sadece
-        duygusal değil, <b>sayısal</b>dır. Araç, aynı tutarın öteki yolla ne kadar
-        vergileneceğini de gösterir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Aynı para <b>mirasla</b> gelirse %1'den, <b>bağışla</b> gelirse %10'dan başlar. İstisna da farklı — fark birkaç kat olabilir.</p>
 
-        <h2>İstisna herkese değil</h2>
-        <p>7338 sayılı Kanun md.4'teki istisna <b>füruğ</b> (çocuk, torun) ve <b>eş</b>
-        içindir. <b>Kardeş, anne-baba, yeğen</b> gibi mirasçılara istisna <b>yoktur</b>:
-        vergi ilk liradan başlar. “Bana da 2,9 milyon istisna vardır” varsayımı, vergiyi
-        olduğundan çok düşük hesaplatır.</p>
-        <p>Çocuk/torun varsa eşin ve her çocuğun hissesine ayrı ayrı <b>2.907.136 ₺</b>
-        istisna uygulanır. Çocuk/torun <b>yoksa</b> eşe düşen hisse için istisna
-        <b>5.817.845 ₺</b>'dir.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">7338 <b>md.4-16-19</b></span><span class="etiket-rozet">Tebliğ <b>Seri No: 57</b></span><span class="etiket-rozet">6 taksit</span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Vergi nasıl ödenir?</h2>
-        <p>Tahakkuk eden vergi <b>üç yılda, her yıl Mayıs ve Kasım aylarında</b> olmak üzere
-        <b>altı eşit taksitte</b> ödenir (md.19). Yani bir defada ödenmesi gerekmez —
-        araç taksit tutarını da gösterir. Şans oyunlarından doğan kazançlarda ise vergi
-        peşin ödenir.</p>
+<section class="anlatim">
+<h2>İki ayrı tarife: miras mı, bağış mı?</h2>
+<p>Aynı tutar, geliş biçimine göre çok farklı vergilenir. Miras yoluyla intikalde
+oranlar <b>%1'den %10'a</b> kadar; bağış (ivazsız intikal) yoluyla <b>%10'dan
+%30'a</b>. Üstelik istisnalar da farklı: mirasta çocuk/eş için milyonlarca liralık
+istisna varken, bağışta istisna <b>66.935 ₺</b>'dir.</p>
+<p>Bu yüzden “sağlığımda devretsem mi, miras kalsa mı?” sorusunun cevabı sadece
+duygusal değil, <b>sayısal</b>dır. Araç, aynı tutarın öteki yolla ne kadar
+vergileneceğini de gösterir.</p>
 
-        <h2>Bu araç neyi kapsamıyor</h2>
-        <p>Beyanname süreleri, mal bildirimi, indirilecek borç ve masraflar ile
-        matrahın nasıl tespit edileceği (özellikle gayrimenkul ve şirket hissesi
-        değerlemesi) burada hesaplanmaz. Bunlar <b>vergi dairesi ve mali müşavir</b>
-        işidir; bu araç, elinizdeki tutara göre <b>vergi yükünü</b> gösterir.</p>
-    </section>
+<h2>İstisna herkese değil</h2>
+<p>7338 sayılı Kanun md.4'teki istisna <b>füruğ</b> (çocuk, torun) ve <b>eş</b>
+içindir. <b>Kardeş, anne-baba, yeğen</b> gibi mirasçılara istisna <b>yoktur</b>:
+vergi ilk liradan başlar. “Bana da 2,9 milyon istisna vardır” varsayımı, vergiyi
+olduğundan çok düşük hesaplatır.</p>
+<p>Çocuk/torun varsa eşin ve her çocuğun hissesine ayrı ayrı <b>2.907.136 ₺</b>
+istisna uygulanır. Çocuk/torun <b>yoksa</b> eşe düşen hisse için istisna
+<b>5.817.845 ₺</b>'dir.</p>
+
+<h2>Vergi nasıl ödenir?</h2>
+<p>Tahakkuk eden vergi <b>üç yılda, her yıl Mayıs ve Kasım aylarında</b> olmak üzere
+<b>altı eşit taksitte</b> ödenir (md.19). Yani bir defada ödenmesi gerekmez —
+araç taksit tutarını da gösterir. Şans oyunlarından doğan kazançlarda ise vergi
+peşin ödenir.</p>
+
+<h2>Bu araç neyi kapsamıyor</h2>
+<p>Beyanname süreleri, mal bildirimi, indirilecek borç ve masraflar ile
+matrahın nasıl tespit edileceği (özellikle gayrimenkul ve şirket hissesi
+değerlemesi) burada hesaplanmaz. Bunlar <b>vergi dairesi ve mali müşavir</b>
+işidir; bu araç, elinizdeki tutara göre <b>vergi yükünü</b> gösterir.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("veraset-vergisi-hesaplama.html");
 gizlilikBaglantisi();
@@ -165,8 +181,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.vergi)}</div>
-        <div class="dev-etiket">${s.tur === "veraset" ? "veraset" : "intikal"} vergisi</div>
+        <div class="cevap"><div class="dev-deger">${para(s.vergi)}</div>
+        <div class="dev-etiket">${s.tur === "veraset" ? "veraset" : "intikal"} vergisi</div></div>
         ${satir("İstisna", para(s.istisna))}
         ${satir("Vergiye esas matrah", para(s.matrah))}
         ${satir("Taksit (6 eşit taksit)", para(s.taksit), "buyuk")}

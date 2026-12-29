@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Kira Stopajı Hesaplama 2026 — Brüt, Net ve Beyan Sınırı</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kira-stopaji-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,84 +64,100 @@
 <meta property="og:image:alt" content="Kira Stopajı Hesaplama 2026 — Brüt, Net ve Beyan Sınırı" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kira-stopaji-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Kira Stopajı Hesaplama</h1>
-    <p class="ozet">İşyeri kirasında stopaj <b>brüt kiranın %20'sidir</b> ve kiracı keser. “Net şu kadar” diye anlaşıldıysa <b>brüt daha yüksektir</b>.</p>
+<main id="icerik" tabindex="-1">
+<h1>Kira Stopajı Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">GVK <b>md.94/5-a</b></span><span class="etiket-rozet">Stopaj <b>%20</b></span><span class="etiket-rozet">Beyan sınırı <b>400.000 ₺</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Aylık kira (TL)
-                    <input id="tutar" type="text" inputmode="decimal" value="40000" />
-                </label>
-                <label>Bu tutar
-                    <select id="tip">
-                        <option value="net">NET — kiraya verenin eline geçen</option>
-                        <option value="brut">BRÜT — sözleşmedeki tutar</option>
-                    </select>
-                </label>
-                <label>Kaç ay
-                    <input id="ay" type="text" inputmode="numeric" min="1" max="12" value="12" />
-                </label>
-                <label class="onay">
-                    <input id="stopajVar" type="checkbox" checked />
-                    <span>Kiracı stopaj yapmakla yükümlü (vergi mükellefi bir işletme)</span>
-                </label>
-                <label class="onay">
-                    <input id="kdvVar" type="checkbox" />
-                    <span>Kira KDV'ye tabi (%20)</span>
-                </label>
-            </div>
-            <p class="kucuk">Kiracı <b>basit usule</b> tabiyse ya da vergi mükellefi değilse
-            stopaj kesilmez; o zaman işaret kutusunu boşaltın. <b>Konut</b> kirası için bu araç
-            değil, <a href="kira-geliri-vergisi-hesaplama.html">Kira Geliri Vergisi</a> aracını
-            kullanın — konutta stopaj yoktur, yıllık beyan vardır.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Aylık kira (TL)
+<input id="tutar" type="text" inputmode="decimal" value="40000" />
+</label>
+<label class="tam">Bu tutar
+<select id="tip">
+<option value="net">NET — kiraya verenin eline geçen</option>
+<option value="brut">BRÜT — sözleşmedeki tutar</option>
+</select>
+</label>
+<label>Kaç ay
+<input id="ay" type="text" inputmode="numeric" min="1" max="12" value="12" />
+</label>
+<label class="onay">
+<input id="stopajVar" type="checkbox" checked />
+<span>Kiracı stopaj yapmakla yükümlü (vergi mükellefi bir işletme)</span>
+</label>
+<label class="onay">
+<input id="kdvVar" type="checkbox" />
+<span>Kira KDV'ye tabi (%20)</span>
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">Kiracı <b>basit usule</b> tabiyse ya da vergi mükellefi değilse
+stopaj kesilmez; o zaman işaret kutusunu boşaltın. <b>Konut</b> kirası için bu araç
+değil, <a href="kira-geliri-vergisi-hesaplama.html">Kira Geliri Vergisi</a> aracını
+kullanın — konutta stopaj yoktur, yıllık beyan vardır.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Stopaj kimden, ne kadar kesilir?</h2>
-        <p>İşyeri kiralamalarında kirayı ödeyen taraf, <b>brüt kiranın %20'sini</b> keser ve
-        kiraya veren adına vergi dairesine yatırır (193 sayılı GVK md.94/5-a). Kiraya verenin
-        eline geçen para, brütün <b>%80'idir</b>. Kesilen tutar kaybolmaz: yıllık beyanname
-        verilirse hesaplanan vergiden <b>mahsup edilir</b>.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">İşyeri kirasında stopaj <b>brüt kiranın %20'sidir</b> ve kiracı keser. “Net şu kadar” diye anlaşıldıysa <b>brüt daha yüksektir</b>.</p>
 
-        <h2>En sık yapılan hata: “net” ile “brüt”ü karıştırmak</h2>
-        <p>Taraflar çoğu zaman <b>net</b> konuşur: “elime 40.000 geçsin”. Bu, brütün
-        40.000 değil <b>50.000</b> olması demektir; stopaj da 8.000 değil <b>10.000</b>'dir.
-        Aradaki fark küçük görünür ama <b>her ay</b> tekrarlar ve ikisi de makul bir sayı
-        gibi durur. Bu araç iki yönü de gösterir, hangisini seçtiğinizi ekranda yazar.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">GVK <b>md.94/5-a</b></span><span class="etiket-rozet">Stopaj <b>%20</b></span><span class="etiket-rozet">Beyan sınırı <b>400.000 ₺</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Stopaj kesildi, yine de beyan eder miyim?</h2>
-        <p>Duruma göre. 2026 yılı gelirleri için, <b>stopaja tabi</b> işyeri kira gelirinizin
-        <b>yıllık brüt</b> toplamı <b>400.000 ₺'yi aşarsa</b> yıllık beyanname verirsiniz
-        (GVK md.86/1-c). Aşmazsa kesilen stopaj <b>nihai vergi</b> olur ve beyan gerekmez.</p>
-        <p><b>Bu bir eşiktir, muafiyet değildir:</b> sınır aşılırsa yalnızca aşan kısmı değil,
-        kira gelirinin <b>tamamı</b> beyan edilir. 400.001 ₺ ile 399.999 ₺ arasındaki fark
-        iki lira değil, bir beyanname farkıdır.</p>
+<section class="anlatim">
+<h2>Stopaj kimden, ne kadar kesilir?</h2>
+<p>İşyeri kiralamalarında kirayı ödeyen taraf, <b>brüt kiranın %20'sini</b> keser ve
+kiraya veren adına vergi dairesine yatırır (193 sayılı GVK md.94/5-a). Kiraya verenin
+eline geçen para, brütün <b>%80'idir</b>. Kesilen tutar kaybolmaz: yıllık beyanname
+verilirse hesaplanan vergiden <b>mahsup edilir</b>.</p>
 
-        <h2>Stopaj kesilmiyorsa sınır neden çok düşük?</h2>
-        <p>Kiracınız tevkifat yapmakla yükümlü değilse (örneğin basit usule tabiyse) hiç
-        stopaj kesilmez. O zaman sınır 400.000 değil <b>22.000 ₺</b>'dir (GVK md.86/1-d) —
-        çünkü devlet o gelirden henüz hiçbir şey tahsil etmemiştir.</p>
+<h2>En sık yapılan hata: “net” ile “brüt”ü karıştırmak</h2>
+<p>Taraflar çoğu zaman <b>net</b> konuşur: “elime 40.000 geçsin”. Bu, brütün
+40.000 değil <b>50.000</b> olması demektir; stopaj da 8.000 değil <b>10.000</b>'dir.
+Aradaki fark küçük görünür ama <b>her ay</b> tekrarlar ve ikisi de makul bir sayı
+gibi durur. Bu araç iki yönü de gösterir, hangisini seçtiğinizi ekranda yazar.</p>
 
-        <h2>KDV'nin stopajla ilişkisi</h2>
-        <p>İşyeri kirası KDV'ye tabi olabilir. <b>KDV stopaj matrahına girmez</b>: stopaj
-        KDV hariç kira üzerinden hesaplanır. Bu araçta KDV'yi işaretlerseniz kiracının
-        elinden çıkan toplam tutarı ayrıca gösteririz, ama stopaj değişmez.</p>
-    </section>
+<h2>Stopaj kesildi, yine de beyan eder miyim?</h2>
+<p>Duruma göre. 2026 yılı gelirleri için, <b>stopaja tabi</b> işyeri kira gelirinizin
+<b>yıllık brüt</b> toplamı <b>400.000 ₺'yi aşarsa</b> yıllık beyanname verirsiniz
+(GVK md.86/1-c). Aşmazsa kesilen stopaj <b>nihai vergi</b> olur ve beyan gerekmez.</p>
+<p><b>Bu bir eşiktir, muafiyet değildir:</b> sınır aşılırsa yalnızca aşan kısmı değil,
+kira gelirinin <b>tamamı</b> beyan edilir. 400.001 ₺ ile 399.999 ₺ arasındaki fark
+iki lira değil, bir beyanname farkıdır.</p>
+
+<h2>Stopaj kesilmiyorsa sınır neden çok düşük?</h2>
+<p>Kiracınız tevkifat yapmakla yükümlü değilse (örneğin basit usule tabiyse) hiç
+stopaj kesilmez. O zaman sınır 400.000 değil <b>22.000 ₺</b>'dir (GVK md.86/1-d) —
+çünkü devlet o gelirden henüz hiçbir şey tahsil etmemiştir.</p>
+
+<h2>KDV'nin stopajla ilişkisi</h2>
+<p>İşyeri kirası KDV'ye tabi olabilir. <b>KDV stopaj matrahına girmez</b>: stopaj
+KDV hariç kira üzerinden hesaplanır. Bu araçta KDV'yi işaretlerseniz kiracının
+elinden çıkan toplam tutarı ayrıca gösteririz, ama stopaj değişmez.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kira-stopaji-hesaplama.html");
 gizlilikBaglantisi();
@@ -167,8 +183,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.aylikStopaj)}</div>
-        <div class="dev-etiket">aylık stopaj${s.stopajVar ? "" : " — kiracı tevkifat yapmıyor"}</div>
+        <div class="cevap"><div class="dev-deger">${para(s.aylikStopaj)}</div>
+        <div class="dev-etiket">aylık stopaj${s.stopajVar ? "" : " — kiracı tevkifat yapmıyor"}</div></div>
         ${satir("Brüt kira (sözleşme)", para(s.aylikBrut), "buyuk")}
         ${satir("Kiraya verenin eline geçen", para(s.aylikNet), "buyuk")}
         ${s.aylikKdv ? satir("KDV (%20, ayrıca)", para(s.aylikKdv)) : ""}

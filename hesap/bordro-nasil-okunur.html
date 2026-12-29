@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Bordro Nasıl Okunur? — Maaşınızdan Ne Kesiliyor</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/bordro-nasil-okunur.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,108 +64,116 @@
 <meta property="og:image:alt" content="Bordro Nasıl Okunur? — Maaşınızdan Ne Kesiliyor" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/bordro-nasil-okunur.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
 <body>
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <p class="rehber-etiket">Rehber</p>
-    <h1>Bordronuzu nasıl okursunuz?</h1>
-    <p class="ozet">Bordroda beş kesinti var ve <b>hepsi farklı çalışır</b>. Birini anlamadan maaşınızın neden yıl içinde azaldığını da anlayamazsınız.</p>
+<main id="icerik" tabindex="-1">
+<p class="rehber-etiket">Rehber</p>
+<h1>Bordronuzu nasıl okursunuz?</h1>
+<p class="ozet">Bordroda beş kesinti var ve <b>hepsi farklı çalışır</b>. Birini anlamadan maaşınızın neden yıl içinde azaldığını da anlayamazsınız.</p>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">5 kesinti</span><span class="etiket-rozet">Kümülatif matrah anlatımı</span><span class="etiket-rozet">Kontrol listesi</span></div>
+<div class="kaynak-serit"><span class="etiket-rozet">5 kesinti</span><span class="etiket-rozet">Kümülatif matrah anlatımı</span><span class="etiket-rozet">Kontrol listesi</span></div>
 
-    <div class="kutu one-cikan">
-        <h2 style="margin-top:0">Brütten nete: sıra önemli</h2>
-        <p>Kesintiler sırayla uygulanır ve her biri bir öncekinin sonucu üzerinden hesaplanır.
-        Sırayı bilmeden bordroyu doğrulayamazsınız.</p>
-        <div class="tablo-sar"><table><thead><tr>
-            <th>#</th><th>Kesinti</th><th>Oran</th><th>Neyin üzerinden?</th></tr></thead><tbody>
-            <tr><td>1</td><td><b>SGK işçi payı</b></td><td>%14</td><td>Brüt ücret</td></tr>
-            <tr><td>2</td><td><b>İşsizlik sigortası</b></td><td>%1</td><td>Brüt ücret</td></tr>
-            <tr><td>3</td><td><b>Gelir vergisi</b></td><td>%15 – %40</td><td>Brüt − SGK − işsizlik</td></tr>
-            <tr><td>4</td><td><b>Damga vergisi</b></td><td>binde 7,59</td><td>Brüt ücret</td></tr>
-            <tr><td>5</td><td><b>Asgari ücret istisnası</b></td><td>iade</td><td>Vergiden düşülür</td></tr>
-        </tbody></table></div>
-        <p class="kucuk">Beşincisi bir kesinti değil, <b>indirimdir</b>: asgari ücret kadarlık
-        kısmın gelir ve damga vergisi <b>herkese</b> iade edilir — asgari ücretli de,
-        yüksek maaşlı da yararlanır.</p>
-    </div>
+<div class="kutu one-cikan">
+<h2 style="margin-top:0">Brütten nete: sıra önemli</h2>
+<p>Kesintiler sırayla uygulanır ve her biri bir öncekinin sonucu üzerinden hesaplanır.
+Sırayı bilmeden bordroyu doğrulayamazsınız.</p>
+<div class="tablo-sar"><table><thead><tr>
+<th>#</th><th>Kesinti</th><th>Oran</th><th>Neyin üzerinden?</th></tr></thead><tbody>
+<tr><td>1</td><td><b>SGK işçi payı</b></td><td>%14</td><td>Brüt ücret</td></tr>
+<tr><td>2</td><td><b>İşsizlik sigortası</b></td><td>%1</td><td>Brüt ücret</td></tr>
+<tr><td>3</td><td><b>Gelir vergisi</b></td><td>%15 – %40</td><td>Brüt − SGK − işsizlik</td></tr>
+<tr><td>4</td><td><b>Damga vergisi</b></td><td>binde 7,59</td><td>Brüt ücret</td></tr>
+<tr><td>5</td><td><b>Asgari ücret istisnası</b></td><td>iade</td><td>Vergiden düşülür</td></tr>
+</tbody></table></div>
+<p class="kucuk">Beşincisi bir kesinti değil, <b>indirimdir</b>: asgari ücret kadarlık
+kısmın gelir ve damga vergisi <b>herkese</b> iade edilir — asgari ücretli de,
+yüksek maaşlı da yararlanır.</p>
+</div>
 
 
-    <section class="anlatim">
-        <h2>Maaşım neden yıl içinde azalıyor?</h2>
-        <p>En çok sorulan soru bu. Cevap: <b>kümülatif vergi matrahı</b>.</p>
-        <p>Gelir vergisi <b>yıllık</b> bir vergidir ama aylık kesilir. Her ay kazandığınız
-        vergiye tabi tutar bir kovaya eklenir. Kova belirli bir seviyeyi geçince
-        <b>bir üst dilime</b> geçersiniz ve o aydan itibaren daha yüksek oranla vergilenirsiniz.</p>
-        <p>Sonuç: <b>brüt maaşınız hiç değişmese bile</b> net maaşınız yılın ortasından
-        itibaren düşer. Ocak'ta aldığınızla Kasım'da aldığınız aynı değildir.</p>
-        <p>Bu bir hata değil, sistemin çalışma şekli. Ama bilmezseniz "maaşım eksik yatmış"
-        diye düşünürsünüz.</p>
-        <p class="rehber-cta"><a class="dugme-baglanti" href="net-maas-hesaplama.html">
-            12 ayın tamamını hesapla →</a></p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<section class="anlatim">
+<h2>Maaşım neden yıl içinde azalıyor?</h2>
+<p>En çok sorulan soru bu. Cevap: <b>kümülatif vergi matrahı</b>.</p>
+<p>Gelir vergisi <b>yıllık</b> bir vergidir ama aylık kesilir. Her ay kazandığınız
+vergiye tabi tutar bir kovaya eklenir. Kova belirli bir seviyeyi geçince
+<b>bir üst dilime</b> geçersiniz ve o aydan itibaren daha yüksek oranla vergilenirsiniz.</p>
+<p>Sonuç: <b>brüt maaşınız hiç değişmese bile</b> net maaşınız yılın ortasından
+itibaren düşer. Ocak'ta aldığınızla Kasım'da aldığınız aynı değildir.</p>
+<p>Bu bir hata değil, sistemin çalışma şekli. Ama bilmezseniz "maaşım eksik yatmış"
+diye düşünürsünüz.</p>
+<p class="rehber-cta"><a class="dugme-baglanti" href="net-maas-hesaplama.html">
+12 ayın tamamını hesapla →</a></p>
 
-        <h2>1 · SGK işçi payı — %14</h2>
-        <p>Brüt ücretinizin %14'ü. Emeklilik, sağlık ve iş kazası sigortanızı finanse eder.
-        <b>Tavanı vardır:</b> SGK tavanını aşan kısımdan prim kesilmez. Çok yüksek maaşlarda
-        bu yüzden kesinti oransal olarak azalır.</p>
-        <p>İşverenin de ayrıca ödediği bir pay vardır; o bordroda görünmez ama işverene
-        maliyetinizi artırır.</p>
+<h2>1 · SGK işçi payı — %14</h2>
+<p>Brüt ücretinizin %14'ü. Emeklilik, sağlık ve iş kazası sigortanızı finanse eder.
+<b>Tavanı vardır:</b> SGK tavanını aşan kısımdan prim kesilmez. Çok yüksek maaşlarda
+bu yüzden kesinti oransal olarak azalır.</p>
+<p>İşverenin de ayrıca ödediği bir pay vardır; o bordroda görünmez ama işverene
+maliyetinizi artırır.</p>
 
-        <h2>2 · İşsizlik sigortası — %1</h2>
-        <p>Brütün %1'i. İşsiz kaldığınızda İŞKUR'dan alacağınız ödeneği finanse eder.
-        Bunu ödediğiniz için işsizlik maaşı hakkınız doğar.</p>
+<h2>2 · İşsizlik sigortası — %1</h2>
+<p>Brütün %1'i. İşsiz kaldığınızda İŞKUR'dan alacağınız ödeneği finanse eder.
+Bunu ödediğiniz için işsizlik maaşı hakkınız doğar.</p>
 
-        <h2>3 · Gelir vergisi — %15'ten başlar</h2>
-        <p>Brütten SGK ve işsizlik düşüldükten sonra kalan tutar <b>vergi matrahıdır</b>.
-        Vergi bu matrah üzerinden, kümülatif dilime göre alınır.</p>
-        <p><b>Ücret gelirinin tarifesi, diğer gelirlerden farklıdır:</b> ücrette üçüncü dilim
-        daha geniştir. Yani aynı tutarda kira geliri olan biri, maaşlıdan daha erken üst
-        dilime geçer.</p>
+<h2>3 · Gelir vergisi — %15'ten başlar</h2>
+<p>Brütten SGK ve işsizlik düşüldükten sonra kalan tutar <b>vergi matrahıdır</b>.
+Vergi bu matrah üzerinden, kümülatif dilime göre alınır.</p>
+<p><b>Ücret gelirinin tarifesi, diğer gelirlerden farklıdır:</b> ücrette üçüncü dilim
+daha geniştir. Yani aynı tutarda kira geliri olan biri, maaşlıdan daha erken üst
+dilime geçer.</p>
 
-        <h2>4 · Damga vergisi — binde 7,59</h2>
-        <p>Brüt ücretin binde 7,59'u. Küçük görünür ama her ay kesilir. Asgari ücrete
-        denk gelen kısmı istisna kapsamındadır.</p>
+<h2>4 · Damga vergisi — binde 7,59</h2>
+<p>Brüt ücretin binde 7,59'u. Küçük görünür ama her ay kesilir. Asgari ücrete
+denk gelen kısmı istisna kapsamındadır.</p>
 
-        <h2>5 · Asgari ücret istisnası — bu bir indirim</h2>
-        <p>2022'den beri, <b>asgari ücret tutarına denk gelen kısmın</b> gelir ve damga vergisi
-        kesilmez. Bu istisna <b>herkese</b> uygulanır — sadece asgari ücretliye değil.</p>
-        <p>İstisnanın kendi kümülatif takibi vardır; bu yüzden bordro hesabı iki ayrı
-        kümülatif çizelge tutar. Elle hesaplamayı zorlaştıran şey budur.</p>
+<h2>5 · Asgari ücret istisnası — bu bir indirim</h2>
+<p>2022'den beri, <b>asgari ücret tutarına denk gelen kısmın</b> gelir ve damga vergisi
+kesilmez. Bu istisna <b>herkese</b> uygulanır — sadece asgari ücretliye değil.</p>
+<p>İstisnanın kendi kümülatif takibi vardır; bu yüzden bordro hesabı iki ayrı
+kümülatif çizelge tutar. Elle hesaplamayı zorlaştıran şey budur.</p>
 
-        <h2>Bordronuzda kontrol etmeniz gereken 6 şey</h2>
-        <ol>
-            <li><b>SGK gün sayısı 30 mu?</b> Eksik gün varsa sebebi yazmalı (rapor, ücretsiz izin).
-            Haksız eksik gün, emekliliğinizi geciktirir.</li>
-            <li><b>Brüt ücret sözleşmenizdeki tutar mı?</b> Zam sonrası ilk bordroda mutlaka bakın.</li>
-            <li><b>Fazla mesai saatleri yazıyor mu?</b> Çalıştığınız hâlde bordroda görünmüyorsa
-            alacağınız birikiyor demektir.</li>
-            <li><b>Yol ve yemek ayrı satırda mı?</b> Bunlar kıdem tazminatı hesabına girer;
-            bordroda görünmesi lehinizedir.</li>
-            <li><b>Kümülatif vergi matrahı artıyor mu?</b> Yıl içinde artmalı. Sıfırlanıyorsa
-            işveren değişikliği ya da hata olabilir.</li>
-            <li><b>Net ödenen tutar hesabınıza yatanla aynı mı?</b> Fark varsa hemen sorun.</li>
-        </ol>
+<h2>Bordronuzda kontrol etmeniz gereken 6 şey</h2>
+<ol>
+<li><b>SGK gün sayısı 30 mu?</b> Eksik gün varsa sebebi yazmalı (rapor, ücretsiz izin).
+Haksız eksik gün, emekliliğinizi geciktirir.</li>
+<li><b>Brüt ücret sözleşmenizdeki tutar mı?</b> Zam sonrası ilk bordroda mutlaka bakın.</li>
+<li><b>Fazla mesai saatleri yazıyor mu?</b> Çalıştığınız hâlde bordroda görünmüyorsa
+alacağınız birikiyor demektir.</li>
+<li><b>Yol ve yemek ayrı satırda mı?</b> Bunlar kıdem tazminatı hesabına girer;
+bordroda görünmesi lehinizedir.</li>
+<li><b>Kümülatif vergi matrahı artıyor mu?</b> Yıl içinde artmalı. Sıfırlanıyorsa
+işveren değişikliği ya da hata olabilir.</li>
+<li><b>Net ödenen tutar hesabınıza yatanla aynı mı?</b> Fark varsa hemen sorun.</li>
+</ol>
 
-        <h2>İşverene maliyetim ne kadar?</h2>
-        <p>İşveren size ödediği brütün üstüne <b>kendi SGK ve işsizlik payını</b> da öder.
-        Yani şirketin size maliyeti, brüt maaşınızdan belirgin biçimde yüksektir.</p>
-        <p>Bunu bilmek maaş görüşmesinde işe yarar: "brütü 5.000 artır" demek, işverene
-        bundan daha fazlasına mal olur.</p>
-        <p class="rehber-cta"><a class="dugme-baglanti" href="net-maas-hesaplama.html">
-            Brüt, net ve işveren maliyetini gör →</a></p>
+<h2>İşverene maliyetim ne kadar?</h2>
+<p>İşveren size ödediği brütün üstüne <b>kendi SGK ve işsizlik payını</b> da öder.
+Yani şirketin size maliyeti, brüt maaşınızdan belirgin biçimde yüksektir.</p>
+<p>Bunu bilmek maaş görüşmesinde işe yarar: "brütü 5.000 artır" demek, işverene
+bundan daha fazlasına mal olur.</p>
+<p class="rehber-cta"><a class="dugme-baglanti" href="net-maas-hesaplama.html">
+Brüt, net ve işveren maliyetini gör →</a></p>
 
-        <h2>⚠️ Uyarı</h2>
-        <p>Bu sayfa bilgilendirme amaçlıdır. Hesaplamalar tahmini tutar verir;
-        <b>resmî işlemde bordronuz esastır</b>. Bordronuzda anlamadığınız bir kalem varsa
-        önce insan kaynaklarına sorun; sonuç alamazsanız bir mali müşavire ya da
-        iş hukuku avukatına danışın.</p>
-    </section>
+<h2>⚠️ Uyarı</h2>
+<p>Bu sayfa bilgilendirme amaçlıdır. Hesaplamalar tahmini tutar verir;
+<b>resmî işlemde bordronuz esastır</b>. Bordronuzda anlamadığınız bir kalem varsa
+önce insan kaynaklarına sorun; sonuç alamazsanız bir mali müşavire ya da
+iş hukuku avukatına danışın.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("bordro-nasil-okunur.html");
 gizlilikBaglantisi();

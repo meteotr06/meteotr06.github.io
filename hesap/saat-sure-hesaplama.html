@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Saat ve Süre Hesaplama — Mesai Süresi, Süre Toplama, Ondalık Saat</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/saat-sure-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,69 +64,85 @@
 <meta property="og:image:alt" content="Saat ve Süre Hesaplama — Mesai Süresi, Süre Toplama, Ondalık Saat" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/saat-sure-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Saat ve Süre Hesaplama</h1>
-    <p class="ozet">İki saat arasını hesaplayın, süreleri toplayın, <b>ondalık saat</b> karşılığını görün. Gece vardiyası da doğru çıkar.</p>
+<main id="icerik" tabindex="-1">
+<h1>Saat ve Süre Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Gece vardiyası doğru</span><span class="etiket-rozet">Mola düşülür</span><span class="etiket-rozet">Ondalık saat karşılığı</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <h2 class="kutu-baslik" style="margin-top:0">İki saat arası</h2>
-            <div class="form-izgara">
-                <label>Başlangıç<input id="bas" type="time" value="09:00" /></label>
-                <label>Bitiş<input id="bit" type="time" value="17:30" /></label>
-                <label>Mola (dakika)<input id="mola" type="text" inputmode="decimal" value="60" /></label>
-            </div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<h2 class="kutu-baslik" style="margin-top:0">İki saat arası</h2>
+<div class="form-izgara">
+<label>Başlangıç<input id="bas" type="time" value="09:00" /></label>
+<label>Bitiş<input id="bit" type="time" value="17:30" /></label>
+<label>Mola (dakika)<input id="mola" type="text" inputmode="decimal" value="60" /></label>
+</div>
 
-            <h2 class="kutu-baslik">Süreleri topla</h2>
-            <div class="form-izgara">
-                <label>1. süre<input id="s1" type="text" inputmode="decimal" placeholder="7:30" value="7:30" /></label>
-                <label>2. süre<input id="s2" type="text" inputmode="decimal" placeholder="8:15" value="8:15" /></label>
-                <label>3. süre<input id="s3" type="text" inputmode="decimal" placeholder="6:45" value="6:45" /></label>
-                <label>4. süre<input id="s4" type="text" inputmode="decimal" placeholder="0:00" value="" /></label>
-                <label>5. süre<input id="s5" type="text" inputmode="decimal" placeholder="0:00" value="" /></label>
-                <label>6. süre<input id="s6" type="text" inputmode="decimal" placeholder="0:00" value="" /></label>
-            </div>
-            <p class="kucuk">Süreleri <b>7:30</b> ya da <b>7,5</b> biçiminde yazın &mdash; telefonda iki nokta tuşu olmayabilir, o zaman <b>7,5</b> yazın. Ondalık: <b>7,5</b> yazarsanız
-            7 saat 30 dakika olarak okunur. Boş bıraktığınız satırlar hesaba katılmaz.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<h2 class="kutu-baslik">Süreleri topla</h2>
+<div class="form-izgara">
+<label>1. süre<input id="s1" type="text" inputmode="decimal" placeholder="7:30" value="7:30" /></label>
+<label>2. süre<input id="s2" type="text" inputmode="decimal" placeholder="8:15" value="8:15" /></label>
+<label>3. süre<input id="s3" type="text" inputmode="decimal" placeholder="6:45" value="6:45" /></label>
+<label>4. süre<input id="s4" type="text" inputmode="decimal" placeholder="0:00" value="" /></label>
+<label>5. süre<input id="s5" type="text" inputmode="decimal" placeholder="0:00" value="" /></label>
+<label>6. süre<input id="s6" type="text" inputmode="decimal" placeholder="0:00" value="" /></label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">Süreleri <b>7:30</b> ya da <b>7,5</b> biçiminde yazın &mdash; telefonda iki nokta tuşu olmayabilir, o zaman <b>7,5</b> yazın. Ondalık: <b>7,5</b> yazarsanız
+7 saat 30 dakika olarak okunur. Boş bıraktığınız satırlar hesaba katılmaz.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>En sık yapılan hata: 7:30 ile 7,30 aynı değildir</h2>
-        <p>Bordroda ve ücret hesabında süre <b>ondalık saat</b> olarak kullanılır.
-        7 saat 30 dakika <b>7,5 saattir</b> — 7,30 değil. Çünkü 30 dakika saatin yarısıdır,
-        yüzde otuzu değil.</p>
-        <p>Dönüşüm kolay: <b>dakikayı 60'a bölün</b>. 15 dk = 0,25 · 20 dk = 0,33 · 45 dk = 0,75.
-        Bu araç ondalık karşılığı zaten yanında gösterir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">İki saat arasını hesaplayın, süreleri toplayın, <b>ondalık saat</b> karşılığını görün. Gece vardiyası da doğru çıkar.</p>
 
-        <h2>Gece vardiyası nasıl hesaplanır?</h2>
-        <p>Bitiş saati başlangıçtan küçükse (22:00 → 06:00) süre ertesi güne sarkar.
-        Araç bunu kendiliğinden anlar ve 24 saat ekleyerek doğru sonucu verir: 8 saat.
-        Elle çıkarma yaparsanız −16 saat gibi anlamsız bir sonuç çıkar.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Gece vardiyası doğru</span><span class="etiket-rozet">Mola düşülür</span><span class="etiket-rozet">Ondalık saat karşılığı</span></div>
 
-        <h2>Mola çalışma süresinden sayılır mı?</h2>
-        <p>Ara dinlenmeleri kural olarak çalışma süresinden <b>sayılmaz</b>. Günlük çalışma
-        süresine göre yasal asgari ara dinlenmesi vardır: 4 saate kadar 15 dakika,
-        4–7,5 saat arası yarım saat, 7,5 saatten fazlasında bir saat. Sözleşmeniz daha uzun
-        mola öngörebilir; bordronuzda hangi sürenin esas alındığına bakın.</p>
+<section class="anlatim">
+<h2>En sık yapılan hata: 7:30 ile 7,30 aynı değildir</h2>
+<p>Bordroda ve ücret hesabında süre <b>ondalık saat</b> olarak kullanılır.
+7 saat 30 dakika <b>7,5 saattir</b> — 7,30 değil. Çünkü 30 dakika saatin yarısıdır,
+yüzde otuzu değil.</p>
+<p>Dönüşüm kolay: <b>dakikayı 60'a bölün</b>. 15 dk = 0,25 · 20 dk = 0,33 · 45 dk = 0,75.
+Bu araç ondalık karşılığı zaten yanında gösterir.</p>
 
-        <h2>Haftalık çalışma süresi</h2>
-        <p><b>Dayanak:</b> 4857 sayılı İş Kanunu md. 63 — yasal haftalık çalışma süresi <b>45 saattir</b>. Md. 41 uyarınca bunu aşan her saat fazla çalışmadır ve normal saat ücretinin <b>%50 fazlası</b> ödenir. Bunun üzerindeki her saat fazla
-        çalışma sayılır ve normal saat ücretinin <b>1,5 katı</b> ödenir. Fazla mesai ücretini
-        <a href="fazla-mesai-hesaplama.html">Fazla Mesai</a> aracıyla hesaplayabilirsiniz.</p>
-    </section>
+<h2>Gece vardiyası nasıl hesaplanır?</h2>
+<p>Bitiş saati başlangıçtan küçükse (22:00 → 06:00) süre ertesi güne sarkar.
+Araç bunu kendiliğinden anlar ve 24 saat ekleyerek doğru sonucu verir: 8 saat.
+Elle çıkarma yaparsanız −16 saat gibi anlamsız bir sonuç çıkar.</p>
+
+<h2>Mola çalışma süresinden sayılır mı?</h2>
+<p>Ara dinlenmeleri kural olarak çalışma süresinden <b>sayılmaz</b>. Günlük çalışma
+süresine göre yasal asgari ara dinlenmesi vardır: 4 saate kadar 15 dakika,
+4–7,5 saat arası yarım saat, 7,5 saatten fazlasında bir saat. Sözleşmeniz daha uzun
+mola öngörebilir; bordronuzda hangi sürenin esas alındığına bakın.</p>
+
+<h2>Haftalık çalışma süresi</h2>
+<p><b>Dayanak:</b> 4857 sayılı İş Kanunu md. 63 — yasal haftalık çalışma süresi <b>45 saattir</b>. Md. 41 uyarınca bunu aşan her saat fazla çalışmadır ve normal saat ücretinin <b>%50 fazlası</b> ödenir. Bunun üzerindeki her saat fazla
+çalışma sayılır ve normal saat ücretinin <b>1,5 katı</b> ödenir. Fazla mesai ücretini
+<a href="fazla-mesai-hesaplama.html">Fazla Mesai</a> aracıyla hesaplayabilirsiniz.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("saat-sure-hesaplama.html");
 gizlilikBaglantisi();
@@ -146,8 +162,8 @@ function hesapla() {
     if (f) {
         const brut = dakikayiSaate(f.brutDakika);
         ust = `<div class="kutu one-cikan">
-            <div class="dev-deger">${f.ssdd}</div>
-            <div class="dev-etiket">çalışılan süre (${bas} → ${bit})</div>
+            <div class="cevap"><div class="dev-deger">${f.ssdd}</div>
+            <div class="dev-etiket">çalışılan süre (${bas} → ${bit})</div></div>
             ${satir("Baştan sona geçen süre", brut.metin)}
             ${mola > 0 ? satir("Düşülen mola", mola + " dakika") : ""}
             ${satir("Net süre", f.metin, "buyuk")}
@@ -178,7 +194,7 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = ust + alt ||
-        `<div class="kutu"><p class="kucuk">Saatleri girin.</p></div>`;
+        `<div class="kutu one-cikan bekleyen"><div class="cevap"><p class="kucuk">Saatleri girin.</p></div></div>`;
 
     const d = dokumKur("Hesap nasıl yapıldı?");
     if (f) {

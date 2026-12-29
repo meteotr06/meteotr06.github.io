@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Yüzde Hesaplama — Yüzde Kaçı, Yüzde Artış ve İndirim</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/yuzde-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,61 +64,77 @@
 <meta property="og:image:alt" content="Yüzde Hesaplama — Yüzde Kaçı, Yüzde Artış ve İndirim" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/yuzde-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Yüzde Hesaplama</h1>
-    <p class="ozet">Yüzde hesaplarının hepsi tek yerde: <b>bir sayının yüzde kaçı</b>, <b>yüzde artış/azalış</b>, <b>indirim</b> ve <b>zam</b>.</p>
+<main id="icerik" tabindex="-1">
+<h1>Yüzde Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">5 farklı hesap</span><span class="etiket-rozet">Adım adım gösterim</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Ne hesaplamak istiyorsunuz?
-                    <select id="tur">
-                        <option value="yuzdesi" selected>A sayısının %B'si kaçtır?</option>
-                        <option value="yuzdeKaci">A, B sayısının yüzde kaçıdır?</option>
-                        <option value="degisim">A'dan B'ye yüzde kaç değişti?</option>
-                        <option value="artir">A sayısını %B artır (zam)</option>
-                        <option value="azalt">A sayısını %B azalt (indirim)</option>
-                    </select>
-                </label>
-                <label id="etiketA">A sayısı
-                    <input id="a" type="text" inputmode="decimal" value="2500" />
-                </label>
-                <label id="etiketB">B değeri
-                    <input id="b" type="text" inputmode="decimal" value="20" />
-                </label>
-            </div>
-            <p class="kucuk">Örnek: 2.500 TL'lik ürüne %20 indirim → üstteki listeden 'azalt'ı seçin.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label class="tam">Ne hesaplamak istiyorsunuz?
+<select id="tur">
+<option value="yuzdesi" selected>A sayısının %B'si kaçtır?</option>
+<option value="yuzdeKaci">A, B sayısının yüzde kaçıdır?</option>
+<option value="degisim">A'dan B'ye yüzde kaç değişti?</option>
+<option value="artir">A sayısını %B artır (zam)</option>
+<option value="azalt">A sayısını %B azalt (indirim)</option>
+</select>
+</label>
+<label id="etiketA">A sayısı
+<input id="a" type="text" inputmode="decimal" value="2500" />
+</label>
+<label id="etiketB">B değeri
+<input id="b" type="text" inputmode="decimal" value="20" />
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Örnek: 2.500 TL'lik ürüne %20 indirim → üstteki listeden 'azalt'ı seçin.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>En sık yapılan yüzde hatası</h2>
-        <p>Bir fiyat önce %20 artıp sonra %20 inerse <b>başladığı yere dönmez</b>.
-        100 TL, %20 artınca 120 olur; 120'nin %20'si 24'tür, düşünce 96 kalır. Çünkü ikinci
-        yüzde daha büyük bir sayı üzerinden hesaplanır.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Yüzde hesaplarının hepsi tek yerde: <b>bir sayının yüzde kaçı</b>, <b>yüzde artış/azalış</b>, <b>indirim</b> ve <b>zam</b>.</p>
 
-        <h2>Yüzde puan ile yüzde farkı</h2>
-        <p>Faiz %10'dan %12'ye çıkarsa, bu <b>2 puanlık</b> bir artıştır ama <b>%20'lik</b> bir
-        artıştır. Haberlerde bu ikisi karıştırılır. "Puan" mutlak farkı, "yüzde" oransal
-        değişimi anlatır.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">5 farklı hesap</span><span class="etiket-rozet">Adım adım gösterim</span></div>
 
-        <h2>İndirim üstüne indirim</h2>
-        <p>%50 indirim üstüne %20 daha indirim, toplam %70 indirim demek değildir.
-        100 → 50 → 40 olur; yani toplam indirim %60'tır. İkinci indirim, indirimli fiyat
-        üzerinden uygulanır.</p>
-    </section>
+<section class="anlatim">
+<h2>En sık yapılan yüzde hatası</h2>
+<p>Bir fiyat önce %20 artıp sonra %20 inerse <b>başladığı yere dönmez</b>.
+100 TL, %20 artınca 120 olur; 120'nin %20'si 24'tür, düşünce 96 kalır. Çünkü ikinci
+yüzde daha büyük bir sayı üzerinden hesaplanır.</p>
+
+<h2>Yüzde puan ile yüzde farkı</h2>
+<p>Faiz %10'dan %12'ye çıkarsa, bu <b>2 puanlık</b> bir artıştır ama <b>%20'lik</b> bir
+artıştır. Haberlerde bu ikisi karıştırılır. "Puan" mutlak farkı, "yüzde" oransal
+değişimi anlatır.</p>
+
+<h2>İndirim üstüne indirim</h2>
+<p>%50 indirim üstüne %20 daha indirim, toplam %70 indirim demek değildir.
+100 → 50 → 40 olur; yani toplam indirim %60'tır. İkinci indirim, indirimli fiyat
+üzerinden uygulanır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("yuzde-hesaplama.html");
 gizlilikBaglantisi();
@@ -151,8 +167,8 @@ function hesapla() {
     if (tur === "degisim") ek = satir("Fark", sayi(b - a));
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${bicim}</div>
-        <div class="dev-etiket">${s.aciklama}</div>
+        <div class="cevap"><div class="dev-deger">${bicim}</div>
+        <div class="dev-etiket">${s.aciklama}</div></div>
         ${ek}
     </div>`;
 

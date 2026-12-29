@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Gebelik Haftası Hesaplama — Tahmini Doğum Tarihi</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/gebelik-haftasi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,75 +64,91 @@
 <meta property="og:image:alt" content="Gebelik Haftası Hesaplama — Tahmini Doğum Tarihi" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/gebelik-haftasi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Gebelik Haftası Hesaplama</h1>
-    <p class="ozet">Son adet tarihinizi girin; <b>kaçıncı haftada</b> olduğunuzu ve <b>tahmini doğum tarihinizi</b> hesaplayalım. Doğum izninizin ne zaman başlayacağını da gösteriyoruz.</p>
+<main id="icerik" tabindex="-1">
+<h1>Gebelik Haftası Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Naegele kuralı (40 hafta)</span><span class="etiket-rozet">Doğum izni tarihi dahil</span><span class="etiket-rozet">Teşhis değildir</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Son adet kanamasının ilk günü
-                    <input id="sat" type="date" value="" />
-                </label>
-                <label>Hangi tarihe göre? (boş = bugün)
-                    <input id="gun" type="date" value="" />
-                </label>
-            </div>
-            <p class="kucuk">Gebelik haftası, gebe kalınan günden değil <b>son adetin ilk gününden</b>
-            sayılır — bu yüzden ilk iki hafta aslında henüz gebelik değildir, tıbbi standart budur.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Son adet kanamasının ilk günü
+<input id="sat" type="date" value="" />
+</label>
+<label>Hangi tarihe göre? (boş = bugün)
+<input id="gun" type="date" value="" />
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Gebelik haftası, gebe kalınan günden değil <b>son adetin ilk gününden</b>
+sayılır — bu yüzden ilk iki hafta aslında henüz gebelik değildir, tıbbi standart budur.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Gebelik haftası neden son adetten sayılıyor?</h2>
-        <p>Gebe kalınan günü kimse tam bilemez, ama son adetin ilk günü bellidir. Bu yüzden
-        tıp dünyası ölçümü oradan başlatır. Sonucu: gebeliğin ilk iki haftasında aslında
-        <b>henüz gebelik yoktur</b> — bu, standart hesabın bir sonucudur, hata değildir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Son adet tarihinizi girin; <b>kaçıncı haftada</b> olduğunuzu ve <b>tahmini doğum tarihinizi</b> hesaplayalım. Doğum izninizin ne zaman başlayacağını da gösteriyoruz.</p>
 
-        <h2>Naegele kuralı</h2>
-        <p>Tahmini doğum tarihi = <b>son adetin ilk günü + 280 gün</b> (40 hafta).
-        Yaklaşık aynı sonucu veren pratik yol: son adetten <b>3 ay geri git, 7 gün ekle, 1 yıl ekle</b>.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Naegele kuralı (40 hafta)</span><span class="etiket-rozet">Doğum izni tarihi dahil</span><span class="etiket-rozet">Teşhis değildir</span></div>
 
-        <h2>Ne kadar kesin?</h2>
-        <p>Kesin değil, <b>tahmin</b>. Bebeklerin yalnızca <b>%4 kadarı</b> tam tahmini tarihte
-        doğar. Doğumların çoğu tahmini tarihten <b>iki hafta önce ile iki hafta sonra</b>
-        arasında gerçekleşir.</p>
-        <p>Adet döngünüz 28 günden uzun ya da kısaysa hesap kayar. Bu yüzden hekimler ilk
-        ultrasonda bebeğin ölçüsüne bakıp tarihi <b>düzeltir</b>. <b>Ultrason ölçümü esastır.</b></p>
+<section class="anlatim">
+<h2>Gebelik haftası neden son adetten sayılıyor?</h2>
+<p>Gebe kalınan günü kimse tam bilemez, ama son adetin ilk günü bellidir. Bu yüzden
+tıp dünyası ölçümü oradan başlatır. Sonucu: gebeliğin ilk iki haftasında aslında
+<b>henüz gebelik yoktur</b> — bu, standart hesabın bir sonucudur, hata değildir.</p>
 
-        <h2>Üç aylık dönemler</h2>
-        <ul>
-            <li><b>1. üç ay</b> — 0–13. hafta. Organların oluştuğu dönem.</li>
-            <li><b>2. üç ay</b> — 14–27. hafta. Genelde en rahat geçen dönem.</li>
-            <li><b>3. üç ay</b> — 28. haftadan doğuma.</li>
-        </ul>
-        <p><b>37. haftadan önce</b> doğum "erken doğum", <b>42. haftadan sonra</b> "geç doğum"
-        sayılır.</p>
+<h2>Naegele kuralı</h2>
+<p>Tahmini doğum tarihi = <b>son adetin ilk günü + 280 gün</b> (40 hafta).
+Yaklaşık aynı sonucu veren pratik yol: son adetten <b>3 ay geri git, 7 gün ekle, 1 yıl ekle</b>.</p>
 
-        <h2>Doğum izni ne zaman başlar?</h2>
-        <p>Tekil gebelikte tahmini doğum tarihinden <b>8 hafta önce</b>, çoğul gebelikte
-        <b>10 hafta önce</b>. Doktor onayıyla doğuma 2 hafta kalana kadar çalışabilirsiniz;
-        çalıştığınız süre doğum sonrasına eklenir. Ayrıntılı takvim için
-        <a href="dogum-izni-hesaplama.html">Doğum İzni Hesaplama</a> aracına bakın.</p>
+<h2>Ne kadar kesin?</h2>
+<p>Kesin değil, <b>tahmin</b>. Bebeklerin yalnızca <b>%4 kadarı</b> tam tahmini tarihte
+doğar. Doğumların çoğu tahmini tarihten <b>iki hafta önce ile iki hafta sonra</b>
+arasında gerçekleşir.</p>
+<p>Adet döngünüz 28 günden uzun ya da kısaysa hesap kayar. Bu yüzden hekimler ilk
+ultrasonda bebeğin ölçüsüne bakıp tarihi <b>düzeltir</b>. <b>Ultrason ölçümü esastır.</b></p>
 
-        <h2>⚠️ Uyarı</h2>
-        <p>Bu araç bilgilendirme amaçlıdır, <b>tıbbi teşhis ya da tavsiye değildir</b>.
-        Gebelik takibinizi mutlaka bir <b>kadın hastalıkları ve doğum uzmanına</b> yaptırın.
-        Kanama, şiddetli ağrı ya da bebek hareketlerinde azalma gibi durumlarda vakit
-        kaybetmeden hekime başvurun.</p>
-    </section>
+<h2>Üç aylık dönemler</h2>
+<ul>
+<li><b>1. üç ay</b> — 0–13. hafta. Organların oluştuğu dönem.</li>
+<li><b>2. üç ay</b> — 14–27. hafta. Genelde en rahat geçen dönem.</li>
+<li><b>3. üç ay</b> — 28. haftadan doğuma.</li>
+</ul>
+<p><b>37. haftadan önce</b> doğum "erken doğum", <b>42. haftadan sonra</b> "geç doğum"
+sayılır.</p>
+
+<h2>Doğum izni ne zaman başlar?</h2>
+<p>Tekil gebelikte tahmini doğum tarihinden <b>8 hafta önce</b>, çoğul gebelikte
+<b>10 hafta önce</b>. Doktor onayıyla doğuma 2 hafta kalana kadar çalışabilirsiniz;
+çalıştığınız süre doğum sonrasına eklenir. Ayrıntılı takvim için
+<a href="dogum-izni-hesaplama.html">Doğum İzni Hesaplama</a> aracına bakın.</p>
+
+<h2>⚠️ Uyarı</h2>
+<p>Bu araç bilgilendirme amaçlıdır, <b>tıbbi teşhis ya da tavsiye değildir</b>.
+Gebelik takibinizi mutlaka bir <b>kadın hastalıkları ve doğum uzmanına</b> yaptırın.
+Kanama, şiddetli ağrı ya da bebek hareketlerinde azalma gibi durumlarda vakit
+kaybetmeden hekime başvurun.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("gebelik-haftasi-hesaplama.html");
 gizlilikBaglantisi();
@@ -145,18 +161,18 @@ function hesapla() {
     const g = gebelikHesap(sat, gun);
 
     if (!g) {
-        document.getElementById("ozet").innerHTML = `<div class="kutu"><p class="kucuk">Son adet tarihini girin.</p></div>`;
+        document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan bekleyen"><div class="cevap"><p class="kucuk">Son adet tarihini girin.</p></div></div>`;
         document.getElementById("dokum").innerHTML = ""; return;
     }
     if (g.gecenGun < 0) {
-        document.getElementById("ozet").innerHTML = `<div class="kutu"><p class="kucuk"
-            style="color:var(--uyari)">Girdiğiniz son adet tarihi gelecekte görünüyor. Kontrol edin.</p></div>`;
+        document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan bekleyen"><div class="cevap"><p class="kucuk"
+            style="color:var(--uyari)">Girdiğiniz son adet tarihi gelecekte görünüyor. Kontrol edin.</p></div></div>`;
         document.getElementById("dokum").innerHTML = ""; return;
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${g.metin}</div>
-        <div class="dev-etiket">${g.dogduMu ? "tahmini doğum tarihi geçti" : g.donemAd}</div>
+        <div class="cevap"><div class="dev-deger">${g.metin}</div>
+        <div class="dev-etiket">${g.dogduMu ? "tahmini doğum tarihi geçti" : g.donemAd}</div></div>
         ${satir("Son adet tarihi", tarihYaz(g.sonAdet))}
         ${satir("Tahmini doğum tarihi", tarihYaz(g.tahminiDogum), "buyuk")}
         ${satir("Şu anki hafta", g.metin, "buyuk")}

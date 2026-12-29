@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Elektrikli Araç Şarj Maliyeti — 100 km Kaç Lira?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/elektrikli-arac-sarj-maliyeti.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,88 +64,104 @@
 <meta property="og:image:alt" content="Elektrikli Araç Şarj Maliyeti — 100 km Kaç Lira?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/elektrikli-arac-sarj-maliyeti.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Elektrikli Araç Şarj Maliyeti</h1>
-    <p class="ozet">Elektrikli araçta <b>nerede şarj ettiğiniz</b> maliyeti birkaç katına çıkarabilir. Ev ve istasyon karışımınızı girin, gerçek maliyeti benzinliyle karşılaştıralım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Elektrikli Araç Şarj Maliyeti</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Ev / istasyon ayrı</span><span class="etiket-rozet">Şarj kaybı dahil</span><span class="etiket-rozet">Benzinle karşılaştırma</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Aylık kaç km?
-                    <input id="km" type="text" inputmode="decimal" value="1500" />
-                </label>
-                <label>Aracın tüketimi (kWh / 100 km)
-                    <input id="tuketim" type="text" inputmode="decimal" value="18" />
-                </label>
-                <label>Ev elektriği (TL / kWh)
-                    <input data-tur="oran" id="evKwh" type="text" inputmode="decimal" value="4.80" />
-                </label>
-                <label>İstasyon fiyatı (TL / kWh)
-                    <input data-tur="oran" id="istKwh" type="text" inputmode="decimal" value="11.50" />
-                </label>
-                <label>Şarjın yüzde kaçı evde? (%)
-                    <input data-tur="oran" id="evOran" type="text" inputmode="decimal" min="0" max="100" value="80" />
-                </label>
-                <label>Şarj kaybı (%)
-                    <input data-tur="oran" id="kayip" type="text" inputmode="decimal" value="10" />
-                </label>
-                <label>Karşılaştırılacak benzinli (L / 100 km)
-                    <input id="bTuketim" type="text" inputmode="decimal" value="7" />
-                </label>
-                <label>Benzin fiyatı (TL / litre)
-                    <input id="bFiyat" type="text" inputmode="decimal" value="75" />
-                </label>
-            </div>
-            <p class="kucuk">Buradaki fiyatlar <b>örnektir</b>; <b>kendi faturanızdan ve pompadan</b>
-            okuduğunuz fiyatları girin. Araç şarjı evinizin tüketimini pahalı kademeye
-            taşıyabilir; o durumda faturanızdaki <b>yüksek kademe</b> fiyatını yazın. <b>Şarj kaybı</b>: prizden çeken enerjinin bir kısmı
-            aküye girmez, ısıya dönüşür — genelde %8–15.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Aylık kaç km?
+<input id="km" type="text" inputmode="decimal" value="1500" />
+</label>
+<label>Aracın tüketimi (kWh / 100 km)
+<input id="tuketim" type="text" inputmode="decimal" value="18" />
+</label>
+<label>Ev elektriği (TL / kWh)
+<input data-tur="oran" id="evKwh" type="text" inputmode="decimal" value="4.80" />
+</label>
+<label>İstasyon fiyatı (TL / kWh)
+<input data-tur="oran" id="istKwh" type="text" inputmode="decimal" value="11.50" />
+</label>
+<label>Şarjın yüzde kaçı evde? (%)
+<input data-tur="oran" id="evOran" type="text" inputmode="decimal" min="0" max="100" value="80" />
+</label>
+<label>Şarj kaybı (%)
+<input data-tur="oran" id="kayip" type="text" inputmode="decimal" value="10" />
+</label>
+<label>Karşılaştırılacak benzinli (L / 100 km)
+<input id="bTuketim" type="text" inputmode="decimal" value="7" />
+</label>
+<label>Benzin fiyatı (TL / litre)
+<input id="bFiyat" type="text" inputmode="decimal" value="75" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">Buradaki fiyatlar <b>örnektir</b>; <b>kendi faturanızdan ve pompadan</b>
+okuduğunuz fiyatları girin. Araç şarjı evinizin tüketimini pahalı kademeye
+taşıyabilir; o durumda faturanızdaki <b>yüksek kademe</b> fiyatını yazın. <b>Şarj kaybı</b>: prizden çeken enerjinin bir kısmı
+aküye girmez, ısıya dönüşür — genelde %8–15.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Şarj kaybı nedir, neden hesaba katılıyor?</h2>
-        <p>Prizden çektiğiniz enerjinin tamamı aküye girmez; bir kısmı ısıya dönüşür.
-        Bu kayıp genelde <b>%8–15</b> arasındadır. Evde yavaş şarjda daha düşük, hızlı
-        şarjda daha yüksektir. Kaybı hesaba katmazsanız maliyeti olduğundan az bulursunuz.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Elektrikli araçta <b>nerede şarj ettiğiniz</b> maliyeti birkaç katına çıkarabilir. Ev ve istasyon karışımınızı girin, gerçek maliyeti benzinliyle karşılaştıralım.</p>
 
-        <h2>Ev şarjı ile istasyon arasında neden bu kadar fark var?</h2>
-        <p>Ev elektriği mesken tarifesinden gelir. Hızlı şarj istasyonları ise altyapı,
-        işletme ve kâr maliyetini fiyata bindirir. Aradaki fark <b>birkaç katı</b> bulabilir.</p>
-        <p>Bu yüzden elektrikli araç kararı büyük ölçüde şu soruya bağlıdır:
-        <b>evde şarj edebiliyor musunuz?</b> Müstakil evde ya da otoparkında prizi olan
-        sitede yaşıyorsanız tablo çok farklı; her gün istasyona gitmek zorundaysanız
-        avantaj ciddi biçimde azalır.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Ev / istasyon ayrı</span><span class="etiket-rozet">Şarj kaybı dahil</span><span class="etiket-rozet">Benzinle karşılaştırma</span></div>
 
-        <h2>Bu hesaba girmeyenler</h2>
-        <ul>
-            <li><b>Aracın satın alma farkı</b> — elektrikli araçlar genelde daha pahalıdır</li>
-            <li><b>MTV farkı</b> — elektriklide motor gücüne göre ayrı tarife uygulanır</li>
-            <li><b>Sigorta ve bakım</b> — elektriklide bakım genelde daha ucuzdur (yağ, filtre,
-            triger yok) ama sigorta daha pahalı olabilir</li>
-            <li><b>Akü ömrü ve değişim maliyeti</b></li>
-            <li><b>İkinci el değeri</b></li>
-        </ul>
-        <p>Bu araç yalnızca <b>yakıt/enerji giderini</b> karşılaştırır. Toplam sahip olma
-        maliyeti daha geniş bir hesaptır.</p>
+<section class="anlatim">
+<h2>Şarj kaybı nedir, neden hesaba katılıyor?</h2>
+<p>Prizden çektiğiniz enerjinin tamamı aküye girmez; bir kısmı ısıya dönüşür.
+Bu kayıp genelde <b>%8–15</b> arasındadır. Evde yavaş şarjda daha düşük, hızlı
+şarjda daha yüksektir. Kaybı hesaba katmazsanız maliyeti olduğundan az bulursunuz.</p>
 
-        <h2>Tüketim değeri nereden bulunur?</h2>
-        <p>Aracın ekranında ortalama tüketim <b>kWh/100 km</b> olarak yazar. Üreticinin
-        verdiği değer genelde iyimserdir; <b>kendi ekranınızdaki gerçek ortalamayı</b> girin.
-        Şehir içi ve kışın tüketim belirgin biçimde artar (ısıtma aküden çalışır).</p>
-    </section>
+<h2>Ev şarjı ile istasyon arasında neden bu kadar fark var?</h2>
+<p>Ev elektriği mesken tarifesinden gelir. Hızlı şarj istasyonları ise altyapı,
+işletme ve kâr maliyetini fiyata bindirir. Aradaki fark <b>birkaç katı</b> bulabilir.</p>
+<p>Bu yüzden elektrikli araç kararı büyük ölçüde şu soruya bağlıdır:
+<b>evde şarj edebiliyor musunuz?</b> Müstakil evde ya da otoparkında prizi olan
+sitede yaşıyorsanız tablo çok farklı; her gün istasyona gitmek zorundaysanız
+avantaj ciddi biçimde azalır.</p>
+
+<h2>Bu hesaba girmeyenler</h2>
+<ul>
+<li><b>Aracın satın alma farkı</b> — elektrikli araçlar genelde daha pahalıdır</li>
+<li><b>MTV farkı</b> — elektriklide motor gücüne göre ayrı tarife uygulanır</li>
+<li><b>Sigorta ve bakım</b> — elektriklide bakım genelde daha ucuzdur (yağ, filtre,
+triger yok) ama sigorta daha pahalı olabilir</li>
+<li><b>Akü ömrü ve değişim maliyeti</b></li>
+<li><b>İkinci el değeri</b></li>
+</ul>
+<p>Bu araç yalnızca <b>yakıt/enerji giderini</b> karşılaştırır. Toplam sahip olma
+maliyeti daha geniş bir hesaptır.</p>
+
+<h2>Tüketim değeri nereden bulunur?</h2>
+<p>Aracın ekranında ortalama tüketim <b>kWh/100 km</b> olarak yazar. Üreticinin
+verdiği değer genelde iyimserdir; <b>kendi ekranınızdaki gerçek ortalamayı</b> girin.
+Şehir içi ve kışın tüketim belirgin biçimde artar (ısıtma aküden çalışır).</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("elektrikli-arac-sarj-maliyeti.html");
 gizlilikBaglantisi();
@@ -166,8 +182,8 @@ function hesapla() {
     const kazandi = s.tasarrufAylik > 0;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.yuzKmMaliyet)}</div>
-        <div class="dev-etiket">100 km başına elektrik maliyeti</div>
+        <div class="cevap"><div class="dev-deger">${para(s.yuzKmMaliyet)}</div>
+        <div class="dev-etiket">100 km başına elektrik maliyeti</div></div>
         ${satir("Aylık tüketim", sayi(s.kwhAylik, 1) + " kWh")}
         ${satir("  · evde", sayi(s.evKwh, 1) + " kWh")}
         ${satir("  · istasyonda", sayi(s.istKwh, 1) + " kWh")}

@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Kira Artışı Hesaplama — Yasal Üst Sınır (TÜFE Ortalaması)</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kira-artisi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,72 +64,88 @@
 <meta property="og:image:alt" content="Kira Artışı Hesaplama — Yasal Üst Sınır (TÜFE Ortalaması)" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kira-artisi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Kira Artışı Hesaplama</h1>
-    <p class="ozet">Konut kirasında yasal zam sınırı <b>12 aylık TÜFE ortalamasıdır</b>.
-    Mevcut kiranızı ve güncel TÜFE ortalamasını girin; yasal üst sınırı ve istenen zammın
-    bu sınırı aşıp aşmadığını görün.</p>
+<main id="icerik" tabindex="-1">
+<h1>Kira Artışı Hesaplama</h1>
 
-    <div class="kaynak-serit">
-        <span class="etiket-rozet">Ölçüt: <b>12 aylık TÜFE ortalaması</b></span>
-        <span class="etiket-rozet">Yıllık enflasyon <b>değil</b></span>
-        <span class="etiket-rozet">Oranı TÜİK'ten girin</span>
-    </div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Şu anki aylık kira (TL)
-                    <input id="kira" type="text" inputmode="decimal" value="20000" />
-                </label>
-                <label>12 aylık TÜFE ortalaması (%)
-                    <input data-tur="oran" id="tufe" type="text" inputmode="decimal" placeholder="TÜİK oranını yazın" />
-                </label>
-                <label>Ev sahibinin istediği zam (%)
-                    <input data-tur="oran" id="istenen" type="text" inputmode="decimal" placeholder="boş = yasal sınır" />
-                </label>
-            </div>
-            <p class="kucuk">Güncel oranı <a href="https://data.tuik.gov.tr" target="_blank" rel="noopener">TÜİK</a>
-            yayımlar; her ayın 3'ünde güncellenir. <b>Yıllık enflasyon oranını değil</b>,
-            "on iki aylık ortalamalara göre değişim" oranını yazın.</p>
-        </div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Şu anki aylık kira (TL)
+<input id="kira" type="text" inputmode="decimal" value="20000" />
+</label>
+<label>12 aylık TÜFE ortalaması (%)
+<input data-tur="oran" id="tufe" type="text" inputmode="decimal" placeholder="TÜİK oranını yazın" />
+</label>
+<label>Ev sahibinin istediği zam (%)
+<input data-tur="oran" id="istenen" type="text" inputmode="decimal" placeholder="boş = yasal sınır" />
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Güncel oranı <a href="https://data.tuik.gov.tr" target="_blank" rel="noopener">TÜİK</a>
+yayımlar; her ayın 3'ünde güncellenir. <b>Yıllık enflasyon oranını değil</b>,
+"on iki aylık ortalamalara göre değişim" oranını yazın.</p>
+</div>
+</div>
+<div class="cikti">
 
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Yasal sınır nedir?</h2>
-        <p>Konut kiralarında yıllık artış, <b>bir önceki kira yılında gerçekleşen on iki aylık
-        TÜFE ortalamasını</b> geçemez. Sözleşmede daha yüksek bir oran yazsa bile bu sınır
-        uygulanır; taraflar daha <b>düşük</b> bir oranda anlaşmakta serbesttir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Konut kirasında yasal zam sınırı <b>12 aylık TÜFE ortalamasıdır</b>.
+Mevcut kiranızı ve güncel TÜFE ortalamasını girin; yasal üst sınırı ve istenen zammın
+bu sınırı aşıp aşmadığını görün.</p>
 
-        <h2>En sık yapılan hata: yanlış oranı kullanmak</h2>
-        <p>TÜİK her ay iki farklı sayı açıklar ve bunlar karıştırılır:</p>
-        <ul>
-            <li><b>Yıllık enflasyon</b> — son 12 ayda fiyatların ne kadar arttığı</li>
-            <li><b>12 aylık ortalamalara göre değişim</b> — kira artışında kullanılan oran</li>
-        </ul>
-        <p>Bu ikisi genelde farklıdır. Kira zammında kullanılması gereken <b>ikincisidir</b>.
-        Yanlış olanı kullanmak, fazla zam ödenmesine ya da istenmesine yol açar.</p>
+<div class="kaynak-serit">
+<span class="etiket-rozet">Ölçüt: <b>12 aylık TÜFE ortalaması</b></span>
+<span class="etiket-rozet">Yıllık enflasyon <b>değil</b></span>
+<span class="etiket-rozet">Oranı TÜİK'ten girin</span>
+</div>
 
-        <h2>İş yeri kiraları</h2>
-        <p>Konutta da çatılı iş yerinde (dükkân, ofis) de sınır aynıdır: on iki aylık TÜFE
-        ortalaması (Türk Borçlar Kanunu md.344). Arsa ya da açık alan gibi çatısız yerlerin
-        kirasında bu madde uygulanmaz.</p>
+<section class="anlatim">
+<h2>Yasal sınır nedir?</h2>
+<p>Konut kiralarında yıllık artış, <b>bir önceki kira yılında gerçekleşen on iki aylık
+TÜFE ortalamasını</b> geçemez. Sözleşmede daha yüksek bir oran yazsa bile bu sınır
+uygulanır; taraflar daha <b>düşük</b> bir oranda anlaşmakta serbesttir.</p>
 
-        <h2>Zam zamanı gelmediyse</h2>
-        <p>Artış, kira yılı dolduğunda uygulanır. Yıl ortasında zam istenemez. Kira sözleşmesinin
-        başlangıç ayı hangisiyse, artış o ay yapılır.</p>
-    </section>
+<h2>En sık yapılan hata: yanlış oranı kullanmak</h2>
+<p>TÜİK her ay iki farklı sayı açıklar ve bunlar karıştırılır:</p>
+<ul>
+<li><b>Yıllık enflasyon</b> — son 12 ayda fiyatların ne kadar arttığı</li>
+<li><b>12 aylık ortalamalara göre değişim</b> — kira artışında kullanılan oran</li>
+</ul>
+<p>Bu ikisi genelde farklıdır. Kira zammında kullanılması gereken <b>ikincisidir</b>.
+Yanlış olanı kullanmak, fazla zam ödenmesine ya da istenmesine yol açar.</p>
+
+<h2>İş yeri kiraları</h2>
+<p>Konutta da çatılı iş yerinde (dükkân, ofis) de sınır aynıdır: on iki aylık TÜFE
+ortalaması (Türk Borçlar Kanunu md.344). Arsa ya da açık alan gibi çatısız yerlerin
+kirasında bu madde uygulanmaz.</p>
+
+<h2>Zam zamanı gelmediyse</h2>
+<p>Artış, kira yılı dolduğunda uygulanır. Yıl ortasında zam istenemez. Kira sözleşmesinin
+başlangıç ayı hangisiyse, artış o ay yapılır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kira-artisi-hesaplama.html");
 gizlilikBaglantisi();
@@ -152,8 +168,8 @@ function hesapla() {
     const k = kiraArtisi(kira, tufe, istenen);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(k.yasalKira)}</div>
-        <div class="dev-etiket">yasal olarak istenebilecek en yüksek kira</div>
+        <div class="cevap"><div class="dev-deger">${para(k.yasalKira)}</div>
+        <div class="dev-etiket">yasal olarak istenebilecek en yüksek kira</div></div>
         ${satir("Şu anki kira", para(k.mevcut))}
         ${satir("Yasal artış oranı", yuzdeOn(k.yasalOran))}
         ${satir("Artış tutarı", "+" + para(k.yasalArtis))}

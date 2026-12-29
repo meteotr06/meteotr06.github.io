@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Bağ-Kur Primi Hesaplama 2026 — Aylık Ne Kadar?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/bagkur-primi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,69 +64,85 @@
 <meta property="og:image:alt" content="Bağ-Kur Primi Hesaplama 2026 — Aylık Ne Kadar?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/bagkur-primi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Bağ-Kur Primi Hesaplama</h1>
-    <p class="ozet">Primi <b>siz belirlersiniz</b>: beyan ettiğiniz kazancın <b>%35,75'i</b>. Zamanında ödeyene <b>5 puan indirim</b> var ve bu yılda <b>on binlerce lira</b> demek.</p>
+<main id="icerik" tabindex="-1">
+<h1>Bağ-Kur Primi Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">5510 <b>md.80-81</b></span><span class="etiket-rozet">Oran <b>%35,75</b></span><span class="etiket-rozet">İndirimli <b>%30,75</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Beyan ettiğiniz aylık kazanç (TL)
-                    <input id="kazanc" type="text" inputmode="decimal" value="33030" />
-                </label>
-                <label class="onay">
-                    <input id="indirim" type="checkbox" checked />
-                    <span><b>5 puanlık indirim</b> — primlerimi süresinde ödüyorum, geçmiş borcum yok</span>
-                </label>
-            </div>
-            <p class="kucuk">Beyan edeceğiniz kazanç, prime esas kazancın <b>alt sınırı
-            (33.030,00 ₺)</b> ile <b>üst sınırı (297.270,00 ₺)</b> arasında olmak zorundadır.
-            Yüksek beyan bugün daha çok prim, ileride daha yüksek emekli aylığı demektir.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Beyan ettiğiniz aylık kazanç (TL)
+<input id="kazanc" type="text" inputmode="decimal" value="33030" />
+</label>
+<label class="onay">
+<input id="indirim" type="checkbox" checked />
+<span><b>5 puanlık indirim</b> — primlerimi süresinde ödüyorum, geçmiş borcum yok</span>
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">Beyan edeceğiniz kazanç, prime esas kazancın <b>alt sınırı
+(33.030,00 ₺)</b> ile <b>üst sınırı (297.270,00 ₺)</b> arasında olmak zorundadır.
+Yüksek beyan bugün daha çok prim, ileride daha yüksek emekli aylığı demektir.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Bağ-Kur primi nasıl hesaplanır?</h2>
-        <p>4/b sigortalısının primi, <b>kendi beyan ettiği</b> prime esas kazanç üzerinden
-        hesaplanır. 2026 oranı <b>%35,75</b>'tir ve üç parçadan oluşur: uzun vadeli
-        sigorta kolları <b>%21</b>, genel sağlık sigortası <b>%12,5</b>, kısa vadeli
-        sigorta kolları <b>%2,25</b>.</p>
-        <p>Beyan alt sınırın altına inemez, üst sınırın üstüne çıkamaz. En düşük beyanla
-        aylık prim <b>11.808,23 ₺</b>, en yüksek beyanla <b>106.274,03 ₺</b>'dir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Primi <b>siz belirlersiniz</b>: beyan ettiğiniz kazancın <b>%35,75'i</b>. Zamanında ödeyene <b>5 puan indirim</b> var ve bu yılda <b>on binlerce lira</b> demek.</p>
 
-        <h2>5 puanlık indirim — ve kaybetmenin bedeli</h2>
-        <p>Primlerini <b>süresinde ödeyen</b> ve SGK'ya geçmiş dönem prim ya da idari para
-        cezası borcu <b>bulunmayan</b> 4/b sigortalısı, oranı <b>%30,75</b> olarak öder.
-        Beş puanlık bu fark küçük görünür; değildir.</p>
-        <p>En düşük beyanda aylık fark <b>1.651,50 ₺</b>, <b>yıllık 19.818,00 ₺</b>.
-        Yani bir dönem primini geç ödemek, yalnızca gecikme zammı değil,
-        <b>indirimi de kaybettirebilir</b>. Araç bu farkı ayrıca gösterir — çünkü
-        “zamanında öde” tavsiyesinin parasal karşılığı budur.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">5510 <b>md.80-81</b></span><span class="etiket-rozet">Oran <b>%35,75</b></span><span class="etiket-rozet">İndirimli <b>%30,75</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Yüksek beyan mantıklı mı?</h2>
-        <p>Beyan yalnızca bugünkü primi belirlemez; emekli aylığınızın hesabına giren
-        <b>prime esas kazancınızı</b> da belirler. Düşük beyan bugün ucuz, yüksek beyan
-        ileride daha yüksek aylık demektir. Hangisinin doğru olduğu kalan çalışma sürenize
-        ve gelirinize bağlıdır — <b>bu araç o kararı vermez</b>, iki ucun aylık bedelini
-        gösterir.</p>
+<section class="anlatim">
+<h2>Bağ-Kur primi nasıl hesaplanır?</h2>
+<p>4/b sigortalısının primi, <b>kendi beyan ettiği</b> prime esas kazanç üzerinden
+hesaplanır. 2026 oranı <b>%35,75</b>'tir ve üç parçadan oluşur: uzun vadeli
+sigorta kolları <b>%21</b>, genel sağlık sigortası <b>%12,5</b>, kısa vadeli
+sigorta kolları <b>%2,25</b>.</p>
+<p>Beyan alt sınırın altına inemez, üst sınırın üstüne çıkamaz. En düşük beyanla
+aylık prim <b>11.808,23 ₺</b>, en yüksek beyanla <b>106.274,03 ₺</b>'dir.</p>
 
-        <h2>Bu araç neyi kapsamıyor</h2>
-        <p>Tarım Bağ-Kur, isteğe bağlı sigortalılık, teşvikler ve yapılandırma
-        hesapları burada yoktur. Ayrıca gecikme zammı bu araçta hesaplanmaz;
-        onun için <a href="gecikme-zammi-hesaplama.html">Gecikme Zammı</a> aracına bakın.</p>
-    </section>
+<h2>5 puanlık indirim — ve kaybetmenin bedeli</h2>
+<p>Primlerini <b>süresinde ödeyen</b> ve SGK'ya geçmiş dönem prim ya da idari para
+cezası borcu <b>bulunmayan</b> 4/b sigortalısı, oranı <b>%30,75</b> olarak öder.
+Beş puanlık bu fark küçük görünür; değildir.</p>
+<p>En düşük beyanda aylık fark <b>1.651,50 ₺</b>, <b>yıllık 19.818,00 ₺</b>.
+Yani bir dönem primini geç ödemek, yalnızca gecikme zammı değil,
+<b>indirimi de kaybettirebilir</b>. Araç bu farkı ayrıca gösterir — çünkü
+“zamanında öde” tavsiyesinin parasal karşılığı budur.</p>
+
+<h2>Yüksek beyan mantıklı mı?</h2>
+<p>Beyan yalnızca bugünkü primi belirlemez; emekli aylığınızın hesabına giren
+<b>prime esas kazancınızı</b> da belirler. Düşük beyan bugün ucuz, yüksek beyan
+ileride daha yüksek aylık demektir. Hangisinin doğru olduğu kalan çalışma sürenize
+ve gelirinize bağlıdır — <b>bu araç o kararı vermez</b>, iki ucun aylık bedelini
+gösterir.</p>
+
+<h2>Bu araç neyi kapsamıyor</h2>
+<p>Tarım Bağ-Kur, isteğe bağlı sigortalılık, teşvikler ve yapılandırma
+hesapları burada yoktur. Ayrıca gecikme zammı bu araçta hesaplanmaz;
+onun için <a href="gecikme-zammi-hesaplama.html">Gecikme Zammı</a> aracına bakın.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("bagkur-primi-hesaplama.html");
 gizlilikBaglantisi();
@@ -139,8 +155,8 @@ function hesapla() {
     const s = bagkurPrimi({ beyanKazanc: kazanc, indirim: indirim });
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.aylik)}</div>
-        <div class="dev-etiket">aylık Bağ-Kur primi${s.indirimli ? " (5 puan indirimli)" : ""}</div>
+        <div class="cevap"><div class="dev-deger">${para(s.aylik)}</div>
+        <div class="dev-etiket">aylık Bağ-Kur primi${s.indirimli ? " (5 puan indirimli)" : ""}</div></div>
         ${satir("Yıllık toplam", para(s.yillik), "buyuk")}
         ${satir("Beyan edilen kazanç", para(s.beyanKazanc))}
         ${satir("Uygulanan oran", yuzdeOn(s.oran * 100, 2))}

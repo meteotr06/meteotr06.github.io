@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Kira Geliri Vergisi Hesaplama 2026 — İstisna 58.000 ₺</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kira-geliri-vergisi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,89 +64,105 @@
 <meta property="og:image:alt" content="Kira Geliri Vergisi Hesaplama 2026 — İstisna 58.000 ₺" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kira-geliri-vergisi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Kira Geliri Vergisi</h1>
-    <p class="ozet">Yıllık konut kira gelirinizi girin. <b>58.000 ₺'ye kadar vergi yok.</b> Üstü için götürü ve gerçek gider yöntemini karşılaştırıp hangisinin ucuz olduğunu gösterelim.</p>
+<main id="icerik" tabindex="-1">
+<h1>Kira Geliri Vergisi</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">İstisna <b>58.000 ₺</b></span><span class="etiket-rozet">Götürü gider <b>%15</b></span><span class="etiket-rozet"><b>Ücret dışı</b> tarife</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Aylık kira (TL)
-                    <input id="aylik" type="text" inputmode="decimal" value="25000" />
-                </label>
-                <label>Kaç ay kiraya verildi?
-                    <input id="ay" type="text" inputmode="decimal" min="1" max="12" value="12" />
-                </label>
-                <label>Gider yöntemi
-                    <select id="yontem">
-                        <option value="goturu" selected>Götürü gider (%15, belge gerekmez)</option>
-                        <option value="gercek">Gerçek gider (belgeli)</option>
-                    </select>
-                </label>
-                <label id="etGercek">Belgeli giderler (TL)
-                    <input id="gercek" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label class="onay">
-                    <input id="istisnaYok" type="checkbox" />
-                    <span>İstisnadan yararlanamıyorum (ticari/zirai/mesleki kazancım var ya da beyan sınırını aşan gelirim var)</span>
-                </label>
-            </div>
-            <p class="kucuk">İstisna yalnızca <b>konut</b> kira gelirine uygulanır; iş yeri kirasında
-            uygulanmaz ve stopaj devreye girer. Gerçek gider seçerseniz belgeleri <b>5 yıl saklamanız</b> gerekir.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Aylık kira (TL)
+<input id="aylik" type="text" inputmode="decimal" value="25000" />
+</label>
+<label>Kaç ay kiraya verildi?
+<input id="ay" type="text" inputmode="decimal" min="1" max="12" value="12" />
+</label>
+<label class="tam">Gider yöntemi
+<select id="yontem">
+<option value="goturu" selected>Götürü gider (%15, belge gerekmez)</option>
+<option value="gercek">Gerçek gider (belgeli)</option>
+</select>
+</label>
+<label id="etGercek">Belgeli giderler (TL)
+<input id="gercek" type="text" inputmode="decimal" value="0" />
+</label>
+<label class="onay">
+<input id="istisnaYok" type="checkbox" />
+<span>İstisnadan yararlanamıyorum (ticari/zirai/mesleki kazancım var ya da beyan sınırını aşan gelirim var)</span>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">İstisna yalnızca <b>konut</b> kira gelirine uygulanır; iş yeri kirasında
+uygulanmaz ve stopaj devreye girer. Gerçek gider seçerseniz belgeleri <b>5 yıl saklamanız</b> gerekir.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Ne kadar kira geliri vergiden muaf?</h2>
-        <p>2026 yılında elde edilen <b>konut</b> kira gelirinin <b>58.000 ₺</b>'si vergiden
-        istisnadır. Yıllık kira geliriniz bu tutarı aşmıyorsa <b>beyanname bile vermezsiniz</b>.</p>
-        <p>İstisna yalnızca konut içindir. <b>İş yeri kirasında istisna yoktur</b> ve kiracı
-        genelde stopaj keser; beyan kuralları farklı işler.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Yıllık konut kira gelirinizi girin. <b>58.000 ₺'ye kadar vergi yok.</b> Üstü için götürü ve gerçek gider yöntemini karşılaştırıp hangisinin ucuz olduğunu gösterelim.</p>
 
-        <h2>Götürü mü, gerçek gider mi?</h2>
-        <ul>
-            <li><b>Götürü gider</b> — belge aranmaz. İstisna düşüldükten sonra kalan tutarın
-            <b>%15'i</b> gider sayılır. Kolaydır, çoğu kişi bunu seçer.</li>
-            <li><b>Gerçek gider</b> — belgelendirdiğiniz giderleri düşersiniz: emlak vergisi,
-            sigorta, faiz, bakım-onarım, amortisman, yönetim gideri.</li>
-        </ul>
-        <p>Kural: <b>gerçek giderleriniz kira gelirinin %15'ini geçiyorsa</b> gerçek gider
-        yöntemi daha az vergi ödetir. Konut kredisi faizi ödüyorsanız genelde geçer.</p>
-        <p><b>Dikkat:</b> Gerçek gideri seçtiyseniz <b>iki yıl</b> geçmeden götürüye dönemezsiniz.
-        Belgeleri de <b>beş yıl</b> saklamanız gerekir.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">İstisna <b>58.000 ₺</b></span><span class="etiket-rozet">Götürü gider <b>%15</b></span><span class="etiket-rozet"><b>Ücret dışı</b> tarife</span></div>
 
-        <h2>Kira gelirinin tarifesi maaştan farklı</h2>
-        <p>Kira geliri <b>ücret dışı gelir</b>dir. İlk iki dilim aynıdır ama üçüncü dilim
-        ücrette 1.500.000 ₺'de biterken kira gelirinde <b>1.000.000 ₺</b>'de biter. Yani aynı
-        tutarda gelirde kira sahibi, maaşlıdan daha erken üst dilime geçer.</p>
-        <p>Maaş için hazırlanmış bir hesaplayıcıya kira gelirinizi girerseniz vergi
-        <b>olduğundan az</b> çıkar. Bu araç doğru tarifeyi kullanır.</p>
+<section class="anlatim">
+<h2>Ne kadar kira geliri vergiden muaf?</h2>
+<p>2026 yılında elde edilen <b>konut</b> kira gelirinin <b>58.000 ₺</b>'si vergiden
+istisnadır. Yıllık kira geliriniz bu tutarı aşmıyorsa <b>beyanname bile vermezsiniz</b>.</p>
+<p>İstisna yalnızca konut içindir. <b>İş yeri kirasında istisna yoktur</b> ve kiracı
+genelde stopaj keser; beyan kuralları farklı işler.</p>
 
-        <h2>Ne zaman beyan edilir, ne zaman ödenir?</h2>
-        <ul>
-            <li><b>Beyan:</b> gelirin elde edildiği yılı izleyen yılın <b>1–31 Mart</b> arası</li>
-            <li><b>1. taksit:</b> Mart ayı sonuna kadar</li>
-            <li><b>2. taksit:</b> Temmuz ayı sonuna kadar</li>
-        </ul>
-        <p>Beyanname e-Devlet ya da GİB'in Hazır Beyan Sistemi üzerinden verilebilir.</p>
+<h2>Götürü mü, gerçek gider mi?</h2>
+<ul>
+<li><b>Götürü gider</b> — belge aranmaz. İstisna düşüldükten sonra kalan tutarın
+<b>%15'i</b> gider sayılır. Kolaydır, çoğu kişi bunu seçer.</li>
+<li><b>Gerçek gider</b> — belgelendirdiğiniz giderleri düşersiniz: emlak vergisi,
+sigorta, faiz, bakım-onarım, amortisman, yönetim gideri.</li>
+</ul>
+<p>Kural: <b>gerçek giderleriniz kira gelirinin %15'ini geçiyorsa</b> gerçek gider
+yöntemi daha az vergi ödetir. Konut kredisi faizi ödüyorsanız genelde geçer.</p>
+<p><b>Dikkat:</b> Gerçek gideri seçtiyseniz <b>iki yıl</b> geçmeden götürüye dönemezsiniz.
+Belgeleri de <b>beş yıl</b> saklamanız gerekir.</p>
 
-        <h2>Beyan etmezsem ne olur?</h2>
-        <p>Kira ödemeleri banka üzerinden yapıldığı için idare geliri görebilir. Beyan
-        edilmeyen kira gelirinde <b>istisna hakkı kaybedilir</b>, üstüne vergi ziyaı cezası
-        ve gecikme faizi uygulanır. Yani 58.000 ₺'lik muafiyet de yanar.</p>
-    </section>
+<h2>Kira gelirinin tarifesi maaştan farklı</h2>
+<p>Kira geliri <b>ücret dışı gelir</b>dir. İlk iki dilim aynıdır ama üçüncü dilim
+ücrette 1.500.000 ₺'de biterken kira gelirinde <b>1.000.000 ₺</b>'de biter. Yani aynı
+tutarda gelirde kira sahibi, maaşlıdan daha erken üst dilime geçer.</p>
+<p>Maaş için hazırlanmış bir hesaplayıcıya kira gelirinizi girerseniz vergi
+<b>olduğundan az</b> çıkar. Bu araç doğru tarifeyi kullanır.</p>
+
+<h2>Ne zaman beyan edilir, ne zaman ödenir?</h2>
+<ul>
+<li><b>Beyan:</b> gelirin elde edildiği yılı izleyen yılın <b>1–31 Mart</b> arası</li>
+<li><b>1. taksit:</b> Mart ayı sonuna kadar</li>
+<li><b>2. taksit:</b> Temmuz ayı sonuna kadar</li>
+</ul>
+<p>Beyanname e-Devlet ya da GİB'in Hazır Beyan Sistemi üzerinden verilebilir.</p>
+
+<h2>Beyan etmezsem ne olur?</h2>
+<p>Kira ödemeleri banka üzerinden yapıldığı için idare geliri görebilir. Beyan
+edilmeyen kira gelirinde <b>istisna hakkı kaybedilir</b>, üstüne vergi ziyaı cezası
+ve gecikme faizi uygulanır. Yani 58.000 ₺'lik muafiyet de yanar.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kira-geliri-vergisi-hesaplama.html");
 gizlilikBaglantisi();
@@ -173,8 +189,8 @@ function hesapla() {
     const fark = oteki.vergi - k.vergi;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(k.vergi)}</div>
-        <div class="dev-etiket">yıllık ödenecek gelir vergisi</div>
+        <div class="cevap"><div class="dev-deger">${para(k.vergi)}</div>
+        <div class="dev-etiket">yıllık ödenecek gelir vergisi</div></div>
         ${satir("Yıllık kira geliri", para(k.yillikKira))}
         ${satir("Konut istisnası", "−" + para(k.istisna))}
         ${satir(yontem === "gercek" ? "Belgeli gider" : "Götürü gider (%15)", "−" + para(k.gider))}

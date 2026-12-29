@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Birikim ve Bileşik Getiri Hesaplama — Reel Karşılığıyla</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/birikim-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,83 +64,99 @@
 <meta property="og:image:alt" content="Birikim ve Bileşik Getiri Hesaplama — Reel Karşılığıyla" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/birikim-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Birikim Hesaplama</h1>
-    <p class="ozet">Her ay bir miktar ayırırsanız yıllar sonra ne olur? Bileşik getiriyle
-    büyüyen tutarı ve — asıl önemlisi — <b>enflasyon düşülünce elinizde gerçekte ne kaldığını</b>
-    hesaplar.</p>
+<main id="icerik" tabindex="-1">
+<h1>Birikim Hesaplama</h1>
 
-    <div class="kaynak-serit">
-        <span class="etiket-rozet">Bileşik getiri</span>
-        <span class="etiket-rozet">Nominal <b>ve</b> reel sonuç</span>
-        <span class="etiket-rozet">Yıl yıl tablo</span>
-    </div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Başlangıç birikimi (TL)
-                    <input id="baslangic" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label>Her ay eklenecek (TL)
-                    <input id="aylik" type="text" inputmode="decimal" value="5000" />
-                </label>
-                <label>Yıllık getiri (%)
-                    <input data-tur="oran" id="getiri" type="text" inputmode="decimal" value="40" />
-                </label>
-                <label>Süre (yıl)
-                    <input id="yil" type="text" inputmode="decimal" value="5" />
-                </label>
-                <label>Yıllık enflasyon (%)
-                    <input data-tur="oran" id="enflasyon" type="text" inputmode="decimal" value="35" />
-                </label>
-            </div>
-            <p class="kucuk">Getiri oranı tahmindir; mevduat, fon ya da başka bir aracın
-            geçmiş ortalamasını yazabilirsiniz. Gelecekteki getiri garanti değildir.</p>
-        </div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Başlangıç birikimi (TL)
+<input id="baslangic" type="text" inputmode="decimal" value="0" />
+</label>
+<label>Her ay eklenecek (TL)
+<input id="aylik" type="text" inputmode="decimal" value="5000" />
+</label>
+<label>Yıllık getiri (%)
+<input data-tur="oran" id="getiri" type="text" inputmode="decimal" value="40" />
+</label>
+<label>Süre (yıl)
+<input id="yil" type="text" inputmode="decimal" value="5" />
+</label>
+<label>Yıllık enflasyon (%)
+<input data-tur="oran" id="enflasyon" type="text" inputmode="decimal" value="35" />
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Getiri oranı tahmindir; mevduat, fon ya da başka bir aracın
+geçmiş ortalamasını yazabilirsiniz. Gelecekteki getiri garanti değildir.</p>
+</div>
+</div>
+<div class="cikti">
 
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
 
-    <details class="kutu katlanir">
-        <summary><span>Yıl yıl birikim</span><span class="ipuc">nominal ve reel</span></summary>
-        <div class="katlanir-ic"><div id="tablo" class="tablo-sar"></div></div>
-    </details>
+<details class="kutu katlanir">
+<summary><span>Yıl yıl birikim</span><span class="ipuc">nominal ve reel</span></summary>
+<div class="katlanir-ic"><div id="tablo" class="tablo-sar"></div></div>
+</details>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Bileşik getiri nedir?</h2>
-        <p>Kazandığınız getiriyi çekmeyip yeniden değerlendirdiğinizde, sonraki dönemde
-        <b>getiri de getiri kazanır</b>. Kısa vadede etkisi küçüktür; süre uzadıkça hızlanır.
-        Birikimde en güçlü etken genellikle yüksek getiri değil, <b>uzun süredir</b>.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Her ay bir miktar ayırırsanız yıllar sonra ne olur? Bileşik getiriyle
+büyüyen tutarı ve — asıl önemlisi — <b>enflasyon düşülünce elinizde gerçekte ne kaldığını</b>
+hesaplar.</p>
 
-        <h2>Neden reel karşılığı da gösteriyoruz?</h2>
-        <p>Nominal rakam yanıltıcıdır. 5 yıl boyunca ayda 5.000 ₺ ayırıp %40 getiri elde ederseniz
-        hesabınızda büyük bir rakam görürsünüz — ama aynı dönemde fiyatlar da arttıysa, o parayla
-        alabilecekleriniz sandığınız kadar artmamış olabilir. Reel sonuç, <b>bugünün parasıyla</b>
-        ne kadar biriktirdiğinizi söyler.</p>
-        <p>Reel tutarı, yatırdığınız toplamla doğrudan kıyaslamayın: yıllar içinde
-        yatırdığınız liralar da bugünkü lira değildir. Araç onları da bugünün parasına
-        çevirir; <b>reel kazanç</b> bu iki tutarın farkıdır. Getiriniz enflasyondan yüksekse
-        reel kazanç artı, düşükse eksi çıkar.</p>
+<div class="kaynak-serit">
+<span class="etiket-rozet">Bileşik getiri</span>
+<span class="etiket-rozet">Nominal <b>ve</b> reel sonuç</span>
+<span class="etiket-rozet">Yıl yıl tablo</span>
+</div>
 
-        <h2>Ne kadar süre, ne kadar tutar?</h2>
-        <p>İki değişkeni deneyerek görmek en öğreticisidir: süreyi iki katına çıkarın, sonra
-        aylık tutarı iki katına çıkarın. Uzun vadede sürenin etkisinin daha güçlü olduğunu
-        göreceksiniz.</p>
+<section class="anlatim">
+<h2>Bileşik getiri nedir?</h2>
+<p>Kazandığınız getiriyi çekmeyip yeniden değerlendirdiğinizde, sonraki dönemde
+<b>getiri de getiri kazanır</b>. Kısa vadede etkisi küçüktür; süre uzadıkça hızlanır.
+Birikimde en güçlü etken genellikle yüksek getiri değil, <b>uzun süredir</b>.</p>
 
-        <h2>Bu bir yatırım tavsiyesi mi?</h2>
-        <p>Hayır. Araç yalnızca girdiğiniz varsayımların matematiksel sonucunu gösterir.
-        Getiri oranını siz belirlersiniz ve gerçekleşecek getiri farklı olabilir.</p>
-    </section>
+<h2>Neden reel karşılığı da gösteriyoruz?</h2>
+<p>Nominal rakam yanıltıcıdır. 5 yıl boyunca ayda 5.000 ₺ ayırıp %40 getiri elde ederseniz
+hesabınızda büyük bir rakam görürsünüz — ama aynı dönemde fiyatlar da arttıysa, o parayla
+alabilecekleriniz sandığınız kadar artmamış olabilir. Reel sonuç, <b>bugünün parasıyla</b>
+ne kadar biriktirdiğinizi söyler.</p>
+<p>Reel tutarı, yatırdığınız toplamla doğrudan kıyaslamayın: yıllar içinde
+yatırdığınız liralar da bugünkü lira değildir. Araç onları da bugünün parasına
+çevirir; <b>reel kazanç</b> bu iki tutarın farkıdır. Getiriniz enflasyondan yüksekse
+reel kazanç artı, düşükse eksi çıkar.</p>
+
+<h2>Ne kadar süre, ne kadar tutar?</h2>
+<p>İki değişkeni deneyerek görmek en öğreticisidir: süreyi iki katına çıkarın, sonra
+aylık tutarı iki katına çıkarın. Uzun vadede sürenin etkisinin daha güçlü olduğunu
+göreceksiniz.</p>
+
+<h2>Bu bir yatırım tavsiyesi mi?</h2>
+<p>Hayır. Araç yalnızca girdiğiniz varsayımların matematiksel sonucunu gösterir.
+Getiri oranını siz belirlersiniz ve gerçekleşecek getiri farklı olabilir.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("birikim-hesaplama.html");
 gizlilikBaglantisi();
@@ -154,6 +170,7 @@ function hesapla() {
     if (aylik <= 0 && bas <= 0) {
         sonucBekliyor("Başlangıç tutarını ya da aylık birikimi girin."); return;
     }
+    if (yil > 100) { sonucBekliyor("Süre en çok 100 yıl olabilir."); return; }
 
     const b = birikimPlani(bas, aylik, getiri, yil, enf);
     /* Hukum, uc hâlli: getiri enflasyondan yuksek, dusuk ya da esit.
@@ -161,8 +178,8 @@ function hesapla() {
     const reelKotu = b.reelKazanc < -0.005, reelIyi = b.reelKazanc > 0.005;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(b.sonBakiye)}</div>
-        <div class="dev-etiket">${yil} yıl sonunda biriken tutar</div>
+        <div class="cevap"><div class="dev-deger">${para(b.sonBakiye)}</div>
+        <div class="dev-etiket">${yil} yıl sonunda biriken tutar</div></div>
         ${satir("Kendi cebinizden yatırdığınız", para(b.toplamYatirilan))}
         ${satir("Getiri kazancı", "+" + para(b.toplamKazanc))}
         ${satir("Toplam", para(b.sonBakiye), "buyuk")}

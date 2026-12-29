@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Neler Değişti — Hesap Araçları</title>
@@ -54,44 +54,47 @@
 <link rel="manifest" href="manifest.json" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Hesap Araçları" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
 <body>
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Neler değişti</h1>
+<main id="icerik" tabindex="-1">
+<h1>Neler değişti</h1>
 
-    <p class="ipucu">Bu araçlarda yapılan değişiklikler burada yazar. Bir hesap
-    yanlış çıkıyorduysa ve düzelttiysek, bunu da açıkça yazıyoruz — çünkü o
-    hesaba bakarak karar vermiş olabilirsiniz.</p>
+<p class="ipucu">Bu araçlarda yapılan değişiklikler burada yazar. Bir hesap
+yanlış çıkıyorduysa ve düzelttiysek, bunu da açıkça yazıyoruz — çünkü o
+hesaba bakarak karar vermiş olabilirsiniz.</p>
 
-    <div id="liste"></div>
+<div id="liste"></div>
 
-    <section class="kutu">
-        <h2 class="kutu-baslik">Verileriniz ve izinler</h2>
-        <p>Girdiğiniz sayılar <b>yalnızca sizin tarayıcınızda</b> kalır. Bize
-        ya da bir sunucuya gönderilmez. Tarayıcınızda tuttuğumuz iki şey var:</p>
-        <ul>
-            <li><b>hesapAraclariAyar</b> — tema seçiminiz ve bu sayfadaki
-                bildirimi görüp görmediğiniz.</li>
-            <li><b>hesapGecmis</b> — son yaptığınız hesaplar, tekrar açtığınızda
-                kaldığınız yerden devam edebilesiniz diye.</li>
-        </ul>
-        <p>İkisini de tarayıcınızın site verilerini temizleyerek silebilirsiniz.
-        Hesabınızı silmek gibi bir işlem yok, çünkü <b>hesabınız yok</b>: kayıt
-        istemiyoruz, e-posta istemiyoruz, giriş yok.</p>
-        <p>Sayfa açılırken dışarıya giden tek şey <b>reklamlar</b>:
-        <code>googlesyndication.com</code>, <code>doubleclick.net</code>,
-        <code>adtrafficquality.google</code>. Bunları Google yükler ve kendi
-        çerezlerini kullanabilir; biz çerez koymuyoruz. Ziyaret sayacı,
-        analitik ya da izleme betiği kullanmıyoruz.</p>
-        <p class="kucuk">Ayrıntılı metin: <a href="gizlilik.html">Gizlilik
-        Politikası</a>.</p>
-    </section>
+<section class="kutu">
+<h2 class="kutu-baslik">Verileriniz ve izinler</h2>
+<p>Girdiğiniz sayılar <b>yalnızca sizin tarayıcınızda</b> kalır. Bize
+ya da bir sunucuya gönderilmez. Tarayıcınızda tuttuğumuz iki şey var:</p>
+<ul>
+<li><b>hesapAraclariAyar</b> — tema seçiminiz ve bu sayfadaki
+bildirimi görüp görmediğiniz.</li>
+<li><b>hesapGecmis</b> — son yaptığınız hesaplar, tekrar açtığınızda
+kaldığınız yerden devam edebilesiniz diye.</li>
+</ul>
+<p>İkisini de tarayıcınızın site verilerini temizleyerek silebilirsiniz.
+Hesabınızı silmek gibi bir işlem yok, çünkü <b>hesabınız yok</b>: kayıt
+istemiyoruz, e-posta istemiyoruz, giriş yok.</p>
+<p>Sayfa açılırken dışarıya giden tek şey <b>reklamlar</b>:
+<code>googlesyndication.com</code>, <code>doubleclick.net</code>,
+<code>adtrafficquality.google</code>. Bunları Google yükler ve kendi
+çerezlerini kullanabilir; biz çerez koymuyoruz. Ziyaret sayacı,
+analitik ya da izleme betiği kullanmıyoruz.</p>
+<p class="kucuk">Ayrıntılı metin: <a href="gizlilik.html">Gizlilik
+Politikası</a>.</p>
+</section>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("neler-degisti.html");
 

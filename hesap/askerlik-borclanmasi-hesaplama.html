@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Askerlik Borçlanması Hesaplama 2026 — Ne Kadar Ödenir?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/askerlik-borclanmasi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,77 +64,93 @@
 <meta property="og:image:alt" content="Askerlik Borçlanması Hesaplama 2026 — Ne Kadar Ödenir?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/askerlik-borclanmasi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Askerlik Borçlanması Hesaplama</h1>
-    <p class="ozet">Askerlikte geçen süreyi prim günü saydırmak, seçtiğiniz günlük kazancın <b>%32'si</b> kadar tutar. Ne seçtiğiniz tutarı <b>dokuz kata kadar</b> değiştirir.</p>
+<main id="icerik" tabindex="-1">
+<h1>Askerlik Borçlanması Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">5510 <b>md.41</b></span><span class="etiket-rozet">Oran <b>%32</b></span><span class="etiket-rozet">Taban <b>1.101 ₺/gün</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Borçlanılacak gün sayısı
-                    <input id="gun" type="text" inputmode="numeric" min="1" max="1095" value="360" />
-                </label>
-                <label>Seçtiğiniz günlük kazanç (TL)
-                    <input id="kazanc" type="text" inputmode="decimal" value="1101" />
-                </label>
-            </div>
-            <p class="kucuk">Günlük kazancı <b>siz seçersiniz</b>: prime esas kazancın günlük
-            <b>alt sınırı (1.101,00 ₺)</b> ile <b>üst sınırı (9.909,00 ₺)</b> arasında.
-            Yüksek seçmek borçlanma bedelini artırır ama <b>emekli aylığınızın hesabına giren
-            kazancı</b> da yükseltir. Bu bir tercih; araç ikisinin de tutarını gösterir.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Borçlanılacak gün sayısı
+<input id="gun" type="text" inputmode="numeric" min="1" max="1095" value="360" />
+</label>
+<label>Seçtiğiniz günlük kazanç (TL)
+<input id="kazanc" type="text" inputmode="decimal" value="1101" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">Günlük kazancı <b>siz seçersiniz</b>: prime esas kazancın günlük
+<b>alt sınırı (1.101,00 ₺)</b> ile <b>üst sınırı (9.909,00 ₺)</b> arasında.
+Yüksek seçmek borçlanma bedelini artırır ama <b>emekli aylığınızın hesabına giren
+kazancı</b> da yükseltir. Bu bir tercih; araç ikisinin de tutarını gösterir.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Borçlanma tutarı nasıl bulunur?</h2>
-        <p>5510 sayılı Kanun md.41'e göre tutar, <b>sizin seçeceğiniz bir günlük kazancın
-        %32'si</b> ile bulunur ve borçlanmak istediğiniz gün sayısıyla çarpılır. Seçilecek
-        kazanç, prime esas kazancın <b>günlük alt ve üst sınırları arasında</b> olmak
-        zorundadır; dışına çıkılamaz.</p>
-        <p>2026 için: en düşük <b>1.101,00 ₺/gün</b> (günlük 352,32 ₺ borçlanma bedeli),
-        en yüksek <b>9.909,00 ₺/gün</b> (günlük 3.170,88 ₺). 360 günlük bir askerlik için
-        bu, <b>126.835,20 ₺</b> ile <b>1.141.516,80 ₺</b> arasında bir fark demektir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Askerlikte geçen süreyi prim günü saydırmak, seçtiğiniz günlük kazancın <b>%32'si</b> kadar tutar. Ne seçtiğiniz tutarı <b>dokuz kata kadar</b> değiştirir.</p>
 
-        <h2>2026'da değişen iki şey</h2>
-        <p>Bu hesabı yapan birçok yer bugün <b>yanlış sayı veriyor</b>, iki ayrı sebeple:</p>
-        <ul>
-            <li><b>Eski asgari ücret:</b> “2026” başlığıyla 2025'in günlük tutarını
-            (866,84 ₺) kullanıyorlar. 2026'da günlük taban <b>1.101,00 ₺</b>.</li>
-            <li><b>Eski tavan:</b> Üst sınırı hâlâ asgari ücretin <b>7,5 katı</b> sanıyorlar.
-            1 Ocak 2026'dan itibaren prime esas kazanç üst sınırı alt sınırın
-            <b>9 katı</b>dır. Bu, en yüksek borçlanma tutarını doğrudan değiştirir.</li>
-        </ul>
+<div class="kaynak-serit"><span class="etiket-rozet">5510 <b>md.41</b></span><span class="etiket-rozet">Oran <b>%32</b></span><span class="etiket-rozet">Taban <b>1.101 ₺/gün</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Yüksek seçmek mantıklı mı?</h2>
-        <p>Borçlanma yalnızca <b>gün</b> kazandırmaz; ödediğiniz kazanç, emekli aylığı
-        hesabına giren <b>prime esas kazancınıza</b> da yazılır. Yani düşük seçmek bugün
-        ucuz, yüksek seçmek ileride daha yüksek aylık demektir. Hangisinin sizin için
-        doğru olduğu, kalan çalışma sürenize ve mevcut kazancınıza bağlıdır —
-        <b>bu araç o kararı vermez</b>, iki ucun bedelini gösterir.</p>
+<section class="anlatim">
+<h2>Borçlanma tutarı nasıl bulunur?</h2>
+<p>5510 sayılı Kanun md.41'e göre tutar, <b>sizin seçeceğiniz bir günlük kazancın
+%32'si</b> ile bulunur ve borçlanmak istediğiniz gün sayısıyla çarpılır. Seçilecek
+kazanç, prime esas kazancın <b>günlük alt ve üst sınırları arasında</b> olmak
+zorundadır; dışına çıkılamaz.</p>
+<p>2026 için: en düşük <b>1.101,00 ₺/gün</b> (günlük 352,32 ₺ borçlanma bedeli),
+en yüksek <b>9.909,00 ₺/gün</b> (günlük 3.170,88 ₺). 360 günlük bir askerlik için
+bu, <b>126.835,20 ₺</b> ile <b>1.141.516,80 ₺</b> arasında bir fark demektir.</p>
 
-        <h2>Ödeme ve geçerlilik</h2>
-        <p>Borç tebliğ edildikten sonra <b>bir ay içinde</b> ödenmelidir; ödenmezse
-        borçlanma <b>geçersiz</b> olur ve gün sayılmaz. Kısmi ödeme yapılırsa yalnızca
-        ödenen güne karşılık gelen süre sayılır.</p>
+<h2>2026'da değişen iki şey</h2>
+<p>Bu hesabı yapan birçok yer bugün <b>yanlış sayı veriyor</b>, iki ayrı sebeple:</p>
+<ul>
+<li><b>Eski asgari ücret:</b> “2026” başlığıyla 2025'in günlük tutarını
+(866,84 ₺) kullanıyorlar. 2026'da günlük taban <b>1.101,00 ₺</b>.</li>
+<li><b>Eski tavan:</b> Üst sınırı hâlâ asgari ücretin <b>7,5 katı</b> sanıyorlar.
+1 Ocak 2026'dan itibaren prime esas kazanç üst sınırı alt sınırın
+<b>9 katı</b>dır. Bu, en yüksek borçlanma tutarını doğrudan değiştirir.</li>
+</ul>
 
-        <h2>Bu araç neyi kapsamıyor</h2>
-        <p><b>Emeklilik tarihinizin ne kadar öne geleceğini hesaplamaz.</b> O hesap
-        sigorta başlangıcınıza, prim gün sayınıza ve tabi olduğunuz geçiş hükümlerine
-        bağlıdır; onlarca dalı vardır ve yanlış bir sonuç işten ayrılma kararınızı
-        etkiler. Doğum ve yurt dışı borçlanmalarının şartları da ayrıdır, burada yoktur.</p>
-    </section>
+<h2>Yüksek seçmek mantıklı mı?</h2>
+<p>Borçlanma yalnızca <b>gün</b> kazandırmaz; ödediğiniz kazanç, emekli aylığı
+hesabına giren <b>prime esas kazancınıza</b> da yazılır. Yani düşük seçmek bugün
+ucuz, yüksek seçmek ileride daha yüksek aylık demektir. Hangisinin sizin için
+doğru olduğu, kalan çalışma sürenize ve mevcut kazancınıza bağlıdır —
+<b>bu araç o kararı vermez</b>, iki ucun bedelini gösterir.</p>
+
+<h2>Ödeme ve geçerlilik</h2>
+<p>Borç tebliğ edildikten sonra <b>bir ay içinde</b> ödenmelidir; ödenmezse
+borçlanma <b>geçersiz</b> olur ve gün sayılmaz. Kısmi ödeme yapılırsa yalnızca
+ödenen güne karşılık gelen süre sayılır.</p>
+
+<h2>Bu araç neyi kapsamıyor</h2>
+<p><b>Emeklilik tarihinizin ne kadar öne geleceğini hesaplamaz.</b> O hesap
+sigorta başlangıcınıza, prim gün sayınıza ve tabi olduğunuz geçiş hükümlerine
+bağlıdır; onlarca dalı vardır ve yanlış bir sonuç işten ayrılma kararınızı
+etkiler. Doğum ve yurt dışı borçlanmalarının şartları da ayrıdır, burada yoktur.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("askerlik-borclanmasi-hesaplama.html");
 gizlilikBaglantisi();
@@ -154,8 +170,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.toplam)}</div>
-        <div class="dev-etiket">${sayi(s.gunSayisi, 0)} gün için ödenecek tutar</div>
+        <div class="cevap"><div class="dev-deger">${para(s.toplam)}</div>
+        <div class="dev-etiket">${sayi(s.gunSayisi, 0)} gün için ödenecek tutar</div></div>
         ${satir("Günlük borçlanma bedeli", para(s.gunlukBedel), "buyuk")}
         ${satir("Seçilen günlük kazanç", para(s.secilenKazanc))}
         ${satir("Kazanılan prim günü", sayi(s.kazanilanGun, 0) + " gün")}

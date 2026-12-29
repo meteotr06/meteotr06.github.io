@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Ev Kiralamak mı Satın Almak mı? — Dürüst Karşılaştırma</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kiralamak-mi-satin-almak-mi.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,109 +64,125 @@
 <meta property="og:image:alt" content="Ev Kiralamak mı Satın Almak mı? — Dürüst Karşılaştırma" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kiralamak-mi-satin-almak-mi.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Kiralamak mı, Satın Almak mı?</h1>
-    <p class="ozet">Çoğu karşılaştırma sadece <b>taksit ile kirayı</b> yan yana koyar — bu yanıltıcıdır. Burada peşinatın <b>fırsat maliyeti</b>, ev sahibinin ek giderleri ve dönem sonu ev değeri de hesaba katılır.</p>
+<main id="icerik" tabindex="-1">
+<h1>Kiralamak mı, Satın Almak mı?</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Fırsat maliyeti dahil</span><span class="etiket-rozet">Başabaş noktası</span><span class="etiket-rozet">Duyarlılık tablosu</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Ev fiyatı (TL)
-                    <input id="fiyat" type="text" inputmode="decimal" value="4000000" />
-                </label>
-                <label>Peşinat (TL)
-                    <input id="pesinat" type="text" inputmode="decimal" value="1200000" />
-                </label>
-                <label>Kredi aylık faizi (%)
-                    <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="2.5" />
-                </label>
-                <label>Kredi vadesi (ay)
-                    <input id="vade" type="text" inputmode="decimal" value="120" />
-                </label>
-                <label>Aynı evin aylık kirası (TL)
-                    <input id="kira" type="text" inputmode="decimal" value="25000" />
-                </label>
-                <label>Yıllık kira artışı (%)
-                    <input data-tur="oran" id="kiraArtis" type="text" inputmode="decimal" value="35" />
-                </label>
-                <label>Yıllık ev değer artışı (%)
-                    <input data-tur="oran" id="evArtis" type="text" inputmode="decimal" value="30" />
-                </label>
-                <label>Paranın yatırım getirisi (%/yıl)
-                    <input id="yatirim" type="text" inputmode="decimal" value="37" />
-                </label>
-                <label>Aylık aidat (TL)
-                    <input id="aidat" type="text" inputmode="decimal" value="1500" />
-                </label>
-                <label>Emlak vergisi (binde)
-                    <input id="emlak" type="text" inputmode="decimal" value="2" />
-                </label>
-                <label>Yıllık bakım-onarım (% ev değeri)
-                    <input id="bakim" type="text" inputmode="decimal" value="1" />
-                </label>
-                <label>Karşılaştırma süresi (yıl)
-                    <input id="yil" type="text" inputmode="decimal" min="1" max="30" value="10" />
-                </label>
-            </div>
-            <p class="kucuk">"Paranın yatırım getirisi", peşinatı eve yatırmasaydınız o parayla
-            elde edeceğiniz yıllık getiridir (mevduat, fon, altın…). <b>Sonuç bu iki orana çok duyarlıdır</b> —
-            alttaki tabloda ev artışını değiştirince kazananın nasıl değiştiğini görebilirsiniz.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Ev fiyatı (TL)
+<input id="fiyat" type="text" inputmode="decimal" value="4000000" />
+</label>
+<label>Peşinat (TL)
+<input id="pesinat" type="text" inputmode="decimal" value="1200000" />
+</label>
+<label>Kredi aylık faizi (%)
+<input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="2.5" />
+</label>
+<label>Kredi vadesi (ay)
+<input id="vade" type="text" inputmode="decimal" value="120" />
+</label>
+<label>Aynı evin aylık kirası (TL)
+<input id="kira" type="text" inputmode="decimal" value="25000" />
+</label>
+<label>Yıllık kira artışı (%)
+<input data-tur="oran" id="kiraArtis" type="text" inputmode="decimal" value="35" />
+</label>
+<label>Yıllık ev değer artışı (%)
+<input data-tur="oran" id="evArtis" type="text" inputmode="decimal" value="30" />
+</label>
+<label>Paranın yatırım getirisi (%/yıl)
+<input id="yatirim" type="text" inputmode="decimal" value="37" />
+</label>
+<label>Aylık aidat (TL)
+<input id="aidat" type="text" inputmode="decimal" value="1500" />
+</label>
+<label>Emlak vergisi (binde)
+<input id="emlak" type="text" inputmode="decimal" value="2" />
+</label>
+<label>Yıllık bakım-onarım (% ev değeri)
+<input id="bakim" type="text" inputmode="decimal" value="1" />
+</label>
+<label>Karşılaştırma süresi (yıl)
+<input id="yil" type="text" inputmode="decimal" min="1" max="30" value="10" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">"Paranın yatırım getirisi", peşinatı eve yatırmasaydınız o parayla
+elde edeceğiniz yıllık getiridir (mevduat, fon, altın…). <b>Sonuç bu iki orana çok duyarlıdır</b> —
+alttaki tabloda ev artışını değiştirince kazananın nasıl değiştiğini görebilirsiniz.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Neden "taksit vs kira" karşılaştırması yanlış?</h2>
-        <p>En sık duyulan cümle: <i>"Kira veriyorsun, o parayla taksit ödersin, ev senin olur."</i>
-        Kulağa mantıklı gelir ama üç şeyi atlar:</p>
-        <ul>
-            <li><b>Peşinatın fırsat maliyeti.</b> O parayı eve yatırmasaydınız faiz, fon ya da
-            altında kazanç getirecekti. Bu kayıp da satın almanın maliyetidir.</li>
-            <li><b>Ev sahibinin görünmeyen giderleri.</b> Aidat, emlak vergisi, DASK, bakım-onarım.
-            Kiracı bunları ödemez.</li>
-            <li><b>Kredi faizi.</b> 10 yıllık kredide ödediğiniz faiz, çoğu zaman evin
-            fiyatından fazladır.</li>
-        </ul>
-        <p>Buna karşılık kiracının da bir dezavantajı var: <b>dönem sonunda elinde ev yok.</b>
-        Dürüst karşılaştırma, iki tarafın da <b>net varlığına</b> bakmaktır. Bu araç onu yapar.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Çoğu karşılaştırma sadece <b>taksit ile kirayı</b> yan yana koyar — bu yanıltıcıdır. Burada peşinatın <b>fırsat maliyeti</b>, ev sahibinin ek giderleri ve dönem sonu ev değeri de hesaba katılır.</p>
 
-        <h2>Cevap tek bir varsayıma bağlı</h2>
-        <p>Hesap yapıldığında ortaya şu çıkıyor: sonucu belirleyen asıl şey <b>evin yıllık değer
-        artışı</b>. Belirli bir eşiğin üstünde satın almak, altında kiralamak öne geçiyor.</p>
-        <p>Araç bu eşiği (<b>başabaş oranı</b>) hesaplıyor ve farklı senaryoları tabloda gösteriyor.
-        Kendi kararınızı verirken sorması gereken soru şu: <b>"Bu evin o oranda değerleneceğine
-        gerçekten inanıyor muyum?"</b></p>
+<div class="kaynak-serit"><span class="etiket-rozet">Fırsat maliyeti dahil</span><span class="etiket-rozet">Başabaş noktası</span><span class="etiket-rozet">Duyarlılık tablosu</span></div>
 
-        <h2>Hesaba katılmayanlar</h2>
-        <p>Dürüst olmak gerekirse bazı şeyler bu hesaba girmiyor:</p>
-        <ul>
-            <li><b>Tapu harcı ve alım masrafları</b> (%4 + ekstralar) — satın almanın aleyhine</li>
-            <li><b>Kira geliri vergisi</b> — evi kiraya verecekseniz</li>
-            <li><b>Taşınma zorunluluğu</b> — kiracı her an çıkarılabilir; bunun parasal olmayan bir bedeli var</li>
-            <li><b>Enflasyon</b> — hem kirayı hem ev değerini birlikte etkiler</li>
-            <li><b>Satış anındaki değer artışı kazancı vergisi</b> (5 yıldan önce satarsanız)</li>
-        </ul>
-        <p>Alım masraflarını hesaba katmak isterseniz ev fiyatına ekleyin. Tapu harcı için
-        <a href="tapu-harci-hesaplama.html">Tapu Harcı</a> aracını kullanabilirsiniz.</p>
+<section class="anlatim">
+<h2>Neden "taksit vs kira" karşılaştırması yanlış?</h2>
+<p>En sık duyulan cümle: <i>"Kira veriyorsun, o parayla taksit ödersin, ev senin olur."</i>
+Kulağa mantıklı gelir ama üç şeyi atlar:</p>
+<ul>
+<li><b>Peşinatın fırsat maliyeti.</b> O parayı eve yatırmasaydınız faiz, fon ya da
+altında kazanç getirecekti. Bu kayıp da satın almanın maliyetidir.</li>
+<li><b>Ev sahibinin görünmeyen giderleri.</b> Aidat, emlak vergisi, DASK, bakım-onarım.
+Kiracı bunları ödemez.</li>
+<li><b>Kredi faizi.</b> 10 yıllık kredide ödediğiniz faiz, çoğu zaman evin
+fiyatından fazladır.</li>
+</ul>
+<p>Buna karşılık kiracının da bir dezavantajı var: <b>dönem sonunda elinde ev yok.</b>
+Dürüst karşılaştırma, iki tarafın da <b>net varlığına</b> bakmaktır. Bu araç onu yapar.</p>
 
-        <h2>Kiracının "farkı yatırması" ne demek?</h2>
-        <p>Kritik varsayım bu. Taksit + giderler kiradan fazlaysa, kiracının her ay elinde
-        <b>fazladan para kalır</b>. Hesap, bu farkın <b>yatırıldığını</b> varsayar.</p>
-        <p>Gerçekte çoğu kiracı bu farkı yatırmaz, harcar. O zaman karşılaştırma satın almanın
-        lehine döner. Yani ev almanın gizli faydası <b>zorunlu tasarruf</b> olmasıdır — her ay
-        ödemek zorunda olduğunuz için birikirsiniz.</p>
-    </section>
+<h2>Cevap tek bir varsayıma bağlı</h2>
+<p>Hesap yapıldığında ortaya şu çıkıyor: sonucu belirleyen asıl şey <b>evin yıllık değer
+artışı</b>. Belirli bir eşiğin üstünde satın almak, altında kiralamak öne geçiyor.</p>
+<p>Araç bu eşiği (<b>başabaş oranı</b>) hesaplıyor ve farklı senaryoları tabloda gösteriyor.
+Kendi kararınızı verirken sorması gereken soru şu: <b>"Bu evin o oranda değerleneceğine
+gerçekten inanıyor muyum?"</b></p>
+
+<h2>Hesaba katılmayanlar</h2>
+<p>Dürüst olmak gerekirse bazı şeyler bu hesaba girmiyor:</p>
+<ul>
+<li><b>Tapu harcı ve alım masrafları</b> (%4 + ekstralar) — satın almanın aleyhine</li>
+<li><b>Kira geliri vergisi</b> — evi kiraya verecekseniz</li>
+<li><b>Taşınma zorunluluğu</b> — kiracı her an çıkarılabilir; bunun parasal olmayan bir bedeli var</li>
+<li><b>Enflasyon</b> — hem kirayı hem ev değerini birlikte etkiler</li>
+<li><b>Satış anındaki değer artışı kazancı vergisi</b> (5 yıldan önce satarsanız)</li>
+</ul>
+<p>Alım masraflarını hesaba katmak isterseniz ev fiyatına ekleyin. Tapu harcı için
+<a href="tapu-harci-hesaplama.html">Tapu Harcı</a> aracını kullanabilirsiniz.</p>
+
+<h2>Kiracının "farkı yatırması" ne demek?</h2>
+<p>Kritik varsayım bu. Taksit + giderler kiradan fazlaysa, kiracının her ay elinde
+<b>fazladan para kalır</b>. Hesap, bu farkın <b>yatırıldığını</b> varsayar.</p>
+<p>Gerçekte çoğu kiracı bu farkı yatırmaz, harcar. O zaman karşılaştırma satın almanın
+lehine döner. Yani ev almanın gizli faydası <b>zorunlu tasarruf</b> olmasıdır — her ay
+ödemek zorunda olduğunuz için birikirsiniz.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kiralamak-mi-satin-almak-mi.html");
 gizlilikBaglantisi();
@@ -201,13 +217,14 @@ function hesapla() {
     if (!g.fiyat || g.fiyat <= 0 || !g.kira) {
         sonucBekliyor("Ev fiyatını ve aynı evin kirasını girin."); return;
     }
+    if (g.yil > 100) { sonucBekliyor("Süre en çok 100 yıl olabilir."); return; }
     const r = kiralaAlKarsilastir(g);
     const bas = basabasOran();
     const alanKazandi = r.kazanan === "satin-al";
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger ${alanKazandi ? "yukari" : "asagi"}">${alanKazandi ? "Satın almak" : "Kiralamak"}</div>
-        <div class="dev-etiket">${r.yil} yıl sonunda ${para(Math.abs(r.fark))} daha avantajlı</div>
+        <div class="cevap"><div class="dev-deger ${alanKazandi ? "yukari" : "asagi"}">${alanKazandi ? "Satın almak" : "Kiralamak"}</div>
+        <div class="dev-etiket">${r.yil} yıl sonunda ${para(Math.abs(r.fark))} daha avantajlı</div></div>
         ${satir("Satın alanın net varlığı", para(r.alanServet), "buyuk")}
         ${satir("Kiracının net varlığı", para(r.kiraciServet), "buyuk")}
         ${satir("Aradaki fark", para(Math.abs(r.fark)))}
@@ -234,7 +251,7 @@ function hesapla() {
             : bas === 0
             ? `<p>Bu şartlarda <b>her durumda satın almak</b> öne geçiyor.</p>`
             : `${satir("Başabaş ev değer artışı", yuzdeOn(bas, 1), "buyuk")}
-               <p class="kucuk">Ev yılda <b>%${sayi(bas, 1)}'den fazla</b> değer kazanırsa satın almak,
+               <p class="kucuk">Ev yılda <b>%${sayi(bas, 1)} oranından fazla</b> değer kazanırsa satın almak,
                <b>daha az</b> kazanırsa kiralamak kârlı. Siz %${sayi(g.evArtis, 1)} girdiniz.</p>`}
         <div class="tablo-sar"><table><thead><tr>
             <th>Ev artışı</th><th>Satın alan</th><th>Kiracı</th><th>Kazanan</th></tr></thead><tbody>

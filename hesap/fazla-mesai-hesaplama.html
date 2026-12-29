@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Fazla Mesai Ücreti Hesaplama — Saat Ücreti ve 1,5 Kat</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/fazla-mesai-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,70 +64,86 @@
 <meta property="og:image:alt" content="Fazla Mesai Ücreti Hesaplama — Saat Ücreti ve 1,5 Kat" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/fazla-mesai-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Fazla Mesai Hesaplama</h1>
-    <p class="ozet">Aylık brüt ücretinizi ve fazla çalıştığınız saatleri girin; <b>saat ücretinizi</b> ve kesintiler düşülmüş net fazla mesai alacağınızı hesaplayalım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Fazla Mesai Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Saat ücreti = brüt ÷ <b>225</b></span><span class="etiket-rozet">Fazla çalışma <b>1,5 kat</b></span><span class="etiket-rozet">Fazla süreli <b>1,25 kat</b></span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Aylık brüt ücret (TL)
-                    <input id="brut" type="text" inputmode="decimal" value="60000" />
-                </label>
-                <label>Fazla çalışma (saat)
-                    <input id="fazlaCalisma" type="text" inputmode="decimal" value="10" />
-                </label>
-                <label>Fazla sürelerle çalışma (saat)
-                    <input id="fazlaSure" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label>Tatil / bayram çalışması (saat)
-                    <input id="tatil" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label>Gelir vergisi diliminiz
-                    <select id="dilim">
-                        <option value="15" selected>%15</option><option value="20">%20</option>
-                        <option value="27">%27</option><option value="35">%35</option><option value="40">%40</option>
-                    </select>
-                </label>
-            </div>
-            <p class="kucuk"><b>Fazla çalışma</b>: haftalık 45 saati aşan kısım (1,5 kat). <b>Fazla sürelerle çalışma</b>: sözleşmeniz 45 saatten azsa aradaki fark (1,25 kat).</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Aylık brüt ücret (TL)
+<input id="brut" type="text" inputmode="decimal" value="60000" />
+</label>
+<label>Fazla çalışma (saat)
+<input id="fazlaCalisma" type="text" inputmode="decimal" value="10" />
+</label>
+<label>Fazla sürelerle çalışma (saat)
+<input id="fazlaSure" type="text" inputmode="decimal" value="0" />
+</label>
+<label>Tatil / bayram çalışması (saat)
+<input id="tatil" type="text" inputmode="decimal" value="0" />
+</label>
+<label>Gelir vergisi diliminiz
+<select id="dilim">
+<option value="15" selected>%15</option><option value="20">%20</option>
+<option value="27">%27</option><option value="35">%35</option><option value="40">%40</option>
+</select>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk"><b>Fazla çalışma</b>: haftalık 45 saati aşan kısım (1,5 kat). <b>Fazla sürelerle çalışma</b>: sözleşmeniz 45 saatten azsa aradaki fark (1,25 kat).</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Saat ücreti neden 225'e bölünür?</h2>
-        <p>Yasal haftalık çalışma süresi 45 saattir. Aylık karşılığı 30 gün × 7,5 saat = <b>225
-        saat</b> kabul edilir. Bu yüzden saat ücretiniz aylık brüt ücretin 225'e bölünmesiyle
-        bulunur. 240'a ya da çalıştığınız gerçek saate bölmek yanlış sonuç verir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Aylık brüt ücretinizi ve fazla çalıştığınız saatleri girin; <b>saat ücretinizi</b> ve kesintiler düşülmüş net fazla mesai alacağınızı hesaplayalım.</p>
 
-        <h2>Fazla çalışma ile fazla sürelerle çalışma farkı</h2>
-        <ul>
-            <li><b>Fazla çalışma</b> — haftalık 45 saati aşan çalışma. Saat ücretinin <b>1,5 katı</b> ödenir.</li>
-            <li><b>Fazla sürelerle çalışma</b> — sözleşmenizde haftalık süre 45 saatten azsa (örneğin 40),
-            40 ile 45 arasındaki kısım. Saat ücretinin <b>1,25 katı</b> ödenir.</li>
-        </ul>
+<div class="kaynak-serit"><span class="etiket-rozet">Saat ücreti = brüt ÷ <b>225</b></span><span class="etiket-rozet">Fazla çalışma <b>1,5 kat</b></span><span class="etiket-rozet">Fazla süreli <b>1,25 kat</b></span></div>
 
-        <h2>Yıllık sınır var mı?</h2>
-        <p>Fazla çalışma yılda <b>270 saati</b> aşamaz. Ayrıca fazla çalışma için işçinin yazılı
-        onayı gerekir. Onay, sözleşme yapılırken ya da ihtiyaç doğduğunda alınır; her yıl
-        yenilenmesi gerekmez. İşçi 30 gün önceden yazılı bildirerek onayını geri alabilir.</p>
+<section class="anlatim">
+<h2>Saat ücreti neden 225'e bölünür?</h2>
+<p>Yasal haftalık çalışma süresi 45 saattir. Aylık karşılığı 30 gün × 7,5 saat = <b>225
+saat</b> kabul edilir. Bu yüzden saat ücretiniz aylık brüt ücretin 225'e bölünmesiyle
+bulunur. 240'a ya da çalıştığınız gerçek saate bölmek yanlış sonuç verir.</p>
 
-        <h2>Ücret yerine izin istenebilir mi?</h2>
-        <p>Evet. İşçi isterse fazla çalıştığı her saat için <b>1 saat 30 dakika</b> serbest zaman
-        kullanabilir. Bu talebi işverene yazılı bildirmesi gerekir.</p>
-    </section>
+<h2>Fazla çalışma ile fazla sürelerle çalışma farkı</h2>
+<ul>
+<li><b>Fazla çalışma</b> — haftalık 45 saati aşan çalışma. Saat ücretinin <b>1,5 katı</b> ödenir.</li>
+<li><b>Fazla sürelerle çalışma</b> — sözleşmenizde haftalık süre 45 saatten azsa (örneğin 40),
+40 ile 45 arasındaki kısım. Saat ücretinin <b>1,25 katı</b> ödenir.</li>
+</ul>
+
+<h2>Yıllık sınır var mı?</h2>
+<p>Fazla çalışma yılda <b>270 saati</b> aşamaz. Ayrıca fazla çalışma için işçinin yazılı
+onayı gerekir. Onay, sözleşme yapılırken ya da ihtiyaç doğduğunda alınır; her yıl
+yenilenmesi gerekmez. İşçi 30 gün önceden yazılı bildirerek onayını geri alabilir.</p>
+
+<h2>Ücret yerine izin istenebilir mi?</h2>
+<p>Evet. İşçi isterse fazla çalıştığı her saat için <b>1 saat 30 dakika</b> serbest zaman
+kullanabilir. Bu talebi işverene yazılı bildirmesi gerekir.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("fazla-mesai-hesaplama.html");
 gizlilikBaglantisi();
@@ -144,8 +160,8 @@ function hesapla() {
     const toplamSaat = saatler.fazlaCalisma + saatler.fazlaSure + saatler.tatil;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(m.net)}</div>
-        <div class="dev-etiket">net fazla mesai alacağınız (${sayi(toplamSaat, 1)} saat)</div>
+        <div class="cevap"><div class="dev-deger">${para(m.net)}</div>
+        <div class="dev-etiket">net fazla mesai alacağınız (${sayi(toplamSaat, 1)} saat)</div></div>
         ${satir("Normal saat ücretiniz", para(m.saatUcreti))}
         ${m.kalemler.map(k => satir(k.ad + " · " + sayi(k.saat, 1) + " saat × " + para(k.birim), para(k.tutar))).join("")}
         ${satir("Brüt toplam", para(m.brut), "buyuk")}

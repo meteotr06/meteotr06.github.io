@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Mevduat Faizi Hesaplama 2026 — Vade Sonu Net Getiri</title>
@@ -39,16 +39,16 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM: AdSense yukleyici. Otomatik Reklam acikken Google reklamlari
-     kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
+kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/mevduat-faizi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -67,81 +67,95 @@
 <meta property="og:image:alt" content="Mevduat Faizi Hesaplama 2026 — Vade Sonu Net Getiri" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/mevduat-faizi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Mevduat Faizi Hesaplama</h1>
-    <p class="ozet">Paranızı vadeli hesaba koyduğunuzda <b>elinize net ne geçer?</b>
-    Bankaların açıkladığı faiz brüttür; stopaj düşülünce azalır.</p>
+<main id="icerik" tabindex="-1">
+<h1>Mevduat Faizi Hesaplama</h1>
 
-    <div class="kaynak-serit" id="kaynakSerit"></div>
-    <div class="arac-duzen">
-    <div class="kutu">
-        <div class="form-izgara">
-            <label>Anapara (TL)
-                <input id="anapara" type="text" inputmode="decimal" value="100000" />
-            </label>
-            <label>Yıllık brüt faiz (%)
-                <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="37" />
-            </label>
-            <label>Vade (gün)
-                <input id="vade" type="text" inputmode="decimal" value="32" />
-            </label>
-            <label>Stopaj (%)
-                <input data-tur="oran" id="stopaj" type="text" inputmode="decimal" value="17.5" />
-            </label>
-            <label class="onay">
-                <input id="bilesik" type="checkbox" />
-                <span>Vade sonunda yenile<br><span class="not">Faiz de yeniden yatırılır</span></span>
-            </label>
-            <label>Kaç kez yenilensin
-                <input id="donem" type="text" inputmode="decimal" value="12" disabled />
-            </label>
-        </div>
-    </div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Anapara (TL)
+<input id="anapara" type="text" inputmode="decimal" value="100000" />
+</label>
+<label>Yıllık brüt faiz (%)
+<input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="37" />
+</label>
+<label>Vade (gün)
+<input id="vade" type="text" inputmode="decimal" value="32" />
+</label>
+<label>Stopaj (%)
+<input data-tur="oran" id="stopaj" type="text" inputmode="decimal" value="17.5" />
+</label>
+<label class="onay">
+<input id="bilesik" type="checkbox" />
+<span>Vade sonunda yenile<br><span class="not">Faiz de yeniden yatırılır</span></span>
+</label>
+<label>Kaç kez yenilensin
+<input id="donem" type="text" inputmode="decimal" value="12" disabled />
+</label>
+</div>
+</div>
+</div>
+<div class="cikti">
 
-    <div id="ozet"></div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
-    </div>
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
 
-    <details class="kutu katlanir">
-        <summary><span>Enflasyona karşı</span><span class="ipuc">gerçekten kazandınız mı?</span></summary>
-        <div class="katlanir-ic">
-            <div class="form-izgara">
-                <label>Yıllık enflasyon (%)
-                    <input data-tur="oran" id="enflasyon" type="text" inputmode="decimal" value="34.88" />
-                </label>
-            </div>
-            <div id="reel" data-sonuc class="sonuc-kutu"></div>
-        </div>
-    </details>
+<details class="kutu katlanir">
+<summary><span>Enflasyona karşı</span><span class="ipuc">gerçekten kazandınız mı?</span></summary>
+<div class="katlanir-ic">
+<div class="form-izgara">
+<label>Yıllık enflasyon (%)
+<input data-tur="oran" id="enflasyon" type="text" inputmode="decimal" value="34.88" />
+</label>
+</div>
+<div id="reel" data-sonuc class="sonuc-kutu"></div>
+</div>
+</details>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Brüt faiz ile net faiz arasındaki fark</h2>
-        <p>Banka size <b>brüt</b> oran söyler. Vade sonunda faiz gelirinden <b>stopaj</b>
-        (gelir vergisi kesintisi) düşülür ve kalanı alırsınız. Stopaj oranı vadeye göre değişir:
-        183 güne kadar %17,5, 366 güne kadar %15, daha uzun vadede %10. Güncel oranı bankanızdan teyit edip yukarıdaki kutuya
-        yazın.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Paranızı vadeli hesaba koyduğunuzda <b>elinize net ne geçer?</b>
+Bankaların açıkladığı faiz brüttür; stopaj düşülünce azalır.</p>
 
-        <h2>Bileşik faiz ne demek?</h2>
-        <p>Vade bitince paranızı çekmeyip faiziyle birlikte yeniden yatırırsanız, bir sonraki
-        dönemde <b>faiz de faiz kazanır</b>. Buna bileşik faiz denir. Kısa vadelerde etkisi
-        küçüktür ama bir yıl boyunca 12 kez yenilenirse fark belirgin hâle gelir.</p>
+<div class="kaynak-serit" id="kaynakSerit"></div>
 
-        <h2>Asıl soru: reel getiri</h2>
-        <p>%37 faiz aldınız ama enflasyon %35'se, paranızın <b>alım gücü</b> neredeyse hiç
-        artmamıştır. Gerçek kazancı görmek için nominal getiriyi enflasyondan arındırmak gerekir.
-        Yukarıdaki "Enflasyona karşı" bölümü bunu hesaplar.</p>
-        <p>Reel getiri negatifse, hesabınızdaki rakam büyürken satın alabildiğiniz mal miktarı
-        azalıyor demektir.</p>
-    </section>
+<section class="anlatim">
+<h2>Brüt faiz ile net faiz arasındaki fark</h2>
+<p>Banka size <b>brüt</b> oran söyler. Vade sonunda faiz gelirinden <b>stopaj</b>
+(gelir vergisi kesintisi) düşülür ve kalanı alırsınız. Stopaj oranı vadeye göre değişir:
+183 güne kadar %17,5, 366 güne kadar %15, daha uzun vadede %10. Güncel oranı bankanızdan teyit edip yukarıdaki kutuya
+yazın.</p>
+
+<h2>Bileşik faiz ne demek?</h2>
+<p>Vade bitince paranızı çekmeyip faiziyle birlikte yeniden yatırırsanız, bir sonraki
+dönemde <b>faiz de faiz kazanır</b>. Buna bileşik faiz denir. Kısa vadelerde etkisi
+küçüktür ama bir yıl boyunca 12 kez yenilenirse fark belirgin hâle gelir.</p>
+
+<h2>Asıl soru: reel getiri</h2>
+<p>%37 faiz aldınız ama enflasyon %35'se, paranızın <b>alım gücü</b> neredeyse hiç
+artmamıştır. Gerçek kazancı görmek için nominal getiriyi enflasyondan arındırmak gerekir.
+Yukarıdaki "Enflasyona karşı" bölümü bunu hesaplar.</p>
+<p>Reel getiri negatifse, hesabınızdaki rakam büyürken satın alabildiğiniz mal miktarı
+azalıyor demektir.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("mevduat-faizi-hesaplama.html");
 gizlilikBaglantisi();
@@ -182,12 +196,14 @@ function hesapla() {
     }
     const donem = Math.max(1, Math.round(oku("donem")));
     if (!anapara || anapara <= 0) { sonucBekliyor("Anaparayı ve vadeyi girin. Vade en az 1 gün olmalı."); return; }
+    if (stopaj > 100) { sonucBekliyor("Stopaj oranı %100'ü geçemez."); return; }
+    if (bilesik && donem > 1200) { sonucBekliyor("En çok 1.200 dönem hesaplanır."); return; }
 
     const m = mevduatHesapla(anapara, faiz, vade, stopaj, bilesik, donem);
 
     document.getElementById("ozet").innerHTML = stopajNotu + `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(m.vadeSonu)}</div>
-        <div class="dev-etiket">${m.toplamGun} gün sonra elinize geçecek toplam</div>
+        <div class="cevap"><div class="dev-deger">${para(m.vadeSonu)}</div>
+        <div class="dev-etiket">${m.toplamGun} gün sonra elinize geçecek toplam</div></div>
         ${satir("Anapara", para(anapara))}
         ${satir("Brüt faiz", para(m.brutFaiz))}
         ${satir("Stopaj kesintisi", "−" + para(m.stopaj))}

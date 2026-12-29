@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Kredi Kartı Asgari Ödeme Hesaplama — Borç Kaç Ayda Biter?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kredi-karti-asgari-odeme-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,64 +64,80 @@
 <meta property="og:image:alt" content="Kredi Kartı Asgari Ödeme Hesaplama — Borç Kaç Ayda Biter?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kredi-karti-asgari-odeme-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Kredi Kartı Asgari Ödeme</h1>
-    <p class="ozet">Sadece asgari ödeyerek borcunuz <b>kaç ayda biter</b> ve toplam <b>ne kadar faiz</b> ödersiniz? Bir de sabit ödemeyle karşılaştıralım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Kredi Kartı Asgari Ödeme</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Ay ay simülasyon</span><span class="etiket-rozet">Sabit ödemeyle karşılaştırma</span><span class="etiket-rozet">Faizi kartınızın ekstresinden girin</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Kart borcunuz (TL)
-                    <input id="borc" type="text" inputmode="decimal" value="30000" />
-                </label>
-                <label>Aylık akdi faiz oranı (%)
-                    <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="3" />
-                </label>
-                <label>Asgari ödeme oranı (%)
-                    <input data-tur="oran" id="oran" type="text" inputmode="decimal" value="20" />
-                </label>
-                <label>Bunun yerine sabit ödesem (TL)
-                    <input id="sabit" type="text" inputmode="decimal" placeholder="boş = ilk asgari tutar" />
-                </label>
-            </div>
-            <p class="kucuk">Faiz oranını kart ekstrenizden alın — bankaya ve karta göre değişir. Kutudaki %3 yalnız örnektir. Asgari ödeme oranı kart limitinize bağlıdır: 100.000 ₺'ye kadar <b>%20</b>, 100.000–200.000 ₺ arası <b>%30</b>, üstünde <b>%40</b> (BDDK, 19.11.2026).</p>
-            <p class="kucuk">Faizin üstüne eklenen KKDF ve BSMV bu hesaba <b>dahil değildir</b>; ekstrenizdeki faiz tutarı biraz daha yüksek çıkar.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Kart borcunuz (TL)
+<input id="borc" type="text" inputmode="decimal" value="30000" />
+</label>
+<label>Aylık akdi faiz oranı (%)
+<input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="3" />
+</label>
+<label>Asgari ödeme oranı (%)
+<input data-tur="oran" id="oran" type="text" inputmode="decimal" value="20" />
+</label>
+<label class="tam">Bunun yerine sabit ödesem (TL)
+<input id="sabit" type="text" inputmode="decimal" placeholder="boş = ilk asgari tutar" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">Faiz oranını kart ekstrenizden alın — bankaya ve karta göre değişir. Kutudaki %3 yalnız örnektir. Asgari ödeme oranı kart limitinize bağlıdır: 100.000 ₺'ye kadar <b>%20</b>, 100.000–200.000 ₺ arası <b>%30</b>, üstünde <b>%40</b> (BDDK, 19.11.2026).</p>
+<p class="kucuk">Faizin üstüne eklenen KKDF ve BSMV bu hesaba <b>dahil değildir</b>; ekstrenizdeki faiz tutarı biraz daha yüksek çıkar.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Asgari ödeme neden tuzak?</h2>
-        <p>Asgari ödeme, <b>kalan borcun yüzdesi</b> olarak hesaplanır. Borç azaldıkça ödemeniz
-        de azalır. Bu yüzden borç hiçbir zaman hızlanarak bitmez; kuyruk yıllarca sürünür.</p>
-        <p>Çözüm basit: <b>ilk ay ödediğiniz tutarı sabit tutun.</b> Ödemeyi azaltmayın.
-        Yukarıdaki hesap, bu tek değişikliğin kaç ay ve kaç lira kazandırdığını gösteriyor.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Sadece asgari ödeyerek borcunuz <b>kaç ayda biter</b> ve toplam <b>ne kadar faiz</b> ödersiniz? Bir de sabit ödemeyle karşılaştıralım.</p>
 
-        <h2>Asgari ödemeyi de yapamazsam?</h2>
-        <p>Asgari tutarın altında ödeme yapılırsa <b>gecikme faizi</b> işler ve kart borcu
-        yasal takibe gidebilir; kredi notunuz düşer. Böyle bir durumda ödemeyi geciktirmek
-        yerine bankanızı arayıp <b>yapılandırma</b> talep etmek çok daha az zarar verir.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Ay ay simülasyon</span><span class="etiket-rozet">Sabit ödemeyle karşılaştırma</span><span class="etiket-rozet">Faizi kartınızın ekstresinden girin</span></div>
 
-        <h2>Kart borcu mu, ihtiyaç kredisi mi?</h2>
-        <p>Kredi kartı faizi genellikle ihtiyaç kredisi faizinden <b>yüksektir</b>. Büyük bir
-        kart borcunu daha düşük faizli bir ihtiyaç kredisiyle kapatmak çoğu zaman toplam maliyeti
-        düşürür. İki oranı karşılaştırmadan karar vermeyin.</p>
+<section class="anlatim">
+<h2>Asgari ödeme neden tuzak?</h2>
+<p>Asgari ödeme, <b>kalan borcun yüzdesi</b> olarak hesaplanır. Borç azaldıkça ödemeniz
+de azalır. Bu yüzden borç hiçbir zaman hızlanarak bitmez; kuyruk yıllarca sürünür.</p>
+<p>Çözüm basit: <b>ilk ay ödediğiniz tutarı sabit tutun.</b> Ödemeyi azaltmayın.
+Yukarıdaki hesap, bu tek değişikliğin kaç ay ve kaç lira kazandırdığını gösteriyor.</p>
 
-        <h2>Nakit avans ayrı hesaplanır</h2>
-        <p>Nakit avansta faiz, ekstre beklemeden <b>çekim gününden itibaren</b> işlemeye başlar
-        ve genellikle daha yüksek orandan uygulanır. Bu araç alışveriş borcunu esas alır.</p>
-    </section>
+<h2>Asgari ödemeyi de yapamazsam?</h2>
+<p>Asgari tutarın altında ödeme yapılırsa <b>gecikme faizi</b> işler ve kart borcu
+yasal takibe gidebilir; kredi notunuz düşer. Böyle bir durumda ödemeyi geciktirmek
+yerine bankanızı arayıp <b>yapılandırma</b> talep etmek çok daha az zarar verir.</p>
+
+<h2>Kart borcu mu, ihtiyaç kredisi mi?</h2>
+<p>Kredi kartı faizi genellikle ihtiyaç kredisi faizinden <b>yüksektir</b>. Büyük bir
+kart borcunu daha düşük faizli bir ihtiyaç kredisiyle kapatmak çoğu zaman toplam maliyeti
+düşürür. İki oranı karşılaştırmadan karar vermeyin.</p>
+
+<h2>Nakit avans ayrı hesaplanır</h2>
+<p>Nakit avansta faiz, ekstre beklemeden <b>çekim gününden itibaren</b> işlemeye başlar
+ve genellikle daha yüksek orandan uygulanır. Bu araç alışveriş borcunu esas alır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kredi-karti-asgari-odeme-hesaplama.html");
 gizlilikBaglantisi();
@@ -150,8 +166,8 @@ function hesapla() {
     const yetersiz = f === null;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${a.ay} ay</div>
-        <div class="dev-etiket">sadece asgari ödeyerek borcun bitme süresi</div>
+        <div class="cevap"><div class="dev-deger">${a.ay} ay</div>
+        <div class="dev-etiket">sadece asgari ödeyerek borcun bitme süresi</div></div>
         ${satir("Borcunuz", para(s.borc))}
         ${satir("İlk ay asgari ödemeniz", para(s.ilkAsgariTutar))}
         ${satir("Toplam ödeyeceğiniz", para(a.toplamOdenen), "buyuk")}

@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Elektrik Tüketimi Hesaplama — Cihaz Ayda Kaç Lira Yakıyor?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/elektrik-tuketimi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,63 +64,79 @@
 <meta property="og:image:alt" content="Elektrik Tüketimi Hesaplama — Cihaz Ayda Kaç Lira Yakıyor?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/elektrik-tuketimi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Elektrik Tüketimi Hesaplama</h1>
-    <p class="ozet">Bir cihaz ayda kaç lira yakıyor? Cihazın <b>gücünü (watt)</b>, günde kaç saat çalıştığını ve faturanızdaki <b>birim fiyatı</b> girin.</p>
+<main id="icerik" tabindex="-1">
+<h1>Elektrik Tüketimi Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">kWh üzerinden</span><span class="etiket-rozet">Birim fiyatı <b>faturanızdan</b></span><span class="etiket-rozet">Günlük / aylık / yıllık</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Cihazın gücü (Watt)
-                    <input id="guc" type="text" inputmode="decimal" value="1500" />
-                </label>
-                <label>Günde çalışma süresi (saat)
-                    <input id="saat" type="text" inputmode="decimal" value="8" />
-                </label>
-                <label>Elektrik birim fiyatı (TL / kWh)
-                    <input id="birim" type="text" inputmode="decimal" value="3.20" />
-                </label>
-                <label>Cihaz adedi
-                    <input id="adet" type="text" inputmode="decimal" value="1" />
-                </label>
-            </div>
-            <p class="kucuk"><b>Birim fiyatı faturanızdan alın.</b> Tarifeler bölgeye, aboneliğe (mesken/ticarethane) ve döneme göre değişir; buraya sabit bir rakam yazmak yanıltıcı olurdu. Faturada "birim fiyat" ya da "TL/kWh" olarak geçer.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Cihazın gücü (Watt)
+<input id="guc" type="text" inputmode="decimal" value="1500" />
+</label>
+<label>Günde çalışma süresi (saat)
+<input id="saat" type="text" inputmode="decimal" value="8" />
+</label>
+<label>Elektrik birim fiyatı (TL / kWh)
+<input id="birim" type="text" inputmode="decimal" value="3.20" />
+</label>
+<label>Cihaz adedi
+<input id="adet" type="text" inputmode="decimal" value="1" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk"><b>Birim fiyatı faturanızdan alın.</b> Tarifeler bölgeye, aboneliğe (mesken/ticarethane) ve döneme göre değişir; buraya sabit bir rakam yazmak yanıltıcı olurdu. Faturada "birim fiyat" ya da "TL/kWh" olarak geçer.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>kWh nedir?</h2>
-        <p>Kilovatsaat, <b>1000 watt gücündeki bir cihazın 1 saatte harcadığı enerjidir</b>.
-        Faturanız bu birim üzerinden kesilir. <b>Hazır cihaz listesindeki watt değerleri yaklaşıktır</b> — gerçek güç markaya ve modele göre değişir; kesin sonuç için cihazınızın etiketindeki değeri yazın. 2000 watt'lık bir ısıtıcı 1 saatte 2 kWh,
-        100 watt'lık bir televizyon 10 saatte 1 kWh harcar.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Bir cihaz ayda kaç lira yakıyor? Cihazın <b>gücünü (watt)</b>, günde kaç saat çalıştığını ve faturanızdaki <b>birim fiyatı</b> girin.</p>
 
-        <h2>Cihazımın gücünü nereden öğrenirim?</h2>
-        <p>Cihazın arkasındaki ya da altındaki etikette yazar (W veya kW olarak). Kullanım
-        kılavuzunda da bulunur. Klima gibi cihazlarda "soğutma kapasitesi" (BTU) ile
-        "çekilen güç" (W) farklıdır; hesapta <b>çekilen gücü</b> kullanın.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">kWh üzerinden</span><span class="etiket-rozet">Birim fiyatı <b>faturanızdan</b></span><span class="etiket-rozet">Günlük / aylık / yıllık</span></div>
 
-        <h2>Birim fiyatı neden ben giriyorum?</h2>
-        <p>Elektrik tarifesi bölgeye, abonelik türüne (mesken, ticarethane), tek/çok zamanlı
-        sayaca ve döneme göre değişir. Buraya sabit bir rakam yazsaydık çoğu kullanıcı için
-        yanlış olurdu. Faturanızdaki gerçek birim fiyatı girmek en doğru sonucu verir.</p>
+<section class="anlatim">
+<h2>kWh nedir?</h2>
+<p>Kilovatsaat, <b>1000 watt gücündeki bir cihazın 1 saatte harcadığı enerjidir</b>.
+Faturanız bu birim üzerinden kesilir. <b>Hazır cihaz listesindeki watt değerleri yaklaşıktır</b> — gerçek güç markaya ve modele göre değişir; kesin sonuç için cihazınızın etiketindeki değeri yazın. 2000 watt'lık bir ısıtıcı 1 saatte 2 kWh,
+100 watt'lık bir televizyon 10 saatte 1 kWh harcar.</p>
 
-        <h2>En çok ne yakıyor?</h2>
-        <p>Genel kural: <b>ısıtan ve soğutan</b> cihazlar en çok elektrik harcar. Elektrikli
-        ısıtıcı, şofben, su ısıtıcısı, klima ve çamaşır/bulaşık makinesi listenin başındadır.
-        Aydınlatma ve elektronik cihazlar bunların yanında küçük kalır.</p>
-    </section>
+<h2>Cihazımın gücünü nereden öğrenirim?</h2>
+<p>Cihazın arkasındaki ya da altındaki etikette yazar (W veya kW olarak). Kullanım
+kılavuzunda da bulunur. Klima gibi cihazlarda "soğutma kapasitesi" (BTU) ile
+"çekilen güç" (W) farklıdır; hesapta <b>çekilen gücü</b> kullanın.</p>
+
+<h2>Birim fiyatı neden ben giriyorum?</h2>
+<p>Elektrik tarifesi bölgeye, abonelik türüne (mesken, ticarethane), tek/çok zamanlı
+sayaca ve döneme göre değişir. Buraya sabit bir rakam yazsaydık çoğu kullanıcı için
+yanlış olurdu. Faturanızdaki gerçek birim fiyatı girmek en doğru sonucu verir.</p>
+
+<h2>En çok ne yakıyor?</h2>
+<p>Genel kural: <b>ısıtan ve soğutan</b> cihazlar en çok elektrik harcar. Elektrikli
+ısıtıcı, şofben, su ısıtıcısı, klima ve çamaşır/bulaşık makinesi listenin başındadır.
+Aydınlatma ve elektronik cihazlar bunların yanında küçük kalır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("elektrik-tuketimi-hesaplama.html");
 gizlilikBaglantisi();
@@ -150,8 +166,8 @@ function hesapla() {
     const e = elektrikMaliyeti(guc, saat, birim, adet);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(e.aylik)}</div>
-        <div class="dev-etiket">aylık elektrik maliyeti</div>
+        <div class="cevap"><div class="dev-deger">${para(e.aylik)}</div>
+        <div class="dev-etiket">aylık elektrik maliyeti</div></div>
         ${satir("Günlük tüketim", sayi(e.gunlukKwh, 2) + " kWh · " + para(e.gunluk))}
         ${satir("Aylık tüketim", sayi(e.aylikKwh, 1) + " kWh · " + para(e.aylik), "buyuk")}
         ${satir("Yıllık tüketim", sayi(e.yillikKwh, 0) + " kWh · " + para(e.yillik))}

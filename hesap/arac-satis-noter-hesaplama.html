@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Araç Satış Noter Masrafı 2026 — Harç ve Ücretler</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/arac-satis-noter-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,88 +64,104 @@
 <meta property="og:image:alt" content="Araç Satış Noter Masrafı 2026 — Harç ve Ücretler" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/arac-satis-noter-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Araç Satış Noter Masrafı</h1>
-    <p class="ozet">Harç, satış bedeli ile <b>kasko değerinden büyük olanın</b> binde 2'si — en az <b>1.000 ₺</b>. Düşük göstermek harcı azaltmaz.</p>
+<main id="icerik" tabindex="-1">
+<h1>Araç Satış Noter Masrafı</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">492 sayılı Kanun</span><span class="etiket-rozet">Harç <b>binde 2</b></span><span class="etiket-rozet">Asgari <b>1.000 ₺</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Satış bedeli (TL)
-                    <input id="satis" type="text" inputmode="decimal" value="750000" />
-                </label>
-                <label>Aracın kasko değeri (TL)
-                    <input id="kasko" type="text" inputmode="decimal" value="900000" />
-                </label>
-                <label>Noterin istediği ücret (TL)
-                    <input id="ucret" type="text" inputmode="decimal" placeholder="isteğe bağlı" />
-                </label>
-                <label class="onay">
-                    <input id="aliciBelge" type="checkbox" />
-                    <span><b>Alıcının</b> ikinci el araç ticareti yetki belgesi var (harç alınmaz)</span>
-                </label>
-            </div>
-            <p class="varsayim" id="eskiBaglantiNotu" hidden><b>Bu bağlantı aracın eski
-            sürümünden geliyor.</b> Eski “yetki belgesi” işareti, belgenin alıcıda mı
-            satıcıda mı olduğunu söylemiyordu. Belge <b>alıcıdaysa</b> yukarıdaki kutuyu
-            işaretleyin; o durumda harç alınmaz.</p>
-            <p class="kucuk"><b>Kasko değeri</b>, sigorta şirketlerinin yayımladığı kasko
-            değer listesinden gelir; noter buna bakar. Satış bedelini düşük yazmak harcı
-            <b>azaltmaz</b> — harç ikisinden büyüğü üzerinden alınır.</p>
-            <p class="kucuk"><b>Noterin ücreti</b> harçtan ayrıdır ve her yıl yeniden
-            belirlenir. 2026 tutarını resmî bir kaynaktan doğrulayamadığımız için sayı
-            vermiyoruz; noterden öğrenip yazarsanız toplama ekleriz.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Satış bedeli (TL)
+<input id="satis" type="text" inputmode="decimal" value="750000" />
+</label>
+<label>Aracın kasko değeri (TL)
+<input id="kasko" type="text" inputmode="decimal" value="900000" />
+</label>
+<label>Noterin istediği ücret (TL)
+<input id="ucret" type="text" inputmode="decimal" placeholder="isteğe bağlı" />
+</label>
+<label class="onay">
+<input id="aliciBelge" type="checkbox" />
+<span><b>Alıcının</b> ikinci el araç ticareti yetki belgesi var (harç alınmaz)</span>
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="varsayim" id="eskiBaglantiNotu" hidden><b>Bu bağlantı aracın eski
+sürümünden geliyor.</b> Eski “yetki belgesi” işareti, belgenin alıcıda mı
+satıcıda mı olduğunu söylemiyordu. Belge <b>alıcıdaysa</b> yukarıdaki kutuyu
+işaretleyin; o durumda harç alınmaz.</p>
+<p class="kucuk"><b>Kasko değeri</b>, sigorta şirketlerinin yayımladığı kasko
+değer listesinden gelir; noter buna bakar. Satış bedelini düşük yazmak harcı
+<b>azaltmaz</b> — harç ikisinden büyüğü üzerinden alınır.</p>
+<p class="kucuk"><b>Noterin ücreti</b> harçtan ayrıdır ve her yıl yeniden
+belirlenir. 2026 tutarını resmî bir kaynaktan doğrulayamadığımız için sayı
+vermiyoruz; noterden öğrenip yazarsanız toplama ekleriz.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Noterde araç satışında ne ödenir?</h2>
-        <p>İki ana kalem var:</p>
-        <ul>
-            <li><b>Harç:</b> matrahın binde 2'si, <b>en az 1.000 ₺</b> (2026).</li>
-            <li><b>Noterin ücreti:</b> araç satışına özel, tek ve <b>sabit</b> bir tutardır;
-            aracın değerine göre değişmez, her yıl yeniden belirlenir (2918 sayılı Kanun
-            md.20/1-d).</li>
-        </ul>
-        <p>Sayfa sayısına ya da harcın yüzdesine göre ayrıca ücret hesaplanmaz. Bu
-        satışta düzenlenen kâğıtlardan damga vergisi de alınmaz.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Harç, satış bedeli ile <b>kasko değerinden büyük olanın</b> binde 2'si — en az <b>1.000 ₺</b>. Düşük göstermek harcı azaltmaz.</p>
 
-        <h2>Matrah: satış bedeli mi, kasko değeri mi?</h2>
-        <p><b>Hangisi büyükse o.</b> Bu kural, satış bedelini düşük göstererek harç
-        azaltmayı engellemek için var. Aracınızın kasko değeri 900.000 ₺ iken satışı
-        300.000 ₺ yazmak harcı 600 ₺'ye indirmez; harç yine <b>1.800 ₺</b> çıkar.</p>
-        <p>Tapu harcındaki <b>rayiç bedel</b> kuralının aynısıdır — orada da matrah,
-        beyan ile rayiçten büyük olandır.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">492 sayılı Kanun</span><span class="etiket-rozet">Harç <b>binde 2</b></span><span class="etiket-rozet">Asgari <b>1.000 ₺</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Asgari harç ne zaman bağlar?</h2>
-        <p>Matrah <b>500.000 ₺</b>'nin altındaysa binde 2 hesabı 1.000 ₺'nin altında kalır
-        ve asgari tutar devreye girer. Yani 200.000 ₺'lik bir araçta da, 450.000 ₺'lik bir
-        araçta da harç <b>1.000 ₺</b>'dir. Bu eşiğin altında aracın değeri harcı
-        değiştirmez.</p>
+<section class="anlatim">
+<h2>Noterde araç satışında ne ödenir?</h2>
+<p>İki ana kalem var:</p>
+<ul>
+<li><b>Harç:</b> matrahın binde 2'si, <b>en az 1.000 ₺</b> (2026).</li>
+<li><b>Noterin ücreti:</b> araç satışına özel, tek ve <b>sabit</b> bir tutardır;
+aracın değerine göre değişmez, her yıl yeniden belirlenir (2918 sayılı Kanun
+md.20/1-d).</li>
+</ul>
+<p>Sayfa sayısına ya da harcın yüzdesine göre ayrıca ücret hesaplanmaz. Bu
+satışta düzenlenen kâğıtlardan damga vergisi de alınmaz.</p>
 
-        <h2>Kim muaf?</h2>
-        <p>Muafiyet <b>alıcıya</b> bağlıdır: <b>ikinci el motorlu kara taşıtı ticareti yetki
-        belgesi</b> olan bir işletme aracı <b>satın alırken</b> harç alınmaz (492 sayılı
-        Kanun, (2) sayılı tarife). Aynı işletme aracı belgesi olmayan bir müşteriye
-        sattığında harç normal biçimde ödenir. Noterin ücreti iki durumda da vardır.</p>
+<h2>Matrah: satış bedeli mi, kasko değeri mi?</h2>
+<p><b>Hangisi büyükse o.</b> Bu kural, satış bedelini düşük göstererek harç
+azaltmayı engellemek için var. Aracınızın kasko değeri 900.000 ₺ iken satışı
+300.000 ₺ yazmak harcı 600 ₺'ye indirmez; harç yine <b>1.800 ₺</b> çıkar.</p>
+<p>Tapu harcındaki <b>rayiç bedel</b> kuralının aynısıdır — orada da matrah,
+beyan ile rayiçten büyük olandır.</p>
 
-        <h2>Bu araç neyi kapsamıyor</h2>
-        <p>Plaka, ruhsat (tescil belgesi) bedeli, zorunlu trafik sigortası ve varsa
-        <a href="mtv-hesaplama.html">MTV</a> borcu burada hesaplanmaz. Ayrıca noterlik
-        ücret tarifesindeki diğer işlemler (vekaletname, ihtarname vb.) kapsam dışıdır.</p>
-    </section>
+<h2>Asgari harç ne zaman bağlar?</h2>
+<p>Matrah <b>500.000 ₺</b>'nin altındaysa binde 2 hesabı 1.000 ₺'nin altında kalır
+ve asgari tutar devreye girer. Yani 200.000 ₺'lik bir araçta da, 450.000 ₺'lik bir
+araçta da harç <b>1.000 ₺</b>'dir. Bu eşiğin altında aracın değeri harcı
+değiştirmez.</p>
+
+<h2>Kim muaf?</h2>
+<p>Muafiyet <b>alıcıya</b> bağlıdır: <b>ikinci el motorlu kara taşıtı ticareti yetki
+belgesi</b> olan bir işletme aracı <b>satın alırken</b> harç alınmaz (492 sayılı
+Kanun, (2) sayılı tarife). Aynı işletme aracı belgesi olmayan bir müşteriye
+sattığında harç normal biçimde ödenir. Noterin ücreti iki durumda da vardır.</p>
+
+<h2>Bu araç neyi kapsamıyor</h2>
+<p>Plaka, ruhsat (tescil belgesi) bedeli, zorunlu trafik sigortası ve varsa
+<a href="mtv-hesaplama.html">MTV</a> borcu burada hesaplanmaz. Ayrıca noterlik
+ücret tarifesindeki diğer işlemler (vekaletname, ihtarname vb.) kapsam dışıdır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("arac-satis-noter-hesaplama.html");
 gizlilikBaglantisi();
@@ -166,8 +182,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.toplam)}</div>
-        <div class="dev-etiket">${s.noterUcreti ? "harç ve noter ücreti toplamı" : "ödenecek harç (noterin ücreti hariç)"}</div>
+        <div class="cevap"><div class="dev-deger">${para(s.toplam)}</div>
+        <div class="dev-etiket">${s.noterUcreti ? "harç ve noter ücreti toplamı" : "ödenecek harç (noterin ücreti hariç)"}</div></div>
         ${satir("Harç (binde 2)", para(s.harc), "buyuk")}
         ${s.noterUcreti ? satir("Noterin ücreti (sizin yazdığınız)", para(s.noterUcreti)) : ""}
         ${satir("Harca esas matrah", para(s.matrah))}

@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Not Ortalaması Hesaplama — Ağırlıklı Ortalama ve Kredili Sistem</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/not-ortalamasi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,65 +64,81 @@
 <meta property="og:image:alt" content="Not Ortalaması Hesaplama — Ağırlıklı Ortalama ve Kredili Sistem" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/not-ortalamasi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Not Ortalaması Hesaplama</h1>
-    <p class="ozet">Derslerinizin notunu ve kredisini girin; <b>ağırlıklı ortalamanızı</b> hesaplayalım. Kredisi yüksek ders ortalamayı daha çok etkiler.</p>
+<main id="icerik" tabindex="-1">
+<h1>Not Ortalaması Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Ağırlıklı ortalama</span><span class="etiket-rozet">6 derse kadar</span><span class="etiket-rozet">Ders katkısı ayrı ayrı</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>1. ders<input id="ad1" type="text" value="Matematik" /></label>
-                <label>Not<input id="n1" type="text" inputmode="decimal" data-tur="oran" value="75" /></label>
-                <label>Kredi<input id="k1" type="text" inputmode="decimal" data-tur="oran" value="4" /></label>
-                <label>2. ders<input id="ad2" type="text" value="Fizik" /></label>
-                <label>Not<input id="n2" type="text" inputmode="decimal" data-tur="oran" value="60" /></label>
-                <label>Kredi<input id="k2" type="text" inputmode="decimal" data-tur="oran" value="3" /></label>
-                <label>3. ders<input id="ad3" type="text" value="Türkçe" /></label>
-                <label>Not<input id="n3" type="text" inputmode="decimal" data-tur="oran" value="85" /></label>
-                <label>Kredi<input id="k3" type="text" inputmode="decimal" data-tur="oran" value="2" /></label>
-                <label>4. ders<input id="ad4" type="text" value="" /></label>
-                <label>Not<input id="n4" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
-                <label>Kredi<input id="k4" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
-                <label>5. ders<input id="ad5" type="text" value="" /></label>
-                <label>Not<input id="n5" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
-                <label>Kredi<input id="k5" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
-                <label>6. ders<input id="ad6" type="text" value="" /></label>
-                <label>Not<input id="n6" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
-                <label>Kredi<input id="k6" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
-            </div>
-            <p class="kucuk">Kullanmadığınız satırların <b>kredisini 0</b> bırakın. Kredi yerine ders saati veya katsayı da yazabilirsiniz.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara uclu">
+<label class="ders">1. ders<input id="ad1" type="text" value="Matematik" /></label>
+<label>Not<input id="n1" type="text" inputmode="decimal" data-tur="oran" value="75" /></label>
+<label>Kredi<input id="k1" type="text" inputmode="decimal" data-tur="oran" value="4" /></label>
+<label class="ders">2. ders<input id="ad2" type="text" value="Fizik" /></label>
+<label>Not<input id="n2" type="text" inputmode="decimal" data-tur="oran" value="60" /></label>
+<label>Kredi<input id="k2" type="text" inputmode="decimal" data-tur="oran" value="3" /></label>
+<label class="ders">3. ders<input id="ad3" type="text" value="Türkçe" /></label>
+<label>Not<input id="n3" type="text" inputmode="decimal" data-tur="oran" value="85" /></label>
+<label>Kredi<input id="k3" type="text" inputmode="decimal" data-tur="oran" value="2" /></label>
+<label class="ders">4. ders<input id="ad4" type="text" value="" /></label>
+<label>Not<input id="n4" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
+<label>Kredi<input id="k4" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
+<label class="ders">5. ders<input id="ad5" type="text" value="" /></label>
+<label>Not<input id="n5" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
+<label>Kredi<input id="k5" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
+<label class="ders">6. ders<input id="ad6" type="text" value="" /></label>
+<label>Not<input id="n6" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
+<label>Kredi<input id="k6" type="text" inputmode="decimal" data-tur="oran" value="0" /></label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Kullanmadığınız satırların <b>kredisini 0</b> bırakın. Kredi yerine ders saati veya katsayı da yazabilirsiniz.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Ağırlıklı ortalama nedir?</h2>
-        <p>Her dersin ortalamaya katkısı kredisi kadardır. Notları toplayıp ders sayısına
-        bölmek (düz ortalama) yanlış sonuç verir; çünkü 4 kredilik bir dersle 1 kredilik dersi
-        eşit saymış olursunuz.</p>
-        <p>Doğru yöntem: <b>(not × kredi) toplamı ÷ kredi toplamı</b>.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Derslerinizin notunu ve kredisini girin; <b>ağırlıklı ortalamanızı</b> hesaplayalım. Kredisi yüksek ders ortalamayı daha çok etkiler.</p>
 
-        <h2>Kredi yerine ne yazabilirim?</h2>
-        <p>Okulunuz kredi kullanmıyorsa <b>haftalık ders saatini</b> ya da <b>katsayıyı</b>
-        yazabilirsiniz. Mantık aynıdır: hangi ders daha ağır basıyorsa sayısı büyük olur.
-        Bütün dersler eşit ağırlıktaysa hepsine 1 yazın; sonuç düz ortalama olur.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Ağırlıklı ortalama</span><span class="etiket-rozet">6 derse kadar</span><span class="etiket-rozet">Ders katkısı ayrı ayrı</span></div>
 
-        <h2>4'lük sisteme dönüşüm</h2>
-        <p>Buradaki 4'lük karşılık <b>kaba bir yaklaşımdır</b> (100'lük not 25'e bölünür).
-        Gerçekte üniversiteler harf notu üzerinden çalışır ve YÖK'ün resmî dönüşüm tablosu
-        kullanılır. Resmî bir işlem için mutlaka okulunuzun tablosuna bakın.</p>
-    </section>
+<section class="anlatim">
+<h2>Ağırlıklı ortalama nedir?</h2>
+<p>Her dersin ortalamaya katkısı kredisi kadardır. Notları toplayıp ders sayısına
+bölmek (düz ortalama) yanlış sonuç verir; çünkü 4 kredilik bir dersle 1 kredilik dersi
+eşit saymış olursunuz.</p>
+<p>Doğru yöntem: <b>(not × kredi) toplamı ÷ kredi toplamı</b>.</p>
+
+<h2>Kredi yerine ne yazabilirim?</h2>
+<p>Okulunuz kredi kullanmıyorsa <b>haftalık ders saatini</b> ya da <b>katsayıyı</b>
+yazabilirsiniz. Mantık aynıdır: hangi ders daha ağır basıyorsa sayısı büyük olur.
+Bütün dersler eşit ağırlıktaysa hepsine 1 yazın; sonuç düz ortalama olur.</p>
+
+<h2>4'lük sisteme dönüşüm</h2>
+<p>Buradaki 4'lük karşılık <b>kaba bir yaklaşımdır</b> (100'lük not 25'e bölünür).
+Gerçekte üniversiteler harf notu üzerinden çalışır ve YÖK'ün resmî dönüşüm tablosu
+kullanılır. Resmî bir işlem için mutlaka okulunuzun tablosuna bakın.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("not-ortalamasi-hesaplama.html");
 gizlilikBaglantisi();
@@ -136,15 +152,15 @@ function hesapla() {
     }));
     const o = notOrtalamasi(dersler);
     if (!o.dersSayisi) {
-        document.getElementById("ozet").innerHTML = `<div class="kutu"><p class="kucuk">En az bir dersin kredisini girin.</p></div>`;
+        document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan bekleyen"><div class="cevap"><p class="kucuk">En az bir dersin kredisini girin.</p></div></div>`;
         document.getElementById("dokum").innerHTML = ""; return;
     }
 
     const duzOrt = o.satirlar.reduce((t, s) => t + s.not, 0) / o.dersSayisi;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${sayi(o.ortalama, 2)}</div>
-        <div class="dev-etiket">ağırlıklı ortalamanız</div>
+        <div class="cevap"><div class="dev-deger">${sayi(o.ortalama, 2)}</div>
+        <div class="dev-etiket">ağırlıklı ortalamanız</div></div>
         ${satir("Ders sayısı", o.dersSayisi)}
         ${satir("Toplam kredi", sayi(o.toplamKredi, 1))}
         ${satir("Ağırlıklı ortalama", sayi(o.ortalama, 2), "buyuk")}

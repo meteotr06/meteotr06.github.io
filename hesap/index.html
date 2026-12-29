@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Hesap Araçları — Net Maaş, Bütçe, Kira Artışı, Kredi ve Birikim Hesaplama 2026</title>
@@ -39,16 +39,16 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM: AdSense yukleyici. Otomatik Reklam acikken Google reklamlari
-     kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
+kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -67,200 +67,179 @@
 <meta property="og:image:alt" content="Hesap Araçları — Net Maaş, Bütçe, Kira Artışı, Kredi ve Birikim Hesaplama 2026" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/genel.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="ana-sayfa">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Ne hesaplamak istiyorsunuz?</h1>
-    <p class="ozet">53 ücretsiz hesap aracı, resmî 2026 oranlarıyla.</p>
+<main id="icerik" tabindex="-1">
+<div class="ana-bas">
+<h1>Ne hesaplamak istiyorsunuz?</h1>
+<div class="arama-kutu" role="search">
+<svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+<label class="gorsel-gizli" for="aramaGirdi">Araç ara</label>
+<input id="aramaGirdi" type="search" autocomplete="off" enterkeyhint="go"
+placeholder="Maaş, kredi, kira, KDV" />
+<button type="button" id="aramaTemizle" class="arama-kapat" hidden
+aria-label="Aramayı temizle"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+</div>
+<p id="aramaDurum" class="gorsel-gizli" aria-live="polite"></p>
+<div id="aramaSonucu" class="arac-liste" hidden></div>
 
-    <div class="arama-kutu" role="search">
-        <label class="gorsel-gizli" for="aramaGirdi">Araç ara</label>
-        <span class="arama-simge" aria-hidden="true"><svg class="simge" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg></span>
-        <input id="aramaGirdi" type="search" autocomplete="off" enterkeyhint="go"
-               placeholder="Maaş, kredi, kira, KDV ara…" />
-        <button type="button" id="aramaTemizle" class="arama-temizle" hidden
-                aria-label="Aramayı temizle">×</button>
-    </div>
-    <p id="aramaDurum" class="kucuk arama-durum" aria-live="polite"></p>
+<div id="anaListe">
+<section id="sonKullanilan" aria-labelledby="sonBaslik" hidden>
+<h2 class="bolum-adi" id="sonBaslik">Son kullandıklarınız</h2>
+<div class="son-liste"></div>
+</section>
+<section id="sikKullanilan" aria-labelledby="sikBaslik">
+<h2 class="bolum-adi" id="sikBaslik">Sık kullanılanlar</h2>
+<div class="sik-izgara" id="sikIzgara"></div>
+</section>
+<section aria-labelledby="hepsiBaslik">
+<h2 class="bolum-adi" id="hepsiBaslik">Bütün araçlar</h2>
+<div id="aracListesi"></div>
+</section>
+<p class="ozet">53 ücretsiz hesap aracı, resmî 2026 oranlarıyla.</p>
+<div id="rehberler"></div>
+</div>
 
-    <div id="sonKullanilan"></div>
-    <section id="sikKullanilan" class="sik-kullanilan" aria-labelledby="sikBaslik">
-        <h2 class="bolum-adi" id="sikBaslik">Sık kullanılanlar</h2>
-        <div class="sik-izgara" id="sikIzgara"></div>
-    </section>
+<section class="anlatim">
+<h2>Neden bu araçlar?</h2>
+<p>İnternetteki çoğu hesaplayıcı ya güncel oranları kullanmıyor ya da sonucu tek bir
+rakam olarak verip nasıl bulduğunu göstermiyor. Buradaki araçlar iki şeyi farklı yapıyor:</p>
+<ul>
+<li><b>Kullanılan oranlar açıkça yazılı.</b> Sayfanın altında hangi asgari ücret,
+hangi vergi dilimi, hangi SGK tavanı kullanıldığı ve ne zaman güncellendiği görünür.</li>
+<li><b>Hesabın dökümü var.</b> Sadece sonucu değil, hangi kalemden ne kesildiğini
+satır satır gösterir.</li>
+</ul>
 
-    <div id="aracListesi"></div>
-    <div id="rehberler"></div>
+<h2>Kullanılan resmî kaynaklar</h2>
+<p>Gelir vergisi tarifesi Gelir İdaresi Başkanlığı'nın yayımladığı 2026 tarifesinden,
+asgari ücret ve SGK sınırları ise ilgili resmî düzenlemelerden alınmıştır. Oranlar
+değiştiğinde araçlar güncellenir; sayfanın altındaki tarih son güncellemeyi gösterir.</p>
 
-    <section class="anlatim">
-        <h2>Neden bu araçlar?</h2>
-        <p>İnternetteki çoğu hesaplayıcı ya güncel oranları kullanmıyor ya da sonucu tek bir
-        rakam olarak verip nasıl bulduğunu göstermiyor. Buradaki araçlar iki şeyi farklı yapıyor:</p>
-        <ul>
-            <li><b>Kullanılan oranlar açıkça yazılı.</b> Sayfanın altında hangi asgari ücret,
-            hangi vergi dilimi, hangi SGK tavanı kullanıldığı ve ne zaman güncellendiği görünür.</li>
-            <li><b>Hesabın dökümü var.</b> Sadece sonucu değil, hangi kalemden ne kesildiğini
-            satır satır gösterir.</li>
-        </ul>
-
-        <h2>Kullanılan resmî kaynaklar</h2>
-        <p>Gelir vergisi tarifesi Gelir İdaresi Başkanlığı'nın yayımladığı 2026 tarifesinden,
-        asgari ücret ve SGK sınırları ise ilgili resmî düzenlemelerden alınmıştır. Oranlar
-        değiştiğinde araçlar güncellenir; sayfanın altındaki tarih son güncellemeyi gösterir.</p>
-
-        <h2>Bilgileriniz nereye gidiyor?</h2>
-        <p>Hiçbir yere. Girdiğiniz maaş, kredi tutarı gibi bilgiler tarayıcınızdan dışarı
-        çıkmaz; hesap tamamen cihazınızda yapılır. Sunucuya kayıt yoktur.</p>
-    </section>
+<h2>Bilgileriniz nereye gidiyor?</h2>
+<p>Hiçbir yere. Girdiğiniz maaş, kredi tutarı gibi bilgiler tarayıcınızdan dışarı
+çıkmaz; hesap tamamen cihazınızda yapılır. Sunucuya kayıt yoktur.</p>
+</section>
+</main>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("index.html");
 gizlilikBaglantisi();
-// Araçları gruplara ayırıp başlıklı listele — 12 kartı düz sıralamak kafa karıştırıyordu
-const liste = document.getElementById("aracListesi");
-const girdi = document.getElementById("aramaGirdi");
-const temizleBtn = document.getElementById("aramaTemizle");
-const durum = document.getElementById("aramaDurum");
 
-function kart(a) {
-    return `<a class="arac-kart" href="${a.yol}"><b>${a.ad}</b><span>${a.aciklama}</span></a>`;
-}
+const bul = (k) => document.getElementById(k);
+const girdi = bul("aramaGirdi"), sonuc = bul("aramaSonucu"), liste = bul("aracListesi");
 
-// Aramada eşleşen araçlar puanlanır: addeki eşleşme en değerli, anahtar kelime en az.
-function puanla(a, kelimeler, sira) {
-    const ad = sadelestir(a.ad), acik = sadelestir(a.aciklama);
-    const grup = sadelestir(a.grup), anah = sadelestir(a.anahtar);
-    const adSozcuk = ad.split(/\s+/);
-    let puan = 0;
-    for (const k of kelimeler) {
-        // "maas" yazan hem "Maaş Zammı"nı hem "Net Maaş"ı aynı güçte bulmalı:
-        // addeki HERHANGİ bir sözcüğün başında geçmesi tam puan alır.
-        // 3 harften kisa aramada kelime ICINDE arama yapilmaz:
-        // yoksa "ev" yazan "Mevduat"i bulur, sonuc coplenir.
-        const ic = k.length >= 3;
-        if (adSozcuk.some(w => w.startsWith(k))) puan += 100;
-        else if (ic && ad.indexOf(k) >= 0) puan += 60;
-        else if (acik.split(/\s+/).some(w => w.startsWith(k))) puan += 30;
-        else if (ic && acik.indexOf(k) >= 0) puan += 20;
-        else if (grup.split(/\s+/).some(w => w.startsWith(k))) puan += 15;
-        else if (anah.split(/\s+/).some(w => w.startsWith(k))) puan += 10;
-        else if (ic && anah.indexOf(k) >= 0) puan += 5;
-        else return 0;   // kelimelerden biri hiç geçmiyorsa eşleşme yok
-    }
-    // Eşit puanda liste sırası belirler; ARACLAR en çok aranandan başlar.
-    return puan * 100 + (ARACLAR.length - sira);
-}
+/* Grup simgeleri: tek çizgi kalınlığı, 24'lük kare. */
+const CIZIM = {
+    "Maaş ve Çalışma": '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.600"/><path d="M6.500 12h.01M17.500 12h.01"/>',
+    "Ev ve Yaşam": '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
+    "Kredi ve Borç": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    "Birikim": '<ellipse cx="12" cy="6.500" rx="7" ry="2.800"/><path d="M5 6.500v5.500c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V6.500M5 12v5.500c0 1.500 3.100 2.800 7 2.800s7-1.300 7-2.800V12"/>',
+    "Ticaret": '<path d="M4.500 9.500V20h15V9.500M3.500 9.500L5 4h14l1.500 5.500zM9.500 20v-5.500h5V20"/>',
+    "Araç": '<path d="M4 16.500v-4L6 7h12l2 5.500v4zM4.500 12.500h15M6 16.500V19M18 16.500V19M7.500 14.500h.01M16.500 14.500h.01"/>',
+    "Genel": '<rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/>',
+    "Sağlık": '<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.300 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',
+    "Okul": '<path d="M12 5L2.500 9.500 12 14l9.500-4.500zM6.500 11.500V16c1.500 1.300 3.400 2 5.500 2s4-.7 5.500-2v-4.500"/>',
+    "kdv-hesaplama.html": '<path d="M18 6L6 18"/><circle cx="7.500" cy="7.500" r="2.300"/><circle cx="16.500" cy="16.500" r="2.300"/>',
+    "butce-hesaplama.html": '<path d="M12 3v9l6.400 6.400A9 9 0 1 1 12 3z"/><path d="M16 3.900A9 9 0 0 1 20.900 11H16z"/>',
+    "kidem-tazminati-hesaplama.html": '<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>'
+};
+const simge = (ad) => `<svg class="simge" viewBox="0 0 24 24" aria-hidden="true">${CIZIM[ad] || CIZIM.Genel}</svg>`;
 
-function ciz() {
-    const sorgu = sadelestir(girdi.value).trim();
-    temizleBtn.hidden = girdi.value === "";
-
-    document.getElementById("sikKullanilan").hidden = !!sorgu;
-    document.getElementById("sonKullanilan").hidden = !!sorgu;
-    document.getElementById("rehberler").hidden = !!sorgu;
-
-    if (!sorgu) {                       // arama yoksa: gruplu tam liste
-        const gruplar = {};
-        ARACLAR.forEach(a => { (gruplar[a.grup || "Diğer"] = gruplar[a.grup || "Diğer"] || []).push(a); });
-        /* Telefonda gruplar kapalı gelir: 53 kart yedi ekran tutuyordu,
-           dokuz satır tek bakışta görülüyor. Geniş ekranda hepsi açık. */
-        const genis = window.matchMedia("(min-width: 700px)").matches;
-        const acik = acikGruplar();
-        liste.innerHTML = `<h2 class="bolum-adi">Bütün araçlar (${ARACLAR.length})</h2>
-            <div class="gruplar">` + Object.keys(gruplar).map(g => `
-            <details class="grup" data-grup="${g}"${genis || acik.indexOf(g) >= 0 ? " open" : ""}>
-                <summary>${g}<i>${gruplar[g].length} araç</i></summary>
-                <div class="arac-izgara">${gruplar[g].map(kart).join("")}</div>
-            </details>`).join("") + "</div>";
-        if (!genis) liste.querySelectorAll(".grup").forEach(d =>
-            d.addEventListener("toggle", grupDurumunuSakla));
-        durum.textContent = "";
-        return;
-    }
-
-    const kelimeler = sorgu.split(/\s+/).filter(Boolean);
-    // Rehberler de aramaya girsin: "işten çıkarıldım" arayan rehberi bulmalı
-    const hepsi = ARACLAR.concat(REHBERLER.map(r =>
-        ({ yol: r.yol, ad: r.ad, aciklama: r.aciklama, grup: "Rehber", anahtar: r.anahtar })));
-    const bulunan = hepsi.map((a, i) => ({ a: a, p: puanla(a, kelimeler, i) }))
-                           .filter(x => x.p > 0)
-                           .sort((x, y) => y.p - x.p);
-
-    if (!bulunan.length) {
-        liste.innerHTML = `<div class="kutu"><p>Bu aramaya uygun araç bulunamadı.</p>
-            <p class="kucuk">Başka bir kelime deneyin — örneğin <b>maaş</b>, <b>kredi</b>,
-            <b>kira</b>, <b>altın</b>, <b>kalori</b> ya da <b>boya</b>.
-            Aradığınız araç yoksa eklenmesini isteyebilirsiniz.</p></div>`;
-        durum.textContent = "Sonuç yok";
-        return;
-    }
-
-    liste.innerHTML = `<h2 class="grup-baslik">Arama sonucu</h2>
-        <div class="arac-izgara">${bulunan.map(x => kart(x.a)).join("")}</div>`;
-    durum.textContent = bulunan.length + " araç bulundu — Enter ile ilkini açın";
-}
+// ---------- Bütün araçlar: telefonda açılır gruplar, geniş ekranda solda grup sağda araçları ----------
+const gruplu = {};
+ARACLAR.forEach(a => { (gruplu[a.grup || "Genel"] = gruplu[a.grup || "Genel"] || []).push(a); });
+const genis = window.matchMedia("(min-width: 900px)");
 
 // Araçtan geri dönünce açık bırakılan grup açık kalsın (yalnız bu sekmede).
 function acikGruplar() {
-    try { return JSON.parse(sessionStorage.getItem("hesapAcikGrup")) || []; } catch (e) { return []; }
+    try { const d = JSON.parse(sessionStorage.getItem("hesapAcikGrup")); return Array.isArray(d) ? d : []; } catch (e) { return []; }
 }
-function grupDurumunuSakla() {
-    const l = Array.from(liste.querySelectorAll(".grup[open]")).map(d => d.dataset.grup);
-    try { sessionStorage.setItem("hesapAcikGrup", JSON.stringify(l)); } catch (e) { }
+function grupSakla(l) { try { sessionStorage.setItem("hesapAcikGrup", JSON.stringify(l)); } catch (e) { } }
+
+function gruplariCiz() {
+    const adlar = Object.keys(gruplu), acik = acikGruplar();
+    if (!genis.matches) {
+        liste.className = "gruplar";
+        liste.innerHTML = adlar.map(g => `
+            <details class="grup" data-grup="${g}"${acik.indexOf(g) >= 0 ? " open" : ""}>
+                <summary>${simge(g)}<span>${g}</span><i>${gruplu[g].length} araç</i></summary>
+                <div class="arac-liste">${gruplu[g].map(aracSatiri).join("")}</div>
+            </details>`).join("");
+        liste.querySelectorAll(".grup").forEach(d => d.addEventListener("toggle", () =>
+            grupSakla(Array.from(liste.querySelectorAll(".grup[open]")).map(x => x.dataset.grup))));
+        return;
+    }
+    const secili = adlar.indexOf(acik[0]) >= 0 ? acik[0] : adlar[0];
+    liste.className = "gruplar-genis";
+    liste.innerHTML = `<div class="grup-adlari" role="tablist" aria-orientation="vertical" aria-label="Araç grupları">` +
+        adlar.map((g, i) => `<button type="button" role="tab" id="grup${i}" aria-controls="pano${i}" aria-selected="${g === secili}" tabindex="${g === secili ? 0 : -1}"
+            data-grup="${g}">${simge(g)}<span>${g}</span><i>${gruplu[g].length}</i></button>`).join("") + `</div><div class="grup-panolari">` +
+        adlar.map((g, i) => `<div class="arac-liste" role="tabpanel" id="pano${i}" aria-labelledby="grup${i}"${g === secili ? "" : " hidden"}>${gruplu[g].map(aracSatiri).join("")}</div>`).join("") + `</div>`;
+    const dugmeler = Array.from(liste.querySelectorAll("[role=tab]"));
+    const sec = (b) => {
+        dugmeler.forEach(x => {
+            const sm = x === b;
+            x.setAttribute("aria-selected", String(sm)); x.tabIndex = sm ? 0 : -1;
+            bul(x.getAttribute("aria-controls")).hidden = !sm;
+        });
+        grupSakla([b.dataset.grup]);
+    };
+    dugmeler.forEach((b, i) => {
+        b.onclick = () => sec(b);
+        b.onkeydown = (e) => {
+            const y = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+            if (!y) return;
+            e.preventDefault();
+            const n = dugmeler[(i + y + dugmeler.length) % dugmeler.length]; n.focus(); sec(n);
+        };
+    });
 }
 
-// ---------- Sık kullanılanlar ----------
-const SIK = [
-    ["net-maas-hesaplama.html", '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.600"/><path d="M6.500 12h.01M17.500 12h.01"/>'],
-    ["kredi-hesaplama.html", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>'],
-    ["kidem-tazminati-hesaplama.html", '<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>'],
-    ["kira-artisi-hesaplama.html", '<path d="M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>'],
-    ["kdv-hesaplama.html", '<path d="M18 6L6 18"/><circle cx="7.500" cy="7.500" r="2.300"/><circle cx="16.500" cy="16.500" r="2.300"/>'],
-    ["butce-hesaplama.html", '<path d="M12 3v9l6.400 6.400A9 9 0 1 1 12 3z"/><path d="M16 3.900A9 9 0 0 1 20.900 11H16z"/>']
-];
-function sikKullanilanlariCiz() {
-    document.getElementById("sikIzgara").innerHTML = SIK.map(([yol, cizim]) => {
-        const a = ARACLAR.find(x => x.yol === yol);
-        return a ? `<a class="sik-kart" href="${a.yol}"><i class="sik-simge" aria-hidden="true">
-            <svg class="simge" viewBox="0 0 24 24">${cizim}</svg></i><span>${a.ad}</span></a>` : "";
-    }).join("");
+// ---------- Arama ----------
+function ciz() {
+    const metin = girdi.value.trim(), b = aracAra(metin);
+    bul("aramaTemizle").hidden = girdi.value === "";
+    bul("anaListe").hidden = !!metin;
+    sonuc.hidden = !metin;
+    sonuc.innerHTML = !metin ? "" : b.length ? b.map(aracSatiri).join("") : ARAMA_BOS;
+    bul("aramaDurum").textContent = !metin ? "" : b.length ? b.length + " araç bulundu, Enter ilkini açar" : "Sonuç yok";
 }
-
-// ---------- Son kullanılan araçlar ----------
-// Her araç sayfası açıldığında kendini kaydeder (sayfa.js -> gecmiseEkle).
-function sonKullanilanlariCiz() {
-    const kutu = document.getElementById("sonKullanilan");
-    let gecmis = [];
-    try { gecmis = JSON.parse(localStorage.getItem("hesapGecmis") || "[]"); } catch (e) { }
-    const bulunan = gecmis.map(y => ARACLAR.find(a => a.yol === y)).filter(Boolean).slice(0, 6);
-    if (bulunan.length < 2) { kutu.innerHTML = ""; return; }
-    kutu.innerHTML = `<div class="son-kullanilan">
-        <h2 class="bolum-adi">Son kullandıklarınız</h2>
-        <div class="son-serit">${bulunan.map(a =>
-            `<a class="grup-cip" href="${a.yol}">${a.ad}</a>`).join("")}</div>
-    </div>`;
-}
-
 girdi.addEventListener("input", ciz);
 girdi.addEventListener("keydown", e => {
-    if (e.key === "Enter") { const ilk = liste.querySelector(".arac-kart"); if (ilk) ilk.click(); }
+    if (e.key === "Enter") { const ilk = sonuc.querySelector("a"); if (ilk) ilk.click(); }
     if (e.key === "Escape") { girdi.value = ""; ciz(); }
 });
-temizleBtn.addEventListener("click", () => { girdi.value = ""; ciz(); girdi.focus(); });
-
-// "/" tusu aramaya odaklanir (klavye kullananlar icin), mobilde klavye kendiliginden acilmaz
+bul("aramaTemizle").addEventListener("click", () => { girdi.value = ""; ciz(); girdi.focus(); });
+// "/" tuşu aramaya odaklanır; telefonda klavye kendiliğinden açılmaz.
 document.addEventListener("keydown", e => {
     if (e.key === "/" && document.activeElement !== girdi) { e.preventDefault(); girdi.focus(); }
 });
 
-sikKullanilanlariCiz();
+// ---------- Sık ve son kullanılanlar ----------
+bul("sikIzgara").innerHTML = SIK_ARACLAR.map(y => {
+    const a = ARACLAR.find(x => x.yol === y);
+    return a ? `<a class="sik-kart" href="${a.yol}">${simge(CIZIM[y] ? y : a.grup)}<span>${a.ad}</span></a>` : "";
+}).join("");
+const son = sonAraclar().slice(0, 3);
+if (son.length) {
+    bul("sonKullanilan").hidden = false;
+    document.querySelector(".son-liste").innerHTML = son.map(a =>
+        `<a class="son-kart" href="${a.yol}">${simge(CIZIM[a.yol] ? a.yol : a.grup)}<span>${a.ad}</span></a>`).join("");
+}
+
 rehberleriCiz("rehberler");
-sonKullanilanlariCiz();
+gruplariCiz();
+if (genis.addEventListener) genis.addEventListener("change", gruplariCiz);
 ciz();
 
 reklamAlani();

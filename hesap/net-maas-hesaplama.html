@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Net Maaş Hesaplama 2026 — Brütten Nete, 12 Ayın Tamamı</title>
@@ -39,16 +39,16 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM: AdSense yukleyici. Otomatik Reklam acikken Google reklamlari
-     kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
+kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/net-maas-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -67,102 +67,117 @@
 <meta property="og:image:alt" content="Net Maaş Hesaplama 2026 — Brütten Nete, 12 Ayın Tamamı" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/net-maas-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Net Maaş Hesaplama <span class="yil-rozet">2026</span></h1>
-    <p class="ozet">Brüt maaşınızı yazın; SGK, işsizlik, gelir vergisi ve damga vergisi düşülmüş
-    net maaşınızı <b>12 ayın tamamı için</b> hesaplayalım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Net Maaş Hesaplama <span class="yil-rozet">2026</span></h1>
 
-    <div class="kaynak-serit" id="kaynakSerit"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Brüt aylık maaş (TL)
+<input id="brut" type="text" inputmode="decimal" value="75000" />
+</label>
+<label class="tam">İşe başlama ayı
+<select id="baslangic">
+<option value="1" selected>Ocak (yıl başından beri)</option>
+<option value="2">Şubat</option><option value="3">Mart</option>
+<option value="4">Nisan</option><option value="5">Mayıs</option>
+<option value="6">Haziran</option><option value="7">Temmuz</option>
+<option value="8">Ağustos</option><option value="9">Eylül</option>
+<option value="10">Ekim</option><option value="11">Kasım</option>
+<option value="12">Aralık</option>
+</select>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Asgari ücreti denemek için brüt alanına <b>33030</b> yazın —
+sonucun 28.075,50 ₺ çıkması gerekir.</p>
+</div>
+</div>
+<div class="cikti">
 
-    <div class="arac-duzen">
-    <div class="kutu">
-        <div class="form-izgara">
-            <label>Brüt aylık maaş (TL)
-                <input id="brut" type="text" inputmode="decimal" value="75000" />
-            </label>
-            <label>İşe başlama ayı
-                <select id="baslangic">
-                    <option value="1" selected>Ocak (yıl başından beri)</option>
-                    <option value="2">Şubat</option><option value="3">Mart</option>
-                    <option value="4">Nisan</option><option value="5">Mayıs</option>
-                    <option value="6">Haziran</option><option value="7">Temmuz</option>
-                    <option value="8">Ağustos</option><option value="9">Eylül</option>
-                    <option value="10">Ekim</option><option value="11">Kasım</option>
-                    <option value="12">Aralık</option>
-                </select>
-            </label>
-        </div>
-        <p class="kucuk">Asgari ücreti denemek için brüt alanına <b>33030</b> yazın —
-        sonucun 28.075,50 ₺ çıkması gerekir.</p>
-    </div>
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
 
-    <div id="ozet"></div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
-    </div>
+<details class="kutu katlanir" open>
+<summary><span>Ay ay net maaş</span><span class="ipuc">neden değişiyor?</span></summary>
+<div class="katlanir-ic">
+<p class="kucuk" style="margin-top:0">Gelir vergisi <b>kümülatif</b> hesaplanır:
+yıl içinde kazandıkça üst dilime geçersiniz ve net maaşınız düşer. Aşağıdaki tablo
+bunu ay ay gösterir.</p>
+<div id="tablo" class="tablo-sar"></div>
+</div>
+</details>
 
-    <details class="kutu katlanir" open>
-        <summary><span>Ay ay net maaş</span><span class="ipuc">neden değişiyor?</span></summary>
-        <div class="katlanir-ic">
-            <p class="kucuk" style="margin-top:0">Gelir vergisi <b>kümülatif</b> hesaplanır:
-            yıl içinde kazandıkça üst dilime geçersiniz ve net maaşınız düşer. Aşağıdaki tablo
-            bunu ay ay gösterir.</p>
-            <div id="tablo" class="tablo-sar"></div>
-        </div>
-    </details>
+<details class="kutu katlanir">
+<summary><span>Tersten hesap</span><span class="ipuc">"elime şu kadar geçsin"</span></summary>
+<div class="katlanir-ic">
+<div class="form-izgara">
+<label>Hedef net maaş (TL)
+<input id="hedefNet" type="text" inputmode="decimal" value="60000" />
+</label>
+</div>
+<div id="tersSonuc" data-sonuc class="sonuc-kutu"></div>
+</div>
+</details>
 
-    <details class="kutu katlanir">
-        <summary><span>Tersten hesap</span><span class="ipuc">"elime şu kadar geçsin"</span></summary>
-        <div class="katlanir-ic">
-            <div class="form-izgara">
-                <label>Hedef net maaş (TL)
-                    <input id="hedefNet" type="text" inputmode="decimal" value="60000" />
-                </label>
-            </div>
-            <div id="tersSonuc" data-sonuc class="sonuc-kutu"></div>
-        </div>
-    </details>
+<details class="kutu katlanir">
+<summary><span>İşverene maliyeti</span><span class="ipuc">brütün üstüne ne biner?</span></summary>
+<div class="katlanir-ic"><div id="maliyet" data-sonuc class="sonuc-kutu"></div></div>
+</details>
+</div>
+</div>
 
-    <details class="kutu katlanir">
-        <summary><span>İşverene maliyeti</span><span class="ipuc">brütün üstüne ne biner?</span></summary>
-        <div class="katlanir-ic"><div id="maliyet" data-sonuc class="sonuc-kutu"></div></div>
-    </details>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Brüt maaşınızı yazın; SGK, işsizlik, gelir vergisi ve damga vergisi düşülmüş
+net maaşınızı <b>12 ayın tamamı için</b> hesaplayalım.</p>
 
-    <section class="anlatim">
-        <h2>Net maaş nasıl hesaplanır?</h2>
-        <p>Brüt maaştan sırasıyla şunlar düşülür:</p>
-        <ol>
-            <li><b>SGK primi (%14)</b> — SGK matrahı üzerinden. Matrah, asgari ücretin altına
-            inemez ve SGK tavanının (2026'da 297.270 ₺) üstüne çıkamaz.</li>
-            <li><b>İşsizlik sigortası (%1)</b> — yine aynı matrah üzerinden.</li>
-            <li><b>Gelir vergisi</b> — brütten SGK ve işsizlik düşüldükten sonra kalan tutar
-            "vergi matrahı"dır. Vergi <b>kümülatif</b> uygulanır: yıl başından itibaren biriken
-            matrah 190.000 ₺'yi aşınca oran %15'ten %20'ye çıkar, sonra %27, %35 ve %40'a
-            yükselir.</li>
-            <li><b>Damga vergisi</b> — brütün binde 7,59'u.</li>
-        </ol>
+<div class="kaynak-serit" id="kaynakSerit"></div>
 
-        <h2>Asgari ücret istisnası nedir?</h2>
-        <p>Maaşı ne olursa olsun <b>herkesin</b> maaşının asgari ücrete denk gelen kısmı gelir
-        vergisinden ve damga vergisinden muaftır. Bu yüzden asgari ücretle çalışan biri hiç gelir
-        vergisi ödemez; daha yüksek maaş alanlar ise sadece asgari ücreti aşan kısım için öder.</p>
-        <p>Bu istisnanın kendi vergi dilimi de yıl içinde yükselir. Bu nedenle net maaş genelde
-        yıl ortasında en düşük seviyesine iner, sonlara doğru bir miktar <b>geri yükselebilir</b>.
-        Basit hesaplayıcıların çoğu bunu göstermez.</p>
+<section class="anlatim">
+<h2>Net maaş nasıl hesaplanır?</h2>
+<p>Brüt maaştan sırasıyla şunlar düşülür:</p>
+<ol>
+<li><b>SGK primi (%14)</b> — SGK matrahı üzerinden. Matrah, asgari ücretin altına
+inemez ve SGK tavanının (2026'da 297.270 ₺) üstüne çıkamaz.</li>
+<li><b>İşsizlik sigortası (%1)</b> — yine aynı matrah üzerinden.</li>
+<li><b>Gelir vergisi</b> — brütten SGK ve işsizlik düşüldükten sonra kalan tutar
+"vergi matrahı"dır. Vergi <b>kümülatif</b> uygulanır: yıl başından itibaren biriken
+matrah 190.000 ₺'yi aşınca oran %15'ten %20'ye çıkar, sonra %27, %35 ve %40'a
+yükselir.</li>
+<li><b>Damga vergisi</b> — brütün binde 7,59'u.</li>
+</ol>
 
-        <h2>Neden bordromdan farklı çıkabilir?</h2>
-        <p>Bu araç standart bir çalışan için hesap yapar. Şunlar sonucu değiştirir ve burada
-        hesaba katılmaz: engellilik indirimi, özel sigorta/BES kesintileri, AGİ dönemi öncesi
-        uygulamalar, teşvikli SGK oranları, eksik gün, fazla mesai, ikramiye ve yan haklar.</p>
-    </section>
+<h2>Asgari ücret istisnası nedir?</h2>
+<p>Maaşı ne olursa olsun <b>herkesin</b> maaşının asgari ücrete denk gelen kısmı gelir
+vergisinden ve damga vergisinden muaftır. Bu yüzden asgari ücretle çalışan biri hiç gelir
+vergisi ödemez; daha yüksek maaş alanlar ise sadece asgari ücreti aşan kısım için öder.</p>
+<p>Bu istisnanın kendi vergi dilimi de yıl içinde yükselir. Bu nedenle net maaş genelde
+yıl ortasında en düşük seviyesine iner, sonlara doğru bir miktar <b>geri yükselebilir</b>.
+Basit hesaplayıcıların çoğu bunu göstermez.</p>
+
+<h2>Neden bordromdan farklı çıkabilir?</h2>
+<p>Bu araç standart bir çalışan için hesap yapar. Şunlar sonucu değiştirir ve burada
+hesaba katılmaz: engellilik indirimi, özel sigorta/BES kesintileri, AGİ dönemi öncesi
+uygulamalar, teşvikli SGK oranları, eksik gün, fazla mesai, ikramiye ve yan haklar.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("net-maas-hesaplama.html");
 gizlilikBaglantisi();
@@ -242,13 +257,17 @@ function hesapla() {
     if (!brut || brut <= 0) {
         sonucBekliyor("Brüt maaşınızı yazın."); return;
     }
+    // Asgari ücretin altında SGK primi yine asgari ücretten kesilir: 600 yazınca net EKSİ çıkıyordu.
+    if (brut < PARAMETRE.asgariBrut) {
+        sonucBekliyor("Tam ay çalışanın brüt maaşı asgari ücretten az olamaz: en az " + para(PARAMETRE.asgariBrut, 0) + "."); return;
+    }
 
     const p = netMaasPlani(brut, ay);
     const ilk = p.aylar[0];
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(p.ilkAyNet)}</div>
-        <div class="dev-etiket">${ay === 1 ? "Ocak" : "ilk"} ayı net maaşınız</div>
+        <div class="cevap"><div class="dev-deger">${para(p.ilkAyNet)}</div>
+        <div class="dev-etiket">${ay === 1 ? "Ocak" : "ilk"} ayı net maaşınız</div></div>
         ${satir("Brüt maaş", para(brut))}
         ${satir("SGK primi (%14)", "−" + para(ilk.sgkIsci))}
         ${satir("İşsizlik sigortası (%1)", "−" + para(ilk.issizlik))}
@@ -315,6 +334,10 @@ function hesapla() {
 function tersHesapla() {
     const hedef = oku("hedefNet");
     if (!hedef || hedef <= 0) { document.getElementById("tersSonuc").innerHTML = ""; return; }
+    const enAzNet = netMaasPlani(PARAMETRE.asgariBrut, 1).ilkAyNet;
+    if (hedef < enAzNet - 0.005) {
+        document.getElementById("tersSonuc").innerHTML = `<p class="kucuk">Tam ay çalışanın neti asgari ücretten az olamaz: en az ${para(enAzNet)}.</p>`; return;
+    }
     const brut = nettenBrute(hedef, 1);
     const p = netMaasPlani(brut, 1);
     document.getElementById("tersSonuc").innerHTML =

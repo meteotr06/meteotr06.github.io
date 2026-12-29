@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Kıdem ve İhbar Tazminatı Hesaplama 2026 — Tavan Dahil</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kidem-tazminati-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,92 +64,108 @@
 <meta property="og:image:alt" content="Kıdem ve İhbar Tazminatı Hesaplama 2026 — Tavan Dahil" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kidem-tazminati-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Kıdem ve İhbar Tazminatı Hesaplama <span class="yil-rozet">2026</span></h1>
-    <p class="ozet">İşe giriş ve çıkış tarihinizi, bir de <b>giydirilmiş</b> brüt ücretinizi girin.
-    Kıdem tavanı ve damga vergisi düşülmüş net tazminatınızı hesaplayalım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Kıdem ve İhbar Tazminatı Hesaplama <span class="yil-rozet">2026</span></h1>
 
-    <div class="kaynak-serit" id="kaynakSerit"></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>İşe giriş tarihi
-                    <input id="giris" type="date" value="2021-03-01" />
-                </label>
-                <label>İşten çıkış tarihi
-                    <input id="cikis" type="date" value="2026-08-26" />
-                </label>
-                <label>Giydirilmiş brüt ücret (aylık, TL)
-                    <input id="ucret" type="text" inputmode="decimal" value="60000" />
-                </label>
-                <label>Gelir vergisi diliminiz (ihbar için)
-                    <select id="dilim">
-                        <option value="15" selected>%15</option>
-                        <option value="20">%20</option>
-                        <option value="27">%27</option>
-                        <option value="35">%35</option>
-                        <option value="40">%40</option>
-                    </select>
-                </label>
-            </div>
-            <p class="kucuk"><b>Giydirilmiş ücret</b> sadece maaşınız değildir: düzenli aldığınız
-            yol, yemek, ikramiye ve primlerin aylık karşılığı da eklenir. Sadece çıplak maaşı
-            yazarsanız tazminatınız olduğundan düşük çıkar.</p>
-        </div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>İşe giriş tarihi
+<input id="giris" type="date" value="2021-03-01" />
+</label>
+<label>İşten çıkış tarihi
+<input id="cikis" type="date" value="2026-08-26" />
+</label>
+<label>Giydirilmiş brüt ücret (aylık, TL)
+<input id="ucret" type="text" inputmode="decimal" value="60000" />
+</label>
+<label>Gelir vergisi diliminiz (ihbar için)
+<select id="dilim">
+<option value="15" selected>%15</option>
+<option value="20">%20</option>
+<option value="27">%27</option>
+<option value="35">%35</option>
+<option value="40">%40</option>
+</select>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk"><b>Giydirilmiş ücret</b> sadece maaşınız değildir: düzenli aldığınız
+yol, yemek, ikramiye ve primlerin aylık karşılığı da eklenir. Sadece çıplak maaşı
+yazarsanız tazminatınız olduğundan düşük çıkar.</p>
+</div>
+</div>
+<div class="cikti">
 
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Kıdem tazminatı nasıl hesaplanır?</h2>
-        <p>Çalıştığınız <b>her tam yıl için 30 günlük giydirilmiş brüt ücret</b> ödenir. Artan
-        günler orantılı olarak eklenir. En az <b>1 yıl</b> çalışmış olmak gerekir.</p>
-        <p>Kıdem tazminatının yasal tavana kadar olan kısmından <b>yalnızca damga vergisi</b>
-        (binde 7,59) kesilir; bu yüzden net tutar brüte çok yakın çıkar. İşveren tavanın üstünde
-        ödeme yaparsa aşan kısım ücret sayılır ve gelir vergisi kesilir. Bu araç tavana kadar
-        olan tutarı hesaplar.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">İşe giriş ve çıkış tarihinizi, bir de <b>giydirilmiş</b> brüt ücretinizi girin.
+Kıdem tavanı ve damga vergisi düşülmüş net tazminatınızı hesaplayalım.</p>
 
-        <h2>Kıdem tavanı nedir?</h2>
-        <p>Devlet, her yıl için ödenecek tutara bir üst sınır koyar. Giydirilmiş ücretiniz bu
-        tavandan yüksekse, hesap tavan üzerinden yapılır. Tavan altı ayda bir güncellenir ve
-        <b>işten çıkış tarihinizdeki</b> tavan uygulanır.</p>
+<div class="kaynak-serit" id="kaynakSerit"></div>
 
-        <h2>Hangi durumda kıdem alınır?</h2>
-        <ul>
-            <li>İşveren haklı sebep olmadan çıkardıysa</li>
-            <li>Askerlik, emeklilik ya da evlilik (kadın çalışan, evlilikten itibaren 1 yıl içinde)</li>
-            <li>İşçi haklı sebeple istifa ettiyse (ödenmeyen ücret, mobbing, sigortasız çalıştırma vb.)</li>
-        </ul>
-        <p>Kendi isteğiyle, haklı sebep olmadan istifa edildiğinde kıdem tazminatı ödenmez.</p>
+<section class="anlatim">
+<h2>Kıdem tazminatı nasıl hesaplanır?</h2>
+<p>Çalıştığınız <b>her tam yıl için 30 günlük giydirilmiş brüt ücret</b> ödenir. Artan
+günler orantılı olarak eklenir. En az <b>1 yıl</b> çalışmış olmak gerekir.</p>
+<p>Kıdem tazminatının yasal tavana kadar olan kısmından <b>yalnızca damga vergisi</b>
+(binde 7,59) kesilir; bu yüzden net tutar brüte çok yakın çıkar. İşveren tavanın üstünde
+ödeme yaparsa aşan kısım ücret sayılır ve gelir vergisi kesilir. Bu araç tavana kadar
+olan tutarı hesaplar.</p>
 
-        <h2>İhbar tazminatı ayrı bir şeydir</h2>
-        <p>İhbar tazminatı, iş sözleşmesi önceden haber verilmeden feshedildiğinde ödenir.
-        Süresi kıdeme göre değişir:</p>
-        <ul>
-            <li>6 aydan az → <b>2 hafta</b></li>
-            <li>6 ay – 1,5 yıl → <b>4 hafta</b></li>
-            <li>1,5 – 3 yıl → <b>6 hafta</b></li>
-            <li>3 yıldan fazla → <b>8 hafta</b></li>
-        </ul>
-        <p>Kıdemden farklı olarak ihbar tazminatından <b>gelir vergisi de kesilir</b>. İstifa
-        eden çalışan ihbar tazminatı alamaz; aksine, ihbar süresine uymazsa işverene ödemek
-        zorunda kalabilir.</p>
+<h2>Kıdem tavanı nedir?</h2>
+<p>Devlet, her yıl için ödenecek tutara bir üst sınır koyar. Giydirilmiş ücretiniz bu
+tavandan yüksekse, hesap tavan üzerinden yapılır. Tavan altı ayda bir güncellenir ve
+<b>işten çıkış tarihinizdeki</b> tavan uygulanır.</p>
 
-        <h2>Bu hesap kesin midir?</h2>
-        <p>Standart duruma göre hesaplanır. Ücretsiz izin, kısmi çalışma, aynı işverende
-        aralıklı çalışma, asgari geçim ödemeleri ve dava süreçleri sonucu değiştirebilir.
-        Anlaşmazlık hâlinde bir iş hukuku avukatına ya da İŞKUR'a danışın.</p>
-    </section>
+<h2>Hangi durumda kıdem alınır?</h2>
+<ul>
+<li>İşveren haklı sebep olmadan çıkardıysa</li>
+<li>Askerlik, emeklilik ya da evlilik (kadın çalışan, evlilikten itibaren 1 yıl içinde)</li>
+<li>İşçi haklı sebeple istifa ettiyse (ödenmeyen ücret, mobbing, sigortasız çalıştırma vb.)</li>
+</ul>
+<p>Kendi isteğiyle, haklı sebep olmadan istifa edildiğinde kıdem tazminatı ödenmez.</p>
+
+<h2>İhbar tazminatı ayrı bir şeydir</h2>
+<p>İhbar tazminatı, iş sözleşmesi önceden haber verilmeden feshedildiğinde ödenir.
+Süresi kıdeme göre değişir:</p>
+<ul>
+<li>6 aydan az → <b>2 hafta</b></li>
+<li>6 ay – 1,5 yıl → <b>4 hafta</b></li>
+<li>1,5 – 3 yıl → <b>6 hafta</b></li>
+<li>3 yıldan fazla → <b>8 hafta</b></li>
+</ul>
+<p>Kıdemden farklı olarak ihbar tazminatından <b>gelir vergisi de kesilir</b>. İstifa
+eden çalışan ihbar tazminatı alamaz; aksine, ihbar süresine uymazsa işverene ödemek
+zorunda kalabilir.</p>
+
+<h2>Bu hesap kesin midir?</h2>
+<p>Standart duruma göre hesaplanır. Ücretsiz izin, kısmi çalışma, aynı işverende
+aralıklı çalışma, asgari geçim ödemeleri ve dava süreçleri sonucu değiştirebilir.
+Anlaşmazlık hâlinde bir iş hukuku avukatına ya da İŞKUR'a danışın.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kidem-tazminati-hesaplama.html");
 gizlilikBaglantisi();
@@ -173,7 +189,7 @@ function hesapla() {
     const k = kidemTazminati(ucret, giris, cikis);
     if (!k) {
         document.getElementById("ozet").innerHTML =
-            `<div class="kutu"><p class="kucuk">Çıkış tarihi giriş tarihinden sonra olmalı.</p></div>`;
+            `<div class="kutu one-cikan bekleyen"><div class="cevap"><p class="kucuk">Çıkış tarihi giriş tarihinden sonra olmalı.</p></div></div>`;
         return;
     }
     /* TARIHLER GECIRILIYOR: ihbar suresi kanunda AY olarak sayilir
@@ -223,8 +239,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(k.hakEdiyorMu ? k.net : 0)}</div>
-        <div class="dev-etiket">net kıdem tazminatı</div>
+        <div class="cevap"><div class="dev-deger">${para(k.hakEdiyorMu ? k.net : 0)}</div>
+        <div class="dev-etiket">net kıdem tazminatı</div></div>
         ${!k.hakEdiyorMu ? `<p class="onemli" style="color:var(--azalis)">
             <b>1 yıldan az çalışma — kıdem tazminatı hakkı doğmaz.</b>
             Kıdem tazminatı için en az bir yıl çalışmış olmak gerekir (${k.toplamGun} gün çalıştınız,

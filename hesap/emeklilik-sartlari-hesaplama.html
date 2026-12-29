@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Emeklilik Şartları — Hangi Şart Tamam, Hangisi Eksik?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/emeklilik-sartlari-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,90 +64,106 @@
 <meta property="og:image:alt" content="Emeklilik Şartları — Hangi Şart Tamam, Hangisi Eksik?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/emeklilik-sartlari-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Emeklilik Şartları</h1>
-    <p class="ozet">Bu araç <b>emeklilik tarihi vermez</b> — veremez. Söylediği şey: hangi rejimdesiniz, hangi şart <b>tamam</b>, hangisi <b>ne kadar eksik</b>.</p>
+<main id="icerik" tabindex="-1">
+<h1>Emeklilik Şartları</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">5510 · 506 · <b>7438 (EYT)</b></span><span class="etiket-rozet">Yalnız <b>4/a</b></span><span class="etiket-rozet">Tarih <b>vermez</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Cinsiyet
-                    <select id="cinsiyet">
-                        <option value="">— seçin —</option>
-                        <option value="kadin">Kadın</option>
-                        <option value="erkek">Erkek</option>
-                    </select>
-                </label>
-                <label>Sigorta başlangıç tarihi
-                    <input id="baslangic" type="date" />
-                </label>
-                <label>Toplam prim gün sayısı
-                    <input id="prim" type="text" inputmode="numeric" placeholder="örn. 5400" />
-                </label>
-            </div>
-            <p class="kucuk"><b>Üç bilgi de gerekli.</b> Biri eksikse hesap yapmıyoruz —
-            eksik bilgiyle üretilmiş bir emeklilik sonucu, işten ayrılma kararını
-            etkileyebilir. Prim gün sayısını <b>e-Devlet → SGK Tescil ve Hizmet Dökümü</b>
-            ekranından alabilirsiniz.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Cinsiyet
+<select id="cinsiyet">
+<option value="">— seçin —</option>
+<option value="kadin">Kadın</option>
+<option value="erkek">Erkek</option>
+</select>
+</label>
+<label>Sigorta başlangıç tarihi
+<input id="baslangic" type="date" />
+</label>
+<label>Toplam prim gün sayısı
+<input id="prim" type="text" inputmode="numeric" placeholder="örn. 5400" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk"><b>Üç bilgi de gerekli.</b> Biri eksikse hesap yapmıyoruz —
+eksik bilgiyle üretilmiş bir emeklilik sonucu, işten ayrılma kararını
+etkileyebilir. Prim gün sayısını <b>e-Devlet → SGK Tescil ve Hizmet Dökümü</b>
+ekranından alabilirsiniz.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Neden tarih vermiyoruz?</h2>
-        <p>“Ne zaman emekli olurum” sorusunun cevabı yalnızca üç girdiye bağlı değil:
-        hizmet birleştirmesi, askerlik ve doğum borçlanmaları, çıraklık süresi, farklı
-        statülerde (4/a-4/b-4/c) geçen süreler ve <b>kademeli yaş tabloları</b> devreye
-        girer. Bunlar olmadan üretilen bir tarih <b>kesin görünür ama yanlıştır</b>.</p>
-        <p>Bu sitede aynı sebeple YKS puan aracı da yapmadık: kesin görünen bir
-        yaklaşıklık, açıkça yaklaşık olan bir tahminden tehlikelidir. Orada tercih,
-        burada <b>işten ayrılma kararı</b> söz konusu.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Bu araç <b>emeklilik tarihi vermez</b> — veremez. Söylediği şey: hangi rejimdesiniz, hangi şart <b>tamam</b>, hangisi <b>ne kadar eksik</b>.</p>
 
-        <h2>Üç rejim, üç ayrı şart kümesi</h2>
-        <ul>
-            <li><b>8 Eylül 1999 ve öncesi (EYT):</b> 7438 sayılı Kanunla
-            <b>yaş şartı kaldırıldı</b>. Kadında 20, erkekte 25 yıl sigortalılık süresi
-            ve <b>5000–5975 gün</b> prim (gün sayısı giriş tarihine göre kademeli).</li>
-            <li><b>9 Eylül 1999 – 30 Nisan 2008:</b> 7000 gün + yaş; ya da 25 yıl
-            sigortalılık + 4500 gün + yaş. Ayrıca <b>kısmi emeklilik</b>: 15 yıl ve
-            3600 gün (kadın 50, erkek 55).</li>
-            <li><b>1 Mayıs 2008 ve sonrası:</b> 7200 gün + yaş. Yaş 2036'dan itibaren
-            kademeli olarak 65'e çıkıyor.</li>
-        </ul>
+<div class="kaynak-serit"><span class="etiket-rozet">5510 · 506 · <b>7438 (EYT)</b></span><span class="etiket-rozet">Yalnız <b>4/a</b></span><span class="etiket-rozet">Tarih <b>vermez</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Belirsizi aralık olarak söylüyoruz</h2>
-        <p>EYT grubunda gereken prim günü giriş tarihine göre <b>5000 ile 5975</b>
-        arasında değişir. Elinizdeki gün sayısı bu aralığın <b>üstündeyse</b> dilim ne
-        olursa olsun şart karşılanır; <b>altındaysa</b> yine dilim ne olursa olsun
-        yetmez. Arada kalıyorsanız araç <b>tek bir sayı uydurmaz</b>: aralığı söyler ve
-        sizi SGK'ya yönlendirir.</p>
-        <p>Aynı şekilde 1999 sonrası gruplarda yaş şartı için <b>alt sınır</b>
-        veriyoruz (“en az 58 / en az 60”). Alt sınır doğru bir ifadedir — kademe
-        yalnızca yukarı gider.</p>
+<section class="anlatim">
+<h2>Neden tarih vermiyoruz?</h2>
+<p>“Ne zaman emekli olurum” sorusunun cevabı yalnızca üç girdiye bağlı değil:
+hizmet birleştirmesi, askerlik ve doğum borçlanmaları, çıraklık süresi, farklı
+statülerde (4/a-4/b-4/c) geçen süreler ve <b>kademeli yaş tabloları</b> devreye
+girer. Bunlar olmadan üretilen bir tarih <b>kesin görünür ama yanlıştır</b>.</p>
+<p>Bu sitede aynı sebeple YKS puan aracı da yapmadık: kesin görünen bir
+yaklaşıklık, açıkça yaklaşık olan bir tahminden tehlikelidir. Orada tercih,
+burada <b>işten ayrılma kararı</b> söz konusu.</p>
 
-        <h2>Sigortalılık süresi ile prim günü aynı şey değil</h2>
-        <p>En sık karışan iki kavram. <b>Sigortalılık süresi</b>, ilk sigorta
-        girişinizden bugüne geçen <b>takvim süresidir</b> — çalışmadığınız yıllar da
-        sayılır. <b>Prim gün sayısı</b> ise adınıza fiilen <b>prim ödenmiş</b> gün
-        sayısıdır. 30 yıllık sigortalılığı olup 4000 günü olan biri, süre şartını
-        sağlar ama gün şartını sağlamaz.</p>
+<h2>Üç rejim, üç ayrı şart kümesi</h2>
+<ul>
+<li><b>8 Eylül 1999 ve öncesi (EYT):</b> 7438 sayılı Kanunla
+<b>yaş şartı kaldırıldı</b>. Kadında 20, erkekte 25 yıl sigortalılık süresi
+ve <b>5000–5975 gün</b> prim (gün sayısı giriş tarihine göre kademeli).</li>
+<li><b>9 Eylül 1999 – 30 Nisan 2008:</b> 7000 gün + yaş; ya da 25 yıl
+sigortalılık + 4500 gün + yaş. Ayrıca <b>kısmi emeklilik</b>: 15 yıl ve
+3600 gün (kadın 50, erkek 55).</li>
+<li><b>1 Mayıs 2008 ve sonrası:</b> 7200 gün + yaş. Yaş 2036'dan itibaren
+kademeli olarak 65'e çıkıyor.</li>
+</ul>
 
-        <h2>Bu araç neyi kapsamıyor</h2>
-        <p>Yalnızca <b>4/a (SSK)</b> kapsamındadır. Bağ-Kur (4/b), memur (4/c),
-        yıpranma payı, malulen emeklilik, engelli emekliliği ve yurt dışı hizmet
-        birleştirmesi burada yoktur. Emekli <b>aylığının tutarı</b> da hesaplanmaz.</p>
-    </section>
+<h2>Belirsizi aralık olarak söylüyoruz</h2>
+<p>EYT grubunda gereken prim günü giriş tarihine göre <b>5000 ile 5975</b>
+arasında değişir. Elinizdeki gün sayısı bu aralığın <b>üstündeyse</b> dilim ne
+olursa olsun şart karşılanır; <b>altındaysa</b> yine dilim ne olursa olsun
+yetmez. Arada kalıyorsanız araç <b>tek bir sayı uydurmaz</b>: aralığı söyler ve
+sizi SGK'ya yönlendirir.</p>
+<p>Aynı şekilde 1999 sonrası gruplarda yaş şartı için <b>alt sınır</b>
+veriyoruz (“en az 58 / en az 60”). Alt sınır doğru bir ifadedir — kademe
+yalnızca yukarı gider.</p>
+
+<h2>Sigortalılık süresi ile prim günü aynı şey değil</h2>
+<p>En sık karışan iki kavram. <b>Sigortalılık süresi</b>, ilk sigorta
+girişinizden bugüne geçen <b>takvim süresidir</b> — çalışmadığınız yıllar da
+sayılır. <b>Prim gün sayısı</b> ise adınıza fiilen <b>prim ödenmiş</b> gün
+sayısıdır. 30 yıllık sigortalılığı olup 4000 günü olan biri, süre şartını
+sağlar ama gün şartını sağlamaz.</p>
+
+<h2>Bu araç neyi kapsamıyor</h2>
+<p>Yalnızca <b>4/a (SSK)</b> kapsamındadır. Bağ-Kur (4/b), memur (4/c),
+yıpranma payı, malulen emeklilik, engelli emekliliği ve yurt dışı hizmet
+birleştirmesi burada yoktur. Emekli <b>aylığının tutarı</b> da hesaplanmaz.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("emeklilik-sartlari-hesaplama.html");
 gizlilikBaglantisi();
@@ -199,8 +215,8 @@ function hesapla() {
         : '<b class="asagi">eksik</b>';
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${s.sartlar.filter(x => x.durum === "tamam" || x.durum === "aranmiyor").length}/${s.sartlar.length}</div>
-        <div class="dev-etiket">şart karşılanıyor${s.belirsizVar ? " (biri belirsiz)" : ""}</div>
+        <div class="cevap"><div class="dev-deger">${s.sartlar.filter(x => x.durum === "tamam" || x.durum === "aranmiyor").length}/${s.sartlar.length}</div>
+        <div class="dev-etiket">şart karşılanıyor${s.belirsizVar ? " (biri belirsiz)" : ""}</div></div>
         ${satir("Rejiminiz", s.rejimAd)}
         ${satir("Sigortalılık süreniz", sayi(s.sigortalilikYil, 0) + " yıl " +
                 sayi(s.sigortalilikAy, 0) + " ay")}

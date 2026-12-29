@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Yakıt Maliyeti Hesaplama — Yol Kaç Lira Tutar?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/yakit-maliyeti-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,64 +64,80 @@
 <meta property="og:image:alt" content="Yakıt Maliyeti Hesaplama — Yol Kaç Lira Tutar?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/yakit-maliyeti-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Yakıt Maliyeti Hesaplama</h1>
-    <p class="ozet">Gideceğiniz mesafeyi ve aracınızın ortalama tüketimini girin; <b>kaç litre yakıt</b> harcayacağınızı ve <b>kaç lira</b> tutacağını hesaplayalım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Yakıt Maliyeti Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Kişi başı maliyet</span><span class="etiket-rozet">Km başına gider</span><span class="etiket-rozet">Gidiş-dönüş seçeneği</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Mesafe (km)
-                    <input id="mesafe" type="text" inputmode="decimal" value="450" />
-                </label>
-                <label>Ortalama tüketim (L / 100 km)
-                    <input id="tuketim" type="text" inputmode="decimal" value="6.5" />
-                </label>
-                <label>Yakıt fiyatı (TL / litre)
-                    <input id="fiyat" type="text" inputmode="decimal" value="75" />
-                </label>
-                <label>Yolcu sayısı (masraf paylaşımı)
-                    <input id="kisi" type="text" inputmode="decimal" value="1" />
-                </label>
-                <label class="onay"><input id="gidisDonus" type="checkbox" />
-                    <span>Gidiş-dönüş<br><span class="not">Mesafe iki katı sayılır</span></span>
-                </label>
-            </div>
-            <p class="kucuk">Yakıt fiyatı <b>örnektir</b>; pompada gördüğünüz fiyatı yazın.</p>
-            <p class="kucuk">Tüketim değerini aracınızın gösterge panelindeki ortalamadan alabilirsiniz. Şehir içi tüketim, şehirler arasından genelde <b>%20–40 daha yüksektir</b>.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Mesafe (km)
+<input id="mesafe" type="text" inputmode="decimal" value="450" />
+</label>
+<label>Ortalama tüketim (L / 100 km)
+<input id="tuketim" type="text" inputmode="decimal" value="6.5" />
+</label>
+<label>Yakıt fiyatı (TL / litre)
+<input id="fiyat" type="text" inputmode="decimal" value="75" />
+</label>
+<label>Yolcu sayısı (masraf paylaşımı)
+<input id="kisi" type="text" inputmode="decimal" value="1" />
+</label>
+<label class="onay"><input id="gidisDonus" type="checkbox" />
+<span>Gidiş-dönüş<br><span class="not">Mesafe iki katı sayılır</span></span>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Yakıt fiyatı <b>örnektir</b>; pompada gördüğünüz fiyatı yazın.</p>
+<p class="kucuk">Tüketim değerini aracınızın gösterge panelindeki ortalamadan alabilirsiniz. Şehir içi tüketim, şehirler arasından genelde <b>%20–40 daha yüksektir</b>.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Tüketim değerini nereden bulurum?</h2>
-        <p>En doğrusu aracınızın <b>gösterge panelindeki ortalama tüketim</b> değeridir. Yoksa
-        deponuzu doldurup kilometre sayacını sıfırlayın; bir sonraki dolumda aldığınız litreyi
-        gittiğiniz kilometreye bölüp 100 ile çarpın.</p>
-        <p>Katalog değerleri gerçek kullanımın altında kalır. Şehir içinde trafik, klima ve kısa
-        mesafeler tüketimi <b>%20–40</b> artırabilir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Gideceğiniz mesafeyi ve aracınızın ortalama tüketimini girin; <b>kaç litre yakıt</b> harcayacağınızı ve <b>kaç lira</b> tutacağını hesaplayalım.</p>
 
-        <h2>Masrafı paylaşırken</h2>
-        <p>Arkadaşlarınızla yola çıkıyorsanız "kişi başına" satırı işinizi görür. Adil bir hesap
-        için köprü, otoyol ve otopark ücretlerini de ekleyip toplamı bölmek gerekir; bu araç
-        yalnızca yakıtı hesaplar.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Kişi başı maliyet</span><span class="etiket-rozet">Km başına gider</span><span class="etiket-rozet">Gidiş-dönüş seçeneği</span></div>
 
-        <h2>Yakıt tasarrufu</h2>
-        <p>Sabit hızda gitmek, lastik basıncını doğru tutmak, gereksiz yükten kurtulmak ve
-        yüksek devirde gezmemek tüketimi hissedilir biçimde düşürür. 120 yerine 100 km/s hızla
-        gitmek uzun yolda genelde <b>%10–15</b> kazandırır.</p>
-    </section>
+<section class="anlatim">
+<h2>Tüketim değerini nereden bulurum?</h2>
+<p>En doğrusu aracınızın <b>gösterge panelindeki ortalama tüketim</b> değeridir. Yoksa
+deponuzu doldurup kilometre sayacını sıfırlayın; bir sonraki dolumda aldığınız litreyi
+gittiğiniz kilometreye bölüp 100 ile çarpın.</p>
+<p>Katalog değerleri gerçek kullanımın altında kalır. Şehir içinde trafik, klima ve kısa
+mesafeler tüketimi <b>%20–40</b> artırabilir.</p>
+
+<h2>Masrafı paylaşırken</h2>
+<p>Arkadaşlarınızla yola çıkıyorsanız "kişi başına" satırı işinizi görür. Adil bir hesap
+için köprü, otoyol ve otopark ücretlerini de ekleyip toplamı bölmek gerekir; bu araç
+yalnızca yakıtı hesaplar.</p>
+
+<h2>Yakıt tasarrufu</h2>
+<p>Sabit hızda gitmek, lastik basıncını doğru tutmak, gereksiz yükten kurtulmak ve
+yüksek devirde gezmemek tüketimi hissedilir biçimde düşürür. 120 yerine 100 km/s hızla
+gitmek uzun yolda genelde <b>%10–15</b> kazandırır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("yakit-maliyeti-hesaplama.html");
 gizlilikBaglantisi();
@@ -137,8 +153,8 @@ function hesapla() {
     const y = yakitMaliyeti(mesafe, tuketim, fiyat, isaretli("gidisDonus"), kisi);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(y.tutar)}</div>
-        <div class="dev-etiket">toplam yakıt masrafı · ${sayi(y.mesafe, 0)} km</div>
+        <div class="cevap"><div class="dev-deger">${para(y.tutar)}</div>
+        <div class="dev-etiket">toplam yakıt masrafı · ${sayi(y.mesafe, 0)} km</div></div>
         ${satir("Toplam mesafe", sayi(y.mesafe, 0) + " km")}
         ${satir("Harcanacak yakıt", sayi(y.litre, 2) + " litre")}
         ${satir("Kilometre başına", para(y.kmBasina))}

@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Damga Vergisi Hesaplama 2026 — Kira ve Sözleşme</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/damga-vergisi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,91 +64,107 @@
 <meta property="og:image:alt" content="Damga Vergisi Hesaplama 2026 — Kira ve Sözleşme" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/damga-vergisi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Damga Vergisi Hesaplama</h1>
-    <p class="ozet">Kirada matrah <b>aylık kira değil</b>, sözleşme süresi boyunca ödenecek <b>toplam</b> kiradır. Konut kirasında istisna <b>şarta bağlı</b>.</p>
+<main id="icerik" tabindex="-1">
+<h1>Damga Vergisi Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">488 sayılı Kanun</span><span class="etiket-rozet">Tebliğ <b>Seri No: 71</b></span><span class="etiket-rozet">Kira <b>binde 1,89</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Kâğıt türü
-                    <select id="tur">
-                        <option value="konutKira">Konut kira sözleşmesi</option>
-                        <option value="isyeriKira">İşyeri kira sözleşmesi</option>
-                        <option value="sozlesme">Sözleşme (belli parayı içeren)</option>
-                        <option value="ucret">Ücret ödemesi</option>
-                    </select>
-                </label>
-                <label id="tutarEtiket">Aylık kira (TL)
-                    <input id="tutar" type="text" inputmode="decimal" value="20000" />
-                </label>
-                <label id="ayEtiket">Sözleşme süresi (ay)
-                    <input id="ay" type="text" inputmode="numeric" min="1" max="600" value="12" />
-                </label>
-                <label class="onay">
-                    <input id="kefilVar" type="checkbox" />
-                    <span>Sözleşmede <b>kefil</b> var ya da depozito/şerh eklenmiş</span>
-                </label>
-                <label class="onay">
-                    <input id="tuzelKisi" type="checkbox" />
-                    <span>Taraflardan biri <b>şirket</b> (tüzel kişi)</span>
-                </label>
-            </div>
-            <p class="kucuk">Konut kirasında istisna <b>üç şarta birden</b> bağlı: konut olacak,
-            taraflar <b>gerçek kişi</b> olacak ve kâğıtta yalnızca kiraya veren ile kiracının
-            imzası bulunacak. <b>Kefil</b> eklenirse istisna düşer ve vergi doğar.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label class="tam">Kâğıt türü
+<select id="tur">
+<option value="konutKira">Konut kira sözleşmesi</option>
+<option value="isyeriKira">İşyeri kira sözleşmesi</option>
+<option value="sozlesme">Sözleşme (belli parayı içeren)</option>
+<option value="ucret">Ücret ödemesi</option>
+</select>
+</label>
+<label id="tutarEtiket">Aylık kira (TL)
+<input id="tutar" type="text" inputmode="decimal" value="20000" />
+</label>
+<label id="ayEtiket">Sözleşme süresi (ay)
+<input id="ay" type="text" inputmode="numeric" min="1" max="600" value="12" />
+</label>
+<label class="onay">
+<input id="kefilVar" type="checkbox" />
+<span>Sözleşmede <b>kefil</b> var ya da depozito/şerh eklenmiş</span>
+</label>
+<label class="onay">
+<input id="tuzelKisi" type="checkbox" />
+<span>Taraflardan biri <b>şirket</b> (tüzel kişi)</span>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Konut kirasında istisna <b>üç şarta birden</b> bağlı: konut olacak,
+taraflar <b>gerçek kişi</b> olacak ve kâğıtta yalnızca kiraya veren ile kiracının
+imzası bulunacak. <b>Kefil</b> eklenirse istisna düşer ve vergi doğar.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Kirada matrah: aylık değil, toplam</h2>
-        <p>En sık yapılan hata burada. Damga vergisi, <b>sözleşme süresince ödenecek toplam
-        kira</b> üzerinden bir kez alınır. Aylık 20.000 ₺'lik bir işyeri kirası, <b>bir
-        yıllık</b> sözleşmede 240.000 ₺ üzerinden <b>453,60 ₺</b>; <b>beş yıllık</b>
-        sözleşmede 1.200.000 ₺ üzerinden <b>2.268 ₺</b> vergi doğurur. Sözleşmeyi kaç yıllık
-        yapacağınız, ödeyeceğiniz vergiyi doğrudan belirler.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Kirada matrah <b>aylık kira değil</b>, sözleşme süresi boyunca ödenecek <b>toplam</b> kiradır. Konut kirasında istisna <b>şarta bağlı</b>.</p>
 
-        <h2>Konut kirasında istisna — ama şartlı</h2>
-        <p>488 sayılı Kanuna ekli <b>(2) sayılı tablonun IV/31</b> maddesi, ticari işletmeye
-        dahil olmayan bir konutun <b>gerçek kişiler arasında</b> kiralanmasına ilişkin
-        sözleşmeyi damga vergisinden istisna tutar. Ancak bu istisna, kâğıtta yalnızca
-        <b>kiraya veren ve kiracının</b> imzası varsa geçerlidir.</p>
-        <p>Sözleşmeye <b>kefil</b> eklenirse ya da sonradan şerh/ek düzenlenirse istisna
-        düşer ve vergi doğar. Yani <b>aynı sözleşme</b>, kefilsiz 0 ₺, kefilli birkaç yüz
-        lira olabilir. Bu araç ikisini de gösterir: istisnadan yararlanıyorsanız
-        <b>istisnanın parasal değerini</b> de yazar.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">488 sayılı Kanun</span><span class="etiket-rozet">Tebliğ <b>Seri No: 71</b></span><span class="etiket-rozet">Kira <b>binde 1,89</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Oranlar (2026)</h2>
-        <ul>
-            <li><b>Kira sözleşmeleri:</b> binde 1,89</li>
-            <li><b>Belli parayı ihtiva eden sözleşmeler:</b> binde 9,48</li>
-            <li><b>Ücret ödemeleri:</b> binde 7,59</li>
-        </ul>
-        <p>Oranlar kanunla belirlidir; her yıl yeniden değerlenen şey <b>azami tutar</b>dır.
-        2026 için her bir kâğıttan alınacak damga vergisi <b>29.115.961,10 ₺</b>'yi aşamaz.</p>
+<section class="anlatim">
+<h2>Kirada matrah: aylık değil, toplam</h2>
+<p>En sık yapılan hata burada. Damga vergisi, <b>sözleşme süresince ödenecek toplam
+kira</b> üzerinden bir kez alınır. Aylık 20.000 ₺'lik bir işyeri kirası, <b>bir
+yıllık</b> sözleşmede 240.000 ₺ üzerinden <b>453,60 ₺</b>; <b>beş yıllık</b>
+sözleşmede 1.200.000 ₺ üzerinden <b>2.268 ₺</b> vergi doğurur. Sözleşmeyi kaç yıllık
+yapacağınız, ödeyeceğiniz vergiyi doğrudan belirler.</p>
 
-        <h2>Kim öder?</h2>
-        <p>Kâğıdı imzalayan taraflar <b>müteselsilen</b> sorumludur; aralarında nasıl
-        paylaştıkları kendi anlaşmalarıdır. Uygulamada kira sözleşmelerinde çoğu zaman
-        kiracı öder, ancak devlete karşı <b>iki taraf da</b> sorumludur.</p>
+<h2>Konut kirasında istisna — ama şartlı</h2>
+<p>488 sayılı Kanuna ekli <b>(2) sayılı tablonun IV/31</b> maddesi, ticari işletmeye
+dahil olmayan bir konutun <b>gerçek kişiler arasında</b> kiralanmasına ilişkin
+sözleşmeyi damga vergisinden istisna tutar. Ancak bu istisna, kâğıtta yalnızca
+<b>kiraya veren ve kiracının</b> imzası varsa geçerlidir.</p>
+<p>Sözleşmeye <b>kefil</b> eklenirse ya da sonradan şerh/ek düzenlenirse istisna
+düşer ve vergi doğar. Yani <b>aynı sözleşme</b>, kefilsiz 0 ₺, kefilli birkaç yüz
+lira olabilir. Bu araç ikisini de gösterir: istisnadan yararlanıyorsanız
+<b>istisnanın parasal değerini</b> de yazar.</p>
 
-        <h2>Bu araç neyi kapsamıyor</h2>
-        <p>Maktu (sabit tutarlı) damga vergisine tabi kâğıtlar — bilanço, beyanname, ihale
-        kararı gibi — burada hesaplanmaz; onların tutarları her yıl ayrı ayrı belirlenir.
-        Bu araç <b>nispi</b> (orana bağlı) damga vergisini hesaplar.</p>
-    </section>
+<h2>Oranlar (2026)</h2>
+<ul>
+<li><b>Kira sözleşmeleri:</b> binde 1,89</li>
+<li><b>Belli parayı ihtiva eden sözleşmeler:</b> binde 9,48</li>
+<li><b>Ücret ödemeleri:</b> binde 7,59</li>
+</ul>
+<p>Oranlar kanunla belirlidir; her yıl yeniden değerlenen şey <b>azami tutar</b>dır.
+2026 için her bir kâğıttan alınacak damga vergisi <b>29.115.961,10 ₺</b>'yi aşamaz.</p>
+
+<h2>Kim öder?</h2>
+<p>Kâğıdı imzalayan taraflar <b>müteselsilen</b> sorumludur; aralarında nasıl
+paylaştıkları kendi anlaşmalarıdır. Uygulamada kira sözleşmelerinde çoğu zaman
+kiracı öder, ancak devlete karşı <b>iki taraf da</b> sorumludur.</p>
+
+<h2>Bu araç neyi kapsamıyor</h2>
+<p>Maktu (sabit tutarlı) damga vergisine tabi kâğıtlar — bilanço, beyanname, ihale
+kararı gibi — burada hesaplanmaz; onların tutarları her yıl ayrı ayrı belirlenir.
+Bu araç <b>nispi</b> (orana bağlı) damga vergisini hesaplar.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("damga-vergisi-hesaplama.html");
 gizlilikBaglantisi();
@@ -184,8 +200,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.vergi)}</div>
-        <div class="dev-etiket">damga vergisi${s.istisna ? " — istisna uygulandı" : ""}</div>
+        <div class="cevap"><div class="dev-deger">${para(s.vergi)}</div>
+        <div class="dev-etiket">damga vergisi${s.istisna ? " — istisna uygulandı" : ""}</div></div>
         ${satir("Vergiye esas matrah", para(s.matrah), "buyuk")}
         ${!s.istisna ? satir("Oran", "binde " + sayi(s.oran * 1000, 2)) : ""}
         ${kiraMi ? satir("Hesap", para(s.aylikTutar) + " × " + sayi(s.ay, 0) + " ay") : ""}

@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>KDV Hesaplama 2026 — KDV Dahil / Hariç Ayırma</title>
@@ -39,16 +39,16 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM: AdSense yukleyici. Otomatik Reklam acikken Google reklamlari
-     kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
+kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kdv-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -67,73 +67,87 @@
 <meta property="og:image:alt" content="KDV Hesaplama 2026 — KDV Dahil / Hariç Ayırma" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kdv-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>KDV Hesaplama</h1>
-    <p class="ozet">Tutara KDV ekleyin ya da KDV dahil fiyatın içinden KDV'yi ayırın.</p>
+<main id="icerik" tabindex="-1">
+<h1>KDV Hesaplama</h1>
 
-    <div class="kaynak-serit" id="kaynakSerit"></div>
-    <div class="arac-duzen">
-    <div class="kutu">
-        <div class="form-izgara">
-            <label>Tutar (TL)
-                <input id="tutar" type="text" inputmode="decimal" value="1000" />
-            </label>
-            <label>KDV oranı
-                <select id="oran">
-                    <option value="1">%1 — temel gıda</option>
-                    <option value="10">%10 — gıda, tekstil, ilaç</option>
-                    <option value="20" selected>%20 — genel oran</option>
-                </select>
-            </label>
-            <label>Girdiğim tutar
-                <select id="yon">
-                    <option value="haric" selected>KDV hariç (üstüne ekle)</option>
-                    <option value="dahil">KDV dahil (içinden ayır)</option>
-                </select>
-            </label>
-        </div>
-    </div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Tutar (TL)
+<input id="tutar" type="text" inputmode="decimal" value="1000" />
+</label>
+<label class="tam">KDV oranı
+<select id="oran">
+<option value="1">%1 — temel gıda</option>
+<option value="10">%10 — gıda, tekstil, ilaç</option>
+<option value="20" selected>%20 — genel oran</option>
+</select>
+</label>
+<label class="tam">Girdiğim tutar
+<select id="yon">
+<option value="haric" selected>KDV hariç (üstüne ekle)</option>
+<option value="dahil">KDV dahil (içinden ayır)</option>
+</select>
+</label>
+</div>
+</div>
+</div>
+<div class="cikti">
 
-    <div id="ozet"></div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
-    </div>
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
 
-    <details class="kutu katlanir">
-        <summary><span>Tüm oranlar için</span><span class="ipuc">karşılaştırma</span></summary>
-        <div class="katlanir-ic"><div id="tumOranlar" data-sonuc class="tablo-sar"></div></div>
-    </details>
+<details class="kutu katlanir">
+<summary><span>Tüm oranlar için</span><span class="ipuc">karşılaştırma</span></summary>
+<div class="katlanir-ic"><div id="tumOranlar" data-sonuc class="tablo-sar"></div></div>
+</details>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>KDV nasıl hesaplanır?</h2>
-        <p><b>Üstüne eklemek:</b> KDV hariç tutarı orana göre çarparsınız. 1.000 ₺ mala %20 KDV
-        eklenirse 1.000 × 0,20 = 200 ₺ KDV, toplam 1.200 ₺ olur.</p>
-        <p><b>İçinden ayırmak:</b> Burada en sık yapılan hata, KDV dahil fiyatı 0,20 ile çarpmaktır.
-        Doğrusu bölmektir: 1.200 ÷ 1,20 = 1.000 ₺ (KDV hariç), aradaki 200 ₺ KDV'dir.
-        Yanlış yöntemle 240 ₺ bulunur ki bu hatalıdır.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Tutara KDV ekleyin ya da KDV dahil fiyatın içinden KDV'yi ayırın.</p>
 
-        <h2>Hangi üründe hangi oran?</h2>
-        <ul>
-            <li><b>%1</b> — ekmek, un, süt gibi temel gıdalar</li>
-            <li><b>%10</b> — birçok gıda ürünü, tekstil, ilaç, sağlık hizmetleri</li>
-            <li><b>%20</b> — genel oran; yukarıdakiler dışında kalan çoğu mal ve hizmet</li>
-        </ul>
-        <p><b>Basılı kitap, gazete ve dergide KDV yoktur</b> (KDV Kanunu md.13/n). Elektronik
-        kitap ve yayınlar bu istisnaya girmez.</p>
-        <p>Ürün grupları zaman zaman değişebilir; tereddüt ederseniz mali müşavirinize danışın.</p>
+<div class="kaynak-serit" id="kaynakSerit"></div>
 
-        <h2>Fatura keserken</h2>
-        <p>Faturada genellikle KDV hariç tutar (matrah), hesaplanan KDV ve toplam ayrı satırlarda
-        gösterilir. Müşteriye söylediğiniz "cepten çıkacak" rakam KDV dahil olandır.</p>
-    </section>
+<section class="anlatim">
+<h2>KDV nasıl hesaplanır?</h2>
+<p><b>Üstüne eklemek:</b> KDV hariç tutarı orana göre çarparsınız. 1.000 ₺ mala %20 KDV
+eklenirse 1.000 × 0,20 = 200 ₺ KDV, toplam 1.200 ₺ olur.</p>
+<p><b>İçinden ayırmak:</b> Burada en sık yapılan hata, KDV dahil fiyatı 0,20 ile çarpmaktır.
+Doğrusu bölmektir: 1.200 ÷ 1,20 = 1.000 ₺ (KDV hariç), aradaki 200 ₺ KDV'dir.
+Yanlış yöntemle 240 ₺ bulunur ki bu hatalıdır.</p>
+
+<h2>Hangi üründe hangi oran?</h2>
+<ul>
+<li><b>%1</b> — ekmek, un, süt gibi temel gıdalar</li>
+<li><b>%10</b> — birçok gıda ürünü, tekstil, ilaç, sağlık hizmetleri</li>
+<li><b>%20</b> — genel oran; yukarıdakiler dışında kalan çoğu mal ve hizmet</li>
+</ul>
+<p><b>Basılı kitap, gazete ve dergide KDV yoktur</b> (KDV Kanunu md.13/n). Elektronik
+kitap ve yayınlar bu istisnaya girmez.</p>
+<p>Ürün grupları zaman zaman değişebilir; tereddüt ederseniz mali müşavirinize danışın.</p>
+
+<h2>Fatura keserken</h2>
+<p>Faturada genellikle KDV hariç tutar (matrah), hesaplanan KDV ve toplam ayrı satırlarda
+gösterilir. Müşteriye söylediğiniz "cepten çıkacak" rakam KDV dahil olandır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kdv-hesaplama.html");
 gizlilikBaglantisi();
@@ -153,8 +167,8 @@ function hesapla() {
     const k = kdvHesapla(tutar, oran, dahil);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(dahil ? k.haric : k.dahil)}</div>
-        <div class="dev-etiket">${dahil ? "KDV hariç tutar" : "KDV dahil toplam"}</div>
+        <div class="cevap"><div class="dev-deger">${para(dahil ? k.haric : k.dahil)}</div>
+        <div class="dev-etiket">${dahil ? "KDV hariç tutar" : "KDV dahil toplam"}</div></div>
         ${satir("KDV hariç (matrah)", para(k.haric))}
         ${satir("Hesaplanan KDV (%" + sayi(oran, 0) + ")", para(k.kdv))}
         ${satir("KDV dahil toplam", para(k.dahil), "buyuk")}

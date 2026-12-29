@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>MTV Hesaplama 2026 — Motorlu Taşıtlar Vergisi Ne Kadar?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/mtv-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,78 +64,94 @@
 <meta property="og:image:alt" content="MTV Hesaplama 2026 — Motorlu Taşıtlar Vergisi Ne Kadar?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/mtv-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>MTV Hesaplama</h1>
-    <p class="ozet">Motorlu taşıtlar vergisi <b>motor hacmi, taşıt değeri ve yaşa</b> göre değişir. Yılda iki taksit: <b>Ocak</b> ve <b>Temmuz</b>.</p>
+<main id="icerik" tabindex="-1">
+<h1>MTV Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Tebliğ <b>Seri No: 58</b></span><span class="etiket-rozet">RG <b>31.12.2025</b></span><span class="etiket-rozet">Artış <b>%18,95</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Motor silindir hacmi (cm³)
-                    <input id="hacim" type="text" inputmode="numeric" value="1598" />
-                </label>
-                <label>Taşıt değeri (TL)
-                    <input id="deger" type="text" inputmode="decimal" value="1250000" />
-                </label>
-                <label>Model yılı
-                    <input id="model" type="text" inputmode="numeric" value="2022" />
-                </label>
-                <label>İlk tescil yılı
-                    <input id="tescil" type="text" inputmode="numeric" value="2022" />
-                </label>
-            </div>
-            <p class="kucuk"><b>Taşıt değeri</b>, aracın bugünkü piyasa fiyatı <b>değildir</b>:
-            197 sayılı Kanun md.5'e göre taşıtın <b>ilk iktisabındaki KDV matrahı</b>dır
-            (ÖTV ve vade farkı hariç). Ruhsatınızda ya da ilk faturada yazar. Bugünkü
-            fiyatı girerseniz yanlış değer dilimine düşersiniz.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Motor silindir hacmi (cm³)
+<input id="hacim" type="text" inputmode="numeric" value="1598" />
+</label>
+<label>Taşıt değeri (TL)
+<input id="deger" type="text" inputmode="decimal" value="1250000" />
+</label>
+<label>Model yılı
+<input id="model" type="text" inputmode="numeric" value="2022" />
+</label>
+<label>İlk tescil yılı
+<input id="tescil" type="text" inputmode="numeric" value="2022" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk"><b>Taşıt değeri</b>, aracın bugünkü piyasa fiyatı <b>değildir</b>:
+197 sayılı Kanun md.5'e göre taşıtın <b>ilk iktisabındaki KDV matrahı</b>dır
+(ÖTV ve vade farkı hariç). Ruhsatınızda ya da ilk faturada yazar. Bugünkü
+fiyatı girerseniz yanlış değer dilimine düşersiniz.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>MTV neye göre hesaplanır?</h2>
-        <p>Otomobil, kaptıkaçtı ve arazi taşıtlarında üç şey belirler:
-        <b>motor silindir hacmi</b>, <b>taşıt değeri</b> ve <b>taşıtın yaşı</b>.
-        Tarife bir formül değil, <b>tablodur</b>: her hacim sınıfı ve değer dilimi
-        için yaş gruplarına göre sabit tutarlar yazar. Bu yüzden 1 cm³ fark bile
-        bir üst sınıfa taşıyabilir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Motorlu taşıtlar vergisi <b>motor hacmi, taşıt değeri ve yaşa</b> göre değişir. Yılda iki taksit: <b>Ocak</b> ve <b>Temmuz</b>.</p>
 
-        <h2>Taşıt değeri ne demek?</h2>
-        <p>En sık yapılan hata burada. Taşıt değeri, aracın <b>bugünkü ikinci el
-        fiyatı değildir</b>. 197 sayılı Kanun md.5'e göre taşıtın teslimi, ilk
-        iktisabı ve ithalinde <b>katma değer vergisi matrahını oluşturan değer</b>dir
-        (özel tüketim vergisi ve vade farkı hariç). Yıllar geçtikçe bu değer
-        değişmez; dolayısıyla aracınız ucuzladı diye değer diliminiz düşmez.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Tebliğ <b>Seri No: 58</b></span><span class="etiket-rozet">RG <b>31.12.2025</b></span><span class="etiket-rozet">Artış <b>%18,95</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Taşıtın yaşı nasıl bulunur?</h2>
-        <p>197 sayılı Kanun md.9: taşıt, <b>model yılından sonra gelen ilk takvim
-        yılında 1 yaşındadır</b>. Yani 2020 model bir araç 2026 yılında 6 yaşındadır
-        ve <b>4-6 yaş</b> grubuna girer. Yaş grubu değiştiğinde vergi ciddi biçimde
-        düşer — 2027'de aynı araç 7-11 grubuna geçer.</p>
+<section class="anlatim">
+<h2>MTV neye göre hesaplanır?</h2>
+<p>Otomobil, kaptıkaçtı ve arazi taşıtlarında üç şey belirler:
+<b>motor silindir hacmi</b>, <b>taşıt değeri</b> ve <b>taşıtın yaşı</b>.
+Tarife bir formül değil, <b>tablodur</b>: her hacim sınıfı ve değer dilimi
+için yaş gruplarına göre sabit tutarlar yazar. Bu yüzden 1 cm³ fark bile
+bir üst sınıfa taşıyabilir.</p>
 
-        <h2>Ne zaman ödenir?</h2>
-        <p>İki eşit taksitte: <b>Ocak</b> ayında birinci, <b>Temmuz</b> ayında ikinci
-        taksit. Ödenmezse gecikme zammı işler ve araç satışında borç engel olur.</p>
+<h2>Taşıt değeri ne demek?</h2>
+<p>En sık yapılan hata burada. Taşıt değeri, aracın <b>bugünkü ikinci el
+fiyatı değildir</b>. 197 sayılı Kanun md.5'e göre taşıtın teslimi, ilk
+iktisabı ve ithalinde <b>katma değer vergisi matrahını oluşturan değer</b>dir
+(özel tüketim vergisi ve vade farkı hariç). Yıllar geçtikçe bu değer
+değişmez; dolayısıyla aracınız ucuzladı diye değer diliminiz düşmez.</p>
 
-        <h2>Bu araç neyi kapsamıyor?</h2>
-        <p>Burada yalnızca <b>(I) sayılı tarife</b> vardır: <b>1/1/2018 ve sonrasında</b>
-        kayıt ve tescil edilmiş otomobil, kaptıkaçtı ve arazi taşıtları.
-        Daha eski tescilli taşıtlar <b>(I/A) sayılı tarifeye</b> tabidir ve o tarife
-        bu araçta <b>yok</b>. Bu durumda size bir sayı göstermiyoruz — yanlış tarifeyle
-        hesaplanmış bir sayı, hiç sayı olmamasından kötüdür. Motosiklet, minibüs,
-        otobüs, kamyonet gibi taşıtlar da (II) sayılı tarifeye tabidir ve kapsam dışıdır.</p>
-    </section>
+<h2>Taşıtın yaşı nasıl bulunur?</h2>
+<p>197 sayılı Kanun md.9: taşıt, <b>model yılından sonra gelen ilk takvim
+yılında 1 yaşındadır</b>. Yani 2020 model bir araç 2026 yılında 6 yaşındadır
+ve <b>4-6 yaş</b> grubuna girer. Yaş grubu değiştiğinde vergi ciddi biçimde
+düşer — 2027'de aynı araç 7-11 grubuna geçer.</p>
+
+<h2>Ne zaman ödenir?</h2>
+<p>İki eşit taksitte: <b>Ocak</b> ayında birinci, <b>Temmuz</b> ayında ikinci
+taksit. Ödenmezse gecikme zammı işler ve araç satışında borç engel olur.</p>
+
+<h2>Bu araç neyi kapsamıyor?</h2>
+<p>Burada yalnızca <b>(I) sayılı tarife</b> vardır: <b>1/1/2018 ve sonrasında</b>
+kayıt ve tescil edilmiş otomobil, kaptıkaçtı ve arazi taşıtları.
+Daha eski tescilli taşıtlar <b>(I/A) sayılı tarifeye</b> tabidir ve o tarife
+bu araçta <b>yok</b>. Bu durumda size bir sayı göstermiyoruz — yanlış tarifeyle
+hesaplanmış bir sayı, hiç sayı olmamasından kötüdür. Motosiklet, minibüs,
+otobüs, kamyonet gibi taşıtlar da (II) sayılı tarifeye tabidir ve kapsam dışıdır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("mtv-hesaplama.html");
 gizlilikBaglantisi();
@@ -198,8 +214,8 @@ function hesapla() {
                 : para(s.degerEsikleri[s.degerDilimi - 1], 0) + " – " + para(s.degerEsikleri[s.degerDilimi], 0)));
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.yillik)}</div>
-        <div class="dev-etiket">${s.tarifeYil} yılı motorlu taşıtlar vergisi</div>
+        <div class="cevap"><div class="dev-deger">${para(s.yillik)}</div>
+        <div class="dev-etiket">${s.tarifeYil} yılı motorlu taşıtlar vergisi</div></div>
         ${satir("Ocak taksiti", para(s.birinciTaksit), "buyuk")}
         ${satir("Temmuz taksiti", para(s.ikinciTaksit), "buyuk")}
         ${satir("Motor hacmi sınıfı", s.hacimSinifi)}

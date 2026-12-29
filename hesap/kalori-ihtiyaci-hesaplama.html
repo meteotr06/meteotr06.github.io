@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Günlük Kalori İhtiyacı Hesaplama — Bazal Metabolizma ve TDEE</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kalori-ihtiyaci-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,88 +64,104 @@
 <meta property="og:image:alt" content="Günlük Kalori İhtiyacı Hesaplama — Bazal Metabolizma ve TDEE" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kalori-ihtiyaci-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Günlük Kalori İhtiyacı</h1>
-    <p class="ozet">Boy, kilo, yaş ve hareket düzeyinize göre <b>günde kaç kaloriye ihtiyacınız olduğunu</b> hesaplayın.</p>
-    <div class="uyari bilgi" style="margin-bottom:16px">
-        <span><b>Önemli:</b> Bu sonuç bir <b>tahmindir</b> ve kişiden kişiye %10–15 sapabilir.
-        Beslenme programı ya da kilo hedefi belirlemeden önce bir <b>diyetisyene veya hekime</b>
-        danışın. Aşırı düşük kalorili beslenme sağlığa zararlıdır.</span>
-    </div>
+<main id="icerik" tabindex="-1">
+<h1>Günlük Kalori İhtiyacı</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Mifflin-St Jeor denklemi</span><span class="etiket-rozet">5 aktivite düzeyi</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Cinsiyet
-                    <select id="cinsiyet">
-                        <option value="erkek" selected>Erkek</option>
-                        <option value="kadin">Kadın</option>
-                    </select>
-                </label>
-                <label>Yaş
-                    <input id="yas" type="text" inputmode="decimal" value="30" />
-                </label>
-                <label>Boy (cm)
-                    <input id="boy" type="text" inputmode="decimal" value="178" />
-                </label>
-                <label>Kilo (kg)
-                    <input id="kilo" type="text" inputmode="decimal" value="82" />
-                </label>
-                <label>Hareket düzeyi
-                    <select id="aktivite">
-                        <option value="1.2">Hareketsiz (masa başı, spor yok)</option>
-                        <option value="1.375">Az hareketli (haftada 1-3 gün)</option>
-                        <option value="1.55" selected>Orta hareketli (haftada 3-5 gün)</option>
-                        <option value="1.725">Çok hareketli (haftada 6-7 gün)</option>
-                        <option value="1.9">Aşırı hareketli (ağır iş / iki antrenman)</option>
-                    </select>
-                </label>
-            </div>
-            <p class="kucuk">Hareket düzeyini abartmamak önemli: çoğu kişi kendini olduğundan hareketli sanır ve hedefi kaçırır.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Cinsiyet
+<select id="cinsiyet">
+<option value="erkek" selected>Erkek</option>
+<option value="kadin">Kadın</option>
+</select>
+</label>
+<label>Yaş
+<input id="yas" type="text" inputmode="decimal" value="30" />
+</label>
+<label>Boy (cm)
+<input id="boy" type="text" inputmode="decimal" value="178" />
+</label>
+<label>Kilo (kg)
+<input id="kilo" type="text" inputmode="decimal" value="82" />
+</label>
+<label class="tam">Hareket düzeyi
+<select id="aktivite">
+<option value="1.2">Hareketsiz (masa başı, spor yok)</option>
+<option value="1.375">Az hareketli (haftada 1-3 gün)</option>
+<option value="1.55" selected>Orta hareketli (haftada 3-5 gün)</option>
+<option value="1.725">Çok hareketli (haftada 6-7 gün)</option>
+<option value="1.9">Aşırı hareketli (ağır iş / iki antrenman)</option>
+</select>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Hareket düzeyini abartmamak önemli: çoğu kişi kendini olduğundan hareketli sanır ve hedefi kaçırır.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
+<div class="uyari bilgi">
+<span><b>Önemli:</b> Bu sonuç bir <b>tahmindir</b> ve kişiden kişiye %10–15 sapabilir.
+Beslenme programı ya da kilo hedefi belirlemeden önce bir <b>diyetisyene veya hekime</b>
+danışın. Aşırı düşük kalorili beslenme sağlığa zararlıdır.</span>
+</div>
 
-    <section class="anlatim">
-        <h2>Bazal metabolizma nedir?</h2>
-        <p>Hiç hareket etmeseniz bile vücudunuzun yaşamak için harcadığı enerjidir: nefes almak,
-        kalbin çalışması, vücut sıcaklığını korumak. Günlük harcamanın <b>en büyük payını</b> bu
-        oluşturur; spor genelde sanıldığından küçük bir dilimdir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Boy, kilo, yaş ve hareket düzeyinize göre <b>günde kaç kaloriye ihtiyacınız olduğunu</b> hesaplayın.</p>
 
-        <h2>Hangi formül kullanılıyor?</h2>
-        <p><b>Mifflin-St Jeor</b> denklemi kullanılıyor. Beslenme alanında en yaygın kabul gören
-        ve ortalama olarak en doğru sonucu veren formüldür. Yine de kişisel farklar nedeniyle
-        gerçek ihtiyacınız bu tahminden %10–15 sapabilir.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Mifflin-St Jeor denklemi</span><span class="etiket-rozet">5 aktivite düzeyi</span></div>
 
-        <h2>Kilo vermek için ne kadar açık?</h2>
-        <p>1 kilogram yağ yaklaşık <b>7.700 kcal</b> enerjiye denktir. Günde 500 kcal açık
-        vermek <b>başlangıçta</b> haftada yaklaşık yarım kilo kaybettirir. Daha hızlı gitmeye
-        çalışmak genellikle kas kaybına ve programı sürdürememeye yol açar.</p>
-        <p class="kucuk"><b>Bu 7.700 sayısı nereden geliyor ve nerede yanıltır?</b>
-        Kaynağı 1958 tarihli bir hesaptır (Wishnofsky): 1 libre yağ ≈ 3.500 kcal,
-        kilograma çevrilince ≈ 7.700. <b>Kaba bir başlangıç ölçüsüdür, kesin bir
-        kural değil.</b> Üç sebeple: verilen kilonun tamamı yağ değildir (su ve
-        kas da gider), vücut açığa uyum sağlayıp dinlenirken daha az yakmaya
-        başlar, ve kişiden kişiye değişir. Bu yüzden aynı açıkla kilo kaybı
-        <b>zamanla yavaşlar</b>; “her hafta yarım kilo” bir söz değil, ilk
-        haftaların kaba tahminidir.</p>
-        <p>Günlük alımın <b>bazal metabolizmanın altına düşmemesi</b> önerilir.</p>
+<section class="anlatim">
+<h2>Bazal metabolizma nedir?</h2>
+<p>Hiç hareket etmeseniz bile vücudunuzun yaşamak için harcadığı enerjidir: nefes almak,
+kalbin çalışması, vücut sıcaklığını korumak. Günlük harcamanın <b>en büyük payını</b> bu
+oluşturur; spor genelde sanıldığından küçük bir dilimdir.</p>
 
-        <h2>Neden tartı bazen oynamıyor?</h2>
-        <p>Vücut ağırlığı su, tuz, bağırsak içeriği ve hormonlarla günlük 1-2 kg dalgalanır.
-        Haftalık ortalamaya bakmak, günlük tartıdan çok daha anlamlıdır.</p>
-    </section>
+<h2>Hangi formül kullanılıyor?</h2>
+<p><b>Mifflin-St Jeor</b> denklemi kullanılıyor. Beslenme alanında en yaygın kabul gören
+ve ortalama olarak en doğru sonucu veren formüldür. Yine de kişisel farklar nedeniyle
+gerçek ihtiyacınız bu tahminden %10–15 sapabilir.</p>
+
+<h2>Kilo vermek için ne kadar açık?</h2>
+<p>1 kilogram yağ yaklaşık <b>7.700 kcal</b> enerjiye denktir. Günde 500 kcal açık
+vermek <b>başlangıçta</b> haftada yaklaşık yarım kilo kaybettirir. Daha hızlı gitmeye
+çalışmak genellikle kas kaybına ve programı sürdürememeye yol açar.</p>
+<p class="kucuk"><b>Bu 7.700 sayısı nereden geliyor ve nerede yanıltır?</b>
+Kaynağı 1958 tarihli bir hesaptır (Wishnofsky): 1 libre yağ ≈ 3.500 kcal,
+kilograma çevrilince ≈ 7.700. <b>Kaba bir başlangıç ölçüsüdür, kesin bir
+kural değil.</b> Üç sebeple: verilen kilonun tamamı yağ değildir (su ve
+kas da gider), vücut açığa uyum sağlayıp dinlenirken daha az yakmaya
+başlar, ve kişiden kişiye değişir. Bu yüzden aynı açıkla kilo kaybı
+<b>zamanla yavaşlar</b>; “her hafta yarım kilo” bir söz değil, ilk
+haftaların kaba tahminidir.</p>
+<p>Günlük alımın <b>bazal metabolizmanın altına düşmemesi</b> önerilir.</p>
+
+<h2>Neden tartı bazen oynamıyor?</h2>
+<p>Vücut ağırlığı su, tuz, bağırsak içeriği ve hormonlarla günlük 1-2 kg dalgalanır.
+Haftalık ortalamaya bakmak, günlük tartıdan çok daha anlamlıdır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kalori-ihtiyaci-hesaplama.html");
 gizlilikBaglantisi();
@@ -159,6 +175,7 @@ function hesapla() {
     if (!boy || boy <= 0 || !kilo || kilo <= 0 || !yas || yas <= 0) {
         sonucBekliyor("Yaş, boy ve kilo bilgisini girin."); return;
     }
+    if (yas > 120) { sonucBekliyor("Yaş en çok 120 olabilir."); return; }
     const k = kaloriIhtiyaci(kilo, boy, yas, cinsiyet, akt);
 
     /* BAZALIN ALTINDAKI HEDEFE SAYI YAZMA.
@@ -182,8 +199,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${sayi(k.gunluk, 0)} kcal</div>
-        <div class="dev-etiket">kilonuzu korumak için günlük ihtiyacınız</div>
+        <div class="cevap"><div class="dev-deger">${sayi(k.gunluk, 0)} kcal</div>
+        <div class="dev-etiket">kilonuzu korumak için günlük ihtiyacınız</div></div>
         ${satir("Bazal metabolizma (hiç hareket etmeseniz)", sayi(k.bazal, 0) + " kcal")}
         ${satir("Hareket düzeyiyle günlük ihtiyaç", sayi(k.gunluk, 0) + " kcal", "buyuk")}
     </div>

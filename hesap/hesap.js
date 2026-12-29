@@ -1083,7 +1083,7 @@ function elektrikMaliyeti(gucWatt, gunlukSaat, birimFiyat, cihazAdedi) {
 function yuzdeHesap(tur, a, b) {
     switch (tur) {
         case "yuzdesi":      // A'nın %B'si kaçtır
-            return { sonuc: a * b / 100, aciklama: `${sayi(a)} sayısının %${sayi(b)}'i` };
+            return { sonuc: a * b / 100, aciklama: `${sayi(a)} sayısının %${sayi(b)} kadarı` };
         case "yuzdeKaci":    // A, B'nin yüzde kaçıdır
             return { sonuc: b !== 0 ? a / b * 100 : 0, aciklama: `${sayi(a)}, ${sayi(b)} sayısının yüzde kaçı`, yuzdeMi: true };
         case "degisim":      // A'dan B'ye yüzde değişim
@@ -1325,10 +1325,18 @@ function asgariOdemeSimulasyonu(borc, aylikFaiz, asgariOran, sabitOdeme) {
 // 60.000 TL brütte %35 zam, %34,88 enflasyonda "alım gücünüz arttı"
 // yazıyordu; oysa ele geçen net %31,70 artıyor, alım gücü %2,36 düşüyor.
 
+/* ASGARI UCRETIN ALTINDAKI BRUT (29.12.2026): eski maas cogu kez GECEN YILIN asgari ucretidir.
+   netMaasPlani SGK primini bu yilin tabanindan kestigi icin 26.005,50 TL'nin neti 21.051 TL
+   cikiyordu; resmi 2025 neti 22.104,67 TL. Bu tutarda vergi istisnayla sifirdir: net = brut x 0,85. */
+function zamIcinNet(brut) {
+    const p = PARAMETRE;
+    return brut < p.asgariBrut ? brut * (1 - p.sgkIsciOran - p.issizlikIsciOran) : netMaasPlani(brut, 1).ilkAyNet;
+}
+
 function maasZammi(eskiBrut, zamOrani, enflasyon) {
     const yeniBrut = eskiBrut * (1 + zamOrani / 100);
-    const eskiNet = netMaasPlani(eskiBrut, 1).ilkAyNet;
-    const yeniNet = netMaasPlani(yeniBrut, 1).ilkAyNet;
+    const eskiNet = zamIcinNet(eskiBrut);
+    const yeniNet = zamIcinNet(yeniBrut);
     const netZamOrani = eskiNet > 0 ? (yeniNet / eskiNet - 1) * 100 : 0;
 
     return {

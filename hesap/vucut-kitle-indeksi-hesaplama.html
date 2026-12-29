@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Vücut Kitle İndeksi (BKİ) Hesaplama — İdeal Kilo Aralığı</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/vucut-kitle-indeksi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,60 +64,76 @@
 <meta property="og:image:alt" content="Vücut Kitle İndeksi (BKİ) Hesaplama — İdeal Kilo Aralığı" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/vucut-kitle-indeksi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Vücut Kitle İndeksi Hesaplama</h1>
-    <p class="ozet">Boy ve kilonuzu girin; <b>vücut kitle indeksinizi</b> ve boyunuza göre ideal kilo aralığını hesaplayalım.</p>
-    <div class="uyari bilgi" style="margin-bottom:16px">
-        <span><b>Önemli:</b> BKİ bir <b>tarama göstergesidir, teşhis değildir.</b> Kas kütlesini,
-        yaşı, cinsiyeti ve vücut tipini ayırt etmez. Sporcularda yanıltıcı çıkabilir.
-        Sağlığınızla ilgili karar vermeden önce bir hekime danışın.</span>
-    </div>
+<main id="icerik" tabindex="-1">
+<h1>Vücut Kitle İndeksi Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Dünya Sağlık Örgütü aralıkları</span><span class="etiket-rozet">İdeal kilo aralığı</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Boyunuz (cm)
-                    <input id="boy" type="text" inputmode="decimal" value="178" />
-                </label>
-                <label>Kilonuz (kg)
-                    <input id="kilo" type="text" inputmode="decimal" value="82" />
-                </label>
-            </div>
-            <p class="kucuk">Ölçümü sabah aç karnına yapmak günlük dalgalanmayı azaltır.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Boyunuz (cm)
+<input id="boy" type="text" inputmode="decimal" value="178" />
+</label>
+<label>Kilonuz (kg)
+<input id="kilo" type="text" inputmode="decimal" value="82" />
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Ölçümü sabah aç karnına yapmak günlük dalgalanmayı azaltır.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
+<div class="uyari bilgi">
+<span><b>Önemli:</b> BKİ bir <b>tarama göstergesidir, teşhis değildir.</b> Kas kütlesini,
+yaşı, cinsiyeti ve vücut tipini ayırt etmez. Sporcularda yanıltıcı çıkabilir.
+Sağlığınızla ilgili karar vermeden önce bir hekime danışın.</span>
+</div>
 
-    <section class="anlatim">
-        <h2>BKİ nasıl hesaplanır?</h2>
-        <p>Kilonuz (kg), boyunuzun metre cinsinden karesine bölünür. Örneğin 82 kg ve 1,78 m
-        için: 82 ÷ (1,78 × 1,78) = <b>25,9</b>.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Boy ve kilonuzu girin; <b>vücut kitle indeksinizi</b> ve boyunuza göre ideal kilo aralığını hesaplayalım.</p>
 
-        <h2>BKİ neyi göstermez?</h2>
-        <p>BKİ yalnızca boy ve kiloya bakar. Şunları <b>ayırt edemez</b>:</p>
-        <ul>
-            <li><b>Kas ile yağı</b> — kaslı bir sporcunun BKİ'si yüksek çıkar ama fazla kilolu değildir</li>
-            <li><b>Yağın nerede olduğunu</b> — bel çevresindeki yağ, kalçadakinden daha risklidir</li>
-            <li><b>Yaş ve cinsiyet farklarını</b> — yaşlılarda ve kadınlarda vücut bileşimi farklıdır</li>
-        </ul>
-        <p>Bu yüzden BKİ tek başına bir sağlık ölçüsü değildir. <b>Bel çevresi</b>, kan değerleri
-        ve genel yaşam tarzı birlikte değerlendirilmelidir.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Dünya Sağlık Örgütü aralıkları</span><span class="etiket-rozet">İdeal kilo aralığı</span></div>
 
-        <h2>Çocuklar için geçerli mi?</h2>
-        <p>Hayır. 18 yaş altında BKİ, yaşa ve cinsiyete göre hazırlanmış <b>persentil eğrileriyle</b>
-        değerlendirilir. Buradaki aralıklar yalnızca yetişkinler içindir.</p>
-    </section>
+<section class="anlatim">
+<h2>BKİ nasıl hesaplanır?</h2>
+<p>Kilonuz (kg), boyunuzun metre cinsinden karesine bölünür. Örneğin 82 kg ve 1,78 m
+için: 82 ÷ (1,78 × 1,78) = <b>25,9</b>.</p>
+
+<h2>BKİ neyi göstermez?</h2>
+<p>BKİ yalnızca boy ve kiloya bakar. Şunları <b>ayırt edemez</b>:</p>
+<ul>
+<li><b>Kas ile yağı</b> — kaslı bir sporcunun BKİ'si yüksek çıkar ama fazla kilolu değildir</li>
+<li><b>Yağın nerede olduğunu</b> — bel çevresindeki yağ, kalçadakinden daha risklidir</li>
+<li><b>Yaş ve cinsiyet farklarını</b> — yaşlılarda ve kadınlarda vücut bileşimi farklıdır</li>
+</ul>
+<p>Bu yüzden BKİ tek başına bir sağlık ölçüsü değildir. <b>Bel çevresi</b>, kan değerleri
+ve genel yaşam tarzı birlikte değerlendirilmelidir.</p>
+
+<h2>Çocuklar için geçerli mi?</h2>
+<p>Hayır. 18 yaş altında BKİ, yaşa ve cinsiyete göre hazırlanmış <b>persentil eğrileriyle</b>
+değerlendirilir. Buradaki aralıklar yalnızca yetişkinler içindir.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("vucut-kitle-indeksi-hesaplama.html");
 gizlilikBaglantisi();
@@ -151,8 +167,8 @@ function hesapla() {
     const v = vucutKitleIndeksi(kilo, boy);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger ${v.renk === "artis" ? "yukari" : v.renk === "azalis" ? "asagi" : ""}">${sayi(v.bki, 1)}</div>
-        <div class="dev-etiket">vücut kitle indeksiniz · <b>${v.kategori}</b></div>
+        <div class="cevap"><div class="dev-deger ${v.renk === "artis" ? "yukari" : v.renk === "azalis" ? "asagi" : ""}">${sayi(v.bki, 1)}</div>
+        <div class="dev-etiket">vücut kitle indeksiniz · <b>${v.kategori}</b></div></div>
         ${satir("Boyunuza göre ideal aralık", sayi(v.idealAlt, 1) + " – " + sayi(v.idealUst, 1) + " kg")}
         ${v.hedefFark > 0.5 ? satir(v.bki < 18.5 ? "Alt sınıra kalan" : "Üst sınırın üstünde", sayi(v.hedefFark, 1) + " kg", "buyuk") : ""}
     </div>

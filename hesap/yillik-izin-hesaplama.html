@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Yıllık İzin Hesaplama — Kaç Gün İznim Var?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/yillik-izin-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,75 +64,91 @@
 <meta property="og:image:alt" content="Yıllık İzin Hesaplama — Kaç Gün İznim Var?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/yillik-izin-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Yıllık İzin Hesaplama</h1>
-    <p class="ozet">Kıdeminize göre <b>kaç gün yıllık izin</b> hakkınız olduğunu ve kullanmadığınız izinlerin işten ayrılırken <b>ne kadar ücrete</b> döneceğini hesaplayın.</p>
+<main id="icerik" tabindex="-1">
+<h1>Yıllık İzin Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">İş Kanunu md. 53</span><span class="etiket-rozet">5 yıla kadar <b>14 gün</b></span><span class="etiket-rozet">15 yıla kadar <b>20 gün</b></span><span class="etiket-rozet">15 yıl ve üzeri <b>26 gün</b></span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Çalışma süreniz (yıl)
-                    <input id="hizmet" type="text" inputmode="decimal" value="6" />
-                </label>
-                <label>Yaşınız
-                    <input id="yas" type="text" inputmode="decimal" value="30" />
-                </label>
-                <label>Kullanılmayan izin (gün)
-                    <input id="kalanIzin" type="text" inputmode="numeric" value="0" />
-                </label>
-                <label>Çıplak brüt ücret (aylık, TL)
-                    <input id="ucret" type="text" inputmode="decimal" value="60000" />
-                </label>
-                <label>Gelir vergisi diliminiz
-                    <select id="dilim">
-                        <option value="15" selected>%15</option><option value="20">%20</option>
-                        <option value="27">%27</option><option value="35">%35</option><option value="40">%40</option>
-                    </select>
-                </label>
-            </div>
-            <p class="kucuk"><b>Çıplak brüt ücret</b>: yol, yemek, prim ve fazla mesai
-            hariç brüt maaşınız. İzin ücreti bunun üzerinden hesaplanır.</p>
-            <p class="kucuk">Bunlar <b>yasal en az</b> sürelerdir. Sözleşmenizde veya toplu iş sözleşmesinde daha fazlası yazıyorsa o geçerlidir.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Çalışma süreniz (yıl)
+<input id="hizmet" type="text" inputmode="decimal" value="6" />
+</label>
+<label>Yaşınız
+<input id="yas" type="text" inputmode="decimal" value="30" />
+</label>
+<label>Kullanılmayan izin (gün)
+<input id="kalanIzin" type="text" inputmode="numeric" value="0" />
+</label>
+<label>Çıplak brüt ücret (aylık, TL)
+<input id="ucret" type="text" inputmode="decimal" value="60000" />
+</label>
+<label>Gelir vergisi diliminiz
+<select id="dilim">
+<option value="15" selected>%15</option><option value="20">%20</option>
+<option value="27">%27</option><option value="35">%35</option><option value="40">%40</option>
+</select>
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk"><b>Çıplak brüt ücret</b>: yol, yemek, prim ve fazla mesai
+hariç brüt maaşınız. İzin ücreti bunun üzerinden hesaplanır.</p>
+<p class="kucuk">Bunlar <b>yasal en az</b> sürelerdir. Sözleşmenizde veya toplu iş sözleşmesinde daha fazlası yazıyorsa o geçerlidir.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Kaç gün izin hakkım var?</h2>
-        <p>İş Kanunu'na göre en az süreler şunlardır:</p>
-        <ul>
-            <li><b>1 yıldan 5 yıla kadar</b> (5 yıl dahil) → 14 gün</li>
-            <li><b>5 yıldan fazla, 15 yıldan az</b> → 20 gün</li>
-            <li><b>15 yıl ve üzeri</b> → 26 gün</li>
-        </ul>
-        <p>18 yaşında ve daha küçük ile 50 yaşında ve daha büyük işçilere, işyerinde bir
-        yılı doldurmuşlarsa, <b>en az 20 gün</b> izin verilir. Yer altı işlerinde süreler dörder gün artar.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Kıdeminize göre <b>kaç gün yıllık izin</b> hakkınız olduğunu ve kullanmadığınız izinlerin işten ayrılırken <b>ne kadar ücrete</b> döneceğini hesaplayın.</p>
 
-        <h2>İzin günleri nasıl sayılır?</h2>
-        <p>Yıllık izin <b>iş günü</b> olarak hesaplanır; izin süresine denk gelen hafta tatili ve
-        genel tatil günleri bu sayıya dahil edilmez, izne eklenir.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">İş Kanunu md. 53</span><span class="etiket-rozet">5 yıla kadar <b>14 gün</b></span><span class="etiket-rozet">15 yıla kadar <b>20 gün</b></span><span class="etiket-rozet">15 yıl ve üzeri <b>26 gün</b></span></div>
 
-        <h2>Kullanmadığım izinler yanar mı?</h2>
-        <p>Hayır. Kullanılmayan yıllık izinler birikir ve iş sözleşmesi sona erdiğinde
-        <b>ücrete çevrilerek</b> ödenir. Hesapta son <b>çıplak brüt</b> ücretiniz esas
-        alınır; yol, yemek, prim ve fazla mesai katılmaz. Ancak çalışırken "izin kullanmayayım, parasını alayım"
-        demek mümkün değildir — izin dinlenme hakkıdır.</p>
+<section class="anlatim">
+<h2>Kaç gün izin hakkım var?</h2>
+<p>İş Kanunu'na göre en az süreler şunlardır:</p>
+<ul>
+<li><b>1 yıldan 5 yıla kadar</b> (5 yıl dahil) → 14 gün</li>
+<li><b>5 yıldan fazla, 15 yıldan az</b> → 20 gün</li>
+<li><b>15 yıl ve üzeri</b> → 26 gün</li>
+</ul>
+<p>18 yaşında ve daha küçük ile 50 yaşında ve daha büyük işçilere, işyerinde bir
+yılı doldurmuşlarsa, <b>en az 20 gün</b> izin verilir. Yer altı işlerinde süreler dörder gün artar.</p>
 
-        <h2>Deneme süresi ve 1 yıl şartı</h2>
-        <p>Yıllık izin hakkı, işe başlangıçtan itibaren <b>bir yıl</b> çalışmakla doğar. Deneme
-        süresi de bu bir yılın içinde sayılır.</p>
-    </section>
+<h2>İzin günleri nasıl sayılır?</h2>
+<p>Yıllık izin <b>iş günü</b> olarak hesaplanır; izin süresine denk gelen hafta tatili ve
+genel tatil günleri bu sayıya dahil edilmez, izne eklenir.</p>
+
+<h2>Kullanmadığım izinler yanar mı?</h2>
+<p>Hayır. Kullanılmayan yıllık izinler birikir ve iş sözleşmesi sona erdiğinde
+<b>ücrete çevrilerek</b> ödenir. Hesapta son <b>çıplak brüt</b> ücretiniz esas
+alınır; yol, yemek, prim ve fazla mesai katılmaz. Ancak çalışırken "izin kullanmayayım, parasını alayım"
+demek mümkün değildir — izin dinlenme hakkıdır.</p>
+
+<h2>Deneme süresi ve 1 yıl şartı</h2>
+<p>Yıllık izin hakkı, işe başlangıçtan itibaren <b>bir yıl</b> çalışmakla doğar. Deneme
+süresi de bu bir yılın içinde sayılır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("yillik-izin-hesaplama.html");
 gizlilikBaglantisi();
@@ -148,8 +164,8 @@ function hesapla() {
     const uc = kalan > 0 && ucret > 0 ? izinUcreti(kalan, ucret, dilim) : null;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${iz.gun} gün</div>
-        <div class="dev-etiket">yıllık ücretli izin hakkınız</div>
+        <div class="cevap"><div class="dev-deger">${iz.gun} gün</div>
+        <div class="dev-etiket">yıllık ücretli izin hakkınız</div></div>
         ${satir("Çalışma süreniz", sayi(hizmet, 1) + " yıl")}
         ${satir("Yasal izin süresi", iz.gun + " gün")}
         ${!iz.hakEdiyorMu ? `<p class="kucuk" style="color:var(--azalis)"><b>1 yılı doldurmadınız.</b> Yıllık izin hakkı, işe başladıktan sonra bir yıl çalışmakla doğar.</p>` : ""}

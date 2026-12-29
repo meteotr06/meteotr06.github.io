@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Tapu Harcı Hesaplama 2026 — Alıcı ve Satıcı Ne Kadar Öder?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/tapu-harci-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,71 +64,87 @@
 <meta property="og:image:alt" content="Tapu Harcı Hesaplama 2026 — Alıcı ve Satıcı Ne Kadar Öder?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/tapu-harci-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Tapu Harcı Hesaplama</h1>
-    <p class="ozet">Tapu harcı, satış bedelinin <b>%4'üdür</b>: yarısı alıcıdan, yarısı satıcıdan. Döner sermaye ayrıca ödenir.</p>
+<main id="icerik" tabindex="-1">
+<h1>Tapu Harcı Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Alıcı <b>binde 20</b> · Satıcı <b>binde 20</b></span><span class="etiket-rozet">Döner sermaye <b>2.534 ₺</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Satış bedeli (TL)
-                    <input id="satis" type="text" inputmode="decimal" value="3000000" />
-                </label>
-                <label>Emlak vergi değeri / rayiç (TL)
-                    <input id="rayic" type="text" inputmode="decimal" value="2000000" />
-                </label>
-                <label class="onay">
-                    <input id="aliciHepsi" type="checkbox" />
-                    <span>Alıcı harcın tamamını ödeyecek (uygulamada sık görülür)</span>
-                </label>
-            </div>
-            <p class="kucuk">Rayiç bedeli <b>belediyeden</b> öğrenirsiniz; emlak vergisi beyanınızda yazar.
-            Harç, ikisinden <b>büyük</b> olanın üzerinden hesaplanır — beyan rayicin altına inemez.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Satış bedeli (TL)
+<input id="satis" type="text" inputmode="decimal" value="3000000" />
+</label>
+<label>Emlak vergi değeri / rayiç (TL)
+<input id="rayic" type="text" inputmode="decimal" value="2000000" />
+</label>
+<label class="onay">
+<input id="aliciHepsi" type="checkbox" />
+<span>Alıcı harcın tamamını ödeyecek (uygulamada sık görülür)</span>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Rayiç bedeli <b>belediyeden</b> öğrenirsiniz; emlak vergisi beyanınızda yazar.
+Harç, ikisinden <b>büyük</b> olanın üzerinden hesaplanır — beyan rayicin altına inemez.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Tapu harcı kaç para?</h2>
-        <p>Satış bedelinin <b>binde 20'si alıcıdan</b>, <b>binde 20'si satıcıdan</b> alınır;
-        toplam <b>%4</b>. Buna ek olarak bir de <b>döner sermaye</b> bedeli ödenir
-        (2026 için 2.534 ₺; büyükşehirlerde bölge katsayısıyla biraz yüksek çıkabilir).</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Tapu harcı, satış bedelinin <b>%4'üdür</b>: yarısı alıcıdan, yarısı satıcıdan. Döner sermaye ayrıca ödenir.</p>
 
-        <h2>Matrah nedir, neden rayiç önemli?</h2>
-        <p>Harç, tapuda <b>beyan edilen satış bedeli</b> üzerinden hesaplanır. Ancak bu bedel,
-        belediyenin belirlediği <b>emlak vergi değerinin (rayiç) altında olamaz</b>. Altında
-        beyan ederseniz harç yine rayiç üzerinden hesaplanır.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Alıcı <b>binde 20</b> · Satıcı <b>binde 20</b></span><span class="etiket-rozet">Döner sermaye <b>2.534 ₺</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Düşük beyan neden tehlikeli?</h2>
-        <p>Harçtan kaçınmak için gerçek bedelden düşük beyan yaygın ama <b>risklidir</b>:</p>
-        <ul>
-            <li>Eksik harç <b>cezalı</b> olarak geri istenir, üstüne gecikme faizi işler</li>
-            <li>Evi sonradan satarken <b>değer artışı kazancı vergisi</b> yükselir — düşük
-            alış bedeli, yüksek kâr demektir</li>
-            <li>Kredi kullanıyorsanız banka ekspertiz değerine bakar; uyuşmazlık çıkar</li>
-        </ul>
+<section class="anlatim">
+<h2>Tapu harcı kaç para?</h2>
+<p>Satış bedelinin <b>binde 20'si alıcıdan</b>, <b>binde 20'si satıcıdan</b> alınır;
+toplam <b>%4</b>. Buna ek olarak bir de <b>döner sermaye</b> bedeli ödenir
+(2026 için 2.534 ₺; büyükşehirlerde bölge katsayısıyla biraz yüksek çıkabilir).</p>
 
-        <h2>2026'da ne değişti?</h2>
-        <p><b>Oran değişmedi</b>, hâlâ %4. Ama taşınmazların <b>vergi değerleri</b> yeniden
-        belirlendi ve ciddi biçimde yükseldi. Oran aynı olsa da matrah büyüdüğü için ödenen
-        tutar geçen yıllara göre belirgin şekilde arttı.</p>
+<h2>Matrah nedir, neden rayiç önemli?</h2>
+<p>Harç, tapuda <b>beyan edilen satış bedeli</b> üzerinden hesaplanır. Ancak bu bedel,
+belediyenin belirlediği <b>emlak vergi değerinin (rayiç) altında olamaz</b>. Altında
+beyan ederseniz harç yine rayiç üzerinden hesaplanır.</p>
 
-        <h2>Harcı kim öder?</h2>
-        <p>Kanunen <b>yarı yarıya</b>. Uygulamada çoğu zaman alıcı tamamını üstlenir; bu
-        taraflar arasında bir anlaşmadır. Kanuna göre alıcı da satıcı da <b>kendi binde
-        20'sini</b> öder.</p>
-    </section>
+<h2>Düşük beyan neden tehlikeli?</h2>
+<p>Harçtan kaçınmak için gerçek bedelden düşük beyan yaygın ama <b>risklidir</b>:</p>
+<ul>
+<li>Eksik harç <b>cezalı</b> olarak geri istenir, üstüne gecikme faizi işler</li>
+<li>Evi sonradan satarken <b>değer artışı kazancı vergisi</b> yükselir — düşük
+alış bedeli, yüksek kâr demektir</li>
+<li>Kredi kullanıyorsanız banka ekspertiz değerine bakar; uyuşmazlık çıkar</li>
+</ul>
+
+<h2>2026'da ne değişti?</h2>
+<p><b>Oran değişmedi</b>, hâlâ %4. Ama taşınmazların <b>vergi değerleri</b> yeniden
+belirlendi ve ciddi biçimde yükseldi. Oran aynı olsa da matrah büyüdüğü için ödenen
+tutar geçen yıllara göre belirgin şekilde arttı.</p>
+
+<h2>Harcı kim öder?</h2>
+<p>Kanunen <b>yarı yarıya</b>. Uygulamada çoğu zaman alıcı tamamını üstlenir; bu
+taraflar arasında bir anlaşmadır. Kanuna göre alıcı da satıcı da <b>kendi binde
+20'sini</b> öder.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("tapu-harci-hesaplama.html");
 gizlilikBaglantisi();
@@ -144,8 +160,8 @@ function hesapla() {
     const t = tapuHarci(satis, rayic, hepsi);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(t.genelToplam)}</div>
-        <div class="dev-etiket">tapuda ödenecek toplam (harç + döner sermaye)</div>
+        <div class="cevap"><div class="dev-deger">${para(t.genelToplam)}</div>
+        <div class="dev-etiket">tapuda ödenecek toplam (harç + döner sermaye)</div></div>
         ${satir("Harca esas değer (matrah)", para(t.matrah))}
         ${satir("Alıcı harcı (binde 20)", para(t.aliciHarc))}
         ${satir("Satıcı harcı (binde 20)", para(t.saticiHarc))}

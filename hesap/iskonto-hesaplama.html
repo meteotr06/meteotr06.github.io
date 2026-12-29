@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>İskonto Hesaplama — Ardışık İndirimler ve Gerçek Oran</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/iskonto-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,81 +64,97 @@
 <meta property="og:image:alt" content="İskonto Hesaplama — Ardışık İndirimler ve Gerçek Oran" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/iskonto-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>İskonto Hesaplama</h1>
-    <p class="ozet">Ardışık iskontolarda oranlar <b>toplanmaz</b>. %20 + %10 iskonto, %30 değil <b>%28</b>'dir — ikinci indirim kalan tutara uygulanır.</p>
+<main id="icerik" tabindex="-1">
+<h1>İskonto Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">4 kademeye kadar</span><span class="etiket-rozet">Gerçek oranı gösterir</span><span class="etiket-rozet">KDV dahil net</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Liste fiyatı (TL)
-                    <input id="liste" type="text" inputmode="decimal" value="1000" />
-                </label>
-                <label>1. iskonto (%)
-                    <input data-tur="oran" id="i1" type="text" inputmode="decimal" value="20" />
-                </label>
-                <label>2. iskonto (%)
-                    <input data-tur="oran" id="i2" type="text" inputmode="decimal" value="10" />
-                </label>
-                <label>3. iskonto (%)
-                    <input data-tur="oran" id="i3" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label>4. iskonto (%)
-                    <input data-tur="oran" id="i4" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label>KDV oranı (%)
-                    <input data-tur="oran" id="kdv" type="text" inputmode="decimal" value="20" />
-                </label>
-            </div>
-            <p class="kucuk">Kullanmadığınız kademeleri <b>0</b> bırakın. Sıra önemli değildir — sonuç aynı çıkar.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Liste fiyatı (TL)
+<input id="liste" type="text" inputmode="decimal" value="1000" />
+</label>
+<label>1. iskonto (%)
+<input data-tur="oran" id="i1" type="text" inputmode="decimal" value="20" />
+</label>
+<label>2. iskonto (%)
+<input data-tur="oran" id="i2" type="text" inputmode="decimal" value="10" />
+</label>
+<label>3. iskonto (%)
+<input data-tur="oran" id="i3" type="text" inputmode="decimal" value="0" />
+</label>
+<label>4. iskonto (%)
+<input data-tur="oran" id="i4" type="text" inputmode="decimal" value="0" />
+</label>
+<label>KDV oranı (%)
+<input data-tur="oran" id="kdv" type="text" inputmode="decimal" value="20" />
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Kullanmadığınız kademeleri <b>0</b> bırakın. Sıra önemli değildir — sonuç aynı çıkar.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Neden %20 + %10 = %28?</h2>
-        <p>Çünkü ikinci indirim liste fiyatına değil, <b>birinci indirimden kalan tutara</b>
-        uygulanır:</p>
-        <ul>
-            <li>1000 ₺ → %20 indirim → <b>800 ₺</b></li>
-            <li>800 ₺ → %10 indirim → <b>720 ₺</b> (80 değil, 800'ün %10'u)</li>
-            <li>Toplam indirim 280 ₺, yani <b>%28</b></li>
-        </ul>
-        <p>Oranları toplayıp %30 deseydiniz 700 ₺ bulurdunuz — <b>20 ₺ yanılırdınız</b>.
-        Büyük tutarlarda bu fark ciddi paralara denk gelir.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Ardışık iskontolarda oranlar <b>toplanmaz</b>. %20 + %10 iskonto, %30 değil <b>%28</b>'dir — ikinci indirim kalan tutara uygulanır.</p>
 
-        <h2>%50 + %50 bedava mı?</h2>
-        <p>Hayır. 1000 ₺ → %50 → 500 ₺ → %50 → <b>250 ₺</b>. Toplam indirim %75'tir, %100 değil.
-        Ardışık indirimlerle fiyat <b>hiçbir zaman sıfıra inmez</b>.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">4 kademeye kadar</span><span class="etiket-rozet">Gerçek oranı gösterir</span><span class="etiket-rozet">KDV dahil net</span></div>
 
-        <h2>Sıra değişirse sonuç değişir mi?</h2>
-        <p>Hayır. Önce %20 sonra %10 ile önce %10 sonra %20 aynı sonucu verir; çarpma işlemi
-        sıradan bağımsızdır. Ama <b>tek seferde %30</b> ile <b>ardışık %20+%10</b> farklıdır.</p>
+<section class="anlatim">
+<h2>Neden %20 + %10 = %28?</h2>
+<p>Çünkü ikinci indirim liste fiyatına değil, <b>birinci indirimden kalan tutara</b>
+uygulanır:</p>
+<ul>
+<li>1000 ₺ → %20 indirim → <b>800 ₺</b></li>
+<li>800 ₺ → %10 indirim → <b>720 ₺</b> (80 değil, 800'ün %10'u)</li>
+<li>Toplam indirim 280 ₺, yani <b>%28</b></li>
+</ul>
+<p>Oranları toplayıp %30 deseydiniz 700 ₺ bulurdunuz — <b>20 ₺ yanılırdınız</b>.
+Büyük tutarlarda bu fark ciddi paralara denk gelir.</p>
 
-        <h2>Nerede karşınıza çıkar?</h2>
-        <ul>
-            <li><b>Toptan alım</b> — bayi iskontosu + peşin iskontosu + ciro primi üst üste biner</li>
-            <li><b>Kampanya</b> — "%30 indirim + kasada ekstra %10"</li>
-            <li><b>İhale ve teklif</b> — liste fiyatı üzerinden kademeli indirim standarttır</li>
-        </ul>
-        <p>Karşı taraf "toplam %30 indirim yaptım" diyorsa, ardışık uyguluyorsa aslında %28
-        yapmıştır. Bu aracı açıp gerçek oranı gösterebilirsiniz.</p>
+<h2>%50 + %50 bedava mı?</h2>
+<p>Hayır. 1000 ₺ → %50 → 500 ₺ → %50 → <b>250 ₺</b>. Toplam indirim %75'tir, %100 değil.
+Ardışık indirimlerle fiyat <b>hiçbir zaman sıfıra inmez</b>.</p>
 
-        <h2>KDV ne zaman eklenir?</h2>
-        <p>İskonto <b>her zaman KDV hariç</b> tutara uygulanır, KDV en sona eklenir.
-        Ters yaparsanız sonuç yanlış çıkmaz ama faturada uyumsuzluk olur.</p>
-    </section>
+<h2>Sıra değişirse sonuç değişir mi?</h2>
+<p>Hayır. Önce %20 sonra %10 ile önce %10 sonra %20 aynı sonucu verir; çarpma işlemi
+sıradan bağımsızdır. Ama <b>tek seferde %30</b> ile <b>ardışık %20+%10</b> farklıdır.</p>
+
+<h2>Nerede karşınıza çıkar?</h2>
+<ul>
+<li><b>Toptan alım</b> — bayi iskontosu + peşin iskontosu + ciro primi üst üste biner</li>
+<li><b>Kampanya</b> — "%30 indirim + kasada ekstra %10"</li>
+<li><b>İhale ve teklif</b> — liste fiyatı üzerinden kademeli indirim standarttır</li>
+</ul>
+<p>Karşı taraf "toplam %30 indirim yaptım" diyorsa, ardışık uyguluyorsa aslında %28
+yapmıştır. Bu aracı açıp gerçek oranı gösterebilirsiniz.</p>
+
+<h2>KDV ne zaman eklenir?</h2>
+<p>İskonto <b>her zaman KDV hariç</b> tutara uygulanır, KDV en sona eklenir.
+Ters yaparsanız sonuç yanlış çıkmaz ama faturada uyumsuzluk olur.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("iskonto-hesaplama.html");
 gizlilikBaglantisi();
@@ -152,12 +168,13 @@ function hesapla() {
     if (!liste || liste <= 0) {
         sonucBekliyor("Liste fiyatını girin."); return;
     }
+    if (oranlar.some(o => o > 100)) { sonucBekliyor("İskonto oranı %100'ü geçemez."); return; }
     const s = iskonto(liste, oranlar, kdvOran);
     const fark = s.toplananOran - s.gercekOran;
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.netFiyat)}</div>
-        <div class="dev-etiket">net fiyat (KDV hariç)</div>
+        <div class="cevap"><div class="dev-deger">${para(s.netFiyat)}</div>
+        <div class="dev-etiket">net fiyat (KDV hariç)</div></div>
         ${satir("Liste fiyatı", para(s.listeFiyat))}
         ${satir("Toplam indirim", "−" + para(s.toplamIndirim))}
         ${satir("Net fiyat", para(s.netFiyat), "buyuk")}

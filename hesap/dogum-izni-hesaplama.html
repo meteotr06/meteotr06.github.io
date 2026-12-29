@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Doğum İzni Hesaplama 2026 — 24 Hafta (Yeni Düzenleme)</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/dogum-izni-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,87 +64,103 @@
 <meta property="og:image:alt" content="Doğum İzni Hesaplama 2026 — 24 Hafta (Yeni Düzenleme)" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/dogum-izni-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Doğum İzni Hesaplama</h1>
-    <p class="ozet"><b>1 Mayıs 2026'da değişti:</b> doğum sonrası izin 8 haftadan <b>16 haftaya</b>, toplam <b>24 haftaya</b> çıktı. Doğum tarihinizi girin, izin takviminizi çıkaralım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Doğum İzni Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Tekil <b>24 hafta</b> · Çoğul <b>26 hafta</b></span><span class="etiket-rozet">7578 s. Kanun · R.G. 01.05.2026</span><span class="etiket-rozet">Babalık <b>10 gün</b></span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Doğum tarihi (tahmini ya da gerçekleşen)
-                    <input id="dogum" type="date" value="" />
-                </label>
-                <label>Gebelik türü
-                    <select id="cogul">
-                        <option value="0" selected>Tekil gebelik</option>
-                        <option value="1">Çoğul gebelik (ikiz, üçüz…)</option>
-                    </select>
-                </label>
-                <label>Doğuma kaç hafta kalana kadar çalışacaksınız?
-                    <input id="calisma" type="text" inputmode="decimal" min="2" max="10" placeholder="boş = hiç çalışmayacağım" />
-                </label>
-            </div>
-            <p class="kucuk">Son kutu <b>isteğe bağlı</b>. Doktor onayı alırsanız doğuma <b>2 hafta</b>
-            kalana kadar çalışabilirsiniz; çalıştığınız süre <b>doğum sonrasına eklenir</b>, hakkınız kaybolmaz.
-            Boş bırakırsanız iznin tamamı normal bölünmeyle hesaplanır.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Doğum tarihi (tahmini ya da gerçekleşen)
+<input id="dogum" type="date" value="" />
+</label>
+<label class="tam">Gebelik türü
+<select id="cogul">
+<option value="0" selected>Tekil gebelik</option>
+<option value="1">Çoğul gebelik (ikiz, üçüz…)</option>
+</select>
+</label>
+<label class="tam">Doğuma kaç hafta kalana kadar çalışacaksınız?
+<input id="calisma" type="text" inputmode="decimal" min="2" max="10" placeholder="boş = hiç çalışmayacağım" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk">Son kutu <b>isteğe bağlı</b>. Doktor onayı alırsanız doğuma <b>2 hafta</b>
+kalana kadar çalışabilirsiniz; çalıştığınız süre <b>doğum sonrasına eklenir</b>, hakkınız kaybolmaz.
+Boş bırakırsanız iznin tamamı normal bölünmeyle hesaplanır.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>1 Mayıs 2026'da ne değişti?</h2>
-        <p><b>7578 sayılı Kanun</b> (Resmî Gazete, 1 Mayıs 2026) 4857 sayılı İş Kanunu'nun
-        74. maddesini değiştirdi:</p>
-        <ul>
-            <li>Doğum sonrası izin <b>8 haftadan 16 haftaya</b> çıktı</li>
-            <li>Toplam izin <b>16 haftadan 24 haftaya</b> çıktı</li>
-            <li>Çoğul gebelikte toplam <b>18 haftadan 26 haftaya</b> çıktı</li>
-            <li>Doktor onayıyla doğum öncesi çalışılabilecek süre <b>3 haftadan 2 haftaya</b> indi
-            (yani en az 2 hafta önce izne çıkılmalı)</li>
-            <li>Babalık izni <b>5 günden 10 güne</b> çıktı</li>
-        </ul>
-        <p>Değişiklik yayımlandığı gün yürürlüğe girdi. İnternetteki birçok hesaplayıcı hâlâ
-        eski 16 haftayı gösteriyor — bu araç yeni düzenlemeye göre hesaplar.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet"><b>1 Mayıs 2026'da değişti:</b> doğum sonrası izin 8 haftadan <b>16 haftaya</b>, toplam <b>24 haftaya</b> çıktı. Doğum tarihinizi girin, izin takviminizi çıkaralım.</p>
 
-        <h2>İzin nasıl bölünüyor?</h2>
-        <p>Kural: <b>8 hafta doğumdan önce, 16 hafta doğumdan sonra.</b> Çoğul gebelikte
-        doğum öncesine 2 hafta eklenir (10 + 16 = 26 hafta).</p>
-        <p>İsterseniz doktor onayı alıp <b>doğuma 2 hafta kalana kadar çalışabilirsiniz</b>.
-        Bu durumda çalıştığınız süre boşa gitmez: <b>doğum sonrasına eklenir</b>. Yani
-        toplam hakkınız her hâlükârda 24 (çoğulda 26) haftadır.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Tekil <b>24 hafta</b> · Çoğul <b>26 hafta</b></span><span class="etiket-rozet">7578 s. Kanun · R.G. 01.05.2026</span><span class="etiket-rozet">Babalık <b>10 gün</b></span></div>
 
-        <h2>Erken doğum olursa ne olur?</h2>
-        <p>Bebek beklenenden erken doğarsa, kullanılamayan doğum öncesi süre
-        <b>doğum sonrasına eklenir</b>. Hakkınız eksilmez. Bu araçta gerçekleşen doğum
-        tarihini girip yeniden hesaplayabilirsiniz.</p>
+<section class="anlatim">
+<h2>1 Mayıs 2026'da ne değişti?</h2>
+<p><b>7578 sayılı Kanun</b> (Resmî Gazete, 1 Mayıs 2026) 4857 sayılı İş Kanunu'nun
+74. maddesini değiştirdi:</p>
+<ul>
+<li>Doğum sonrası izin <b>8 haftadan 16 haftaya</b> çıktı</li>
+<li>Toplam izin <b>16 haftadan 24 haftaya</b> çıktı</li>
+<li>Çoğul gebelikte toplam <b>18 haftadan 26 haftaya</b> çıktı</li>
+<li>Doktor onayıyla doğum öncesi çalışılabilecek süre <b>3 haftadan 2 haftaya</b> indi
+(yani en az 2 hafta önce izne çıkılmalı)</li>
+<li>Babalık izni <b>5 günden 10 güne</b> çıktı</li>
+</ul>
+<p>Değişiklik yayımlandığı gün yürürlüğe girdi. İnternetteki birçok hesaplayıcı hâlâ
+eski 16 haftayı gösteriyor — bu araç yeni düzenlemeye göre hesaplar.</p>
 
-        <h2>Süt izni</h2>
-        <p>Çocuk <b>bir yaşını doldurana kadar</b>, günde toplam <b>1,5 saat</b> süt izni
-        verilir. Bu süre <b>çalışma süresinden sayılır ve ücretlidir</b>. Kaç parçaya
-        bölüneceğine ve hangi saatte kullanılacağına <b>işçi kendisi karar verir</b>.</p>
+<h2>İzin nasıl bölünüyor?</h2>
+<p>Kural: <b>8 hafta doğumdan önce, 16 hafta doğumdan sonra.</b> Çoğul gebelikte
+doğum öncesine 2 hafta eklenir (10 + 16 = 26 hafta).</p>
+<p>İsterseniz doktor onayı alıp <b>doğuma 2 hafta kalana kadar çalışabilirsiniz</b>.
+Bu durumda çalıştığınız süre boşa gitmez: <b>doğum sonrasına eklenir</b>. Yani
+toplam hakkınız her hâlükârda 24 (çoğulda 26) haftadır.</p>
 
-        <h2>Ücretsiz izin ve kısmi süreli çalışma</h2>
-        <p>Analık izni bittikten sonra, <b>isteğiniz hâlinde 6 aya kadar ücretsiz izin</b>
-        kullanabilirsiniz. Bu sürede ücret ödenmez ama iş sözleşmeniz devam eder.</p>
-        <p>Ayrıca çocuk ilköğretim çağına gelene kadar <b>kısmi süreli çalışma</b> talep
-        etme hakkınız vardır.</p>
+<h2>Erken doğum olursa ne olur?</h2>
+<p>Bebek beklenenden erken doğarsa, kullanılamayan doğum öncesi süre
+<b>doğum sonrasına eklenir</b>. Hakkınız eksilmez. Bu araçta gerçekleşen doğum
+tarihini girip yeniden hesaplayabilirsiniz.</p>
 
-        <h2>İzin sırasında para alıyor muyum?</h2>
-        <p>Analık izni süresince SGK <b>geçici iş göremezlik ödeneği</b> (analık ödeneği)
-        öder — işveren değil. Ödeme için sigortalılık ve prim gün şartlarının sağlanması
-        gerekir. Tutarı ve şartları için SGK'ya ya da işyerinizin İK birimine danışın.</p>
-    </section>
+<h2>Süt izni</h2>
+<p>Çocuk <b>bir yaşını doldurana kadar</b>, günde toplam <b>1,5 saat</b> süt izni
+verilir. Bu süre <b>çalışma süresinden sayılır ve ücretlidir</b>. Kaç parçaya
+bölüneceğine ve hangi saatte kullanılacağına <b>işçi kendisi karar verir</b>.</p>
+
+<h2>Ücretsiz izin ve kısmi süreli çalışma</h2>
+<p>Analık izni bittikten sonra, <b>isteğiniz hâlinde 6 aya kadar ücretsiz izin</b>
+kullanabilirsiniz. Bu sürede ücret ödenmez ama iş sözleşmeniz devam eder.</p>
+<p>Ayrıca çocuk ilköğretim çağına gelene kadar <b>kısmi süreli çalışma</b> talep
+etme hakkınız vardır.</p>
+
+<h2>İzin sırasında para alıyor muyum?</h2>
+<p>Analık izni süresince SGK <b>geçici iş göremezlik ödeneği</b> (analık ödeneği)
+öder — işveren değil. Ödeme için sigortalılık ve prim gün şartlarının sağlanması
+gerekir. Tutarı ve şartları için SGK'ya ya da işyerinizin İK birimine danışın.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("dogum-izni-hesaplama.html");
 gizlilikBaglantisi();
@@ -172,7 +188,7 @@ function hesapla() {
 
     const i = dogumIzni(tarih, cogul, calisma);
     if (!i) {
-        document.getElementById("ozet").innerHTML = `<div class="kutu"><p class="kucuk">Doğum tarihini girin.</p></div>`;
+        document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan bekleyen"><div class="cevap"><p class="kucuk">Doğum tarihini girin.</p></div></div>`;
         document.getElementById("dokum").innerHTML = ""; return;
     }
 
@@ -206,8 +222,8 @@ function hesapla() {
 
     const kalan = i.kalanGun;
     document.getElementById("ozet").innerHTML = kirpmaNotu + `<div class="kutu one-cikan">
-        <div class="dev-deger">${i.toplamHafta} hafta</div>
-        <div class="dev-etiket">toplam analık izniniz (${i.toplamGun} gün)</div>
+        <div class="cevap"><div class="dev-deger">${i.toplamHafta} hafta</div>
+        <div class="dev-etiket">toplam analık izniniz (${i.toplamGun} gün)</div></div>
         ${satir("İzin başlangıcı", tarihYaz(i.baslangic), "buyuk")}
         ${satir("Doğum tarihi", tarihYaz(i.dogum))}
         ${satir("İşe dönüş (izin bitişi)", tarihYaz(i.bitis), "buyuk")}

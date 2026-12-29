@@ -80,9 +80,97 @@ function rehberleriCiz(hedefId) {
     const k = document.getElementById(hedefId);
     if (!k || !REHBERLER.length) return;
     k.innerHTML = `<h2 class="bolum-adi">Rehberler</h2>
-        <div class="arac-izgara">${REHBERLER.map(r =>
-            `<a class="arac-kart rehber-kart" href="${r.yol}">
-                <b>${r.ad}</b><span>${r.aciklama}</span></a>`).join("")}</div>`;
+        <div class="arac-liste">${REHBERLER.map(r => aracSatiri(r, true)).join("")}</div>`;
+}
+
+// ---------- Araç satırı ve arama (ana sayfa ile arama penceresi ortak) ----------
+function aracSatiri(a, yalin) {
+    return `<a class="arac-satir" href="${a.yol}"><b>${a.gruplar && yalin !== true ? "Rehber: " : ""}${a.ad}</b><span>${a.aciklama}</span></a>`;
+}
+
+const SIK_ARACLAR = ["net-maas-hesaplama.html", "kredi-hesaplama.html", "kidem-tazminati-hesaplama.html",
+                     "kira-artisi-hesaplama.html", "kdv-hesaplama.html", "butce-hesaplama.html"];
+
+/* Son açılan araçlar: yalnız bu cihazda, yalnız araç adı (bkz. gecmiseEkle). */
+function sonAraclar(haric) {
+    let g = [];
+    try { g = JSON.parse(localStorage.getItem("hesapGecmis") || "[]"); } catch (e) { }
+    if (!Array.isArray(g)) return [];
+    return g.filter(y => y !== haric).map(y => ARACLAR.find(a => a.yol === y)).filter(Boolean);
+}
+
+/* Eşleşenler puanlanır: addaki eşleşme en değerli, anahtar kelime en az.
+   3 harften kısa aramada kelime İÇİNDE aranmaz: yoksa "ev" yazan "Mevduat"ı bulur. */
+function aracPuani(a, kelimeler, sira) {
+    const ad = sadelestir(a.ad), acik = sadelestir(a.aciklama);
+    const grup = sadelestir(a.grup), anah = sadelestir(a.anahtar);
+    let puan = 0;
+    for (const k of kelimeler) {
+        const ic = k.length >= 3;
+        const basi = (m) => m.split(/\s+/).some(w => w.startsWith(k));
+        if (basi(ad)) puan += 100;
+        else if (ic && ad.indexOf(k) >= 0) puan += 60;
+        else if (basi(acik)) puan += 30;
+        else if (ic && acik.indexOf(k) >= 0) puan += 20;
+        else if (basi(grup)) puan += 15;
+        else if (basi(anah)) puan += 10;
+        else if (ic && anah.indexOf(k) >= 0) puan += 5;
+        else return 0;   // kelimelerden biri hiç geçmiyorsa eşleşme yok
+    }
+    // Eşit puanda liste sırası belirler; ARACLAR en çok aranandan başlar.
+    return puan * 100 + (ARACLAR.length - sira);
+}
+
+/* Rehberler de aranır: "işten çıkarıldım" yazan rehberi bulmalı. */
+function aracAra(metin) {
+    const kelimeler = sadelestir(metin).trim().split(/\s+/).filter(Boolean);
+    if (!kelimeler.length) return [];
+    return ARACLAR.concat(REHBERLER)
+        .map((a, i) => ({ a: a, p: aracPuani(a, kelimeler, i) }))
+        .filter(x => x.p > 0).sort((x, y) => y.p - x.p).map(x => x.a);
+}
+
+const ARAMA_BOS = `<p class="arama-bos">Bu aramaya uygun araç bulunamadı.
+    <b>Maaş</b>, <b>kredi</b>, <b>kira</b>, <b>altın</b> gibi tek kelime deneyin.</p>`;
+
+/* Hesap sayfasından ayrılmadan başka araca geçiş. Pencere ilk dokunuşta kurulur. */
+function aramaPenceresiAc() {
+    let d = document.getElementById("aramaPencere");
+    if (!d) {
+        d = document.createElement("dialog");
+        d.id = "aramaPencere";
+        d.className = "arama-pencere";
+        d.setAttribute("aria-label", "Araç ara");
+        d.innerHTML = `<div class="arama-kutu">${SIMGE_ARA}
+                <input id="pencereAra" type="search" autocomplete="off" enterkeyhint="go"
+                       aria-label="Araç ara" placeholder="Maaş, kredi, kira, KDV" />
+                <button type="button" class="arama-kapat" aria-label="Aramayı kapat">${SIMGE_KAPAT}</button></div>
+            <div class="arama-sonuc" aria-live="polite"></div>`;
+        document.body.appendChild(d);
+        const g = d.querySelector("input"), s = d.querySelector(".arama-sonuc");
+        const simdiki = location.pathname.split("/").pop();
+        d._ciz = () => {
+            const b = aracAra(g.value);
+            if (g.value.trim()) { s.innerHTML = b.length ? b.slice(0, 12).map(aracSatiri).join("") : ARAMA_BOS; return; }
+            const son = sonAraclar(simdiki).slice(0, 3);
+            const sik = SIK_ARACLAR.filter(y => y !== simdiki && !son.some(a => a.yol === y))
+                .map(y => ARACLAR.find(a => a.yol === y));
+            s.innerHTML = (son.length ? `<h2 class="bolum-adi">Son kullandıklarınız</h2>` + son.map(aracSatiri).join("") : "") +
+                `<h2 class="bolum-adi">Sık kullanılanlar</h2>` + sik.map(aracSatiri).join("") +
+                `<a class="arac-satir" href="index.html"><b>Bütün araçlar (${ARACLAR.length})</b></a>`;
+        };
+        g.addEventListener("input", d._ciz);
+        g.addEventListener("keydown", e => {
+            const ilk = s.querySelector("a");
+            if (e.key === "Enter" && g.value.trim() && ilk) { e.preventDefault(); ilk.click(); }
+        });
+        d.querySelector(".arama-kapat").onclick = () => d.close();
+        d.addEventListener("click", e => { if (e.target === d) d.close(); });
+    }
+    d.querySelector("input").value = "";
+    d._ciz();
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+    d.querySelector("input").focus();
 }
 
 const KAYIT = "hesapAraclariAyar";
@@ -168,6 +256,18 @@ function ayarYaz(a) {
    Damga her yayinda artabilir; kayit yalniz anlatilacak bir sey olunca
    yazilir; ikisi ayrissa da bildirim calisir. */
 const DEGISIKLIKLER = [
+    {
+        surum: 111,
+        tarih: "29 Aralık 2026",
+        ozet: "Ekranlar baştan düzenlendi.",
+        maddeler: [
+            "<b>Sonuç artık en üstte duruyor.</b> Siz yazarken değişir, klavye " +
+            "açıkken ve aşağı kaydırınca da görünür kalır.",
+            "Tutarlar yazarken binlik noktasıyla ayrılıyor: 1.250.000",
+            "Her sayfadan bütün araçlarda arama yapılabiliyor.",
+            "Hesap yöntemleri ve oranlar değişmedi."
+        ],
+    },
     {
         surum: 107,
         tarih: "25 Aralık 2026",
@@ -653,7 +753,7 @@ function yenilikSeridi(aktifYol, ilkGelis) {
     c.setAttribute("role", "status");
     c.innerHTML = '<span>Hesap düzeltildi, sonucu yenileyin.</span>' +
         '<a href="neler-degisti.html">Ayrıntı</a>' +
-        '<button type="button" class="ys-kapat" aria-label="Notu kapat">✕</button>';
+        '<button type="button" class="ys-kapat" aria-label="Notu kapat">' + SIMGE_KAPAT + '</button>';
     const yerlesti = seritYuvasiIste("duzeltme", function () {
         const ana = document.querySelector("main");
         if (!ana) return null;
@@ -808,7 +908,7 @@ function eskiSurumSeridi(calisan, yayinda) {
         '<div class="ys-govde"><b>Bu sayfa eski kalmış.</b> ' +
         "Güncel oranlar için yenileyin.</div>" +
         '<button type="button" class="ys-tazele ikincil">Yenile</button>' +
-        '<button type="button" class="ys-kapat" aria-label="Kapat">✕</button>';
+        '<button type="button" class="ys-kapat" aria-label="Kapat">' + SIMGE_KAPAT + '</button>';
 
     const yerlesti = seritYuvasiIste("eskiSurum", function () {
         document.body.insertBefore(c, document.body.firstChild);
@@ -858,6 +958,9 @@ function surumDenetle() {
 }
 
 // ---------- Üst bar ve alt bilgi ----------
+const SIMGE_ARA = '<svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+const SIMGE_GERI = '<svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg>';
+const SIMGE_KAPAT = '<svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 /* Simgeler çizim olarak: yazı tipine göre değişen, küçük kalan
    işaretler yerine her cihazda aynı görünür. */
@@ -871,6 +974,8 @@ function trTarih(t) {
     const m = String(t).match(/^(\d{4})-(\d{2})-(\d{2})$/);
     return m ? m[3] + "." + m[2] + "." + m[1] : String(t);
 }
+
+function temaYazisi(koyu) { return (koyu ? SIMGE_GUNES + "Açık görünüm" : SIMGE_AY + "Koyu görünüm"); }
 
 function iskeletKur(aktifYol) {
     window.hesapIskeleti = true;
@@ -891,7 +996,7 @@ function iskeletKur(aktifYol) {
     // Telefonun tarayıcı çubuğu da sayfayla aynı renkte olsun.
     try {
         const tc = document.querySelector('meta[name="theme-color"]');
-        if (tc) tc.setAttribute("content", koyuMu ? "#0c0e13" : "#ffffff");
+        if (tc) tc.setAttribute("content", koyuMu ? "#10141d" : "#ffffff");
     } catch (e) { }
 
     /* Görünüm ayarları tema ile AYNI anda uygulanır; sonraya
@@ -905,19 +1010,23 @@ function iskeletKur(aktifYol) {
     atla.textContent = "İçeriğe geç";
     document.body.insertBefore(atla, document.body.firstChild);
 
-    const ust = document.createElement("header");
-    ust.className = "ust";
+    /* Şerit HTML'de hazır gelir (sayfa_yap betiği koyar): betik inene kadar
+       boş ekran görünmez, inince de içerik aşağı zıplamaz. Portalda yoksa
+       burada kurulur. */
+    let ust = document.querySelector("header.ust");
+    if (!ust) { ust = document.createElement("header"); ust.className = "ust"; document.body.insertBefore(ust, atla.nextSibling); }
+    const anaSayfaMi = aktifYol === "index.html";
     ust.innerHTML = `
-        <div class="ust-sol">
-            <a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a>
-        </div>
+        <a href="index.html" class="marka"${anaSayfaMi ? ' aria-current="page"' : ""}>${anaSayfaMi ? "" : SIMGE_GERI}<span>Hesap&nbsp;<span>Araçları</span></span></a>
         <div class="ust-sag">
+            ${anaSayfaMi ? "" : `<button id="araBtn" type="button" aria-haspopup="dialog" aria-label="Araç ara">${SIMGE_ARA}<span>Araç ara</span></button>`}
             <div id="gorunumKutu" class="gorunum-kutu">
-                <button id="gorunumBtn" class="ikincil" type="button"
+                <button id="gorunumBtn" type="button"
                         aria-expanded="false" aria-controls="gorunumPanel"
                         aria-label="Görünüm ayarları" title="Görünüm">${SIMGE_AYAR}</button>
                 <div class="gorunum-ic" id="gorunumPanel" role="group"
                      aria-label="Görünüm ayarları" hidden>
+                    <button id="temaBtn" type="button" aria-label="Açık veya koyu temaya geç">${temaYazisi(koyuMu)}</button>
                     <p class="gorunum-baslik" id="gorunumRenkBaslik">Renk</p>
                     <div class="gorunum-renkler" role="group" aria-labelledby="gorunumRenkBaslik">
                         ${GORUNUM_RENKLER.map(r => `<button type="button" class="renk-sec"
@@ -932,35 +1041,31 @@ function iskeletKur(aktifYol) {
                     </div>
                     <label class="gorunum-sade">
                         <input type="checkbox" id="sadeSecim" ${gorunum.sade ? "checked" : ""} />
-                        <span>Sade görünüm — açıklama, sık sorulanlar ve öneriler gizlenir</span>
+                        <span>Sade görünüm: açıklama, sık sorulanlar ve öneriler gizlenir</span>
                     </label>
                 </div>
             </div>
-            <button id="temaBtn" class="ikincil" type="button"
-                    aria-label="Açık veya koyu temaya geç" title="Açık / koyu tema">${koyuMu ? SIMGE_GUNES : SIMGE_AY}</button>
         </div>`;
-    document.body.insertBefore(ust, atla.nextSibling);
+    const araBtn = document.getElementById("araBtn");
+    if (araBtn) araBtn.onclick = aramaPenceresiAc;
+    /* "/" tuşu aramayı açar; yazı kutusundayken karışmaz. */
+    if (!anaSayfaMi) document.addEventListener("keydown", (o) => {
+        if (o.key !== "/" || o.ctrlKey || o.metaKey || o.altKey) return;
+        const h = document.activeElement;
+        if (h && /^(INPUT|TEXTAREA|SELECT)$/.test(h.tagName)) return;
+        o.preventDefault(); aramaPenceresiAc();
+    });
 
-    // Araçlar arası gezinti — her sayfadan diğerine tek dokunuş
+    /* Araçlar arası bağlantılar altta: üstte dururken ilk ekrandan bir
+       satır yiyor ve girişleri aşağı itiyordu. */
     const gez = document.createElement("nav");
     gez.className = "arac-gezinti";
     gez.setAttribute("aria-label", "Hesaplama araçları");
-    // 12 aracin hepsini menuye koymak menuyu okunmaz hale getiriyordu.
-    // Menude en cok kullanilan 5 arac + aktif sayfa durur; gerisi "Tum araclar"da.
     const ONCELIKLI = ["net-maas-hesaplama.html", "butce-hesaplama.html", "kredi-hesaplama.html",
                        "kira-artisi-hesaplama.html", "kidem-tazminati-hesaplama.html"];
-    const gosterilecek = ARACLAR.filter(a => ONCELIKLI.includes(a.yol) || a.yol === aktifYol);
-    gez.innerHTML = gosterilecek.map(a =>
-        `<a href="${a.yol}" class="${a.yol === aktifYol ? "aktif" : ""}"${a.yol === aktifYol ? ' aria-current="page"' : ""}>${a.ad}</a>`).join("") +
+    gez.innerHTML = ARACLAR.filter(a => ONCELIKLI.includes(a.yol) && a.yol !== aktifYol).map(a =>
+        `<a href="${a.yol}">${a.ad}</a>`).join("") +
         `<a href="index.html" class="tum-araclar">Tüm araçlar (${ARACLAR.length})</a>`;
-    /* Ana sayfanın kendisi zaten araç listesi: aynı beş bağlantıyı üstte bir
-       daha göstermek ilk ekrandan yer yiyordu. */
-    if (aktifYol !== "index.html") {
-        document.body.insertBefore(gez, ust.nextSibling);
-        /* Açık olan araç dar ekranda sağda gizli kalmasın. */
-        const etkin = gez.querySelector(".aktif");
-        if (etkin) gez.scrollLeft = etkin.offsetLeft - (gez.clientWidth - etkin.offsetWidth) / 2;
-    }
 
     // Ana içerik işareti ve canlı sonuç bildirimi (ekran okuyucular için)
     const anaAlan = document.querySelector("main");
@@ -981,7 +1086,8 @@ function iskeletKur(aktifYol) {
         damga vergisi binde ${sayi(PARAMETRE.damgaOran * 1000, 2)} ·
         gelir vergisi ilk dilim ${para(PARAMETRE.vergiDilimleri[0][0], 0)} (%15).
         Son güncelleme: ${trTarih(PARAMETRE.guncelleme)}.</p>
-        <p class="kucuk surum-satiri">Sürüm <b>${surumNo() === null ? "—" : surumNo()}</b></p>`;
+        <p class="kucuk surum-satiri">Sürüm <b>${surumNo() === null ? "bilinmiyor" : surumNo()}</b></p>`;
+    if (!anaSayfaMi) alt.insertBefore(gez, alt.firstChild);
     document.body.appendChild(alt);
 
     document.getElementById("temaBtn").onclick = () => {
@@ -994,10 +1100,10 @@ function iskeletKur(aktifYol) {
         a.tema = suAnKoyu ? "acik" : "koyu";
         if (a.tema === "koyu") document.documentElement.dataset.tema = "koyu";
         else delete document.documentElement.dataset.tema;
-        document.getElementById("temaBtn").innerHTML = a.tema === "koyu" ? SIMGE_GUNES : SIMGE_AY;
+        document.getElementById("temaBtn").innerHTML = temaYazisi(a.tema === "koyu");
         try {
             const tc = document.querySelector('meta[name="theme-color"]');
-            if (tc) tc.setAttribute("content", a.tema === "koyu" ? "#0c0e13" : "#ffffff");
+            if (tc) tc.setAttribute("content", a.tema === "koyu" ? "#10141d" : "#ffffff");
         } catch (e) { }
         /* Tema değişince görünüm ayarları YENİDEN uygulanır.
            Ölçüldü: `data-tema` tek başına değişince, o an ekranda duran
@@ -1085,7 +1191,7 @@ function iskeletKur(aktifYol) {
     cevrimdisiUyari(aktifYol);
     gecmiseEkle(aktifYol);
     try { yenilikSeridi(aktifYol, ilkGelis); } catch (e) { }
-    yapiskanSonuc();
+    girisKolayliklari();
 }
 
 /* Okunamayan girdiler icin sonuc kutusunun BASINA not koyar.
@@ -1160,7 +1266,10 @@ function girdileriDenetle(idler) {
         const im = el.getAttribute("inputmode");
         if (!im) return;                       // sayısal alan değil
         const bozuk = typeof sayiGecersizMi === "function" &&
-                      sayiGecersizMi(el.value, el.dataset ? el.dataset.tur : undefined);
+                      sayiGecersizMi(el.value, el.dataset ? el.dataset.tur : undefined) &&
+                      /* Süre alanı: "7:30" sayı değildir ama hesap onu okur. */
+                      !(el.placeholder.indexOf(":") > 0 && typeof dakikayaCevir === "function" &&
+                        dakikayaCevir(el.value) !== null);
 
         /* OLU `min`/`max`I CANLIYA CEVIR.
            Turkce sayi yazimi icin `type="number"`den kactik ve kutulari
@@ -1263,8 +1372,10 @@ function dinle(idler, isle) {
     // 42 kez hatirlamayi gerektirirdi. Bir kez burada durduruluyor.
     const sarmal = () => {
         const bozuklar = girdileriDenetle(idler);
+        secenekleriEsitle();
         try {
             isle();
+            cevabiOlcekle();
             /* CEKINCE, KARARIN VERILDIGI YERDE DURMALI.
                OLCULDU (29 Agustos 2026, on listenin 70. maddesi):
                `tapu-harci` sayfasinda satis bedeline "abc" yazilinca
@@ -1294,6 +1405,7 @@ function dinle(idler, isle) {
     };
     /* Gun damgasi: her hesapta tazeleniyor (asagidaki gun donumu icin). */
     let sonHesapGunu = new Date().toDateString();
+    tutarlariBicimle(idler);
     const hesapla = () => { sonHesapGunu = new Date().toDateString(); sarmal(); };
 
     idler.forEach(id => {
@@ -1422,7 +1534,7 @@ function alanDegerleri(alanlar) {
     (alanlar || []).forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        const d = el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value;
+        const d = el.type === "checkbox" ? (el.checked ? "1" : "0") : hamDeger(el);
         if (d !== "" && d !== null) p.set(id, d);
     });
     return p;
@@ -1537,11 +1649,11 @@ function eylemCubugu(sonucGetir) {
     c.setAttribute("role", "group");
     c.setAttribute("aria-label", "Sonuç işlemleri");
     c.innerHTML = `
-        <button class="ikincil" type="button" id="kopyalaBtn">Sonucu kopyala</button>
-        <button class="ikincil" type="button" id="paylasBtn">Bağlantıyı paylaş</button>
-        <button class="ikincil" type="button" id="yazdirBtn">Yazdır</button>
+        <button type="button" id="kopyalaBtn"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="8.500" width="11" height="11.500" rx="2"/><path d="M15.500 8.500V6a2 2 0 0 0-2-2H6.500a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2"/></svg><span>Kopyala</span></button>
+        <button type="button" id="paylasBtn"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.700l4 3.800M5 13v5.500a1.500 1.500 0 0 0 1.500 1.500h11a1.500 1.500 0 0 0 1.500-1.500V13"/></svg><span>Paylaş</span></button>
+        <button type="button" id="yazdirBtn"><svg class="simge" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4.500V10.500A1.500 1.500 0 0 1 6 9h12a1.500 1.500 0 0 1 1.500 1.500V17H17M7 14h10v6H7z"/></svg><span>Yazdır</span></button>
         <p class="kucuk eylem-notu">Bağlantı ve kopyalanan metin,
-        <b>girdiğiniz değerleri içerir</b> — paylaştığınız kişi onları
+        <b>girdiğiniz değerleri içerir</b>; paylaştığınız kişi onları
         görebilir.</p>`;
     return c;
 }
@@ -1565,7 +1677,7 @@ function eylemleriBagla(sonucGetir) {
         k.className = "kutu uyari-kutu";
         k.setAttribute("role", "alert");
         const b = document.createElement("p");
-        b.textContent = "Panoya erişilemedi — tarayıcı izin vermedi. " +
+        b.textContent = "Panoya erişilemedi, tarayıcı izin vermedi. " +
                         "Metni buradan seçip kopyalayabilirsiniz:";
         const a = document.createElement("textarea");
         a.readOnly = true;
@@ -1587,9 +1699,11 @@ function eylemleriBagla(sonucGetir) {
     const kopyala = async (metin, dugme) => {
         try { await navigator.clipboard.writeText(metin); }
         catch (e) { elleKopyala(metin); return false; }
-        const eski = dugme.textContent;
-        dugme.textContent = "Kopyalandı — girdiler dahil";
-        setTimeout(() => dugme.textContent = eski, 1600);
+        const yazi = dugme.querySelector("span") || dugme;
+        if (!dugme.dataset.ad) dugme.dataset.ad = yazi.textContent;
+        yazi.textContent = "Kopyalandı";
+        clearTimeout(dugme._geri);
+        dugme._geri = setTimeout(() => { yazi.textContent = dugme.dataset.ad; }, 1600);
         return true;
     };
 
@@ -1691,13 +1805,13 @@ function sonucMetni(baslik) {
 // FAQPage işaretlemesi, arama sonucunda sorunun açılır şekilde görünmesini sağlar.
 function sssEkle(sorular) {
     const bolum = document.createElement("section");
-    bolum.className = "kutu sss";
+    bolum.className = "sss";
     bolum.innerHTML = `<h2>Sık sorulan sorular</h2>` + sorular.map(s => `
         <details class="sss-madde">
             <summary>${s.soru}</summary>
             <div class="sss-cevap">${s.cevap}</div>
         </details>`).join("");
-    document.querySelector("main").appendChild(bolum);
+    (document.querySelector(".bilgi-yan") || document.querySelector("main")).appendChild(bolum);
 
     const veri = {
         "@context": "https://schema.org",
@@ -1834,39 +1948,162 @@ function ilgiliAraclar(aktifYol) {
     const b = document.createElement("section");
     /* `ilgili-araclar` sınıfı sade görünümün tutamacı; seçiciyi tahmin
        etmek yerine kaynağında işaretlendi. */
-    b.className = "kutu ilgili-araclar";
+    b.className = "ilgili-araclar";
     b.innerHTML = `<h2 class="kutu-baslik">Bunlar da işinize yarayabilir</h2>
-        <div class="arac-izgara">${secilen.map(a =>
-            `<a class="arac-kart${a.rehberMi ? " rehber-kart" : ""}" href="${a.yol}">
-                <b>${a.rehberMi ? "Rehber: " : ""}${a.ad}</b><span>${a.aciklama}</span></a>`).join("")}</div>`;
-    document.querySelector("main").appendChild(b);
+        <div class="arac-liste">${secilen.map(aracSatiri).join("")}</div>`;
+    (document.querySelector(".bilgi-yan") || document.querySelector("main")).appendChild(b);
 }
 
-// ---------- 7) Binlik ayraçlı giriş ----------
-// 12500 yazınca 12.500 göstermek okunurluğu ciddi artırır.
-// type="number" bunu yapamaz; o yüzden alanı metne çevirip kendimiz biçimlendiriyoruz.
-function paraGirisi(idler) {
+// ---------- 7) Giriş kolaylıkları ----------
+/* TUTARDA BİNLİK NOKTASI, YAZARKEN.
+   Yalnız "(TL" geçen alanlarda ve bütçe kalemlerinde; oran alanlarında ASLA
+   (orada nokta ondalıktır). Kural tek: metin ya TAM gruplu yazılır
+   (1.250.000,50) ya da hiç dokunulmaz. Yarım gruplu hâl bırakmak tehlikeli:
+   "12.345" silinirken "12.34" kalsa sayiOku onu 12,34 okur, sonuç bin kat
+   küçülür ve hiçbir uyarı çıkmazdı. */
+const GRUPLU_TUTAR = /^[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/;
+function gruplaTutar(ham) {
+    const m = /^([1-9]\d{3,})(,\d*)?$/.exec(ham);
+    return m ? m[1].replace(/\B(?=(\d{3})+$)/g, ".") + (m[2] || "") : ham;
+}
+function tutarAlaniMi(el) {
+    if (!el || el.tagName !== "INPUT" || !el.getAttribute("inputmode") || el.dataset.tur === "oran") return false;
+    if (el.dataset.gider) return true;
+    const e = el.labels && el.labels[0];
+    return !!e && /\([^)]*TL/.test(e.textContent);
+}
+/* Kayda, paylaşım bağlantısına ve aktarıma giden değer eskisi gibi noktasızdır:
+   görünüş değişti, saklanan biçim değişmedi. */
+function hamDeger(el) {
+    if (el._hazir && el.value === el._hazir[0]) return el._hazir[1];
+    return tutarAlaniMi(el) && GRUPLU_TUTAR.test(el.value) ? el.value.replace(/\./g, "") : el.value;
+}
+function tutarlariBicimle(idler) {
     idler.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el || el.dataset.paraliGiris) return;
-        el.dataset.paraliGiris = "1";
-        el.type = "text";
-        el.inputMode = "decimal";
+        const el = document.getElementById(id), ilk = el ? el.value : "";
+        /* Hazır gelen "2.5" Türkçe yazılır: 2,5. Yalnız okunan sayı aynı kalıyorsa. */
+        if (el && el.tagName === "INPUT" && el.getAttribute("inputmode") && /^\d+\.\d{1,2}$/.test(el.value)) {
+            const v = el.value.replace(".", ",");
+            if (sayiOku(v, el.dataset.tur) === sayiOku(el.value, el.dataset.tur)) el.value = v;
+        }
+        if (tutarAlaniMi(el)) el.value = gruplaTutar(el.value.trim());
+        if (el && el.value !== ilk) el._hazir = [el.value, ilk];
+    });
+}
+function tutarYazildi(e) {
+    const el = e.target;
+    if (!tutarAlaniMi(el)) return;
+    const once = el._onceki || "", yeni = el.value;
+    let imlec = el.selectionStart === null ? yeni.length : el.selectionStart;
+    let ham = yeni;
+    const yapisti = e.inputType === "insertFromPaste" || (e.data && e.data.length > 1 && /[.,]/.test(e.data));
+    if (yapisti) {
+        /* Yapıştırılan metin kendi başına okunur; "12.34" de "12,34" de doğru kalır. */
+        const c = sayiCozumle(yeni);
+        if (c.gecerli && c.deger >= 1000 && !/^\d+$/.test(yeni)) ham = String(c.deger).replace(".", ",");
+        if (!/^\d+(,\d*)?$/.test(ham)) return;
+        imlec = ham === yeni ? imlec : ham.length;
+    } else if (GRUPLU_TUTAR.test(once)) {
+        /* Buradaki noktalar bizim. Kullanıcının eklediği nokta ise ondalık niyetidir. */
+        const noktaEklendi = e.data === "." || (yeni.length === once.length + 1 && yeni.split(".").length === once.split(".").length + 1);
+        if (noktaEklendi && yeni.indexOf(",") < 0) { ham = yeni.slice(0, imlec - 1) + "," + yeni.slice(imlec); el._noktadan = true; }
+        else if (el._noktadan && yeni.length > once.length && /,\d{3}$/.test(yeni)) {
+            /* Nokta sandığımız gibi ondalık değilmiş: "1.234.567" elle yazılıyor. */
+            ham = yeni.replace(",", ""); imlec--; el._noktadan = false;
+        } else if (yeni.indexOf(",") < 0 || e.data === ",") el._noktadan = false;
+        const sol = ham.slice(0, imlec).replace(/\./g, "").length;
+        ham = ham.replace(/\./g, "");
+        imlec = sol;
+    } else if (GRUPLU_TUTAR.test(yeni)) {
+        return;                                        // kullanıcı noktaları kendi yazdı
+    }
+    const son = gruplaTutar(ham);
+    /* İmleç, solundaki rakam sayısına göre yerine konur; ortada yazarken atlamaz. */
+    let yer = 0, say = 0;
+    while (yer < son.length && say < imlec) { if (son[yer] !== ".") say++; yer++; }
+    if (e.inputType === "deleteContentForward" && son === once && son[yer] === ".") yer++;
+    if (son !== yeni) { el.value = son; }
+    if (son !== yeni || el.selectionStart !== yer) { try { el.setSelectionRange(yer, yer); } catch (h) { } }
+}
 
-        const bicimle = () => {
-            const ham = el.value.replace(/\./g, "").replace(/[^\d,]/g, "");
-            if (ham === "") { el.value = ""; return; }
-            const parca = ham.split(",");
-            const tam = parca[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-            el.value = parca.length > 1 ? tam + "," + parca.slice(1).join("") : tam;
-        };
-
-        el.addEventListener("input", () => {
-            const sonda = el.selectionStart === el.value.length;
-            bicimle();
-            if (sonda) el.setSelectionRange(el.value.length, el.value.length);
+/* AZ SEÇENEKLİ LİSTE = TEK DOKUNUŞ. Asıl <select> yerinde durur (paylaşım,
+   adresten okuma ve hesap ona bakar); yanına aynı değerleri gösteren
+   düğmeler konur. */
+function secenekleriKur() {
+    document.querySelectorAll(".form-kutu select").forEach(s => {
+        const sec = Array.from(s.options).filter(o => o.value !== "");
+        const parca = sec.map(o => {
+            const m = o.textContent.trim().match(/^(.*?)\s*(?:—\s*(.+)|\((.+)\))$/);
+            return m ? [m[1], m[2] || m[3]] : [o.textContent.trim(), ""];
         });
-        bicimle();
+        if (sec.length < 2 || sec.length > 5 || parca.some(p => p[0].length > (sec.length === 2 ? 19 : 15) || p[1].length > (sec.length === 2 ? 30 : 24)) ||
+            parca.reduce((t, p) => t + p[0].length, 0) > 42) return;
+        const k = document.createElement("div");
+        k.className = "secenekler";
+        k.setAttribute("role", "radiogroup");
+        const et = s.closest("label");
+        if (et) { k.setAttribute("aria-label", et.firstChild.textContent.trim()); et.classList.add("tam", "secenekli"); }
+        k.innerHTML = sec.map((o, i) => `<button type="button" role="radio" data-deger="${o.value}">${parca[i][0]}${parca[i][1] ? `<small>${parca[i][1]}</small>` : ""}</button>`).join("");
+        k.addEventListener("click", e => {
+            const b = e.target.closest("button");
+            if (!b || s.value === b.dataset.deger) return;
+            s.value = b.dataset.deger;
+            s.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        k.addEventListener("keydown", e => {
+            const y = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+            if (!y) return;
+            e.preventDefault();
+            const d = Array.from(k.children), n = d[(d.indexOf(document.activeElement) + y + d.length) % d.length];
+            n.focus(); n.click();
+        });
+        s.classList.add("gorsel-gizli");
+        s.tabIndex = -1;
+        s.setAttribute("aria-hidden", "true");
+        s.insertAdjacentElement("afterend", k);
+    });
+    secenekleriEsitle();
+}
+function secenekleriEsitle() {
+    document.querySelectorAll(".secenekler").forEach(k => {
+        const s = k.previousElementSibling, var_ = Array.from(k.children).some(b => b.dataset.deger === s.value);
+        Array.from(k.children).forEach((b, i) => {
+            const sm = b.dataset.deger === s.value;
+            b.setAttribute("aria-checked", String(sm));
+            b.tabIndex = sm || (!var_ && i === 0) ? 0 : -1;
+        });
+    });
+}
+
+/* Uzun cevap tek satıra sığsın diye boyu harf sayısından seçilir; ekrandan
+   ölçmek her tuşta sayfayı yeniden dizdirirdi. */
+function cevabiOlcekle() {
+    document.querySelectorAll(".cevap > .dev-deger").forEach(d => {
+        const n = d.textContent.trim().length;
+        d.classList.toggle("uzun", n > 13 && n <= 18);
+        d.classList.toggle("cok-uzun", n > 18);
+    });
+}
+
+function girisKolayliklari() {
+    secenekleriKur();
+    document.addEventListener("beforeinput", e => { if (e.target.tagName === "INPUT") e.target._onceki = e.target.value; }, true);
+    document.addEventListener("input", tutarYazildi, true);   // hesaptan ÖNCE çalışır
+    const form = document.querySelector(".giris");
+    if (!form) return;
+    /* Örnek değer duran kutuya ilk dokunuşta değer seçilir: silmeden üstüne yazılır. */
+    form.addEventListener("focusin", e => {
+        const el = e.target;
+        if (el.tagName !== "INPUT" || !el.getAttribute("inputmode") || el.dataset.dokunuldu) return;
+        el.dataset.dokunuldu = "1";
+        if (el.value) setTimeout(() => { if (document.activeElement === el) el.select(); }, 0);
+    });
+    form.addEventListener("keydown", e => {
+        if (e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+        const alan = Array.from(form.querySelectorAll("input:not([type=checkbox])")).filter(x => x.offsetParent);
+        const n = alan[alan.indexOf(e.target) + 1];
+        e.preventDefault();
+        if (n) n.focus(); else e.target.blur();
     });
 }
 
@@ -2165,11 +2402,10 @@ function kacir(s) {
 function sonucBekliyor(mesaj) {
     const o = document.getElementById("ozet");
     if (o) {
-        o.innerHTML = `<div class="kutu bekleyen">
-        <div class="bekleyen-simge" aria-hidden="true">⌨</div>
+        o.innerHTML = `<div class="kutu one-cikan bekleyen"><div class="cevap">
         <p class="bekleyen-baslik">Sonuç burada görünecek</p>
         <p class="kucuk"></p>
-    </div>`;
+    </div></div>`;
         o.querySelector(".bekleyen .kucuk").textContent = mesaj ||
             "Yukarıdaki alanları doldurun — hesap siz yazarken anında yapılır.";
     }
@@ -2184,112 +2420,4 @@ function sonucBekliyor(mesaj) {
         if (k) k.innerHTML = "";
     });
     document.querySelectorAll("[data-sonuc]").forEach(function (k) { k.innerHTML = ""; });
-}
-
-// ---------- Mobilde yapışkan sonuç çubuğu ----------
-// SORUN (ölçüldü): 375px ekranda sonuç y=736'da başlıyor, ekran 812.
-// Kullanıcı formu doldururken cevabı GÖREMİYOR; her değişiklikte
-// aşağı kaydırıp geri dönmesi gerekiyor. Hesap makinesinde en temel şey bu.
-// ÇÖZÜM: sonuç ekrandan çıkınca altta ince bir çubukta göstermek.
-/* Gorsel alanin olculeri. `visualViewport` yoksa duzen alanina duser. */
-function gorselAlan() {
-    const v = window.visualViewport;
-    if (!v) return { ust: 0, yukseklik: window.innerHeight, kayma: 0 };
-    return { ust: v.offsetTop, yukseklik: v.height, kayma: v.offsetTop };
-}
-
-function yapiskanSonuc() {
-    if (!window.matchMedia("(max-width: 719px)").matches) return;
-    const ozet = document.getElementById("ozet");
-    if (!ozet) return;
-
-    const c = document.createElement("div");
-    c.className = "yapiskan-sonuc";
-    c.setAttribute("role", "status");
-    c.hidden = true;
-    c.innerHTML = `<span class="ys-etiket"></span><b class="ys-deger"></b><span class="ys-ok" aria-hidden="true">↑</span>`;
-    document.body.appendChild(c);
-    document.body.classList.add("yapiskan-var");
-    const etiketEl = c.querySelector(".ys-etiket");
-    const degerEl = c.querySelector(".ys-deger");
-
-    // Sonuca dön
-    c.addEventListener("click", () => {
-        const d = ozet.querySelector(".dev-deger, .yazi-sonuc");
-        (d || ozet).scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-
-    // "Sonuç ekranda mı" sorusunu SAYININ KENDİSİNE sormak lazım, kutunun
-    // tamamına değil: kutunun %35'i görünmese de sayı okunuyor olabilir.
-    // Sayı her hesapta yeniden oluşturulduğu için IntersectionObserver
-    // hedefini kaybediyor; o yüzden kaydırmada elle ölçüyoruz.
-    function sayiOkunuyorMu() {
-        const d = ozet.querySelector(".dev-deger, .yazi-sonuc");
-        if (!d) return true;
-        const k = d.getBoundingClientRect();
-        const cubukPayi = 60;                    // çubuğun kaplayacağı alan
-        /* GORSEL ALAN, DUZEN ALANI DEGIL.
-           Burada once `innerHeight` vardi. Telefonda klavye acilinca
-           `innerHeight` DEGISMEZ -- duzen alani ayni kalir, yalnizca
-           GORSEL alan kisilir. Sonuc: klavye ekranin yarisini kapatirken
-           kod sayiyi "gorunuyor" sayiyor ve cubugu gizli tutuyordu.
-           Yani cubuk tam da en cok gerektigi anda ortaya cikmiyordu.
-           Olculdu (28 Agustos 2026, 375x420 = klavye acik yuksekligi):
-           sonucun ustu y=393, ekran 420 -- sayi 27 px kala dipte,
-           kullanici yazarken cevabini goremiyordu. */
-        const gorunen = gorselAlan();
-        return k.top >= gorunen.ust &&
-               k.bottom <= gorunen.ust + gorunen.yukseklik - cubukPayi;
-    }
-
-    function tazele() {
-        const d = ozet.querySelector(".dev-deger, .yazi-sonuc");
-        const e = ozet.querySelector(".dev-etiket");
-        if (!d) { c.hidden = true; return; }
-        degerEl.textContent = d.textContent.trim();
-        etiketEl.textContent = (e ? e.textContent.trim() : "").slice(0, 30);
-        c.hidden = sayiOkunuyorMu();
-    }
-
-    // requestAnimationFrame kullanmiyoruz: sayfa cizim yapmadiginda hic
-    // calismiyor. Ama bu tam koruma DEGIL -- olculdu (28.08.2026): cizim
-    // durmus sekmede `scroll` olayi da atesleme yapmiyor, cubuk yine bayat
-    // kaliyor. Kullanici o sekmeye bakmadigi icin zarari yok; sekme one
-    // gelince ilk kaydirmada duzeliyor.
-    let sonCalisma = 0;
-    const kaydirinca = () => {
-        const t = Date.now();
-        if (t - sonCalisma < 80) return;
-        sonCalisma = t;
-        tazele();
-    };
-    addEventListener("scroll", kaydirinca, { passive: true });
-    addEventListener("resize", kaydirinca);
-
-    /* KLAVYE `resize` URETMEZ. Duzen alani degismedigi icin pencerenin
-       `resize` olayi cogu telefonda hic atesleme yapmaz; degisen sey
-       `visualViewport`tur. Onu dinlemezsek cubuk klavye acildiginda
-       ne guncellenir ne yer degistirir.
-       `position: fixed; bottom: 0` de duzen alanina gore hesaplanir --
-       yani klavyenin ARKASINDA kalir. Gorsel alan ne kadar yukari
-       kaydiysa cubugu o kadar yukari cekiyoruz. */
-    function cubuguYerlestir() {
-        const g = gorselAlan();
-        const alt = (window.innerHeight - (g.ust + g.yukseklik));
-        c.style.transform = alt > 0 ? "translateY(-" + Math.round(alt) + "px)" : "";
-    }
-    if (window.visualViewport) {
-        const vv = window.visualViewport;
-        const guncelle = () => { cubuguYerlestir(); kaydirinca(); };
-        vv.addEventListener("resize", guncelle);
-        vv.addEventListener("scroll", guncelle);
-        cubuguYerlestir();
-    }
-
-    // Kullanıcı yazdıkça sonuç değişir; çubuk da değişsin
-    try {
-        new MutationObserver(tazele).observe(ozet, { childList: true, subtree: true, characterData: true });
-    } catch (e) { }
-
-    tazele();
 }

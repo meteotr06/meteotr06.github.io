@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Emlak Vergisi Hesaplama 2026 — Konut, İş Yeri, Arsa ve Arazi</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/emlak-vergisi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,111 +64,127 @@
 <meta property="og:image:alt" content="Emlak Vergisi Hesaplama 2026 — Konut, İş Yeri, Arsa ve Arazi" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/emlak-vergisi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Emlak Vergisi Hesaplama</h1>
-    <p class="ozet">Belediyeden aldığınız <b>vergi değerini</b> girin; yıllık verginizi, taksit tutarını ve varsa <b>değerli konut vergisini</b> gösterelim.</p>
+<main id="icerik" tabindex="-1">
+<h1>Emlak Vergisi Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Mesken <b>binde 1</b> · İş yeri <b>binde 2</b> · Arsa <b>binde 3</b></span><span class="etiket-rozet">Büyükşehirde <b>2 kat</b></span><span class="etiket-rozet">2026</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Taşınmaz türü
-                    <select id="tur">
-                        <option value="mesken" selected>Mesken (konut)</option>
-                        <option value="isyeri">İş yeri</option>
-                        <option value="arsa">Arsa</option>
-                        <option value="arazi">Arazi</option>
-                    </select>
-                </label>
-                <label>Emlak vergi değeri (TL) — 2026
-                    <input id="deger" type="text" inputmode="decimal" value="2000000" />
-                </label>
-                <label>2025 vergi değeri (TL) — <span class="kucuk">isteğe bağlı, yasal tavanı denetlemek için</span>
-                    <input id="deger2025" type="text" inputmode="decimal" value="" placeholder="biliyorsanız yazın" />
-                </label>
-                <label class="onay">
-                    <input id="buyuksehir" type="checkbox" checked />
-                    <span>Büyükşehir belediyesi sınırları içinde</span>
-                </label>
-                <label class="onay">
-                    <input id="muafiyet" type="checkbox" />
-                    <span>Emekli / dul / yetim / engelli / gazi — Türkiye'de tek konutum, brüt 200 m² altı, başka gelirim yok</span>
-                </label>
-                <!-- AYRI KUTU, AYRI SART. Degerli Konut Vergisi istisnasi bir sure
-                     ustteki emeklilik kutusuna bagliydi; tek meskeni olan ama emekli
-                     OLMAYAN kullanici o kutuyu dogruluk geregi isaretleyemiyor ve hak
-                     etmedigi degerli konut vergisini goruyordu. Bu istisnanin yas,
-                     gelir ve m2 sarti YOKTUR (EVK md. 46/b) -- sayfanin kendi anlatim
-                     metni bunu zaten dogru yaziyordu. -->
-                <label class="onay">
-                    <input id="tekMesken" type="checkbox" />
-                    <span>Türkiye'de mesken nitelikli <b>tek</b> taşınmazım — <span class="kucuk">yalnızca Değerli Konut Vergisi istisnası için; emeklilik şartı aranmaz</span></span>
-                </label>
-            </div>
-            <p class="kucuk">Vergi değerini <b>belediyeden</b> ya da e-Devlet üzerinden öğrenebilirsiniz;
-            piyasa değeri değildir, genelde ondan düşüktür.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Taşınmaz türü
+<select id="tur">
+<option value="mesken" selected>Mesken (konut)</option>
+<option value="isyeri">İş yeri</option>
+<option value="arsa">Arsa</option>
+<option value="arazi">Arazi</option>
+</select>
+</label>
+<label>Emlak vergi değeri (TL) — 2026
+<input id="deger" type="text" inputmode="decimal" value="2000000" />
+</label>
+<label class="tam">2025 vergi değeri (TL) — <span class="kucuk">isteğe bağlı, yasal tavanı denetlemek için</span>
+<input id="deger2025" type="text" inputmode="decimal" value="" placeholder="biliyorsanız yazın" />
+</label>
+<label class="onay">
+<input id="buyuksehir" type="checkbox" checked />
+<span>Büyükşehir belediyesi sınırları içinde</span>
+</label>
+<label class="onay">
+<input id="muafiyet" type="checkbox" />
+<span>Emekli / dul / yetim / engelli / gazi — Türkiye'de tek konutum, brüt 200 m² altı, başka gelirim yok</span>
+</label>
+<!-- AYRI KUTU, AYRI SART. Degerli Konut Vergisi istisnasi bir sure
+ustteki emeklilik kutusuna bagliydi; tek meskeni olan ama emekli
+OLMAYAN kullanici o kutuyu dogruluk geregi isaretleyemiyor ve hak
+etmedigi degerli konut vergisini goruyordu. Bu istisnanin yas,
+gelir ve m2 sarti YOKTUR (EVK md. 46/b) -- sayfanin kendi anlatim
+metni bunu zaten dogru yaziyordu. -->
+<label class="onay">
+<input id="tekMesken" type="checkbox" />
+<span>Türkiye'de mesken nitelikli <b>tek</b> taşınmazım — <span class="kucuk">yalnızca Değerli Konut Vergisi istisnası için; emeklilik şartı aranmaz</span></span>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Vergi değerini <b>belediyeden</b> ya da e-Devlet üzerinden öğrenebilirsiniz;
+piyasa değeri değildir, genelde ondan düşüktür.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Emlak vergisi oranları</h2>
-        <p>Oran taşınmazın türüne göre değişir ve <b>büyükşehir belediyesi sınırları içinde
-        iki kat</b> uygulanır:</p>
-        <ul>
-            <li><b>Mesken (konut)</b> — binde 1 · büyükşehirde binde 2</li>
-            <li><b>İş yeri</b> — binde 2 · büyükşehirde binde 4</li>
-            <li><b>Arsa</b> — binde 3 · büyükşehirde binde 6</li>
-            <li><b>Arazi</b> — binde 1 · büyükşehirde binde 2</li>
-        </ul>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Belediyeden aldığınız <b>vergi değerini</b> girin; yıllık verginizi, taksit tutarını ve varsa <b>değerli konut vergisini</b> gösterelim.</p>
 
-        <h2>Vergi değeri neyi ifade eder?</h2>
-        <p>Piyasa fiyatı <b>değildir</b>. Belediyenin belirlediği, genelde piyasadan düşük olan
-        resmî değerdir. Belediyeden ya da e-Devlet'ten öğrenebilirsiniz. Bu değer her yıl
-        yeniden değerleme oranıyla artar.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Mesken <b>binde 1</b> · İş yeri <b>binde 2</b> · Arsa <b>binde 3</b></span><span class="etiket-rozet">Büyükşehirde <b>2 kat</b></span><span class="etiket-rozet">2026</span></div>
 
-        <h2>Ne zaman ödenir?</h2>
-        <p>Yılda <b>iki eşit taksit</b> hâlinde:</p>
-        <ul>
-            <li><b>1. taksit</b> — Mart, Nisan, Mayıs aylarında (son gün Mayıs sonu)</li>
-            <li><b>2. taksit</b> — Kasım ayında (son gün Kasım sonu)</li>
-        </ul>
-        <p>Tamamını ilk taksitte ödemek de mümkündür. Geciken tutara gecikme zammı işler.</p>
+<section class="anlatim">
+<h2>Emlak vergisi oranları</h2>
+<p>Oran taşınmazın türüne göre değişir ve <b>büyükşehir belediyesi sınırları içinde
+iki kat</b> uygulanır:</p>
+<ul>
+<li><b>Mesken (konut)</b> — binde 1 · büyükşehirde binde 2</li>
+<li><b>İş yeri</b> — binde 2 · büyükşehirde binde 4</li>
+<li><b>Arsa</b> — binde 3 · büyükşehirde binde 6</li>
+<li><b>Arazi</b> — binde 1 · büyükşehirde binde 2</li>
+</ul>
 
-        <h2>Kimler emlak vergisi ödemez?</h2>
-        <p>Şu kişilerin, Türkiye'deki <b>tek konutu</b> için oran <b>sıfır</b> uygulanır:</p>
-        <ul>
-            <li>Emekliler, dul ve yetimler</li>
-            <li>Engelliler ve gaziler</li>
-            <li>Hiçbir geliri olmayanlar</li>
-        </ul>
-        <p>Şartlar: konut <b>brüt 200 m²'yi geçmeyecek</b>, Türkiye'de <b>başka konutu
-        olmayacak</b>, kira geliri dışında geliri bulunmayacak. <b>Muafiyet kendiliğinden
-        işlemez</b> — belediyeye dilekçe ve belge vermeniz gerekir. Geçmiş yıllar için de
-        iade talep edilebilir.</p>
+<h2>Vergi değeri neyi ifade eder?</h2>
+<p>Piyasa fiyatı <b>değildir</b>. Belediyenin belirlediği, genelde piyasadan düşük olan
+resmî değerdir. Belediyeden ya da e-Devlet'ten öğrenebilirsiniz. Bu değer her yıl
+yeniden değerleme oranıyla artar.</p>
 
-        <h2>Değerli Konut Vergisi nedir?</h2>
-        <p>Vergi değeri <b>17.711.000 ₺</b>'yi (2026 eşiği) aşan konutlardan alınan <b>ek</b>
-        bir vergidir. Emlak vergisinden ayrıdır ve belediyeye değil <b>vergi dairesine</b>
-        beyan edilir. Yalnızca eşiği <b>aşan kısım</b> vergilendirilir, kademeli olarak:</p>
-        <ul>
-            <li>17.711.000 – 26.567.000 ₺ arası: aşan kısım için binde 3</li>
-            <li>26.567.000 – 35.425.000 ₺ arası: 26.568 ₺ + fazlası için binde 6</li>
-            <li>35.425.000 ₺ üstü: 79.716 ₺ + fazlası için binde 10</li>
-        </ul>
-        <p><b>Önemli istisna:</b> Türkiye'de mesken nitelikli <b>tek</b> taşınmazı olanlar,
-        değeri ne kadar yüksek olursa olsun bu vergiden muaftır.</p>
-    </section>
+<h2>Ne zaman ödenir?</h2>
+<p>Yılda <b>iki eşit taksit</b> hâlinde:</p>
+<ul>
+<li><b>1. taksit</b> — Mart, Nisan, Mayıs aylarında (son gün Mayıs sonu)</li>
+<li><b>2. taksit</b> — Kasım ayında (son gün Kasım sonu)</li>
+</ul>
+<p>Tamamını ilk taksitte ödemek de mümkündür. Geciken tutara gecikme zammı işler.</p>
+
+<h2>Kimler emlak vergisi ödemez?</h2>
+<p>Şu kişilerin, Türkiye'deki <b>tek konutu</b> için oran <b>sıfır</b> uygulanır:</p>
+<ul>
+<li>Emekliler, dul ve yetimler</li>
+<li>Engelliler ve gaziler</li>
+<li>Hiçbir geliri olmayanlar</li>
+</ul>
+<p>Şartlar: konut <b>brüt 200 m²'yi geçmeyecek</b>, Türkiye'de <b>başka konutu
+olmayacak</b>, kira geliri dışında geliri bulunmayacak. <b>Muafiyet kendiliğinden
+işlemez</b> — belediyeye dilekçe ve belge vermeniz gerekir. Geçmiş yıllar için de
+iade talep edilebilir.</p>
+
+<h2>Değerli Konut Vergisi nedir?</h2>
+<p>Vergi değeri <b>17.711.000 ₺</b>'yi (2026 eşiği) aşan konutlardan alınan <b>ek</b>
+bir vergidir. Emlak vergisinden ayrıdır ve belediyeye değil <b>vergi dairesine</b>
+beyan edilir. Yalnızca eşiği <b>aşan kısım</b> vergilendirilir, kademeli olarak:</p>
+<ul>
+<li>17.711.000 – 26.567.000 ₺ arası: aşan kısım için binde 3</li>
+<li>26.567.000 – 35.425.000 ₺ arası: 26.568 ₺ + fazlası için binde 6</li>
+<li>35.425.000 ₺ üstü: 79.716 ₺ + fazlası için binde 10</li>
+</ul>
+<p><b>Önemli istisna:</b> Türkiye'de mesken nitelikli <b>tek</b> taşınmazı olanlar,
+değeri ne kadar yüksek olursa olsun bu vergiden muaftır.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("emlak-vergisi-hesaplama.html");
 gizlilikBaglantisi();
@@ -196,8 +212,8 @@ function hesapla() {
     const tv = emlakDegerTavani(oku("deger2025"), deger);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(e.yillik)}</div>
-        <div class="dev-etiket">yıllık emlak vergisi — ${e.turAd}${bs ? ", büyükşehir" : ""}</div>
+        <div class="cevap"><div class="dev-deger">${para(e.yillik)}</div>
+        <div class="dev-etiket">yıllık emlak vergisi — ${e.turAd}${bs ? ", büyükşehir" : ""}</div></div>
         ${satir("Vergi değeri", para(e.vergiDegeri))}
         ${satir("Uygulanan oran", e.muaf
             ? "sıfır — muafiyet (normalde " + binde(e.oran) + ")"

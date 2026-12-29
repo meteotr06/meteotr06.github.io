@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Trafik Cezası İndirimi 2026 — Erken Ödesem Ne Kadar?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/trafik-cezasi-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,79 +64,95 @@
 <meta property="og:image:alt" content="Trafik Cezası İndirimi 2026 — Erken Ödesem Ne Kadar?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/trafik-cezasi-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Trafik Cezası İndirim Hesaplama</h1>
-    <p class="ozet">Tebliğden itibaren <b>1 ay içinde</b> ödersen <b>%25 indirim</b>. Bir gün geç kalmak, indirimi <b>tamamen</b> kaybettiriyor.</p>
+<main id="icerik" tabindex="-1">
+<h1>Trafik Cezası İndirim Hesaplama</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">2918 <b>md.115</b></span><span class="etiket-rozet">İndirim <b>%25</b></span><span class="etiket-rozet">Süre <b>1 ay</b></span><span class="etiket-rozet">Sonra aylık <b>%5</b> faiz</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Ceza tutarı (tebligatta yazan, TL)
-                    <input id="tutar" type="text" inputmode="decimal" value="10000" />
-                </label>
-                <label>Tebliğ tarihi
-                    <input id="teblig" type="date" value="2026-08-01" />
-                </label>
-                <label>Ödeme tarihi
-                    <input id="odeme" type="date" value="2026-08-20" />
-                </label>
-            </div>
-            <p class="kucuk"><b>Ceza listesi vermiyoruz — bilerek.</b> 7574 sayılı Kanun
-            (27.02.2026) 2918'de 36 maddelik bir reform yaptı: kademeli ceza sistemi,
-            ehliyete el koyma, artırımlı tekrar. İnternetteki “2026 ceza listesi”
-            sayfalarının bir kısmı Ocak, bir kısmı Şubat sonrası. <b>Tutarı
-            tebligatınızdan yazın</b>; biz onun üzerinden hesaplarız.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Ceza tutarı (tebligatta yazan, TL)
+<input id="tutar" type="text" inputmode="decimal" value="10000" />
+</label>
+<label>Tebliğ tarihi
+<input id="teblig" type="date" value="2026-08-01" />
+</label>
+<label>Ödeme tarihi
+<input id="odeme" type="date" value="2026-08-20" />
+</label>
+</div>
+</div>
+<div class="form-not uzun">
+<p class="kucuk"><b>Ceza listesi vermiyoruz — bilerek.</b> 7574 sayılı Kanun
+(27.02.2026) 2918'de 36 maddelik bir reform yaptı: kademeli ceza sistemi,
+ehliyete el koyma, artırımlı tekrar. İnternetteki “2026 ceza listesi”
+sayfalarının bir kısmı Ocak, bir kısmı Şubat sonrası. <b>Tutarı
+tebligatınızdan yazın</b>; biz onun üzerinden hesaplarız.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>İndirim: %25, ve süresi 1 ay</h2>
-        <p>Ödeme süresi, tebliğ tarihinden itibaren <b>bir aydır</b> (2918 sayılı Kanun
-        md.115). Bu süre içinde ödenen idari para cezalarında <b>dörtte bir indirim</b>
-        uygulanır (Kabahatler Kanunu md.17/6). Son gün hafta sonuna ya da resmî tatile
-        rastlarsa süre ilk iş gününe uzar. Bu araç hafta sonlarını hesaba katar, resmî
-        tatilleri katmaz. Süre
-        <b>31 Ocak 2024</b>'ten beri bir aydır; daha önce 15 gündü ve internetteki birçok
-        sayfa hâlâ eski süreyi yazıyor.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Tebliğden itibaren <b>1 ay içinde</b> ödersen <b>%25 indirim</b>. Bir gün geç kalmak, indirimi <b>tamamen</b> kaybettiriyor.</p>
 
-        <h2>Bir gün geç kalmanın bedeli</h2>
-        <p>İndirim <b>kısmi değildir</b>: süre dolduğu anda tamamen kalkar. 10.000 ₺'lik bir
-        cezada bir gün gecikmek <b>2.500 ₺ indirimi</b> kaybettirir; üstüne bir aylık faiz
-        olan <b>500 ₺</b> eklenir. Yani “yarın öderim” demek <b>3.000 ₺</b> demektir.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">2918 <b>md.115</b></span><span class="etiket-rozet">İndirim <b>%25</b></span><span class="etiket-rozet">Süre <b>1 ay</b></span><span class="etiket-rozet">Sonra aylık <b>%5</b> faiz</span></div>
 
-        <h2>Erken ödemek itiraz hakkını kaybettirmez</h2>
-        <p>En yaygın yanlış inanç bu. <b>Kabahatler Kanunu md.17/6</b>'ya göre peşin ödeme,
-        kanun yoluna başvurma hakkını <b>etkilemez</b>. Yani indirimli ödeyip aynı zamanda
-        itiraz edebilirsiniz; itirazınız kabul edilirse ödediğiniz tutar <b>iade edilir</b>.</p>
-        <p>“İtiraz edeceğim, o yüzden ödemeyeyim” demek, itiraz reddedilirse indirimi de
-        kaybetmek demektir. İki hakkı birden kullanmak mümkün.</p>
+<section class="anlatim">
+<h2>İndirim: %25, ve süresi 1 ay</h2>
+<p>Ödeme süresi, tebliğ tarihinden itibaren <b>bir aydır</b> (2918 sayılı Kanun
+md.115). Bu süre içinde ödenen idari para cezalarında <b>dörtte bir indirim</b>
+uygulanır (Kabahatler Kanunu md.17/6). Son gün hafta sonuna ya da resmî tatile
+rastlarsa süre ilk iş gününe uzar. Bu araç hafta sonlarını hesaba katar, resmî
+tatilleri katmaz. Süre
+<b>31 Ocak 2024</b>'ten beri bir aydır; daha önce 15 gündü ve internetteki birçok
+sayfa hâlâ eski süreyi yazıyor.</p>
 
-        <h2>Süre geçince ne oluyor?</h2>
-        <p>İndirim kalkar ve cezanın tamamı istenir. Üstüne, geçen her ay için cezanın
-        <b>%5'i kadar faiz</b> eklenir; başlayan ay <b>tam ay</b> sayılır. Faiz, cezanın
-        <b>iki katını geçemez</b> (2918 sayılı Kanun md.115). Örnek: 10.000 ₺'lik cezada
-        2 ay gecikmenin faizi <b>1.000 ₺</b>'dir.</p>
-        <p>Vergi borçlarındaki <a href="gecikme-zammi-hesaplama.html">gecikme zammı</a>
-        ayrı bir kuraldır, trafik cezasına uygulanmaz.</p>
+<h2>Bir gün geç kalmanın bedeli</h2>
+<p>İndirim <b>kısmi değildir</b>: süre dolduğu anda tamamen kalkar. 10.000 ₺'lik bir
+cezada bir gün gecikmek <b>2.500 ₺ indirimi</b> kaybettirir; üstüne bir aylık faiz
+olan <b>500 ₺</b> eklenir. Yani “yarın öderim” demek <b>3.000 ₺</b> demektir.</p>
 
-        <h2>Bu araç neyi kapsamıyor</h2>
-        <p><b>Ceza tutarını belirlemez</b> — hangi ihlalin kaç lira olduğunu söylemiyoruz;
-        tutarı tebligatınızdan alıyoruz. Ehliyete el koyma, trafikten men, ceza puanı ve
-        artırımlı tekrar gibi <b>parasal olmayan</b> yaptırımlar da burada yoktur. Ayrıca
-        yapılandırma ve taksitlendirme hesaplanmaz.</p>
-    </section>
+<h2>Erken ödemek itiraz hakkını kaybettirmez</h2>
+<p>En yaygın yanlış inanç bu. <b>Kabahatler Kanunu md.17/6</b>'ya göre peşin ödeme,
+kanun yoluna başvurma hakkını <b>etkilemez</b>. Yani indirimli ödeyip aynı zamanda
+itiraz edebilirsiniz; itirazınız kabul edilirse ödediğiniz tutar <b>iade edilir</b>.</p>
+<p>“İtiraz edeceğim, o yüzden ödemeyeyim” demek, itiraz reddedilirse indirimi de
+kaybetmek demektir. İki hakkı birden kullanmak mümkün.</p>
+
+<h2>Süre geçince ne oluyor?</h2>
+<p>İndirim kalkar ve cezanın tamamı istenir. Üstüne, geçen her ay için cezanın
+<b>%5'i kadar faiz</b> eklenir; başlayan ay <b>tam ay</b> sayılır. Faiz, cezanın
+<b>iki katını geçemez</b> (2918 sayılı Kanun md.115). Örnek: 10.000 ₺'lik cezada
+2 ay gecikmenin faizi <b>1.000 ₺</b>'dir.</p>
+<p>Vergi borçlarındaki <a href="gecikme-zammi-hesaplama.html">gecikme zammı</a>
+ayrı bir kuraldır, trafik cezasına uygulanmaz.</p>
+
+<h2>Bu araç neyi kapsamıyor</h2>
+<p><b>Ceza tutarını belirlemez</b> — hangi ihlalin kaç lira olduğunu söylemiyoruz;
+tutarı tebligatınızdan alıyoruz. Ehliyete el koyma, trafikten men, ceza puanı ve
+artırımlı tekrar gibi <b>parasal olmayan</b> yaptırımlar da burada yoktur. Ayrıca
+yapılandırma ve taksitlendirme hesaplanmaz.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("trafik-cezasi-hesaplama.html");
 gizlilikBaglantisi();
@@ -160,8 +176,8 @@ function hesapla() {
     }
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(s.odenecek)}</div>
-        <div class="dev-etiket">${s.indirimliMi ? "indirimli ödenecek tutar" : "ödenecek tutar — indirim kaçtı"}</div>
+        <div class="cevap"><div class="dev-deger">${para(s.odenecek)}</div>
+        <div class="dev-etiket">${s.indirimliMi ? "indirimli ödenecek tutar" : "ödenecek tutar — indirim kaçtı"}</div></div>
         ${satir("Ceza tutarı", para(s.tutar))}
         ${s.indirimliMi
             ? satir("Kazanılan indirim (%25)", "−" + para(s.indirimTutari), "buyuk")

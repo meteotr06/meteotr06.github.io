@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Aylık Bütçe Hesaplama — Gelir, Gider ve Kalan Para</title>
@@ -39,16 +39,16 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM: AdSense yukleyici. Otomatik Reklam acikken Google reklamlari
-     kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
+kendisi yerlestirir. Hesap sonuclarinin YANINA degil, altina duser. -->
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/butce-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -67,91 +67,108 @@
 <meta property="og:image:alt" content="Aylık Bütçe Hesaplama — Gelir, Gider ve Kalan Para" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/butce-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Aylık Bütçe Hesaplama</h1>
-    <p class="ozet">Gelirinizi ve giderlerinizi girin; ay sonunda <b>ne kaldığını</b>,
-    paranızın <b>nereye gittiğini</b> ve kalanla <b>neler yapabileceğinizi</b> görün.
-    Girdiğiniz bilgiler sadece bu cihazda kalır.</p>
+<main id="icerik" tabindex="-1">
+<h1>Aylık Bütçe Hesaplama</h1>
 
-    <div class="kaynak-serit">
-        <span class="etiket-rozet">20 gider kalemi</span>
-        <span class="etiket-rozet">50 / 30 / 20 karşılaştırması</span>
-        <span class="etiket-rozet">Veriler <b>cihazınızda</b> kalır</span>
-    </div>
-    <div class="arac-duzen butce-duzen">
-    <div class="kutu">
-        <h2 class="kutu-baslik">Gelir</h2>
-        <div class="form-izgara">
-            <label>Net maaş (TL)
-                <input id="maas" type="text" inputmode="decimal" value="58000" />
-            </label>
-            <label>Ek gelir (TL)
-                <input id="ekGelir" type="text" inputmode="decimal" value="0" />
-            </label>
-        </div>
-        <p class="kucuk">Net maaşınızı bilmiyorsanız
-        <a href="net-maas-hesaplama.html">brütten hesaplayın</a>.</p>
-    </div>
+<div class="arac-duzen butce-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<h2 class="kutu-baslik">Gelir</h2>
+<div class="form-izgara">
+<label>Net maaş (TL)
+<input id="maas" type="text" inputmode="decimal" value="58000" />
+</label>
+<label>Ek gelir (TL)
+<input id="ekGelir" type="text" inputmode="decimal" value="0" />
+</label>
+</div>
+</div>
+<div id="giderAlani"></div>
+<div class="form-not">
+<p class="kucuk">Net maaşınızı bilmiyorsanız
+<a href="net-maas-hesaplama.html">brütten hesaplayın</a>.</p>
+</div>
+</div>
+<div class="cikti">
 
-    <div id="giderAlani"></div>
 
-    <div id="ozet"></div>
 
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div id="ozet"></div>
 
-    <details class="kutu katlanir" open id="oneriKutu">
-        <summary><span>Kalan parayla ne yapabilirsiniz?</span><span class="ipuc">hesaplı seçenekler</span></summary>
-        <div class="katlanir-ic">
-            <div class="form-izgara">
-                <label>Mevduat faizi (%)
-                    <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="37" />
-                </label>
-                <label>Yıllık enflasyon (%)
-                    <input data-tur="oran" id="enflasyon" type="text" inputmode="decimal" value="34.88" />
-                </label>
-                <label>Kalan kredi borcu (TL)
-                    <input id="kalanBorc" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label>Kredinin aylık faizi (%)
-                    <input data-tur="oran" id="krediFaiz" type="text" inputmode="decimal" value="3.29" />
-                </label>
-            </div>
-            <div id="oneriler"></div>
-        </div>
-    </details>
-    </div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
 
-    <section class="anlatim">
-        <h2>50 / 30 / 20 kuralı nedir?</h2>
-        <p>Kişisel finansta yaygın bir başparmak kuralıdır: gelirin <b>%50'si zorunlu
-        ihtiyaçlara</b> (kira, fatura, market, ulaşım), <b>%30'u isteklere</b> (dışarıda yemek,
-        eğlence, abonelikler), <b>%20'si birikime</b> ayrılır.</p>
-        <p>Bu bir yasa değil, ölçü. Türkiye'de kiraların gelire oranı yüksek olduğu için çoğu
-        bütçede ihtiyaç kalemi %50'yi aşar. Yine de nereden saptığınızı görmek yön verir.</p>
+<details class="kutu katlanir" open id="oneriKutu">
+<summary><span>Kalan parayla ne yapabilirsiniz?</span><span class="ipuc">hesaplı seçenekler</span></summary>
+<div class="katlanir-ic">
+<div class="form-izgara">
+<label>Mevduat faizi (%)
+<input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="37" />
+</label>
+<label>Yıllık enflasyon (%)
+<input data-tur="oran" id="enflasyon" type="text" inputmode="decimal" value="34.88" />
+</label>
+<label>Kalan kredi borcu (TL)
+<input id="kalanBorc" type="text" inputmode="decimal" value="0" />
+</label>
+<label>Kredinin aylık faizi (%)
+<input data-tur="oran" id="krediFaiz" type="text" inputmode="decimal" value="3.29" />
+</label>
+</div>
+<div id="oneriler"></div>
+</div>
+</details>
+</div>
+</div>
 
-        <h2>Acil durum fonu ne kadar olmalı?</h2>
-        <p>Yaygın öneri, <b>3–6 aylık zorunlu giderinizi</b> nakde yakın bir yerde tutmaktır.
-        İşsizlik, sağlık sorunu ya da beklenmedik masrafta krediye muhtaç olmamanızı sağlar.
-        Yatırım yapmadan önce kurulması önerilen ilk adım budur.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Gelirinizi ve giderlerinizi girin; ay sonunda <b>ne kaldığını</b>,
+paranızın <b>nereye gittiğini</b> ve kalanla <b>neler yapabileceğinizi</b> görün.
+Girdiğiniz bilgiler sadece bu cihazda kalır.</p>
 
-        <h2>Önce borç mu kapatılmalı, önce birikim mi?</h2>
-        <p>Karşılaştırma basittir: <b>borcunuzun faizi, mevduatın net getirisinden yüksekse</b>
-        borcu kapatmak matematiksel olarak daha kârlıdır. Kredi kartı borcu neredeyse her zaman
-        bu gruba girer. Aşağıdaki hesap ikisini yan yana gösterir.</p>
+<div class="kaynak-serit">
+<span class="etiket-rozet">20 gider kalemi</span>
+<span class="etiket-rozet">50 / 30 / 20 karşılaştırması</span>
+<span class="etiket-rozet">Veriler <b>cihazınızda</b> kalır</span>
+</div>
 
-        <h2>Bu bir yatırım tavsiyesi mi?</h2>
-        <p>Hayır. Buradaki seçenekler <b>hesaptır</b>: aynı parayı farklı yerlerde tutunca ne
-        olacağını sayıyla gösterir. Hangisinin size uygun olduğuna siz karar verirsiniz.</p>
-    </section>
+<section class="anlatim">
+<h2>50 / 30 / 20 kuralı nedir?</h2>
+<p>Kişisel finansta yaygın bir başparmak kuralıdır: gelirin <b>%50'si zorunlu
+ihtiyaçlara</b> (kira, fatura, market, ulaşım), <b>%30'u isteklere</b> (dışarıda yemek,
+eğlence, abonelikler), <b>%20'si birikime</b> ayrılır.</p>
+<p>Bu bir yasa değil, ölçü. Türkiye'de kiraların gelire oranı yüksek olduğu için çoğu
+bütçede ihtiyaç kalemi %50'yi aşar. Yine de nereden saptığınızı görmek yön verir.</p>
+
+<h2>Acil durum fonu ne kadar olmalı?</h2>
+<p>Yaygın öneri, <b>3–6 aylık zorunlu giderinizi</b> nakde yakın bir yerde tutmaktır.
+İşsizlik, sağlık sorunu ya da beklenmedik masrafta krediye muhtaç olmamanızı sağlar.
+Yatırım yapmadan önce kurulması önerilen ilk adım budur.</p>
+
+<h2>Önce borç mu kapatılmalı, önce birikim mi?</h2>
+<p>Karşılaştırma basittir: <b>borcunuzun faizi, mevduatın net getirisinden yüksekse</b>
+borcu kapatmak matematiksel olarak daha kârlıdır. Kredi kartı borcu neredeyse her zaman
+bu gruba girer. Aşağıdaki hesap ikisini yan yana gösterir.</p>
+
+<h2>Bu bir yatırım tavsiyesi mi?</h2>
+<p>Hayır. Buradaki seçenekler <b>hesaptır</b>: aynı parayı farklı yerlerde tutunca ne
+olacağını sayıyla gösterir. Hangisinin size uygun olduğuna siz karar verirsiniz.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("butce-hesaplama.html");
 gizlilikBaglantisi();
@@ -334,7 +351,7 @@ function kaydet() {
     const a = ayarOku();
     a.butce = {};
     document.querySelectorAll(BUTCE_ALANLARI)
-        .forEach(el => { if (el.value !== "") a.butce[el.id] = el.value; });
+        .forEach(el => { if (el.value !== "") a.butce[el.id] = hamDeger(el); });
     ayarYaz(a);
 }
 
@@ -359,8 +376,8 @@ function hesapla() {
         `<div style="width:${b.gruplar[g] / Math.max(b.toplamGider, 1) * 100}%;background:${RENKLER[i % RENKLER.length]}"></div>`).join("");
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger ${b.kalan >= 0 ? "yukari" : "asagi"}">${para(b.kalan)}</div>
-        <div class="dev-etiket">${b.kalan >= 0 ? "ay sonunda kalan" : "ay sonunda AÇIK"}</div>
+        <div class="cevap"><div class="dev-deger ${b.kalan >= 0 ? "yukari" : "asagi"}">${para(b.kalan)}</div>
+        <div class="dev-etiket">${b.kalan >= 0 ? "ay sonunda kalan" : "ay sonunda AÇIK"}</div></div>
         ${satir("Toplam gelir", para(b.gelir))}
         ${satir("Toplam gider", "−" + para(b.toplamGider))}
         ${satir("Kalan", para(b.kalan), "buyuk")}
@@ -370,7 +387,7 @@ function hesapla() {
         <div class="dagilim-liste">${gruplarListe.map((g, i) =>
             `<span><i style="background:${RENKLER[i % RENKLER.length]}"></i>${g} ${para(b.gruplar[g])}</span>`).join("")}</div>
         ${b.enBuyuk ? `<p class="kucuk">En büyük kaleminiz <b>${b.enBuyuk.ad}</b>:
-            ${para(b.enBuyuk.tutar)} — gelirinizin %${sayi(b.enBuyuk.tutar / gelir * 100, 1)}'i.</p>` : ""}` : ""}
+            ${para(b.enBuyuk.tutar)} — gelirinizin %${sayi(b.enBuyuk.tutar / gelir * 100, 1)} kadarı.</p>` : ""}` : ""}
     </div>
 
     <div class="kutu">

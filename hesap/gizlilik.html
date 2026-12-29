@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Gizlilik Politikası — Hesap Araçları</title>
@@ -54,71 +54,74 @@
 <link rel="manifest" href="manifest.json" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Hesap Araçları" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
 <body>
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Gizlilik Politikası</h1>
-    <p class="ozet">Son güncelleme: 26 Ağustos 2026</p>
+<main id="icerik" tabindex="-1">
+<h1>Gizlilik Politikası</h1>
+<p class="ozet">Son güncelleme: 26 Ağustos 2026</p>
 
-    <div class="kutu one-cikan">
-        <b>Kısacası:</b>
-        <p style="margin:8px 0 0">Girdiğiniz maaş, gider, kredi gibi bilgiler
-        <b>hiçbir sunucuya gönderilmez</b>. Bütün hesaplar kendi cihazınızda, tarayıcınızın
-        içinde yapılır. Hesap açmanız gerekmez, e-posta veya isim sorulmaz.</p>
-    </div>
+<div class="kutu one-cikan">
+<b>Kısacası:</b>
+<p style="margin:8px 0 0">Girdiğiniz maaş, gider, kredi gibi bilgiler
+<b>hiçbir sunucuya gönderilmez</b>. Bütün hesaplar kendi cihazınızda, tarayıcınızın
+içinde yapılır. Hesap açmanız gerekmez, e-posta veya isim sorulmaz.</p>
+</div>
 
-    <section class="anlatim">
-        <h2>Hangi bilgileri saklıyoruz?</h2>
-        <p>Bu sitedeki araçlara girdiğiniz sayılar (brüt maaş, gider kalemleri, kredi tutarı vb.)
-        yalnızca <b>sizin tarayıcınızın yerel deposunda</b> (localStorage) tutulur. Amacı, sayfayı
-        tekrar açtığınızda baştan yazmak zorunda kalmamanızdır. Bu veriler bize ulaşmaz, bizim
-        tarafımızdan görülmez ve üçüncü kişilerle paylaşılmaz.</p>
-        <p>Ayrıca <b>hangi araçları açtığınızın listesi</b> (yalnızca araç adları, girdiğiniz
-        sayılar değil) aynı yerel depoda tutulur. Amacı, ana sayfada "Son kullandıklarınız"
-        şeridini gösterebilmektir. Bu liste de cihazınızdan çıkmaz.</p>
-        <p>Bu kayıtları istediğiniz zaman tarayıcınızın "site verilerini temizle" seçeneğiyle
-        silebilirsiniz.</p>
+<section class="anlatim">
+<h2>Hangi bilgileri saklıyoruz?</h2>
+<p>Bu sitedeki araçlara girdiğiniz sayılar (brüt maaş, gider kalemleri, kredi tutarı vb.)
+yalnızca <b>sizin tarayıcınızın yerel deposunda</b> (localStorage) tutulur. Amacı, sayfayı
+tekrar açtığınızda baştan yazmak zorunda kalmamanızdır. Bu veriler bize ulaşmaz, bizim
+tarafımızdan görülmez ve üçüncü kişilerle paylaşılmaz.</p>
+<p>Ayrıca <b>hangi araçları açtığınızın listesi</b> (yalnızca araç adları, girdiğiniz
+sayılar değil) aynı yerel depoda tutulur. Amacı, ana sayfada "Son kullandıklarınız"
+şeridini gösterebilmektir. Bu liste de cihazınızdan çıkmaz.</p>
+<p>Bu kayıtları istediğiniz zaman tarayıcınızın "site verilerini temizle" seçeneğiyle
+silebilirsiniz.</p>
 
-        <h2>Paylaşılabilir bağlantılar</h2>
-        <p>Bazı sayfalarda girdiğiniz değerler adres çubuğuna eklenir; böylece hesabınızı
-        bağlantı olarak paylaşabilirsiniz. Bu bağlantıyı <b>siz</b> gönderdiğiniz sürece
-        verileriniz kimseye ulaşmaz. Maaş gibi kişisel bir bilgi içeren bağlantıyı paylaşırken
-        dikkatli olun.</p>
+<h2>Paylaşılabilir bağlantılar</h2>
+<p>Bazı sayfalarda girdiğiniz değerler adres çubuğuna eklenir; böylece hesabınızı
+bağlantı olarak paylaşabilirsiniz. Bu bağlantıyı <b>siz</b> gönderdiğiniz sürece
+verileriniz kimseye ulaşmaz. Maaş gibi kişisel bir bilgi içeren bağlantıyı paylaşırken
+dikkatli olun.</p>
 
-        <h2>Çerezler ve reklamlar</h2>
-        <p>Bu sitede Google AdSense reklamları gösterilir. Google ve iş ortakları, size daha
-        ilgili reklamlar gösterebilmek için çerez kullanabilir. Bu çerezler bizim tarafımızdan
-        değil, Google tarafından yönetilir.</p>
-        <ul>
-            <li>Google'ın reklam çerezlerini kullanma biçimini
-            <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google Reklam Politikaları</a>
-            sayfasından inceleyebilirsiniz.</li>
-            <li>Kişiselleştirilmiş reklamları
-            <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Reklam Ayarları</a>
-            üzerinden kapatabilirsiniz.</li>
-        </ul>
-        <p>Reklamlar, hesaplama sonuçlarının yanına değil, sonucun altına yerleştirilir.
-        Bunun sebebi, bir reklamın bizim verdiğimiz tavsiye gibi görünmesini engellemektir.</p>
+<h2>Çerezler ve reklamlar</h2>
+<p>Bu sitede Google AdSense reklamları gösterilir. Google ve iş ortakları, size daha
+ilgili reklamlar gösterebilmek için çerez kullanabilir. Bu çerezler bizim tarafımızdan
+değil, Google tarafından yönetilir.</p>
+<ul>
+<li>Google'ın reklam çerezlerini kullanma biçimini
+<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google Reklam Politikaları</a>
+sayfasından inceleyebilirsiniz.</li>
+<li>Kişiselleştirilmiş reklamları
+<a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Reklam Ayarları</a>
+üzerinden kapatabilirsiniz.</li>
+</ul>
+<p>Reklamlar, hesaplama sonuçlarının yanına değil, sonucun altına yerleştirilir.
+Bunun sebebi, bir reklamın bizim verdiğimiz tavsiye gibi görünmesini engellemektir.</p>
 
-        <h2>Ziyaret istatistikleri</h2>
-        <p>Site GitHub Pages üzerinde barındırılmaktadır. Sunucu tarafında standart erişim
-        kayıtları (IP adresi, tarayıcı bilgisi) tutulabilir; bu kayıtlara bizim erişimimiz yoktur.</p>
+<h2>Ziyaret istatistikleri</h2>
+<p>Site GitHub Pages üzerinde barındırılmaktadır. Sunucu tarafında standart erişim
+kayıtları (IP adresi, tarayıcı bilgisi) tutulabilir; bu kayıtlara bizim erişimimiz yoktur.</p>
 
-        <h2>Hesaplamaların doğruluğu</h2>
-        <p>Araçlar, yayımlanmış resmî oranlar kullanılarak hazırlanmıştır ve kullanılan
-        parametreler her sayfanın altında açıkça yazılıdır. Buna rağmen sonuçlar
-        <b>bilgilendirme amaçlıdır</b>; resmî işlemlerde bordronuzu, banka sözleşmenizi ya da
-        mali müşavirinizi esas alın. Oluşabilecek hatalardan sorumluluk kabul edilmez.</p>
+<h2>Hesaplamaların doğruluğu</h2>
+<p>Araçlar, yayımlanmış resmî oranlar kullanılarak hazırlanmıştır ve kullanılan
+parametreler her sayfanın altında açıkça yazılıdır. Buna rağmen sonuçlar
+<b>bilgilendirme amaçlıdır</b>; resmî işlemlerde bordronuzu, banka sözleşmenizi ya da
+mali müşavirinizi esas alın. Oluşabilecek hatalardan sorumluluk kabul edilmez.</p>
 
-        <h2>Değişiklikler</h2>
-        <p>Bu politika güncellenirse yukarıdaki tarih değiştirilir.</p>
-    </section>
+<h2>Değişiklikler</h2>
+<p>Bu politika güncellenirse yukarıdaki tarih değiştirilir.</p>
+</section>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("gizlilik.html");
 gizlilikBaglantisi();

@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Kâr Marjı ve Satış Fiyatı Hesaplama — Marj mı Markup mu?</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/kar-marji-hesaplama.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,83 +64,99 @@
 <meta property="og:image:alt" content="Kâr Marjı ve Satış Fiyatı Hesaplama — Marj mı Markup mu?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/kar-marji-hesaplama.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Kâr Marjı ve Satış Fiyatı</h1>
-    <p class="ozet">Maliyetinizi girin, satış fiyatınızı bulalım. <b>En sık yapılan hata:</b> maliyete %50 eklemek, satışın %50'si kâr demek değildir.</p>
+<main id="icerik" tabindex="-1">
+<h1>Kâr Marjı ve Satış Fiyatı</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Marj ve markup <b>birlikte</b></span><span class="etiket-rozet">KDV dahil fiyat</span><span class="etiket-rozet">İndirimin kâra etkisi</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Birim maliyet (TL)
-                    <input id="maliyet" type="text" inputmode="decimal" value="100" />
-                </label>
-                <label>Hesaplama yöntemi
-                    <select id="yontem">
-                        <option value="markup" selected>Maliyetin üzerine % ekle (markup)</option>
-                        <option value="marj">Satışın % kadarı kâr olsun (marj)</option>
-                        <option value="fiyat">Satış fiyatını ben gireyim</option>
-                    </select>
-                </label>
-                <label id="etDeger">Oran (%)
-                    <input data-tur="oran" id="deger" type="text" inputmode="decimal" value="50" />
-                </label>
-                <label>KDV oranı (%)
-                    <input data-tur="oran" id="kdv" type="text" inputmode="decimal" value="20" />
-                </label>
-                <label>Deneme indirimi (%)
-                    <input data-tur="oran" id="indirim" type="text" inputmode="decimal" value="10" />
-                </label>
-            </div>
-            <p class="kucuk">Maliyete <b>her şeyi</b> katın: alış fiyatı, nakliye, komisyon, ambalaj, fire.
-            Unutulan gider doğrudan kârdan düşer.</p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Birim maliyet (TL)
+<input id="maliyet" type="text" inputmode="decimal" value="100" />
+</label>
+<label class="tam">Hesaplama yöntemi
+<select id="yontem">
+<option value="markup" selected>Maliyetin üzerine % ekle (markup)</option>
+<option value="marj">Satışın % kadarı kâr olsun (marj)</option>
+<option value="fiyat">Satış fiyatını ben gireyim</option>
+</select>
+</label>
+<label id="etDeger">Oran (%)
+<input data-tur="oran" id="deger" type="text" inputmode="decimal" value="50" />
+</label>
+<label>KDV oranı (%)
+<input data-tur="oran" id="kdv" type="text" inputmode="decimal" value="20" />
+</label>
+<label>Deneme indirimi (%)
+<input data-tur="oran" id="indirim" type="text" inputmode="decimal" value="10" />
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Maliyete <b>her şeyi</b> katın: alış fiyatı, nakliye, komisyon, ambalaj, fire.
+Unutulan gider doğrudan kârdan düşer.</p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Marj mı, markup mu? En pahalı karışıklık</h2>
-        <p>İkisi de "kâr" der ama aynı şey değildir:</p>
-        <ul>
-            <li><b>Markup</b> — kârın <b>maliyete</b> oranı. "100'e aldım, %50 koyup 150'ye sattım."</li>
-            <li><b>Marj</b> — kârın <b>satışa</b> oranı. Aynı örnekte 50 kâr, 150 satışın %33,3'ü.</li>
-        </ul>
-        <p>Yani <b>maliyete %50 eklemek, %50 marj değildir; %33,3 marjdır.</b>
-        Satışın gerçekten yarısı kâr olsun istiyorsanız maliyetin <b>iki katına</b> satmalısınız.</p>
-        <p>Bu karışıklık yüzünden çok esnaf kazandığını sandığından az kazanır. Araç ikisini de
-        aynı anda gösterir, karıştırmanız mümkün değil.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Maliyetinizi girin, satış fiyatınızı bulalım. <b>En sık yapılan hata:</b> maliyete %50 eklemek, satışın %50'si kâr demek değildir.</p>
 
-        <h2>Maliyete neleri katmalısınız?</h2>
-        <p>Sadece alış fiyatı değil. Unutulan her kalem doğrudan kârdan düşer:</p>
-        <ul>
-            <li>Nakliye ve kargo</li>
-            <li>Pazaryeri / kredi kartı komisyonu (e-ticarette %10-20'yi bulabilir)</li>
-            <li>Ambalaj ve etiket</li>
-            <li>Fire, iade, hasar</li>
-            <li>Depolama</li>
-        </ul>
+<div class="kaynak-serit"><span class="etiket-rozet">Marj ve markup <b>birlikte</b></span><span class="etiket-rozet">KDV dahil fiyat</span><span class="etiket-rozet">İndirimin kâra etkisi</span></div>
 
-        <h2>"İndirim yapayım, ciro artar" tuzağı</h2>
-        <p>İndirim doğrudan kârdan gider, cirodan değil. 100 maliyetli, 150'ye sattığınız üründe
-        kârınız 50'dir. <b>%10 indirim</b> yaparsanız kâr 35'e düşer — yani <b>kârınızın %30'unu</b>
-        vermiş olursunuz. Aynı parayı kazanmak için <b>%43 daha fazla adet</b> satmanız gerekir.</p>
-        <p>%30 indirimde kâr 5'e iner; aynı kâr için satışı <b>on katına</b> çıkarmanız gerekir.
-        Araç bu sayıyı sizin rakamlarınızla hesaplıyor — indirim kararını ona göre verin.</p>
+<section class="anlatim">
+<h2>Marj mı, markup mu? En pahalı karışıklık</h2>
+<p>İkisi de "kâr" der ama aynı şey değildir:</p>
+<ul>
+<li><b>Markup</b> — kârın <b>maliyete</b> oranı. "100'e aldım, %50 koyup 150'ye sattım."</li>
+<li><b>Marj</b> — kârın <b>satışa</b> oranı. Aynı örnekte 50 kâr, 150 satışın %33,3'ü.</li>
+</ul>
+<p>Yani <b>maliyete %50 eklemek, %50 marj değildir; %33,3 marjdır.</b>
+Satışın gerçekten yarısı kâr olsun istiyorsanız maliyetin <b>iki katına</b> satmalısınız.</p>
+<p>Bu karışıklık yüzünden çok esnaf kazandığını sandığından az kazanır. Araç ikisini de
+aynı anda gösterir, karıştırmanız mümkün değil.</p>
 
-        <h2>KDV kârın parçası değildir</h2>
-        <p>Müşteriden aldığınız KDV sizin paranız değil, devletin. Kâr hesabı <b>her zaman KDV
-        hariç</b> tutarlar üzerinden yapılır. Etiket fiyatını belirlerken KDV'yi en sona ekleyin.</p>
-    </section>
+<h2>Maliyete neleri katmalısınız?</h2>
+<p>Sadece alış fiyatı değil. Unutulan her kalem doğrudan kârdan düşer:</p>
+<ul>
+<li>Nakliye ve kargo</li>
+<li>Pazaryeri / kredi kartı komisyonu (e-ticarette %10-20'yi bulabilir)</li>
+<li>Ambalaj ve etiket</li>
+<li>Fire, iade, hasar</li>
+<li>Depolama</li>
+</ul>
+
+<h2>"İndirim yapayım, ciro artar" tuzağı</h2>
+<p>İndirim doğrudan kârdan gider, cirodan değil. 100 maliyetli, 150'ye sattığınız üründe
+kârınız 50'dir. <b>%10 indirim</b> yaparsanız kâr 35'e düşer — yani <b>kârınızın %30'unu</b>
+vermiş olursunuz. Aynı parayı kazanmak için <b>%43 daha fazla adet</b> satmanız gerekir.</p>
+<p>%30 indirimde kâr 5'e iner; aynı kâr için satışı <b>on katına</b> çıkarmanız gerekir.
+Araç bu sayıyı sizin rakamlarınızla hesaplıyor — indirim kararını ona göre verin.</p>
+
+<h2>KDV kârın parçası değildir</h2>
+<p>Müşteriden aldığınız KDV sizin paranız değil, devletin. Kâr hesabı <b>her zaman KDV
+hariç</b> tutarlar üzerinden yapılır. Etiket fiyatını belirlerken KDV'yi en sona ekleyin.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("kar-marji-hesaplama.html");
 gizlilikBaglantisi();
@@ -214,8 +230,8 @@ function hesapla() {
     const i = indirimEtkisi(maliyet, k.satis, ind);
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(k.satis)}</div>
-        <div class="dev-etiket">satış fiyatı (KDV hariç)</div>
+        <div class="cevap"><div class="dev-deger">${para(k.satis)}</div>
+        <div class="dev-etiket">satış fiyatı (KDV hariç)</div></div>
         ${satir("Birim maliyet", para(k.maliyet))}
         ${satir("Kâr", para(k.kar), k.zararda ? "" : "buyuk")}
         ${satir("Satış fiyatı (KDV hariç)", para(k.satis), "buyuk")}

@@ -3,35 +3,35 @@
 <head>
 <meta charset="UTF-8" />
 <!-- GUVENLIK BASLIGI (CSP) — 28.08.2026
-     `base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
-                           adreslerin saldirgan sunucusuna cevrilmesini keser.
-     `object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
-     `form-action 'self'`: bir formun disariya gonderilmesini engeller.
-     `connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
-     yazmistim; sayfayi acar acmaz konsol soyledi:
-         "Connecting to 'https://ep1.adtrafficquality.google/...' violates
-          the following Content Security Policy directive: connect-src..."
-     Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
-     tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
-     kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
-     koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
-     Riski gercek, faydasi sinirli -> kaldirildi.
-     (Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
-     bozmus olurdum.)
+`base-uri 'self'`   : enjekte edilmis bir <base> ile butun goreli
+adreslerin saldirgan sunucusuna cevrilmesini keser.
+`object-src 'none'` : eklenti/gomulu nesne yolunu tumden kapatir.
+`form-action 'self'`: bir formun disariya gonderilmesini engeller.
+`connect-src` DENENDI VE KALDIRILDI. Uc reklam alan adiyla
+yazmistim; sayfayi acar acmaz konsol soyledi:
+"Connecting to 'https://ep1.adtrafficquality.google/...' violates
+the following Content Security Policy directive: connect-src..."
+Bu Google'in gecersiz trafik dogrulama ucu ve listemde yoktu. Kume
+tahmin ettigimden genis ve DEGISKEN; bir sonraki uc yine sessizce
+kirilirdi. Ustelik `script-src` olmadigi icin `connect-src`in
+koruma degeri sinirli: enjekte bir betik zaten uzak betik cagirabilir.
+Riski gercek, faydasi sinirli -> kaldirildi.
+(Olcmeden yazsaydim "guvenligi artirdim" der ve reklamlari sessizce
+bozmus olurdum.)
 
-     `default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
-     adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
-     adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
-     kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
-     korumak degil geliri kirmak olurdu.
-     `script-src` de ayni sebeple yok (ustelik satir ici betik var).
-     `frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
+`default-src` BILEREK YOK. Koysaydim, listelemedigim her reklam alan
+adi SESSIZCE kirilirdi -- AdSense calisirken bircok Google alan
+adindan yuk cekiyor ve bu kume degisiyor. Reklam bu uygulamanin gelir
+kaynagi; olcemedigim bir kumeyi tahminle kisitlamak, kullaniciyi
+korumak degil geliri kirmak olurdu.
+`script-src` de ayni sebeple yok (ustelik satir ici betik var).
+`frame-ancestors` <meta> ile calismaz, sunucu basligi ister.
 
-     ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
-     false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
-     "Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
-     ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
-     kirilmis bir reklamdir. -->
+ONAY GELINCE MUTLAKA OLC: `reklamYukleyiciyiErtele` icindeki ERTELE
+false yapilip reklamlar dolmaya basladiginda, tarayici konsolunda
+"Content Security Policy" ihlali cikip cikmadigina BAK. Cikiyorsa
+ihlal eden alan adini `connect-src`e ekle. Sessiz kalan bir reklam,
+kirilmis bir reklamdir. -->
 <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <title>Ne Kadar Kredi Çekebilirim? — Gelire Göre Kredi Limiti Hesaplama</title>
@@ -39,14 +39,14 @@
 <meta name="theme-color" content="#ffffff" />
 <meta name="google-adsense-account" content="ca-pub-4471538043632173" />
 <!-- REKLAM YUKLEYICI BURADAN KALDIRILDI, sayfa.js icinde ERTELENIYOR.
-     Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
-     butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
-     hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
-     karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
-     Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
-     gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
-     ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
-     ERTELE degiskenini false yap; betik yine basta yuklenir. -->
+Sebep (olculdu, 27 Agustos 2026): bu betik 184 KB indiriyor -- bizim
+butun uygulamamiz 57 KB. Ustelik AdSense onayi gelmedigi icin su an
+hicbir reklam DOLMUYOR, yani telefonda mobil veriyle giren herkes
+karsiligi olmayan 184 KB indiriyor ve sayfa o kadar gec aciliyor.
+Sahiplik dogrulamasi asagidaki google-adsense-account meta etiketinden
+gelir; o YERINDE DURUYOR, onay sureci etkilenmez.
+ONAY GELINCE: sayfa.js -> reklamYukleyiciyiErtele() icindeki
+ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <link rel="canonical" href="https://meteotr06.github.io/hesap/ne-kadar-kredi-cekebilirim.html" />
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -64,66 +64,82 @@
 <meta property="og:image:alt" content="Ne Kadar Kredi Çekebilirim? — Gelire Göre Kredi Limiti Hesaplama" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/ne-kadar-kredi-cekebilirim.png" />
-<link rel="stylesheet" href="stil.css?v=110" />
+<script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
+try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
+<link rel="stylesheet" href="stil.css?v=111" />
 </head>
-<body>
+<body class="arac-sayfasi">
+<header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
-<main>
-    <h1>Ne Kadar Kredi Çekebilirim?</h1>
-    <p class="ozet">Bankalar taksitinizin gelirinize oranına sınır koyar. Gelirinizi girin; bu sınıra göre <b>çekebileceğiniz en yüksek kredi tutarını</b> hesaplayalım.</p>
+<main id="icerik" tabindex="-1">
+<h1>Ne Kadar Kredi Çekebilirim?</h1>
 
-    <div class="kaynak-serit"><span class="etiket-rozet">Taksit/gelir oranı kuralı</span><span class="etiket-rozet">KKDF + BSMV dahil</span></div>
-    <div class="arac-duzen">
-        <div class="kutu">
-            <div class="form-izgara">
-                <label>Aylık net geliriniz (TL)
-                    <input id="gelir" type="text" inputmode="decimal" value="60000" />
-                </label>
-                <label>Hâlihazırdaki aylık taksitler (TL)
-                    <input id="mevcut" type="text" inputmode="decimal" value="0" />
-                </label>
-                <label>Aylık faiz oranı (%)
-                    <input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="3.29" />
-                </label>
-                <label>Vade (ay)
-                    <input id="vade" type="text" inputmode="decimal" value="24" />
-                </label>
-                <label>Taksit/gelir sınırı (%)
-                    <input data-tur="oran" id="sinir" type="text" inputmode="decimal" value="50" />
-                </label>
-                <label class="onay"><input id="vergi" type="checkbox" checked />
-                    <span>KKDF + BSMV ekle<br><span class="not">İhtiyaç kredisi</span></span>
-                </label>
-            </div>
-            <p class="kucuk">Bankalar genelde taksit toplamının gelirin <b>%50</b>'sini aşmamasını ister. Bazı bankalar %60'a kadar çıkabilir; kendi bankanızın oranını yazabilirsiniz.</p>
-            <p class="kucuk" id="vadeNotu"></p>
-        </div>
-        <div id="ozet"></div>
-    </div>
-    <div id="eylemler"></div>
-    <div id="dokum"></div>
+<div class="arac-duzen">
+<div class="giris">
+<div class="kutu form-kutu">
+<div class="form-izgara">
+<label>Aylık net geliriniz (TL)
+<input id="gelir" type="text" inputmode="decimal" value="60000" />
+</label>
+<label>Hâlihazırdaki aylık taksitler (TL)
+<input id="mevcut" type="text" inputmode="decimal" value="0" />
+</label>
+<label>Aylık faiz oranı (%)
+<input data-tur="oran" id="faiz" type="text" inputmode="decimal" value="3.29" />
+</label>
+<label>Vade (ay)
+<input id="vade" type="text" inputmode="decimal" value="24" />
+</label>
+<label>Taksit/gelir sınırı (%)
+<input data-tur="oran" id="sinir" type="text" inputmode="decimal" value="50" />
+</label>
+<label class="onay"><input id="vergi" type="checkbox" checked />
+<span>KKDF + BSMV ekle<br><span class="not">İhtiyaç kredisi</span></span>
+</label>
+</div>
+</div>
+<div class="form-not">
+<p class="kucuk">Bankalar genelde taksit toplamının gelirin <b>%50</b>'sini aşmamasını ister. Bazı bankalar %60'a kadar çıkabilir; kendi bankanızın oranını yazabilirsiniz.</p>
+<p class="kucuk" id="vadeNotu"></p>
+</div>
+</div>
+<div class="cikti">
+<div id="ozet"></div>
+<div id="eylemler"></div>
+<div id="dokum"></div>
+</div>
+</div>
 
-    <section class="anlatim">
-        <h2>Bankalar neye bakar?</h2>
-        <p>En temel ölçüt <b>taksit/gelir oranıdır</b>: aylık kredi taksitlerinizin toplamı,
-        belgelenen gelirinizin belli bir yüzdesini aşmamalıdır. Yaygın uygulama %50'dir.
-        Mevcut kredi ve kredi kartı taksitleriniz de bu hesaba dahil edilir.</p>
-        <p>Bunun dışında bankalar kredi notunuza, çalışma sürenize ve gelirinizi nasıl
-        belgelediğinize de bakar. Bu araç yalnızca gelir/taksit tarafını hesaplar.</p>
+<div class="bilgi">
+<div class="bilgi-ana">
+<p class="ozet">Bankalar taksitinizin gelirinize oranına sınır koyar. Gelirinizi girin; bu sınıra göre <b>çekebileceğiniz en yüksek kredi tutarını</b> hesaplayalım.</p>
 
-        <h2>Vade uzatınca daha çok kredi çıkıyor, iyi mi?</h2>
-        <p>Vadeyi uzatmak taksiti düşürdüğü için çekebileceğiniz tutarı artırır — ama toplam
-        ödediğiniz faiz de ciddi biçimde artar. Vadeyi 12 ay ve 24 ay yapıp "toplam faiz"
-        satırını karşılaştırın, farkı hemen görürsünüz.</p>
+<div class="kaynak-serit"><span class="etiket-rozet">Taksit/gelir oranı kuralı</span><span class="etiket-rozet">KKDF + BSMV dahil</span></div>
 
-        <h2>Gelirimi nasıl belgelerim?</h2>
-        <p>Ücretliyseniz maaş bordrosu ve SGK hizmet dökümü, esnafsanız vergi levhası ve gelir
-        tablosu istenir. Belgelenemeyen gelir hesaba katılmaz.</p>
-    </section>
+<section class="anlatim">
+<h2>Bankalar neye bakar?</h2>
+<p>En temel ölçüt <b>taksit/gelir oranıdır</b>: aylık kredi taksitlerinizin toplamı,
+belgelenen gelirinizin belli bir yüzdesini aşmamalıdır. Yaygın uygulama %50'dir.
+Mevcut kredi ve kredi kartı taksitleriniz de bu hesaba dahil edilir.</p>
+<p>Bunun dışında bankalar kredi notunuza, çalışma sürenize ve gelirinizi nasıl
+belgelediğinize de bakar. Bu araç yalnızca gelir/taksit tarafını hesaplar.</p>
+
+<h2>Vade uzatınca daha çok kredi çıkıyor, iyi mi?</h2>
+<p>Vadeyi uzatmak taksiti düşürdüğü için çekebileceğiniz tutarı artırır — ama toplam
+ödediğiniz faiz de ciddi biçimde artar. Vadeyi 12 ay ve 24 ay yapıp "toplam faiz"
+satırını karşılaştırın, farkı hemen görürsünüz.</p>
+
+<h2>Gelirimi nasıl belgelerim?</h2>
+<p>Ücretliyseniz maaş bordrosu ve SGK hizmet dökümü, esnafsanız vergi levhası ve gelir
+tablosu istenir. Belgelenemeyen gelir hesaba katılmaz.</p>
+</section>
+</div>
+<aside class="bilgi-yan"></aside>
+</div>
 </main>
 
-<script src="hesap.js?v=110"></script>
-<script src="sayfa.js?v=110"></script>
+<script src="hesap.js?v=111"></script>
+<script src="sayfa.js?v=111"></script>
 <script>
 iskeletKur("ne-kadar-kredi-cekebilirim.html");
 gizlilikBaglantisi();
@@ -170,8 +186,8 @@ function hesapla() {
         krediKapasitesi(gelir, mevcut, faiz, ay, sinir, true).anapara) : "";
 
     document.getElementById("ozet").innerHTML = `<div class="kutu one-cikan">
-        <div class="dev-deger">${para(k.anapara)}</div>
-        <div class="dev-etiket">çekebileceğiniz en yüksek kredi (${vade} ay vade)</div>
+        <div class="cevap"><div class="dev-deger">${para(k.anapara)}</div>
+        <div class="dev-etiket">çekebileceğiniz en yüksek kredi (${vade} ay vade)</div></div>
         ${uyari}
         ${satir("Aylık geliriniz", para(gelir))}
         ${satir("Taksit sınırı (%" + sayi(sinir, 0) + ")", para(gelir * sinir / 100))}
