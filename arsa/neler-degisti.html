@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Neler Değişti — Arsa Rehberi</title>
 <meta name="description" content="Arsa Rehberi'nde ne değişti: hangi hesap düzeltildi, hangi bilgi eklendi, ne zaman. Bir hesap yanlış çıkıyorduysa burada yazar." />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#dde4d8" />
+<script>try{var t=localStorage.getItem("arsa-rehberi-tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"koyu":"acik");document.documentElement.setAttribute("data-tema",t);var r=localStorage.getItem("arsa-rehberi-renk");if(r&&r!=="varsayilan")document.documentElement.setAttribute("data-renk",r)}catch(e){}</script>
 <link rel="icon" href="simge.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
 <link rel="manifest" href="manifest.json" />
-<link rel="stylesheet" href="stil.css?v=163" />
+<link rel="stylesheet" href="stil.css?v=164" />
 </head>
 <body>
 
@@ -26,7 +27,7 @@
     <h2 style="margin:0 0 4px">Neler değişti</h2>
     <p class="giris">Bu uygulamada yapılan değişiklikler burada yazar.
     <b>Bir hesap yanlış çıkıyorduysa ve düzelttiysek, bunu açıkça
-    yazıyoruz</b> — çünkü o hesaba bakarak bir arsa hakkında karar vermiş
+    yazıyoruz</b>: çünkü o hesaba bakarak bir arsa hakkında karar vermiş
     olabilirsiniz.</p>
 
     <div id="liste"></div>
@@ -37,9 +38,9 @@
         <b>yalnızca bu cihazda</b> kalır. Bize ya da bir sunucuya
         gönderilmez. Cihazınızda tuttuğumuz üç şey var:</p>
         <ul>
-            <li><b>arsa-rehberi-defter</b> — deftere eklediğiniz parseller.</li>
-            <li><b>arsa-rehberi-tema</b> — açık/koyu tema seçiminiz.</li>
-            <li><b>arsa-rehberi-gorulen</b> — bu sayfadaki bildirimi hangi
+            <li><b>arsa-rehberi-defter</b>: deftere eklediğiniz parseller.</li>
+            <li><b>arsa-rehberi-tema</b>: açık/koyu tema seçiminiz.</li>
+            <li><b>arsa-rehberi-gorulen</b>: bu sayfadaki bildirimi hangi
                 sürüme kadar gördüğünüz. Yalnızca bir sayı.</li>
         </ul>
         <p>Üçünü de tarayıcınızın ya da uygulamanın site verilerini
@@ -56,11 +57,11 @@
 </main>
 
 <footer class="dip">
-    <p><b>Arsa Rehberi</b> — arsa almadan önce kontrol etmeniz gerekenler.</p>
+    <p><b>Arsa Rehberi</b>: arsa almadan önce kontrol etmeniz gerekenler.</p>
     <p class="kucuk"><a href="./" style="color:var(--vurgu)">Uygulamaya dön</a></p>
 </footer>
 
-<script src="degisiklikler.js?v=163"></script>
+<script src="degisiklikler.js?v=164"></script>
 <script>
 /* Liste `degisiklikler.js`ten kuruluyor. TEK KAYNAK: açılıştaki şerit de
    aynı diziyi okuyor. Aynı metni iki yerde elle tutmak, ikisinin
@@ -91,7 +92,7 @@
             '<p class="kucuk">Sürüm ' + d.surum + '</p>' +
             '</div>');
     }
-    kap.innerHTML = parcalar.join('');
+    kap.innerHTML = parcalar.join('').split(' — ').join(', ');
 }());
 </script>
 

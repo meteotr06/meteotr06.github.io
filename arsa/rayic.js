@@ -65,23 +65,21 @@
             if (!adres) {
                 kap.appendChild(yaz('p', 'alt-not',
                     'Cetvel belediyenizin ya da muhtarlığınızın panosunda ' +
-                    'asılıdır. Emsal fiyatı elle de girebilirsiniz.'));
+                    'asılıdır.'));
                 return;
             }
             kap.appendChild(yaz('p', 'alt-not',
-                'Ama ' + ilce + ' Belediyesi rayiç değerleri kendi sitesinde ' +
-                'sorgulanabiliyor. Oradaki sayı her zaman günceldir:'));
+                ilce + ' Belediyesi bu değerleri kendi sitesinde gösteriyor:'));
             var a = document.createElement('a');
             a.href = adres;
             a.target = '_blank';
             a.rel = 'noopener noreferrer';
             a.className = 'ikincil';
-            a.textContent = ilce + ' Belediyesi — resmî rayiç sorgusu';
+            a.textContent = ilce + ' Belediyesi resmî sorgusu';
             kap.appendChild(a);
             kap.appendChild(yaz('p', 'alt-not',
-                'Bu bağlantı belediyenin kendi sayfasına gider; uygulamadan ' +
-                'çıkarsınız. Bulduğunuz metrekare değerini emsal fiyat ' +
-                'alanına yazabilirsiniz.'));
+                'Belediyenin kendi sayfası açılır. Bulduğunuz metrekare ' +
+                'değerini fiyat alanına yazabilirsiniz.'));
         });
     }
 
@@ -112,9 +110,8 @@
                     ilSec.appendChild(o);
                 });
                 if (kapsamP) {
-                    kapsamP.textContent = 'Türkiye’nin ' + d.il_sayisi + ' ili ve ' +
-                        d.ilce_sayisi + ' ilçesi listede. Resmî taban değer verisi ' +
-                        'şu an ' + ILCELER.length + ' ilçe için var; diğerleri ekleniyor.';
+                    kapsamP.textContent = 'Resmî taban değer verisi şu an ' + ILCELER.length + ' ilçe için var' +
+                        (ILCELER.length ? ' (' + ILCELER.map(function (x) { return x.ad; }).join(', ') + ')' : '') + '; diğerlerinde belediyenin sayfasına yönlendirir.';
                 }
                 return d;
             })
@@ -126,12 +123,12 @@
     if (ilSec) {
         ilSec.addEventListener('change', function () {
             var il = ilSec.value;
-            ilceSec.innerHTML = '<option value="">— seçin —</option>';
+            ilceSec.innerHTML = '<option value="">Seçin</option>';
             if (!il || !KAPSAM) return;
             (KAPSAM.il[il] || []).forEach(function (ilce) {
                 var o = document.createElement('option');
                 o.value = ilce;
-                o.textContent = ilce + (fiyatVarMi(il, ilce) ? '  ✔ veri var' : '');
+                o.textContent = ilce + (fiyatVarMi(il, ilce) ? ' ✓' : '');
                 ilceSec.appendChild(o);
             });
         });
@@ -150,7 +147,7 @@
                 if (ks) ks.innerHTML = '';
                 var i = ILCELER.findIndex(function (x) { return x.il === il && x.ad === ilce; });
                 if (i >= 0 && i !== SECILI_ILCE) { SECILI_ILCE = i; VERI = null; }
-                yolSec.innerHTML = '<option value="">— önce mahalle seçin —</option>';
+                yolSec.innerHTML = '<option value="">Önce mahalle</option>';
                 kullan.disabled = true;
                 if (VERI) {
                     /* Veri zaten elimizde: yeniden cekmeye gerek yok,
@@ -159,7 +156,7 @@
                     sonuc.textContent = ad2.length + ' mahalle (' + (VERI.ilce || '') +
                         '). Mahallenizi seçin.';
                 } else {
-                    mahSec.innerHTML = '<option value="">— seçin —</option>';
+                    mahSec.innerHTML = '<option value="">Seçin</option>';
                     yukle();
                 }
             } else {
@@ -177,8 +174,8 @@
                    kopyamiz eskir. "Veri yok" demekle "iste resmi kaynak"
                    demek arasindaki fark, kullanicinin isini bitirip
                    bitirmedigidir.                                        */
-                mahSec.innerHTML = '<option value="">— bu ilçe için veri yok —</option>';
-                yolSec.innerHTML = '<option value="">—</option>';
+                mahSec.innerHTML = '<option value="">Bu ilçe için veri yok</option>';
+                yolSec.innerHTML = '<option value="">Veri yok</option>';
                 kullan.disabled = true;
                 sonuc.textContent = il + ' / ' + ilce + ' için resmî taban değer ' +
                     'verisi bizde henüz yok.';
@@ -194,7 +191,7 @@
     var kullan = document.getElementById('rKullan');
     var hedef  = document.getElementById('gEmsalFiyat');
 
-    function tl(n) { return n.toLocaleString('tr-TR') + ' TL/m²'; }
+    function tl(n) { return n.toLocaleString('tr-TR') + ' ₺/m²'; }
 
     /* Surum etiketi kendi <script> adresinden okunur -- elle yazilan
        ikinci bir sayi, ayrisacagi gun sessizce eski veri gosterir. */
@@ -209,15 +206,24 @@
     /* Once ILCE DEFTERI, sonra kapsam: kapsam listesi "bu ilcede veri
        var mi" isaretini defterden okuyor. Ters sirada yuklenirse
        butun ilceler "veri yok" gorunur -- sessiz ve yanlis. */
-    fetch('veri/ilceler.json' + _etiket())
-        .then(function (c) { return c.ok ? c.json() : { ilce: [] }; })
-        .then(function (d) {
-            ILCELER = (d.ilce || []).map(function (x) {
-                return { ad: x.ad, il: x.il, dosya: x.dosya, slug: x.slug };
+    var hazirlik = null;
+    window.RayicHazirla = function () {
+        if (hazirlik) return hazirlik;
+        hazirlik = fetch('veri/ilceler.json' + _etiket())
+            .then(function (c) { if (!c.ok) throw new Error(c.status); return c.json(); })
+            .then(function (d) {
+                ILCELER = (d.ilce || []).map(function (x) {
+                    return { ad: x.ad, il: x.il, dosya: x.dosya, slug: x.slug };
+                });
+                return kapsamYukle();
+            })
+            .then(function () { if (!KAPSAM) hazirlik = null; })
+            .catch(function () {
+                hazirlik = null;
+                if (kapsamP) kapsamP.textContent = 'Liste yüklenemedi. İnternete bir kez bağlanıp bu pencereyi yeniden açın.';
             });
-        })
-        .catch(function () { ILCELER = []; })
-        .then(function () { kapsamYukle(); });
+        return hazirlik;
+    };
 
     /* MAHALLELERI DOLDUR — ayri fonksiyon, cunku iki yerden cagriliyor:
        veri ILK KEZ yuklendiginde ve ilce yeniden secildiginde.
@@ -228,7 +234,7 @@
        liste bir daha dolmuyordu. */
     function mahalleleriDoldur(d) {
         var adlar = Object.keys(d.mahalle);
-        mahSec.innerHTML = '<option value="">— seçin —</option>';
+        mahSec.innerHTML = '<option value="">Seçin</option>';
         adlar.forEach(function (ad) {
             var o = document.createElement('option');
             o.value = ad; o.textContent = ad + ' (' + d.mahalle[ad].length + ' yol)';
@@ -308,7 +314,7 @@
                 var bas = document.getElementById('rayicKunye');
                 if (bas) {
                     bas.textContent = (d.il || '') + ' · ' + (d.ilce || '') +
-                        ' — ' + (d.yil || '') + ' yılı cetveli' +
+                        ' · ' + (d.yil || '') + ' yılı cetveli' +
                         (d.gecerlilik ? ' (' + d.gecerlilik + ' geçerli)' : '');
                     /* KAYNAK BAGLANTISI. Kullanici belediyenin RESMI
                        belgesini acip sayiyi kendi gozuyle dogrulayabilsin.
@@ -325,27 +331,20 @@
                         bas.appendChild(ba);
                     }
                 }
-                var ozet = document.querySelector('#resmiTaban summary');
-                if (ozet && d.ilce) {
-                    ozet.textContent = 'Bilmiyor musunuz? Resmî taban değere bakın (' +
-                        d.ilce + ')';
-                }
                 sonuc.textContent = adlar.length + ' mahalle yüklendi (' +
                     (d.ilce || '') + '). Mahallenizi seçin.';
             })
             .catch(basarisiz);
     }
 
-    kutu.addEventListener('toggle', function () { if (kutu.open) yukle(); });
-
     mahSec.addEventListener('change', function () {
         yolSec.innerHTML = '';
         kullan.disabled = true;
         var ad = mahSec.value;
-        if (!ad || !VERI) { yolSec.innerHTML = '<option value="">— önce mahalle seçin —</option>'; sonuc.textContent = ''; return; }
+        if (!ad || !VERI) { yolSec.innerHTML = '<option value="">Önce mahalle</option>'; sonuc.textContent = ''; return; }
         var liste = VERI.mahalle[ad];
         var bos = document.createElement('option');
-        bos.value = ''; bos.textContent = '— seçin —';
+        bos.value = ''; bos.textContent = 'Seçin';
         yolSec.appendChild(bos);
         liste.forEach(function (y, i) {
             var o = document.createElement('option');
@@ -362,7 +361,7 @@
         var kat = alt > 0 ? (ust / alt) : 0;
         sonuc.textContent = ad + ' mahallesinde sokaklar ' + tl(alt) + ' ile ' + tl(ust)
             + ' arasında değişiyor'
-            + (kat >= 1.5 ? ' — aradaki fark ' + kat.toFixed(1).replace('.', ',') + ' kat, o yüzden sokağınızı seçin.' : '.');
+            + (kat >= 1.5 ? '. Fark ' + kat.toFixed(1).replace('.', ',') + ' kat, o yüzden sokağınızı seçin.' : '.');
     });
 
     yolSec.addEventListener('change', function () {
@@ -383,7 +382,7 @@
         if (y[3] && y[3].length) {
             var hepsi = [y[2]].concat(y[3]).sort(function (a, b) { return a - b; });
             sonuc.textContent = y[0] + ' ' + y[1] + ': resmî cetvelde '
-                + hepsi.length + ' ayrı değerle geçiyor — '
+                + hepsi.length + ' ayrı değerle geçiyor: '
                 + hepsi.map(tl).join(' ve ')
                 + '. Hangisinin sizin bölümünüz olduğunu belediyeden doğrulayın; '
                 + 'düğme düşük olanı (' + tl(hepsi[0]) + ') yazar.';
@@ -399,7 +398,7 @@
            gorunur kilar. */
         sonuc.textContent = (VERI.ilce ? VERI.ilce + ' · ' : '') +
             y[0] + ' ' + y[1] + ': ' + tl(y[2])
-            + ' — bu resmî TABAN değerdir, piyasa bunun üstündedir.';
+            + '. Bu resmî TABAN değerdir, piyasa bunun üstündedir.';
         kullan.disabled = false;
         kullan.dataset.deger = String(y[2]);
     });
@@ -429,9 +428,13 @@
         var _o = new Event('input', { bubbles: true });
         _o.__rayic = true;
         hedef.dispatchEvent(_o);
-        sonuc.textContent = 'Emsal alanına yazıldı. Unutmayın: bu TABAN değerdir, '
-            + 'gerçek piyasa fiyatı genellikle daha yüksektir — biliyorsanız onu yazın.';
+        sonuc.textContent = 'Metrekare fiyatına yazıldı. Unutmayın: bu TABAN değerdir, '
+            + 'gerçek piyasa fiyatı genellikle daha yüksektir. Biliyorsanız onu yazın.';
         tavanUyarisi();
+        if (window.ArsaPencere) {
+            window.ArsaPencere.kapat('resmiTaban');
+            window.arsaBildir('Taban değer yazıldı. Piyasa fiyatı genellikle bunun üstündedir.');
+        }
     });
 
     /* ---------------------------------------------------------------
@@ -461,13 +464,13 @@
         var p = document.createElement('p');
         p.className = 'alt-not';
         p.textContent =
-            '⚠ Bu sayı belediyenin HAM TAKDİR değeridir. 2026 cetvelleri ' +
+            'Bu sayı belediyenin HAM TAKDİR değeridir. 2026 cetvelleri ' +
             'Haziran 2025 tarihinde, yani yasal tavandan önce hazırlandı. ' +
             'EVK geçici md. 23: uygulanacak metrekare değeri, 2025 ' +
             'metrekare değerinizin üç katını geçemez. Tebliğin örneğinde ' +
-            'takdir 4.000 TL iken uygulanan değer 1.800 TL olmuştur. ' +
+            'takdir 4.000 ₺ iken uygulanan değer 1.800 ₺ olmuştur. ' +
             '2025 metrekare değerinizi biliyorsanız bu sayıyı onun üç ' +
-            'katıyla karşılaştırın — küçük olan geçerlidir.';
+            'katıyla karşılaştırın; küçük olan geçerlidir.';
         kap.appendChild(p);
     }
 })();

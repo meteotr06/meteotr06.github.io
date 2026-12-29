@@ -11,7 +11,7 @@
 //
 // SÜRÜM HER YAYINDA ARTMALI. Artmazsa kullanıcı eski sürümde kalır.
 
-const SURUM = "arsa-v163";
+const SURUM = "arsa-v164";
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -76,6 +76,9 @@ const CEKIRDEK = [
        cevrimdisi calisma sessizce olurdu. Ikisi ayni SURUM'dan
        tureniyor, elle tutulmuyor. */
     "./veri/menemen.json" + ETIKET,
+    /* Fiyat penceresi çevrimdışı da açılsın: ilçe defteri ve il listesi (18 KB). */
+    "./veri/ilceler.json" + ETIKET,
+    "./veri/il-ilce.json" + ETIKET,
     "./simge.svg",
     "./ikon-192.png",
     "./manifest.json",

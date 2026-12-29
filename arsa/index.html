@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Arsa Rehberi</title>
 <meta name="description" content="Arsa almadan önce kontrol edin: tapuda arsa mı arazi mi, üstüne ne yapabilirsiniz, kaça mal olur, hangi tuzaklar var. Resmî mevzuat ve akademik yöntemlerle." />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#dde4d8" />
 <meta name="color-scheme" content="light dark" />
 <script>
 /* TELEFONUN KARANLIK KIP AYARINI DINLE.
@@ -53,9 +53,10 @@
             if (r && r !== 'varsayilan') kok.setAttribute('data-renk', r);
         } catch (e) {}
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', t === 'koyu' ? '#0c0e13' : '#ffffff');
+        if (m) m.setAttribute('content', t === 'koyu' ? '#252c22' : '#dde4d8');
     }
     uygula();
+    window.temaUygula = uygula;
 
     /* Sayfa ACIKKEN telefon kip degistirirse de takip etsin -- ama
        yalniz kullanicinin kendi secimi yoksa. */
@@ -95,518 +96,236 @@
 <meta name="twitter:title" content="Arsa Rehberi — arsa almadan önce kontrol edin" />
 <meta name="twitter:description" content="Tapuda arsa mı arazi mi, ne yapılabilir, kaça mal olur? Resmî cetvele dayalı taban değer." />
 <meta name="twitter:image" content="https://meteotr06.github.io/arsa/onizleme/paylasim-karti.png" />
-<link rel="stylesheet" href="stil.css?v=163" />
+<link rel="stylesheet" href="stil.css?v=164" />
 </head>
-<body>
+<body class="uyg" data-ekran="sParsel">
 
-<header class="ust">
-    <div class="ust-sol">
-        <h1>Arsa <span>Rehberi</span></h1>
-        <span id="kapsamRozet" class="rozet bekle">bilgi: %0</span>
-    </div>
-    <div class="ust-sag">
-        <button id="temaBtn" class="ikincil" title="Açık / koyu tema" aria-label="Açık / koyu tema"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg></button>
-        <button id="renkBtn" class="ikincil" title="Renk seç" aria-label="Renk seç" aria-haspopup="true" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.500c3.200 3.600 5.500 6.500 5.500 9.700a5.500 5.500 0 0 1-11 0c0-3.200 2.300-6.100 5.500-9.700z"/></svg></button>
-        <button id="sifirlaBtn" class="ikincil" title="Formu temizle" aria-label="Formu temizle"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.500 12a7.500 7.500 0 1 0 2.300-5.400"/><path d="M4.500 4.500v4h4"/></svg></button>
-    </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/></symbol>
+<symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-geri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-ileri" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-arsa" viewBox="0 0 24 24"><path d="M4.500 8l8-3.500 7 4.500-2 10.500H6z"/></symbol>
+<symbol id="i-rapor" viewBox="0 0 24 24"><path d="M6 3.500h8l4 4v13H6z"/><path d="M9.500 12h5M9.500 16h5"/></symbol>
+<symbol id="i-defter" viewBox="0 0 24 24"><path d="M6 3.500h12v17H6zM9.500 3.500v17"/></symbol>
+<symbol id="i-harita" viewBox="0 0 24 24"><path d="M12 21s6.500-6 6.500-11A6.500 6.500 0 0 0 5.500 10c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.300"/></symbol>
+<symbol id="i-kritik" viewBox="0 0 24 24"><path d="M8.300 3.500h7.400l4.800 4.800v7.400l-4.800 4.800H8.300l-4.800-4.800V8.300z"/><path d="M12 8v5M12 16.200v.1"/></symbol>
+<symbol id="i-uyari" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.500M12 17.200v.1"/></symbol>
+<symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.800v.1"/></symbol>
+<symbol id="i-tamam" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+</defs></svg>
+
+<header class="tepe">
+    <h1>Arsa Rehberi</h1>
+    <button type="button" id="ayarBtn" class="simge" aria-label="Ayarlar ve bilgi"><svg class="i"><use href="#i-ayar"/></svg><i id="ayarNokta" hidden></i></button>
 </header>
 
-<!-- Gezinti: telefonda ekranın altında sabit (başparmak oraya uzanır),
-     büyük ekranda üstte hap şeklinde. -->
-<nav class="sekmeler" role="tablist">
-    <button class="sekme aktif" data-hedef="sParsel" role="tab" aria-controls="sParsel" aria-selected="true"><span>Parsel</span></button>
-    <button class="sekme" data-hedef="sRapor"  role="tab" aria-controls="sRapor" aria-selected="false"><span>Rapor</span></button>
-    <button class="sekme" data-hedef="sImar"   role="tab" aria-controls="sImar" aria-selected="false"><span>İmar</span></button>
-    <button class="sekme" data-hedef="sDefter" role="tab" aria-controls="sDefter" aria-selected="false"><span>Defter</span></button>
-</nav>
+<main class="masa">
 
-<main>
-
-<!-- NE DEĞİŞTİ ŞERİDİ (K-44) — güncellendikten SONRA bir kez çıkar.
-     `gizlilik.html` "esaslı bir değişiklikte uygulama içinde ayrıca
-     bilgilendirme yapılır" diyor; bu, o sözün karşılığı. -->
-<div id="yenilikNotu" class="yenilik-notu" hidden role="status">
-    <div class="yenilik-govde">
-        <b>Uygulama güncellendi</b>
+<!-- ===== ARSA: iki sayı, canlı sonuç, tek düğme ===== -->
+<section id="sParsel" aria-label="Arsa">
+  <div class="kaydir">
+    <div id="yenilikNotu" class="serit" hidden role="status">
         <p id="yenilikMetin"></p>
-    </div>
-    <div class="yenilik-dugmeler">
-        <a class="ikincil" id="yenilikAyrinti" href="neler-degisti.html">Neler değişti?</a>
-        <button type="button" class="ikincil" id="yenilikKapat" aria-label="Bildirimi kapat">Tamam</button>
-    </div>
-</div>
-
-<!-- ========================= PARSEL ========================= -->
-<section id="sParsel" role="tabpanel" tabindex="0" class="sayfa aktif">
-
-    <!-- ============ NE YAPACAGIM? ============
-         Olculdu (30.08.2026, uygulamanin SAHIBI telefonda acti):
-         "ben nerden yapicagimi anlamadim, cok karisik".
-         Ilk ekranin en buyuk ogesi "Bilgi kapsami %0" idi -- yeni
-         kullaniciya hicbir sey anlatmayan bir sayi. Hemen altinda
-         "1 · Temel bilgiler" duruyordu, yani "daha 5 bolum var"
-         izlenimi. "Sadece ilk iki alani doldurun yeter" cumlesi ise
-         bir paragrafin ICINDE kayboluyordu.
-
-         Simdi ilk goruntu tek bir sey soyluyor: IKI ALAN DOLDUR.
-         Ornek dugmesi de artik gizli degil -- uygulamanin ne ise
-         yaradigini 5 saniyede gostermenin en kisa yolu. -->
-    <div class="baslangic">
-        <h2>İki alan yeter</h2>
-        <p>Arsanın <b>alanını</b> ve <b>metrekare fiyatını</b> yaz, raporu gör: değer, vergi, imar ve riskler.</p>
-        <button type="button" id="kapsamOrnekBtn" class="baslangic-ornek">
-            Örnek parselle dene
-        </button>
+        <a class="bag" href="neler-degisti.html">Neler değişti?</a>
+        <button type="button" class="bag" id="yenilikKapat">Tamam</button>
     </div>
 
-    <!-- 1. TEMEL -->
-    <div class="bolum acik" data-bolum="temel">
-        <button class="bolum-baslik" type="button">
-            <span class="bolum-ad">1 · Temel bilgiler</span>
-            <span class="bolum-ok">▾</span>
-        </button>
-        <div class="bolum-govde">
-
-            <!-- ============ TAPUDAN GETIR ============
-                 Uygulamanin butun hesabi ALAN ile basliyor ve alani
-                 kullanici ELLE giriyordu. Tapuda yazan alani yanlis
-                 hatirlamak, sonraki butun sayilari bozar.
-                 TKGM Parsel Sorgu servisi acik: giris yok, kimlik yok,
-                 MALIK BILGISI YOK. Ada/parsel ile resmi alan, nitelik
-                 ve sinir sekli geliyor. Istek yalniz DUGMEYE BASINCA
-                 gidiyor; otomatik tarama, dongu, toplu cekme YOK. -->
-            <details class="parsel-kutu" id="parselKutu">
-                <summary>Arsamı haritada bul, ölçüp kaydet</summary>
-                <div class="parsel-govde">
-                    <!-- ARSANIN BASINDA DURAN INSAN (olcut, 07.09.2026):
-                         "elinde telefonla arsasinin basinda duran biri, HIC
-                          YAZI YAZMADAN arsasini kaydedebiliyor mu?"
-                         Cevap HAYIRDI: haritaya ulasmak icin uc acilir liste
-                         ve bir dugme gerekiyordu, ustelik harita MAHALLE
-                         MERKEZINDE aciliyordu -- insanin durdugu yerde degil.
-                         Tarlada, gunes altinda, tek elle telefon tutan biri
-                         icin bu gercek bir engel. Asagidaki dugme o yolu
-                         tamamen atlar; listeler duruyor, cunku evde oturup
-                         bakan kisi icin de dogru yol onlar. -->
-                    <p class="alt-not">
-                        <b>Arsanızın başında mısınız?</b> Tek dokunuşla harita
-                        bulunduğunuz yerde açılır; köşeleri yürüyerek
-                        işaretleyip kaydedebilirsiniz. Hiçbir şey yazmanız
-                        gerekmez.
-                    </p>
-                    <button type="button" id="pBurada" class="birincil">
-                        Buradayım — haritayı burada aç
-                    </button>
-                    <p id="pBuradaDurum" class="alt-not" role="status" aria-live="polite"></p>
-
-                    <!-- HERKES YAPABILMELI (kullanicinin sarti, 30.08.2026):
-                         "hic bilmeyen birinin bile anlayip yapabilecegi bir
-                          sistem olmali; okumayi bilen herkes yapabilmeli".
-                         "Ada" ve "parsel" kelimeleri bilmeyen icin hicbir sey
-                         ifade etmiyor. NEREDE YAZDIGINI soyluyoruz. -->
-                    <p class="alt-not">
-                        Uzaktan bakıyorsanız: <b>ilinizi, ilçenizi ve
-                        mahallenizi seçin</b> — arsanızın bulunduğu yeri
-                        <b>uydu görüntüsünde</b> gösterelim. Türkiye’nin
-                        <b>43.265 mahalle ve köyü</b> listede var.
-                    </p>
-                    <div class="ikili">
-                        <label class="alan" for="pIl">
-                            <span class="etiket">İl</span>
-                            <select id="pIl"><option value="">— seçin —</option></select>
-                        </label>
-                        <label class="alan" for="pIlce">
-                            <span class="etiket">İlçe</span>
-                            <select id="pIlce" disabled><option value="">— önce il —</option></select>
-                        </label>
-                    </div>
-                    <label class="alan" for="pMahalle">
-                        <span class="etiket">Mahalle / Köy</span>
-                        <select id="pMahalle" disabled><option value="">— önce ilçe —</option></select>
-                    </label>
-                    <button type="button" id="pGetir" class="birincil" disabled>
-                        Haritada göster
-                    </button>
-                    <div id="pSonuc" role="status" aria-live="polite"></div>
-                </div>
-            </details>
-
-            <label class="alan">
-                <span class="etiket">Arsa alanı <i>(m²)</i></span>
-                <input type="text" id="gAlan" inputmode="decimal" placeholder="örn. 500" />
-            </label>
-
-            <label class="alan" for="gEmsalFiyat">
-                <span class="etiket">
-                    Emsal birim fiyat <i>(TL/m²)</i>
-                    <button type="button" class="yardim" data-yardim="emsal" aria-label="Emsal birim fiyat nedir?" title="Emsal birim fiyat nedir?">?</button>
-                </span>
-                <input type="text" id="gEmsalFiyat" inputmode="decimal" placeholder="örn. 3000" />
-            </label>
-            <p class="alt-not">
-                Yakındaki benzer bir parselin metrekare fiyatı. Emlakçıya
-                <b>"buralarda metrekaresi kaça gidiyor"</b> diye sorun.
-                Bu rakamı biz vermiyoruz — sizin verdiğinizi bilimsel katsayılarla düzeltiyoruz.
-            </p>
-
-            <!-- YASAL TAVAN GIRDISI — EVK gecici md. 23 (7566 s.K.).
-                 2026 vergi degeri, 2025 vergi degerinin UC KATINI gecemez.
-                 Bu sayiyi biz bilemeyiz: belediye cetvelinde yok, veri
-                 dosyasinda yok. Tahmin edilirse sessizce yanlis vergi ve
-                 harc uretiriz. O yuzden SORULUYOR; bos birakilirsa tavan
-                 "olculemedi" denir ve hicbir sey sinirlanmaz. -->
-            <label class="alan" for="gVergiDegeri2025">
-                <span class="etiket">
-                    2025 emlak vergi değeri <i>(TL, isteğe bağlı)</i>
-                    <button type="button" class="yardim" data-yardim="tavan" aria-label="2025 emlak vergi değeri neden soruluyor?" title="2025 emlak vergi değeri neden soruluyor?">?</button>
-                </span>
-                <input type="text" id="gVergiDegeri2025" inputmode="decimal"
-                       placeholder="örn. 900.000" />
-            </label>
-            <p class="alt-not">
-                Girerseniz <b>yasal tavan</b> hesaplanır: 2026 vergi değeri,
-                2025 değerinizin <b>üç katını</b> geçemez (EVK geçici md. 23 —
-                kanun "iki kat fazlası" diyor, tebliğin örneği bunu
-                900.000 + (900.000 × 2) = 2.700.000 TL diye hesaplıyor).
-                Belediyenin 2026 cetveli bu sınırdan <b>önce</b> hazırlandı;
-                oradaki sayı ham takdir değeridir. 2025 değerinizi emlak
-                vergisi tahakkukunuzda veya belediyeden öğrenebilirsiniz.
-            </p>
-
-            <!-- Resmi taban: belediyenin emlak vergisine esas ASGARI m2 degeri.
-                 Piyasa degeri DEGIL, tabandir. Olculdu (28.08.2026): ayni mahalle
-                 icinde sokaklar ortanca 4,3 kat ayrisiyor, en fazla 15 kat -- bu
-                 yuzden MAHALLE degil SOKAK soruluyor ve tek sayi yerine gerektiginde
-                 aralik gosteriliyor. -->
-            <details class="resmi-taban" id="resmiTaban">
-                <summary>Bilmiyor musunuz? Resmî taban değere bakın</summary>
-                <p id="rayicKunye" class="kaynak-liste"></p>
-                <div class="resmi-ic">
-                    <p class="kucuk" id="resmiUyari">
-                        Bu, belediyenin <b>emlak vergisine esas asgari</b> m² değeridir —
-                        <b>piyasa değeri değildir</b>, piyasa bunun üstündedir.
-                        Emsal fiyatı bilmiyorsanız <b>alt sınır</b> olarak işinize yarar.
-                    </p>
-                    <!-- IL/ILCE — KAPSAM KATMANI (30.08.2026).
-                         Turkiye'nin 81 ili ve 973 ilcesi burada TAM;
-                         fiyat verisi ise ilce ilce buyuyor. Kullanici
-                         once nerede oldugunu soyluyor, uygulama da o
-                         ilce icin verisi VAR MI acikca cevapliyor.
-                         Onceden hic sorulmuyordu: mahalle adlari ilceler
-                         arasinda ortak oldugu icin baska ilcedeki biri
-                         Menemen'in fiyatini kendi mahallesi sanabilirdi. -->
-                    <label class="alan" for="rIl">
-                        <span class="etiket">İl</span>
-                        <select id="rIl"><option value="">— seçin —</option></select>
-                    </label>
-                    <label class="alan" for="rIlce">
-                        <span class="etiket">İlçe</span>
-                        <select id="rIlce"><option value="">— önce il seçin —</option></select>
-                    </label>
-                    <p id="rKapsam" class="kucuk"></p>
-
-                    <label class="alan" for="rMahalle">
-                        <span class="etiket">Mahalle</span>
-                        <select id="rMahalle"><option value="">— seçin —</option></select>
-                    </label>
-                    <label class="alan" for="rYol">
-                        <span class="etiket">Cadde / sokak</span>
-                        <select id="rYol"><option value="">— önce mahalle seçin —</option></select>
-                    </label>
-                    <p id="rSonuc" class="resmi-sonuc" role="status" aria-live="polite"></p>
-                    <!-- Verisi olmayan ilcede cikmaz sokak birakmamak icin:
-                         belediyenin kendi rayic sorgu sayfasina baglanti.
-                         `rayic.js` doldurur, `veri/sorgu.json`dan okur. -->
-                    <div id="rSorgu" class="sorgu-kutu"></div>
-                    <button type="button" id="rKullan" class="ikincil" disabled>Bu değeri emsal alanına yaz</button>
-                </div>
-            </details>
-        </div>
+    <div class="kroki">
+        <svg id="kroki" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" role="img"></svg>
+        <span id="krokiNot" class="kroki-not">Temsilî</span>
+        <button type="button" id="krokiHarita" class="hap" hidden><svg class="i"><use href="#i-harita"/></svg>Harita</button>
     </div>
 
-    <!-- BILGI KAPSAMI — artik ILK EKRANDA degil, ilk bolumun ALTINDA.
-         Sebep: "%0" yeni kullaniciya hicbir sey anlatmiyor ve ilk
-         goruntunun en buyuk ogesiydi. Burada anlami var: iki alani
-         doldurdun, simdi ne kadar daraltabilecegini goruyorsun. -->
-    <div class="kapsam-kutu">
-        <div class="kapsam-ust">
-            <span>Bilgi kapsamı</span>
-            <b id="kapsamYuzde">%0</b>
-        </div>
-        <div class="kapsam-cubuk"><i id="kapsamDolgu" style="width:0%"></i></div>
-        <p id="kapsamNot" class="kapsam-not">Boş. En az arsa alanını girin.</p>
+    <div class="iki-sayi">
+        <label for="gAlan"><span>Arsa alanı</span>
+            <span class="kutu"><input data-alan type="text" id="gAlan" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="0" /><b>m²</b></span></label>
+        <label for="gEmsalFiyat"><span>Metrekare fiyatı</span>
+            <span class="kutu"><input data-alan type="text" id="gEmsalFiyat" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" /><b>₺</b></span></label>
     </div>
+    <button type="button" id="fiyatYok" class="bag sagda">Fiyatı bilmiyorum</button>
 
-    <!-- BURADAN SONRASI ISTEGE BAGLI.
-         Kullanici "daha 5 bolum var" sanip vazgeciyordu. Ayirac bunu
-         acikca soyluyor: asagisi zorunlu degil, tahmini DARALTIR. -->
-    <p class="istege-bagli-ayrac">
-        Buradan sonrası <b>isteğe bağlı</b> — doldurdukça tahmin daralır
-    </p>
+    <p id="bosNot" class="bos-not">Alanı ve çevrede konuşulan metrekare fiyatını yazın, tuzaklarını birlikte kontrol edelim.</p>
 
-    <!-- 2. HUKUKİ DURUM — uygulamanın en kritik bölümü -->
-    <div class="bolum" data-bolum="hukuki">
-        <button class="bolum-baslik" type="button">
-            <span class="bolum-ad">2 · Hukuki durum <i>(isteğe bağlı)</i></span>
-            <span class="bolum-ok">▾</span>
-        </button>
-        <div class="bolum-govde">
-            <p class="alt-not vurgulu">
-                İnsanların en çok kazıklandığı yer burası. Belediye sınırında olmak
-                tek başına <b>"arsa"</b> demek değildir.
-            </p>
+    <button type="button" id="ozet" class="ozet" hidden></button>
 
-            <label class="alan" for="gBelediye">
-                <span class="etiket">Belediye / mücavir alan sınırları içinde mi?
-                    <button type="button" class="yardim" data-yardim="mucavir" aria-label="Mücavir alan nedir?" title="Mücavir alan nedir?">?</button>
-                </span>
-                <select id="gBelediye">
-                    <option value="">Bilmiyorum — henüz bakmadım</option>
-                    <option value="evet">Evet, sınırlar içinde</option>
-                    <option value="hayir">Hayır, dışında</option>
-                </select>
-            </label>
-            <label class="onay" for="gImarPlani">
-                <input type="checkbox" id="gImarPlani" />
-                <span>İmar planı içinde (belediyeden çap / imar durumu alınabiliyor)</span>
-            </label>
-
-            <div class="alt-baslik">Hangi belediye hizmetleri geliyor?</div>
-            <div id="hizmetKutu" class="onay-izgara"><!-- arayuz.js doldurur --></div>
-
-            <div id="vasifSonuc" class="vasif-kutu" hidden></div>
-
-            <label class="alan" for="gTapuTuru">
-                <span class="etiket">Tapu türü
-                    <button type="button" class="yardim" data-yardim="tapu" aria-label="Tapu türü nedir?" title="Tapu türü nedir?">?</button>
-                </span>
-                <select id="gTapuTuru"></select>
-            </label>
-            <label class="onay" for="gTakyidat">
-                <input type="checkbox" id="gTakyidat" />
-                <span>Tapuda şerh / ipotek / haciz var</span>
-            </label>
-            <label class="onay" for="gKamulastirma">
-                <input type="checkbox" id="gKamulastirma" />
-                <span>İmar planında yol / park / kamu alanına isabet ediyor</span>
-            </label>
-        </div>
-    </div>
-
-    <!-- 3. FİZİKİ ÖZELLİKLER -->
-    <div class="bolum" data-bolum="fiziki">
-        <button class="bolum-baslik" type="button">
-            <span class="bolum-ad">3 · Parselin özellikleri <i>(isteğe bağlı)</i></span>
-            <span class="bolum-ok">▾</span>
-        </button>
-        <div class="bolum-govde" id="fizikiKutu"><!-- arayuz.js doldurur --></div>
-    </div>
-
-    <!-- 4. KONUM -->
-    <div class="bolum" data-bolum="konum">
-        <button class="bolum-baslik" type="button">
-            <span class="bolum-ad">4 · Konum ve çevre <i>(isteğe bağlı)</i></span>
-            <span class="bolum-ok">▾</span>
-        </button>
-        <div class="bolum-govde">
-            <p class="alt-not">
-                Yaklaşık metre girin, tahminî olması yeterli. Boş bırakırsanız
-                o faktör hesaba katılmaz ve bant genişler.
-            </p>
-            <div id="mesafeKutu" class="mesafe-izgara"><!-- arayuz.js doldurur --></div>
-        </div>
-    </div>
-
-    <!-- 5. İMAR -->
-    <div class="bolum" data-bolum="imar">
-        <button class="bolum-baslik" type="button">
-            <span class="bolum-ad">5 · İmar durumu <i>(isteğe bağlı)</i></span>
-            <span class="bolum-ok">▾</span>
-        </button>
-        <div class="bolum-govde">
-            <p class="alt-not">
-                Bu bilgiler belediyeden alınan <b>imar durum belgesinde (çap)</b> yazar.
-            </p>
-            <div class="ikili">
-                <label class="alan" for="gTaks">
-                    <span class="etiket">TAKS
-                        <button type="button" class="yardim" data-yardim="taks" aria-label="TAKS nedir?" title="TAKS nedir?">?</button>
-                    </span>
-                    <input type="text" id="gTaks" inputmode="decimal" data-tur="oran" placeholder="0,30" />
-                </label>
-                <label class="alan" for="gKaks">
-                    <span class="etiket">KAKS / Emsal
-                        <button type="button" class="yardim" data-yardim="kaks" aria-label="KAKS nedir?" title="KAKS nedir?">?</button>
-                    </span>
-                    <input type="text" id="gKaks" inputmode="decimal" data-tur="oran" placeholder="1,50" />
-                </label>
-            </div>
-            <label class="alan" for="gFonksiyon">
-                <span class="etiket">İmar fonksiyonu
-                    <button type="button" class="yardim" data-yardim="fonksiyon" aria-label="İmar fonksiyonu nedir?" title="İmar fonksiyonu nedir?">?</button>
-                </span>
-                <select id="gFonksiyon"></select>
-            </label>
-        </div>
-    </div>
-
-    <!-- 6. SATIS — DEGER ARTIS KAZANCI VERGISI
-         ------------------------------------------------------------------
-         NEDEN EKLENDI (30.08.2026): `mevzuat.js` icindeki
-         `deger_artis_kazanci()` fonksiyonu AYLARDIR vardi, sinanmisti
-         (test-supurme ve test.html dahil 20'den fazla sinama) ama
-         ARAYUZ ONU HIC CAGIRMIYORDU. Yani arsasini 5 yil dolmadan satan
-         biri onbinlerce lira vergi oduyor ve uygulama bundan hic
-         bahsetmiyordu. Motorun bildigi, ekrana cikmiyorsa kullanici icin
-         yok hukmundedir.
-
-         Iki kitle var:
-           ALAN  -> "5 yil dolmadan satarsam ne olur" (kural bilgisi)
-           SATAN -> "2023'te aldim, simdi satiyorum" (hesap)
-         Ikisi de karsilaniyor: alanlar bos birakinca kural yaziliyor,
-         dolunca hesap yapiliyor. -->
-    <div class="bolum" data-bolum="satis">
-        <button class="bolum-baslik" type="button">
-            <span class="bolum-ad">6 · Satarsanız vergi <i>(isteğe bağlı)</i></span>
-            <span class="bolum-ok">▾</span>
-        </button>
-        <div class="bolum-govde">
-            <p class="alt-not">
-                Bu arsayı <b>zaten sizde varsa</b> doldurun: satarken
-                <b>değer artışı kazancı vergisi</b> doğup doğmadığını
-                hesaplarız. Almayı düşünüyorsanız boş bırakın —
-                aşağıdaki kuralı yine de gösteriyoruz.
-            </p>
-            <div class="ikili">
-                <label class="alan" for="gAlisTarihi">
-                    <span class="etiket">
-                        Alış tarihi
-                        <button type="button" class="yardim" data-yardim="dak" aria-label="Değer artışı kazancı vergisi nedir?" title="Değer artışı kazancı vergisi nedir?">?</button>
-                    </span>
-                    <input type="date" id="gAlisTarihi" />
-                </label>
-                <label class="alan" for="gAlisBedeli">
-                    <span class="etiket">Alış bedeli <i>(TL)</i></span>
-                    <input type="text" id="gAlisBedeli" inputmode="decimal"
-                           placeholder="örn. 1.200.000" />
-                </label>
-            </div>
-            <label class="onay" for="gBedelsiz">
-                <input type="checkbox" id="gBedelsiz" />
-                <span>Miras veya bağış yoluyla edindim (bedel ödemedim)</span>
-            </label>
-            <label class="alan" for="gSatisGiderleri">
-                <span class="etiket">Satış giderleri <i>(TL, isteğe bağlı)</i></span>
-                <input type="text" id="gSatisGiderleri" inputmode="decimal"
-                       placeholder="tapu harcı, emlakçı, ilan" />
-            </label>
-            <p class="alt-not">
-                Giderleri girmezseniz <b>0 kabul edilir</b> ve vergi
-                olduğundan <b>yüksek</b> çıkar — düşülebilecek gerçek
-                giderleriniz varsa yazın.
-            </p>
-        </div>
-    </div>
-
-    <button id="hesaplaBtn" class="birincil buyuk">Raporu çıkar</button>
-    <button id="ornekBtn" class="ikincil" style="width:100%;margin-top:10px">
-        Ne çıkacağını görmek için örnek bir parsel doldur
+    <button type="button" id="kapsamKutu" class="kapsam" hidden aria-label="Kontrol sorularını aç">
+        <span class="k-ust"><span id="kapsamNot"></span><b id="kapsamYuzde">%0</b><svg class="i"><use href="#i-ileri"/></svg></span>
+        <span class="cubuk"><i id="kapsamDolgu"></i></span>
     </button>
 
+    <footer class="dip">
+        <details class="ayrinti"><summary>Değerleme raporu değildir</summary>
+        <p>Bu uygulama <b>değerleme raporu vermez</b>, bilgilendirme amaçlıdır. Kesin değer için SPK lisanslı değerleme uzmanına başvurun.</p>
+        <p>Hesaplar resmî mevzuata ve hakemli akademik çalışmalara dayanır. Kaynaklar rapor içinde gösterilir.</p>
+        <p><a class="bag" href="gizlilik.html">Gizlilik politikası</a></p></details>
+    </footer>
+  </div>
+  <div class="eylem">
+      <button type="button" id="ikincilBtn" class="ikincil"></button>
+      <button type="button" id="asilBtn" class="birincil"></button>
+  </div>
 </section>
 
-<!-- ========================= RAPOR ========================= -->
-<section id="sRapor" role="tabpanel" tabindex="0" class="sayfa">
-    <div id="raporBos" class="bos-durum">
-        <p>Henüz rapor yok.</p>
-        <p class="alt-not">Parsel sekmesinden bilgileri girip <b>Raporu çıkar</b>'a basın.</p>
-    </div>
-    <div id="bayatUyari" class="bayat-serit" hidden>
-        Bilgiler değişti — aşağıdaki rapor <b>eski girdilere ait</b>.
-        Parsel sekmesinden <b>Raporu çıkar</b>'a yeniden basın.
-    </div>
-    <div id="raporIcerik" hidden>
-        <!-- Yalnız kâğıtta görünür: belge elden ele dolaşacak, neyin
-             ne zaman hesaplandığı üstünde yazsın. -->
-        <div id="rBasligiYazdir" class="yazdir-basligi">
-            <b>Arsa Rehberi — parsel ön değerlendirmesi</b>
-            <span id="rTarih"></span>
-        </div>
-        <div id="rVasif"></div>
-        <div id="rDeger"></div>
-        <div id="rRisk"></div>
-        <div id="rUyari" class="hukuk-notu"></div>
-        <!-- Raporu dışarı çıkarma. Kâğıda BASILMAZ (yazdırma düzeninde
-             gizli); ekranda raporun altında durur. -->
-        <div class="rapor-eylem">
-            <button type="button" id="yazdirBtn">🖨️ Yazdır / PDF kaydet</button>
-            <button type="button" id="kopyalaBtn">📋 Panoya kopyala</button>
-            <span id="kopyaDurum" class="kopya-durum" role="status"></span>
-        </div>
-    </div>
+<!-- ===== KONTROL: telefonda tek soru, bilgisayarda bölümün tamamı ===== -->
+<section id="sSoru" aria-label="Kontrol soruları">
+  <div class="soru-tepe">
+      <button type="button" id="soruKapat" class="simge" aria-label="Soruları kapat"><svg class="i"><use href="#i-kapat"/></svg></button>
+      <b id="soruSayac"></b>
+      <span id="soruCanli" class="soru-canli"></span>
+  </div>
+  <div id="grupSekme" class="grup-sekme" role="tablist" aria-label="Bölümler"></div>
+  <div id="soruListe" class="soru-liste"><div id="soruKroki" class="soru-kroki" hidden><svg viewBox="60 14 240 122" aria-hidden="true"></svg></div></div>
+  <div class="eylem soru-eylem">
+      <button type="button" id="soruGeri" class="ikincil">Geri</button>
+      <button type="button" id="soruIleri" class="birincil">Sonraki</button>
+  </div>
 </section>
 
-<!-- ========================= İMAR ========================= -->
-<section id="sImar" role="tabpanel" tabindex="0" class="sayfa">
-    <div id="imarBos" class="bos-durum">
-        <p>Henüz hesap yok.</p>
-        <p class="alt-not">Arsa alanı ve TAKS / KAKS girilince burada ne yapabileceğiniz çıkar.</p>
-    </div>
-    <div id="imarIcerik" hidden>
-        <div id="iYapilabilir"></div>
-        <div id="iCekme"></div>
-        <div id="iMaliyet"></div>
-    </div>
-</section>
+<!-- ===== SONUÇ: rapor, imar ve vergi, defter ===== -->
+<div id="sag">
+  <div class="dilim" role="tablist" aria-label="Sonuçlar">
+      <button type="button" role="tab" data-hedef="sRapor" aria-controls="sRapor">Değer ve risk</button>
+      <button type="button" role="tab" data-hedef="sImar" aria-controls="sImar">İmar ve vergi</button>
+      <button type="button" role="tab" data-hedef="sDefter" aria-controls="sDefter" class="genis">Defter</button>
+  </div>
+  <section id="sRapor" role="tabpanel" tabindex="0" class="sayfa">
+      <div id="raporBos" class="bos-durum"><p>Arsa alanını yazınca rapor burada açılır.</p>
+          <button type="button" class="ikincil dar" data-git="sParsel">Alanı yaz</button></div>
+      <div id="raporIcerik" hidden>
+          <div class="yazdir-basligi"><b>Arsa Rehberi: parsel ön değerlendirmesi</b><span id="rTarih"></span></div>
+          <div id="rDeger"></div>
+          <div id="rVasif"></div>
+          <div id="rRisk"></div>
+          <div id="rGuncellik" class="guncellik-uyari" hidden></div>
+          <div id="rUyari" class="hukuk-notu"></div>
+          <div class="rapor-eylem">
+              <button type="button" id="yazdirBtn" class="ikincil">Yazdır ya da PDF</button>
+              <button type="button" id="kopyalaBtn" class="ikincil">Metni kopyala</button>
+              <span id="kopyaDurum" class="kopya-durum" role="status"></span>
+          </div>
+      </div>
+  </section>
+  <section id="sImar" role="tabpanel" tabindex="0" class="sayfa">
+      <div id="imarBos" class="bos-durum"><p>Arsa alanını yazınca imar, harç ve vergi burada çıkar.</p>
+          <button type="button" class="ikincil dar" data-git="sParsel">Alanı yaz</button></div>
+      <div id="imarIcerik" hidden>
+          <div id="iYapilabilir"></div>
+          <div id="iCekme"></div>
+          <div id="iMaliyet"></div>
+          <div id="iVergi"></div>
+          <div id="iSatis"></div>
+      </div>
+  </section>
+  <section id="sDefter" role="tabpanel" tabindex="0" class="sayfa">
+      <div class="defter-tepe"><h2>Defterim</h2>
+          <button type="button" id="yanYanaBtn" class="bag" aria-pressed="false" hidden>Yan yana</button>
+          <button type="button" id="defterYeni" class="ikincil dar" hidden>Yeni arsa</button></div>
+      <div id="defterListe"></div>
+      <p class="ince">Kayıtlar yalnız bu cihazda durur.</p>
+  </section>
+</div>
 
-<!-- ========================= DEFTER ========================= -->
-<section id="sDefter" role="tabpanel" tabindex="0" class="sayfa">
-    <p class="giris">
-        Baktığınız arsaları buraya kaydedin, yan yana karşılaştırın.
-        Kayıtlar <b>sadece bu telefonda</b> durur, hiçbir yere gönderilmez.
-    </p>
-    <button id="kaydetBtn" class="birincil">Şu anki parseli deftere ekle</button>
-    <div id="defterListe"></div>
-</section>
-
-<div data-kurulum-yeri></div>
 </main>
 
-<!-- Yardım balonu -->
-<!-- RENK PANELI. Renkler OLCEREK secildi: her biri hem metin hem
-     dugme zemini olarak, hem acik hem koyu temada WCAG esigini gecer. -->
-<div id="renkPanel" class="renk-panel" hidden role="dialog"
-     aria-modal="true" aria-labelledby="renkPanelBaslik">
-    <h3 id="renkPanelBaslik">Renk seç</h3>
-    <div id="renkListe" class="renk-liste"></div>
-    <button id="renkKapat" class="ikincil">Kapat</button>
-</div>
+<nav class="alt" aria-label="Ekranlar">
+    <button type="button" data-hedef="sParsel"><svg class="i"><use href="#i-arsa"/></svg>Arsa</button>
+    <button type="button" data-hedef="sRapor"><svg class="i"><use href="#i-rapor"/></svg>Rapor</button>
+    <button type="button" data-hedef="sDefter"><svg class="i"><use href="#i-defter"/></svg>Defter</button>
+</nav>
 
-<div id="yardimKatman" class="katman" hidden>
-    <div class="katman-kutu">
-        <h3 id="yardimBaslik"></h3>
-        <div id="yardimMetin"></div>
-        <button class="ikincil" id="yardimKapat">Kapat</button>
+<div id="bildirim" class="bildirim" role="status" aria-live="polite" hidden></div>
+<input data-alan type="hidden" id="gKoken" /><input data-alan type="hidden" id="gKayit" />
+
+<!-- ===== PENCERELER ===== -->
+<dialog id="ayarPencere" class="pencere" aria-labelledby="ayarBaslik">
+  <div class="p-tepe"><h2 id="ayarBaslik">Ayarlar</h2><button type="button" class="simge" data-kapat aria-label="Kapat"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div class="p-govde">
+    <button type="button" class="sira" id="sifirlaBtn">Yeni arsa, formu temizle<svg class="i"><use href="#i-ileri"/></svg></button>
+    <button type="button" class="sira" id="haritaBtn">Haritadan ölç<svg class="i"><use href="#i-ileri"/></svg></button>
+    <button type="button" class="sira" id="tabanBtn">Resmî taban değere bak<svg class="i"><use href="#i-ileri"/></svg></button>
+    <button type="button" class="sira" id="ornekBtn">Örnek arsayı göster<svg class="i"><use href="#i-ileri"/></svg></button>
+    <h3>Görünüm</h3>
+    <div class="uclu" id="temaSec" role="group" aria-label="Görünüm">
+        <button type="button" data-tema-sec="">Telefon gibi</button><button type="button" data-tema-sec="acik">Açık</button><button type="button" data-tema-sec="koyu">Koyu</button>
     </div>
-</div>
+    <details class="ayrinti"><summary>Renk</summary><div id="renkListe" class="renk-liste"></div></details>
+    <div data-kurulum-yeri></div>
+    <details class="ayrinti"><summary>Bu uygulama ne yapar, ne yapmaz?</summary>
+        <p>Metrekare fiyatını siz yazarsınız; uygulama bu fiyatı arsanın özelliklerine göre düzeltir, hukuki tuzakları, imar hakkını, harç ve vergiyi gösterir. Fiyat biçmez, <b>değerleme raporu vermez</b>.</p>
+        <p>Üstteki çizim temsilîdir: şekil, yol, eğim ve imar rengi cevaplarınızdan gelir, ölçekli değildir. Haritadan ölçtüyseniz kendi köşelerinizi gösterir.</p>
+        <p>Parsel bilgileriniz ve defteriniz cihazınızda kalır. Yalnız haritayı açtığınızda seçtiğiniz yerin adı ve baktığınız konum harita servislerine gider.</p></details>
+    <p class="baglar"><a class="bag" href="neler-degisti.html">Neler değişti</a><a class="bag" href="gizlilik.html">Gizlilik politikası</a></p>
+  </div>
+</dialog>
 
-<footer class="dip">
-    <p>
-        Bu uygulama <b>değerleme raporu vermez</b>, bilgilendirme amaçlıdır.
-        Kesin değer için SPK lisanslı değerleme uzmanına başvurun.
-    </p>
-    <p class="kucuk">Hesaplar resmî mevzuata ve hakemli akademik çalışmalara dayanır. Kaynaklar rapor içinde gösterilir.</p>
-    <p class="kucuk"><a href="gizlilik.html" style="color:var(--vurgu)">Gizlilik politikası</a> — parsel bilgileriniz ve defteriniz cihazınızda kalır; yalnızca haritayı açtığınızda seçtiğiniz yerin adı harita servisine gider.</p>
-</footer>
+<dialog id="yardimPencere" class="pencere" aria-labelledby="yardimBaslik">
+  <div class="p-tepe"><h2 id="yardimBaslik"></h2><button type="button" class="simge" data-kapat aria-label="Kapat"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div class="p-govde metin" id="yardimMetin"></div>
+</dialog>
 
-<script src="degisiklikler.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('degisiklikler.js')"></script>
-<script src="cekirdek.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('cekirdek.js')"></script>
-<script src="mevzuat.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('mevzuat.js')"></script>
-<script src="rayic.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('rayic.js')"></script>
-<script src="parsel.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('parsel.js')"></script>
-    <script src="arayuz.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('arayuz.js')"></script>
-<script src="kurulum.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('kurulum.js')"></script>
-<script src="guncelle.js?v=163" onerror="(window.__betikHata=window.__betikHata||[]).push('guncelle.js')"></script>
+<dialog id="kaydetPencere" class="pencere" aria-labelledby="kaydetBaslik">
+  <form method="dialog" id="kaydetForm">
+  <div class="p-tepe"><h2 id="kaydetBaslik">Deftere kaydet</h2><button type="button" class="simge" data-kapat aria-label="Kapat"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div class="p-govde">
+    <label class="alan" for="kayitAd"><span class="etiket">Adı</span><input type="text" id="kayitAd" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="örn. Köyün üstü" /></label>
+    <button type="submit" id="kaydetBtn" class="birincil">Kaydet</button>
+    <button type="button" id="kaydetYeni" class="ikincil" hidden>Yeni kayıt olarak ekle</button>
+  </div></form>
+</dialog>
+
+<dialog id="onayPencere" class="pencere" aria-labelledby="onayMetin">
+  <div class="p-govde"><p id="onayMetin" class="onay-metin"></p>
+  <div class="yan-yana"><button type="button" class="ikincil" data-kapat>Vazgeç</button><button type="button" class="birincil tehlike" id="onayEvet">Sil</button></div></div>
+</dialog>
+
+<!-- Resmî taban: belediyenin emlak vergisine esas ASGARİ m² değeri.
+     Mahalle değil SOKAK sorulur: aynı mahallede sokaklar 15 kata kadar ayrışıyor. -->
+<dialog id="resmiTaban" class="pencere" aria-labelledby="tabanBaslik">
+  <div class="p-tepe"><h2 id="tabanBaslik">Fiyatı bilmiyorum</h2><button type="button" class="simge" data-kapat aria-label="Kapat"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div class="p-govde">
+    <p>Emlakçıya <b>“buralarda metrekaresi kaça gidiyor”</b> diye sorun. Bulamazsanız belediyenin resmî taban değeri <b>alt sınır</b> olarak işinize yarar.</p>
+    <p id="resmiUyari" class="uyari-satir">Taban değer emlak vergisi içindir, <b>piyasa değeri değildir</b>. Piyasa bunun üstündedir.</p>
+    <div class="ikili">
+      <label class="alan" for="rIl"><span class="etiket">İl</span><select id="rIl"><option value="">Seçin</option></select></label>
+      <label class="alan" for="rIlce"><span class="etiket">İlçe</span><select id="rIlce"><option value="">Önce il</option></select></label>
+    </div>
+    <p id="rKapsam" class="ince"></p>
+    <label class="alan" for="rMahalle"><span class="etiket">Mahalle</span><select id="rMahalle"><option value="">Önce ilçe</option></select></label>
+    <label class="alan" for="rYol"><span class="etiket">Cadde / sokak</span><select id="rYol"><option value="">Önce mahalle</option></select></label>
+    <p id="rSonuc" class="resmi-sonuc" role="status" aria-live="polite"></p>
+    <div id="rSorgu" class="sorgu-kutu"></div>
+    <button type="button" id="rKullan" class="birincil" disabled>Metrekare fiyatına yaz</button>
+    <p id="rayicKunye" class="ince"></p>
+    <details class="ayrinti"><summary>Neden fiyatı biz vermiyoruz?</summary><div id="emsalMetin" class="metin"></div></details>
+  </div>
+</dialog>
+
+<dialog id="haritaPencere" class="pencere tam" aria-labelledby="haritaBaslik">
+  <div class="p-tepe"><h2 id="haritaBaslik">Haritadan ölç</h2><button type="button" id="yerDegis" class="bag" hidden>Başka yer</button><button type="button" class="simge" data-kapat aria-label="Kapat"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div id="yerSec" class="p-govde">
+    <p><b>Arsanızın başında mısınız?</b> Harita durduğunuz yerde açılır, köşeleri yürüyerek işaretlersiniz.</p>
+    <button type="button" id="pBurada" class="birincil"><svg class="i"><use href="#i-harita"/></svg>Buradayım</button>
+    <p id="pBuradaDurum" class="ince" role="status" aria-live="polite"></p>
+    <details class="ayrinti" id="parselKutu"><summary>Uzaktayım, yerini seçeceğim</summary>
+      <label class="alan" for="pIl"><span class="etiket">İl</span><select id="pIl"><option value="">Seçin</option></select></label>
+      <label class="alan" for="pIlce"><span class="etiket">İlçe</span><select id="pIlce" disabled><option value="">Önce il</option></select></label>
+      <label class="alan" for="pMahalle"><span class="etiket">Mahalle / köy</span><select id="pMahalle" disabled><option value="">Önce ilçe</option></select></label>
+      <div id="pSonuc" role="status" aria-live="polite"></div>
+      <button type="button" id="pGetir" class="birincil" disabled>Haritada göster</button>
+    </details>
+  </div>
+  <div id="haritaKap" class="harita-kap" hidden></div>
+</dialog>
+
+<script src="degisiklikler.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('degisiklikler.js')"></script>
+<script src="cekirdek.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('cekirdek.js')"></script>
+<script src="mevzuat.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('mevzuat.js')"></script>
+<script src="rayic.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('rayic.js')"></script>
+<script src="parsel.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('parsel.js')"></script>
+    <script src="arayuz.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('arayuz.js')"></script>
+<script src="kurulum.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('kurulum.js')"></script>
+<script src="guncelle.js?v=164" onerror="(window.__betikHata=window.__betikHata||[]).push('guncelle.js')"></script>
 <script>
 /* KURULUM DAVETI. Ortak modul: HESAP MAKINESI\ortak\kurulum.js
    Anahtar UYGULAMAYA OZEL -- ortak anahtar kullanilsaydi bir uygulamada

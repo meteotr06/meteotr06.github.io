@@ -26,6 +26,25 @@
  */
 var DEGISIKLIKLER = [
     {
+        surum: 164,
+        tarih: '29 Aralık 2026',
+        hesapDuzeltmesi: false,
+        baslik: 'Ekran baştan düzenlendi, kayıtlarınız duruyor',
+        maddeler: [
+            'İki sayıyı yazdığınız anda değer aralığı aynı ekranda çıkıyor; ' +
+            'sorular artık <b>tek tek ve büyük düğmelerle</b> geliyor.',
+
+            'Defterdeki bir arsaya dokunup <b>“Bu arsayı aç”</b> diyebilir, ' +
+            'eksik kalanı doldurup üstüne kaydedebilirsiniz.',
+
+            'Haritada ölçtüğünüz alan tek dokunuşla forma yazılıyor.',
+
+            'Tapu harcı ve emlak vergisi artık KAKS yazmadan da görünüyor.',
+
+            'Kopyalanan rapor metninde değer aralığı eksik kalıyordu, eklendi.'
+        ]
+    },
+    {
         surum: 159,
         tarih: '8 Eylül 2026',
         hesapDuzeltmesi: false,

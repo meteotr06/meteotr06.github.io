@@ -485,8 +485,8 @@ var BELEDIYE_HIZMETLERI = ['yol', 'su', 'elektrik', 'ulasim',
                            'cop', 'kanalizasyon', 'aydinlatma'];
 
 var HIZMET_ADI = {
-  yol: 'Yol', su: 'Su', elektrik: 'Elektrik', ulasim: 'Ulasim',
-  cop: 'Çöp toplama', kanalizasyon: 'Kanalizasyon', aydinlatma: 'Aydinlatma'
+  yol: 'Yol', su: 'Su', elektrik: 'Elektrik', ulasim: 'Ulaşım',
+  cop: 'Çöp toplama', kanalizasyon: 'Kanalizasyon', aydinlatma: 'Aydınlatma'
 };
 
 function vasif_belirle(g) {
@@ -755,14 +755,14 @@ function risk_tara(g) {
       'kesinleşir hem değer aralığı daralır.');
   } else if (vasif.kod === 'arazi') {
     ekle('kritik', 'Bu taşınmaz hukuken ARSA değil, ARAZİ',
-      vasif.gerekce + ' Arazi vasfindaki taşınmazın değeri arsaya göre kat kat düşüktür.',
+      vasif.gerekce + ' Arazi vasfındaki taşınmazın değeri arsaya göre kat kat düşüktür.',
       'Satıcı "arsa" diyorsa tapu kaydını ve belediyeden imar durumunu isteyin. ' +
       'Eksik hizmetler: ' + (vasif.eksik_hizmetler.join(', ') || '-'));
   } else if (vasif.kod === 'arsa_plansiz') {
     ekle('uyari', 'İmar planı yok',
       'Belediye hizmeti var ama imar planı bulunmuyor; ne yapabileceğiniz belirsiz.',
-      'Belediyeden imar durum belgesi (çap) isteyin. Plan yapilana kadar ' +
-      'inşaat ruhsatı alinamayabilir.');
+      'Belediyeden imar durum belgesi (çap) isteyin. Plan yapılana kadar ' +
+      'inşaat ruhsatı alınamayabilir.');
   }
 
   /* ZEMIN VE DEPREM — risk taramasi bunlara HIC bakmiyordu.
@@ -804,7 +804,7 @@ function risk_tara(g) {
       'Bu ikisi bir arada, yapı güvenliği açısından en zorlu bileşimdir. ' +
       'Zemin iyileştirme ve güçlendirilmiş taşıyıcı sistem birlikte ' +
       'gerekebilir; maliyet tahmini belirsizleşir.',
-      'Parsel için ZEMIN ETUT RAPORU olmadan bağlayıcı sözleşme imzalamayın. ' +
+      'Parsel için ZEMİN ETÜT RAPORU olmadan bağlayıcı sözleşme imzalamayın. ' +
       'Rapordaki zemin sınıfı, maliyeti belirleyen asıl bilgidir.');
   }
 
@@ -814,7 +814,7 @@ function risk_tara(g) {
       'tamamında hisseniz vardır. Diğer hissedarlar olmadan satış, ipotek ve ' +
       'inşaat süreçleri tıkanır.',
       'İfraz (ayırma) mümkün mü, belediyeden sorun. Diğer hissedarların sayısını ' +
-      've satış niyetlerini öğrenin. "Fiilen su köşe senin" sözü hukuken ' +
+      've satış niyetlerini öğrenin. "Fiilen şu köşe senin" sözü hukuken ' +
       'bağlayıcı DEĞİLDİR.');
   }
 
@@ -852,7 +852,7 @@ function risk_tara(g) {
   if (g.egim === 'dik') {
     ekle('bilgi', 'Dik arazi',
       'Eğim; istinat duvarı, hafriyat ve temel maliyeti demektir.',
-      'İnşaat maliyetine eğim payı ekleyin; proje öncesi zemin etudu yaptırın.');
+      'İnşaat maliyetine eğim payı ekleyin; proje öncesi zemin etüdü yaptırın.');
   }
 
   var sirala = { kritik: 0, uyari: 1, bilgi: 2 };

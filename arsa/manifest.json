@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#0c0e13",
-  "theme_color": "#0c0e13",
+  "background_color": "#dde4d8",
+  "theme_color": "#dde4d8",
   "categories": [
     "finance",
     "utilities",
@@ -58,7 +58,7 @@
       "sizes": "984x2080",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Hukuki vasıf testi: arsa mı, arazi mi? Belediye sınırında olmak tek başına arsa demek değildir."
+      "label": "İki sayı yazın: arsanın krokisi, değer aralığı ve varsa kritik engel aynı ekranda."
     },
     {
       "src": "./ekran-3-imar.png",
