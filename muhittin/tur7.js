@@ -11,19 +11,26 @@ const SAGLIK = [
   [/boğaz\S* (ağrıyor|acıyor|yanıyor|şişti)/, 'Ilık bir şeyler iç, ılık tuzlu suyla gargara yap, sesini yorma. Ateşin varsa ya da üç günde geçmezse doktora görün.'],
   [/diş\S* (ağrıyor|sızlıyor|zonkluyor|çok ağrı)/, 'Ilık tuzlu suyla çalkala, dışarıdan soğuk bez tut. Dişe kolonya, aspirin koyma. Ağrı geçse de dişçiye görün.'],
   [/(boğazına|boğazıma) .*(kaçtı|takıldı)|boğuluyor/, 'Öksürebiliyorsa öksürsün. Öksüremiyorsa sırtına, kürek kemiklerinin arasına 5 kez vur, olmazsa karnına 5 kez bası yap. Biri hemen 112’yi arasın.', 1],
-  [/bayıldı|bayılan (birine|biri)/, 'Sırtüstü yatır, ayaklarını biraz kaldır, yakasını aç. Nefes almıyorsa ya da bir dakikada ayılmıyorsa 112.', 1],
+  [/bayıldı(?![mk])|bayılan (birine|biri)/, 'Sırtüstü yatır, ayaklarını biraz kaldır, yakasını aç. Nefes almıyorsa ya da bir dakikada ayılmıyorsa 112.', 1],
   [/(gözüme|gözümün içine) .*(kaçtı|girdi|sıçradı)/, 'Ovma. Bol temiz suyla yıka. Temizlik malzemesi kaçtıysa 15 dakika yıka ve doktora git.'],
-  [/zehirlen(di|dim|me)|(çamaşır suyu|deterjan|ilaç) içti/, 'Kusturma, bir şey içirme. Ne içtiğini öğren, kutusunu yanına al ve hemen 112’yi ara.', 1],
+  [/zehirlen(di|dim|me)|(çamaşır suyu|deterjan|ilaç) (içti|yuttu)/, 'Kusturma, bir şey içirme. Ne içtiğini öğren, kutusunu yanına al ve hemen 112’yi ara.', 1],
   [/deprem (oldu|oluyor|anında|olursa|sırasında)/, 'Sarsıntıda çök, kapan, sağlam bir şeye tutun. Bitince gazı kapat, merdivenden in, asansöre binme. Açık alana çık.'],
   [/gaz (kokuyor|kokusu)/, 'Işığa, düğmeye, fişe dokunma. Pencereleri aç, vanayı kapat, dışarı çık. Sonra dışarıdan 187’yi ara.'],
   [/yangın (çıktı|var)|ev yanıyor/, 'Hemen dışarı çık, eğilerek yürü, asansöre binme. Dışarıdan 112’yi ara.', 1]];
+// Beklemeyecek durumlar: kısa söz bile yeter, başka hiçbir kural önüne geçmez
+const ACIL = [
+  [/kalp krizi|(göğsüm|göğsü|kalbim|kalbi)\S*( çok)? (sıkış|ağrı|bastır)/, 'Hemen 112’yi ara. Otursun, kıpırdamasın, yakasını gevşet. Yalnızsan kapıyı açık bırak ve bir büyüğe seslen.', 1],
+  [/nefes(im)? al(amıyor|amıyo|amıyom)\S*|nefesim? (kesil|gitti)\S*/, 'Hemen 112’yi ara. Dik otur, yakanı gevşet, yanındakine haber ver.', 1],
+  [/(^|\s)bayıl(dı|mış)(?=\s|$)|bilinci (yok|kapalı)|kendinden geçti|uyanmıyor(?!um)/, 'Hemen 112’yi ara. Nefes alıyorsa yan yatır, ağzına bir şey verme, yanından ayrılma.', 1],
+  [/felç geçir|(ağzı|yüzü|yüzüm) (kaydı|uyuştu)|inme indi/, 'Hemen 112’yi ara. Başladığı saati aklında tut, yiyecek içecek verme.', 1],
+  [/yangın (var|çıktı)|ev(imiz)? yanıyor|her yer duman/, 'Hemen dışarı çık, asansöre binme. Dışarıda 112’yi ara. Duman varsa eğilerek yürü.', 1]];
 const YEMEK = [
   [/makarna.*(kaç dakika|kaç dk|ne kadar|kaç dakka)|makarna (haşlama|nasıl)/, 'Kaynayan tuzlu suda 8-10 dakika. Paketinde yazan süreye bak, bir dakika erken tadına bak.', '9 dakika süre tut'],
   [/yumurta.*(kaç dakika|kaç dk|ne kadar|kaç dakka)|yumurta (haşlama|nasıl haşlan)|rafadan/, 'Kaynadıktan sonra rafadan 3-4, kayısı 5-6, katı 9-10 dakika. Sonra soğuk suya al.', '6 dakika süre tut'],
   [/pilav.*(kaç|ölçü|su oranı|ne kadar su)|pirin\S* .*(kaç|ne kadar) (bardak )?su/, 'Bir bardak pirince bir buçuk bardak sıcak su. Kısık ateşte suyunu çeksin, sonra 10 dakika demlensin.', '10 dakika süre tut'],
   [/patates.*(kaç dakika|kaç dk|ne kadar).*haşla|patates haşla/, 'Bütün patates 25-30, küp doğranmış 10-15 dakika. Çatal kolay giriyorsa tamamdır.', '15 dakika süre tut'],
   [/çay.*(kaç dakika|ne kadar).*dem|çay (nasıl )?demle/, 'Bir kişiye bir tatlı kaşığı çay. Kaynar suyu ekle, kısık ateşte 15 dakika demlensin.', '15 dakika süre tut'],
-  [/menemen.*(kaç dakika|ne kadar)/, 'Domatesin suyunu çekmesiyle birlikte 10-15 dakika.'], [/menemen (nasıl|tarif)|menemen yap(ılır|acağım|mak)/, 'Biberi yağda çevir, rendelenmiş domatesi ekle, suyunu çektir. Yumurtayı kır, az karıştır, tuzunu sonda at.'],
+  [/menemen.*(kaç dakika|ne kadar)/, 'Domatesin suyunu çekmesiyle birlikte 10-15 dakika.'], [/menemen (nasıl|tarif)|menemen yap(ılır|acağım|mak)/, 'Biberi yağda çevir. Rendelenmiş domatesi ekle, suyunu çektir. Yumurtayı kır, az karıştır. Tuzunu sonda at.'],
   [/omlet (nasıl|tarif)|omlet yap/, 'İki yumurtayı tuzla çırp. Tavada yağı ısıt, dök, kısık ateşte üstü tutunca ikiye katla. Araya peynir yakışır.'],
   [/krep (nasıl|tarif)|krep yap/, 'Bir yumurta, bir bardak süt, bir bardak un, bir tutam tuz. Pürüzsüz çırp, az yağlı tavada ince dök, iki yüzünü pişir.'],
   [/(evde|dolapta|elimde) .*yumurta.*(var|ne)/, 'Menemen, omlet ya da haşlama. Peynir varsa omlet beş dakikada biter.', 'Omlet nasıl yapılır'],
@@ -62,12 +69,12 @@ const MERAK = [[/kedi\S* (neden|niye|niçin) mır/, 'Çoğu zaman rahat olduğu 
 export function yedinci(s, ham, android, d, Y, once) {
   if (once || /^(not|bunu|şunu|aklında|hatırlat)(?=\s)|(^|\s)(yaz|not al|not et|hatırlat|mesaj at|gönder|diye sor\S*)$|(^|\s)(youtube|video|harita)/.test(s)) return null;
   let m; const q = Y.rakam(s), kisa = s.split(' ').length < 12;
-  if (kisa) for (const [x, y, acil] of SAGLIK) if (x.test(s)) return { soz: y, duygu: 'uzgun', ...(acil ? { ac: ['112’yi ara', 'tel:112'] } : {}) };
+  if (kisa) if (!/(^|\s)(nedir|ne demek|belirti\S*|nasıl (olur|anlaşılır)|neden olur|filmi?|şarkı\S*)(?=\s|$)/.test(s)) for (const [x, y, acil] of [...ACIL, ...SAGLIK]) if (x.test(s)) return { soz: y, duygu: 'uzgun', ...(acil ? { ac: ['112’yi ara', 'tel:112'] } : {}) };
   // para bölüşme ve para üstü
   if ((m = q.match(/(\d+) (?:kişiye|kişi|arkadaş|kişiyle|kişilik)\S* .*?(\d[\d.,]*) (?:lira|tl|₺)\S*(?: \S+)? .*(?:böl|düş|öde|pay)/)) || (m = q.match(/(\d[\d.,]*) (?:lira|tl|₺)\S* .*?(\d+) (?:kişi|arkadaş)\S*.*(?:böl|düş|öde|pay)/)) && (m = [0, m[2], m[1]])) { const k = +m[1], p = S(m[2]); if (k > 1 && k < 1000) return { soz: `Kişi başı ${say(p / k)} lira.`, ...(Number.isInteger(p * 100 / k) ? {} : { liste: [`${say(p)} ÷ ${k}`, 'Kuruş yuvarlandı'] }) }; }
   if (/para ?üstü|üstü ne kadar|ne kadar (geri|para) (alırım|alacağım|gelir)/.test(s)) { const P = [...q.matchAll(/(\d[\d.,]*)(?= ?(?:lira|tl|₺|luk|lik|verdim|tuttu|$|\s))/g)].map((x) => S(x[1])); if (P.length === 2) { const [a, b] = [Math.min(...P), Math.max(...P)]; return { soz: a === b ? 'Para üstü yok, tam vermişsin.' : `Para üstü ${say(b - a)} lira.` }; } return { soz: 'Tutarı ve verdiğin parayı söyle: “145 lira, 200 verdim, para üstü”.' }; }
   if ((m = q.match(/^(\d+) (?:dakika|dk) (?:uyu(?:yacağım|yacam|yayım|yayim|ycam)|kestir(?:eceğim|eyim|icem)|uzan(?:acağım|ayım|ıcam)|dinlen(?:eceğim|eyim|icem))/))) return Y.coz(`${m[1]} dakika süre tut`);
-  if (kisa) for (const [x, y, sec] of YEMEK) if (x.test(s)) return { soz: y, ...(sec ? { secenek: [sec] } : {}) };
+  if (kisa) for (const [x, y, sec] of YEMEK) if (x.test(s)) return { soz: y, ...(/nasıl|tarif/.test(s) && y.split('. ').length > 2 ? { adim: y.split(/(?<=\.) / ) } : {}), ...(sec ? { secenek: [sec] } : {}) };
   if (/kalori/.test(s) && /(^|\s)(tost|bardak süt)/.test(s)) { if (/süt/.test(s)) return { soz: 'Bir bardak süt, 200 mililitre, yaklaşık 120 kalori. Yağsız sütte daha az.' }; } else if (/kalori/.test(s) && !/yak/.test(s)) { const k = Object.keys(KALORI).find((k) => s.split(' ').some((w) => w === k || w.startsWith(k) && w.length < k.length + 4 || k.endsWith('k') && w.startsWith(k.slice(0, -1) + 'ğ'))); if (k) return { soz: `${BIRIM[k] ? `${BIRIM[k][0]} yaklaşık ${BIRIM[k][1]} kalori` : `100 gram ${k === 'pirinç' || k === 'makarna' ? 'pişmiş ' + k : k} yaklaşık ${KALORI[k]} kalori`}.` }; }
   // formül
   if ((m = s.match(/^(?:fizikte |fizik |kimyada |kimya |matematikte |matematik )?(.+?)(?: (?:formülü|formülleri|formül|denklemi)(?: ne(?:dir|ydi)?| neydi| söyle| kaç)?| nasıl (?:bulunur|hesaplanır|bulurum)| ne ?dir| ne demek)$/)) || (m = s.match(/^(?:fizikte|kimyada|matematikte) (.+?)(?: ne)?$/))) { const k = m[1].trim(), f = /formül|denklem|bulun|hesapl|bulur/.test(s) || /^(fizikte|kimyada|matematikte) /.test(s) || k.split(' ').length > 1 || /^(ivme|momentum|tork|molarite|diskriminant|permütasyon|kombinasyon)$/.test(k); if (f && k.split(' ').length < 6) for (const [x, y] of FORMUL) if (x.test(k)) return { soz: y }; }

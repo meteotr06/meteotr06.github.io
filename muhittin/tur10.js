@@ -1,6 +1,6 @@
 // Onuncu tur (29.12.2026): anlamadığı sözü bildiği işlerin en yakınıyla karşılaştırır ve SORAR; kendiliğinden yapmaz. "Evet" denirse yapar ve öğrenir.
 // Arama, mesaj, silme ve para işi bu listeye GİRMEZ: yanlış tahmin bunlarda pahalıdır.
-const ORNEK = `hava nasıl|yarın hava nasıl|yağmur yağacak mı|hava durumu ankara|rüzgâr var mı|kar yağacak mı|şemsiye alayım mı
+export const ORNEK = `hava nasıl|yarın hava nasıl|yağmur yağacak mı|hava durumu ankara|rüzgâr var mı|kar yağacak mı|şemsiye alayım mı
 saat kaç|bugün günlerden ne|bugün ayın kaçı|yılbaşına kaç gün kaldı|okullar ne zaman kapanıyor|yarıyıl tatili ne zaman|ramazan ne zaman|kurban bayramı ne zaman
 sabah 7ye alarm kur|10 dakika süre tut|kronometre başlat|pomodoro başlat|yarın 9da ödevi hatırlat|hatırlatıcılarımı göster|alarmları göster
 dolar kaç lira|euro kaç lira|sterlin kaç lira|altın kaç lira|gram altın ne kadar|100 dolar kaç lira|döviz kurları

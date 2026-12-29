@@ -115,9 +115,18 @@ body:is([data-yazi="1"],[data-yazi="2"]) .onun>.sayac{display:grid;grid-template
 /* ikinci sorudan sonra küre üstte küçük durur, durum yazısı altında incelir */
 body[data-kisa] #durum{min-height:18px;line-height:18px;font-size:14px;font-weight:500;margin-top:-2px}
 /* son sorudan önceki yazışma geri çekilir; çalışan süre soluklaşmaz */
-#akis>:has(~.senin):not(:has(.sayac:not(.bitti))){opacity:.52;transition:opacity .2s}
+#akis>:has(~.senin):not(:has(.sayac:not(.bitti))){opacity:.74;transition:opacity .2s}
 .yanlis{display:block;min-height:44px;margin-bottom:-8px;padding:0 4px;font-size:14px;color:var(--soluk)}@media (hover:hover){.yanlis:hover,.ornek button.yardim:hover{color:var(--yazi)}}
 #ayar-yuzu li button.ogret{color:var(--limon);font-weight:600}#ayar-yuzu li small{flex:none;font-size:14px;color:var(--soluk)}#paylas{margin-bottom:14px}
 /* kısa ekranda küre büyük kalsın: yer başka satırlardan kazanılır */
 @media (max-height:690px) and (orientation:portrait){.ornek .iz{display:none}.ornek .kutular button{min-height:64px;padding:7px 2px 6px}body:not([data-dolu]) #surekli small{display:none}#selam{padding-top:min(2vh,12px)}.ornek button.yardim{margin:-2px 0 -6px}}
 @media (max-height:600px) and (orientation:portrait){#selam{font-size:22px;padding-top:4px}.ornek .kutular button{min-height:58px}body:not([data-dolu]):not([data-dar]) #akis{padding-top:4px}}
+/* sürüm 20 */
+.onun.tam{align-self:stretch;width:100%;max-width:none}.onun>ul{margin-top:10px;padding:4px 18px;border-radius:20px;background:var(--kutu);color:var(--yazi);font-size:17px;line-height:1.4}.onun>ul li{padding:12px 0}.onun>ul li:first-child{border-top:0}
+.tarif{list-style:none;counter-reset:a;margin:0;padding:6px 18px;border-radius:20px;background:var(--kutu);font-size:18px;line-height:1.4}.tarif li{counter-increment:a;display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--cizgi)}.tarif li:first-child{border-top:0}.tarif li::before{content:counter(a);flex:none;min-width:14px;font-weight:600;color:var(--limon);font-variant-numeric:tabular-nums}
+.secenek a[href="tel:112"]{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;background:#d9352b;color:#fff;font-size:18px;font-weight:700}
+.secenek:not(.esit)>*{padding-left:16px;padding-right:16px}
+.yanlis{align-self:flex-start;margin:8px 0 0;padding:0 16px;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(200,215,240,.2);width:max-content}
+#ayar-yuzu li button{margin-right:-6px;text-align:right}#ayar-yuzu li button.ogret{margin-right:-6px}
+#temizle{margin-top:34px!important;color:var(--mercan);box-shadow:inset 0 0 0 1px rgba(255,138,122,.45)!important}
+@media (max-width:430px){body[data-dolu] #hizli{gap:6px;padding:0 18px 0 6px}body[data-dolu] #hizli svg{display:none}body[data-dolu] #hizli button{flex:1 0 auto;justify-content:center;padding:0 10px}body[data-dolu] #sira{margin-right:0}}
