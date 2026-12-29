@@ -7,8 +7,8 @@
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f1620",
-  "theme_color": "#0f1620",
+  "background_color": "#c3e4fb",
+  "theme_color": "#6bb5f1",
   "icons": [
     {
       "src": "simge-192.png",

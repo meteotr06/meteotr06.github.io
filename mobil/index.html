@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1620">
+<meta name="theme-color" content="#6bb5f1">
 <!-- iPhone/Safari: ana ekrandan acilinca TAM EKRAN olsun (tarayici cubugu gitsin).
      Android/Chrome manifest'ten anlar, iOS bu etiketleri ister. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,632 +28,333 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="simge-192.png">
 <style>
-  /* ---- TEMA VE RENK ------------------------------------------------
-     Uc tema kipi:  otomatik (varsayilan, cihaza uyar) | koyu | acik
-     Bes vurgu rengi: mavi (varsayilan) | yesil | turuncu | pembe | mor
-
-     RENKLER OLCULEREK SECILDI. Her rengin IKI ROLU var -- sayfa
-     zemininde YAZI, ve dugme zemini olarak ZEMIN -- ve IKI temasi.
-     Dordu de ayri olculdu (K-85: bir rolu olcmek rengi olcmez):
-
-       renk      koyu: yazi/zemin    acik: yazi/zemin
-       mavi      5,56 / 5,56         5,21 / 5,90
-       yesil     7,16 / 7,16         5,27 / 5,97
-       turuncu   6,48 / 6,48         5,15 / 5,84
-       pembe     5,15 / 5,15         6,52 / 7,38
-       mor       6,68 / 6,68         7,02 / 7,95
-     En dusuk 5,15; AA esigi 4,5.
-
-     ELENEN RENK: mor #8b5cf6 -- ustune NE beyaz NE koyu yazi geciyordu
-     (4,23 / 4,29). Ikisi de kalan bir renk "secenek" olamaz.
-
-     HER RENGIN ACIK TEMA ICIN AYRI DEGERI VAR. Olculdu: parlak
-     vurgularin HICBIRI acik temada YAZI olarak okunmuyor (1,9-3,74).
-     Tek deger kullansaydik acik temayi bozardik. */
-  :root {
-    --arka:#0f1620; --panel:#1c2733; --ickart:#0e1620; --cizgi:#243444;
-    --secili:#12324f; --yazi:#ffffff; --yazi2:#9fb0c0;
-    /* --yazi3 #5a6b7d idi: koyu zeminlerde en dusuk 2,40 (esik 4,5).
-       'Iyi gunler', tarih, 'Hissedilen', gun dogumu/batimi -- hepsi
-       bu renkti, yani ekranin yarisi. #949fab -> 4,89. */
-    --yazi3:#949fab;
-    /* --vurgu #1f8fff idi: YAZI olarak koyu zeminde 4,03 (esik 4,5).
-       ZEMIN olarak zaten geciyordu (5,56) -- eksik olan yazi roluydu.
-       Bir rengin iki rolu ayri olculur (K-85). #359aff -> 4,53. */
-    --vurgu:#359aff; --vurgu-yazi:#0f1620;
-    --nem:#4aa3ff; --ruzgar:#7fd4ff; --yagis:#54c6ff;
-    --gunes:#ffd23b; --ay:#dfe7f5; --bulut:#cdd8e4;
-  }
-  /* Koyu temada vurgu secenekleri */
-  :root[data-renk="yesil"]   { --vurgu:#10b981; --vurgu-yazi:#0f1620; }
-  :root[data-renk="turuncu"] { --vurgu:#f97316; --vurgu-yazi:#0f1620; }
-  :root[data-renk="pembe"]   { --vurgu:#ec4899; --vurgu-yazi:#0f1620; }
-  :root[data-renk="mor"]     { --vurgu:#a78bfa; --vurgu-yazi:#0f1620; }
-
-  /* ACIK PALET -- iki yoldan gelir:
-     1) cihaz acik ve kullanici KOYU'yu secmemisse,
-     2) kullanici acikca ACIK sectiyse.
-     Ikisi ayni degerleri kullanir; tekrar yaziliyor cunku CSS'te
-     "ya su ya bu" secici yok ve birini atlarsak sessizce koyu kalir. */
-  @media (prefers-color-scheme: light) {
-    :root:not([data-tema="koyu"]) {
-      --arka:#eef1f5; --panel:#ffffff; --ickart:#e9eef4; --cizgi:#d3dae3;
-      --secili:#d6e8ff; --yazi:#17212b; --yazi2:#48586a; --yazi3:#5b6875;
-      --vurgu:#0b62c4; --vurgu-yazi:#ffffff;
-      --nem:#1966b3; --ruzgar:#1d688f; --yagis:#196ba6;
-      --gunes:#a8760a; --ay:#4f6690; --bulut:#6b7a8a;
-    }
-    :root:not([data-tema="koyu"])[data-renk="yesil"]   { --vurgu:#04724d; --vurgu-yazi:#ffffff; }
-    :root:not([data-tema="koyu"])[data-renk="turuncu"] { --vurgu:#a8480a; --vurgu-yazi:#ffffff; }
-    :root:not([data-tema="koyu"])[data-renk="pembe"]   { --vurgu:#a3175f; --vurgu-yazi:#ffffff; }
-    :root:not([data-tema="koyu"])[data-renk="mor"]     { --vurgu:#6127c9; --vurgu-yazi:#ffffff; }
-  }
-  :root[data-tema="acik"] {
-    --arka:#eef1f5; --panel:#ffffff; --ickart:#e9eef4; --cizgi:#d3dae3;
-    --secili:#d6e8ff; --yazi:#17212b; --yazi2:#48586a; --yazi3:#5b6875;
-    --vurgu:#0b62c4; --vurgu-yazi:#ffffff;
-    --nem:#1966b3; --ruzgar:#1d688f; --yagis:#196ba6;
-    --gunes:#a8760a; --ay:#4f6690; --bulut:#6b7a8a;
-  }
-  :root[data-tema="acik"][data-renk="yesil"]   { --vurgu:#04724d; --vurgu-yazi:#ffffff; }
-  :root[data-tema="acik"][data-renk="turuncu"] { --vurgu:#a8480a; --vurgu-yazi:#ffffff; }
-  :root[data-tema="acik"][data-renk="pembe"]   { --vurgu:#a3175f; --vurgu-yazi:#ffffff; }
-  :root[data-tema="acik"][data-renk="mor"]     { --vurgu:#6127c9; --vurgu-yazi:#ffffff; }
-
-  /* ---- Renk secici seridi ---- */
-  .tema-panel {
-    display:none; gap:10px; align-items:center; flex-wrap:wrap;
-    padding:12px 14px; margin:0 12px 10px; border-radius:14px;
-    background:var(--panel); border:1px solid var(--cizgi);
-  }
-  .tema-panel.acik { display:flex; }
-  .tema-panel b { font-size:13px; color:var(--yazi2); width:100%; }
-  .tema-sec {
-    /* Dokunma hedefi iki boyutta da 44px -- yalniz yukseklik yetmiyor. */
-    min-width:44px; min-height:44px; border-radius:50%; cursor:pointer;
-    border:2px solid transparent; padding:0;
-  }
-  .tema-sec[aria-checked="true"] { border-color:var(--yazi); }
-  .kip-sec {
-    min-height:44px; padding:0 14px; border-radius:10px; font:inherit;
-    background:transparent; color:var(--yazi); border:1px solid var(--cizgi);
-    cursor:pointer;
-  }
-  .kip-sec[aria-checked="true"] { background:var(--vurgu); color:var(--vurgu-yazi); border-color:transparent; }
-
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  /* ==================================================================
-     HAVA KATMANI -- arka planda yagmur/kar
-     ==================================================================
-     Telefonun kendi hava uygulamasindaki sey bu: yagmur yagarken
-     ekranin arkasinda gercekten yagmur akiyor. Veri degil, ATMOSFER.
-
-     UC KURAL, ucu de bu takimin kendi dersinden:
-     1. OKUNABILIRLIK BOZULMAZ. Katman `.kap`in ALTINDA (z-index 0) ve
-        cok soluk; kartlarin kendi zemini var, yazi hic degismiyor.
-        Karsitlik olcumlerimiz bu yuzden gecerli kaliyor.
-     2. AZ HAREKET AYARINA SAYGI. `prefers-reduced-motion: reduce`
-        secildiginde animasyon durur. Bu dosyada o sorgu HIC yoktu.
-     3. UCUZ OLACAK. Damla basina DOM ogesi yok; tek katman, iki
-        `repeating-linear-gradient` ve `transform` ile kayiyor --
-        telefonda pil yakmasin diye.
-     ================================================================== */
-  #havaKatman {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none;
-    opacity: 0; transition: opacity .6s ease;
-  }
-  #havaKatman.acik { opacity: 1; }
-
-  /* YAGMUR: iki katman, farkli hiz ve egim -> derinlik duygusu */
-  /* FIRTINA DA YAGMURDUR. `kodCoz` bes kategori donduruyor:
-     gunes · bulut · yagmur · kar · firtina. Ilk yazimda firtinayi
-     atlamistim -- olculdu, katman firtinada hic acilmiyordu. Oysa
-     kullanici acisindan firtina, yagmurun siddetli halidir. */
-  #havaKatman[data-hava="yagmur"]::before,
-  #havaKatman[data-hava="firtina"]::before,
-  #havaKatman[data-hava="yagmur"]::after,
-  #havaKatman[data-hava="firtina"]::after {
-    content: ""; position: absolute; inset: -20% -20%;
-    background-repeat: repeat;
-    animation: yagmurAk linear infinite;
-  }
-  #havaKatman[data-hava="yagmur"]::before,
-  #havaKatman[data-hava="firtina"]::before {
-    background-image: repeating-linear-gradient(105deg,
-      transparent 0 9px, rgba(174,206,255,.20) 9px 10px);
-    animation-duration: .85s;
-  }
-  #havaKatman[data-hava="yagmur"]::after,
-  #havaKatman[data-hava="firtina"]::after {
-    background-image: repeating-linear-gradient(102deg,
-      transparent 0 17px, rgba(174,206,255,.12) 17px 18px);
-    animation-duration: 1.45s;
-  }
-  @keyframes yagmurAk { to { transform: translate3d(-40px, 260px, 0); } }
-
-  /* KAR: daha yavas, dik, yuvarlak taneler */
-  #havaKatman[data-hava="kar"]::before {
-    content: ""; position: absolute; inset: -20% -20%;
-    background-image:
-      radial-gradient(circle at 20% 30%, rgba(255,255,255,.35) 1.4px, transparent 1.6px),
-      radial-gradient(circle at 70% 60%, rgba(255,255,255,.28) 1.2px, transparent 1.4px);
-    background-size: 90px 90px, 140px 140px;
-    animation: karYag 9s linear infinite;
-  }
-  @keyframes karYag { to { transform: translate3d(-18px, 300px, 0); } }
-
-  /* AZ HAREKET: kullanici isletim sisteminden kapatmissa animasyon YOK.
-     Katman yine cizilir ama durur -- hareket rahatsiz eden kisi icin
-     "acik ama sabit" hali, hicbir sey gostermemekten iyi. */
-  @media (prefers-reduced-motion: reduce) {
-    #havaKatman::before, #havaKatman::after { animation: none !important; }
-  }
-
-  /* Icerik katmanin USTUNDE kalir. */
-  .kap { position: relative; z-index: 1; }
-
-  body {
-    font-family:-apple-system, "Segoe UI", Roboto, sans-serif;
-    background:var(--arka); color:var(--yazi);
-    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-    min-height:100vh; background-attachment:fixed;
-    transition:background 700ms ease;
-  }
-  @keyframes belir { from { opacity:0; transform:translateY(10px); }
-                     to   { opacity:1; transform:none; } }
-  #icerik { animation:belir 420ms ease both; }
-  .kap { max-width:640px; margin:0 auto; padding:14px 14px 32px; }
-
-  header { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
-  header h1 { font-size:17px; font-weight:700; flex:1; overflow:hidden;
-              text-overflow:ellipsis; white-space:nowrap; }
-  .dugme {
-    background:var(--panel); color:var(--yazi); border:none; border-radius:12px;
-    /* dokunma hedefi en az 44x44 px (parmak ucu ~1 cm) */
-    padding:12px 14px; min-height:44px; min-width:44px;
-    font-size:14px; font-family:inherit; cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:6px;
-  }
-  .dugme:active { filter:brightness(1.3); }
-  /* SABIT BEYAZ DEGIL. Olculdu (04.09.2026): koyu temada vurgu zemini
-     uzerinde beyaz yazi 2,91 (esik 4,5) -- "Yer degistir" dugmesi,
-     ekranin en cok kullanilan dugmesi. `--vurgu-yazi` her temada
-     zemine gore hesaplanmis degeri tasiyor. */
-  .dugme.ana { background:var(--vurgu); color:var(--vurgu-yazi); font-weight:600; }
-  .dugme.genis { width:100%; }
-
-  .kart { background:var(--panel); border-radius:18px; padding:18px; margin-bottom:12px; }
-  .selam { color:var(--yazi3); font-size:12px; margin-bottom:3px; }
-  .yer { font-size:22px; font-weight:700; }
-  .tarih { color:var(--yazi3); font-size:12px; margin-top:2px; }
-  .yenile { color:var(--vurgu); font-size:12px; cursor:pointer; margin-left:8px;
-            padding:6px 4px; display:inline-block; }
-  .yenile:active { opacity:.5; }
-  .simdi { display:flex; align-items:center; gap:14px; margin-top:14px; }
-  .derece { font-size:52px; font-weight:700; line-height:1; }
-  .durum { color:var(--yazi2); font-size:15px; margin-top:4px; }
-  .hissedilen { color:var(--yazi3); font-size:12px; margin-top:2px; }
-  .gunes-satir { color:var(--yazi3); font-size:12px; margin-top:12px;
-                 display:flex; gap:16px; flex-wrap:wrap; }
-  .yagmur-uyari { color:var(--yagis); font-size:13px; font-weight:600; margin-top:10px; }
-  /* Dokunma esigi 44px (K: en cok basilan dugmeler esigin altinda kalmamali). */
-  .yagis-bildir-dugme { margin-left:8px; min-height:32px; padding:4px 10px; border:0;
-    border-radius:999px; background:var(--ickart); color:var(--yazi); font-size:12px;
-    font-weight:700; cursor:pointer; }
-  .yagis-siniri { color:var(--yazi3); font-size:11.5px; line-height:1.45; margin-top:6px; }
-
-  .uclu { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
-  .mini { background:var(--ickart); border-radius:14px; padding:12px 6px; text-align:center; }
-  .mini b { display:block; font-size:9px; color:var(--yazi3); letter-spacing:.5px; }
-  .mini span { display:block; font-size:16px; font-weight:700; margin-top:4px; }
-
-  /* detaylar izgarasi */
-  .detay { display:grid; grid-template-columns:repeat(3,1fr); gap:12px 8px; margin-top:10px; }
-  .detay div b { display:block; font-size:9px; color:var(--yazi3); }
-  .detay div span { display:block; font-size:14px; font-weight:700; margin-top:2px; }
-  .detay div span.kucuk { font-size:11px; }
-
-  /* hava kalitesi */
-  .aqi-satir { display:flex; align-items:center; gap:12px; margin-top:8px; }
-  .aqi-sayi { font-size:30px; font-weight:800; min-width:52px; }
-  /* HAVA KALITESI RENKLERI -- her bandin iki degeri var.
-     Koyu temada parlak (koyu zeminde okunur), acik temada koyu
-     (beyaz uzerinde okunur). Olculdu: acik temada eski parlak
-     renkler 1,64-3,97 kaliyordu; "38" ve "Makul" gorunmuyordu.
-     Renk TEK BASINA anlam tasimiyor -- yanindaki etiket her zaman
-     yazili ("Iyi", "Makul", "Kotu"). */
-  [data-aqi="iyi"]        { color:#4fc978; }
-  [data-aqi="makul"]      { color:#a3d900; }
-  [data-aqi="orta"]       { color:#f4c500; }
-  [data-aqi="kotu"]       { color:#ff8c42; }
-  [data-aqi="cok-kotu"]   { color:#ff4d4f; }
-  [data-aqi="asiri-kotu"] { color:#a05cf0; }
-  [data-aqi="bilinmiyor"] { color:#9fb0c0; }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-tema="koyu"]) [data-aqi="iyi"]        { color:#33834e; }
-    :root:not([data-tema="koyu"]) [data-aqi="makul"]      { color:#5a7700; }
-    :root:not([data-tema="koyu"]) [data-aqi="orta"]       { color:#866c00; }
-    :root:not([data-tema="koyu"]) [data-aqi="kotu"]       { color:#a65b2b; }
-    :root:not([data-tema="koyu"]) [data-aqi="cok-kotu"]   { color:#cc3e3f; }
-    :root:not([data-tema="koyu"]) [data-aqi="asiri-kotu"] { color:#9053d8; }
-    :root:not([data-tema="koyu"]) [data-aqi="bilinmiyor"] { color:#67727d; }
-  }
-  :root[data-tema="acik"] [data-aqi="iyi"]        { color:#33834e; }
-  :root[data-tema="acik"] [data-aqi="makul"]      { color:#5a7700; }
-  :root[data-tema="acik"] [data-aqi="orta"]       { color:#866c00; }
-  :root[data-tema="acik"] [data-aqi="kotu"]       { color:#a65b2b; }
-  :root[data-tema="acik"] [data-aqi="cok-kotu"]   { color:#cc3e3f; }
-  :root[data-tema="acik"] [data-aqi="asiri-kotu"] { color:#9053d8; }
-  :root[data-tema="acik"] [data-aqi="bilinmiyor"] { color:#67727d; }
-  .aqi-alt { color:var(--yazi3); font-size:11px; margin-top:2px; }
-
-  h2 { font-size:14px; margin:18px 0 8px; display:flex; align-items:baseline; gap:8px; }
-  h2 small { color:var(--yazi2); font-weight:400; font-size:11px; }
-
-  .saatlik { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px;
-             scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; }
-  .saatlik::-webkit-scrollbar { height:0; }
-  .saat-kart { background:var(--panel); border-radius:14px; padding:12px 10px;
-    text-align:center; min-width:78px; scroll-snap-align:start; flex:0 0 auto; }
-  .saat-kart.simdi-kart { background:var(--secili); }
-  .saat-kart .s { font-size:12px; color:var(--yazi2); font-weight:600; }
-  .saat-kart .d { font-size:17px; font-weight:700; margin:4px 0 6px; }
-  .saat-kart .v { font-size:11px; margin-top:3px; }
-
-  /* GUNLUK TAHMIN YATAY SERIT.
-     Once her gun tam genislikte bir satirdi: 7 gun ekranin yarisindan
-     fazlasini yiyor, kullanici alt bolumlere ulasmak icin uzun uzun
-     kaydiriyordu. Telefonun ve Google'in hava kartlarinda gunler yan
-     yana duruyor, hepsi bir bakista goruluyor.
-
-     DESEN SAATLIK SERITTEN ALINDI -- ayni dosyada zaten yatay kaydirilan
-     bir serit vardi (`.saatlik`). Ikinci bir kaydirma bicimi icat etmek
-     yerine olani tekrarliyoruz: kullanici bir kez ogrendigi hareketi
-     ikinci yerde de kullaniyor (K-69). */
-  /* GRAFIK SEKMELERI. Once sicaklik cizgisi ve yagis cubugu AYNI
-     grafikte ust uste biniyordu: iki ayri birim (derece ve yuzde) tek
-     eksende, ve ruzgar hic gosterilmiyordu -- veri cekildigi halde.
-     Sekme, her seriyi kendi olceginde gosteriyor. */
-  .grafik-sekmeler { display:flex; gap:6px; margin-bottom:8px; }
-  .grafik-sekme { flex:1; min-height:34px; border:0; border-radius:10px;
-    background:var(--ickart); color:var(--yazi2); font-size:12.5px;
-    font-weight:700; cursor:pointer; }
-  .grafik-sekme[aria-selected="true"] { background:var(--vurgu); color:var(--vurgu-yazi); }
-
-  .gunler { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px;
-            -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity; }
-  .gunler::-webkit-scrollbar { height:0; }
-  .gun { flex:0 0 auto; width:68px; scroll-snap-align:start;
-         display:flex; flex-direction:column; align-items:center; gap:5px;
-         background:var(--panel); border-radius:14px; padding:10px 6px; }
-  .gun .ad { font-size:12px; font-weight:700; white-space:nowrap; }
-  /* Yagis olasiligi YER TUTAR: olasilik yoksa da satir bos kalir, yoksa
-     kartlar birbirinden farkli yukseklikte olur ve serit titrer. */
-  .gun .ols { font-size:11px; color:var(--nem); min-height:14px; }
-  .gun .dd { font-size:13px; font-weight:700; white-space:nowrap; }
-  .gun .dd i { color:var(--yazi3); font-style:normal; font-weight:400; }
-
-  /* harita (istege bagli yuklenir) */
-  #haritaKutu { height:280px; border-radius:16px; overflow:hidden; display:none; }
-  #haritaKutu.acik { display:block; }
-  .harita-dugmeler { display:flex; gap:8px; margin-top:8px; }
-  .harita-dugmeler .dugme { flex:1; font-size:13px; }
-  .radar-zaman { align-self:center; font-size:12px; font-weight:700;
-                 color:var(--yazi2); min-width:44px; text-align:center; }
-  /* haritada sehir sicakligi etiketleri */
-  .sic-etiket { background:transparent !important; border:none !important; }
-  .sic-ic { transform:translate(-50%,-100%); text-align:center; white-space:nowrap;
-            pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
-  .sic-ust { display:inline-flex; align-items:center; gap:2px;
-             background:rgba(18,26,38,.86); padding:2px 7px 2px 3px; border-radius:11px; }
-  .sic-ust b { color:#fff; font-size:12px; font-weight:700; line-height:1; }
-  /* SEHIR ADI DA KAPSULE ALINDI. Olculdu (04.09.2026): sicaklik koyu
-     bir kapsulun icindeydi ama ad DISARIDAYDI -- beyaz yazi, harita
-     dosemesi uzerinde karsitlik 1,36. Golge okunurluga yardim eder
-     ama olculebilir bir zemin degildir; acik dosemede zaten yetmez.
-     Artik adin da kendi koyu zemini var: her dosemede ayni. */
-  .sic-ic .ad { display:inline-block; font-size:9px; color:#fff;
-                font-weight:600; margin-top:2px;
-                background:rgba(18,26,38,.86); padding:1px 6px;
-                border-radius:9px; }
-  .secili-pin { background:transparent !important; border:none !important;
-    display:flex; align-items:center; justify-content:center; }
-  .secili-nokta { width:16px; height:16px; border-radius:50%; background:var(--vurgu);
-    border:3px solid #fff; box-shadow:0 0 0 2px rgba(0,0,0,.28); }
-
-  .ara-ekran { position:fixed; inset:0; background:var(--arka); z-index:9999;
-    display:none; flex-direction:column; padding:env(safe-area-inset-top) 14px 14px; }
-  .ara-ekran.acik { display:flex; }
-  .ara-ust { display:flex; gap:8px; padding:12px 0; }
-  #araKutu { flex:1; background:var(--panel); border:none; border-radius:12px;
-    padding:14px; color:var(--yazi); font-size:16px; font-family:inherit; outline:none; }
-  .sonuclar { flex:1; overflow-y:auto; }
-  .sonuc { padding:14px 12px; border-bottom:1px solid var(--cizgi); cursor:pointer; font-size:15px; }
-  .sonuc small { color:var(--yazi3); font-size:12px; margin-left:6px; }
-  .sonuc:active { background:var(--secili); }
-  /* Klavyeyle gezerken hangi satirdayiz GORUNMELI; yoksa fare kullanamayan
-     kullanici listede kayboluyor. .vurgu = ok tuslariyla secili satir. */
-  .sonuc.vurgu { background:var(--secili); outline:2px solid var(--vurgu, #4da3ff); outline-offset:-2px; }
-  .sonuc:focus-visible { outline:2px solid var(--vurgu, #4da3ff); outline-offset:-2px; }
-  #araKutu:focus-visible { outline:2px solid var(--vurgu, #4da3ff); }
-
-  /* Ekran okuyucuya okunur, gozle gorunmez. Sicaklik degisince duyuru buraya
-     yazilir -- aksi halde ekran okuyucu sayinin degistigini hic duymuyor. */
-  .gizli-okur { position:absolute; width:1px; height:1px; margin:-1px; padding:0;
-    overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
-
-  /* `.kur-serit` KURALLARI SILINDI (03.09.2026): kendi kurulum seridimiz
-     kaldirildi, yerini ortak modul aldi. Kullanilmayan CSS zararsizdir
-     ama yaniltir -- birisi kurali gorup ogenin hala var oldugunu sanir.
-
-     AMA ASAGIDAKI KURAL DURUYOR ve DURMALI: serit hangi modulden gelirse
-     gelsin `position:fixed` ile sayfanin altini ortuyor. Olculdu
-     (30.08.2026, telefon 375x812): "Gizlilik Politikasi" baglantisi
-     y=762-778'de kaliyor ve TIKLANAMIYORDU. Sinifi artik ortak modulun
-     seridini gozleyen kod veriyor (asagida, `new Kurulum`in yaninda). */
-  body.serit-acik { padding-bottom:calc(110px + env(safe-area-inset-bottom)); }
-
-  /* reklam alani: kod yapistirilinca gorunur, bos oldugunda hic yer kaplamaz */
-  .reklam { margin:14px 0 4px; min-height:0; text-align:center; overflow:hidden; }
-  .reklam:empty { display:none; }
-  .reklam .etiket { font-size:9px; color:var(--yazi3); letter-spacing:.5px;
-                    display:block; margin-bottom:4px; text-transform:uppercase; }
-
-  .bilgi { color:var(--yazi2); font-size:12px; text-align:center; margin-top:18px; line-height:1.6; }
-  .yukleniyor { text-align:center; color:var(--yazi2); padding:30px; font-size:14px; }
-  .hata { background:#d6454522; color:#ff8a8a; border-radius:12px; padding:14px;
-          font-size:13px; text-align:center; }
-  svg { display:block; }
-
-/* Diger uygulamalar koprusu */
-.diger-uyg { margin: 18px 0 10px; }
-.diger-uyg h2 { font-size: 14px; font-weight: 600; color: var(--yazi2); margin: 0 0 8px; }
-.diger-uyg a {
-  display: block; padding: 11px 13px; margin-bottom: 7px; border-radius: 12px;
-  background: var(--panel); border: 1px solid var(--cizgi); text-decoration: none;
+/* ==== RENKLER ==== */
+:root{
+  --arka:#f6f9fc; --panel:#ffffff; --yazi:#10202f; --yazi2:#465869; --cizgi:#d8e1ea; --basili:#e6eef6;
+  --vurgu:#0b62c4; --vurgu-yazi:#fff; --yagis:#155f9e; --yagis-dolgu:#6fb3ea;
+  --ci:#26394b; --cb:#ffffff; --cg:#ffc93c; --cm:#dbe5f6; --cy:#1a6fb8;
+  --iyi:#23783f; --makul:#4f6b00; --orta:#7a6200; --kotu:#9a4f1f; --cok-kotu:#b92f30; --asiri-kotu:#8142cb;
+  color-scheme:light;
 }
-.diger-uyg a b { display: block; color: var(--yazi); font-size: 15px; }
-.diger-uyg a span { display: block; color: var(--yazi2); font-size: 12.5px; margin-top: 2px; }
-.diger-uyg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; align-items: start; }
-.diger-uyg h2 { grid-column: 1 / -1; }
-.diger-uyg a { margin-bottom: 0; }
-@media (min-width: 720px) { .diger-uyg { grid-template-columns: repeat(5, 1fr); } }
+:root[data-renk="yesil"]{--vurgu:#04724d} :root[data-renk="turuncu"]{--vurgu:#a8480a}
+:root[data-renk="pembe"]{--vurgu:#a3175f} :root[data-renk="mor"]{--vurgu:#6127c9}
+:root.koyu{
+  --arka:#0d1621; --panel:#182432; --yazi:#f2f6fa; --yazi2:#a9b8c6; --cizgi:#263646; --basili:#213141;
+  --vurgu:#5fb0ff; --vurgu-yazi:#0d1621; --yagis:#7cc4ff; --yagis-dolgu:#3f86c4;
+  --ci:#dbe6f0; --cb:#33475b; --cg:#ffcf4d; --cm:#dbe5f6; --cy:#7cc4ff;
+  --iyi:#4fc978; --makul:#a3d900; --orta:#f4c500; --kotu:#ff9a5a; --cok-kotu:#ff7a7b; --asiri-kotu:#c79bff;
+  color-scheme:dark;
+}
+:root.koyu[data-renk="yesil"]{--vurgu:#22c793} :root.koyu[data-renk="turuncu"]{--vurgu:#fb8a3c}
+:root.koyu[data-renk="pembe"]{--vurgu:#f474b2} :root.koyu[data-renk="mor"]{--vurgu:#b29bfb}
 
-/* Telefonda kart yerine kucuk etiket: bes kart dar ekranda cok yer kapliyordu
-   (Muhasebe'de sayfanin %30'u). Baglantilar ayni, sadece gorunum kompakt. */
-@media (max-width: 719px) {
-  .diger-uyg, .diger-izgara { display: block !important; }
-  .diger-uyg > a, .diger-izgara > a {
-    display: inline-block; padding: 12px 15px; margin: 0 6px 7px 0;
-    border-radius: 999px; min-height: 0;
-  }
-  .diger-uyg > a span, .diger-izgara > a span { display: none; }
-  .diger-uyg > a b, .diger-izgara > a b { font-size: 13px; font-weight: 500; }
+/* GÖKYÜZÜ. --g o gökte okunan yazı rengi; her çift ölçülür (karşıtlık en az 4,5). */
+[data-gok]{--g:#0c2236;--gb:rgba(255,255,255,.34);--gbulut:rgba(255,255,255,.72);--iz:1;
+  --ci:#1d3246;--cb:#fff;--cg:#ffc93c;--cy:#0f5ca3}
+[data-gok="acik"]{--gok1:#6bb5f1;--gok2:#c3e4fb}
+[data-gok="parcali"]{--gok1:#84bdea;--gok2:#cfe5f5}
+[data-gok="bulutlu"],[data-gok="bekle"]{--gok1:#a5b8c9;--gok2:#d6e0e9}
+[data-gok="yagmurlu"]{--gok1:#92a7b9;--gok2:#c3d1dd;--gbulut:rgba(255,255,255,.4)}
+[data-gok="karli"]{--gok1:#b3c6d8;--gok2:#dde8f1}
+[data-gok="sisli"]{--gok1:#b5bec5;--gok2:#dbe0e3;--gbulut:rgba(255,255,255,.42)}
+[data-gok="alaca"]{--gok1:#93add6;--gok2:#fbd0a3}
+[data-gok="firtinali"],[data-gok^="gece"],.koyu [data-gok]{--g:#fff;--gb:rgba(255,255,255,.1);--gbulut:rgba(255,255,255,.11);
+  --ci:#eaf1f8;--cb:#64788f;--cg:#ffd561;--cy:#9ad2ff}
+[data-gok="firtinali"]{--gok1:#2f3048;--gok2:#56577a}
+[data-gok="gece"]{--gok1:#0a1733;--gok2:#2c4676}
+[data-gok="gece-bulutlu"]{--gok1:#182233;--gok2:#3a4b61}
+[data-gok="gece-yagmurlu"]{--gok1:#121c29;--gok2:#314558}
+[data-gok="gece-karli"]{--gok1:#223048;--gok2:#4a5d77}
+[data-gok="gece-sisli"]{--gok1:#262e35;--gok2:#4e5962}
+.koyu [data-gok="acik"]{--gok1:#0f3a66;--gok2:#2a689f}
+.koyu [data-gok="parcali"]{--gok1:#17395a;--gok2:#38668d}
+.koyu [data-gok="bulutlu"],.koyu [data-gok="bekle"]{--gok1:#223242;--gok2:#46596b}
+.koyu [data-gok="yagmurlu"]{--gok1:#1a2937;--gok2:#3b5064}
+.koyu [data-gok="karli"]{--gok1:#2b3d52;--gok2:#4d6179}
+.koyu [data-gok="sisli"]{--gok1:#2f383f;--gok2:#57626a}
+.koyu [data-gok="alaca"]{--gok1:#2b3560;--gok2:#8a4f42}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;background:var(--arka)}
+body{font:400 1rem/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--arka);color:var(--yazi);
+  min-height:100vh;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;touch-action:manipulation}
+svg{display:block;flex:none} a{color:var(--vurgu)}
+:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.manzara :focus-visible{outline-color:var(--g)}
+[hidden]{display:none!important}
+.okur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cz{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hv{stroke:var(--ci);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.hv .b{fill:var(--cb)} .hv .g{fill:var(--cg)} .hv .ay{fill:var(--cm)} .hv .y{stroke:var(--cy);stroke-width:1.9}
+
+/* ==== MANZARA: gökyüzü + saatlik sırt ==== */
+.manzara{position:relative;color:var(--g);overflow:hidden;padding-top:env(safe-area-inset-top)}
+.gok,.gok>div{position:absolute;inset:0;pointer-events:none}
+.gok{overflow:hidden;bottom:1rem}
+.renk{background:linear-gradient(var(--gok1),var(--gok2) 82%);opacity:0;transition:opacity .2s}
+.renk.on{opacity:1}
+.cisim{position:absolute;width:5rem;height:5rem;overflow:visible}
+.gbulut{position:absolute;overflow:visible;fill:var(--gbulut)}
+#dusen{inset:-10rem -3rem 0;background-repeat:repeat;opacity:.4}
+#dusen.yagmur{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23fff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 10l-3 20M78 34l-3 20M48 78l-3 20M104 96l-3 20M14 112l-3 20M70 132l-3 20'/%3E%3C/g%3E%3C/svg%3E")}
+#dusen.kar{opacity:.7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='18' cy='20' r='2.6'/%3E%3Ccircle cx='82' cy='44' r='2'/%3E%3Ccircle cx='50' cy='84' r='3'/%3E%3Ccircle cx='106' cy='110' r='2.4'/%3E%3Ccircle cx='24' cy='132' r='1.8'/%3E%3C/g%3E%3C/svg%3E")}
+#dusen.yildiz{opacity:.8;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='190'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='18' cy='70' r='1'/%3E%3Ccircle cx='92' cy='24' r='1.3'/%3E%3Ccircle cx='150' cy='88' r='.9'/%3E%3Ccircle cx='206' cy='52' r='1.2'/%3E%3Ccircle cx='60' cy='150' r='.9'/%3E%3Ccircle cx='188' cy='160' r='1'/%3E%3C/g%3E%3C/svg%3E")}
+#dusen.sis{inset:3rem -20% 0;opacity:1;background:radial-gradient(closest-side,var(--gbulut),transparent) 10% 0/90% 6rem no-repeat,radial-gradient(closest-side,var(--gbulut),transparent) 90% 7rem/110% 5rem no-repeat,radial-gradient(closest-side,var(--gbulut),transparent) 20% 14rem/120% 6rem no-repeat}
+/* Yağış en çok üç saniye akar, sonra durur: boşta çizim yok. */
+#dusen.yagmur.ak{animation:ak .7s linear 4}
+#dusen.kar.ak{animation:ak 1.5s linear 2}
+@keyframes ak{to{transform:translate3d(0,160px,0)}}
+
+.ust,.soz,.arac{position:relative}
+.ust{display:flex;align-items:flex-start;gap:.25rem;padding:.5rem .5rem 0 1rem}
+.ust>div{flex:1;min-width:0}
+.ust h1{font-size:1rem;line-height:1}
+#araBtn{display:flex;align-items:center;gap:.35rem;min-height:2.75rem;max-width:100%;padding:.2rem .5rem .1rem 0;text-align:left;
+  font-size:1.35rem;font-weight:700;line-height:1.15}
+#baslik{overflow-wrap:anywhere;min-width:0}
+#veriSaat{font-size:.875rem;margin-top:-.25rem}
+.ik{width:2.75rem;height:2.75rem;display:grid;place-items:center;border-radius:50%;transition:opacity .12s}
+.ik:active,#araBtn:active,.cip:active{opacity:.55}
+.ik[aria-busy="true"]{opacity:.4}
+.not{position:relative;margin:.5rem 1rem 0;padding:.55rem .8rem;border-radius:.7rem;background:var(--panel);color:var(--yazi);font-size:.9375rem;font-weight:600}
+.soz{padding:.35rem 1rem 0}
+.ana{min-height:8.5rem;position:relative}
+.an{display:flex;align-items:center;gap:.6rem;min-height:1.6rem;font-size:1rem;font-weight:700}
+#simdiBtn{position:absolute;right:0;top:-.35rem;background:var(--g);color:var(--gok1)}
+.cip{min-height:2.75rem;padding:0 1rem;border-radius:1.4rem;background:var(--gb);font-weight:700;font-size:.9375rem}
+.derece{font-size:5rem;font-weight:650;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.derece sup{font-size:.42em;letter-spacing:0;font-weight:600;vertical-align:baseline;position:relative;top:-.95em;margin-left:.06em}
+.durum{font-size:1.0625rem;margin-top:.15rem}
+.karar{min-height:5rem;padding-top:.4rem}
+.cumle{font-size:1.1875rem;font-weight:700;line-height:1.28;max-width:32rem;text-wrap:balance}
+.giy{display:flex;align-items:center;gap:.45rem;margin-top:.35rem;font-size:1.0625rem}
+.giy svg{width:1.45rem;height:1.45rem}
+.olgu{display:flex;flex-wrap:wrap;gap:.3rem 1.25rem;font-size:1.0625rem} .olgu b{font-weight:700}
+#bildirDugme{margin:-.7rem 0 -.7rem auto;white-space:nowrap}
+.arac{display:flex;align-items:center;justify-content:space-between;padding:0 .5rem 0 1rem;font-size:.875rem;min-height:2.75rem;margin-bottom:-.65rem;z-index:1}
+.arac button{min-height:2.75rem;padding:0 .6rem;font-weight:700;font-size:.9375rem;text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1.5px}
+@keyframes gel{from{opacity:0;transform:translateY(6px)}}
+
+.serit{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;contain:layout paint;outline-offset:-3px!important}
+.serit::-webkit-scrollbar{display:none}
+.ray{position:relative;display:flex;min-width:100%;width:max-content}
+.sirt{position:absolute;left:0;top:0;width:100%;height:7.4rem}
+.sirt .z{fill:var(--arka)} .sirt .t{fill:var(--vurgu);opacity:.1}
+.sirt .c{fill:none;stroke:var(--vurgu);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.kol{position:relative;flex:1 0 3.5rem;text-align:center;cursor:pointer}
+.kol .hv,.kol .ok{width:1.75rem;height:1.75rem;margin:0 auto}
+.kol .hava{position:relative;height:7.4rem}
+.kol .nk{position:absolute;left:0;right:0;font-weight:700;font-size:1.0625rem;line-height:1.35rem;font-variant-numeric:tabular-nums}
+.kol .topr{background:var(--arka);color:var(--yazi);padding:.1rem 0 .5rem;font-size:.8125rem;font-variant-numeric:tabular-nums;height:100%}
+.ray{align-items:stretch} .kol{display:flex;flex-direction:column}
+.kol .topr{flex:1}
+.kol .s{display:inline-block;padding:.12rem .4rem;border-radius:.8rem;font-size:.875rem;font-weight:600;color:var(--yazi2)}
+.kol.gun-basi .s{color:var(--yazi);font-weight:700}
+.kol[aria-selected="true"] .s{background:var(--vurgu);color:var(--vurgu-yazi)}
+.kol[aria-selected="true"] .hava::before{content:"";position:absolute;inset:0 .15rem 0;border-radius:.8rem .8rem 0 0;background:var(--gb)}
+.kol:active .nk{opacity:.6}
+.cubuk{display:block;height:1.6rem;margin:.2rem .55rem .1rem;position:relative;border-bottom:1.5px solid var(--cizgi)}
+.cubuk i{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--yagis-dolgu);transform-origin:bottom;border-radius:2px 2px 0 0}
+.p,.m{display:block;min-height:1.15rem;line-height:1.15rem;color:var(--yagis);font-weight:700;white-space:nowrap} .m{font-weight:500}
+.kuru .cubuk,.kuru .p,.kuru .m,.miktarsiz .m{display:none}
+
+/* ==== ALT BÖLÜMLER ==== */
+.alt{padding:0 1rem calc(1.5rem + env(safe-area-inset-bottom));max-width:86rem;margin:0 auto}
+.alt h2{font-size:1.0625rem;font-weight:700}
+.basl{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.6rem 0 .15rem} .basl small{font-size:.8125rem;color:var(--yazi2)}
+.gun{display:grid;grid-template-columns:minmax(5.6rem,auto) 1.75rem 2.9rem 2.4rem 1fr 2.4rem;align-items:center;gap:.35rem;width:calc(100% + 1rem);
+  margin:0 -.5rem;padding:0 .5rem;min-height:3rem;text-align:left;border-radius:.7rem;font-variant-numeric:tabular-nums;font-size:1rem}
+.gun .hv{width:1.75rem;height:1.75rem}
+.gun:active,.gun[aria-pressed="true"]{background:var(--basili)}
+.gun .ad{font-weight:600} .gun .ols{font-size:.875rem;font-weight:700;color:var(--yagis);text-align:center}
+.gun .en{color:var(--yazi2);text-align:right} .gun .ey{font-weight:700;text-align:right}
+.aralik{height:.375rem;border-radius:.2rem;background:var(--cizgi);position:relative;min-width:1.5rem}
+.aralik i{position:absolute;top:0;bottom:0;border-radius:.2rem;min-width:.375rem}
+.bolum{margin-top:1.4rem;border-top:1px solid var(--cizgi)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.25rem;padding-top:.5rem}
+dt{font-size:.875rem;color:var(--yazi2)} dd{font-weight:650;font-size:1.0625rem;overflow-wrap:anywhere}
+.hk{display:flex;align-items:center;gap:.8rem;padding-top:.3rem} .hk .sayi{font-size:2.4rem;font-weight:700;line-height:1} .hk b{font-size:1.0625rem}
+.olcek{display:flex;gap:3px;margin:.6rem 0 .5rem} .olcek i{flex:1;height:.375rem;border-radius:2px;background:var(--cizgi)}
+.kucuk{font-size:.9375rem;color:var(--yazi2)}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:2.9rem;padding:0 1.15rem;border-radius:1.5rem;background:var(--basili);font-weight:700;transition:opacity .12s}
+.dugme:active{opacity:.6} .dugme.birinci{background:var(--vurgu);color:var(--vurgu-yazi)}
+#haritaKutu{height:20rem;border-radius:.9rem;overflow:hidden;display:none;margin-top:.6rem;z-index:0;position:relative} #haritaKutu.acik{display:block}
+.har-d{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.6rem} #radarZaman{font-weight:700;font-size:.9375rem}
+.sic-etiket{background:none!important;border:0!important}
+.sic-ic{transform:translate(-50%,-130%);display:inline-block;text-align:center;white-space:nowrap;pointer-events:none;background:#14202ddb;color:#fff;border-radius:.6rem;padding:.15rem .5rem;
+  font:600 .8125rem/1.25 system-ui,sans-serif;--ci:#eaf1f8;--cb:#ffffff40;--cy:#9ad2ff;--cg:#ffd561}
+.sic-ic span{display:flex;align-items:center;justify-content:center;gap:.2rem} .sic-ic .hv{width:1.1rem;height:1.1rem}
+.secili-pin{background:none!important;border:0!important;display:grid;place-items:center}
+.secili-nokta{width:1rem;height:1rem;border-radius:50%;background:var(--vurgu);border:3px solid #fff;outline:2px solid #0005}
+#haritaKutu .leaflet-bar a{width:44px;height:44px;line-height:44px}
+footer{margin-top:1.6rem;padding-top:1rem;border-top:1px solid var(--cizgi);font-size:.9375rem;color:var(--yazi2)}
+footer a{display:inline-flex;align-items:center;min-height:2.75rem;margin-right:1.1rem}
+footer p{margin-top:.4rem} footer p a{margin:0} .reklam:empty{display:none}
+body.serit-acik .alt{padding-bottom:8rem}
+.bos{position:relative;padding:2.5rem 1rem 3.5rem;font-size:1.1875rem;font-weight:600;max-width:30rem} .bos .dugme{margin-top:1.1rem}
+
+/* ==== PENCERELER ==== */
+dialog{border:0;color:var(--yazi);background:var(--panel);max-width:none;max-height:none;margin:0;padding:0;overscroll-behavior:contain}
+dialog::backdrop{background:#0b16218c}
+#temaPanel{position:fixed;inset:auto 0 0;width:100%;border-radius:1.2rem 1.2rem 0 0;padding:1rem 1rem calc(1.25rem + env(safe-area-inset-bottom))}
+#temaPanel[open]{animation:yuksel .18s ease-out}
+@keyframes yuksel{from{transform:translateY(2rem);opacity:0}}
+.pb{display:flex;align-items:center;justify-content:space-between} #temaPanel h2{font-size:1.0625rem} .pb .ik{margin-right:-.6rem}
+.kipler{display:flex;gap:.5rem;margin:.5rem 0 1.1rem} .kipler button{flex:1;min-height:3rem;border-radius:.8rem;background:var(--basili);font-weight:600}
+.kipler [aria-checked="true"]{background:var(--vurgu);color:var(--vurgu-yazi)}
+#renkler{display:flex;gap:.75rem;margin-top:.5rem} #renkler button{width:3rem;height:3rem;border-radius:50%;border:3px solid var(--panel);outline:2px solid transparent}
+#renkler [aria-checked="true"]{outline-color:var(--yazi)}
+#araEkran{position:fixed;inset:0;width:100%;height:100%;height:100dvh;background:var(--arka)}
+#araEkran[open]{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0;animation:gel .16s ease-out}
+.ara-ust{display:flex;align-items:center;gap:.25rem;padding:.6rem .5rem .6rem 1rem;border-bottom:1px solid var(--cizgi)}
+#araKutu{flex:1;min-width:0;border:0;background:none;outline:0;font-size:1.25rem;font-weight:600;min-height:2.9rem} #araKutu::placeholder{color:var(--yazi2);font-weight:400}
+.ara-ust:focus-within{border-bottom-color:var(--vurgu);box-shadow:inset 0 -1px var(--vurgu)}
+#konumBtn{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;padding:0 1rem;font-weight:700;color:var(--vurgu);text-align:left;width:100%} #konumBtn:active{background:var(--basili)}
+#konumNot{padding:0 1rem .6rem;font-size:.9375rem}
+#sonuclar{flex:1;overflow-y:auto;padding-bottom:1rem}
+.sonuc{display:flex;align-items:baseline;gap:.6rem;padding:.8rem 1rem;min-height:3rem;cursor:pointer;border-top:1px solid var(--cizgi);content-visibility:auto;contain-intrinsic-size:auto 3rem} .sonuc small{font-size:.875rem;color:var(--yazi2)}
+.sonuc:active,.sonuc.vurgu{background:var(--basili)} .yok{padding:1.25rem 1rem;color:var(--yazi2)}
+
+@media (hover:hover){.ik:hover,.kol:hover .s,.cip:hover{background:var(--gb)} .kol:hover .s,.gun:hover,.sonuc:hover,.kipler button:hover{background:var(--basili)}
+  .kol[aria-selected="true"]:hover .s,.kipler [aria-checked="true"]:hover{background:var(--vurgu)} dialog .ik:hover{background:var(--basili)}}
+
+/* ==== ÇOK BÜYÜK YAZI (tarayıcıda %150 ve üstü): sıkışan satırlar alt alta gelir ==== */
+@media (max-width:17rem){
+  .gun{grid-template-columns:1fr auto auto;padding-top:.4rem;padding-bottom:.4rem} .gun .aralik,.gun .ols:empty{display:none} .gun .ad{grid-column:1/3} .gun .ols{grid-column:1;text-align:left}
+  .ust .ik{width:44px} #araBtn{font-size:1.05rem;hyphens:auto}
+  .giy,.basl,.an{flex-wrap:wrap} #bildirDugme{margin:.3rem 0 0} dl{grid-template-columns:1fr} .kipler{flex-direction:column} .derece{font-size:3.6rem} #cizim{opacity:.5}
+  #renkler{flex-wrap:wrap} #simdiBtn{position:static} .ana{display:flex;flex-direction:column;align-items:flex-start}
 }
-/* ==== TELEFON OKUNURLUGU (27.12.2026) ====
-   Yalniz dar ekran: ikincil yazi en az 12, govde en az 14, dokunma hedefi 44. */
-/* ==== 28.12.2026: sade duzen ==== */
-.kart .tarih { display:flex; align-items:center; justify-content:space-between; font-size:14px; color:var(--yazi2); margin:0; }
-.yenile { background:none; border:0; font:inherit; font-weight:600; min-height:44px; padding:0 4px; margin:-12px 0 -12px 8px; }
-.simdi { gap:18px; margin-top:10px; }
-.derece { font-size:68px; font-weight:700; letter-spacing:-2px; }
-.durum { font-size:17px; color:var(--yazi); }
-.gunes-satir { font-size:14px; color:var(--yazi2); gap:8px 18px; margin-top:16px; }
-.gunes-satir b { color:var(--yazi); }
-.eski-not { margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--ickart); font-size:14px; }
-.yagmur-uyari { font-size:15px; }
-h2 { font-size:17px; margin:22px 0 10px; } h2 small { font-size:13px; }
-.mini b, .detay div b { font-size:13px; font-weight:500; letter-spacing:0; color:var(--yazi2); }
-.mini span { font-size:18px; } .mini small { font-size:13px; font-weight:500; }
-.uclu { margin-top:16px; }
-.saat-kart { min-width:66px; padding:12px 6px; } .saat-kart svg { margin:4px auto; } .saat-kart .s { font-size:13px; }
-.saat-kart .v { font-size:13px; min-height:17px; color:var(--nem); }
-.saatlik.kuru .v { display:none; } .radar-zaman:empty { display:none; }
-header h1 { white-space:normal; overflow:visible; font-size:18px; line-height:1.2; min-width:0; }
-header h1 small { display:block; font-size:13px; font-weight:500; color:var(--yazi2); }
-.gun .ad { font-size:13px; } .gun .ols { font-size:13px; min-height:17px; } .gun .dd { font-size:14px; }
-.gun { width:auto; min-width:76px; }
-.aqi-alt { font-size:13px; color:var(--yazi2); } .detay div span { font-size:15px; } .detay { gap:14px 8px; }
-@media (max-width: 599px) {
-  .reklam .etiket { font-size:12px; }
-  .detay div span.kucuk { font-size:13px; } .yagis-siniri, .sic-ic .ad { font-size:12px; }
-  /* SVG viewBox 320 birim; 360 genislikte 0,96 olcekle cizilir: 12,6 -> 12,1 px */
-  #grafikKap svg text { font-size:12.6px; }
-  .bilgi { font-size:14px; }
-  .bilgi a { display:inline-block; padding:11px 6px; }
-  .yagis-bildir-dugme { min-height:44px; min-width:88px; }
-  .grafik-sekme { min-height:44px; }
-  .grafik-sekmeler { gap:8px; }
-  .leaflet-bar a { width:44px !important; height:44px !important; line-height:44px !important; }
-  .diger-uyg > a { padding:13px 15px; margin:0 8px 8px 0; min-height:44px !important; }
-  #araKutu { padding-left:10px; padding-right:10px; min-width:0; }
+
+/* ==== YATAY TELEFON VE TABLET ==== */
+@media (min-width:600px){
+  .soz{display:grid;grid-template-columns:minmax(13rem,auto) 1fr;gap:0 2.5rem;align-items:end}
+  .ana,.karar{min-height:0} .karar{padding-bottom:.2rem;min-height:6.2rem}
+  .alt{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem;align-items:start} .bolum{margin-top:0;border-top:0} .yan .bolum+.bolum{margin-top:1rem;border-top:1px solid var(--cizgi)}
+  .yan,footer{grid-column:1/-1}
+  .not{max-width:34rem} #bildirDugme{margin-left:1rem} #cizim{left:auto;right:3rem;width:24rem}
+  #temaPanel{inset:4rem 1rem auto auto;width:22rem;border-radius:1.2rem}
+  #araEkran{inset:1rem auto 1rem 50%;width:34rem;height:auto;border-radius:1.2rem;transform:none;margin-left:-17rem} 
 }
+@media (min-width:600px) and (max-height:480px){.derece{font-size:3.6rem} .sirt,.kol .hava{height:6.4rem} .ust{padding-top:.2rem} .karar{min-height:5rem} #cizim{top:-3.6rem;right:7rem;width:20rem}}
+/* ==== BİLGİSAYAR ==== */
+@media (min-width:1000px){
+  .ust{padding:.7rem 1.5rem 0 2rem} .soz{padding:.4rem 2rem 0;gap:0 4rem} .arac{padding:0 1.5rem 0 2rem} .not{margin-left:2rem}
+  .derece{font-size:6rem} .cumle{font-size:1.5rem} .karar{min-height:7rem} .cisim{width:6.5rem;height:6.5rem} #cizim{right:12vw;width:30rem}
+  .kol .topr{padding-bottom:.6rem}
+  .alt{grid-template-columns:1.25fr 1fr 1fr;gap:0 3rem;padding:0 2rem 1.5rem} .yan{grid-column:auto} .yan .bolum:first-child{margin-top:0}
+  .gun{min-height:2.75rem} #haritaKutu{height:22rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* Görünüm, ilk çizimden önce uygulanır: açık temada koyu parlama olmasın. */
+function temaUygula(){
+  var k=document.documentElement,t=null,r=null;
+  try{t=localStorage.getItem("hava-tema");r=localStorage.getItem("hava-renk");}catch(e){}
+  t=t||"acik";r=r||"mavi";
+  if(t==="otomatik")k.removeAttribute("data-tema");else k.setAttribute("data-tema",t);
+  if(r==="mavi")k.removeAttribute("data-renk");else k.setAttribute("data-renk",r);
+  k.classList.toggle("koyu",t==="koyu"||(t==="otomatik"&&matchMedia("(prefers-color-scheme:dark)").matches));
+}
+temaUygula();
+</script>
 </head>
 <body>
-
-<div id="havaKatman" aria-hidden="true"></div>
-<div class="kap">
-  <header>
-    <h1 id="baslik">Yükleniyor…</h1>
-    <button class="dugme" id="temaBtn" title="Renk ve tema"
-            aria-label="Renk ve tema" aria-expanded="false" aria-controls="temaPanel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/></svg></button>
-    <button class="dugme" id="konumBtn" title="Konumumu kullan" aria-label="Konumumu kullan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5.500"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/><path d="M12 2.500v4M12 17.500v4M2.500 12h4M17.500 12h4"/></svg></button>
-    <button class="dugme ana" id="araBtn" aria-label="Yer değiştir">Değiştir</button>
+<section class="manzara" id="manzara" data-gok="bekle" aria-label="Hava">
+  <div class="gok" aria-hidden="true"><div class="renk on" data-gok="bekle"></div><div class="renk"></div><div id="cizim"></div><div id="dusen"></div></div>
+  <header class="ust">
+    <div>
+      <h1><button type="button" id="araBtn" aria-haspopup="dialog"><span id="baslik">Hava Durumu</span><svg class="cz" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg><span class="okur">, yeri değiştir</span></button></h1>
+      <p id="veriSaat"></p>
+    </div>
+    <button type="button" class="ik" id="yenileBtn" aria-label="Yenile" title="Yenile"><svg class="cz" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500a8 8 0 1 0-2.200 6M20.500 5v6.500H14"/></svg></button>
+    <button type="button" class="ik" id="temaBtn" aria-label="Görünüm" title="Görünüm" aria-haspopup="dialog"><svg class="cz" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></svg></button>
   </header>
+  <p class="not" id="uyari" role="status" hidden></p>
+  <div id="hava" hidden>
+    <div class="soz">
+      <div class="ana">
+        <div class="an"><span id="an"></span><button type="button" class="cip" id="simdiBtn" hidden>Şimdi</button></div>
+        <div class="derece" id="derece"></div>
+        <p class="durum" id="durum"></p>
+      </div>
+      <div class="karar" id="karar"></div>
+    </div>
+    <div class="arac"><span id="seritAdi"></span><button type="button" id="kipBtn">Rüzgâr</button></div>
+    <div class="serit" id="serit" role="listbox" aria-orientation="horizontal" tabindex="0" aria-label="Saat saat hava. Bir saate dokun, yukarıda ayrıntısını gör."><div class="ray" id="ray"></div></div>
+  </div>
+  <div class="bos" id="bos"><p id="bosYazi">Hava durumu getiriliyor…</p><button type="button" class="dugme birinci" id="tekrarBtn" hidden>Tekrar dene</button></div>
+</section>
 
-  <!-- RENK VE TEMA -- kullanici istedi (04.09.2026).
-       Panel VARSAYILAN KAPALI: ekranin ustunu surekli kaplamasin.
-       Secim aninda uygulanir ve diske yazilir. -->
-  <section class="tema-panel" id="temaPanel" role="group" aria-label="Renk ve tema">
-    <b>Görünüm</b>
-    <button class="kip-sec" data-kip="otomatik" role="radio" aria-checked="false">Cihaza uy</button>
-    <button class="kip-sec" data-kip="acik"     role="radio" aria-checked="true">Açık</button>
-    <button class="kip-sec" data-kip="koyu"     role="radio" aria-checked="false">Koyu</button>
-    <b>Renk</b>
-    <div id="renkler" role="radiogroup" aria-label="Vurgu rengi"
-         style="display:flex;gap:10px;flex-wrap:wrap"></div>
+<main class="alt" id="alt">
+  <section id="gunBolum" hidden>
+    <div class="basl"><h2>7 gün</h2><small>°C</small></div>
+    <div id="gunler"></div>
   </section>
-  <div id="icerik"><div class="yukleniyor">Hava durumu getiriliyor…</div></div>
-
-  <!-- ============ REKLAM ALANI ============
-       Reklam kodunuzu (Google AdSense "ins" birimi ya da baska bir banner)
-       ASAGIDAKI div'in ICINE yapistirin. Bos oldugunda hic yer kaplamaz.
-       AdSense icin ayrica <head> bolumundeki yukleyici scripti de ekleyin
-       (bkz. REKLAM.md). -->
-  <div class="reklam" id="reklam">
-    <!-- OTOMATIK REKLAM kullaniyorsaniz burasi BOS kalsin; Google reklamlari
-         sayfaya kendisi yerlestirir. ELLE belirli bir yere reklam koymak
-         isterseniz, AdSense'te bir "reklam birimi" olusturun ve data-ad-slot
-         numarasini asagiya yazip yorumu acin:
-    <span class="etiket">Reklam</span>
-    <ins class="adsbygoogle" style="display:block"
-         data-ad-client="ca-pub-4471538043632173"
-         data-ad-slot="BURAYA-BIRIM-NUMARASI"
-         data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    -->
+  <section class="bolum" id="ayrintiBolum" hidden>
+    <div class="basl"><h2>Ayrıntılar</h2><small id="ayrintiSaat"></small></div>
+    <dl id="ayrinti"></dl>
+  </section>
+  <div class="yan" id="yan" hidden>
+    <section class="bolum" id="kalite" hidden></section>
+    <section class="bolum">
+      <div class="basl"><h2>Harita</h2><small>sıcaklıklar ve yağış radarı</small></div>
+      <div id="haritaKutu"></div>
+      <div class="har-d">
+        <button type="button" class="dugme" id="haritaBtn" aria-expanded="false" aria-controls="haritaKutu">Haritayı aç</button>
+        <button type="button" class="dugme" id="radarBtn" aria-pressed="false" hidden>Yağış radarı</button>
+        <button type="button" class="dugme" id="oynatBtn" hidden>Yeniden oynat</button>
+        <span id="radarZaman" aria-live="off"></span>
+      </div>
+      <p class="kucuk" id="haritaKaynak" hidden></p>
+    </section>
   </div>
+  <!-- REKLAM ALANI: otomatik reklam kullanılıyorsa boş kalır (bkz. REKLAM.md). -->
+  <div class="reklam" id="reklam"></div>
+  <footer>
+    <div data-kurulum-yeri></div>
+    <nav aria-label="Diğer ücretsiz uygulamalar">Diğer uygulamalarım:&ensp;<a href="../hesap/">Hesap Araçları</a><a href="../kur-pusulasi/">Kur Pusulası</a><a href="../goz-molasi/">Göz Molası</a><a href="../planlayici/">Haftalık Planlayıcı</a><a href="../muhasebe/">Muhasebe</a></nav>
+    <p>Veri: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a></p>
+    <p>81 il, 957 ilçe. Saatler Türkiye saatidir. Bunlar tahmindir, değişebilir. <a href="gizlilik.html">Gizlilik politikası</a></p>
+  </footer>
+</main>
 
-  <!-- Ayni adreste dort uygulama var; birbirlerini tanitsinlar (bedava capraz trafik) -->
-  <div class="diger-uyg">
-    <h2>Diğer ücretsiz uygulamalarım</h2>
-    <a href="../hesap/"><b>Hesap Araçları</b><span>Net maaş, kredi, kira, KDV — 53 araç</span></a>
-    <a href="../kur-pusulasi/"><b>Kur Pusulası</b><span>Döviz, altın ve tahmin</span></a>
-    <a href="../goz-molasi/"><b>Göz Molası</b><span>Ekran başında göz yorgunluğuna</span></a>
-    <a href="../planlayici/"><b>Haftalık Planlayıcı</b><span>Ders ve iş programı</span></a>
-    <a href="../muhasebe/"><b>Muhasebe</b><span>Gelir, gider, kasa ve cari</span></a>
+<dialog id="temaPanel" aria-labelledby="temaAd">
+  <div class="pb"><h2 id="temaAd">Görünüm</h2><button type="button" class="ik" data-kapat aria-label="Kapat"><svg class="cz" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="kipler" role="radiogroup" aria-label="Açık ya da koyu">
+    <button type="button" role="radio" class="kip-sec" data-kip="acik">Açık</button><button type="button" role="radio" class="kip-sec" data-kip="koyu">Koyu</button><button type="button" role="radio" class="kip-sec" data-kip="otomatik">Cihaza uy</button>
   </div>
+  <h2>Renk</h2>
+  <div id="renkler" role="radiogroup" aria-label="Renk"></div>
+</dialog>
 
-  <div data-kurulum-yeri></div>
-  <p class="bilgi">
-    Veri: <b>Open-Meteo</b> · Radar: <b>RainViewer</b><br>
-    81 il · 957 ilçe · Türkiye Hava Durumu<br>
-    <a href="gizlilik.html" style="color:var(--yazi3)">Gizlilik Politikası</a>
-  </p>
-</div>
-
-<!-- ESKI "ana ekrana ekle" seridi KALDIRILDI (03.09.2026).
-     Yerini ortak modul aldi: HESAP MAKINESI\ortak\kurulum.js
-     Ikisi birden acikken ust uste biniyorlardi -- asagida anlatildi. -->
-
-<div class="ara-ekran" id="araEkran">
+<dialog id="araEkran" aria-label="Yer seç">
   <div class="ara-ust">
-    <!-- combobox + listbox kalibi: odak kutuda kalir, ok tuslariyla secilen
-         satir aria-activedescendant ile ekran okuyucuya bildirilir. -->
-    <input id="araKutu" placeholder="İl veya ilçe yazın… (ör. Çeşme)" autocomplete="off"
-           role="combobox" aria-expanded="false" aria-controls="sonuclar"
-           aria-autocomplete="list" aria-label="İl veya ilçe ara">
-    <button class="dugme" id="kapatBtn">Kapat</button>
+    <input id="araKutu" type="text" placeholder="İl ya da ilçe yaz" autocomplete="off" autocapitalize="words" enterkeyhint="search"
+           role="combobox" aria-expanded="false" aria-controls="sonuclar" aria-autocomplete="list" aria-label="İl ya da ilçe ara">
+    <button type="button" class="ik" id="kapatBtn" data-kapat aria-label="Kapat"><svg class="cz" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
-  <div class="sonuclar" id="sonuclar" role="listbox" aria-label="Arama sonuçları"></div>
-</div>
+  <button type="button" id="konumBtn"><svg class="cz" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2.500v5M12 16.500v5M2.500 12h5M16.500 12h5"/></svg><span>Bulunduğum yer</span></button>
+  <p id="konumNot" role="status" hidden></p>
+  <div id="sonuclar" role="listbox" aria-label="Arama sonuçları"></div>
+</dialog>
 
-<!-- Sicaklik/yer degisince ekran okuyucunun duyacagi tek nokta. -->
-<div id="duyuru" class="gizli-okur" role="status" aria-live="polite" aria-atomic="true"></div>
-
+<div id="duyuru" class="okur" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="yerler.js"></script>
 <script>
-/* ==================================================================
-   YAGIS BILDIRIMI
-   ==================================================================
-   Masaustunde vardi (kaynak/bildirim.py + iki zamanlanmis gorev),
-   mobilde HIC YOKTU. Hesap zaten buradaydi: `minutely_15` verisi
-   cekiliyor ve ekranda "~21:45 civarinda basliyor" yaziyordu. Eksik
-   olan tek sey bunu bildirime cevirmekti.
+"use strict";
+const $ = id => document.getElementById(id);
 
-   SINIRI ACIKCA SOYLENIYOR -- olculdu (22.09.2026, Chrome):
-       TimestampTrigger : tanimli DEGIL
-       showTrigger      : desteklenmiyor
-       periodicSync     : izin "denied"
-   Yani tarayicida, uygulama KAPALIYKEN zamanlanmis bildirim
-   kurulamiyor. Tek yolu sunucudan itme (push) ve o da konumun bir
-   sunucuya gitmesini gerektirir; gondermiyoruz.
-
-   Sonuc: bildirim uygulama ACIKKEN ya da her acilista cikar.
-   "Arka planda da uyarir" demek TUTULAMAYAN BIR VAAT olurdu (K-22);
-   Goz Molasi'nda ayni sinir ayni sekilde yazili. */
-const YAGIS_ANAHTAR = "yagis-bildirim-son";
-
-function yagisDepoOku(){ try { return localStorage.getItem(YAGIS_ANAHTAR); } catch(e){ return null; } }
-function yagisDepoYaz(d){ try { localStorage.setItem(YAGIS_ANAHTAR, d); } catch(e){} }
-
-/* AYNI YAGIS ICIN BIR KEZ. Sayfa her tazelendiginde bildirim atmak,
-   bildirimi degersizlestirir ve kullanici hepsini kapatir. */
-async function yagisBildir(damga, yer){
-  if (!damga) return;
-  if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
-  if (yagisDepoOku() === damga) return;
-  const saat = damga.slice(11,16);
-  const govde = (yer ? yer + ": " : "") + "~" + saat + " civarı yağış başlıyor.";
-  try {
-    const reg = await navigator.serviceWorker.getRegistration();
-    if (reg && reg.showNotification) {
-      /* Servis iscisi uzerinden gostermek sart: Android'de `new
-         Notification()` calismaz, sessizce atar. */
-      await reg.showNotification("Yağmur uyarısı", {
-        body: govde, icon: "simge-192.png", badge: "simge-192.png",
-        tag: "yagis", renotify: false });
-    } else {
-      new Notification("Yağmur uyarısı", { body: govde, icon: "simge-192.png", tag: "yagis" });
-    }
-    yagisDepoYaz(damga);
-  } catch(e){ /* bildirim atamadiysa sessiz kal -- uygulama calismaya devam eder */ }
-}
-
-/* Dugme her tazelemede yeniden ciziliyor; olayi BELGEYE bagliyoruz ki
-   hangi an cizildigi onemli olmasin. */
-/* SEKME DEGISIMI. Dugmeler her cizimde yeniden olusuyor, o yuzden olay
-   BELGEYE bagli. Yalniz grafik kabi yeniden ciziliyor -- butun sayfayi
-   tazelemek kaydirma konumunu kaybettirirdi. */
-document.addEventListener("click", (o) => {
-  const d = o.target.closest && o.target.closest(".grafik-sekme");
-  if (!d || !sonSaatler) return;
-  grafikKip = d.dataset.kip;
-  document.querySelectorAll(".grafik-sekme").forEach(b =>
-    b.setAttribute("aria-selected", String(b.dataset.kip === grafikKip)));
-  const kap = document.getElementById("grafikKap");
-  if (kap) kap.innerHTML = grafikCiz(sonSaatler, grafikKip);
-});
-
-document.addEventListener("click", async (o) => {
-  const d = o.target.closest && o.target.closest("#yagisBildirDugme");
-  if (!d) return;
-  if (typeof Notification === "undefined") { d.textContent = "Bu tarayıcı desteklemiyor"; return; }
-  const s = await Notification.requestPermission();
-  const kutu = d.closest(".yagmur-uyari");
-  d.remove();
-  if (!kutu) return;
-  const not = document.createElement("div");
-  not.className = "yagis-siniri";
-  not.textContent = (s === "granted")
-    ? "Yağış uyarısı açık. Uygulama açıkken ya da her açılışta bildirim gelir; telefon kilitliyken gelmez — bunun için konumunuzun bir sunucuya gitmesi gerekirdi, göndermiyoruz."
-    : "Bildirime izin verilmedi. Yağış uyarısı yalnızca ekranda görünecek.";
-  kutu.appendChild(not);
-});
-/* ==================================================================
-   Türkiye Hava Durumu — mobil sürüm
-   Masaüstü sürümüyle AYNI veri kaynakları ve AYNI il/ilçe koordinatları.
-   ================================================================== */
-
-/* ---- GUVENLI HAFIZA ----
-   localStorage bazi tarayicilarda HATA FIRLATIR: Safari gizli sekme, katı
-   gizlilik ayarlari, cerez engelleyiciler, bazi gomulu tarayicilar.
-   Dogrudan cagirirsak uygulama coker; bu yuzden hep bu sarmalayicidan
-   geciyoruz. Hafiza yoksa uygulama yine calisir, sadece "son bakilan yer"
-   hatirlanmaz. */
+/* Hafıza hata fırlatabilir (gizli sekme, katı gizlilik); uygulama yine çalışır. */
 const Hafiza = {
-  yaz(anahtar, deger) {
-    try { localStorage.setItem(anahtar, deger); return true; }
-    catch (e) { return false; }
-  },
-  oku(anahtar) {
-    try { return localStorage.getItem(anahtar); }
-    catch (e) { return null; }
-  }
+  yaz(a, d){ try { localStorage.setItem(a, d); return true; } catch(e){ return false; } },
+  oku(a){ try { return localStorage.getItem(a); } catch(e){ return null; } }
 };
 
-/* ---- WMO kodu -> Türkçe açıklama + ikon kategorisi ---- */
+/* ==== HAVA KODU, YÖN, SAYI ==== */
 const WMO = {
   0:["Açık","gunes"], 1:["Az bulutlu","gunes_bulut"], 2:["Parçalı bulutlu","gunes_bulut"],
   3:["Çok bulutlu","bulut"], 45:["Sisli","sis"], 48:["Kırağılı sis","sis"],
@@ -668,179 +369,68 @@ const WMO = {
   99:["Şiddetli dolu fırtınası","firtina"]
 };
 const kodCoz = k => WMO[k] || ["Bilinmiyor","bulut"];
-const YONLER = ["K","KD","D","GD","G","GB","B","KB"];
-const ruzgarYonu = d => (d==null) ? "-" : YONLER[Math.floor((d+22.5)/45)%8];
+const YONLER = ["kuzeyden","kuzeydoğudan","doğudan","güneydoğudan","güneyden","güneybatıdan","batıdan","kuzeybatıdan"];
+const ruzgarYonu = d => d == null ? "" : YONLER[Math.floor((d+22.5)/45)%8];
+const sayi = x => x !== null && x !== undefined && x !== "" && Number.isFinite(Number(x));
+/* Eksik veri sıfır gibi görünmez: çözülemeyen sayı tire olur. */
+const YOK = "–";
+const sy = (x, once, sonra) => sayi(x) ? (once||"") + Math.round(Number(x)) + (sonra||"") : YOK;
+/* Küçük ama sıfır olmayan yağış "0,0" yazmaz. */
+const mm = x => !sayi(x) ? YOK : x > 0 && x < 0.05 ? "<0,1" : Number(x).toLocaleString("tr-TR", { minimumFractionDigits:1, maximumFractionDigits:1 });
 
-/* ---- hava ikonu: SVG (resim dosyası yok, her boyutta net) ---- */
-function ikon(kat, b=54, gece=false) {
-  const G="var(--gunes)", B="var(--bulut)", Y="var(--yagis)", A="#ffffff";
-  const gunes = (cx,cy,r) => {
-    let p = "";
-    for (let i=0;i<8;i++){
-      const a=i*Math.PI/4;
-      p += `<line x1="${cx+Math.cos(a)*r*1.35}" y1="${cy+Math.sin(a)*r*1.35}"
-             x2="${cx+Math.cos(a)*r*1.85}" y2="${cy+Math.sin(a)*r*1.85}"
-             stroke="${G}" stroke-width="${r*0.28}" stroke-linecap="round"/>`;
-    }
-    return p + `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${G}"/>`;
-  };
-  const bulut = (cx,cy,r,renk=B) =>
-    `<g fill="${renk}">
-      <circle cx="${cx-r*0.5}" cy="${cy+r*0.12}" r="${r*0.5}"/>
-      <circle cx="${cx}" cy="${cy-r*0.28}" r="${r*0.62}"/>
-      <circle cx="${cx+r*0.5}" cy="${cy+r*0.12}" r="${r*0.52}"/>
-      <rect x="${cx-r*0.95}" y="${cy+r*0.05}" width="${r*1.9}" height="${r*0.6}" rx="${r*0.2}"/>
-    </g>`;
-  /* GECE AY CIZILIR (28.12.2026): saat 21:00'de "Az bulutlu" gunesle cikiyordu. */
-  const ay = (cx,cy,r) => `<path d="M ${cx+r*.25} ${cy-r} A ${r} ${r} 0 1 0 ${cx+r} ${cy+r*.25} A ${r*.82} ${r*.82} 0 0 1 ${cx+r*.25} ${cy-r} Z" fill="var(--ay)"/>`;
-  const damla = (cx,cy,r) => [-0.5,0,0.5].map(dx =>
-    `<line x1="${cx+dx*r+r*0.12}" y1="${cy}" x2="${cx+dx*r-r*0.12}" y2="${cy+r*0.55}"
-      stroke="${Y}" stroke-width="${r*0.16}" stroke-linecap="round"/>`).join("");
-  const kar = (cx,cy,r) => [-0.5,0,0.5].map(dx =>
-    `<circle cx="${cx+dx*r}" cy="${cy+r*0.28}" r="${r*0.12}" fill="${A}"/>`).join("");
-  const simsek = (cx,cy,r) =>
-    `<polygon points="${cx+r*0.1},${cy} ${cx-r*0.35},${cy+r*0.5} ${cx-r*0.02},${cy+r*0.5}
-      ${cx-r*0.2},${cy+r*0.95} ${cx+r*0.4},${cy+r*0.35} ${cx+r*0.05},${cy+r*0.35}" fill="${G}"/>`;
-
-  const c = b/2, r = b*0.24;
-  let ic = "";
-  if (kat==="gunes") ic = gece ? ay(c,c,r*1.35) : gunes(c,c,r*1.1);
-  else if (kat==="gunes_bulut") ic = (gece ? ay(c-r*0.5,c-r*0.5,r*0.85) : gunes(c-r*0.45,c-r*0.45,r*0.62)) + bulut(c+r*0.2,c+r*0.3,r*0.92);
-  else if (kat==="bulut") ic = bulut(c,c,r*1.05);
-  else if (kat==="sis") ic = bulut(c,c-r*0.25,r) +
-      [0,1,2].map(i=>`<line x1="${c-r*0.8}" y1="${c+r*(0.55+i*0.3)}" x2="${c+r*0.8}"
-        y2="${c+r*(0.55+i*0.3)}" stroke="${B}" stroke-width="${r*0.16}" stroke-linecap="round"/>`).join("");
-  else if (kat==="yagmur") ic = bulut(c,c-r*0.25,r) + damla(c,c+r*0.55,r);
-  else if (kat==="kar") ic = bulut(c,c-r*0.25,r) + kar(c,c+r*0.55,r);
-  else if (kat==="firtina") ic = bulut(c,c-r*0.25,r) + simsek(c,c+r*0.4,r);
-  else ic = bulut(c,c,r);
-  return `<svg width="${b}" height="${b}" viewBox="0 0 ${b} ${b}">${ic}</svg>`;
-}
-
-/* ---- yer listesi (yerler.js'ten) ---- */
-const ETIKET = (ilce, il) => `${ilce} (${il})`;
-const kucult = s => s.replace(/I/g,"ı").replace(/İ/g,"i").toLowerCase();
-const TUM_YERLER = [
-  ...ILLER.map(([ad,e,b]) => ({etiket:ad, alt:"il", e, b, k:kucult(ad)})),
-  // 5. alan varsa ilçenin ESKİ resmi adıdır (örnek: Eyüpsultan <- Eyüp).
-  // Arama anahtarına ekleniyor ki ad değişince kullanıcı eski adla da bulabilsin.
-  ...ILCELER.map(([a,i,e,b,eski]) => ({etiket:ETIKET(a,i), alt:i+" ilçesi", e, b,
-      k: kucult(a) + (eski ? " " + kucult(eski) : "")}))
-];
-
-/* ---- havaya göre arka plan (temanın üstüne "tint") ---- */
-/* Once kullanicinin secimi, sonra cihaz. Yalniz cihaza bakinca koyu telefonda acik renk secili iken zemin koyu, basliklar koyu kaliyordu (27.12.2026). */
-const ACIK_TEMA = () => { const t = document.documentElement.getAttribute("data-tema"); return t ? t === "acik" : window.matchMedia("(prefers-color-scheme: light)").matches; };
-const ZEMIN = {
-  koyu: { gunes:["#123a5c","#0f1620"], gunes_gece:["#0d1b33","#0a0f18"],
-          gunes_bulut:["#1a3550","#0f1620"], bulut:["#1e2a36","#0f1620"],
-          yagmur:["#132430","#0b131b"], kar:["#1b2b3a","#0f1620"],
-          firtina:["#231d38","#0f1620"], sis:["#242c33","#0f1620"] },
-  acik: { gunes:["#bfe3ff","#eef1f5"], gunes_gece:["#c6d0de","#eef1f5"],
-          gunes_bulut:["#cfe6fb","#eef1f5"], bulut:["#d5dee8","#eef1f5"],
-          yagmur:["#c9d6e2","#eef1f5"], kar:["#dcebf7","#eef1f5"],
-          firtina:["#d3cde4","#eef1f5"], sis:["#d9dee3","#eef1f5"] }
-};
-function geceMi(simdi, dogus, batis){
-  const dk = t => { const [s,m] = t.slice(11,16).split(":").map(Number); return s*60+m; };
-  const s = dk(simdi);
-  return s < dk(dogus) || s > dk(batis);
-}
-/* herhangi bir saatin gecesi: o GUNUN dogus-batisiyla */
-function geceAn(t, v){
-  let i = v.daily.time.indexOf(t.slice(0,10)); if (i < 0) i = 0;
-  return geceMi(t, v.daily.sunrise[i], v.daily.sunset[i]);
-}
-/* Turkce ondalik: 0,4 mm. Kucuk ama sifir olmayan yagis "0,0" yazmaz. */
-const mm = x => x > 0 && x < 0.05 ? "<0,1" : (x||0).toLocaleString("tr-TR", { minimumFractionDigits:1, maximumFractionDigits:1 });
-function arkaPlanUygula(kat, gece){
-  arkaPlanUygula.son = [kat, gece];
-  const pal = ZEMIN[ACIK_TEMA() ? "acik" : "koyu"];
-  const anahtar = (gece && (kat==="gunes" || kat==="gunes_bulut")) ? "gunes_gece"
-                : (pal[kat] ? kat : "bulut");
-  const [ust, alt] = pal[anahtar];
-  document.body.style.background = `linear-gradient(170deg, ${ust} 0%, ${alt} 55%, ${alt} 100%)`;
-  document.querySelector('meta[name="theme-color"]').setAttribute("content", ust);
-}
-function selamla(t){
-  const s = parseInt(t.slice(11,13),10);
-  if (s>=5 && s<11) return "Günaydın";
-  if (s>=11 && s<17) return "İyi günler";
-  if (s>=17 && s<22) return "İyi akşamlar";
-  return "İyi geceler";
-}
-
-/* ---- tarih / ay evresi ---- */
+/* ==== ZAMAN ====
+   Verideki saatler yerin kendi saatidir (yerel, dilimsiz yazılır). Hesap
+   tarayıcının dilimine düşmesin diye hepsi dilimsiz milisaniyeye çevrilir. */
+const ms = t => Date.parse((t.length === 10 ? t + "T00:00" : t.slice(0,16)) + ":00Z");
+const isoYap = m => new Date(m).toISOString().slice(0,16);
+const nokta = t => t.slice(11,16).replace(":", ".");
+const gunFark = (a, b) => Math.round((ms(a.slice(0,10)) - ms(b.slice(0,10))) / 864e5);
 const AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
-const tarihYaz = iso => { const d=new Date(iso); return `${d.getDate()} ${AYLAR[d.getMonth()]} ${GUNLER[d.getDay()]}`; };
-const gunAdi = (iso,i) => i===0 ? "Bugün" : i===1 ? "Yarın" : GUNLER[new Date(iso).getDay()];
-const AY_EVRELERI = ["Yeni Ay","Büyüyen Hilal","İlk Dördün","Büyüyen Şişkin Ay",
-                     "Dolunay","Küçülen Şişkin Ay","Son Dördün","Küçülen Hilal"];
-function ayEvresi(iso){
-  const gun = (((new Date(iso) - new Date(2000,0,6)) / 86400000) % 29.53058867 + 29.53058867) % 29.53058867;
-  return AY_EVRELERI[Math.round((gun/29.53058867)*8) % 8];
+const haftaGunu = t => GUNLER[new Date(ms(t)).getUTCDay()];
+const tarihYaz = t => new Date(ms(t)).getUTCDate() + " " + AYLAR[new Date(ms(t)).getUTCMonth()];
+const gunAdi = (t, bugun) => { const f = gunFark(t, bugun); return f === 0 ? "Bugün" : f === 1 ? "Yarın" : f === -1 ? "Dün" : haftaGunu(t); };
+/* Yerin şu anki saati: verinin kendi saat farkıyla (yoksa Türkiye, +3). */
+const cihazSimdi = v => isoYap(Date.now() + (sayi(v.utc_offset_seconds) ? v.utc_offset_seconds : 10800) * 1000);
+/* "14.30 verisi", "dün 21.40 verisi", "27 Aralık 08.10 verisi" */
+function veriZamani(t, bugun){
+  const f = gunFark(bugun, t);
+  return (f === 0 ? "" : f === 1 ? "dün " : tarihYaz(t) + " ") + nokta(t) + " verisi";
 }
 
-/* ---- hava kalitesi bantları (Avrupa AQI) ---- */
-/* HAVA KALITESI BANTLARI -- her bandin IKI rengi var.
-
-     Olculdu (04.09.2026): koyu temadaki parlak renkler ACIK temada
-     beyaz uzerinde 1,64 - 3,97 arasi kaliyordu; "38" ve "Makul"
-     neredeyse gorunmuyordu (1,68).
-
-     Renk SIRASI ve ANLAMI degismedi -- yesilden mora giden olcek
-     aynen duruyor. Yalnizca acik zemin icin koyulastirilmis
-     karsiliklari eklendi; hepsi beyaz uzerinde >= 4,67.
-
-     Renk TEK BASINA anlam tasimiyor: yanindaki etiket ("Iyi",
-     "Makul", "Kotu") her zaman yazili. Renk koru kullanici da
-     ayirt eder. */
-  const AQI_BANT = [[20,"İyi","#4fc978","#33834e"],[40,"Makul","#a3d900","#5a7700"],
-                    [60,"Orta","#f4c500","#866c00"],[80,"Kötü","#ff8c42","#a65b2b"],
-                    [100,"Çok kötü","#ff4d4f","#cc3e3f"],[1e9,"Aşırı kötü","#a05cf0","#9053d8"]];
-  const ACIK_TEMA_MI = () => {
-      const t = document.documentElement.getAttribute('data-tema');
-      if (t === 'acik') return true;
-      if (t === 'koyu') return false;
-      return window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches;
-  };
-  /* RENGI JS SECMIYOR, CSS SECIYOR.
-
-     Ilk halinde JS `ACIK_TEMA_MI()` ile karar veriyordu. Olculdu: kart
-     bir kez ciziliyor ve tema degisince YENIDEN CIZILMIYOR -- kullanici
-     koyuya gecince acik temanin rengi ekranda kaliyordu. JS'in "su an
-     hangi tema" bilgisi, DEGISIME tepki vermez.
-
-     Artik oge yalnizca `data-aqi="iyi|makul|..."` tasiyor; rengi asagidaki
-     CSS kurallari veriyor ve tema degisince tarayici KENDILIGINDEN
-     guncelliyor. */
-  const AQI_ANAHTAR = ["iyi","makul","orta","kotu","cok-kotu","asiri-kotu"];
-  const aqiCoz = v => {
-      const i = AQI_BANT.findIndex(x => v <= x[0]);
-      const b = i < 0 ? ["-","Bilinmiyor"] : AQI_BANT[i];
-      return [b[0], b[1], i < 0 ? "bilinmiyor" : AQI_ANAHTAR[i]];
-  };
+/* ==== AY, HAVA KALİTESİ ==== */
+const AY_EVRELERI = ["Yeni Ay","Büyüyen Hilal","İlk Dördün","Büyüyen Şişkin Ay","Dolunay","Küçülen Şişkin Ay","Son Dördün","Küçülen Hilal"];
+const ayGunu = iso => (((new Date(iso) - new Date(2000,0,6)) / 86400000) % 29.53058867 + 29.53058867) % 29.53058867;
+const ayEvresi = iso => AY_EVRELERI[Math.round((ayGunu(iso)/29.53058867)*8) % 8];
+const AQI_BANT = [[20,"İyi","iyi"],[40,"Makul","makul"],[60,"Orta","orta"],[80,"Kötü","kotu"],[100,"Çok kötü","cok-kotu"],[1e9,"Aşırı kötü","asiri-kotu"]];
 const POLEN = { grass_pollen:"Çim", birch_pollen:"Huş ağacı", olive_pollen:"Zeytin",
                 alder_pollen:"Kızılağaç", mugwort_pollen:"Pelin otu", ragweed_pollen:"Kanarya otu" };
 
-/* ---- veri çekme ---- */
-/* EKSIK VERIYI SIFIR GIBI GOSTERME.
-   Math.round(null) === 0. Yani API bir alani null dondurdugunde ekranda
-   "0" yaziyordu -- ve bu degerlerin cogunda 0 GECERLI, hatta guven verici
-   bir sayi: "UV 0" korunmaya gerek yok demek, "AQI 0" hava mukemmel demek,
-   kis gunu "0°C" gayet inandirici. Kullanici veri gelmedigini anlamiyor,
-   yanlis bir sayi okuyor. (Gorus mesafesi satirinda yazar bu tuzagi zaten
-   gormus ve `!= null` yazmis; ayni koruma diger 12 alanda yoktu.)
-   Sayi cozulemezse "—" doner: yanlis cevap vermektense cevap vermemek. */
-function sy(x, once, sonra){
-  const s = Number(x);
-  if (x === null || x === undefined || x === "" || !Number.isFinite(s)) return "—";
-  return (once || "") + Math.round(s) + (sonra || "");
+/* ==== YERLER ==== */
+const kucult = s => s.replace(/I/g,"ı").replace(/İ/g,"i").toLowerCase();
+const TUM_YERLER = [
+  ...ILLER.map(([ad,e,b]) => ({etiket:ad, alt:"il", e, b, k:kucult(ad)})),
+  // 5. alan ilçenin eski resmi adıdır; eski adla da bulunsun.
+  ...ILCELER.map(([a,i,e,b,eski]) => ({etiket:`${a} (${i})`, alt:i+" ilçesi", e, b, k:kucult(a)+(eski ? " "+kucult(eski) : "")}))
+];
+/* Haritadan ya da konumdan gelen nokta, en yakın yerin adını alır. O yer 60 km'den
+   uzaksa adını aynen yazmak yanlış olur (Sofya'nın havası "Edirne" diye çıkardı). */
+function noktaYeri(e, b){
+  let y = null, enKisa = Infinity;
+  for (const x of TUM_YERLER){ const d = (x.e-e)**2 + (x.b-b)**2; if (d < enKisa){ enKisa = d; y = x; } }
+  const km = 111 * Math.hypot(y.e-e, (y.b-b) * Math.cos(e*Math.PI/180));
+  return { etiket: km <= 60 ? y.etiket : `Seçilen nokta (en yakın yer ${y.etiket.replace(/ \((.*)\)/, ", $1")})`, alt:y.alt, e, b };
 }
 
-async function havaAl(enlem, boylam){
-  const p = new URLSearchParams({
+/* ==== VERİ ÇEKME (adresler ve alanlar değişmez) ==== */
+/* Yanıt 15 saniyede gelmezse beklemek yerine eldeki veri gösterilir. */
+async function getir(adres){
+  const k = new AbortController(), z = setTimeout(() => k.abort(), 15000);
+  try { const c = await fetch(adres, { signal:k.signal }); if (!c.ok) throw new Error("Veri alınamadı"); return await c.json(); }
+  finally { clearTimeout(z); }
+}
+function havaAl(enlem, boylam){
+  return getir("https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
     latitude:enlem, longitude:boylam,
     current:"temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,"+
             "wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,surface_pressure,visibility,"+
@@ -850,842 +440,610 @@ async function havaAl(enlem, boylam){
     daily:"weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
     minutely_15:"precipitation",
     wind_speed_unit:"kmh", timezone:"Europe/Istanbul", forecast_days:7
-  });
-  const c = await fetch("https://api.open-meteo.com/v1/forecast?"+p);
-  if(!c.ok) throw new Error("Veri alınamadı");
-  return c.json();
+  }));
 }
-/* hava kalitesi AYRI servistir; hata verirse havayı bozmasın diye ayrı çekilir */
 async function havaKalitesiAl(enlem, boylam){
   try {
-    const p = new URLSearchParams({
+    const v = await getir("https://air-quality-api.open-meteo.com/v1/air-quality?" + new URLSearchParams({
       latitude:enlem, longitude:boylam, current:"european_aqi,pm2_5,pm10",
       hourly:Object.keys(POLEN).join(","), timezone:"Europe/Istanbul", forecast_days:1
-    });
-    const c = await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?"+p);
-    if(!c.ok) return null;
-    const v = await c.json();
-    let enAd=null, enDeger=0;
+    }));
+    let enAd = null, enDeger = 0, geldi = false;
     for (const [anahtar, turkce] of Object.entries(POLEN)){
-      const dizi = (v.hourly?.[anahtar]||[]).filter(x => x!=null);
-      if (dizi.length){ const tepe = Math.max(...dizi); if (tepe > enDeger){ enDeger=tepe; enAd=turkce; } }
+      const dizi = (v.hourly?.[anahtar]||[]).filter(x => x != null);
+      if (dizi.length){ geldi = true; const tepe = Math.max(...dizi); if (tepe > enDeger){ enDeger = tepe; enAd = turkce; } }
     }
     const seviye = enDeger<1 ? null : enDeger<30 ? "düşük" : enDeger<70 ? "orta" : "yüksek";
     return { aqi:v.current?.european_aqi, pm25:v.current?.pm2_5, pm10:v.current?.pm10,
-             polen: seviye ? `${enAd} (${seviye})` : "Düşük" };
-  } catch { return null; }
+             polen: seviye ? `${enAd} (${seviye})` : geldi ? "Düşük" : "veri yok" };
+  } catch(e){ return null; }
 }
-/* model karşılaştırma: yarının en yükseği 3 modelde */
 async function modelKarsilastir(enlem, boylam){
   try {
-    const p = new URLSearchParams({
+    const d = (await getir("https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
       latitude:enlem, longitude:boylam, daily:"temperature_2m_max",
       models:"ecmwf_ifs025,gfs_seamless,icon_seamless", timezone:"Europe/Istanbul", forecast_days:2
-    });
-    const c = await fetch("https://api.open-meteo.com/v1/forecast?"+p);
-    if(!c.ok) return null;
-    const d = (await c.json()).daily;
+    }))).daily;
     const ad = { ecmwf_ifs025:"ECMWF", gfs_seamless:"GFS", icon_seamless:"ICON" };
     return Object.entries(ad).map(([k,a]) => {
       const dizi = d[`temperature_2m_max_${k}`];
-      return (dizi && dizi[1]!=null) ? `${a} ${Math.round(dizi[1])}°` : null;
+      return (dizi && dizi[1] != null) ? `${a} ${Math.round(dizi[1])}°` : null;
     }).filter(Boolean);
-  } catch { return null; }
+  } catch(e){ return null; }
 }
 
-/* ---- sıcaklık grafiği (SVG, 24 saat + yağış çubukları) ---- */
-/* Uc seri, tek cizim islevi. Her birinin kendi alani, birimi ve
-   cizim bicimi var; olcek HER SERI ICIN AYRI hesaplaniyor (derece ile
-   yuzdeyi ayni eksene koymak sayiyi yalanlar). */
-const GRAFIK_KIPLERI = {
-  sicaklik: { ad:"Sıcaklık", alan:"sicaklik", birim:"°",  renk:"var(--vurgu)",  cubuk:false, yagisCubugu:true },
-  /* YAGISTA OLCEK SABIT 0-100. Otomatik olcek burada YALAN SOYLUYOR:
-     olasiliklarin hepsi kucukken en buyugu grafigin TEPESINE ciziliyor.
-     Olculdu (23.09.2026): butun saatler %0-%1 iken eksen 0-1 oldu ve
-     %1'lik bir cubuk ekranin tepesine kadar uzadi -- bakan kisi
-     "yagmur yagacak" sanir. Sayi dogru, GORUNTU yalan; bu, ekibin en
-     tehlikeli hata sinifinin (K-22) grafik hali.
-     Sicaklik ve ruzgarda otomatik olcek DOGRU, cunku onlarin dogal bir
-     tavani yok; olasiligin var: yuzde. */
-  yagis:    { ad:"Yağış",    alan:"olasilik", birim:"%",  renk:"var(--yagis)",  cubuk:true,  yagisCubugu:false, sabit:[0,100] },
-  ruzgar:   { ad:"Rüzgâr",   alan:"ruzgar",   birim:" km/s", renk:"var(--ruzgar)", cubuk:false, yagisCubugu:false }
+/* ==== SİMGELER: tek çizgi kalınlığı, renk bulunduğu zeminden gelir ==== */
+const bulutYolu = y => `<g transform="translate(0 ${-y})"><path class="b" d="M7 18.500h9.600a3.900 3.900 0 0 0 .5-7.770A5.800 5.800 0 0 0 6 11.900a3.350 3.350 0 0 0 1 6.600z"/></g>`;
+const isin = (x,y,r,u) => { let p = ""; for (let i=0;i<8;i++){ const a = i*Math.PI/4, c = Math.cos(a), s = Math.sin(a);
+  p += `M${(x+c*(r+1.8)).toFixed(1)} ${(y+s*(r+1.8)).toFixed(1)}L${(x+c*(r+1.8+u)).toFixed(1)} ${(y+s*(r+1.8+u)).toFixed(1)}`; } return p; };
+const SIMGE = {
+  gunes:`<circle class="g" cx="12" cy="12" r="4.600"/><path d="${isin(12,12,4.6,2)}"/>`,
+  ay:'<path class="ay" d="M20 14.300A8.200 8.200 0 1 1 9.700 4a6.500 6.500 0 0 0 10.300 10.300z"/>',
+  gunes_bulut:`<circle class="g" cx="15.500" cy="8" r="3.600"/><path d="M15.500 1.200v1.300M20.300 3.200l-.9.900M22.300 8H21M10.700 3.200l.9.900"/>${bulutYolu(-1.5)}`,
+  ay_bulut:`<path class="ay" d="M21.500 9.600A5.600 5.600 0 1 1 14.600 2.700a4.500 4.500 0 0 0 6.900 6.900z"/>${bulutYolu(-1.5)}`,
+  bulut:bulutYolu(1.5),
+  sis:bulutYolu(4)+'<path d="M5 18h14M8 21.500h9"/>',
+  yagmur:bulutYolu(4)+'<path class="y" d="M8.500 17.500l-1 3.500M12.500 17.500l-1 3.500M16.500 17.500l-1 3.500"/>',
+  kar:bulutYolu(4)+'<path class="y" d="M8 18v.01M12 20.500v.01M16 18v.01M8 22v.01M16 22v.01" style="stroke-width:2.6"/>',
+  firtina:bulutYolu(4)+'<path class="g" d="M13 13.500l-3.500 5h3l-1.500 4 4.500-5.500h-3l1.500-3.500z"/>'
 };
-let grafikKip = "sicaklik";
-let sonSaatler = null;
-
-function grafikCiz(saatler, kip){
-  const K = GRAFIK_KIPLERI[kip] || GRAFIK_KIPLERI.sicaklik;
-  const G=320, Y=110, sol=26, sag=8, ust=14, alt=18;
-  const gw=G-sol-sag, gh=Y-ust-alt;
-
-  /* SAYIYA GUVENME, OLC.
-     Olculdu (26.08.2026, capraz denetim): API eksik veri dondugunde bu
-     fonksiyon SVG'ye NaN koordinat yaziyordu. Cokme yok, hata mesaji yok —
-     grafik sessizce bos ciziliyordu.
-         tek saatlik veri   -> t.length-1 = 0  -> x = NaN
-         sicaklik alani yok -> Math.min/max    -> tmin = tmax = NaN
-         bos dizi           -> Infinity / -Infinity
-     `typeof NaN === "number"` oldugu icin tip kontrolu bunu YAKALAMAZ;
-     Number.isFinite sart.
-     KURAL: NaN koordinat uretilecekse grafigi HIC CIZME. Yanlis cizmektense
-     "veri yetersiz" demek dogrusu. */
-  const t = saatler.map(s => s[K.alan]).filter(Number.isFinite);
-  if (t.length < 2) {
-    return `<div class="hata" style="font-size:12px;padding:8px 0">` +
-           `${K.ad} için saatlik veri yetersiz, grafik çizilemedi.</div>`;
-  }
-  /* Filtreleme sonrasi dizi kisalmis olabilir; cizim ayni uzunlukta
-     kalsin diye saatleri de ayni olcute gore suzuyoruz. */
-  saatler = saatler.filter(s => Number.isFinite(s[K.alan]));
-
-  const tmin = K.sabit ? K.sabit[0] : Math.min(...t);
-  const tmax = K.sabit ? K.sabit[1]
-             : (Math.max(...t)===tmin ? tmin+1 : Math.max(...t));
-  const nokta = (i,v) => [sol+gw*i/(t.length-1), ust+gh*(1-(v-tmin)/(tmax-tmin))];
-  const cubuklar = saatler.map((s,i) => {
-    const p = Number.isFinite(s.olasilik) ? s.olasilik : 0; if(!p) return "";
-    const [x] = nokta(i,t[i]); const h = gh*p/100;
-    return `<rect x="${x-3}" y="${ust+gh-h}" width="6" height="${h}" fill="var(--yagis)" opacity="0.35"/>`;
-  }).join("");
-  /* YAGIS CUBUKLA cizilir: yuzde, surekli bir egri degil, saat saat
-     bagimsiz bir olasiliktir; cizgi olsaydi aradaki degerler
-     varmis gibi gorunurdu. */
-  const seriCizim = K.cubuk
-    ? t.map((v,i) => { const [x] = nokta(i,v); const h = gh*(v-tmin)/(tmax-tmin);
-        return `<rect x="${x-4}" y="${ust+gh-h}" width="8" height="${Math.max(0,h)}" fill="${K.renk}" opacity="0.8" rx="2"/>`; }).join("")
-    : `<polyline points="${t.map((v,i) => nokta(i,v).join(",")).join(" ")}" fill="none" stroke="${K.renk}" stroke-width="2" stroke-linejoin="round"/>`;
-  /* DEGER ETIKETLERI -- grafigin uzerinde.
-     Eskiden eksende yalniz en yuksek ve en dusuk yaziyordu; grafige
-     bakip "saat 3'te kac derece" denemiyordu. Telefonun ve Google'in
-     hava kartlarinda sayilar dogrudan egrinin ustunde duruyor, okuma
-     bir bakisla oluyor.
-
-     ARALIK SAAT ETIKETIYLE AYNI (her 6. nokta): sayi kendi saatinin
-     tam ustune dusuyor, goz ikisini eslestirmek zorunda kalmiyor.
-     Daha sik yazmak 320 piksellik grafikte ust uste biner.
-
-     TEPEDE KIRPILMA YOK: en sicak nokta ust kenara yapisik ciziliyor,
-     etiketi oldugu gibi koysak viewBox disina tasardi. `Math.max(9,...)`
-     onu iceride tutuyor. */
-  const degerEtiket = saatler.map((s,i) => {
-    if (i % 6) return "";
-    const [x, y] = nokta(i, t[i]);
-    return `<text x="${x}" y="${Math.max(9, y - 7)}" font-size="10" font-weight="700"`
-         + ` fill="var(--yazi)" text-anchor="middle">${Math.round(t[i])}${K.birim}</text>`;
-  }).join("");
-  const saatEtiket = saatler.map((s,i) => i%6 ? "" :
-    `<text x="${nokta(i,t[i])[0]}" y="${Y-4}" font-size="9" fill="var(--yazi3)" text-anchor="middle">${s.saat}</text>`).join("");
-  return `<svg viewBox="0 0 ${G} ${Y}" style="width:100%;height:${Y}px">
-    ${K.yagisCubugu ? cubuklar : ""}
-    ${seriCizim}
-    <!-- EKSEN DE TAM SAYI. Olculdu: alt eksende "11.8" yaziyordu --
-         hem NOKTALI ondalik (Turkcede virgul), hem de egri uzerindeki
-         etiketler tam sayi oldugu icin ayni grafikte iki ayri bicim
-         vardi. Yuvarlamak ikisini esitliyor. -->
-    <text x="2" y="${ust+4}" font-size="9" fill="var(--yazi3)">${Math.round(tmax)}${K.birim}</text>
-    <text x="2" y="${ust+gh}" font-size="9" fill="var(--yazi3)">${Math.round(tmin)}${K.birim}</text>
-    ${degerEtiket}
-    ${saatEtiket}</svg>`;
+function ikon(kat, gece){
+  if (gece && kat === "gunes") kat = "ay"; else if (gece && kat === "gunes_bulut") kat = "ay_bulut";
+  return `<svg class="hv" viewBox="0 0 24 24" aria-hidden="true">${SIMGE[kat] || SIMGE.bulut}</svg>`;
 }
+const okSvg = d => sayi(d) ? `<svg class="cz ok" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${Math.round(d)} 12 12)" d="M12 4v16M6.500 14.500L12 20l5.500-5.500"/></svg>` : `<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"></svg>`;
+const MONT = '<svg class="cz" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.500L4.500 6 2.500 15l3.500 1v4.500h12V16l3.500-1-2-9L15 3.500 12 7zM12 7v13.500M8.500 15h.5M15 15h.5"/></svg>';
 
-/* ---- ekrana yazma ---- */
-let sonYer = null, sonVeri = null;
+/* ==== DURUM ==== */
+let D = null;            /* {yer, v, hk, md, alindi} ekrandaki veri */
+let sonYer = null, sira = 0, mesgul = false, sorun = "";
+let secGun = null, secSaat = null, kip = "sicaklik";
+let B = null;            /* zamana göre hesaplanmış görünüm */
 
-function goster(yer, v, hk, modeller){
-  const g = v.current, [acik, kat] = kodCoz(g.weather_code);
-  /* Arka plan havayi izler. Yalniz yagmur ve karda aciliyor; gunesli
-     havada bos ekran kalabaliklastirmanin anlami yok. */
-  (function(){
-    const k = document.getElementById("havaKatman");
-    if (!k) return;
-    const goster = (kat === "yagmur" || kat === "kar" || kat === "firtina");
-    if (goster) k.setAttribute("data-hava", kat); else k.removeAttribute("data-hava");
-    k.classList.toggle("acik", goster);
-  })();
-  baslikYaz(yer);
-  /* Ekran okuyucu sicakligin degistigini gormez; ayri bir canli bolgeye
-     yaziyoruz ki yer/sayi degisince sesli duyulsun. */
-  const duyuru = document.getElementById("duyuru");
-  if (duyuru) duyuru.textContent =
-    `${yer.etiket}: ${sy(g.temperature_2m,"","°C")}, ${acik}`;
-  const gece = geceMi(g.time, v.daily.sunrise[0], v.daily.sunset[0]);
-  arkaPlanUygula(kat, gece);
+/* Saatlik satır. Yağış alanları eksikse null kalır: "bilinmiyor" ile "sıfır" ayrıdır. */
+function saatSatiri(v, i){
+  const h = v.hourly, al = a => h[a] && sayi(h[a][i]) ? h[a][i] : null;
+  return { i, t:h.time[i], sicaklik:al("temperature_2m"), nem:al("relative_humidity_2m"), yagis:al("precipitation"),
+           olasilik:al("precipitation_probability"), kod:al("weather_code"), ruzgar:al("wind_speed_10m"), yon:al("wind_direction_10m") };
+}
+function gunesi(v, t){
+  const d = v.daily; let i = d.time.indexOf(t.slice(0,10)); if (i < 0) i = 0;
+  const a = d.sunrise && d.sunrise[i], b = d.sunset && d.sunset[i];
+  return a && b ? [a.slice(11,16), b.slice(11,16)] : null;
+}
+const dakika = s => s.slice(0,2)*60 + +s.slice(3,5);
+function geceMi(v, t){ const g = gunesi(v, t), s = dakika(t.slice(11,16)); return g ? s < dakika(g[0]) || s > dakika(g[1]) : s < 360 || s > 1140; }
 
-  /* saatlik: şu andan itibaren 24 saat */
-  const simdiSaat = g.time.slice(0,13);
-  let bas = v.hourly.time.findIndex(t => t.slice(0,13) === simdiSaat);
-  if (bas < 0) bas = 0;
-  /* Sekmeye basildiginda veriyi YENIDEN CEKMEDEN cizebilmek icin son
-     saatlik dizi tutuluyor; sekme degistirmek ag istegi olmamali. */
+/* Veriyi ŞU ANA göre yerleştirir. Taze veride "şimdi" verinin kendi saatidir;
+   saklanan ya da ekranda beklemiş veride gerçek saat ilerler ve geçmiş saatler düşer. */
+function yerlestir(d){
+  const v = d.v, g = v.current;
+  let simdi = d.alindi ? isoYap(ms(g.time) + Math.max(0, Date.now() - d.alindi)) : cihazSimdi(v);
+  if (ms(simdi) < ms(g.time)) simdi = g.time;
+  const yas = Math.round((ms(simdi) - ms(g.time)) / 6e4), bugun = simdi.slice(0,10);
+  let bas = v.hourly.time.findIndex(t => t.slice(0,13) === simdi.slice(0,13));
+  let gi = v.daily.time.indexOf(bugun);
+  if (yas < 60){ if (bas < 0) bas = 0; if (gi < 0) gi = 0; }
+  if (bas < 0 || gi < 0) return null;                      /* veri bugünü kapsamıyor */
   const saatler = [];
-  for (let i=bas; i<Math.min(bas+24, v.hourly.time.length); i++)
-    saatler.push({ saat:v.hourly.time[i].slice(11,16), sicaklik:v.hourly.temperature_2m[i],
-      nem:v.hourly.relative_humidity_2m[i], yagis:v.hourly.precipitation[i]||0,
-      olasilik:v.hourly.precipitation_probability[i]||0, kod:v.hourly.weather_code[i],
-      /* Ruzgar ZATEN cekiliyordu (`wind_speed_10m`) ama bu diziye
-         konmadigi icin hicbir yerde kullanilamiyordu. */
-      ruzgar:(v.hourly.wind_speed_10m ? v.hourly.wind_speed_10m[i] : null), ilk:i===bas });
-
-  /* "SIMDI" ETIKETI IKI FARKLI SAYIYI AYNI ADLA GOSTERIYORDU.
-     Olculdu (30.08.2026, telefon): saat 19:45'te ust kart 30 derece,
-     seridin ilk karti "Şimdi" etiketiyle 31 derece yaziyordu.
-     Ikisi de DOGRU veri: ust kart `current.temperature_2m` yani ANLIK
-     olcum; serit ise `hourly` yani SAAT DILIMI tahmini (19:00).
-     Ama ayni ekranda "şimdi" diyen iki farkli sayi, kullanicinin
-     hangisine guvenecegini bilememesi demek -- cokme yok, celiski var.
-     Cozum: seridin ilk karti da kendi SAATINI yaziyor (19:00). Serit
-     bastan sona saatlik oluyor, "şimdi" iddiasi kalmiyor; hangi saatte
-     oldugumuz zaten kartin vurgulu zemininden (simdi-kart) belli. */
-  /* Seritte yalniz karar verdiren sey var: saat, hava, derece, yagis.
-     Nem kartta ve grafikte duruyor. */
-  const saatlikHTML = saatler.map((s,i) => `
-    <div class="saat-kart ${s.ilk?'simdi-kart':''}">
-      <div class="s">${s.saat}</div>
-      ${ikon(kodCoz(s.kod)[1],36,geceAn(v.hourly.time[bas+i], v))}
-      <div class="d">${sy(s.sicaklik,"","°")}</div>
-      <div class="v">${s.olasilik>=10 ? "%"+s.olasilik : ""}</div>
-      <div class="v">${s.yagis>0 ? mm(s.yagis)+" mm" : ""}</div>
-    </div>`).join("");
-
-  sonSaatler = saatler;
-  const gunlukHTML = v.daily.time.map((t,i) => {
-    const ols = v.daily.precipitation_probability_max[i] || 0;
-    /* Sira degisti: GUN ADI en uste. Dar bir sutunda once "hangi gun"
-       okunur, sonra ikon ve sayilar. */
-    return `<div class="gun">
-      <span class="ad">${gunAdi(t,i)}</span>
-      ${ikon(kodCoz(v.daily.weather_code[i])[1],28)}
-      <span class="ols">${ols?("%"+ols):""}</span>
-      <span class="dd">${sy(v.daily.temperature_2m_max[i],"","°")} <i>${sy(v.daily.temperature_2m_min[i],"","°")}</i></span>
-    </div>`; }).join("");
-
-  /* yağmur ne zaman başlıyor (15 dk çözünürlük, önümüzdeki 2 saat) */
-  let yagmurUyari = "";
-  let yagisAnI = null;                 /* tam damga: "2026-09-22T21:45" */
-  if (v.minutely_15){
-    const bas15 = v.minutely_15.time.findIndex(t => t >= g.time);
-    for (let i=Math.max(0,bas15); i<Math.min(bas15+8, v.minutely_15.time.length); i++){
-      if ((v.minutely_15.precipitation[i]||0) > 0.05){
-        yagisAnI = v.minutely_15.time[i];
-        const saat = yagisAnI.slice(11,16);
-        /* Bildirim dugmesi UYARININ ICINDE: ayri bir ayar ekrani
-           aramak yerine, uyari gorununce elinin altinda oluyor.
-           Izin zaten verilmisse dugme cizilmiyor. */
-        const dgm = (typeof Notification === "undefined" || Notification.permission === "granted")
-          ? "" : ` <button type="button" class="yagis-bildir-dugme" id="yagisBildirDugme">Haber ver</button>`;
-        yagmurUyari = `<div class="yagmur-uyari">Yağış ${saat} gibi başlıyor${dgm}</div>`;
-        if (!eskiVeri) yagisBildir(yagisAnI, (typeof yerAdi !== "undefined" ? yerAdi : null));
-        break;
-      }
-    }
-  }
-
-  /* YAGIS BILDIRIMI -- masaustunde vardi, mobilde HIC YOKTU.
-     Hesap zaten burada: `minutely_15` verisi cekiliyor ve ekranda
-     "~21:45 civarinda basliyor" yaziyordu. Eksik olan tek sey, bunu
-     bildirime cevirmekti.
-
-     SINIRI ACIKCA SOYLUYORUZ. Olculdu (22.09.2026, Chrome):
-         TimestampTrigger  -> tanimli DEGIL
-         showTrigger       -> desteklenmiyor
-         periodicSync      -> izin "denied"
-     Yani tarayicida, uygulama KAPALIYKEN zamanlanmis bildirim
-     kurulamiyor. Bunu yapabilmenin tek yolu sunucudan itme (push),
-     o da konumun bir sunucuya gitmesini gerektirir. Gondermiyoruz.
-
-     Sonuc: bildirim uygulama ACIKKEN ya da acildiginda cikar.
-     "Arka planda da uyarir" demek yalan olurdu -- Goz Molasi'nda ayni
-     sinir ayni sekilde yaziliyor (K-22: en tehlikelisi tutulamayan
-     vaattir). */
-  /* hava kalitesi kartı */
-  let aqiHTML = "";
-  if (hk && hk.aqi != null){
-    const [,ad,renk] = aqiCoz(hk.aqi);
-    aqiHTML = `<div class="kart">
-      <h2 style="margin:0 0 4px">Hava Kalitesi</h2>
-      <div class="aqi-satir">
-        <span class="aqi-sayi" data-aqi="${renk}">${sy(hk.aqi)}</span>
-        <div><b style="color:${renk};font-size:15px">${ad}</b>
-          <div class="aqi-alt">PM2.5 ${sy(hk.pm25)} · PM10 ${sy(hk.pm10)} · Polen: ${hk.polen}</div>
-        </div>
-      </div></div>`;
-  }
-
-  const km = g.visibility != null ? Math.round(g.visibility/1000)+" km" : "—";
-  document.getElementById("icerik").innerHTML = `
-    <div class="kart">
-      <div class="tarih"><span>${tarihYaz(g.time)} · ${g.time.slice(11,16)}</span><button type="button" class="yenile" id="yenileBtn">Yenile</button></div>
-      ${eskiVeri ? `<div class="eski-not">İnternet yok. ${g.time.slice(11,16)} verisini görüyorsun.</div>` : ""}
-      <div class="simdi">
-        ${ikon(kat,92,gece)}
-        <div>
-          <div class="derece">${sy(g.temperature_2m,"","°")}</div>
-          <div class="durum">${acik}</div>
-        </div>
-      </div>
-      <div class="gunes-satir">
-        <span>Hissedilen <b>${sy(g.apparent_temperature,"","°")}</b></span>
-        <span>En yüksek <b>${sy(v.daily.temperature_2m_max[0],"","°")}</b></span>
-        <span>En düşük <b>${sy(v.daily.temperature_2m_min[0],"","°")}</b></span>
-      </div>
-      ${yagmurUyari}
-    </div>
-
-    <h2>Saat saat <small>yağış ihtimali ve miktarı</small></h2>
-    <div class="saatlik${saatler.some(s => s.olasilik>=10 || s.yagis>0) ? "" : " kuru"}">${saatlikHTML}</div>
-
-    <h2>7 gün</h2>
-    <div class="gunler">${gunlukHTML}</div>
-
-    <div class="uclu">
-      <div class="mini"><b>Nem</b><span>%${g.relative_humidity_2m}</span></div>
-      <div class="mini"><b>Rüzgâr</b><span>${sy(g.wind_speed_10m)}<small> km/sa ${ruzgarYonu(g.wind_direction_10m)}</small></span></div>
-      <div class="mini"><b>Yağış</b><span>${mm(g.precipitation)}<small> mm</small></span></div>
-    </div>
-
-    ${aqiHTML}
-
-    <h2>Harita <small>şehir sıcaklıkları, yağış radarı</small></h2>
-    <div id="haritaKutu"></div>
-    <div class="harita-dugmeler">
-      <button class="dugme" id="haritaBtn" aria-expanded="false">Haritayı aç</button>
-      <button class="dugme" id="radarBtn" style="display:none">Yağış radarı</button>
-      <!-- Hangi ANIN goruntusu oldugu yazmazsa, oynayan radar
-           "su an yagiyor" sanilir. Saat, goruntuyu zamana bagliyor. -->
-      <span id="radarZaman" class="radar-zaman" aria-live="polite"></span>
-    </div>
-
-    <div class="kart" style="margin-top:14px">
-      <h2 style="margin:0">Ayrıntılar</h2>
-      <div class="detay">
-        <div><b>Gün doğumu</b><span>${v.daily.sunrise[0].slice(11,16)}</span></div>
-        <div><b>Gün batımı</b><span>${v.daily.sunset[0].slice(11,16)}</span></div>
-        <div><b>UV</b><span>${sy(g.uv_index)}</span></div>
-        <div><b>Basınç</b><span>${sy(g.surface_pressure,""," hPa")}</span></div>
-        <div><b>Görüş</b><span>${km}</span></div>
-        <div><b>Çiy noktası</b><span>${sy(g.dew_point_2m,"","°")}</span></div>
-        <div><b>Hamle</b><span>${sy(g.wind_gusts_10m,""," km/sa")}</span></div>
-        <div><b>Bulut</b><span>%${g.cloud_cover}</span></div>
-        <div><b>Ay evresi</b><span class="kucuk">${ayEvresi(g.time)}</span></div>
-      </div>
-      ${modeller && modeller.length ? `<div class="aqi-alt" style="margin-top:12px">
-        Yarın en yüksek: ${modeller.join(" · ")} <br>Üç model birbirine yakınsa tahmin daha güvenilirdir.</div>` : ""}
-    </div>
-
-    <h2>Saatlik grafik</h2>
-    <div class="kart" style="padding:12px">
-      <div class="grafik-sekmeler" role="tablist">
-        ${Object.keys(GRAFIK_KIPLERI).map(k =>
-          `<button type="button" class="grafik-sekme" role="tab" data-kip="${k}"
-            aria-selected="${k===grafikKip}">${GRAFIK_KIPLERI[k].ad}</button>`).join("")}
-      </div>
-      <div id="grafikKap">${grafikCiz(saatler, grafikKip)}</div>
-    </div>`;
-
-  document.getElementById("haritaBtn").onclick = () => { haritaIstendi = true; haritayiAc().then(() => {
-    haritaIstendi = document.getElementById("haritaKutu").classList.contains("acik"); }); };
-  document.getElementById("radarBtn").onclick = radarDegistir;
-  /* HARITA DOKUNUNCA ACILIR (K-136, 28.12.2026). Eskiden 900 ms sonra
-     kendiliginden yukleniyordu: zayif telefonda sayfa takiliyor, dosemeler
-     ve 24 sehrin havasi istenmeden iniyordu. Bir kez acan kisi yer
-     degistirince ya da yenileyince harita acik kalir. */
-  if (haritaIstendi) haritayiAc();
-  // veriyi tazele (sayfayi yeniden yuklemeden)
-  document.getElementById("yenileBtn").onclick = () => yukle(sonYer);
+  for (let i=bas; i<Math.min(bas+24, v.hourly.time.length); i++) saatler.push(saatSatiri(v, i));
+  return { simdi, yas, bugun, bas, gi, saatler, tahmin: yas >= 60 };
 }
 
-/* ---- harita: İSTEĞE BAĞLI yüklenir (açılışı yavaşlatmasın) ---- */
-let haritaIstendi = false, eskiVeri = false;
-let harita = null, radarKatman = null, radarAcik = false;
-/* RADAR OYNATMA. Once yalnizca SON kare gosteriliyordu: yagmurun nerede
-   oldugunu soyluyor ama NEREYE GITTIGINI soylemiyordu -- radarin asil
-   isi o. Kareler zaten cektigimiz ayni yanitta geliyordu
-   (`radar.past`), kullanilmiyordu. */
-let radarKareler = [], radarIndeks = 0, radarZamanlayici = null;
-let sicaklikKatman = null, sicZaman = null;   // haritada sehir sicakliklari
-function betikYukle(src){ return new Promise((c,h) => {
-  const s = document.createElement("script"); s.src = src; s.onload = c; s.onerror = h;
-  document.head.appendChild(s); }); }
+/* ==== CÜMLE: yalnız eldeki sayılardan, kurala bağlı ====
+   Saatlik yağış, o saatten ÖNCEKİ bir saatin toplamıdır; bu yüzden 17.00 satırı
+   "16.00-17.00 arası" diye okunur. Islak saat: ihtimal en az %50, ya da en az
+   %30 ve ölçülebilir yağış; ihtimal gelmediyse en az 0,1 mm. */
+const islak = s => s.olasilik == null ? (s.yagis||0) >= 0.1 : s.olasilik >= 50 || (s.olasilik >= 30 && (s.yagis||0) >= 0.1);
+const YAGIS_ADI = { yagmur:"yağmur", kar:"kar", firtina:"gök gürültülü yağmur" };
+const buyut = s => s.charAt(0).toLocaleUpperCase("tr") + s.slice(1);
+function saatDe(t, bugun){ const f = gunFark(t, bugun); return (f === 1 ? "yarın " : f > 1 ? haftaGunu(t) + " " : "") + nokta(t); }
 
-async function haritayiAc(){
-  const btn = document.getElementById("haritaBtn");
-  /* DUGME ETIKETI DURUMU YANSITMIYORDU.
-     Olculdu (30.08.2026): harita bir kez yuklendikten sonra etiket
-     kalici olarak "Haritayi gizle" kaliyordu -- harita GIZLIYKEN de.
-     Yani dugme, basinca ne olacagini degil, bir kereye mahsus yazilmis
-     bir cumleyi gosteriyordu. Kullanici hangi durumda oldugunu
-     dugmeden okuyamiyordu.
-     Sebep: asagidaki erken donus etiketi hic guncellemiyordu; etiket
-     yalnizca ILK yuklemede (satir ~712) yaziliyordu. */
-  if (harita){
-    const kutu = document.getElementById("haritaKutu");
-    const acik = kutu.classList.toggle("acik");
-    btn.textContent = acik ? "Haritayı kapat" : "Haritayı aç";
-    btn.setAttribute("aria-expanded", acik ? "true" : "false");
+function yagisCumlesi(satir, bugun, secenek){
+  const { yagiyor, ad15, bas15, aralik } = secenek, n = satir.length;
+  const adi = s => YAGIS_ADI[kodCoz(s.kod)[1]] || "yağış";
+  const bitis = k => { for (let i=k+1; i<n; i++) if (!islak(satir[i]) && (i+1 >= n || !islak(satir[i+1]))) return i-1; return -1; };
+  if (yagiyor){
+    const k = islak(satir[1] || satir[0]) ? bitis(1) : 0, ad = buyut(YAGIS_ADI[yagiyor] || "yağış"), fiil = yagiyor === "x" ? "var" : "yağıyor";
+    if (satir.slice(1).every(s => s.olasilik == null && s.yagis == null)) return `${ad} ${fiil}.`;
+    return k === 0 ? `${ad} ${fiil}, bir saat içinde dinebilir.` : k < 0 ? `${ad} ${fiil}, ${n > 22 ? "24 saat" : "uzun"} sürebilir.` : `${ad} ${fiil}, ${saatDe(satir[k].t, bugun)} gibi dinebilir.`;
+  }
+  const ilk = satir.findIndex((s,i) => i > 0 && islak(s));
+  if (bas15){
+    const k = ilk > 0 && ilk <= 3 ? bitis(ilk) : -1;
+    return `${buyut(ad15)} ${saatDe(bas15, bugun)} gibi başlayabilir` + (k > 0 && ms(satir[k].t) > ms(bas15) ? `, ${saatDe(satir[k].t, bugun)} gibi dinebilir.` : ".");
+  }
+  if (ilk > 0){
+    const s = satir[ilk], k = bitis(ilk), tepe = Math.max(...satir.slice(ilk, (k < 0 ? n : k+1)).map(x => x.olasilik||0));
+    const pencere = buyut(saatDe(satir[ilk-1].t, bugun)) + "-" + nokta(s.t) + " arası", iyi = tepe >= 80;
+    if (k === ilk) return `${pencere} kısa süre ${adi(s)} ${iyi ? "bekleniyor" : "olabilir"}.`;
+    return `${buyut(adi(s))} ${saatDe(satir[ilk-1].t, bugun)} gibi başlayabilir, ` + (k < 0 ? "uzun sürebilir." : `${saatDe(satir[k].t, bugun)} gibi dinebilir.`);
+  }
+  const gelen = satir.filter((s,i) => i > 0 && (s.olasilik != null || s.yagis != null));
+  if (gelen.length < (n-1)/2) return "Yağış tahmini gelmedi.";
+  const enCok = gelen.reduce((a,s) => (s.olasilik||0) > (a.olasilik||0) ? s : a, gelen[0]), p = enCok.olasilik || 0;
+  if (p >= 30) return `Yağış ihtimali en çok %${p}, ${saatDe(enCok.t, bugun)} sularında.`;
+  if (p >= 10 || gelen.some(s => s.yagis > 0)) return `Yağış ihtimali düşük, en çok %${p}.`;
+  if (gelen.filter(s => s.olasilik != null).length < (n-1)/2) return `${aralik} yağış görünmüyor, ihtimal bilgisi gelmedi.`;
+  return `${aralik} yağış beklenmiyor.`;
+}
+/* Ne giymeli: verilen serinlik (hissedilen ve önündeki saatlerin en düşüğü) + yağış. */
+function giyim(serin, sicak, satir, hamle, uv){
+  if (!sayi(serin)) return "";
+  const p = [serin <= 0 ? "Kalın mont, atkı, eldiven" : serin <= 8 ? "Kalın mont" : serin <= 14 ? "Mont" : serin <= 18 ? "Ceket" : serin <= 23 ? "İnce ceket" : serin <= 28 ? "Tişört yeter" : "İnce, açık renk giysi"];
+  if (serin > 0 && serin <= 18 && sayi(sicak) && sicak - serin >= 10) p.push("altına ince bir şey");
+  const yas = satir.filter(islak), kar = yas.some(s => kodCoz(s.kod)[1] === "kar");
+  if (yas.length) p.push(kar ? "bot" : hamle >= 45 ? "kapüşonlu yağmurluk" : "şemsiye");
+  if (sayi(uv) && uv >= 6) p.push("güneş kremi");
+  return p.length > 1 ? p.slice(0,-1).join(", ") + " ve " + p[p.length-1] : p[0];
+}
+const enAz = a => a.length ? Math.min(...a) : null, enCogu = a => a.length ? Math.max(...a) : null;
+
+/* 15 dakikalık veri: önümüzdeki iki saatte ilk yağış */
+function ilkYagis15(v, simdi){
+  if (!v.minutely_15 || !v.minutely_15.time) return null;
+  const b = v.minutely_15.time.findIndex(t => t >= simdi); if (b < 0) return null;
+  for (let i=b; i<Math.min(b+8, v.minutely_15.time.length); i++) if ((v.minutely_15.precipitation[i]||0) > 0.05) return v.minutely_15.time[i];
+  return null;
+}
+
+/* ==== GÖKYÜZÜ ==== */
+/* Doğuş ve batışa 15 dakika kala gök henüz aydınlıktır. */
+function gokAdi(kat, gece, alaca){
+  if (kat === "firtina") return "firtinali";
+  if (gece && !alaca) return { gunes:"gece", gunes_bulut:"gece", bulut:"gece-bulutlu", yagmur:"gece-yagmurlu", kar:"gece-karli", sis:"gece-sisli" }[kat] || "gece-bulutlu";
+  if (alaca && (kat === "gunes" || kat === "gunes_bulut")) return "alaca";
+  return { gunes:"acik", gunes_bulut:"parcali", bulut:"bulutlu", yagmur:"yagmurlu", kar:"karli", sis:"sisli" }[kat] || "bulutlu";
+}
+const BULUT_SEKLI = "M22 62h72a20 20 0 0 0 3-39.800A30 30 0 0 0 40 14 25 25 0 0 0 22 62z";
+let sonGok = "", sonCizim = "";
+function gokCiz(v, t, kat, bulutluluk, canlandir){
+  const gn = gunesi(v, t), s = dakika(t.slice(11,16)), gece = geceMi(v, t);
+  const alaca = !!gn && (Math.abs(s-dakika(gn[0])) <= 35 || Math.abs(s-dakika(gn[1])) <= 35);
+  const ad = gokAdi(kat, gece && !(gn && (Math.abs(s-dakika(gn[0])) <= 15 || Math.abs(s-dakika(gn[1])) <= 15)), alaca), M = $("manzara");
+  if (ad !== sonGok){
+    sonGok = ad; M.dataset.gok = ad;
+    const r = document.querySelectorAll(".renk"), yeni = r[0].classList.contains("on") ? r[1] : r[0], eski = yeni === r[0] ? r[1] : r[0];
+    yeni.dataset.gok = ad; yeni.classList.add("on"); eski.classList.remove("on");
+  }
+  temaRengi();
+  let c = "";
+  const acikGok = kat === "gunes" || kat === "gunes_bulut";
+  if (acikGok && !gece && gn){                /* güneş, doğuş ile batış arasındaki gerçek yerinde */
+    const o = Math.min(1, Math.max(0, (s-dakika(gn[0])) / (dakika(gn[1])-dakika(gn[0])))), y = Math.sin(o*Math.PI);
+    c += `<svg class="cisim" style="left:${(55+22*o).toFixed(1)}%;top:${(7.4-3.4*y).toFixed(2)}rem" viewBox="0 0 80 80"><circle cx="40" cy="40" r="39" fill="#fff" opacity=".22"/><circle cx="40" cy="40" r="26" fill="${alaca ? "#ff9d4d" : "#ffd34d"}"/></svg>`;
+  } else if (acikGok && gece){                /* ay, o günkü evresiyle */
+    const f = ayGunu(t)/29.53058867, r = 24, x = (Math.abs(Math.cos(2*Math.PI*f))*r).toFixed(1), buyur = f < .5, ic = (f < .25 || f > .75);
+    const yarim = `M40 ${40-r}A${r} ${r} 0 0 ${buyur?1:0} 40 ${40+r}A${x} ${r} 0 0 ${ic === buyur ? 0 : 1} 40 ${40-r}z`;
+    c += `<svg class="cisim" style="left:66%;top:4.2rem" viewBox="0 0 80 80"><circle cx="40" cy="40" r="${r}" fill="#fff" opacity=".13"/><path d="${yarim}" fill="#f3f0e2"/></svg>`;
+  }
+  const kac = kat === "gunes" ? 0 : kat === "gunes_bulut" ? (bulutluluk > 45 ? 2 : 1) : 3;
+  [[58,6.6,7.5],[78,4.6,6],[40,4.2,6.5]].slice(0,kac).forEach(([l,u,w]) => { c += `<svg class="gbulut" style="left:${l}%;top:${u}rem;width:${w}rem" viewBox="0 0 120 64"><path d="${BULUT_SEKLI}"/></svg>`; });
+  if (c !== sonCizim) $("cizim").innerHTML = sonCizim = c;
+  const tur = kat === "yagmur" || kat === "firtina" ? "yagmur" : kat === "kar" ? "kar" : kat === "sis" ? "sis" : acikGok && gece && !alaca ? "yildiz" : "", dn = $("dusen");
+  if (dn.dataset.tur !== tur || canlandir){
+    dn.dataset.tur = tur; dn.className = tur;
+    if (canlandir && (tur === "yagmur" || tur === "kar")){ void dn.offsetWidth; dn.classList.add("ak"); }
+  }
+}
+$("dusen").addEventListener("animationend", e => e.currentTarget.classList.remove("ak"));
+let renkSaat = 0;
+function temaRengi(){ clearTimeout(renkSaat); renkSaat = setTimeout(temaRengiYaz, 60); }
+function temaRengiYaz(){
+  const m = document.querySelector('meta[name="theme-color"]');
+  m.setAttribute("content", getComputedStyle($("manzara")).getPropertyValue("--gok1").trim() || "#6bb5f1");
+}
+
+/* ==== EKRANA YAZMA ==== */
+function baslikYaz(yer){
+  const m = /^(.*?) \((.*)\)$/.exec(yer.etiket);
+  $("baslik").textContent = m ? m[1] : yer.etiket;
+  return m ? m[2] : "";
+}
+const kacis = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+const derece = x => sayi(x) ? `${Math.round(Number(x))}<sup>°C</sup>` : YOK;
+
+function ciz(canlandir){
+  const alt = ["gunBolum","ayrintiBolum","yan"];
+  const il = sonYer ? baslikYaz(sonYer) : "";
+  B = D && yerlestir(D);
+  const var_ = !!B;
+  $("hava").hidden = !var_; $("bos").hidden = var_; alt.forEach(i => $(i).hidden = !var_);
+  $("yenileBtn").setAttribute("aria-busy", mesgul);
+  if (!var_){
+    const eskiGun = D && !mesgul ? ` Kayıtlı veri çok eski (${tarihYaz(D.v.current.time)}).` : "";
+    $("veriSaat").textContent = il;
+    $("uyari").hidden = true;
+    $("bosYazi").textContent = mesgul || !sorun ? "Hava durumu getiriliyor…" : sorun + eskiGun + (navigator.onLine === false ? " Bağlanınca tekrar dene." : " Bağlantını kontrol edip tekrar dene.");
+    $("tekrarBtn").hidden = mesgul || !sorun;
+    if (sonGok !== "bekle"){ sonGok = "bekle"; $("manzara").dataset.gok = "bekle"; const r = document.querySelector(".renk.on"); r.dataset.gok = "bekle"; $("cizim").innerHTML = sonCizim = ""; $("dusen").className = $("dusen").dataset.tur = ""; temaRengi(); }
     return;
   }
-  btn.textContent = "Harita yükleniyor…";
-  try {
-    if (!window.L){
-      // Leaflet KENDI sitemizden yuklenir (dis CDN'e bagimli degiliz; bazi
-      // aglarda unpkg engelli/yavas oluyor). Ayrica daha hizli.
-      const css = document.createElement("link");
-      css.rel="stylesheet"; css.href="leaflet/leaflet.css";
-      document.head.appendChild(css);
-      await betikYukle("leaflet/leaflet.js");
-    }
-    const kutu = document.getElementById("haritaKutu");
-    kutu.classList.add("acik");
-    harita = L.map(kutu, { attributionControl:false }).setView([sonYer.e, sonYer.b], 8);
-    // Harita zemini: once OpenStreetMap. Bazi aglar OSM'i engelleyebilir;
-    // cok doseme hatasi olursa OTOMATIK olarak Google zeminine gecilir.
-    let taban = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      { maxZoom:18, subdomains:["a","b","c"] }).addTo(harita);
-    let hata = 0;
-    taban.on("tileerror", () => {
-      if (++hata === 4){          // OSM erisilemiyor -> yedege gec
-        harita.removeLayer(taban);
-        taban = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
-          { maxZoom:19, subdomains:["0","1","2","3"] }).addTo(harita);
-      }
-    });
-    // secili yer isaretcisi: resim dosyasi gerekmeyen sik bir nokta (divIcon)
-    /* DOKUNMA ALANI 44, GORUNEN NOKTA AYNI.
-       Ekran nobetcisi olctu (30.08.2026): isaretci 22x22 idi, yani
-       parmak esiginin (44) yarisi. Harita uzerinde sehir secmenin ana
-       yolu bu isaretci. Kutu 44'e cikarildi, gorunen nokta `.secili-nokta`
-       ile kucuk kaliyor -- harita kalabaliklasmiyor.
-       `aria-label` de eklendi: ekran okuyucu "div" diyordu. */
-    const pin = L.divIcon({ className:"secili-pin",
-      html:'<div class="secili-nokta" role="img" aria-label="Seçili konum"></div>',
-      iconSize:[44,44], iconAnchor:[22,22] });
-    L.marker([sonYer.e, sonYer.b], {icon:pin, zIndexOffset:1000})
-      .addTo(harita).bindPopup(sonYer.etiket);
-    // haritaya dokununca oranın havası
-    harita.on("click", e => {
-      let enIyi=null, enKisa=Infinity;
-      for (const y of TUM_YERLER){
-        const d=(y.e-e.latlng.lat)**2+(y.b-e.latlng.lng)**2;
-        if(d<enKisa){ enKisa=d; enIyi=y; }
-      }
-      yukle({ ...enIyi, e:e.latlng.lat, b:e.latlng.lng });
-    });
-    btn.textContent = "Haritayı kapat";
-    btn.setAttribute("aria-expanded", "true");
-    document.getElementById("radarBtn").style.display = "flex";
-    // harita her hareket edince gorunen illerin sicakliklarini tazele (debounce)
-    harita.on("moveend", () => {
-      clearTimeout(sicZaman);
-      sicZaman = setTimeout(haritaSicakliklari, 500);
-    });
-    setTimeout(() => { harita.invalidateSize(); haritaSicakliklari(); }, 250);
-  } catch (e) {
-    btn.textContent = "Harita yüklenemedi — tekrar dokunun";
-    harita = null;   // tekrar denenebilsin
-  }
+  const v = D.v, zaman = veriZamani(v.current.time, B.bugun);
+  $("veriSaat").textContent = (il ? il + " · " : "") + zaman + (mesgul ? ", yenileniyor" : "");
+  $("uyari").hidden = !sorun || mesgul;
+  if (sorun) $("uyari").textContent = `${sorun} Eldeki veri: ${gunFark(B.bugun, v.current.time) ? "" : "bugün "}${zaman.replace(" verisi","")}.`;
+  if (secGun != null && !v.daily.time[secGun]) secGun = secSaat = null;
+  seritCiz(); sozCiz(canlandir); gunlerCiz(); ayrintiCiz(); kaliteCiz();
 }
 
-/* Windows hava uygulamasindaki gibi: haritada GORUNEN illerin sicakligini
-   goster. Open-Meteo tek istekte cok konum verebildigi icin (dizi doner)
-   24 ile TEK cagriyla getiriyoruz - hizli ve hafif. */
-async function haritaSicakliklari(){
-  if (!harita) return;
-  harita.invalidateSize();
-  const sinir = harita.getBounds();
-  // harita henuz olculmemisse (genislik ~0) sinir bozuk olur -> biraz sonra tekrar dene
-  if (sinir.getEast() - sinir.getWest() < 0.02){
-    clearTimeout(sicZaman); sicZaman = setTimeout(haritaSicakliklari, 400); return;
+/* Şimdinin cümlesi ve giyimi: ana ekran ile "Bugün" görünümü aynı cevabı verir. */
+function simdiKarar(){
+  const v = D.v, g = v.current, ilk = B.saatler[0], kat = kodCoz(B.tahmin ? ilk.kod : g.weather_code)[1], sicak = B.tahmin ? ilk.sicaklik : g.temperature_2m, his = B.tahmin ? null : g.apparent_temperature;
+  const onda = B.saatler.slice(0,9).map(s => s.sicaklik).filter(sayi), serin = enAz(onda.concat(sayi(his) ? [his] : sayi(sicak) ? [sicak] : []));
+  const yagiyorKat = ["yagmur","kar","firtina"].includes(kat) ? kat : !B.tahmin && g.precipitation > 0 ? "x" : null;
+  const t15 = yagiyorKat ? null : ilkYagis15(v, B.simdi), s15 = t15 && B.saatler.find(s => ms(s.t) >= ms(t15));
+  let c = yagisCumlesi(B.saatler, B.bugun, { yagiyor:yagiyorKat, bas15:t15, ad15:s15 && YAGIS_ADI[kodCoz(s15.kod)[1]] || "yağış", aralik: B.saatler.length > 22 ? "24 saat içinde" : "Eldeki sürede" });
+  /* Yağış yoksa bilinmesi gereken tek şey eklenir. */
+  if (/beklenmiyor|düşük/.test(c)){
+    const enSoguk = B.saatler.slice(0,15).filter(s => sayi(s.sicaklik)).reduce((a,s) => !a || s.sicaklik < a.sicaklik ? s : a, null);
+    if (!B.tahmin && g.wind_gusts_10m >= 60) c += ` Rüzgâr sert, hamle ${Math.round(g.wind_gusts_10m)} km/sa.`;
+    else if (!B.tahmin && sayi(g.visibility) && g.visibility < 1000) c += " Görüş 1 km’nin altında.";
+    else if (enSoguk && Math.round(enSoguk.sicaklik) < 0 && Math.round(enSoguk.sicaklik) < Math.round(sicak)) c += ` ${buyut(saatDe(enSoguk.t, B.bugun))} gibi ${Math.round(enSoguk.sicaklik)}°C.`;
   }
-  const merkez = harita.getCenter();
-  // gorunen iller, merkeze yakinliga gore siralanip ilk 24
-  const gorunen = ILLER
-    .filter(([ad,e,b]) => sinir.contains([e,b]))
-    .map(([ad,e,b]) => ({ad,e,b, uz:(e-merkez.lat)**2+(b-merkez.lng)**2}))
-    .sort((x,y) => x.uz - y.uz)
-    .slice(0, 24);
+  return { cumle:c, t15, giy:giyim(serin, enCogu(onda), B.saatler.slice(0,13), B.tahmin ? 0 : g.wind_gusts_10m, B.tahmin ? null : g.uv_index) };
+}
+/* Büyük sayı ve cümle: şimdi, seçilen saat ya da seçilen gün */
+function sozCiz(canlandir){
+  const v = D.v, g = v.current, K = $("karar"), an = $("an"), simdiMi = secGun == null && secSaat == null;
+  $("simdiBtn").hidden = simdiMi;
+  if (secSaat != null){
+    const s = saatSatiri(v, secSaat), [ad, kat] = kodCoz(s.kod);
+    an.textContent = `${gunFark(s.t, B.bugun) ? gunAdi(s.t, B.bugun) + " " : ""}${nokta(s.t)} tahmini`;
+    $("derece").innerHTML = derece(s.sicaklik); $("durum").textContent = ad;
+    const once = isoYap(ms(s.t) - 36e5);
+    K.innerHTML = `<p class="olgu"><span>${nokta(once)}-${nokta(s.t)} arası yağış <b>${s.olasilik == null ? "ihtimali gelmedi" : "%" + s.olasilik}</b>${s.yagis > 0 ? `, <b>${mm(s.yagis)} mm</b>` : ""}</span><span>Rüzgâr <b>${sy(s.ruzgar,"",sayi(s.ruzgar)?" km/sa":"")}</b>${sayi(s.ruzgar) && s.yon != null ? " " + ruzgarYonu(s.yon) : ""}</span><span>Nem <b>${sy(s.nem,"%")}</b></span></p>`;
+    gokCiz(v, s.t, kat, 50, false);
+    return;
+  }
+  if (secGun != null){
+    const d = v.daily, t = d.time[secGun], [ad, kat] = kodCoz(d.weather_code[secGun]);
+    an.textContent = `${gunAdi(t, B.bugun)}, ${tarihYaz(t)}`;
+    $("derece").innerHTML = derece(d.temperature_2m_max[secGun]);
+    $("durum").textContent = `En yüksek · en düşük ${sy(d.temperature_2m_min[secGun],"",sayi(d.temperature_2m_min[secGun])?"°C":"")} · ${ad.toLocaleLowerCase("tr")}`;
+    if (t === B.bugun){ const s = simdiKarar(); kararYaz(s.cumle, s.giy); gokCiz(v, t + "T13:00", kat, 50, false); return; }
+    const st = gunSatirlari(v, t), gunduz = st.filter(s => { const h = +s.t.slice(11,13); return h >= 8 && h <= 20; }), sic = gunduz.map(s => s.sicaklik).filter(sayi);
+    const oncesi = st.length && st[0].i > 0 ? [saatSatiri(v, st[0].i-1)] : [];
+    kararYaz(yagisCumlesi(oncesi.concat(st), t, { aralik:"Gün boyu" }), giyim(enAz(sic), enCogu(sic), gunduz, enCogu(gunduz.map(s => s.ruzgar).filter(sayi)), null));
+    gokCiz(v, t + "T13:00", kat, 50, false);
+    return;
+  }
+  const ilk = B.saatler[0], kod = B.tahmin ? ilk.kod : g.weather_code, [ad, kat] = kodCoz(kod);
+  const sicak = B.tahmin ? ilk.sicaklik : g.temperature_2m, his = B.tahmin ? null : g.apparent_temperature;
+  an.textContent = B.tahmin ? `Saat ${nokta(ilk.t)} tahmini` : "Şu an";
+  $("derece").innerHTML = derece(sicak);
+  $("durum").innerHTML = `${ad}${B.tahmin ? "" : `, hissedilen <b id="hissedilen">${sy(his,"",sayi(his)?"°C":"")}</b>`}`;
+  const s = simdiKarar();
+  kararYaz(s.cumle, s.giy, s.t15);
+  gokCiz(v, B.tahmin ? ilk.t : B.simdi, kat, g.cloud_cover, canlandir);
+  if (s.t15 && D.alindi && !sorun) yagisBildir(s.t15, D.yer.etiket);
+}
+function kararYaz(cumle, giy, t15){
+  const bildir = t15 && typeof Notification !== "undefined" && Notification.permission === "default";
+  $("karar").innerHTML = `<p class="cumle">${cumle}</p>` + (giy || bildir ? `<p class="giy">${giy ? MONT : ""}<span class="okur">Giyim önerisi:</span><span>${giy}</span>${bildir ? '<button type="button" class="cip" id="bildirDugme" aria-label="Yağış başlarken haber ver">Haber ver</button>' : ""}</p>` : "");
+}
+const gunSatirlari = (v, gun) => v.hourly.time.reduce((a, t, i) => { if (t.slice(0,10) === gun) a.push(saatSatiri(v, i)); return a; }, []);
+
+/* SIRT: ufuk çizgisi, saatlik sıcaklığın (ya da rüzgârın) kendisidir. */
+const SY = 7.4, TABAN = .45, BOY = 2.9;
+function seritCiz(){
+  const v = D.v, st = secGun == null ? B.saatler : gunSatirlari(v, v.daily.time[secGun]), R = $("ray"), rz = kip === "ruzgar", alan = rz ? "ruzgar" : "sicaklik";
+  $("kipBtn").textContent = rz ? "Sıcaklık" : "Rüzgâr";
+  $("seritAdi").textContent = (secGun == null ? "Saat saat" : gunAdi(v.daily.time[secGun], B.bugun)) + (rz ? ", km/sa" : ", °C");
+  const d = st.map(s => s[alan]).filter(sayi);
+  let az = rz ? 0 : enAz(d), cok = enCogu(d); if (az == null) az = cok = 0;
+  if (cok - az < (rz ? 20 : 8)){ if (rz) cok = 20; else { const o = (az+cok)/2; az = o-4; cok = o+4; } }   /* 2 derecelik fark dağ gibi görünmesin */
+  let onceki = enAz(d) || 0;
+  const y = st.map(s => { if (sayi(s[alan])) onceki = s[alan]; return TABAN + BOY*(onceki-az)/(cok-az); });
+  const n = st.length, X = i => i+.5, Y = i => (SY - y[i]).toFixed(2);
+  let yol = `M0 ${Y(0)}L.5 ${Y(0)}`; for (let i=1; i<n; i++) yol += `C${i} ${Y(i-1)} ${i} ${Y(i)} ${X(i)} ${Y(i)}`; yol += `L${n} ${Y(n-1)}`;
+  const kuru = rz || !st.some(s => s.olasilik >= 10 || s.yagis > 0);
+  R.className = "ray" + (kuru ? " kuru" : st.some(s => s.yagis > 0) ? "" : " miktarsiz");
+  R.innerHTML = `<svg class="sirt" viewBox="0 0 ${n} ${SY}" preserveAspectRatio="none" aria-hidden="true"><path class="z" d="${yol}V${SY}H0z"/><path class="t" d="${yol}V${SY}H0z"/><path class="c" d="${yol}"/></svg>` +
+    st.map((s,i) => {
+      const [ad, kat] = kodCoz(s.kod), h = +s.t.slice(11,13), basi = h === 0 && i > 0, sec = secSaat != null ? s.i === secSaat : secGun == null && i === 0;
+      const alt = (y[i] + .3).toFixed(2), yagis = s.olasilik == null ? "" : `, yağış %${s.olasilik}`;
+      return `<div class="kol${basi ? " gun-basi" : ""}" id="kol-${i}" data-i="${s.i}" role="option" aria-selected="${sec}" aria-label="${gunAdi(s.t, B.bugun)} ${nokta(s.t)}, ${ad}, ${sy(s.sicaklik)} °C${yagis}${s.yagis > 0 ? ", " + mm(s.yagis) + " mm" : ""}, rüzgâr ${sy(s.ruzgar)} km/sa">` +
+        `<div class="hava"><div class="nk" style="bottom:${alt}rem">${rz ? okSvg(s.yon) : ikon(kat, geceMi(v, s.t))}${rz ? sy(s.ruzgar) : sy(s.sicaklik,"",sayi(s.sicaklik)?"°":"")}</div></div>` +
+        `<div class="topr"><span class="s">${basi ? gunAdi(s.t, B.bugun) : nokta(s.t)}</span><span class="cubuk">${s.olasilik > 0 ? `<i style="transform:scaleY(${s.olasilik/100})"></i>` : ""}</span>` +
+        `<span class="p">${s.olasilik == null ? YOK : s.olasilik >= 10 ? "%" + s.olasilik : ""}</span><span class="m">${s.yagis > 0 ? mm(s.yagis) + " mm" : ""}</span></div></div>`;
+    }).join("");
+  const s = R.querySelector('[aria-selected="true"]'); if (s) $("serit").setAttribute("aria-activedescendant", s.id); else $("serit").removeAttribute("aria-activedescendant");
+}
+
+/* Çubuğun rengi sıcaklığın kendisidir: soğuk mavi, sıcak kızıl. */
+const ISI = [[-10,70,112,196],[4,92,162,214],[14,126,190,178],[21,240,196,92],[29,238,144,62],[38,212,70,56]];
+function isiRengi(x){ let i = 1; while (i < ISI.length-1 && x > ISI[i][0]) i++; const a = ISI[i-1], b = ISI[i], o = Math.min(1, Math.max(0, (x-a[0])/(b[0]-a[0]))); return `rgb(${[1,2,3].map(j => Math.round(a[j]+(b[j]-a[j])*o))})`; }
+function gunlerCiz(){
+  const d = D.v.daily, idx = d.time.map((_,i) => i).filter(i => i >= B.gi);
+  const lo = enAz(idx.map(i => d.temperature_2m_min[i]).filter(sayi)), hi = enCogu(idx.map(i => d.temperature_2m_max[i]).filter(sayi)), en = Math.max(1, hi-lo);
+  $("gunler").innerHTML = idx.map(i => {
+    const a = d.temperature_2m_min[i], b = d.temperature_2m_max[i], p = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null, [ad, kat] = kodCoz(d.weather_code[i]), g = gunAdi(d.time[i], B.bugun);
+    const cz = sayi(a) && sayi(b) ? `<i style="left:${((a-lo)/en*100).toFixed(1)}%;right:${((hi-b)/en*100).toFixed(1)}%;background:linear-gradient(90deg,${isiRengi(a)},${isiRengi(b)})"></i>` : "";
+    return `<button type="button" class="gun" data-g="${i}" aria-pressed="${secGun === i}" aria-label="${g}, ${ad}, en yüksek ${sy(b)}, en düşük ${sy(a)} derece${sayi(p) ? `, yağış ihtimali yüzde ${p}` : ""}. Saatlerini göster"><span class="ad">${g}</span>${ikon(kat)}<span class="ols">${sayi(p) ? (p ? "%"+p : "") : YOK}</span><span class="en">${sy(a,"","°")}</span><span class="aralik">${cz}</span><span class="ey">${sy(b,"","°")}</span></button>`;
+  }).join("");
+}
+function ayrintiCiz(){
+  const v = D.v, g = v.current, bir = (x, b, o) => sy(x, o||"", sayi(x) ? b : ""), gn = gunesi(v, B.simdi);
+  $("ayrintiSaat").textContent = veriZamani(g.time, B.bugun);
+  $("ayrinti").innerHTML = [
+    ["Rüzgâr", bir(g.wind_speed_10m," km/sa") + (sayi(g.wind_speed_10m) && g.wind_direction_10m != null ? ", " + ruzgarYonu(g.wind_direction_10m) : "")],
+    ["Rüzgâr hamlesi", bir(g.wind_gusts_10m," km/sa")],
+    ["Şu anki yağış", mm(g.precipitation) + (sayi(g.precipitation) ? " mm" : "")], ["Nem", bir(g.relative_humidity_2m,"","%")],
+    ["Gün doğumu", gn ? gn[0].replace(":",".") : YOK], ["Gün batımı", gn ? gn[1].replace(":",".") : YOK],
+    ["UV (güneş ışını)", sy(g.uv_index)], ["Görüş", sayi(g.visibility) ? Math.round(g.visibility/1000)+" km" : YOK],
+    ["Bulut", bir(g.cloud_cover,"","%")], ["Basınç", bir(g.surface_pressure," hPa")],
+    ["Çiy noktası", bir(g.dew_point_2m,"°C")], ["Ay evresi", ayEvresi(B.simdi)]
+  ].map(([a,b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");
+}
+function kaliteCiz(){
+  const hk = D.hk, K = $("kalite"), ayniGun = D.v.current.time.slice(0,10) === B.bugun, md = ayniGun && D.md && D.md.length ? D.md : null;
+  let h = "";
+  if (hk && hk.aqi != null){
+    const i = AQI_BANT.findIndex(x => hk.aqi <= x[0]), b = AQI_BANT[i] || [0,"Bilinmiyor",""];
+    h = `<div class="basl"><h2>Hava kalitesi</h2><small>düşük sayı iyi</small></div><div class="hk" style="color:var(--${b[2] || "yazi2"})"><span class="sayi">${sy(hk.aqi)}</span><b>${b[1]}</b></div>` +
+      `<div class="olcek" aria-hidden="true">${AQI_BANT.map((x,j) => `<i${j === i ? ` style="background:var(--${x[2]})"` : ""}></i>`).join("")}</div>` +
+      `<p class="kucuk">İnce toz ${sy(hk.pm25)}, kaba toz ${sy(hk.pm10)} µg/m³. Polen: ${kacis(hk.polen)}</p>`;
+  } else if (D.ek) h = '<div class="basl"><h2>Hava kalitesi</h2></div><p class="kucuk">Bu bilgi şu an alınamadı.</p>';
+  if (md) h += `<p class="kucuk" style="margin-top:.6rem">Yarın en yüksek, üç ayrı modelde: ${md.map(x => kacis(x).replace("ECMWF","Avrupa").replace("GFS","Amerika").replace("ICON","Almanya") + "C").join(" · ")}. Birbirine yakınsa tahmin daha güvenilir.</p>`;
+  K.innerHTML = h; K.hidden = !h;
+}
+
+/* ==== SEÇİM: saat, gün, şimdi ==== */
+let duyuruSaat = 0;
+function duyur(){ clearTimeout(duyuruSaat); duyuruSaat = setTimeout(() => { $("duyuru").textContent = B ? `${D.yer.etiket}, ${$("an").textContent}: ${$("derece").textContent}, ${$("durum").textContent}. ${$("karar").textContent}` : ""; }, 250); }
+const azHareket = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+function gecis(){ if (azHareket()) return; [document.querySelector(".ana"), $("karar")].forEach(e => e.animate && e.animate([{ opacity:0, transform:"translateY(6px)" }, { opacity:1, transform:"none" }], { duration:180, easing:"ease-out" })); }
+function saatSec(i){
+  const ilk = secGun == null && i === B.bas; secSaat = ilk && !B.tahmin ? null : i;
+  $("ray").querySelectorAll(".kol").forEach(k => { const s = +k.dataset.i === i; k.setAttribute("aria-selected", s); if (s) $("serit").setAttribute("aria-activedescendant", k.id); });
+  sozCiz(); gecis(); duyur();
+}
+function gunSec(i){
+  secGun = secGun === i ? null : i; secSaat = null;
+  seritCiz(); sozCiz(); gecis(); duyur();
+  document.querySelectorAll(".gun").forEach(g => g.setAttribute("aria-pressed", +g.dataset.g === secGun));
+  $("serit").scrollLeft = secGun == null ? 0 : document.querySelector(".kol").offsetWidth * 7;      /* gün 07.00'den açılır */
+  if (scrollY > 40) scrollTo({ top:0, behavior: azHareket() ? "auto" : "smooth" });
+}
+$("ray").onclick = e => { const k = e.target.closest(".kol"); if (k) saatSec(+k.dataset.i); };
+$("serit").onkeydown = e => {
+  const h = [...document.querySelectorAll(".kol")]; let i = h.findIndex(k => k.getAttribute("aria-selected") === "true");
+  if (e.key === "ArrowRight") i++; else if (e.key === "ArrowLeft") i--; else if (e.key === "Home") i = 0; else if (e.key === "End") i = h.length-1; else return;
+  e.preventDefault(); i = Math.min(h.length-1, Math.max(0, i)); saatSec(+h[i].dataset.i); h[i].scrollIntoView({ block:"nearest", inline:"nearest" });
+};
+$("gunler").onclick = e => { const g = e.target.closest(".gun"); if (g) gunSec(+g.dataset.g); };
+$("simdiBtn").onclick = () => { secGun = secSaat = null; ciz(); gecis(); duyur(); $("serit").scrollLeft = 0; $("serit").focus({ preventScroll:true }); };
+$("kipBtn").onclick = () => { kip = kip === "ruzgar" ? "sicaklik" : "ruzgar"; seritCiz(); };
+
+/* ==== YAĞIŞ BİLDİRİMİ ====
+   Tarayıcı, uygulama kapalıyken zamanlanmış bildirim kuramaz; bunun için konumun
+   bir sunucuya gitmesi gerekirdi. Sınır kullanıcıya açıkça yazılır. */
+const YAGIS_ANAHTAR = "yagis-bildirim-son";
+async function yagisBildir(damga, yer){
+  if (typeof Notification === "undefined" || Notification.permission !== "granted" || Hafiza.oku(YAGIS_ANAHTAR) === damga) return;
+  Hafiza.yaz(YAGIS_ANAHTAR, damga);                        /* aynı yağış için bir kez */
+  const ayar = { body:`${yer}: ${nokta(damga)} gibi yağış başlayabilir.`, icon:"simge-192.png", badge:"simge-192.png", tag:"yagis", renotify:false };
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg && reg.showNotification) await reg.showNotification("Yağış uyarısı", ayar); else new Notification("Yağış uyarısı", ayar);
+  } catch(e){}
+}
+$("karar").addEventListener("click", async e => {
+  const d = e.target.closest("#bildirDugme"); if (!d) return;
+  const s = await Notification.requestPermission(), p = document.createElement("p");
+  p.className = "kucuk"; p.style.color = "inherit";
+  p.textContent = s === "granted" ? "Uyarı açık. Yalnız uygulama açıkken gelir; telefon kilitliyken gelmez." : "İzin verilmedi. Uyarı yalnız ekranda görünür.";
+  d.remove(); $("karar").appendChild(p);
+});
+
+/* ==== YÜKLEME ==== */
+const ayniYer = (a, b) => a && b && a.etiket === b.etiket && Math.abs(a.e-b.e) < .15 && Math.abs(a.b-b.b) < .15;
+function sakliVeri(yer){
+  try { const k = JSON.parse(Hafiza.oku("sonHava")); return k && ayniYer(k.yer, yer) && k.v.current.time && k.v.hourly.time && k.v.daily.time ? { yer, v:k.v, hk:k.hk, md:k.md, alindi:0 } : null; } catch(e){ return null; }
+}
+async function yukle(yer){
+  const no = ++sira, ayni = ayniYer(sonYer, yer) && D;
+  sonYer = yer; mesgul = true;
+  if (!ayni){ D = sakliVeri(yer); sorun = ""; secGun = secSaat = null; }
+  try { ciz(); } catch(e){ D = null; ciz(); }
+  if (!ayni){ $("serit").scrollLeft = 0; haritaYeri(); }
+  try {
+    const v = await havaAl(yer.e, yer.b);
+    if (no !== sira) return;                               /* geç gelen eski yanıt yeni yeri ezmesin */
+    if (!v.current || !v.hourly || !v.daily) throw new Error("Eksik yanıt");
+    D = { yer, v, hk: ayni ? D.hk : null, md: ayni ? D.md : null, alindi:Date.now() };
+    mesgul = false; sorun = ""; secSaat = null; if (!ayni) secGun = null;
+    ciz(true); duyur(); haritaBalon();
+    Hafiza.yaz("sonYer", JSON.stringify(yer));
+    Hafiza.yaz("sonHava", JSON.stringify({ yer, v, hk:D.hk, md:D.md }));
+    const [hk, md] = await Promise.all([havaKalitesiAl(yer.e, yer.b), modelKarsilastir(yer.e, yer.b)]);
+    if (no !== sira) return;
+    D.hk = hk; D.md = md; D.ek = true;
+    Hafiza.yaz("sonHava", JSON.stringify({ yer, v, hk, md }));
+    kaliteCiz();
+  } catch(e){
+    if (no !== sira) return;
+    mesgul = false; sorun = navigator.onLine === false ? "İnternet yok." : "Yeni veri alınamadı.";
+    ciz(); duyur();
+  }
+}
+$("yenileBtn").onclick = $("tekrarBtn").onclick = () => { if (!mesgul) yukle(sonYer); };
+/* Ekranda kalan veri eskir. Uygulamaya dönünce ya da sayfa açık beklerken yarım saati geçen veri yenilenir. */
+function tazelikBak(){ if (document.hidden || mesgul || !D) return; const b = yerlestir(D); if (!b || b.yas >= 30) yukle(sonYer); }
+document.addEventListener("visibilitychange", tazelikBak); addEventListener("online", () => { if (sorun && !mesgul) yukle(sonYer); });
+setInterval(tazelikBak, 5*60000);
+
+/* ==== PENCERELER ==== */
+const ac = p => p.showModal ? p.showModal() : p.setAttribute("open", ""), kapat = p => p.close ? p.close() : p.removeAttribute("open");
+document.querySelectorAll("dialog").forEach(p => p.addEventListener("click", e => { if (e.target === p || e.target.closest("[data-kapat]")) kapat(p); }));
+
+/* ==== YER SEÇME ==== */
+const araEkran = $("araEkran"), araKutu = $("araKutu"), sonuclar = $("sonuclar");
+let sonListe = [], secili = -1;
+function vurgula(i){
+  const h = [...sonuclar.querySelectorAll(".sonuc")];
+  if (!h.length){ secili = -1; araKutu.removeAttribute("aria-activedescendant"); return; }
+  secili = (i + h.length) % h.length;
+  h.forEach((el,n) => { el.classList.toggle("vurgu", n === secili); el.setAttribute("aria-selected", n === secili); });
+  araKutu.setAttribute("aria-activedescendant", h[secili].id); h[secili].scrollIntoView({ block:"nearest" });
+}
+function sec(i){ if (i < 0 || i >= sonListe.length) return; kapat(araEkran); yukle(sonListe[i]); scrollTo(0,0); }
+function aramaYap(){
+  const k = kucult(araKutu.value.trim());
+  sonListe = (k ? [...TUM_YERLER.filter(y => y.alt === "il" && y.k.includes(k)), ...TUM_YERLER.filter(y => y.alt !== "il" && y.k.includes(k))].slice(0,60) : TUM_YERLER.filter(y => y.alt === "il"));
+  secili = -1; araKutu.removeAttribute("aria-activedescendant");
+  sonuclar.innerHTML = sonListe.map((y,i) => { const m = /^(.*) \((.*)\)$/.exec(y.etiket); return `<div class="sonuc" id="sonuc-${i}" data-i="${i}" role="option" aria-selected="false">${m ? m[1] : y.etiket}<small>${m ? m[2] : "il"}</small></div>`; }).join("")
+    || '<p class="yok">Bu adla yer bulunamadı. İlçenin adını dene, örneğin Çeşme.</p>';
+  araKutu.setAttribute("aria-expanded", !!sonListe.length); sonuclar.scrollTop = 0;
+}
+araKutu.oninput = aramaYap;
+sonuclar.onclick = e => { const s = e.target.closest(".sonuc"); if (s) sec(+s.dataset.i); };
+araKutu.onkeydown = e => {
+  const n = sonListe.length;
+  if (e.key === "ArrowDown"){ e.preventDefault(); if (n) vurgula(secili+1); }
+  else if (e.key === "ArrowUp"){ e.preventDefault(); if (n) vurgula(secili <= 0 ? n-1 : secili-1); }
+  else if (e.key === "Enter"){ e.preventDefault(); sec(secili >= 0 ? secili : 0); }
+};
+let listeHazir = false;                                  /* il listesi boş anda kurulur, dokununca pencere beklemez */
+function listeKur(){ if (listeHazir && !araKutu.value) return; araKutu.value = ""; aramaYap(); listeHazir = true; }
+(window.requestIdleCallback || (f => setTimeout(f, 1500)))(listeKur, { timeout:4000 });
+$("araBtn").onclick = () => { listeKur(); $("konumNot").hidden = true; if (secili >= 0) aramaYap(); ac(araEkran); sonuclar.scrollTop = 0; araKutu.focus({ preventScroll:true }); };
+/* Konum izni yalnız burada, dokununca istenir. */
+$("konumBtn").onclick = () => {
+  const y = s => { $("konumNot").hidden = false; $("konumNot").textContent = s; };
+  if (!navigator.geolocation) return y("Bu cihaz konum vermiyor. Yerini yazarak seç.");
+  y("Konum alınıyor…");
+  navigator.geolocation.getCurrentPosition(
+    p => { if (!araEkran.open) return; kapat(araEkran); yukle(noktaYeri(p.coords.latitude, p.coords.longitude)); scrollTo(0,0); },
+    () => y("Konum alınamadı. İzin kapalı olabilir; yerini yazarak da seçebilirsin."), { timeout:15000, maximumAge:300000 });
+};
+
+/* ==== HARİTA: yalnız dokununca yüklenir ==== */
+let haritadan = false, harita = null, pin = null, sicaklikKatman = null, sicZaman = null, radarKareler = [], radarNo = 0, radarSaat = null, radarAcik = false;
+const betikYukle = src => new Promise((c,h) => { const s = document.createElement("script"); s.src = src; s.onload = c; s.onerror = () => { s.remove(); h(); }; document.head.appendChild(s); });
+const kaynakYaz = s => { $("haritaKaynak").hidden = false; $("haritaKaynak").textContent = s; };
+async function haritayiAc(){
+  const btn = $("haritaBtn"), kutu = $("haritaKutu");
+  if (harita){
+    const acik = kutu.classList.toggle("acik");
+    btn.textContent = acik ? "Haritayı kapat" : "Haritayı aç"; btn.setAttribute("aria-expanded", acik);
+    $("radarBtn").hidden = !acik; $("haritaKaynak").hidden = !acik;
+    if (!acik) radarKapat(); else { harita.invalidateSize(); haritaSicakliklari(); }
+    return;
+  }
+  btn.textContent = "Harita yükleniyor…"; btn.disabled = true;
+  try {
+    if (!window.L){
+      const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "leaflet/leaflet.css"; document.head.appendChild(css);
+      await betikYukle("leaflet/leaflet.js");
+    }
+    kutu.classList.add("acik");
+    harita = L.map(kutu, { attributionControl:false }).setView([sonYer.e, sonYer.b], 8);
+    let taban = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:18, subdomains:["a","b","c"] }).addTo(harita), hata = 0;
+    kaynakYaz("Harita: © OpenStreetMap katkıcıları. Haritada bir yere dokun, oranın havasını gör.");
+    taban.on("tileerror", () => {
+      if (++hata === 4){                                   /* OSM'ye ulaşılamıyorsa yedek zemin */
+        harita.removeLayer(taban);
+        L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", { maxZoom:19, subdomains:["0","1","2","3"] }).addTo(harita).once("tileerror", () => kaynakYaz("Harita resmi gelmedi. İnternetini kontrol et."));
+        kaynakYaz("Harita: © Google. Haritada bir yere dokun, oranın havasını gör.");
+      }
+    });
+    pin = L.marker([sonYer.e, sonYer.b], { icon:L.divIcon({ className:"secili-pin", html:'<div class="secili-nokta" role="img" aria-label="Seçili konum"></div>', iconSize:[44,44], iconAnchor:[22,22] }), zIndexOffset:1000 }).addTo(harita).bindPopup(kacis(sonYer.etiket));
+    harita.on("click", e => { const p = e.latlng.wrap(); haritadan = true; yukle(noktaYeri(p.lat, p.lng)); });
+    harita.on("moveend", () => { clearTimeout(sicZaman); sicZaman = setTimeout(haritaSicakliklari, 500); });
+    btn.textContent = "Haritayı kapat"; btn.setAttribute("aria-expanded", "true"); $("radarBtn").hidden = false;
+    setTimeout(() => { if (harita){ harita.invalidateSize(); haritaSicakliklari(); } }, 250);
+  } catch(e){ btn.textContent = "Harita yüklenemedi, tekrar dokun"; kutu.classList.remove("acik"); harita = null; }
+  btn.disabled = false;
+}
+function haritaYeri(){ if (!harita) return; pin.setLatLng([sonYer.e, sonYer.b]).setPopupContent(kacis(sonYer.etiket)); harita.setView([sonYer.e, sonYer.b], harita.getZoom(), { animate:false }); }
+/* Haritaya dokunan, sonucu haritadan ayrılmadan görür. */
+function haritaBalon(){ if (!harita || !haritadan) return; haritadan = false; const g = D.v.current; pin.setPopupContent(`<b>${kacis(sonYer.etiket)}</b><br>${sy(g.temperature_2m,"",sayi(g.temperature_2m)?"°C":"")}, ${kodCoz(g.weather_code)[0]}`).openPopup(); }
+/* Görünen illerin sıcaklığı tek istekle (en çok 24 il) */
+async function haritaSicakliklari(){
+  if (!harita || !$("haritaKutu").classList.contains("acik")) return;
+  const sinir = harita.getBounds(), merkez = harita.getCenter();
+  if (sinir.getEast() - sinir.getWest() < 0.02){ clearTimeout(sicZaman); sicZaman = setTimeout(haritaSicakliklari, 400); return; }
+  const gorunen = ILLER.filter(([,e,b]) => sinir.contains([e,b])).map(([ad,e,b]) => ({ ad, e, b, uz:(e-merkez.lat)**2+(b-merkez.lng)**2 })).sort((x,y) => x.uz-y.uz).slice(0,24);
   if (!gorunen.length) return;
   try {
-    const p = new URLSearchParams({
-      latitude: gorunen.map(y=>y.e).join(","),
-      longitude: gorunen.map(y=>y.b).join(","),
-      current: "temperature_2m,weather_code,is_day", timezone: "auto"
-    });
-    const c = await fetch("https://api.open-meteo.com/v1/forecast?"+p);
-    if (!c.ok) return;
-    let veri = await c.json();
+    let veri = await getir("https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({ latitude:gorunen.map(y=>y.e).join(","), longitude:gorunen.map(y=>y.b).join(","), current:"temperature_2m,weather_code,is_day", timezone:"auto" }));
     if (!Array.isArray(veri)) veri = [veri];
     if (sicaklikKatman) harita.removeLayer(sicaklikKatman);
     sicaklikKatman = L.layerGroup();
-    veri.forEach((s,i) => {
-      const y = gorunen[i]; if (!y || !s.current) return;
-      // Harita etiketinde de eksik veri "0°" olmasin.
-      const t = sy(s.current.temperature_2m);
-      const kat = kodCoz(s.current.weather_code)[1];
-      const im = L.divIcon({
-        className: "sic-etiket",
-        html: `<div class="sic-ic"><span class="sic-ust">${ikon(kat,18,s.current.is_day===0)}<b>${t==="—"?t:t+"°"}</b></span>`
-            + `<span class="ad">${y.ad}</span></div>`
-      });
-      L.marker([y.e, y.b], {icon:im, keyboard:false}).addTo(sicaklikKatman);
-    });
+    veri.forEach((s,i) => { const y = gorunen[i]; if (!y || !s.current) return;
+      L.marker([y.e, y.b], { keyboard:false, interactive:false, icon:L.divIcon({ className:"sic-etiket", html:`<div class="sic-ic"><span>${ikon(kodCoz(s.current.weather_code)[1], s.current.is_day === 0)}<b>${sy(s.current.temperature_2m,"","°")}</b></span>${y.ad}</div>` }) }).addTo(sicaklikKatman); });
     sicaklikKatman.addTo(harita);
-  } catch (e) { /* sessiz gec */ }
+  } catch(e){}
 }
-
-/* Kareler ust uste duruyor, yalniz biri gorunur. Her adimda yeniden
-   yuklemek yerine gorunurlugu degistiriyoruz -- boylece dongu akici
-   oluyor ve ag her turda yeniden calismiyor. */
-function radarKareGoster(i){
-  radarKareler.forEach((k, n) => k.katman.setOpacity(n === i ? 0.65 : 0));
-  radarIndeks = i;
-  const e = document.getElementById("radarZaman");
-  if (e && radarKareler[i]) e.textContent = radarKareler[i].etiket;
-}
-
+/* RADAR: son iki saat, iki tur oynar ve en yeni karede durur. */
+function radarKare(i){ radarKareler.forEach((k,n) => k.katman.setOpacity(n === i ? .65 : 0)); radarNo = i; if (radarKareler[i]) $("radarZaman").textContent = radarKareler[i].etiket; }
 function radarOynat(){
-  clearInterval(radarZamanlayici);
-  radarZamanlayici = setInterval(() => {
-    if (document.hidden) return;        /* sekme arkadayken pil yakma */
-    radarKareGoster((radarIndeks + 1) % radarKareler.length);
-  }, 600);
+  clearInterval(radarSaat); let kalan = radarKareler.length*2 - 1; $("oynatBtn").hidden = true;
+  radarKare(0);
+  radarSaat = setInterval(() => { if (document.hidden) return; radarKare((radarNo+1) % radarKareler.length); if (--kalan <= 0){ clearInterval(radarSaat); $("oynatBtn").hidden = false; } }, 600);
 }
-
-function radarDurdur(){
-  clearInterval(radarZamanlayici); radarZamanlayici = null;
-  radarKareler.forEach(k => { try { harita.removeLayer(k.katman); } catch(e){} });
-  radarKareler = []; radarIndeks = 0;
+function radarKapat(){
+  clearInterval(radarSaat); radarKareler.forEach(k => { try { harita.removeLayer(k.katman); } catch(e){} });
+  radarKareler = []; radarAcik = false; $("oynatBtn").hidden = true; $("radarZaman").textContent = ""; $("radarBtn").textContent = "Yağış radarı"; $("radarBtn").setAttribute("aria-pressed", "false");
 }
-
-async function radarDegistir(){
-  const btn = document.getElementById("radarBtn");
-  if (radarAcik){ radarDurdur(); radarAcik=false;
-    const z = document.getElementById("radarZaman"); if (z) z.textContent = "";
-    btn.textContent = "Yağış radarı"; return; }
-  btn.textContent = "Radar yükleniyor…";
+$("haritaBtn").onclick = haritayiAc; $("oynatBtn").onclick = radarOynat;
+$("radarBtn").onclick = async () => {
+  const btn = $("radarBtn"); if (radarAcik) return radarKapat();
+  btn.textContent = "Radar yükleniyor…"; btn.disabled = true;
   try {
-    const v = await (await fetch("https://api.rainviewer.com/public/weather-maps.json")).json();
-    const gecmis = (v.radar && v.radar.past) ? v.radar.past : [];
-    if (!gecmis.length) { btn.textContent = "Radar verisi yok"; return; }
-    /* SON IKI SAAT yetiyor: daha eskisi yagmurun yonunu anlatmiyor,
-       sadece kare sayisini ve veri kullanimini artiriyor. */
-    const secilen = gecmis.slice(-12);
-    radarKareler = secilen.map(kare => ({
-      etiket: new Date(kare.time * 1000).toLocaleTimeString("tr-TR",
-                { hour:"2-digit", minute:"2-digit" }),
-      katman: L.tileLayer(`${v.host}${kare.path}/256/{z}/{x}/{y}/2/1_1.png`,
-                { opacity:0 }).addTo(harita)
-    }));
-    radarKatman = radarKareler[radarKareler.length-1].katman;
-    radarKareGoster(radarKareler.length - 1);
-    radarOynat();
-    radarAcik = true;
-    btn.textContent = `Radarı kapat`;
-  } catch { btn.textContent = "Radar alınamadı"; }
-}
-
-/* ---- yükleme ---- */
-/* Veri hep Turkiye saatiyle gelir; "bugun" de oyle hesaplanir. */
-const bugunTR = () => new Date().toLocaleDateString("sv-SE", { timeZone:"Europe/Istanbul" });
-/* "Kahramankazan (Ankara)" tek satira sigmiyordu: ilce ustte, il altta. */
-function baslikYaz(yer){
-  const h = document.getElementById("baslik"), m = /^(.*) \((.*)\)$/.exec(yer.etiket);
-  h.textContent = m ? m[1] : yer.etiket;
-  if (m){ const i = document.createElement("small"); i.textContent = m[2]; h.append(" ", i); }
-}
-async function yukle(yer){
-  sonYer = yer;
-  /* Yer degisince oynatici da DURMALI: eski haritaya bagli katmanlar ve
-     calisan bir zamanlayici geride kalirsa pil yakar ve yeni haritada
-     yanlis kareyi gostermeye calisir. */
-  clearInterval(radarZamanlayici); radarZamanlayici = null;
-  radarKareler = []; radarIndeks = 0;
-  harita = null; radarAcik = false; sicaklikKatman = null;  // yeni yer -> harita sifirlansin
-  baslikYaz(yer);
-  document.getElementById("icerik").innerHTML = '<div class="yukleniyor">Hava durumu getiriliyor…</div>';
-  try {
-    const v = await havaAl(yer.e, yer.b);
-    sonVeri = v;
-    goster(yer, v, null, null);                       // önce hava (hızlı)
-    Hafiza.yaz("sonYer", JSON.stringify(yer));
-    // hava kalitesi + modeller arka planda gelsin, gelince tazele
-    const [hk, md] = await Promise.all([havaKalitesiAl(yer.e, yer.b), modelKarsilastir(yer.e, yer.b)]);
-    if (sonYer !== yer) return;
-    Hafiza.yaz("sonHava", JSON.stringify({ yer, v, hk, md }));
-    if (harita) { try { harita.remove(); } catch(e){} harita = null; clearInterval(radarZamanlayici); radarZamanlayici = null; radarKareler = []; radarAcik = false; sicaklikKatman = null; }
-    goster(yer, v, hk, md);
-  } catch {
-    if (sonYer !== yer) return;
-    /* INTERNETSIZ: ayni yerin AYNI GUNE ait son verisi saatiyle gosterilir.
-       Dunku veri gosterilmez; "Bugun" ve "Yarin" yanlis gune kayardi. */
-    let k = null; try { k = JSON.parse(Hafiza.oku("sonHava")); } catch(e){}
-    if (k && k.yer && k.yer.etiket === yer.etiket && k.v && k.v.current.time.slice(0,10) === bugunTR()) {
-      eskiVeri = true; sonVeri = k.v; try { goster(yer, k.v, k.hk, k.md); return; } catch(e){} finally { eskiVeri = false; }
+    const v = await getir("https://api.rainviewer.com/public/weather-maps.json"), g = ((v.radar && v.radar.past) || []).slice(-12);
+    if (!g.length) btn.textContent = "Radar verisi yok";
+    else {
+      radarKareler = g.map(k => ({ etiket:new Date(k.time*1000).toLocaleTimeString("tr-TR", { hour:"2-digit", minute:"2-digit", timeZone:"Europe/Istanbul" }).replace(":", ".") + " radarı",
+        katman:L.tileLayer(`${v.host}${k.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity:0 }).addTo(harita) }));
+      radarAcik = true; btn.textContent = "Radarı kapat"; btn.setAttribute("aria-pressed", "true");
+      if (azHareket()){ radarKare(radarKareler.length-1); $("oynatBtn").hidden = false; } else radarOynat();
     }
-    document.getElementById("icerik").innerHTML =
-      '<div class="hata">Veri alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.</div>';
-  }
-}
-
-/* ---- arama ---- */
-const araEkran = document.getElementById("araEkran");
-const araKutu  = document.getElementById("araKutu");
-const sonuclar = document.getElementById("sonuclar");
-/* Sonuclar hem FARE hem KLAVYE ile secilebilir olmali. Once yalniz
-   el.onclick vardi; fare kullanamayan kullanici sehir DEGISTIREMIYORDU,
-   yani uygulamanin ana islevi onun icin yoktu. */
-let sonListe = [], secili = -1;
-
-function vurgula(i){
-  const satirlar = [...sonuclar.querySelectorAll(".sonuc")];
-  if (!satirlar.length){ secili = -1; araKutu.removeAttribute("aria-activedescendant"); return; }
-  // liste basinda/sonunda dolan
-  secili = (i + satirlar.length) % satirlar.length;
-  satirlar.forEach((el,n) => {
-    const bu = n === secili;
-    el.classList.toggle("vurgu", bu);
-    el.setAttribute("aria-selected", bu ? "true" : "false");
-  });
-  const el = satirlar[secili];
-  araKutu.setAttribute("aria-activedescendant", el.id);
-  el.scrollIntoView({ block:"nearest" });
-}
-
-function sec(i){
-  if (i < 0 || i >= sonListe.length) return;
-  araEkran.classList.remove("acik");
-  araKutu.setAttribute("aria-expanded","false");
-  yukle(sonListe[i]);
-  document.getElementById("araBtn").focus();   // odak kaybolmasin
-}
-
-function sonucCiz(liste){
-  sonListe = liste.slice(0,60);
-  secili = -1;
-  araKutu.removeAttribute("aria-activedescendant");
-  sonuclar.innerHTML = sonListe.map((y,i) =>
-    `<div class="sonuc" id="sonuc-${i}" data-i="${i}" role="option"
-          aria-selected="false" tabindex="-1">${y.etiket}<small>${y.alt}</small></div>`).join("")
-    || '<div class="yukleniyor">Sonuç yok</div>';
-  araKutu.setAttribute("aria-expanded", sonListe.length ? "true" : "false");
-  [...sonuclar.children].forEach((el,i) => {
-    if (el.dataset.i === undefined) return;
-    el.onclick = () => sec(i);
-    // Satira Tab ile gelinirse Enter/Space de secsin
-    el.onkeydown = e => {
-      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); sec(i); }
-    };
-  });
-}
-
-function aramaYap(){
-  const k = kucult(araKutu.value.trim());
-  if(!k){ sonucCiz(TUM_YERLER.filter(y=>y.alt==="il")); return; }
-  sonucCiz([...TUM_YERLER.filter(y => y.alt==="il" && y.k.includes(k)),
-            ...TUM_YERLER.filter(y => y.alt!=="il" && y.k.includes(k))]);
-}
-araKutu.oninput = aramaYap;
-
-/* Klavye yedegi: ok tuslariyla gez, Enter ile sec, Esc ile kapat.
-   Hicbir satir secili degilken Enter ilk sonucu alir -- kullanici
-   "gülnar" yazip Enter'a basinca beklentisi budur. */
-araKutu.onkeydown = e => {
-  const n = sonListe.length;
-  if (e.key === "ArrowDown"){ e.preventDefault(); if(n) vurgula(secili + 1); }
-  else if (e.key === "ArrowUp"){ e.preventDefault(); if(n) vurgula(secili <= 0 ? n-1 : secili-1); }
-  else if (e.key === "Home" && n){ e.preventDefault(); vurgula(0); }
-  else if (e.key === "End" && n){ e.preventDefault(); vurgula(n-1); }
-  else if (e.key === "Enter"){ e.preventDefault(); sec(secili >= 0 ? secili : 0); }
-  else if (e.key === "Escape"){ e.preventDefault(); kapatAra(); }
+  } catch(e){ btn.textContent = "Radar alınamadı, tekrar dokun"; }
+  btn.disabled = false;
 };
 
-function kapatAra(){
-  araEkran.classList.remove("acik");
-  araKutu.setAttribute("aria-expanded","false");
-  document.getElementById("araBtn").focus();
-}
-document.getElementById("araBtn").onclick = () => {
-  araEkran.classList.add("acik"); araKutu.value=""; aramaYap(); araKutu.focus(); };
-document.getElementById("kapatBtn").onclick = kapatAra;
+/* ==== GÖRÜNÜM: seçim diskte durur ("hava-tema", "hava-renk"); ilk uygulama <head> içinde ==== */
+(function(){
+  const RENKLER = [["mavi","#1f8fff","Mavi"],["yesil","#10b981","Yeşil"],["turuncu","#f97316","Turuncu"],["pembe","#ec4899","Pembe"],["mor","#a78bfa","Mor"]];
+  let t = Hafiza.oku("hava-tema") || "acik", r = Hafiza.oku("hava-renk") || "mavi";
+  $("renkler").innerHTML = RENKLER.map(x => `<button type="button" role="radio" data-renk="${x[0]}" aria-label="${x[2]}" title="${x[2]}" style="background:${x[1]}"></button>`).join("");
+  const isaret = () => {
+    document.querySelectorAll(".kip-sec").forEach(b => b.setAttribute("aria-checked", b.dataset.kip === t));
+    $("renkler").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.renk === r));
+  };
+  isaret();
+  $("temaBtn").onclick = () => ac($("temaPanel"));
+  $("temaPanel").addEventListener("click", e => {
+    const b = e.target.closest("[data-kip],[data-renk]"); if (!b) return;
+    if (b.dataset.kip){ t = b.dataset.kip; Hafiza.yaz("hava-tema", t); } else { r = b.dataset.renk; Hafiza.yaz("hava-renk", r); }
+    temaUygula(); isaret(); temaRengi();
+  });
+  const m = matchMedia("(prefers-color-scheme:dark)"), f = () => { temaUygula(); temaRengi(); };
+  if (m.addEventListener) m.addEventListener("change", f); else m.addListener(f);
+})();
 
-/* ---- konumumu kullan ---- */
-document.getElementById("konumBtn").onclick = () => {
-  if(!navigator.geolocation){ alert("Cihazınız konum desteklemiyor."); return; }
-  document.getElementById("baslik").textContent = "Konum alınıyor…";
-  navigator.geolocation.getCurrentPosition(
-    p => {
-      let enIyi=null, enKisa=Infinity;
-      for(const y of TUM_YERLER){
-        const d=(y.e-p.coords.latitude)**2+(y.b-p.coords.longitude)**2;
-        if(d<enKisa){ enKisa=d; enIyi=y; }
-      }
-      yukle({etiket:enIyi.etiket, alt:enIyi.alt, e:p.coords.latitude, b:p.coords.longitude});
-    },
-    () => { alert("Konum alınamadı. Konum izni verdiğinizden emin olun."); acilis(); });
-};
-
-/* ---- açılış ---- */
-function acilis(){
-  let yer;
-  try { yer = JSON.parse(Hafiza.oku("sonYer")); } catch(e){}
-  if(!yer || !yer.etiket) yer = TUM_YERLER.find(y => y.etiket==="İzmir") || TUM_YERLER[0];
+/* ==== AÇILIŞ ==== */
+(function(){
+  let yer; try { yer = JSON.parse(Hafiza.oku("sonYer")); } catch(e){}
+  if (!yer || !yer.etiket || !sayi(yer.e) || !sayi(yer.b)) yer = TUM_YERLER.find(y => y.etiket === "İzmir") || TUM_YERLER[0];
   yukle(yer);
-}
-acilis();
-
-/* ESKI KURULUM DAVETI KALDIRILDI -- IKI SERIT UST USTE BINIYORDU.
-
-   Olculdu (03.09.2026, yayin oncesi denetimde -- ama ne yazik ki
-   YAYINDAN SONRA okundu; 375x812 telefon, temiz depo):
-       eski serit  .kur-serit      z-index 100  top 704.9  bottom 800
-       yeni serit  .kurulum-serit  z-index 900  top 657    bottom 800
-       ortusen yukseklik = 95,1 px = eski seridin BOYUNUN TAMAMI
-   Alti noktada `elementFromPoint` denendi; hepsi yeni seridi dondurdu.
-   Yani kullanici ne "Ekle"ye ne kapatma "X"ine basabiliyordu.
-
-   Ve bu bipe (`beforeinstallprompt`) BAGLI DEGILDI: bip hic gelmese
-   bile eskiyi 4 sn'lik telefon yedegi, yeniyi modulun 3 sn'lik yedegi
-   aciyordu. Ayrica iki ayri dinleyici AYNI olayda `prompt()` cagiriyor;
-   ikinci cagri Chrome'da hata atar.
-
-   Gerilemeyi bu depoya ben getirdim (2e96532): ortak modulu eklerken
-   var olan seridi kaldirmayi unuttum. Yeni bir sey eklerken "ayni isi
-   yapan eski bir sey var mi" diye sormamak, bu ailedeki en pahali
-   aliskanlik.
-
-   Ortak modul kaldi cunku daha iyisi: kurulu uygulamayi taniyor
-   (related_applications), erteleme SURELI (7 gun -- eskisi "bir daha
-   rahatsiz etme" diye KALICI yaziyordu ve "kur, sil, bir daha
-   indiremedim" hatasi tam ondan doguyordu), ve dokuz uygulamada ayni. */
-
-if("serviceWorker" in navigator)
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 <script src="kurulum.js"></script>
-<script>
-/* KURULUM DAVETI -- ortak modul: HESAP MAKINESI\ortak\kurulum.js
-   Anahtar UYGULAMAYA OZEL: ortak anahtar olsaydi bir uygulamada
-   "simdi degil" demek hepsini susturuoludu.
-   Kayit SURELIDIR (7 gun) -- "kur, sil, bir daha indiremedim"
-   hatasi kaydin sonsuz yasamasindan doguyordu. */
-try { new Kurulum({ anahtar: 'hava-kurulum-ertelendi', kendiliginden: false, kapiMetni: 'Telefonuna ekle' }); } catch (e) {}
-
-/* SERIT SAYFANIN ALTINI ORTUYOR -- eski koddaki OLCULMUS duzeltme,
-   yeni module tasindi (K-69: bir sinif kardesine tasinmadan kapanmaz).
-
-   Olculdu (30.08.2026, telefon 375x812): serit `position:fixed` ve
-   y=706-800 arasini kapliyordu; "Gizlilik Politikasi" baglantisi
-   y=762-778'de kaliyor ve TIKLANAMIYORDU -- `elementFromPoint`
-   baglanti yerine seridin kendisini donduruyordu. Kaynak yazisi
-   (Open-Meteo, RainViewer) da ayni sekilde ortuluyordu.
-
-   Ortak modul kendi bosluguu ayarlamiyor (dokuz uygulamada ortak, her
-   sayfanin duzeni ayri). Bu yuzden burada gozlenip `body`ye sinif
-   veriliyor: serit varken alt bosluk aciliyor, gidince kapaniyor. */
-try {
-  var _bosluk = function () {
-    var s = document.querySelector('.kurulum-serit');
-    document.body.classList.toggle('serit-acik', !!(s && s.isConnected));
-  };
-  new MutationObserver(_bosluk).observe(document.body, { childList: true });
-  _bosluk();
-} catch (e) {}
-</script>
 <script src="guncelle.js"></script>
 <script>
-/* TESLIMAT. Ortak modul: HESAP MAKINESI\ortak\guncelle.js
-   Olculdu (5 - Goz Molasi, 02.09.2026): KURULU uygulamada tarayici yeni
-   surumu kendiliginden SORMAZ, cunku gezinme olmuyor. Dokuz uygulamanin
-   sekizinde bu eksikti: yayin dogru, TESLIMAT yok. Hava dokuzuncusuydu.
-
-   KENDILIGINDEN TAZELEMIYOR (`otomatik` varsayilani false). Bu sayfada
-   arama kutusu ve secili yer var; habersiz reload kullanicinin yazdigini
-   siler. Serit cikar, karar kullanicida. */
-try { new Guncelle({ sakin: true }); } catch (e) {}
-</script>
-
-<script>
-/* RENK VE TEMA -- kullanici istedi (04.09.2026).
-   Secim `localStorage`'da tutulur ve sayfa yuklenirken HEMEN uygulanir;
-   yoksa acik temayi secen kullanici her acilista bir an koyu gorurdu. */
-(function temaKur () {
-  var KT = 'hava-tema', KR = 'hava-renk';
-  var RENKLER = [
-    ['mavi',    '#1f8fff', 'Mavi'],
-    ['yesil',   '#10b981', 'Yeşil'],
-    ['turuncu', '#f97316', 'Turuncu'],
-    ['pembe',   '#ec4899', 'Pembe'],
-    ['mor',     '#a78bfa', 'Mor']
-  ];
-  function oku (a, v) { try { return localStorage.getItem(a) || v; } catch (e) { return v; } }
-  function yaz (a, d) { try { localStorage.setItem(a, d); } catch (e) {} }
-
-  /* VARSAYILAN ACIK -- kullanici istedi (04.09.2026):
-     "arayuz daha acik renkleri tercih et".
-
-     'otomatik' DEGIL 'acik': otomatik, cihazi koyu olan kullaniciya
-     koyu verir; kullanicinin istedigi ise uygulamanin KENDISININ acik
-     olmasi. Cihaza uyum bir SECENEK olarak duruyor, varsayilan degil.
-
-     Kullanicinin kendi secimi her zaman ustundedir -- `oku` once
-     diski okur, bu deger yalnizca hic secim yapilmamissa gecerlidir. */
-  var kip = oku(KT, 'acik'), renk = oku(KR, 'mavi');
-  var kok = document.documentElement;
-  function uygula () {
-    /* 'otomatik' ve 'mavi' icin NITELIK KONMAZ -- varsayilan CSS zaten
-       odur. Bos nitelik koymak seciciler icin gurultudur. */
-    /* 'otomatik'te nitelik KONMAZ -- ortam sorgusu karar verir.
-       Oteki iki kipte nitelik SART: CSS'in koku koyu, acigi nitelikle
-       geliyor. */
-    if (kip === 'otomatik') kok.removeAttribute('data-tema'); else kok.setAttribute('data-tema', kip);
-    if (renk === 'mavi')    kok.removeAttribute('data-renk'); else kok.setAttribute('data-renk', renk);
-    var t = document.querySelector('meta[name="theme-color"]');
-    if (t) t.setAttribute('content', getComputedStyle(kok).getPropertyValue('--arka').trim() || '#0f1620');
-    if (typeof arkaPlanUygula === 'function' && arkaPlanUygula.son) arkaPlanUygula.apply(null, arkaPlanUygula.son);   /* renk degisince zemin de hemen degisir */
-  }
-  uygula();
-
-  document.addEventListener('DOMContentLoaded', function () {
-    var btn = document.getElementById('temaBtn');
-    var panel = document.getElementById('temaPanel');
-    var kutu = document.getElementById('renkler');
-    if (!btn || !panel || !kutu) return;
-
-    RENKLER.forEach(function (r) {
-      var b = document.createElement('button');
-      b.className = 'tema-sec';
-      b.type = 'button';
-      b.setAttribute('role', 'radio');
-      b.setAttribute('data-renk', r[0]);
-      b.setAttribute('aria-label', r[2]);
-      b.setAttribute('title', r[2]);
-      b.style.background = r[1];
-      kutu.appendChild(b);
-    });
-
-    function tazele () {
-      kutu.querySelectorAll('.tema-sec').forEach(function (b) {
-        b.setAttribute('aria-checked', b.dataset.renk === renk ? 'true' : 'false');
-      });
-      panel.querySelectorAll('.kip-sec').forEach(function (b) {
-        b.setAttribute('aria-checked', b.dataset.kip === kip ? 'true' : 'false');
-      });
-    }
-    tazele();
-
-    btn.addEventListener('click', function () {
-      var a = panel.classList.toggle('acik');
-      btn.setAttribute('aria-expanded', a ? 'true' : 'false');
-    });
-    kutu.addEventListener('click', function (e) {
-      var b = e.target.closest('.tema-sec'); if (!b) return;
-      renk = b.dataset.renk; yaz(KR, renk); uygula(); tazele();
-    });
-    panel.addEventListener('click', function (e) {
-      var b = e.target.closest('.kip-sec'); if (!b) return;
-      kip = b.dataset.kip; yaz(KT, kip); uygula(); tazele();
-    });
-  });
-})();
+/* Ortak modüller (HESAP MAKİNESİ/ortak). Kurulum kendiliğinden açılmaz (K-136); güncelleme kendiliğinden tazelemez. */
+try { new Kurulum({ anahtar:"hava-kurulum-ertelendi", kendiliginden:false, kapiMetni:"Telefonuna ekle" }); } catch(e){}
+try { new Guncelle({ sakin:true }); } catch(e){}
+/* Kurulum şeridi sayfanın altını örterse altta boşluk açılır. */
+try {
+  const bosluk = () => { const s = document.querySelector(".kurulum-serit"); document.body.classList.toggle("serit-acik", !!(s && s.isConnected)); };
+  new MutationObserver(bosluk).observe(document.body, { childList:true }); bosluk();
+} catch(e){}
 </script>
 </body>
 </html>

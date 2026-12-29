@@ -3,17 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1620">
-<title>Gizlilik Politikası — Türkiye Hava Durumu</title>
+<meta name="theme-color" content="#f6f9fc">
+<title>Gizlilik Politikası · Türkiye Hava Durumu</title>
 <style>
-  :root {
-    --arka:#0f1620; --panel:#1c2733; --yazi:#ffffff; --yazi2:#9fb0c0;
-    --yazi3:#5a6b7d; --vurgu:#1f8fff; --cizgi:#243444;
-  }
-  @media (prefers-color-scheme: light) {
-    :root { --arka:#eef1f5; --panel:#ffffff; --yazi:#17212b; --yazi2:#48586a;
-            --yazi3:#8393a3; --vurgu:#1f8fff; --cizgi:#d3dae3; }
-  }
+  :root { --arka:#f6f9fc; --panel:#ffffff; --yazi:#10202f; --yazi2:#465869; --yazi3:#465869; --vurgu:#0b62c4; --cizgi:#d8e1ea; }
+  :root.koyu { --arka:#0d1621; --panel:#182432; --yazi:#f2f6fa; --yazi2:#a9b8c6; --yazi3:#a9b8c6; --vurgu:#5fb0ff; --cizgi:#263646; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
          background:var(--arka); color:var(--yazi); line-height:1.65;
@@ -32,6 +26,7 @@
           font-size:14px; text-decoration:none; }
   @media (max-width: 599px) { .geri { min-height:44px; line-height:44px; margin-bottom:8px; } }
 </style>
+<script>try{var t=localStorage.getItem("hava-tema");if(t==="koyu"||(t==="otomatik"&&matchMedia("(prefers-color-scheme:dark)").matches))document.documentElement.classList.add("koyu")}catch(e){}</script>
 </head>
 <body>
 <div class="kap">
@@ -49,7 +44,7 @@
     tarafımızda saklamaz veya toplamaz. Her şey sizin cihazınızda çalışır.</p>
   </div>
   <ul>
-    <li><b>Konum:</b> Yalnızca "Konumumu bul" düğmesine bastığınızda ve izin
+    <li><b>Konum:</b> Yalnızca "Bulunduğum yer" düğmesine bastığınızda ve izin
       verdiğinizde kullanılır. Konumunuz, o bölgenin havasını getirmek için
       kullanılır; bizde saklanmaz.</li>
     <li><b>Yerel hafıza (localStorage):</b> Son baktığınız yer, uygulamayı
@@ -61,9 +56,9 @@
   <p>Hava verisi ve harita için şu ücretsiz servisleri kullanırız. Bu servislere
   yalnızca baktığınız yerin <b>koordinatı</b> gider (kimliğiniz değil):</p>
   <ul>
-    <li><b>Open-Meteo</b> — hava tahmini ve hava kalitesi verisi</li>
-    <li><b>RainViewer</b> — yağış radarı görüntüsü</li>
-    <li><b>OpenStreetMap / Esri</b> — harita ve uydu görüntüsü</li>
+    <li><b>Open-Meteo</b>: hava tahmini ve hava kalitesi verisi</li>
+    <li><b>RainViewer</b>: yağış radarı görüntüsü</li>
+    <li><b>OpenStreetMap</b>: harita görüntüsü (ulaşılamazsa Google haritası)</li>
   </ul>
 
   <h2>3. Reklamlar ve çerezler</h2>
