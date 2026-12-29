@@ -38,7 +38,7 @@ const tazeAl = async (k, u) => {
      · damga TEK yerden türetilir
    ================================================================== */
 
-const SURUM = 'portal-v18';
+const SURUM = 'portal-v19';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -74,8 +74,7 @@ const ALT_UYGULAMALAR = [
        kapsami (/dunya-ligi/tasarim-9/) DISINDA kaldigi icin her ziyarette bu isci
        onu '/index.html' anahtarina yazip portalin cevrimdisi sayfasini ezecekti. */
     '/repertuar/', '/dunya-ligi/', '/kelime-avi/',
-    /* 23.12.2026: oyunlar bolumu. */
-    '/oyunlar/',
+    /* '/oyunlar/' 29.12.2026'da asagidaki OYUNLAR kuralina tasindi. */
     /* 25.12.2026 */
     '/gokkubbe/',
     /* 28.12.2026: uc klasor listede yoktu. */
@@ -117,10 +116,17 @@ const CEKIRDEK = [
     '/portal-192.png',
     '/portal-512.png',
     '/portal-maskeli.png',
-    '/vitrin/s-muhittin.webp', '/vitrin/s-hava.webp', '/vitrin/s-hesap.webp', '/vitrin/s-kur.webp', '/vitrin/s-planlayici.webp', '/vitrin/s-muhasebe.webp', '/vitrin/s-kahve.webp', '/vitrin/s-arsa.webp', '/vitrin/s-goz.webp',
+    '/vitrin/s-muhittin.webp', '/vitrin/s-hava.webp', '/vitrin/s-hesap.webp', '/vitrin/s-kur.webp', '/vitrin/s-planlayici.webp', '/vitrin/s-muhasebe.webp', '/vitrin/s-repertuar.svg', '/vitrin/s-kahve.webp', '/vitrin/s-arsa.webp', '/vitrin/s-goz.webp',
     '/kurulum.js?v=4',
     '/guncelle.js?v=4'
 ].concat(ODUNC);
+
+/* OYUNLAR SAYFASI (29.12.2026). Kendi iscisi yok; kurulu uygulamada internet
+   kopukken "Oyunlar" sekmesi tarayicinin hata sayfasina dusuyordu. Yalniz sayfanin
+   kendisi ve k/ altindaki gorseller saklanir. surumler.json hep agdan gelmeli
+   (eski surum yazmasin), mp4 parcali istenir: ikisine DOKUNULMAZ. */
+const OYUNLAR = '/oyunlar/';
+CEKIRDEK.push(OYUNLAR);
 
 self.addEventListener('install', (e) => {
     e.waitUntil(
@@ -180,6 +186,20 @@ self.addEventListener('fetch', (e) => {
            cevrimdisi acildiginda bicimlenmemis kalir. */
         if (adres.pathname.indexOf(yol) === 0
             && ODUNC_YOLLARI.indexOf(adres.pathname) < 0) return;
+    }
+
+    if (adres.pathname.indexOf(OYUNLAR) === 0) {
+        const sayfa = adres.pathname === OYUNLAR || adres.pathname === OYUNLAR + 'index.html';
+        if (istek.mode === 'navigate' && sayfa) {
+            e.respondWith(gecikirse(e,
+                fetch(istek).then((c) => {
+                    if (c && c.ok && !c.redirected) { const kopya = c.clone(); caches.open(SURUM).then((o) => o.put(OYUNLAR, kopya)); }
+                    return c;
+                }).catch(() => caches.match(OYUNLAR).then((y) => y || Response.error())),
+                () => caches.match(OYUNLAR)));
+            return;
+        }
+        if (adres.pathname.indexOf(OYUNLAR + 'k/') !== 0) return;
     }
 
     if (istek.mode === 'navigate') {

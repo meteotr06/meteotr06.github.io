@@ -3,101 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Oyunlar — GÖKKUBBE, Dilimizin Zenginlikleri ve Dünya Ligi</title>
+<title>Oyunlar: GÖKKUBBE, Dilimizin Zenginlikleri ve Dünya Ligi</title>
 <meta name="description" content="Tarayıcıda açılan ücretsiz Türkçe oyunlar: İstanbul üstünde savaş uçağı uçurduğun GÖKKUBBE, unutulan kelimeleri aradığın Dilimizin Zenginlikleri, kendi takımını kurup yönettiğin Dünya Ligi. Üyelik yok, istersen yüklersin.">
-<meta name="theme-color" content="#172932">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://meteotr06.github.io/oyunlar/">
 <link rel="icon" href="/portal.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="/portal-192.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Oyunlar — GÖKKUBBE, Dilimizin Zenginlikleri ve Dünya Ligi">
+<meta property="og:title" content="Oyunlar: GÖKKUBBE, Dilimizin Zenginlikleri ve Dünya Ligi">
 <meta property="og:description" content="Tarayıcıda açılan ücretsiz Türkçe oyunlar. Üyelik yok, istersen yüklersin.">
 <meta property="og:url" content="https://meteotr06.github.io/oyunlar/">
-<meta property="og:image" content="https://meteotr06.github.io/oyunlar/onizleme.jpg">
+<meta property="og:image" content="https://meteotr06.github.io/oyunlar/onizleme.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GÖKKUBBE, Dünya Ligi, Dilimizin Zenginlikleri ve Çukurdan Çatıya görüntüleri">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+/* Tema: ana sayfayla aynı kayıt; seçim yoksa cihaza uyar. */
+(()=>{const m=matchMedia("(prefers-color-scheme: dark)"),u=()=>{let t;try{t=(JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{}).tema}catch(e){}
+const k=t==="koyu"||(t!=="acik"&&m.matches);document.documentElement.dataset.tema=k?"koyu":"acik";document.querySelector("meta[name=theme-color]").content=k?"#0c0e13":"#f5f6f8"};
+u();if(m.addEventListener)m.addEventListener("change",u);addEventListener("pageshow",u)})();
+</script>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;background:#0b0d0c}
-body{margin:0;color:#eef2ea;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html{-webkit-text-size-adjust:100%;--zemin:#f5f6f8;--yazi:#0f172a;--yazi2:#5b6372;background:var(--zemin);color-scheme:light}
+html[data-tema=koyu]{--zemin:#0c0e13;--yazi:#eef1f6;--yazi2:#a2aab8;color-scheme:dark}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 a{color:inherit}
+h1,h2,p,ul{margin:0}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.kap{max-width:1440px;margin:0 auto}
-.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.kap{max-width:1360px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
 
 /* Her oyunun zemini, yazısı ve düğmesi kendi görüntüsünden: deniz ve gün ışığı, gece ve çim, mermer ve tren, sıva ve kepçe. */
 #gokkubbe{--z:#172932;--y:#f4efe6;--s:#c3ced3;--d:#f2c48b;--dy:#1b1408}
-#dunya-ligi{--z:#0e110d;--y:#eef2ea;--s:#b6bdb0;--d:#81c84c;--dy:#0c1407}
+#dunya-ligi{--z:#10160f;--y:#eef2ea;--s:#b6bdb0;--d:#81c84c;--dy:#0c1407}
 #kelime-avi{--z:#dcd7cd;--y:#231f18;--s:#4d473b;--d:#8c2323;--dy:#fff}
 #insaat-yeni{--z:#c9a67b;--y:#1f1a14;--s:#3a2f22;--d:#262c49;--dy:#f6ecdc}
 
-nav{display:flex;gap:26px;background:#172932;padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
-nav a{display:flex;align-items:center;min-height:48px;text-decoration:none;color:#c3ced3;border-bottom:2px solid transparent}
-nav a[aria-current]{color:#f4efe6;border-color:#f4efe6;font-weight:600}
+nav{display:flex;gap:24px;padding:env(safe-area-inset-top) 4px 0}
+nav a{display:flex;align-items:center;min-height:48px;text-decoration:none;font-size:17px;color:var(--yazi2);border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--yazi);border-color:var(--yazi);font-weight:700}
+.bas{padding:14px 4px 12px}
+h1{font-size:27px;line-height:1.15;letter-spacing:-.02em}
+.bas p{margin-top:3px;color:var(--yazi2)}
 
-.oyun{background:var(--z);color:var(--y);min-width:0}
-.resim{display:block}
-.resim img{display:block;width:100%;height:auto;object-fit:cover}
-#gokkubbe img{aspect-ratio:11/10}
-#dunya-ligi img{aspect-ratio:16/9}
-#kelime-avi img{aspect-ratio:2/1}
-#insaat-yeni img{aspect-ratio:4/3}
-.ic{padding:22px max(18px,env(safe-area-inset-right)) 14px max(18px,env(safe-area-inset-left))}
-h2{margin:0 0 8px;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
-.ic p{margin:0;max-width:44ch;text-wrap:pretty}
-.ic .not{margin-top:6px;color:var(--s);font-size:16px}
+.oyunlar{display:grid;gap:12px}
+.oyun{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:20px;overflow:hidden;background:var(--z);color:var(--y)}
+.resim{display:block;position:relative;overflow:hidden}
+.resim img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+#gokkubbe .resim img{aspect-ratio:11/9}
+/* Görüntü kutunun rengine erir, ad onun üstünde başlar. */
+.resim::after{content:"";position:absolute;inset:55% 0 -1px;background:linear-gradient(transparent,var(--z))}
+.ic{position:relative;flex:1;display:flex;flex-direction:column;margin-top:-34px;padding:0 16px 4px}
+h2{font-size:28px;line-height:1.1;font-weight:750;letter-spacing:-.02em;text-wrap:balance}
+.ic p{margin-top:6px;max-width:46ch;text-wrap:pretty}
+.ic .not{margin-top:4px;color:var(--s);font-size:14px}
 
-.dg{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.oyna,.izle,.kapat{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;border-radius:4px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
-.oyna{min-width:132px;background:var(--d);color:var(--dy);border:0}
-.izle,.kapat{background:none;color:var(--y);border:1px solid currentColor}
+.dg{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px}
+.oyna,.izle,.kapat{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.oyna{flex:0 1 144px;background:var(--d);color:var(--dy);border:0}
+.izle,.kapat{padding:0 13px;background:none;color:var(--y);border:1px solid currentColor;white-space:nowrap}
+.pay{display:grid;place-items:center;flex:none;width:44px;height:48px;margin:0 -8px 0 auto;padding:0;border:0;border-radius:14px;background:none;color:var(--y);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pay span{display:none}
+.pay:active{background:rgb(128 128 128/.3)}
 .oyna:active,.izle:active,.kapat:active{transform:scale(.97)}
-@media(hover:hover){.oyna:hover,.izle:hover,.kapat:hover{text-decoration:underline;text-underline-offset:4px}}
+@media(hover:hover){.oyna:hover,.izle:hover,.kapat:hover,.yukle:hover,.surum:hover{text-decoration:underline;text-underline-offset:4px}.pay:hover{background:rgb(128 128 128/.28)}}
 
-.sakin{display:flex;flex-wrap:wrap;column-gap:22px;min-height:48px;margin-top:8px;font-size:16px;color:var(--s)}
-.yukle,.surum{display:flex;align-items:center;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer;touch-action:manipulation}
+/* Her kutunun altında aynı satır: solda sürüm, sağda yükle. */
+.sakin{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:12px;border-top:1px solid color-mix(in srgb,var(--y) 22%,transparent);font-size:14px;color:var(--s)}
+.yukle,.surum{display:flex;align-items:center;min-width:44px;min-height:48px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.yukle{order:2;justify-content:flex-end;color:var(--y);font-weight:650}
 .surum::after{content:"";flex:none;width:7px;height:7px;margin:-4px 0 0 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .surum[aria-expanded=true]::after{margin-top:4px;transform:rotate(225deg)}
-.sakin.var,.sakin.var .yukle{color:var(--y);font-weight:650}
-.yeni{margin:2px 0 12px;padding-left:20px;font-size:16px;max-width:52ch}
+.sakin.var .surum{color:var(--y);font-weight:650}
+.yeni{padding:0 0 14px 18px;font-size:14px;max-width:56ch}
 .yeni li+li{margin-top:4px}
 
-.video{display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:4px}
+.video{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:50px}
 .video video{display:block;width:auto;max-width:100%;height:calc(100vh - 78px);height:calc(100svh - 78px);max-height:calc(100vw * 16 / 9);aspect-ratio:9/16;background:#000}
 .video p{margin:0;padding:28px 18px 8px;text-align:center}
 
-.soz{margin:0;padding:22px 18px 24px;font-size:17px;color:#d3d8cf}
-footer{padding:26px 18px calc(36px + env(safe-area-inset-bottom));color:#b6bdb0;font-size:16px}
-footer p{margin:0 0 20px;max-width:75ch}
-footer a{padding:14px 0;color:#eef2ea}
+footer{display:grid;gap:4px 48px;padding:16px 4px calc(20px + env(safe-area-inset-bottom));color:var(--yazi2);font-size:14px}
+footer a{display:inline-block;padding:12px 0;color:var(--yazi);text-underline-offset:3px}
+#bildirim{position:fixed;z-index:80;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 20px;border-radius:14px;background:var(--yazi);color:var(--zemin);font-weight:650}
+#bildirim:empty{display:none}
 
-@media(min-width:760px){
-  nav,.ic,.soz,footer{padding-left:32px;padding-right:32px}
-  #gokkubbe img{aspect-ratio:2/1}
-  .oyunlar{display:grid;grid-template-columns:7fr 5fr}
-  #dunya-ligi{grid-column:1/-1;display:grid;grid-template-columns:7fr 5fr;align-items:center}
-  #dunya-ligi .resim{align-self:stretch}
-  #dunya-ligi .resim img{height:100%}
-  #kelime-avi .resim img,#insaat-yeni .resim img{aspect-ratio:auto;height:clamp(260px,27vw,390px)}
+@media(min-width:700px){
+  .kap{padding:0 24px}
+  .oyunlar{grid-template-columns:1fr 1fr;gap:16px}
+  #gokkubbe{grid-column:1/-1}
+  #gokkubbe .resim img{aspect-ratio:2/1}
   .video video{height:min(620px,calc(100vh - 78px));max-height:none}
+  footer{grid-template-columns:auto auto;justify-content:start}
 }
 @media(min-width:1000px){
-  body{font-size:18px}
-  h2{font-size:36px}
-  .ic{padding-top:26px;padding-bottom:20px}
-}
-@media(min-width:1100px){
+  .bas{display:flex;align-items:baseline;gap:18px;padding:18px 4px 16px}
+  .bas p{margin:0;font-size:17px}
+  h1{font-size:36px}
+  .oyun{border-radius:24px}
+  .oyunlar{grid-template-columns:repeat(3,1fr)}
+  .ic{padding:0 22px 6px}
+  .pay{display:flex;align-items:center;gap:7px;width:auto;padding:0 10px;font:inherit;font-size:15px;font-weight:600}
+  .pay span{display:inline}
   /* Yazı, görüntünün sağ altındaki denizin üstünde durur. */
-  #gokkubbe{position:relative}
-  #gokkubbe .resim img{height:auto;max-height:max(560px,80vh);object-position:50% 100%}
-  #gokkubbe .ic{position:absolute;right:32px;bottom:0;left:calc(700%/12 + 32px);padding:0 0 16px}
-  #gokkubbe h2{font-size:clamp(46px,4.6vw,64px);line-height:1}
-  #gokkubbe .yeni{position:absolute;right:0;bottom:100%;left:0;margin:0;padding:16px 20px 16px 38px;background:#172932}
+  #gokkubbe .resim img{aspect-ratio:auto;height:clamp(420px,66vh,600px);object-position:50% 40%}
+  #gokkubbe .resim::after{inset:0;background:radial-gradient(75% 95% at 88% 100%,#172932f2 20%,#17293200 78%)}
+  #gokkubbe .ic{position:absolute;right:16px;bottom:8px;width:430px;margin:0}
+  #gokkubbe h2{font-size:58px;line-height:1}
+  #gokkubbe p{font-size:18px}
+  #gokkubbe .yeni{position:absolute;right:0;bottom:100%;left:0;padding:16px 20px 16px 38px;border-radius:14px;background:#172932}
   @media(hover:hover){#gokkubbe .not{display:none}}
-  #gokkubbe.acik{display:flex;flex-direction:row-reverse;align-items:center;justify-content:center}
-  #gokkubbe.acik .ic{position:static;padding:32px}
 }
 @media(prefers-reduced-motion:reduce){.oyna,.izle,.kapat{transition:none}.oyna:active,.izle:active,.kapat:active{transform:none;opacity:.8}}
 </style>
@@ -106,44 +124,43 @@ footer a{padding:14px 0;color:#eef2ea}
 <div class="kap">
 <nav aria-label="Bölümler"><a href="/">Uygulamalar</a><a href="/oyunlar/" aria-current="page">Oyunlar</a></nav>
 <main>
-<h1 class="gizli">Oyunlar</h1>
+<div class="bas"><h1>Oyunlar</h1><p>Dördü de ücretsiz, üyelik istemez.</p></div>
 
 <!-- Tanıtım videosu gelen oyuna tek şey eklenir: <article ...> satırına data-video="dosya.mp4". Yoksa düğme hiç çıkmaz. -->
 
+<div class="oyunlar">
 <article class="oyun" id="gokkubbe" data-ad="GÖKKUBBE">
-<a class="resim" href="/gokkubbe/" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:759px)" srcset="k/gokkubbe-660.webp" width="660" height="600"><img src="k/gokkubbe-1200.webp" width="1200" height="600" alt="" fetchpriority="high"></picture></a>
+<a class="resim" href="/gokkubbe/" tabindex="-1" aria-hidden="true"><picture><source media="(max-width:699px)" srcset="k/gokkubbe-660.webp" width="660" height="600"><img src="k/gokkubbe-1200.webp" width="1200" height="600" alt="" fetchpriority="high"></picture></a>
 <div class="ic"><h2>GÖKKUBBE</h2><p>İstanbul semalarında savaş uçağını uçur, rakip uçaklarla it dalaşına gir.</p><p class="not">Telefonu yatay tut.</p>
-<div class="dg"><a class="oyna" href="/gokkubbe/" aria-label="GÖKKUBBE oyna">Oyna</a></div>
+<div class="dg"><a class="oyna" href="/gokkubbe/" aria-label="GÖKKUBBE oyna">Oyna</a><button class="pay" type="button" aria-label="GÖKKUBBE bağlantısını paylaş"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></div>
 <div class="sakin"><a class="yukle" href="/gokkubbe/?yukle=1" aria-label="GÖKKUBBE oyununu yükle">Yükle</a></div></div>
 </article>
 
-<p class="soz">Dört oyun da ücretsiz. Üyelik istemez, tarayıcıda açılır.</p>
-
-<div class="oyunlar">
 <article class="oyun" id="dunya-ligi" data-ad="Dünya Ligi">
-<a class="resim" href="/dunya-ligi/tasarim-9/index.html" tabindex="-1" aria-hidden="true"><img src="k/dunya-ligi-720.webp" srcset="k/dunya-ligi-720.webp 720w, k/dunya-ligi-1067.webp 1067w" sizes="(min-width:760px) 58vw, 100vw" width="1067" height="600" loading="lazy" decoding="async" alt=""></a>
+<a class="resim" href="/dunya-ligi/tasarim-9/index.html" tabindex="-1" aria-hidden="true"><img src="k/dunya-ligi-720.webp" srcset="k/dunya-ligi-720.webp 720w, k/dunya-ligi-1067.webp 1067w" sizes="(min-width:1000px) 31vw, (min-width:700px) 48vw, 94vw" width="1067" height="600" loading="lazy" decoding="async" alt=""></a>
 <div class="ic"><h2>Dünya Ligi</h2><p>Takımını kur, kadronu ve taktiğini belirle, transfer yap, 18 takımlı ligi kazan.</p>
-<div class="dg"><a class="oyna" href="/dunya-ligi/tasarim-9/index.html" aria-label="Dünya Ligi oyna">Oyna</a></div>
+<div class="dg"><a class="oyna" href="/dunya-ligi/tasarim-9/index.html" aria-label="Dünya Ligi oyna">Oyna</a><button class="pay" type="button" aria-label="Dünya Ligi bağlantısını paylaş"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></div>
 <div class="sakin"><a class="yukle" href="/dunya-ligi/tasarim-9/index.html?yukle=1" aria-label="Dünya Ligi oyununu yükle">Yükle</a></div></div>
 </article>
 
 <article class="oyun" id="kelime-avi" data-ad="Dilimizin Zenginlikleri" data-video="tanitim-kelime-avi.mp4">
-<a class="resim" href="/kelime-avi/" tabindex="-1" aria-hidden="true"><img src="k/kelime-avi-720.webp" srcset="k/kelime-avi-720.webp 720w, kelime-avi.webp 1200w" sizes="(min-width:760px) 58vw, 100vw" width="1200" height="600" loading="lazy" decoding="async" alt=""></a>
+<a class="resim" href="/kelime-avi/" tabindex="-1" aria-hidden="true"><img src="k/kelime-avi-720.webp" srcset="k/kelime-avi-720.webp 720w, kelime-avi.webp 1200w" sizes="(min-width:1000px) 31vw, (min-width:700px) 48vw, 94vw" width="1200" height="600" loading="lazy" decoding="async" alt=""></a>
 <div class="ic"><h2>Dilimizin Zenginlikleri</h2><p>Dedenin mektubundaki unutulmuş kelimeleri metroda, okulda, sokakta, otobüste ve evde ara; anlamlarını öğren.</p><p class="not">Yapan: Babaoğlan</p>
-<div class="dg"><a class="oyna" href="/kelime-avi/" aria-label="Dilimizin Zenginlikleri oyna">Oyna</a></div>
+<div class="dg"><a class="oyna" href="/kelime-avi/" aria-label="Dilimizin Zenginlikleri oyna">Oyna</a><button class="pay" type="button" aria-label="Dilimizin Zenginlikleri bağlantısını paylaş"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></div>
 <div class="sakin"><a class="yukle" hidden href="/kelime-avi/?yukle=1" aria-label="Dilimizin Zenginlikleri oyununu yükle">Yükle</a></div></div>
 </article>
 
 <article class="oyun" id="insaat-yeni" data-ad="Çukurdan Çatıya">
 <a class="resim" href="/insaat-yeni/" tabindex="-1" aria-hidden="true"><img src="k/insaat-yeni-800.webp" width="800" height="600" loading="lazy" decoding="async" alt=""></a>
 <div class="ic"><h2>Çukurdan Çatıya</h2><p>Kepçeye bin, çizginin içini kaz, toprağı kamyona dök.</p><p class="not">Deneme sürümü. 69 MB’a kadar veri indirir, telefonda ağır olabilir.</p>
-<div class="dg"><a class="oyna" href="/insaat-yeni/" aria-label="Çukurdan Çatıya oyna">Oyna</a></div>
+<div class="dg"><a class="oyna" href="/insaat-yeni/" aria-label="Çukurdan Çatıya oyna">Oyna</a><button class="pay" type="button" aria-label="Çukurdan Çatıya bağlantısını paylaş"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></div>
 <div class="sakin"><a class="yukle" hidden href="/insaat-yeni/?yukle=1" aria-label="Çukurdan Çatıya oyununu yükle">Yükle</a></div></div>
 </article>
 </div>
 </main>
 <footer><p>GÖKKUBBE görüntüsü oyunun içinden: Copernicus Sentinel-2 verisi, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları; <a href="/gokkubbe/dunya/lisans.html">bütün kaynaklar</a>.</p><p>Stat fotoğrafı: Niels Elgaard Larsen, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.tr">CC BY-SA 3.0</a> (kırpıldı).</p></footer>
 </div>
+<p id="bildirim" role="status"></p>
 <script>
 (()=>{"use strict";
 const $=(e,s)=>e.querySelector(s), kur=(t,c,y)=>{const e=document.createElement(t);if(c)e.className=c;if(y)e.textContent=y;return e}, oyunlar=[...document.querySelectorAll(".oyun")];
@@ -152,10 +169,19 @@ const $=(e,s)=>e.querySelector(s), kur=(t,c,y)=>{const e=document.createElement(
 for(const o of oyunlar)$(o,".oyna").addEventListener("click",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)e.currentTarget.textContent="Açılıyor"});
 addEventListener("pageshow",()=>{for(const o of oyunlar)$(o,".oyna").textContent="Oyna"});
 
+/* Paylaş: yalnız dokununca. Telefonda paylaşım listesi açılır; o yoksa bağlantı kopyalanır. */
+const bildirim=document.getElementById("bildirim"); let sure=0;
+const soyle=m=>{bildirim.textContent=m;clearTimeout(sure);sure=setTimeout(()=>{bildirim.textContent=""},2200)};
+const kopyala=async u=>{try{await navigator.clipboard.writeText(u);return true}catch(e){}const t=kur("textarea");t.value=u;t.readOnly=true;t.style.cssText="position:fixed;top:0;opacity:0";document.body.append(t);t.select();let r=false;try{r=document.execCommand("copy")}catch(e){}t.remove();return r};
+for(const o of oyunlar)$(o,".pay").addEventListener("click",async()=>{
+  const u="https://meteotr06.github.io"+$(o,".oyna").getAttribute("href").replace("index.html","");
+  if(navigator.share)try{await navigator.share({title:o.dataset.ad,url:u});return}catch(e){if(e.name==="AbortError")return}
+  soyle(await kopyala(u)?"Kopyalandı":u)});
+
 /* Video: yalnız data-video yazılı oyunda düğme çıkar. Dokununca görüntünün yerinde, sessiz açılır; dosya o ana kadar inmez. Aynı anda tek video. */
 let kapat=null;
 for(const o of oyunlar){ if(!o.dataset.video)continue;
-  const b=kur("button","izle","Videoyu izle"); b.type="button"; b.setAttribute("aria-label",o.dataset.ad+" videosunu izle"); $(o,".dg").append(b);
+  const b=kur("button","izle","Videoyu izle"); b.type="button"; b.setAttribute("aria-label",o.dataset.ad+" videosunu izle"); $(o,".oyna").after(b);
   b.addEventListener("click",()=>{ if(kapat)kapat();
     const yer=scrollY, r=$(o,".resim"), k=kur("div","video"), v=kur("video"), x=kur("button","kapat","Videoyu kapat"); x.type="button";
     v.muted=true; v.controls=true; v.playsInline=true; v.setAttribute("aria-label",o.dataset.ad+" tanıtım videosu");
