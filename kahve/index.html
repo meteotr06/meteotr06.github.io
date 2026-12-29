@@ -55,7 +55,7 @@
 <link rel="apple-touch-icon" href="ikon-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Kavurga" />
-<link rel="stylesheet" href="stil.css?v=96" />
+<link rel="stylesheet" href="stil.css?v=97" />
 </head>
 <body>
 <svg class="depo-simge" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -500,7 +500,10 @@
   <p class="ipucu" data-i18n="paraNot">Para birimi dilden ayrıdır; değiştirince sayılar aynı kalır, yalnız simge değişir.</p>
   <button type="button" class="satir-git" data-git="sMakine"><span data-i18n="makineSekmeBaslik">Kavurma makinesi</span><svg class="im" aria-hidden="true"><use href="#i-ileri"/></svg></button>
   <button type="button" class="satir-git" data-git="sBilgi"><span data-i18n="bilgiBaslik">Bilgi</span><svg class="im" aria-hidden="true"><use href="#i-ileri"/></svg></button>
-  <p class="ipucu" data-i18n="veriNot">Kayıtlar yalnız bu cihazda durur. Tarayıcı verisini silerseniz onlar da silinir.</p>
+  <h3 data-i18n="yedekBaslik">Yedek</h3>
+  <div class="yedek-ikili"><button type="button" class="ikincil" id="yedekAl" data-i18n="yedekAl">Yedek dosyası al</button><button type="button" class="ikincil" id="yedekYukle" data-i18n="yedekYukle">Yedeği yükle</button></div>
+  <input type="file" id="yedekDosya" accept=".json,application/json" hidden />
+  <p class="ipucu" id="yedekSonuc" role="status" data-i18n="veriNot">Defter ve depo yalnız bu cihazda durur. Telefonu değiştirmeden önce yedek dosyası al.</p>
 </div>
 
 <div class="kagit" id="hareketKagit" role="dialog" aria-modal="true" aria-labelledby="hareketBaslik" hidden>
@@ -524,12 +527,12 @@
 
 <div class="bildirim" id="bildirim" hidden><span id="bildirimYazi"></span><button type="button" id="bildirimGeri" data-i18n="geriAl">Geri al</button></div>
 
-<script src="cekirdek.js?v=96"></script>
-<script src="dil.js?v=96"></script>
-<script src="veri.js?v=96"></script>
-<script src="kurulum.js?v=96"></script>
-<script src="arayuz.js?v=96"></script>
-<script src="guncelle.js?v=96"></script>
+<script src="cekirdek.js?v=97"></script>
+<script src="dil.js?v=97"></script>
+<script src="veri.js?v=97"></script>
+<script src="kurulum.js?v=97"></script>
+<script src="arayuz.js?v=97"></script>
+<script src="guncelle.js?v=97"></script>
 <script>
 /* TESLIMAT. Ortak modul: HESAP MAKİNESİ\ortak\guncelle.js
    Degisiklik ONCE orada yapilir, sonra kopyalar tazelenir (K-69).

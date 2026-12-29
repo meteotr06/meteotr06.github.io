@@ -488,3 +488,6 @@ html[lang="en"] .anlatim:not(.kisa) { display: none; }
     .birincil:hover, .koca:hover, .daire:hover, .ikincil:hover { filter: brightness(1.06); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.yedek-ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.yedek-ikili button { margin: 0; min-width: 0; padding-inline: 10px; }

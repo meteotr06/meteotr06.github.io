@@ -150,6 +150,7 @@
             if (bekleyenGeri) { bekleyenGeri--; return; }
             kagitGizle();
         });
+        yedekBagla();
         $('#perde').addEventListener('click', kagitKapat);
         $$('.kagit-kapat').forEach(function (b) { b.addEventListener('click', kagitKapat); });
         document.addEventListener('keydown', function (e) {
@@ -467,6 +468,64 @@
         bildir(T('partiKaydedildi'), function () {
             var l = defterOku().filter(function (p) { return !p || p.t !== kayit.t; });
             yaz(DEFTER_ANAHTAR, l); geriYukle(eski, elle, form);
+        });
+    }
+
+    /* ================= YEDEK =================
+       Yukleme SILMEZ, birlestirir: ayni kayit iki kez yazilmaz, buradaki kayitlar kalir.
+       Dosya guvenilmezdir: olculer yeniden denetlenir, fire yeniden hesaplanir. */
+    function yedekSonuc(m) { yazi('#yedekSonuc', m); }
+    function yedekAl() {
+        var d = defterOku().filter(Boolean), h = hareketOku().filter(Boolean);
+        if (!d.length && !h.length) { yedekSonuc(T('yedekBos')); return; }
+        var a = document.createElement('a'), adres = URL.createObjectURL(new Blob([JSON.stringify({ uygulama: 'kavurga', surum: 1, tarih: new Date().toISOString(), defter: d, envanter: h })], { type: 'application/json' }));
+        a.href = adres; a.download = 'kavurga-yedek-' + bugunYerel() + '.json';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(adres); }, 4000);
+        yedekSonuc(T('yedekAlindi', d.length, h.length));
+    }
+    function yedekParti(p) {
+        if (!p || typeof p !== 'object' || typeof p.t !== 'string' || isNaN(new Date(p.t).getTime())) return null;
+        if (typeof p.giris !== 'number' || typeof p.cikis !== 'number') return null;
+        var f = C.fire_olc(p.giris, p.cikis); if (!f.gecerli) return null;
+        var y = {}; Object.keys(p).forEach(function (k) { if (typeof p[k] === 'number' ? isFinite(p[k]) : typeof p[k] === 'string') y[k] = p[k]; });
+        if (!(Math.abs(y.fire - f.fire) < .05)) y.fire = f.fire;
+        return y;
+    }
+    function yedekBirlestir(j) {
+        var once = defterOku(), onceH = hareketOku(), atla = 0, var_ = {}, yeni = [];
+        once.forEach(function (p) { if (p) var_[p.t] = 1; });
+        j.defter.forEach(function (p) { var k = yedekParti(p); if (!k) { atla++; return; } if (!var_[k.t]) { var_[k.t] = 1; yeni.push(k); } });
+        /* Hareketlerin kimligi yok: ayni satirdan buradakinden fazla varsa farki kadar eklenir. */
+        var say = {}, yeniH = [], sirali = function (h) { return JSON.stringify(Object.keys(h).sort().map(function (k) { return [k, h[k]]; })); };
+        onceH.forEach(function (h) { if (h) { var s = sirali(h); say[s] = (say[s] || 0) + 1; } });
+        j.envanter.forEach(function (h) { if (!h || typeof h !== 'object') { atla++; return; } var s = sirali(h); if (say[s] > 0) say[s]--; else yeniH.push(h); });
+        var depo = '', sonH = onceH;
+        if (yeniH.length) {
+            var aday = [yeniH.concat(onceH), onceH.concat(yeniH)].filter(function (l) { return C.stok_hesap(l).gecerli; })[0];
+            if (aday) sonH = aday; else { yeniH = []; depo = ' ' + T('yedekDepo'); }
+        }
+        var ek = depo + (atla ? ' ' + T('yedekAtla', atla) : '');
+        if (!yeni.length && !yeniH.length) { yedekSonuc((depo ? '' : T('yedekAyni')) + ek); return; }
+        var sonD = once.concat(yeni).sort(function (a, b) { return String((b && b.t) || '').localeCompare(String((a && a.t) || '')); });
+        if (!yaz(DEFTER_ANAHTAR, sonD) || !yaz(ENVANTER_ANAHTAR, sonH)) { yaz(DEFTER_ANAHTAR, once); yaz(ENVANTER_ANAHTAR, onceH); yedekSonuc(T('kaydedilemedi')); return; }
+        defterCiz(); envanterCiz(); yedekSonuc(T('yedekGeldi', yeni.length, yeniH.length) + ek);
+        bildir(T('yedekGeldi', yeni.length, yeniH.length), function () { yaz(DEFTER_ANAHTAR, once); yaz(ENVANTER_ANAHTAR, onceH); defterCiz(); envanterCiz(); yedekSonuc(T('veriNot')); });
+    }
+    function yedekBagla() {
+        var g = $('#yedekDosya');
+        $('#yedekAl').addEventListener('click', yedekAl);
+        $('#yedekYukle').addEventListener('click', function () { g.value = ''; g.click(); });
+        g.addEventListener('change', function () {
+            var f = g.files && g.files[0], o; if (!f) return;
+            if (f.size > 5e6) { yedekSonuc(T('yedekOlmaz')); return; }
+            o = new FileReader();
+            o.onerror = function () { yedekSonuc(T('yedekOlmaz')); };
+            o.onload = function () {
+                var j = null; try { j = JSON.parse(String(o.result).replace(/^\uFEFF/, '')); } catch (e) {}
+                if (!j || j.uygulama !== 'kavurga' || !Array.isArray(j.defter) || !Array.isArray(j.envanter)) { yedekSonuc(T('yedekOlmaz')); return; }
+                yedekBirlestir(j);
+            };
+            o.readAsText(f);
         });
     }
 
