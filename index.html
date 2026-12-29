@@ -116,7 +116,7 @@
 <meta property="og:image:alt" content="Muhittin, Hava Durumu, Hesap Araçları, Kur Pusulası ve Haftalık Planlayıcı ekranları" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/onizleme.png?v=2" />
-<link rel="stylesheet" href="/hesap/stil.css?v=112" />
+<link rel="stylesheet" href="/hesap/stil.css?v=113" />
 <style>
 /* 29.12.2026: her uygulama kendi renginde, içinde o uygulamanın bugünkü ekranından kesilmemiş bir parça.
    Kutunun tamamı bağlantıdır; Paylaş ayrı düğmedir. Zemin ve yazı değişkenleri /hesap/stil.css'ten gelir.
@@ -378,7 +378,7 @@ html[data-tema="koyu"] #muhittin { box-shadow: inset 0 0 0 1px #242935; }
 const ortak = (() => {
     let s = null;
     const al = (u) => new Promise((ok, hata) => { const b = document.createElement("script"); b.src = u; b.onload = ok; b.onerror = () => hata(new Error(u)); document.head.append(b); });
-    return () => s || (s = al("/hesap/hesap.js?v=112").then(() => al("/hesap/sayfa.js?v=112")).catch((e) => { s = null; throw e; }));
+    return () => s || (s = al("/hesap/hesap.js?v=113").then(() => al("/hesap/sayfa.js?v=113")).catch((e) => { s = null; throw e; }));
 })();
 (function () {
     const $ = (id) => document.getElementById(id), liste = $("aracListesi"), girdi = $("aramaGirdi"), durum = $("aramaDurum"), temizle = $("aramaTemizle"), simgeler = $("simgeler"), kutular = [...document.querySelectorAll(".k")];

@@ -114,8 +114,22 @@ const PARAMETRE = {
     kidemTavanlari: [
         { baslangic: "2026-01-01", bitis: "2026-06-30", tutar: 64948.77 },
         { baslangic: "2026-07-01", bitis: "2026-12-31", tutar: 73729.87 }
-    ]
+    ],
+    // Vergi dilimlerinin yili. Asgari ucret yeni yila gecip dilimler gecmediyse sayfa bunu soyler.
+    dilimYili: 2026
 };
+
+/* 2027 (29.12.2026'da girildi, 1 Ocak 2027'de kendiliginden devreye girer).
+   Asgari ucret: R.G. 25.12.2026 / 33471, gunluk brut 1.432,20; x30 = 42.966,00; net x0,85 = 36.521,10.
+   SGK tavani: taban x 9 (7566 s.K., 1.1.2026'dan beri; 2026'da 33.030 x 9 = 297.270 tutuyor).
+   Vergi dilimleri BILEREK YOK: 2027 tebligi henuz yayimlanmadi, haberlerdeki tablo hesap.
+   Yayimlaninca buraya vergiDilimleri ve dilimYili: 2027 eklenir, uyari kendiliginden kalkar. */
+const PARAMETRE_2027 = {
+    yil: 2027, guncelleme: "2026-12-29",
+    asgariBrut: 42966.00, asgariNet: 36521.10, asgariGunlukBrut: 1432.20,
+    sgkTaban: 42966.00, sgkTavan: 386694.00
+};
+if (new Date().getFullYear() >= 2027) Object.assign(PARAMETRE, PARAMETRE_2027);
 
 // ---------- BİÇİMLEME ----------
 

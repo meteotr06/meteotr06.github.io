@@ -257,6 +257,17 @@ function ayarYaz(a) {
    yazilir; ikisi ayrissa da bildirim calisir. */
 const DEGISIKLIKLER = [
     {
+        surum: 113,
+        tarih: "29 Aralık 2026",
+        ozet: "2027 asgari ücreti hazır.",
+        maddeler: [
+            "<b>1 Ocak'ta asgari ücret ve SGK sınırları kendiliğinden 2027'ye geçer:</b> " +
+            "brüt 42.966 ₺, net 36.521,10 ₺ (Resmî Gazete, 25 Aralık 2026).",
+            "2027 vergi dilimleri henüz yayımlanmadı. Yayımlanana kadar ilgili sayfalar bunu en üstte söyler.",
+            "Hangi araç eski yılın rakamını kullanıyorsa artık açıkça yazıyor."
+        ],
+    },
+    {
         surum: 111,
         tarih: "29 Aralık 2026",
         ozet: "Ekranlar baştan düzenlendi.",
@@ -1067,6 +1078,34 @@ function iskeletKur(aktifYol) {
         `<a href="${a.yol}">${a.ad}</a>`).join("") +
         `<a href="index.html" class="tum-araclar">Tüm araçlar (${ARACLAR.length})</a>`;
 
+    /* YIL DONUNCE SESSIZ KALMA (29.12.2026): 1 Ocak'tan sonra eski yilin rakamiyla hesaplayan
+       arac bunu en ustte soyler. Tablonun yili yenilenince yazi kendiliginden kalkar.
+       Kira geliri burada yok: 2027'de verilen beyan 2026'nin geliridir. */
+    const yy = (o) => Number(o.yil || String(o.guncelleme).slice(0, 4));
+    const YILLIK = {
+        "net-maas": PARAMETRE, "maas-zammi": PARAMETRE, "fazla-mesai": PARAMETRE, "yillik-izin": PARAMETRE,
+        "issizlik-maasi": PARAMETRE, "rapor-parasi": PARAMETRE, "askerlik-borclanmasi": PARAMETRE, "bagkur-primi": PARAMETRE,
+        "mtv": MTV_TARIFE, "araba-masrafi": MTV_TARIFE, "arac-satis-noter": NOTER, "damga-vergisi": DAMGA,
+        "kira-stopaji": KIRA_STOPAJ, "veraset-vergisi": VERASET, "tapu-harci": TAPU, "emlak-vergisi": EMLAK_TAVAN,
+        "trafik-cezasi": TRAFIK
+    };
+    const yilTablo = YILLIK[aktifYol.replace(/-hesaplama\.html$/, "")], buYil = new Date().getFullYear();
+    const dilimEski = PARAMETRE.dilimYili < buYil && yilTablo === PARAMETRE && /^(net-maas|maas-zammi)-/.test(aktifYol);
+    if (yilTablo && (yy(yilTablo) < buYil || dilimEski)) {
+        const n = document.createElement("p");
+        n.className = "uyari yil-uyari"; n.setAttribute("role", "note");
+        n.textContent = yy(yilTablo) >= buYil
+            ? `Asgari ücret ve SGK sınırları ${buYil} yılının. Vergi dilimleri henüz ${PARAMETRE.dilimYili} yılının; yenisi yayımlanınca yıl içindeki net maaş biraz artabilir.`
+            : `Bu araç henüz ${yy(yilTablo)} rakamlarıyla hesaplıyor. ${buYil} tutarları resmî olarak yayımlanınca yenilenecek.`;
+        const bas = document.querySelector("main h1"); if (bas) bas.after(n);
+    }
+
+    document.querySelectorAll("[data-parametre]").forEach((e) => {
+        const v = PARAMETRE[e.dataset.parametre];
+        if (e.tagName !== "INPUT") e.textContent = para(v); else if (e.value === e.defaultValue) e.value = String(v);
+    });
+    const yr = document.getElementById("yilRozet"); if (yr) yr.textContent = PARAMETRE.yil;
+
     // Ana içerik işareti ve canlı sonuç bildirimi (ekran okuyucular için)
     const anaAlan = document.querySelector("main");
     if (anaAlan) { anaAlan.id = "icerik"; anaAlan.setAttribute("tabindex", "-1"); }
@@ -1084,7 +1123,7 @@ function iskeletKur(aktifYol) {
         <p class="kucuk">Kullanılan ${PARAMETRE.yil} parametreleri: asgari ücret brüt
         ${para(PARAMETRE.asgariBrut)} · SGK tavanı ${para(PARAMETRE.sgkTavan)} ·
         damga vergisi binde ${sayi(PARAMETRE.damgaOran * 1000, 2)} ·
-        gelir vergisi ilk dilim ${para(PARAMETRE.vergiDilimleri[0][0], 0)} (%15).
+        gelir vergisi ilk dilim ${para(PARAMETRE.vergiDilimleri[0][0], 0)} (%15, ${PARAMETRE.dilimYili}).
         Son güncelleme: ${trTarih(PARAMETRE.guncelleme)}.</p>
         <p class="kucuk surum-satiri">Sürüm <b>${surumNo() === null ? "bilinmiyor" : surumNo()}</b></p>`;
     if (!anaSayfaMi) alt.insertBefore(gez, alt.firstChild);

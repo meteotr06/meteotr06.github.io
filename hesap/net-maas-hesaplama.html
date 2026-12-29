@@ -69,13 +69,13 @@ ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/net-maas-hesaplama.png" />
 <script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
 try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
-<link rel="stylesheet" href="stil.css?v=112" />
+<link rel="stylesheet" href="stil.css?v=113" />
 </head>
 <body class="arac-sayfasi">
 <header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
 
 <main id="icerik" tabindex="-1">
-<h1>Net Maaş Hesaplama <span class="yil-rozet">2026</span></h1>
+<h1>Net Maaş Hesaplama <span class="yil-rozet" id="yilRozet">2026</span></h1>
 
 <div class="arac-duzen">
 <div class="giris">
@@ -148,7 +148,7 @@ net maaşınızı <b>12 ayın tamamı için</b> hesaplayalım.</p>
 <p>Brüt maaştan sırasıyla şunlar düşülür:</p>
 <ol>
 <li><b>SGK primi (%14)</b> — SGK matrahı üzerinden. Matrah, asgari ücretin altına
-inemez ve SGK tavanının (2026'da 297.270 ₺) üstüne çıkamaz.</li>
+inemez ve SGK tavanının (<span data-parametre="sgkTavan">297.270,00 ₺</span>) üstüne çıkamaz.</li>
 <li><b>İşsizlik sigortası (%1)</b> — yine aynı matrah üzerinden.</li>
 <li><b>Gelir vergisi</b> — brütten SGK ve işsizlik düşüldükten sonra kalan tutar
 "vergi matrahı"dır. Vergi <b>kümülatif</b> uygulanır: yıl başından itibaren biriken
@@ -175,8 +175,8 @@ uygulamalar, teşvikli SGK oranları, eksik gün, fazla mesai, ikramiye ve yan h
 </div>
 </main>
 
-<script src="hesap.js?v=112"></script>
-<script src="sayfa.js?v=112"></script>
+<script src="hesap.js?v=113"></script>
+<script src="sayfa.js?v=113"></script>
 <script>
 iskeletKur("net-maas-hesaplama.html");
 gizlilikBaglantisi();

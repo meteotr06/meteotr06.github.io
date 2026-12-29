@@ -66,7 +66,7 @@ ERTELE degiskenini false yap; betik yine basta yuklenir. -->
 <meta name="twitter:image" content="https://meteotr06.github.io/hesap/onizleme/bagkur-primi-hesaplama.png" />
 <script>/* Koyu gorunum ve yazi boyu ILK boyamadan once: beyaz parlama ve ziplama olmasin. Kurallar sayfa.js ile ayni. */
 try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.documentElement;if(a.tema==="koyu"||(a.tema!=="acik"&&matchMedia("(prefers-color-scheme: dark)").matches))k.dataset.tema="koyu";if(a.renk)k.dataset.renk=a.renk;if([115,130,150].indexOf(a.yaziBoyu)>=0)k.style.fontSize=a.yaziBoyu+"%";if(a.sade===true)k.dataset.sade="1"}catch(e){}</script>
-<link rel="stylesheet" href="stil.css?v=112" />
+<link rel="stylesheet" href="stil.css?v=113" />
 </head>
 <body class="arac-sayfasi">
 <header class="ust"><a href="index.html" class="marka">Hesap&nbsp;<span>Araçları</span></a></header>
@@ -79,7 +79,7 @@ try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.d
 <div class="kutu form-kutu">
 <div class="form-izgara">
 <label>Beyan ettiğiniz aylık kazanç (TL)
-<input id="kazanc" type="text" inputmode="decimal" value="33030" />
+<input id="kazanc" type="text" inputmode="decimal" value="33030" data-parametre="sgkTaban" />
 </label>
 <label class="onay">
 <input id="indirim" type="checkbox" checked />
@@ -89,7 +89,7 @@ try{var a=JSON.parse(localStorage.getItem("hesapAraclariAyar"))||{},k=document.d
 </div>
 <div class="form-not uzun">
 <p class="kucuk">Beyan edeceğiniz kazanç, prime esas kazancın <b>alt sınırı
-(33.030,00 ₺)</b> ile <b>üst sınırı (297.270,00 ₺)</b> arasında olmak zorundadır.
+(<span data-parametre="sgkTaban">33.030,00 ₺</span>)</b> ile <b>üst sınırı (<span data-parametre="sgkTavan">297.270,00 ₺</span>)</b> arasında olmak zorundadır.
 Yüksek beyan bugün daha çok prim, ileride daha yüksek emekli aylığı demektir.</p>
 </div>
 </div>
@@ -141,8 +141,8 @@ onun için <a href="gecikme-zammi-hesaplama.html">Gecikme Zammı</a> aracına ba
 </div>
 </main>
 
-<script src="hesap.js?v=112"></script>
-<script src="sayfa.js?v=112"></script>
+<script src="hesap.js?v=113"></script>
+<script src="sayfa.js?v=113"></script>
 <script>
 iskeletKur("bagkur-primi-hesaplama.html");
 gizlilikBaglantisi();
@@ -207,7 +207,7 @@ sssEkle([
     { soru: "5 puanlık indirimi nasıl kaybederim?",
       cevap: "Primleri süresinde ödemezseniz ya da SGK'ya geçmiş dönem prim veya idari para cezası borcunuz olursa. En düşük beyanda bu, yılda 19.818,00 ₺ fazladan ödeme demektir." },
     { soru: "Kazancı ben mi belirliyorum?",
-      cevap: "Evet. Prime esas kazancın alt sınırı (33.030,00 ₺) ile üst sınırı (297.270,00 ₺) arasında beyan edersiniz. Beyan, emekli aylığı hesabına giren kazancınızı da belirler." },
+      cevap: "Evet. Prime esas kazancın alt sınırı (" + para(PARAMETRE.sgkTaban) + ") ile üst sınırı (" + para(PARAMETRE.sgkTavan) + ") arasında beyan edersiniz. Beyan, emekli aylığı hesabına giren kazancınızı da belirler." },
     { soru: "Yüksek beyan etmek işime yarar mı?",
       cevap: "Bugün daha çok prim, ileride daha yüksek aylık demektir. Karar kalan çalışma sürenize ve gelirinize bağlıdır; bu araç iki ucun bedelini gösterir." }
 ]);

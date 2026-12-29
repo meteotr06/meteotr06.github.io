@@ -470,3 +470,4 @@ html[data-sade] *, html[data-sade] *::before, html[data-sade] *::after { animati
     .cevap { position: static; background: none; color: #000; border: 2px solid #000; margin: 0; }
     .cevap .dev-deger, .cevap .dev-etiket { color: #000; }
 }
+.yil-uyari { margin: 0 0 14px; }
