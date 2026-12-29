@@ -1,7 +1,7 @@
 // Gündelik işler: hatırlatıcı, alışveriş listesi, gün hesabı, dünya saati, küçük oyunlar. Kayıtlar yalnız bu telefonda durur.
 // Y: beyin.js'in araçları. Döner: cevap ya da null (bu dosyanın işi değil).
 import { cep, gundelik } from './bilgi.js';
-import { ucuncu } from './tur3.js'; import { dorduncu } from './tur4.js'; import { besinci } from './tur5.js'; import { altinci } from './tur6.js';
+import { ucuncu } from './tur3.js'; import { dorduncu } from './tur4.js'; import { besinci } from './tur5.js'; import { altinci } from './tur6.js'; import { yedinci } from './tur7.js'; import { sekizinci } from './tur8.js'; import { dokuzuncu } from './tur9.js';
 const IL = 'adana adıyaman afyonkarahisar afyon ağrı aksaray amasya ankara antalya ardahan artvin aydın balıkesir bartın batman bayburt bilecik bingöl bitlis bolu burdur bursa çanakkale çankırı çorum denizli diyarbakır düzce edirne elazığ erzincan erzurum eskişehir gaziantep antep giresun gümüşhane hakkari hatay ığdır ısparta istanbul izmir kahramanmaraş maraş karabük karaman kars kastamonu kayseri kırıkkale kırklareli kırşehir kilis kocaeli izmit konya kütahya malatya manisa mardin mersin muğla muş nevşehir niğde ordu osmaniye rize sakarya adapazarı samsun siirt sinop sivas şanlıurfa urfa şırnak tekirdağ tokat trabzon tunceli uşak van yalova yozgat zonguldak kadıköy üsküdar beşiktaş bakırköy taksim menemen bornova karşıyaka çiğli aliağa foça bergama buca bodrum marmaris alanya kuşadası çeşme'.split(' ');
 const ILLER = new Set(IL);
 // "vana" → van, "hataya" → hatay, "kadıköye" → kadıköy, "meydanına" → meydanı
@@ -28,7 +28,7 @@ const gunEkle = (n, b = new Date()) => new Date(b.getFullYear(), b.getMonth(), b
 const google = (q) => ['Google’da ara', 'https://www.google.com/search?q=' + encodeURIComponent(q)];
 
 // Söylenen malzemeler: virgül, "ve" ya da yan yana. "tuvalet kağıdı", "iki kilo domates", "beyaz peynir" bölünmez
-export const YALIN = /^(su|kivi|mantı|un|turşu|halı)$/;
+export const YALIN = /^(su|kivi|mantı|un|turşu|halı|silgi|bisküvi|havlu|çakı|jöle|kahvaltı|gofreti|ayı|nivea|tülü|hindi|enginar|pastırma|leblebi|limonlu|zeytinyağı|ayçiçek yağı|sıvı yağ|tereyağı|yağ|kedi maması|çöp torbası)$/;
 const SIFAT = /^(kırmızı|yeşil|beyaz|siyah|sarı|kuru|taze|küçük|büyük|acı|tatlı|light|yarım|kaşar|tam|az|diş|tuvalet|bulaşık|çamaşır|kağıt|ıslak|sıvı|toz|maden)$/, BIRIM = /^(kilo|kg|gram|litre|paket|tane|adet|kutu|şişe|demet|dilim|koli|düzine|ekmek arası)$/;
 export function bol(y) {
   if (/,| ve /.test(y)) return y.split(/,| ve /).map((x) => x.trim()).filter(Boolean).flatMap((x) => bol(x));
@@ -59,7 +59,7 @@ const KISA = [
   [/^(uykum yok|uyuyamıyorum|uyku tutmuyor)/, 'Ekranı bırakıp ışığı kıs, biraz kitap oku. Çoğu zaman işe yarar.'],
   [/(sınav|yazılı|not)\S* .*(kötü|düşük|zayıf)|sınıfta kal/, 'Canın sağ olsun reğis, bir sınav seni anlatmaz. Takıldığın konuyu yarın öğretmenine sor.', 'uzgun'],
   [/(robot|insan|gerçek|yapay zeka) ?(mısın|misin|musun|mi|mı)|sen (robot|insan|gerçek)/, 'İnsan değilim, bir programım. Ama seni dinlerim.'],
-  [/^bana ingilizce öğret|ingilizce öğren/, 'Ders anlatamam ama kelime çeviririm. “Elma ingilizcesi” de.'], [/isim öner/, 'Erkekse Aras, kızsa Defne, kediyse Duman.'],
+  [/^bana ingilizce öğret|ingilizce öğren/, 'Ders anlatamam ama kelime çeviririm. “Elma ingilizcesi” de.'], [/isim öner|(kızım|kızımız|kızıma)\S* .*isim/, 'Kız için Defne, Elif, Zeynep, Duru; erkek için Aras, Kerem, Emir, Yiğit. Kediyse Duman.'], [/(oğlum|oğluma|bebeğim|bebeğime|çocuğum|çocuğuma)\S* .*isim/, 'Erkek için Aras, Kerem, Emir, Yiğit; kız için Defne, Elif, Zeynep, Duru.'],
   [/beni sev(iyor|er) m[iu]/, 'Severim tabii reğis.', 'utan'],
   [/kilo\S* .*boy|boy\S* .*kilo|kaç kilo olmalı/, 'Bunu tek sayıdan söylersem yanlış olur. Büyüme çağında doktor yaşına göre bakar.'],
   [/(çok )?(acıktım|açım)$/, 'Afiyet olsun şimdiden. Alacağın varsa listene yazayım.'], [/^susadım/, 'Bir bardak su iç reğis.'],
@@ -70,7 +70,7 @@ const DERT = [[/telefon\S* .*(ısın|sıcak)|çok ısınıyor/, 'Oyunu kapat, k�
 
 export function gunluk(s, ham, android, d, Y, once) {
   let m; const q = Y.rakam(s); s = s.replace(/^youtube'?da (?=.* (?:müzik|müziği|şarkı|şarkısı|türkü)\S* (?:aç|çal)$)/, '');
-  { const r = dorduncu(s, ham, d, Y, once) || (!once && besinci(s, android, d, Y)) || ((!once || once.tur === 'tahmin') && altinci(s, ham, android, d, Y, once)); if (r) return r; }
+  { const r = dokuzuncu(s, d, Y, once) || yedinci(s, ham, android, d, Y, once) || sekizinci(s, ham, android, d, Y, once) || dorduncu(s, ham, d, Y, once) || (!once && besinci(s, android, d, Y)) || ((!once || once.tur === 'tahmin') && altinci(s, ham, android, d, Y, once)); if (r) return r; }
   if (once?.tur === 'tkm' && (m = s.match(/taş|kağıt|kagıt|makas/))) { const L = ['taş', 'kağıt', 'makas'], a = L.indexOf(m[0].replace('kagıt', 'kağıt')), b = Y.rasgele(3), r = (a - b + 3) % 3; Y.bekle({ tur: 'tkm' }); return { soz: `Ben ${L[b]}. ${r === 0 ? 'Berabere.' : r === 1 ? 'Sen kazandın.' : 'Ben kazandım.'}`, secenek: ['Taş', 'Kağıt', 'Makas'] }; }
   if (once?.tur === 'bilmece' && !/^(bilmece|yeni|başka)/.test(s)) { const [, c] = BILMECE[once.n]; if (s.includes(c)) return { soz: `Bildin, ${c}. Aferin reğis.`, secenek: ['Bilmece sor'], duygu: 'mutlu' }; if (/bilmiyorum|cevab|söyle|pes|ne/.test(s)) return { soz: `Cevap: ${c}.`, secenek: ['Bilmece sor'] }; if (s.split(' ').length < 3 && !/ (aç|ara|kur)$/.test(s)) { Y.bekle(once); return { soz: 'Değil. Bir daha dene ya da “cevabı söyle” de.', secenek: ['Cevabı söyle'] }; } }
   if (once?.tur === 'hatir' && s.split(' ').length < 6 && Y.saatParca(s.replace(/(\d)$/, '$1 de'))) return Y.coz(`${s.replace(/(\d)$/, '$1 de')} ${once.y} hatırlat`);
