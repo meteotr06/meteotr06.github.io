@@ -1,13 +1,13 @@
 
 
-import { dosyaCiz, dosyaHarita } from './harita.js?v=102854611696500';
-import { ANLAYIS, DEKUPE, DIZ, HAT, HAT_SIRA, K, MEVKI_AD, OYUNCU, PRES, S, TEMPO, anlik, anlikHam, beklenen, bizXI, carpanlar, deger, dokum, durum, esc, fotoUrl, guc, ilk11, kaydet, kisaAd, siradaki, tr1, tr2, ulke, uyum, karakter, kisilikEtiketleri, isaret } from './motor.js?v=102854611696500';
-import * as M from './motor.js?v=102854611696500';
-import { IK } from './cizim.js?v=102854611696500';
-import { arma, forma, formaUrl, klMi, numara } from './gorsel.js?v=102854611696500';
-import { $, $$, E, EY, ITIS, az, bildir, canlandir, dil, foto, formYaz, puanR, say, sayfaAc, sayfaKapat, soyad, titre, ui, hastaMi, yokTur, yokUzun, yon, yak, gucYaz, yasYaz } from './ekran.js?v=102854611696500';
-import { tik } from './ses.js?v=102854611696500';
-import { YAYIN } from './yayin.js?v=102854611696500';
+import { dosyaCiz, dosyaHarita } from './harita.js?v=145276521864060';
+import { ANLAYIS, DEKUPE, DIZ, HAT, HAT_SIRA, K, MEVKI_AD, OYUNCU, PRES, S, TEMPO, anlik, anlikHam, beklenen, bizXI, carpanlar, deger, dokum, durum, esc, fotoUrl, guc, ilk11, kaydet, kisaAd, siradaki, tr1, tr2, ulke, uyum, karakter, kisilikEtiketleri, isaret } from './motor.js?v=145276521864060';
+import * as M from './motor.js?v=145276521864060';
+import { IK } from './cizim.js?v=145276521864060';
+import { arma, forma, formaUrl, klMi, numara } from './gorsel.js?v=145276521864060';
+import { $, $$, E, EY, ITIS, az, bildir, canlandir, dil, foto, formYaz, puanR, say, sayfaAc, sayfaKapat, soyad, titre, ui, hastaMi, yokTur, yokUzun, yon, yak, gucYaz, yasYaz } from './ekran.js?v=145276521864060';
+import { tik } from './ses.js?v=145276521864060';
+import { YAYIN } from './yayin.js?v=145276521864060';
 
 const kadro = () => K[S.biz].kadro;
 const SV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;

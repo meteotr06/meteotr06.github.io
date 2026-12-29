@@ -68,7 +68,11 @@
     const gorHtml = `<div class="k-gor-alan"><div class="dilim k-gor" role="group" aria-label="Görünüm"><button type="button" data-kgor="saha">Saha</button><button type="button" data-kgor="liste">Liste</button></div><button type="button" class="k-kars" data-karsilastir>Karşılaştır</button></div>`;
 
      
-    document.getElementById("kadro-bas").innerHTML = `<h1 class="gizli-bas">Kadro</h1><div class="k-serit"><p class="kadro-ozet">
+    const eksik = ilk.filter((x) => x.p.sakat > 0).length, kazanc = Math.round((M.guc(M.ilk11(M.S.biz, M.S.takt.diz), M.anlikHam) - M.guc(xi, M.anlikHam)) * 10) / 10;
+    const telHtml = `<div class="k-tel"><button type="button" class="kt-guc" data-guc aria-haspopup="dialog"><b>${C.kacis(biz.ilk11GucYazi)}</b><span${eksik ? ' class="uyari-yazi"' : ""}>${eksik ? `${eksik} oynayamaz` : "ilk 11 gücü"}</span></button><button type="button" class="kt-diz" data-diz aria-haspopup="dialog" aria-label="Diziliş ${C.kacis(biz.dizilis)}, değiştir"><b>${C.kacis(biz.dizilis)}</b>${C.simge.asagi}</button><button type="button" class="kt-daha" data-daha aria-haspopup="dialog"><b>Daha</b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`;
+
+     
+    document.getElementById("kadro-bas").innerHTML = `<h1 class="gizli-bas">Kadro</h1>${telHtml}<div class="k-serit"><p class="kadro-ozet">
         <button class="k-neden-ac" type="button" aria-expanded="false" aria-controls="k-neden"><b class="sayi-k">${C.kacis(biz.ilk11GucYazi)}</b><span class="e13 ince">ilk 11 gücü ${C.simge.asagi}</span></button>
         <button class="k-yd-ac" type="button"><b class="sayi-k">${yedek.length}</b><span class="e13 ince">yedekler ${C.simge.asagi}</span></button>
         <span class="k-yas"><b class="sayi-k">${C.fmt(yasOrt)}</b><span class="e13 ince">yaş ortalaması</span></span>
@@ -104,6 +108,7 @@
     if (C.kBirak && eskiYer.has(C.kBirak.id)) { const o = eskiYer.get(C.kBirak.id); o[0] = C.kBirak.x; o[1] = C.kBirak.y; } C.kBirak = null;
     const karo = (p, m, guc, disi) => { const k = Math.max(0, Math.min(100, Math.round(p.kondHam))), y = C.yuz(p, "yuz-saha");
       return `<span class="k-ic"><span class="k-karo${y ? "" : " formali"}">${y || C.kimlikHtml(p.numara, C.formaSirt(biz.id, m === "KL" ? "kl" : "ev"), null, "sirt")}<span class="k-oy-guc${disi || p.sakat > 0 ? " uyari-yazi" : ""}">${guc}</span>${p.sakat > 0 ? `<span class="k-yok">${p.ceza > 0 ? "cezalı" : p.hasta ? "hasta" : "sakat"}</span>` : ""}${y && p.numara ? `<span class="k-karo-no">${p.numara}</span>` : ""}<span class="k-karo-kond${k < 70 ? " dusuk" : ""}"><i style="width:${k}%"></i></span></span><span class="k-oy-alt"><span class="k-oy-ad">${C.kacis(C.Soyad(p.ad))}</span></span></span>`; };
+    const seritY = sahaK.querySelector(".k-kulube > div")?.scrollLeft || 0;  
     sahaK.style.setProperty("--kulup", (biz.renkler || [])[0] || "#2F6FDB");  
     sahaK.innerHTML = `<svg class="k-suzgec" aria-hidden="true" width="0" height="0"><filter id="k-kenar" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="erode" radius="0.7"/><feGaussianBlur stdDeviation="0.6"/><feComposite in="SourceGraphic" operator="in"/></filter></svg><div class="k-tasi" id="k-tasi" role="status"></div><div class="k-saha" role="group" aria-label="İlk 11 · ${C.kacis(biz.taktik)}">
       <span class="k-cim" aria-hidden="true"></span>
@@ -114,7 +119,34 @@
           ${karo(x.p, x.y.mevkiYuvasi, x.p.reytingYuvada, disi)}</button>`;
       }).join("")}
     </div>
-    <div class="k-kulube"><p class="etiket">Yedekler</p><div>${yedek.map((p) => `<button type="button" class="k-yd${p.sakat > 0 ? " sakat" : ""}" data-id="${p.id}" aria-label="${C.kacis(p.ad)}, yedek, ${C.kacis(C.MEVKI[p.mevki] || p.mevkiAd)}, bugünkü güç ${p.reytingAnlik}${p.sakat > 0 ? ", oynayamaz" : ""}">${karo(p, p.mevki, p.reytingAnlik, false)}</button>`).join("")}</div></div>${notHtml ? `<div class="k-not-tel">${notHtml}</div>` : ""}`;
+    <div class="k-kulube"><p class="etiket">Yedekler</p><div><button type="button" class="k-eniyi" data-eniyi><b>En iyi 11</b><span${kazanc > 0 ? ' class="arti"' : ""}>${kazanc > 0 ? `+${C.trSayi(kazanc, 1)} güç` : kazanc < 0 ? "yeniden kur" : "kurulu"}</span></button>${yedek.map((p) => `<button type="button" class="k-yd${p.sakat > 0 ? " sakat" : ""}" data-id="${p.id}" aria-label="${C.kacis(p.ad)}, yedek, ${C.kacis(C.MEVKI[p.mevki] || p.mevkiAd)}, bugünkü güç ${p.reytingAnlik}${p.sakat > 0 ? ", oynayamaz" : ""}">${karo(p, p.mevki, p.reytingAnlik, false)}</button>`).join("")}</div></div>${notHtml ? `<div class="k-not-tel">${notHtml}</div>` : ""}`;
+    { const y = sahaK.querySelector(".k-kulube > div"); if (seritY) y.scrollLeft = seritY; }
+    
+
+    const sahaE = sahaK.querySelector(".k-saha"), kartE = [...sahaE.querySelectorAll(".k-oy")], dar = matchMedia("(max-width: 999px)"), adla = () => {  
+      const L = [...sahaK.querySelectorAll("[data-id]")].map((e) => { const a = e.querySelector(".k-oy-ad"); return [a, a.scrollWidth, e.querySelector(".k-ic").offsetWidth - 5]; });
+      L.forEach(([a, g, yer]) => { const k = Math.min(1, yer / (g || 1)); a.classList.toggle("kesik", k < .8); if (k < .8) a.style.maxWidth = `${yer / .8}px`; if (k < 1) a.style.transform = `scaleX(${Math.max(.8, k).toFixed(3)})`; }); };
+    let sonBoy = "";
+    const diz = () => {
+      if (!dar.matches) { sonBoy = ""; kartE.forEach((e) => { const [l, t] = konum.get(e.dataset.id); e.style.left = `${50 + (l - 50) * en(t)}%`; e.style.top = `${t}%`; }); return; }
+      const W = sahaE.clientWidth, H = sahaE.clientHeight; if (!W || !H || !kartE.length || sonBoy === `${W} ${H}`) return; const ilkKez = !sonBoy; sonBoy = `${W} ${H}`; sahaE.style.removeProperty("--kh");
+      const Y = kartE.map((e) => konum.get(e.dataset.id)), y0 = Math.min(...Y.map((p) => p[1])), y1 = Math.max(...Y.map((p) => p[1])); let P, w, h; const Z = [...new Set(Y.map((p) => p[1]).sort((a, b) => a - b))].reduce((L, y) => { if (!L.length || y - L[L.length - 1] > 4) L.push(y); return L; }, []), sira = (t) => { let i = 0; Z.forEach((z, k) => { if (t >= z) i = k; }); return i / (Z.length - 1 || 1); };  
+      for (let kez = 0; kez < 6; kez++) {
+        const ic = kartE[0].querySelector(".k-ic"); w = ic.offsetWidth + 4; h = ic.offsetHeight + 3; const u = h / 2 + 2, a = H - h / 2 - 4, sol = w / 2 + 1, sag = W - w / 2 - 1;
+        P = Y.map(([l, t]) => { const y = u + (kez ? .3 * (t - y0) / (y1 - y0 || 1) + .7 * sira(t) : (t - y0) / (y1 - y0 || 1)) * (a - u); return [(50 + (l - 50) * en(t)) / 100 * W, y]; });
+        let v = 1; for (let tur = 0; tur < 400 && v; tur++) { v = 0; const D = P.map(() => [0, 0]);
+          for (let i = 0; i < P.length; i++) for (let j = 0; j < i; j++) { const dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1], ex = w - Math.abs(dx), ey = h - Math.abs(dy); if (ex <= .3 || ey <= .3) continue; v = 1;
+            if (ey / h <= ex / w) { const g = (dy < 0 ? -1 : 1) * (ey + .2) / 2; D[i][1] += g; D[j][1] -= g; } else { const g = (dx < 0 ? -1 : 1) * (ex + .2) / 2; D[i][0] += g; D[j][0] -= g; } }
+          P.forEach((p, i) => { p[0] = Math.max(sol, Math.min(sag, p[0] + D[i][0] * .7)); p[1] = Math.max(u, Math.min(a, p[1] + D[i][1] * .7)); }); }
+        if (!v) break; if (kez) sahaE.style.setProperty("--kh", `${Math.round(ic.querySelector(".k-karo").offsetHeight * .92)}px`);
+      }
+      kartE.forEach((e, i) => { e.style.left = `${(P[i][0] / W * 100).toFixed(2)}%`; e.style.top = `${(P[i][1] / H * 100).toFixed(2)}%`; });
+      if (!ilkKez) sahaK.querySelectorAll(".k-oy-ad").forEach((a) => { a.style.maxWidth = a.style.transform = ""; a.classList.remove("kesik"); }); adla();
+    };
+     
+    const yerlestir = () => { if (dar.matches && ana.dataset.kgor !== "liste") { const a = document.querySelector(".ana-alan .ana"), u = (e) => (e ? e.offsetTop + u(e.offsetParent) : 0); if (sahaE.offsetWidth) ana.style.setProperty("--ust", `${u(sahaE)}px`); if (a) ana.style.setProperty("--cubuk", `${Math.round(a.offsetHeight + parseFloat(getComputedStyle(a.parentElement).paddingBottom))}px`); } diz(); };
+    yerlestir(); if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (sahaE.isConnected) { sonBoy = " "; diz(); } });
+    if (window.ResizeObserver) { let bek = 0; const g = new ResizeObserver(() => { cancelAnimationFrame(bek); bek = requestAnimationFrame(() => (sahaE.isConnected ? yerlestir() : g.disconnect())); }); g.observe(sahaE); g.observe(document.getElementById("kadro-bas")); din.signal.addEventListener("abort", () => g.disconnect()); }
      
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches && sahaK.animate) {
       const EGRI = "cubic-bezier(.2, .9, .25, 1)";
@@ -129,7 +161,7 @@
     }
      
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => {
-      const sh = document.querySelector("#k-saha .k-saha"); if (!sh) return; const a = sh.getBoundingClientRect();
+      const sh = document.querySelector("#k-saha .k-saha"); if (!sh || dar.matches) return; const a = sh.getBoundingClientRect();
       sh.querySelectorAll(".k-oy-alt").forEach((e) => { const r = e.getBoundingClientRect(), d = r.right > a.right - 5 ? a.right - 5 - r.right : r.left < a.left + 5 ? a.left + 5 - r.left : 0; if (d) e.style.transform = `translateX(${d.toFixed(1)}px)`; });
     });
 
@@ -147,7 +179,8 @@
     };
      
     const oynL = document.getElementById("k-oynamaz"), oynB = document.querySelector(".k-oyn-ac");
-    if (oynB) { oynL.innerHTML = oynayamaz.map((p) => `<button type="button" class="satir dokunur" data-id="${p.id}">${C.yuzNo(p, C.kimlikHtml(p.numara, forma(p.mevki)))}<span class="satir-orta"><span class="satir-ad">${C.kacis(p.ad)}</span><span class="satir-alt e13 uyari-yazi">${C.yokYazi(p)}</span></span></button>`).join(""); const ac = (d) => { oynL.hidden = !d; oynB.setAttribute("aria-expanded", String(d)); }; oynB.addEventListener("click", () => ac(oynL.hidden)); if (C.rota().alt === "oynayamaz") setTimeout(() => ac(true), 0); }
+    if (C.rota().alt === "oynayamaz" && dar.matches) setTimeout(() => dahaAc(), 0);
+    if (oynB) { oynL.innerHTML = oynayamaz.map((p) => `<button type="button" class="satir dokunur" data-id="${p.id}">${C.yuzNo(p, C.kimlikHtml(p.numara, forma(p.mevki)))}<span class="satir-orta"><span class="satir-ad">${C.kacis(p.ad)}</span><span class="satir-alt e13 uyari-yazi">${C.yokYazi(p)}</span></span></button>`).join(""); const ac = (d) => { oynL.hidden = !d; oynB.setAttribute("aria-expanded", String(d)); }; oynB.addEventListener("click", () => ac(oynL.hidden)); if (C.rota().alt === "oynayamaz" && !dar.matches) setTimeout(() => ac(true), 0); }
     const ilkId = [...ilk].sort((a, b) => SIRA.indexOf(a.y.mevkiYuvasi) - SIRA.indexOf(b.y.mevkiYuvasi) || a.y.yuva - b.y.yuva).map((x) => x.p.id), ydId = yedek.map((p) => p.id);
     document.getElementById("k-liste").innerHTML = `${gorHtml}${notHtml}<div class="k-tablo${C._tabloAcildi ? "" : " ilk-acilis"}" id="k-tablo" tabindex="-1">
       <div class="ts ts-bas" role="group" aria-label="Sütuna göre sırala">${SUTUN.map(([a, ad, ip, d]) => (d || a === "ad" ? `<button type="button" class="h ${a}" data-sira="${a}" title="${ip}">${ad}<i aria-hidden="true"></i></button>` : `<span class="h ${a}" title="${ip}">${ad}</span>`)).join("")}</div>
@@ -194,15 +227,16 @@
     if (sonSoz) { serit.classList.add("haber"); setTimeout(() => serit.classList.remove("haber"), 6000); }
     const seritYaz = () => {
       serit.classList.toggle("seciyor", !!secili); serit.classList.toggle("bos", !secili && !sonSoz && !C.tasiGeriVar());
-      serit.innerHTML = secili ? `<span><b>${C.kacis(C.Soyad(byId.get(secili).ad))}</b> ${kendiSahada(secili) ? "kiminle yer değişsin? Oyuncuya dokun." : "kimin yerine girsin? Sahadaki oyuncuya dokun."}</span><button type="button" data-birak>Vazgeç</button>`
+      serit.innerHTML = secili ? `<span><b>${C.kacis(C.Soyad(byId.get(secili).ad))}</b> ${dar.matches ? (kendiSahada(secili) ? "kiminle değişsin?" : "kimin yerine girsin?") : kendiSahada(secili) ? "kiminle yer değişsin? Oyuncuya dokun." : "kimin yerine girsin? Sahadaki oyuncuya dokun."}</span><button type="button" data-birak>Vazgeç</button>`
         : `<span>${sonSoz ? `<b>${sonSoz[0]}</b><br>${sonSoz[1]}` : "Yer değiştirmek için oyuncuyu sürükle."}</span>${C.tasiGeriVar() ? '<button type="button" data-geri>Geri al</button>' : ""}`;
       const v1 = serit.querySelector("[data-birak]"), g1 = serit.querySelector("[data-geri]"); if (v1) v1.addEventListener("click", birak);
-      if (g1) g1.addEventListener("click", async () => { const r = C.tasiGeriAl(); if (!r) return; await haber("Geri alındı", gucSoz(r)); });
+      if (g1) g1.addEventListener("click", geriAl); if (sonSoz && dar.matches) serit.firstElementChild.addEventListener("click", () => serit.classList.remove("haber"));  
     };
+    const geriAl = async () => { const r = C.tasiGeriAl(); if (r) await haber("Geri alındı", gucSoz(r)); };
     const gucSoz = (r) => (r.once === r.sonra ? `İlk 11 gücü aynı: ${r.sonra}.` : `İlk 11 gücü ${r.once} → ${r.sonra}.`);
     const isaretle = (id) => ana.querySelectorAll("[data-id]").forEach((e) => { e.classList.toggle("secili", e.dataset.id === id); e.classList.toggle("olmaz", !!id && e.dataset.id !== id && !olurMu(id, e.dataset.id)); });
     const birak = () => { secili = null; isaretle(null); seritYaz(); };
-    const yerSec = (id) => { gorSec("saha"); secili = id; isaretle(id); seritYaz(); const h = document.querySelector("#k-saha .k-saha"), r = h.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .5) h.scrollIntoView({ block: "center" }); };
+    const yerSec = (id) => { gorSec("saha"); secili = id; isaretle(id); seritYaz(); const h = document.querySelector("#k-saha .k-saha"), r = h.getBoundingClientRect(); if (dar.matches) { if (scrollY) scrollTo(0, 0); } else if (r.top < 0 || r.top > innerHeight * .5) h.scrollIntoView({ block: "center" }); };
     const yerDegis = async (a, b) => {
       if (!olurMu(a, b)) { C.bildir("Sahadan birini seç", "İki yedek birbirinin yerine geçemez."); return; }
       const r = C.tasi(a, b); birak(); if (!r.tamam) { C.bildir("Yer değişmedi", r.sebep); return; }
@@ -211,12 +245,12 @@
     };
     seritYaz();
      
-    const sonuc = async (r, bas) => { if (!r.tamam) { C.bildir("Değişmedi", r.sebep); return; } kapat(); await haber(bas, `${gucSoz(r)}${r.disi ? ` ${r.disi} oyuncu kendi yerinin dışında.` : " Herkes kendi yerinde."}`); };
-    ana.querySelector("[data-eniyi]").addEventListener("click", () => sonuc(C.dizilisSec(v.biz.dizilis, true), "En iyi 11 kuruldu"));
+    const sonuc = async (r, bas) => { if (!r.tamam) { C.bildir("Değişmedi", r.sebep); return; } kapat(); await haber(bas, `${gucSoz(r)}${dar.matches ? "" : r.disi ? ` ${r.disi} oyuncu kendi yerinin dışında.` : " Herkes kendi yerinde."}`); };
+    const enIyi = () => sonuc(C.dizilisSec(v.biz.dizilis, true), "En iyi 11 kuruldu"); ana.querySelectorAll("[data-eniyi]").forEach((b) => b.addEventListener("click", enIyi));
      
     const yz = (x) => `${x > 0 ? "+" : "−"}%${String(Math.abs(Math.round(x * 10) / 10)).replace(".", ",")}`;
     const stilD = ana.querySelector("[data-stil]"), stilAc = (tazele) => {
-      const t = C.stilBak(), r = t.rakip; donus = stilD; kutuKoy();
+      const t = C.stilBak(), r = t.rakip; donus = stilD.offsetParent ? stilD : ana.querySelector("[data-daha]"); kutuKoy();
       kutu.innerHTML = `<div class="k-perde" data-kapat></div><div class="k-kart tr-kart" role="dialog" aria-modal="true" aria-label="Oyun stili"><div class="k-kart-bas"><span class="satir-orta"><span class="k-kart-ad">Oyun stili</span><span class="e13 ince">Sayı, sahadaki kaç oyuncunun bu stile uyduğunu söyler</span></span><button class="geri k-kapat" type="button" data-kapat aria-label="Kapat">${C.simge.kapat}</button></div>
         <div class="k-stiller"><button type="button" data-st="" aria-pressed="${t.bos}"><span><b>Dengeli oyun</b><small>Artısı da eksisi de yok</small></span></button>${t.kartlar.map((s) => `<button type="button" data-st="${s.kod}" aria-pressed="${t.kod === s.kod}"><span><b>${C.kacis(s.ad)}</b><small>${C.kacis(s.kisa)}</small></span><em>${s.n}/${s.toplam}</em></button>`).join("")}</div>
         <p class="etiket">Top rakipteyken</p><div class="k-dizler">${t.savunma.map((o) => `<button type="button" data-sv="${o.tip}" aria-pressed="${o.secili}"><b>${o.diz}</b><span>${C.kacis(o.ad)}</span><small>${o.a ? `attığın ${yz(o.a)} · yediğin ${yz(o.b)}` : "gol sayısı değişmez"}</small></button>`).join("")}</div>
@@ -227,15 +261,27 @@
       kutu.querySelectorAll("[data-sv]").forEach((b) => b.addEventListener("click", () => yaz(C.savunmaSec(b.dataset.sv), `[data-sv="${b.dataset.sv}"]`)));
       if (!tazele) raf = requestAnimationFrame(() => { const k = kutu.querySelector(".k-kapat"); if (!k) return; kutu.classList.add("acik"); k.focus(); });
     }; stilD.addEventListener("click", () => stilAc());
-    const dizD = ana.querySelector("[data-diz]"); dizD.addEventListener("click", () => {
+    ana.querySelectorAll("[data-diz]").forEach((dizD) => dizD.addEventListener("click", () => {
       donus = dizD; kutuKoy(); const L = C.dizilisler(), en = Math.max(...L.map((d) => d.hamGuc));
       kutu.innerHTML = `<div class="k-perde" data-kapat></div><div class="k-kart tr-kart" role="dialog" aria-modal="true" aria-label="Diziliş seç"><div class="k-kart-bas"><span class="satir-orta"><span class="k-kart-ad">Diziliş</span><span class="e13 ince">Sayı, bu dizilişte kurabileceğin en iyi 11’in bugünkü gücü</span></span><button class="geri k-kapat" type="button" data-kapat aria-label="Kapat">${C.simge.kapat}</button></div>
         <div class="k-dizler">${L.map((d) => `<button type="button" data-ad="${d.ad}" aria-pressed="${d.secili}"><svg viewBox="0 0 100 112" aria-hidden="true">${d.noktalar.map(([x, y]) => `<circle cx="${x}" cy="${y + 6}" r="6"/>`).join("")}</svg><b>${C.kacis(d.ad)}</b><span>${d.guc}${d.hamGuc === en ? " · en güçlü" : ""}</span><small>${d.disi ? `${d.disi} kişi yeri dışında` : "herkes yerinde"}</small></button>`).join("")}</div></div>`;
       kutu.querySelectorAll("[data-kapat]").forEach((b) => b.addEventListener("click", kapat));
       kutu.querySelectorAll("[data-ad]").forEach((b) => b.addEventListener("click", () => { if (b.dataset.ad === v.biz.dizilis) { kapat(); return; } sonuc(C.dizilisSec(b.dataset.ad), `Diziliş ${b.dataset.ad}`); }));
       raf = requestAnimationFrame(() => { const k = kutu.querySelector(".k-kapat"); if (!k) return; kutu.classList.add("acik"); k.focus(); });
-    });
+    }));
+     
+    const panelAc = (dug, ad, alt, ic) => { donus = dug; kutuKoy(); kutu.innerHTML = `<div class="k-perde" data-kapat></div><div class="k-kart tr-kart k-panel" role="dialog" aria-modal="true" aria-label="${ad}"><div class="k-kart-bas"><span class="satir-orta"><span class="k-kart-ad">${ad}</span><span class="e13 ince">${alt}</span></span><button class="geri k-kapat" type="button" data-kapat aria-label="Kapat">${C.simge.kapat}</button></div>${ic}</div>`;
+      kutu.querySelectorAll("[data-kapat]").forEach((b) => b.addEventListener("click", kapat)); C.kimlikleriBoya(kutu); raf = requestAnimationFrame(() => { const k = kutu.querySelector(".k-kapat"); if (!k) return; kutu.classList.add("acik"); k.focus({ preventScroll: true }); }); };
+    const sat = (kod, ad, alt) => `<button class="satir dokunur" type="button" ${kod}><span class="satir-orta"><span class="satir-ad">${ad}</span><span class="satir-alt e13">${alt}</span></span><span class="ok-k">${C.simge.ileri}</span></button>`;
+    const dahaAc = () => { const D = ana.querySelector("[data-daha]"), liste = C.kadroGor === "liste";
+      panelAc(D, "Kadro", `${yedek.length} yedek, ${oynayamaz.length ? `${oynayamaz.length} oyuncu oynayamaz` : "herkes oynayabilir"}`, `${oynayamaz.length ? `<div class="cizgili">${oynayamaz.map((p) => `<button type="button" class="satir dokunur" data-oyn="${p.id}">${C.yuzNo(p, C.kimlikHtml(p.numara, forma(p.mevki)))}<span class="satir-orta"><span class="satir-ad">${C.kacis(p.ad)}</span><span class="satir-alt e13 uyari-yazi">${C.yokYazi(p)}${ilkSet.has(p.id) ? ", ilk 11’de" : ""}</span></span><span class="ok-k">${C.simge.ileri}</span></button>`).join("")}</div>` : ""}
+        <div class="cizgili">${sat("data-pstil", "Oyun stili", C.kacis(C.motorVeri ? C.stilBak().ad : "Dengeli oyun"))}${sat("data-pgor", liste ? "Sahayı göster" : "Oyuncu listesi", liste ? "Oyuncular yerlerinde" : "Kondisyon, moral ve güce göre sırala")}${sat("data-pkars", "Karşılaştır", "İki oyuncu yan yana")}${C.tasiGeriVar() ? sat("data-pgeri", "Geri al", "Son yer ya da diziliş değişikliğini bozar") : ""}${ana.querySelector("[data-logosec]") ? sat("data-logosec", "Gerçek logo ve fotoğrafları yükle", "Sendeki .dlp dosyasını seç") : ""}</div>`);
+      const bagla = (s, f) => kutu.querySelectorAll(s).forEach((b) => b.addEventListener("click", () => f(b)));
+      bagla("[data-pstil]", () => stilAc()); bagla("[data-pgor]", () => { kapat(); gorSec(liste ? "saha" : "liste"); scrollTo(0, 0); if (liste) yerlestir(); }); bagla("[data-pgeri]", () => { kapat(); geriAl(); }); bagla("[data-pkars]", () => { kapat(); C.karsilastir(); }); bagla("[data-oyn]", (b) => { kapat(); C.oyuncuAc(b.dataset.oyn); }); };
+    ana.querySelector("[data-daha]").addEventListener("click", dahaAc);
+    ana.querySelector("[data-guc]").addEventListener("click", (e) => { panelAc(e.currentTarget, "İlk 11 gücü", C.kacis(biz.ilk11GucYazi), `<div class="kt-soz"><p>${C.kacis(biz.gucNeden)}</p>${disi.length ? `<p>Kendi yerinde oynamayanlar: ${disi.slice(0, 3).map((x) => `${C.kacis(C.soyad(x.p.ad))} −${x.p.reytingAnlik - x.p.reytingYuvada}`).join(", ")}.</p>` : ""}</div>${notlar.length ? `<div class="kt-soz"><p class="etiket">Yardımcı</p>${notlar.map((n) => `<p>${C.kacis(n)}</p>`).join("")}</div>` : ""}${kazanc > 0 ? '<button type="button" class="kt-kur" data-peniyi>En iyi 11’i kur</button>' : ""}`); const b = kutu.querySelector("[data-peniyi]"); if (b) b.addEventListener("click", enIyi); });
     ana.querySelectorAll("#k-saha, #k-liste").forEach((b) => b.addEventListener("dragstart", (e) => e.preventDefault()));  
+    const tasirken = (h) => { const r = h && C.tasiOnizle(s.id, h.dataset.id); serit.classList.add("seciyor"); serit.classList.remove("bos"); serit.innerHTML = `<span>${h ? `<b>${C.kacis(C.Soyad(byId.get(h.dataset.id).ad))}</b> ile değişirse<br>${r.sonra ? `İlk 11 gücü ${r.once} → ${r.sonra}` : C.kacis(r.olmaz || "")}` : `<b>${C.kacis(C.Soyad(byId.get(s.id).ad))}</b> ${kendiSahada(s.id) ? "kiminle değişsin?" : "kimin yerine girsin?"}`}</span>`; };
     const hedefBul = (x, y) => {
       for (const o of document.elementsFromPoint(x, y)) { const h = o.closest && o.closest("#k-saha [data-id], #k-liste [data-id]"); if (h && olurMu(s.id, h.dataset.id)) return h; }
       let en = null, ed = 56; document.querySelectorAll("#k-saha .k-oy").forEach((o) => { if (!olurMu(s.id, o.dataset.id)) return; const r = o.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y); if (d < ed) { ed = d; en = o; } }); return en;
@@ -243,29 +289,31 @@
     const yurut = (e) => {
       if (!s || e.pointerId !== s.pid) return;
       if (!s.h) {
-        if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 7) return;
+        const mx = Math.abs(e.clientX - s.x), my = Math.abs(e.clientY - s.y); if (s.kay ? my < 9 || my < mx : Math.hypot(mx, my) < 7) return;  
         if (secili) birak(); s.h = document.createElement("div"); s.h.className = "k-hayalet"; s.h.style.setProperty("--kulup", sahaK.style.getPropertyValue("--kulup")); s.h.setAttribute("aria-hidden", "true");
         const g = s.el.querySelector(".k-karo, .kimlik, .yuz, img"); s.el.classList.add("kalkti"); s.h.innerHTML = `<b>${C.kacis(C.Soyad(byId.get(s.id).ad))}</b><span></span>`; if (g) s.h.prepend(g.cloneNode(true)); document.body.appendChild(s.h);
         const c0 = g && g.querySelector("canvas"), c1 = s.h.querySelector("canvas"); if (c0 && c1) c1.getContext("2d").drawImage(c0, 0, 0);
-        document.body.classList.add("tasiyor"); isaretle(s.id);
+        document.body.classList.add("tasiyor"); isaretle(s.id); if (dar.matches) tasirken(null);
         const no = (x) => +String(x).replace(/\./g, "").replace(",", "."), kim = s.id;  
         document.querySelectorAll("#k-saha [data-id]").forEach((o) => { if (!olurMu(kim, o.dataset.id)) return; const r = C.tasiOnizle(kim, o.dataset.id); if (!r.sonra) { o.classList.add("olmaz"); return; } const f = Math.round((no(r.sonra) - no(r.once)) * 10) / 10, e = document.createElement("span"); e.className = `k-fark${f > 0 ? " arti" : f < 0 ? " eksi" : ""}`; e.textContent = f > 0 ? `+${String(f).replace(".", ",")}` : f < 0 ? `−${String(-f).replace(".", ",")}` : "0"; o.querySelector(".k-ic").append(e); o.classList.add("uygun"); });
       }
       s.yat = (s.yat || 0) * .8 + Math.max(-14, Math.min(14, (e.clientX - (s.sx ?? e.clientX)) * 1.1)) * .2; s.sx = e.clientX;
       s.h.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; s.h.style.setProperty("--yat", `${s.yat.toFixed(1)}deg`);
-      if (e.clientY < 90) scrollBy(0, -14); else if (e.clientY > innerHeight - 90) scrollBy(0, 14);
+      if (dar.matches) { const y = sahaK.querySelector(".k-kulube > div"), r = y.getBoundingClientRect(); if (e.clientY > r.top && (e.clientX < 40 || e.clientX > innerWidth - 40)) y.scrollLeft += e.clientX < 40 ? -14 : 14; }  
+      else if (e.clientY < 90) scrollBy(0, -14); else if (e.clientY > innerHeight - 90) scrollBy(0, 14);
       const h = hedefBul(e.clientX, e.clientY); if (h === s.hd) return;
-      if (s.hd) s.hd.classList.remove("hedef"); s.hd = h; const y = s.h.querySelector("span:last-child");
-      if (h) { h.classList.add("hedef"); const r = C.tasiOnizle(s.id, h.dataset.id); y.textContent = r.sonra ? `${C.Soyad(byId.get(h.dataset.id).ad)} ile · 11 gücü ${r.once} → ${r.sonra}` : r.olmaz; } else y.textContent = "";
+      if (s.hd) s.hd.classList.remove("hedef"); s.hd = h; const y = dar.matches ? null : s.h.lastElementChild;
+      if (h) h.classList.add("hedef"); if (!y) { tasirken(h); return; }
+      if (h) { const r = C.tasiOnizle(s.id, h.dataset.id); y.textContent = r.sonra ? `${C.Soyad(byId.get(h.dataset.id).ad)} ile · 11 gücü ${r.once} → ${r.sonra}` : r.olmaz; } else y.textContent = "";
     };
     const bitir = (e) => {
       if (!s || e.pointerId !== s.pid) return; const t = s; s = null; removeEventListener("pointermove", yurut); removeEventListener("pointerup", bitir); removeEventListener("pointercancel", bitir);
-      if (!t.h) return; birakti = performance.now(); { const g = t.h.querySelector(".k-karo"), r = g && g.getBoundingClientRect(), k = t.el.getBoundingClientRect(); if (r && e.type === "pointerup") C.kBirak = { id: t.id, x: r.left + r.width / 2 - k.width / 2 + scrollX, y: r.top + scrollY }; if (e.type === "pointerup" && !t.hd && r && t.el.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) { C.kBirak = null; t.el.querySelector(".k-ic")?.animate([{ transform: `translate(${(r.left + r.width / 2 - k.left - k.width / 2).toFixed(1)}px, ${(r.top - k.top).toFixed(1)}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2, .9, .25, 1)" }); } } t.h.remove(); t.el.classList.remove("kalkti"); if (t.hd) t.hd.classList.remove("hedef"); document.body.classList.remove("tasiyor"); isaretle(null); document.querySelectorAll("#k-saha .k-fark").forEach((o) => o.remove()); document.querySelectorAll("#k-saha .uygun").forEach((o) => o.classList.remove("uygun"));
+      if (!t.h) return; birakti = performance.now(); if (dar.matches) seritYaz(); { const g = t.h.querySelector(".k-karo"), r = g && g.getBoundingClientRect(), k = t.el.getBoundingClientRect(); if (r && e.type === "pointerup") C.kBirak = { id: t.id, x: r.left + r.width / 2 - k.width / 2 + scrollX, y: r.top + scrollY }; if (e.type === "pointerup" && !t.hd && r && t.el.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) { C.kBirak = null; t.el.querySelector(".k-ic")?.animate([{ transform: `translate(${(r.left + r.width / 2 - k.left - k.width / 2).toFixed(1)}px, ${(r.top - k.top).toFixed(1)}px)` }, { transform: "none" }], { duration: 220, easing: "cubic-bezier(.2, .9, .25, 1)" }); } } t.h.remove(); t.el.classList.remove("kalkti"); if (t.hd) t.hd.classList.remove("hedef"); document.body.classList.remove("tasiyor"); isaretle(null); document.querySelectorAll("#k-saha .k-fark").forEach((o) => o.remove()); document.querySelectorAll("#k-saha .uygun").forEach((o) => o.classList.remove("uygun"));
       if (e.type === "pointerup" && t.hd) yerDegis(t.id, t.hd.dataset.id);
     };
     ana.querySelectorAll("#k-saha [data-id], #k-liste [data-id]").forEach((el) => el.addEventListener("pointerdown", (e) => {
-      if (e.button || s || (e.pointerType !== "mouse" && !el.classList.contains("k-oy"))) return;
-      s = { id: el.dataset.id, el, x: e.clientX, y: e.clientY, pid: e.pointerId, h: null, hd: null };
+      if (e.button || s || (e.pointerType !== "mouse" && !el.closest("#k-saha"))) return;
+      s = { id: el.dataset.id, el, x: e.clientX, y: e.clientY, pid: e.pointerId, h: null, hd: null, kay: e.pointerType !== "mouse" && el.classList.contains("k-yd") };
       if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
       addEventListener("pointermove", yurut); addEventListener("pointerup", bitir); addEventListener("pointercancel", bitir);
     }));
@@ -273,7 +321,7 @@
     C.kadroTasi = yerSec;
     if (C._tasiBekle && byId.has(C._tasiBekle)) { const id = C._tasiBekle; C._tasiBekle = null; setTimeout(() => yerSec(id), 60); }
     C.kimlikleriBoya();
-    C.anaGuncelle(v);
+    C.anaGuncelle(v); yerlestir();
     C.hazir();
   };
 })();

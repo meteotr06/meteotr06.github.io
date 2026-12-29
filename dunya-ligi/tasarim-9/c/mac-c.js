@@ -1,13 +1,13 @@
 
 
-import * as M from '../motor.js?v=102854611696500';
-import { YAYIN } from '../yayin.js?v=102854611696500';
-import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=102854611696500';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=102854611696500';
-import { cizerAc } from './saha-ciz.js?v=102854611696500';
-import { golAnBit, golAnKur, golAnOynat, golAnSira, uyar, uyarKurtaris } from './gol-an.js?v=102854611696500';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=102854611696500';
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=102854611696500';
+import * as M from '../motor.js?v=145276521864060';
+import { YAYIN } from '../yayin.js?v=145276521864060';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara } from '../gorsel.js?v=145276521864060';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=145276521864060';
+import { cizerAc } from './saha-ciz.js?v=145276521864060';
+import { golAnBit, golAnKur, golAnOynat, golAnSira, uyar, uyarKurtaris } from './gol-an.js?v=145276521864060';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=145276521864060';
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=145276521864060';
 
 const C = window.C;
 const K = M.K;
@@ -72,19 +72,24 @@ async function macOnu() {
   const yedekHtml = yedekler.map((p) => `<div class="satir oyuncu${p.sakat > 0 ? ' sakat' : ''}">${C.yuzNo(p, C.kimlikHtml(p.numara || '', p.mevki === 'KL' ? bizKaleci : bizForma))}<span class="satir-orta"><span class="satir-ad">${C.kacis(p.ad)}</span><span class="satir-alt e13${p.sakat > 0 ? ' uyari-yazi' : ''}">${C.MEVKI[p.mevki] || p.mevki} · ${p.sakat > 0 ? oynayamaz(p) : `kondisyon ${p.kondisyon}`}</span></span>${gucHtml(p.reytingAnlik, p.reytingTaban)}</div>`).join('');
   const rakipXI = M.aiXI(s.rakipId).filter((x) => x.p);
   const saha11 = sahaKur([
-    ...ilk11.map((x) => ({ p: x.p, m: x.y.mevkiYuvasi, x: x.y.yer[0], y: x.y.yer[1], biz: 1, guc: x.p.reytingYuvada, kotu: x.p.reytingYuvada < x.p.reytingAnlik, kond: x.p.kondHam, no: x.p.numara, f: x.y.mevkiYuvasi === 'KL' ? bizKaleci : bizForma })),
-    ...rakipXI.map((x) => ({ p: x.p, m: x.slot, x: x.x, y: x.y, biz: 0, guc: Math.round(M.anlikHam(x.p) * x.k), kotu: false, kond: null, no: '', f: fUrl(s.rakipId, rakS, x.slot === 'KL') }))]);
+    ...ilk11.map((x) => ({ p: x.p, m: x.y.mevkiYuvasi, x: x.y.yer[0], y: x.y.yer[1], biz: 1, sol: bizS === 0, guc: x.p.reytingYuvada, kotu: x.p.reytingYuvada < x.p.reytingAnlik, kond: x.p.kondHam, no: x.p.numara, f: x.y.mevkiYuvasi === 'KL' ? bizKaleci : bizForma })),
+    ...rakipXI.map((x) => ({ p: x.p, m: x.slot, x: x.x, y: x.y, biz: 0, sol: bizS === 1, guc: Math.round(M.anlikHam(x.p) * x.k), kotu: false, kond: null, no: '', f: fUrl(s.rakipId, rakS, x.slot === 'KL') }))], [biz.dizilis, (rakipXI[0] || {}).diz]);
   const sakatSay = yedekler.filter((p) => p.sakat > 0).length;
   const bizR = C.okunurRenk(biz.renkler[0], 4.5), rakR = C.okunurRenk(K[s.rakipId].renk[0], 4.5);
   const sure = M.macSure();
+   
+  const yan = (b, r) => (bizS === 0 ? [b, r] : [r, b]);
+  const [T1, T2] = yan({ id: biz.id, ad: biz.ad, kisa: biz.kisa, diz: biz.dizilis, guc: biz.ilk11GucYazi, g: biz.ilk11Guc, bek: bG, renk: bizR, t: tb, f: fUrl(biz.id, bizS), y: 'biz' }, { id: s.rakipId, ad: s.rakip, kisa: s.rakipKisa, diz: (rakipXI[0] || {}).diz || '', on: 'muhtemel ', guc: tr1(s.rakipIlk11Guc), g: s.rakipIlk11Guc, bek: rG, renk: rakR, t: tr, f: fUrl(s.rakipId, rakS), y: 'rak' });
+   
+  const formaKart = (t, ic) => `<button type="button" class="forma-kart" data-yan="${t.y}" aria-pressed="${t.y === 'biz'}" aria-label="${C.kacis(t.ad)}, ${ic ? 'iç saha' : 'deplasman'}, güç ${t.guc}, ilk 11’i göster"><img src="${t.f}" alt=""><span class="forma-yazi"><b>${C.kacis(t.ad)}</b><span class="e13"><span class="onu-ic">${ic ? 'iç saha' : 'deplasman'}</span><span class="onu-guc">güç ${t.guc}</span></span></span><span class="onu-sec">${t.y === 'biz' ? 'Bizim 11' : 'Rakip 11'}</span></button>`;
   k.innerHTML = `
     <section class="sahne sahne-onu" data-foto>
       <picture><source media="(min-aspect-ratio: 5/4)" srcset="c/stad/gece-dolu-genis.webp"><img class="sahne-foto" src="c/stad/gece-dolu-genis-dik.webp" alt="" fetchpriority="high"></picture>
       <div class="sahne-perde"></div>
       <div class="formalar">
-        <figure class="forma-kart"><img src="${fUrl(biz.id, bizS)}" alt="${C.kacis(biz.ad)}, maç forması"><figcaption><b>${C.kacis(biz.ad)}</b><span class="e13">${s.icSaha ? 'iç saha' : 'deplasman'}</span></figcaption></figure>
-        <h1 class="onu-saat"><span class="sahne-yazi">${C.kacis(s.gun)}</span><span class="etiket acik">${C.kacis(s.tarihGun)}</span></h1>
-        <figure class="forma-kart"><img src="${fUrl(s.rakipId, rakS)}" alt="${C.kacis(s.rakip)}, maç forması"><figcaption><b>${C.kacis(s.rakip)}</b><span class="e13">${s.icSaha ? 'deplasman' : 'iç saha'}</span></figcaption></figure>
+        ${formaKart(T1, true)}
+        <h1 class="onu-saat"><span class="sahne-yazi">${C.kacis(s.gun)}</span><span class="etiket acik">${C.kacis(s.tarihGun)}</span><span class="etiket acik onu-yer">${s.icSaha ? 'iç saha' : 'deplasman'}</span></h1>
+        ${formaKart(T2, false)}
       </div>
       <div class="sahne-ic">
         <p class="etiket acik sahne-ust"><span class="canli-nokta" aria-hidden="true"></span>${C.kacis(s.hAd)} · ${s.icSaha ? 'iç saha' : 'deplasman'}</p>
@@ -92,22 +97,22 @@ async function macOnu() {
       </div>
     </section>
     <section class="mo-kadrolar" aria-label="İki takımın ilk 11’i">
-      <div class="mo-kad-bas"><span><img src="${C.arma(biz.id)}" alt=""><b>${C.kacis(biz.kisa)}</b><small>${C.kacis(biz.dizilis)}</small></span><span class="etiket">İlk 11 · bugünkü güç</span><span class="sag"><small>muhtemel ${C.kacis((rakipXI[0] || {}).diz || '')}</small><b>${C.kacis(s.rakipKisa)}</b><img src="${C.arma(s.rakipId)}" alt=""></span></div>
+      <div class="mo-kad-bas"><span><img src="${C.arma(T1.id)}" alt=""><b>${C.kacis(T1.kisa)}</b><small>${T1.on || ''}${C.kacis(T1.diz)}</small></span><span class="etiket">İlk 11 · bugünkü güç</span><span class="sag"><small>${T2.on || ''}${C.kacis(T2.diz)}</small><b>${C.kacis(T2.kisa)}</b><img src="${C.arma(T2.id)}" alt=""></span></div>
       ${saha11}
       ${uyarilar.length ? `<div class="yardimci onu-yardimci"><span class="etiket">Yardımcı</span><span>${uyarilar.map((u) => `<span>${C.kacis(u)}</span>`).join('')}</span></div>` : ''}
     </section>
     <div class="sutun"><section class="bolum" aria-label="Karşılaştırma">
-      <div class="kars-bas"><span class="kars-takim"><img src="${C.arma(biz.id)}" alt=""><b>${C.kacis(biz.kisa)}</b></span><span class="etiket">Karşılaştırma</span><span class="kars-takim sag"><b>${C.kacis(s.rakipKisa)}</b><img src="${C.arma(s.rakipId)}" alt=""></span></div>
+      <div class="kars-bas"><span class="kars-takim"><img src="${C.arma(T1.id)}" alt=""><b>${C.kacis(T1.kisa)}</b></span><span class="etiket">Karşılaştırma</span><span class="kars-takim sag"><b>${C.kacis(T2.kisa)}</b><img src="${C.arma(T2.id)}" alt=""></span></div>
       <div class="cizgili kars">
-        <div class="kars-satir"><b class="kars-d">${biz.ilk11GucYazi}</b><span class="kars-ad">İlk 11 gücü</span><b class="kars-d sag">${tr1(s.rakipIlk11Guc)}</b>
-          ${cubuk(biz.ilk11Guc, s.rakipIlk11Guc, bizR, rakR)}
+        <div class="kars-satir"><b class="kars-d">${T1.guc}</b><span class="kars-ad">İlk 11 gücü</span><b class="kars-d sag">${T2.guc}</b>
+          ${cubuk(T1.g, T2.g, T1.renk, T2.renk)}
           ${biz.gucKisa ? `<p class="e13 ince guc-neden">${C.kacis(biz.gucKisa)}</p>` : ''}</div>
-        <div class="kars-satir"><b class="kars-d">${C.fmt(bG, 2)}</b><span class="kars-ad">Beklenen gol</span><b class="kars-d sag">${C.fmt(rG, 2)}</b>
-          ${cubuk(bG, rG, bizR, rakR)}</div>
-        ${C.ligBasladi(v) ? `<div class="kars-satir"><b class="kars-d">${tb.sira}.</b><span class="kars-ad">Sıra</span><b class="kars-d sag">${tr.sira}.</b></div>` : ''}
-        <div class="kars-satir"><b class="kars-d">${tb.P}</b><span class="kars-ad">Puan</span><b class="kars-d sag">${tr.P}</b></div>
-        <div class="kars-satir"><b class="kars-d">${tb.AG} · ${tb.YG}</b><span class="kars-ad">Attığı · yediği</span><b class="kars-d sag">${tr.AG} · ${tr.YG}</b></div>
-        ${tb.form.length + tr.form.length ? `<div class="kars-satir"><span class="kars-d">${formHtml(tb.form)}</span><span class="kars-ad">${Math.max(tb.form.length, tr.form.length) === 1 ? 'Son maç' : `Son ${Math.max(tb.form.length, tr.form.length)} maç`}</span><span class="kars-d sag">${formHtml(tr.form)}</span></div>` : ''}
+        <div class="kars-satir"><b class="kars-d">${C.fmt(T1.bek, 2)}</b><span class="kars-ad">Beklenen gol</span><b class="kars-d sag">${C.fmt(T2.bek, 2)}</b>
+          ${cubuk(T1.bek, T2.bek, T1.renk, T2.renk)}</div>
+        ${C.ligBasladi(v) ? `<div class="kars-satir"><b class="kars-d">${T1.t.sira}.</b><span class="kars-ad">Sıra</span><b class="kars-d sag">${T2.t.sira}.</b></div>` : ''}
+        <div class="kars-satir"><b class="kars-d">${T1.t.P}</b><span class="kars-ad">Puan</span><b class="kars-d sag">${T2.t.P}</b></div>
+        <div class="kars-satir"><b class="kars-d">${T1.t.AG} · ${T1.t.YG}</b><span class="kars-ad">Attığı · yediği</span><b class="kars-d sag">${T2.t.AG} · ${T2.t.YG}</b></div>
+        ${T1.t.form.length + T2.t.form.length ? `<div class="kars-satir"><span class="kars-d">${formHtml(T1.t.form)}</span><span class="kars-ad">${Math.max(T1.t.form.length, T2.t.form.length) === 1 ? 'Son maç' : `Son ${Math.max(T1.t.form.length, T2.t.form.length)} maç`}</span><span class="kars-d sag">${formHtml(T2.t.form)}</span></div>` : ''}
       </div>
     </section>
     <section class="bolum" aria-label="Maç süresi">
@@ -124,6 +129,8 @@ async function macOnu() {
     ${C.KUNYE}
     <div class="alt-bosluk"></div>`;
   C.kimlikleriBoya(k);
+  const FK = [...k.querySelectorAll('.forma-kart')], genis = matchMedia('(min-width: 1000px)'), kilit = () => FK.forEach((b) => { b.disabled = genis.matches; }); kilit(); genis.onchange = kilit; FK[0].medya = genis;
+  FK.forEach((b) => b.addEventListener('click', () => { k.querySelector('.mo-saha').dataset.yan = b.dataset.yan; FK.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
   k.querySelectorAll('[data-sure]').forEach((b) => b.addEventListener('click', () => {
     M.S.macSure = Number(b.dataset.sure); M.kaydet();
     k.querySelectorAll('[data-sure]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -139,13 +146,18 @@ async function macOnu() {
 
 
 const daral = (t) => .84 + .16 * t / 100, sahaNk = (x, y) => [50 + (x - 50) * daral(y), y];
-function sahaKur(L) {
+function sahaKur(L, diz) {
   const yol = (P, k) => `<path d="M${P.map(([x, y]) => sahaNk(x, y).map((n) => n.toFixed(2)).join(' ')).join('L')}${k ? 'Z' : ''}"/>`;
   const cember = (rx, ry) => yol(Array.from({ length: 41 }, (_, i) => [50 + rx * Math.cos(i * Math.PI / 20), 50 + ry * Math.sin(i * Math.PI / 20)]), 1), don = (P) => P.map(([x, y]) => [y, x]);
   const cizgi = (cv) => { const g = cv ? don : (P) => P; return yol([[1, 1], [99, 1], [99, 99], [1, 99]], 1) + yol(g([[1, 50], [99, 50]])) + [[[21, 1], [21, 16], [79, 16], [79, 1]], [[37, 1], [37, 6], [63, 6], [63, 1]], [[21, 99], [21, 84], [79, 84], [79, 99]], [[37, 99], [37, 94], [63, 94], [63, 99]]].map((P) => yol(g(P))).join('') + (cv ? cember(9, 14) : cember(14, 9)); };
-  const yer = (o) => { const u = Math.max(0, Math.min(1, (96 - o.y) / 84)); const [yx, yy] = o.biz ? [5 + u * 41, 7 + o.x * .86] : [95 - u * 41, 7 + (100 - o.x) * .86], [dx, dy] = o.biz ? [o.x, 95 - u * 41] : [100 - o.x, 5 + u * 41]; const a = sahaNk(yx, yy), b = sahaNk(dx, dy); return `--x:${a[0].toFixed(2)}%;--y:${a[1].toFixed(2)}%;--dx:${b[0].toFixed(2)}%;--dy:${b[1].toFixed(2)}%`; };
-  return `<div class="mo-saha" role="list"><svg class="k-zemin yatay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${cizgi(1)}</svg><svg class="k-zemin dikey" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${cizgi(0)}</svg>
-    ${L.map((o) => { const y = C.yuz(o.p, 'yuz-saha'), k = o.kond === null ? 0 : Math.max(0, Math.min(100, Math.round(o.kond))); return `<div class="mo-oy${o.biz ? '' : ' rakip'}" role="listitem" style="${yer(o)}" aria-label="${C.kacis(o.p.ad)}, ${C.kacis(C.MEVKI[o.m] || o.m)}, bugünkü güç ${o.guc}${o.kond === null ? '' : `, kondisyon ${k}`}"><span class="k-karo${y ? '' : ' formali'}">${y || C.kimlikHtml(o.no || '', o.f, null, 'sirt')}<span class="k-oy-guc${o.kotu ? ' uyari-yazi' : ''}">${o.guc}</span>${o.kond === null ? '' : `<span class="k-karo-kond${k < 70 ? ' dusuk' : ''}"><i style="width:${k}%"></i></span>`}</span><span class="k-oy-alt"><span class="k-oy-ad">${C.kacis(C.Soyad(o.p.ad))}</span></span></div>`; }).join('')}</div>`;
+  const yari = yol([[1, 1], [99, 1], [99, 99], [1, 99]], 1) + yol([[21, 99], [21, 68], [79, 68], [79, 99]]) + yol([[37, 99], [37, 88], [63, 88], [63, 99]]) + yol(Array.from({ length: 21 }, (_, i) => [50 + 14 * Math.cos(i * Math.PI / 20), 1 + 17 * Math.sin(i * Math.PI / 20)]));  
+  const nokta = L.map((o) => { const u = Math.max(0, Math.min(1, (96 - o.y) / 84)); return { o, a: sahaNk(...(o.sol ? [5 + u * 41, 7 + o.x * .86] : [95 - u * 41, 7 + (100 - o.x) * .86])), b: sahaNk(6 + o.x * .88, 91 - u * 81) }; });
+   
+  const ac = (P, n, kw, kh, ust, alt) => { for (let tur = 0; tur < 40; tur++) { let v = 0; for (let i = 0; i < P.length; i++) for (let j = 0; j < i; j++) { const p = P[i][n], q = P[j][n], dx = p[0] - q[0], dy = p[1] - q[1], ex = kw - Math.abs(dx), ey = kh - Math.abs(dy); if (ex <= .05 || ey <= .05) continue; v = 1; if (ey / kh <= ex / kw) { const g = (dy < 0 ? -1 : 1) * ey / 2; p[1] += g; q[1] -= g; } else { const g = (dx < 0 ? -1 : 1) * ex / 2; p[0] += g; q[0] -= g; } } P.forEach((k) => { k[n][0] = Math.max(kw / 2 + 1, Math.min(99 - kw / 2, k[n][0])); k[n][1] = Math.max(ust, Math.min(alt, k[n][1])); }); if (!v) break; } };
+  ac(nokta, 'a', 6.4, 19.8, 11, 89); ac(nokta.filter((k) => k.o.biz), 'b', 24, 16.6, 9, 91); ac(nokta.filter((k) => !k.o.biz), 'b', 24, 16.6, 9, 91);
+  const yer = (o) => { const { a, b } = nokta.find((k) => k.o === o); return `--x:${a[0].toFixed(2)}%;--y:${a[1].toFixed(2)}%;--dx:${b[0].toFixed(2)}%;--dy:${b[1].toFixed(2)}%`; };
+  return `<div class="mo-saha" data-yan="biz" role="list"><span class="mo-diz" role="presentation">${C.kacis(diz[0] || '')}</span><span class="mo-diz rakip" role="presentation">${C.kacis(diz[1] || '')}<small>muhtemel</small></span><svg class="k-zemin yatay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${cizgi(1)}</svg><svg class="k-zemin dikey" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${yari}</svg>
+    ${L.map((o) => { const y = C.yuz(o.p, 'yuz-saha'), k = o.kond === null ? 0 : Math.max(0, Math.min(100, Math.round(o.kond))); return `<div class="mo-oy${o.biz ? '' : ' rakip'}" role="listitem" style="${yer(o)}" aria-label="${C.kacis(o.p.ad)}, ${C.kacis(C.MEVKI[o.m] || o.m)}, bugünkü güç ${o.guc}${o.kond === null ? '' : `, kondisyon ${k}`}"><span class="k-karo${y ? '' : ' formali'}">${y || C.kimlikHtml(o.no || '', o.f, null, 'sirt')}<span class="k-oy-guc${o.kotu ? ' uyari-yazi' : ''}">${o.guc}</span>${o.kond === null ? '' : `<span class="k-karo-kond${k < 70 ? ' dusuk' : ''}"><i style="width:${k}%"></i></span>`}</span><span class="k-oy-alt"><span class="k-oy-ad${C.Soyad(o.p.ad).length > 9 ? ' uzun' : ''}">${C.kacis(C.Soyad(o.p.ad))}</span></span></div>`; }).join('')}</div>`;
 }
  
 const yz1 = (v) => `%${String(Math.round(v * 10) / 10).replace('.', ',')}`;

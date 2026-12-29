@@ -1,8 +1,8 @@
 
 
-import { macBeklentisi } from './gelenkutusu.js?v=102854611696500';
-import { macaHazirla } from './lig.js?v=102854611696500';
-import { macOnizleme } from './simulasyon.js?v=102854611696500';
+import { macBeklentisi } from './gelenkutusu.js?v=145276521864060';
+import { macaHazirla } from './lig.js?v=145276521864060';
+import { macOnizleme } from './simulasyon.js?v=145276521864060';
 
 export const BEKLENTI_AYAR = { pencere: 6, enAz: 4, esik: [-0.9, -0.4, 0.4, 0.9],
   ad: ['Zor günler', 'Beklentinin altında', 'Beklendiği gibi', 'Beklentinin üstünde', 'Sezonun sürprizi'] };

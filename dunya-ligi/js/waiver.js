@@ -11,12 +11,12 @@
  
  
 
-import { ulkeSiniri, kulupSiniri, eskiOyuncuEngeli } from './ulke.js?v=102854611696500';
-import { mevkiGrubu } from './veri.js?v=102854611696500';
-import { harcanabilirKasa } from './sezonprimi.js?v=102854611696500';
-import { borcDurumu } from './borc.js?v=102854611696500';
-import { tohumla, uretec } from './simulasyon.js?v=102854611696500';
-import { serbestAlisFiyati, serbestSatisFiyati } from './ekonomi.js?v=102854611696500';
+import { ulkeSiniri, kulupSiniri, eskiOyuncuEngeli } from './ulke.js?v=145276521864060';
+import { mevkiGrubu } from './veri.js?v=145276521864060';
+import { harcanabilirKasa } from './sezonprimi.js?v=145276521864060';
+import { borcDurumu } from './borc.js?v=145276521864060';
+import { tohumla, uretec } from './simulasyon.js?v=145276521864060';
+import { serbestAlisFiyati, serbestSatisFiyati } from './ekonomi.js?v=145276521864060';
 
  
 const virgul = x => String(Math.round((Number(x) || 0) * 1000) / 1000).replace('.', ',');    

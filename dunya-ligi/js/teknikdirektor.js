@@ -28,13 +28,13 @@
  
  
 
-import { uretec, tohumla } from './simulasyon.js?v=102854611696500';
-import { haftalikMaas, paraYaz } from './ekonomi.js?v=102854611696500';
-import { harcanabilirKasa } from './sezonprimi.js?v=102854611696500';
+import { uretec, tohumla } from './simulasyon.js?v=145276521864060';
+import { haftalikMaas, paraYaz } from './ekonomi.js?v=145276521864060';
+import { harcanabilirKasa } from './sezonprimi.js?v=145276521864060';
 
 
 
-import { potansiyel as potansiyelHesapla, gelisimProfili } from './gelisim.js?v=102854611696500';
+import { potansiyel as potansiyelHesapla, gelisimProfili } from './gelisim.js?v=145276521864060';
 
 export const KADEMELER = [
   { kod: 'cirak',  ad: 'Çırak',      maasOrani: 0.10, gelisimKat: 0.90,

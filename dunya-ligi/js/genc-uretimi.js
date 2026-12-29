@@ -1,7 +1,7 @@
 
 
-import { uretec, tohumla } from './simulasyon.js?v=102854611696500';
-import { gelisimKurallari, egriDegeri, degerHesapla } from './gelisim.js?v=102854611696500';
+import { uretec, tohumla } from './simulasyon.js?v=145276521864060';
+import { gelisimKurallari, egriDegeri, degerHesapla } from './gelisim.js?v=145276521864060';
 
 
 

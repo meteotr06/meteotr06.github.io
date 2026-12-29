@@ -1,9 +1,9 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=102854611696500';
-import { resim } from './cim.js?v=102854611696500';
-import { SEY } from './seyirci_tablo.js?v=102854611696500';
-import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=102854611696500';
+import * as T from '../varlik/three.module.min.js?v=145276521864060';
+import { resim } from './cim.js?v=145276521864060';
+import { SEY } from './seyirci_tablo.js?v=145276521864060';
+import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=145276521864060';
  
 export const DIREK = [[-60, 49, -30], [60, 49, -30], [-60, 49, 135], [60, 49, 135]];
 const SIS = '.0105, .0150, .0190', GUC = .46, ISIK = 'float katIsik(float kat, float oran) { return kat < .5 ? mix(1.75, .60, sqrt(oran)) : mix(.46, .22, oran); }\nfloat pus(float uz) { uz *= .0044; return 1. - exp(-uz * uz); }\n';  

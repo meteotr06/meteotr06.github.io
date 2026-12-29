@@ -18,7 +18,9 @@ export function hazirla(veri) {
   const F = kat(D), ARK = [1, 2, 3, 4].map((i) => kat(veri('a' + i))), SUR = don(D.T, [], o, 0, 0, a).P, K = veri('d'), ko = K.P[0][0], B = veri('b'), KAL = K.P.map((p, i) => don(p, K.G[i], ko, 0, 0, 0));
   const G = [{ F, ARK, SUR }, null], KL = [KAL, ayna(KAL)], iz = (L) => L.map((q) => [q.P[0][0], q.P[0][2]]);
   G[1] = { F: ayna(F), ARK: ARK.map(ayna), SUR: SUR.map((q) => [-q[0], q[1], q[2]]) };
-  return { m, n: F.length, G, KL, B, IZ: G.map((g) => ({ F: iz(g.F), A: g.ARK.map(iz) })) };
+   
+  const u0 = veri('u'), us = u0.P[u0.P.length - 1][0], ub = u0.P[0][0], U1 = u0.P.map((p, i) => don(p, u0.G[i], ub, 0, 0, -Math.atan2(us[0] - ub[0], us[2] - ub[2])));
+  return { m, n: F.length, G, KL, B, U: [U1, ayna(U1)], IZ: G.map((g) => ({ F: iz(g.F), A: g.ARK.map(iz) })) };
 }
 const tasi = (q, C) => [C.x + q[0] * C.c - q[1] * C.s, C.z + q[0] * C.s + q[1] * C.c];                               
 
@@ -140,7 +142,13 @@ function bekYer(H, C, KES, eksik) {
    
   for (const o of KV) { const iz = H.IZ[o.A.ay].A[o.A.ix], a = tasi(iz[k2 - o.A.geri], o.A), b = tasi(iz[k2 - o.A.geri - 12], o.A), q = KN[2] ? bul([a[0] * 2 - b[0], a[1] * 2 - b[1]], 4, true) : a; if (q) { S.push({ rol: o.rol, q, kos: o.A }); } }
   for (const [rol, h] of [...IST, ...KOVA.filter((k) => !S.some((s) => s.rol === k[0])).map((k, i) => [k[0], ord(i ? -4.4 : Math.min(1.5, D * .2), (i ? -4.4 : 5.2) * sol)])]) { const q = bul(h, 14); if (q) S.push({ rol, q }); }
-  return S.map(({ rol, q, kos }, i) => ({ rol, x: q[0], z: q[1], kos, kosSon: kos ? k2 : 0, a: (kos ? Math.atan2(F3[0] - q[0], F3[1] - q[1]) : Math.atan2(x - q[0], z - q[1])) + (i % 3 - 1) * .12 }));
+   
+  if (V.gol != null && KES[2]) { const boy = Math.min(H.U[0].length - 1, C.son - k2 - 1), pay = H.U[0].length - 1 - boy, cam = [], gor = []; for (let n = KES[2][0]; n <= C.son; n += 8) { cam.push(KN[2][2](n)); gor.push(...gorN(n)); }
+    const YU = []; S.forEach((o, i) => { if (o.rol < 11 || o.rol > 21) return; const v = i % 2, b = Math.round(pay * ((i * 2) % 5) / 4), I = H.U[v], h0 = I[b].P[0]; let bul3 = null;
+      for (const da of [0, 25, -25, 50, -50, 75, -75, 100, -100]) { const a = (da + ((i % 3) - 1) * 14) * RAD, c = Math.cos(a), s = Math.sin(a), L = []; for (let j = 0; j <= boy; j += 8) { const u = I[b + j].P[0], x1 = u[0] - h0[0], z1 = u[2] - h0[2]; L.push([o.q[0] + x1 * c + z1 * s, o.q[1] - x1 * s + z1 * c]); }
+        if (L.every((q) => q[1] > 1.5 && Math.abs(q[0]) < 33 && uzYol(yol[2], q) > 1.25 && uzYol(cam, q) > 3.2 && !gor.some(([k, g]) => arada(k, g, q, .75)) && S.every((d, k) => k === i || uzYol(YU[k] ? YU[k] : [d.q], q) > 1.3))) { bul3 = { a, v, b, L }; break; } }
+      if (bul3) { o.yur = { a: bul3.a, v, b, bas: k2 + 1 }; YU[i] = bul3.L; } }); }
+  return S.map(({ rol, q, kos, yur }, i) => ({ rol, yur, x: q[0], z: q[1], kos, kosSon: kos ? k2 : 0, a: (kos ? Math.atan2(F3[0] - q[0], F3[1] - q[1]) : Math.atan2(x - q[0], z - q[1])) + (i % 3 - 1) * .12 }));
 }
 
  
@@ -171,7 +179,7 @@ function tamamla(H, C, kur, ONB) {
  
 export function kur(H, C) {
   const Y = H.G[C.yon], o = [0, 0, 0], koy = (q, A) => don(q.P, q.G, o, A.x, A.z, -A.t), KL = H.KL[C.K.yan > 0 ? 0 : 1].map((q) => don(q.P, q.G, o, C.K.x, C.K.z, C.K.a));
-  return { F: Y.F.map((q, n) => koy(q, n > C.k2 && C.G3 ? C.G3 : C)), SUR: don(Y.SUR, [], o, C.x, C.z, -C.t).P, ARK: Y.ARK.map((A, i) => (C.ark[i] && C.ark3[i] ? A.map((q, n) => koy(q, arkC(C, i, n))) : null)), KL, B: C.BK.map((q, i) => { const b = (i * 37) % 90, p = H.B.P[b][0], A = q.kos; return { rol: q.rol, b, kosSon: q.kosSon, KOS: A ? H.G[A.ay].ARK[A.ix].slice(0, q.kosSon - A.geri + 1).map((v, n) => (n < BASLA - 21 - A.geri ? null : don(v.P, v.G, o, A.x, A.z, -A.t))) : null, geri: A ? A.geri : 0, F: H.B.P.slice(0, 105).map((v, j) => don(v, H.B.G[j], p, q.x, q.z, q.a + 27 * RAD)) }; }) };
+  return { F: Y.F.map((q, n) => koy(q, n > C.k2 && C.G3 ? C.G3 : C)), SUR: don(Y.SUR, [], o, C.x, C.z, -C.t).P, ARK: Y.ARK.map((A, i) => (C.ark[i] && C.ark3[i] ? A.map((q, n) => koy(q, arkC(C, i, n))) : null)), KL, B: C.BK.map((q, i) => { const b = (i * 37) % 90, p = H.B.P[b][0], A = q.kos; const u = q.yur, UL = u && H.U[u.v]; return { rol: q.rol, b, kosSon: q.kosSon, bas: u ? u.bas : 0, U: u ? UL.slice(u.b).map((v) => don(v.P, v.G, UL[u.b].P[0], q.x, q.z, u.a)) : null, KOS: A ? H.G[A.ay].ARK[A.ix].slice(0, q.kosSon - A.geri + 1).map((v, n) => (n < BASLA - 21 - A.geri ? null : don(v.P, v.G, o, A.x, A.z, -A.t))) : null, geri: A ? A.geri : 0, F: H.B.P.slice(0, 105).map((v, j) => don(v, H.B.G[j], p, q.x, q.z, q.a + 27 * RAD)) }; }) };
 }
  
-export const kisiKare = (q, n) => { if (q.R) return q.R[Math.max(0, Math.min(q.R.length - 1, n))]; if (q.KOS && n <= q.kosSon) return q.KOS[Math.max(0, n - q.geri)]; const m = (q.b + n) % 208; return q.F[m < 104 ? m : 208 - m]; };
+export const kisiKare = (q, n) => { if (q.U && n >= q.bas) return q.U[Math.min(q.U.length - 1, n - q.bas)]; if (q.R) return q.R[Math.max(0, Math.min(q.R.length - 1, n))]; if (q.KOS && n <= q.kosSon) return q.KOS[Math.max(0, n - q.geri)]; const m = (q.b + n) % 208; return q.F[m < 104 ? m : 208 - m]; };

@@ -1,6 +1,6 @@
 
 
-import { gelisimKurallari } from './gelisim.js?v=102854611696500';
+import { gelisimKurallari } from './gelisim.js?v=145276521864060';
 const veri = () => globalThis.DL_LIGDUZ || null;
 const gecerli = j => !!(j && j.kulup && typeof j.kulup === 'object' && j.ozEgim && typeof j.ozEgim === 'object' && j.imza);
 

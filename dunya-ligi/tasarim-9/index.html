@@ -6,6 +6,16 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#04060d">
 <title>Dünya Ligi</title>
+<meta name="description" content="Takımını kur, kadronu ve taktiğini belirle, transfer yap.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Dünya Ligi">
+<meta property="og:description" content="Takımını kur, kadronu ve taktiğini belirle, transfer yap.">
+<meta property="og:url" content="https://meteotr06.github.io/dunya-ligi/">
+<meta property="og:image" content="https://meteotr06.github.io/kart/dunya-ligi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script>
 { const p = new URLSearchParams(location.search); if (!['kur', 'takim', 'kariyer', 'klasik', 'eski', 'sifirla', 'sinama', 'kalip', 'tuz', 'macsure', 'macgiris', 'ortam'].some((k) => p.has(k)) && !window.frameElement && !/\/c\.html$/.test(location.pathname)) location.replace('c.html' + (/[?&](yukle|guncelle)=1(&|$)/.test(location.search) ? location.search : '') + location.hash);
   try { if (p.has('kur') || p.has('takim')) sessionStorage.setItem('dl7-giris', '1'); else if (p.has('kariyer')) sessionStorage.removeItem('dl7-giris'); } catch {   } }</script>
@@ -19,15 +29,15 @@
 <link rel="preload" href="../fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/big-shoulders-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../fonts/plus-jakarta-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=102854611696500">
-<link rel="stylesheet" href="salon.css?v=102854611696500">
+<link rel="stylesheet" href="stil.css?v=145276521864060">
+<link rel="stylesheet" href="salon.css?v=145276521864060">
 
-<link rel="stylesheet" href="s1-ortak.css?v=102854611696500">
-<link rel="stylesheet" href="s1-merkez.css?v=102854611696500">
-<link rel="stylesheet" href="s1-kadro.css?v=102854611696500">
-<link rel="stylesheet" href="s1-mac.css?v=102854611696500">
-<link rel="stylesheet" href="s1-pazar.css?v=102854611696500">
-<link rel="stylesheet" href="s1-lig.css?v=102854611696500">
+<link rel="stylesheet" href="s1-ortak.css?v=145276521864060">
+<link rel="stylesheet" href="s1-merkez.css?v=145276521864060">
+<link rel="stylesheet" href="s1-kadro.css?v=145276521864060">
+<link rel="stylesheet" href="s1-mac.css?v=145276521864060">
+<link rel="stylesheet" href="s1-pazar.css?v=145276521864060">
+<link rel="stylesheet" href="s1-lig.css?v=145276521864060">
 </head>
 <body>
 <div id="gok" aria-hidden="true"></div>
@@ -44,11 +54,11 @@
 <script>
 {
   const p = new URLSearchParams(location.search), a = document.getElementById('acilis'), y = a.querySelector('p');
-  if (!p.has('eski')) document.head.insertAdjacentElement('beforeend', Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { './motor.js?v=102854611696500': './motor-asil.js?v=102854611696500' } }) }));
+  if (!p.has('eski')) document.head.insertAdjacentElement('beforeend', Object.assign(document.createElement('script'), { type: 'importmap', textContent: JSON.stringify({ imports: { './motor.js?v=145276521864060': './motor-asil.js?v=145276521864060' } }) }));
   try { if (p.has('sifirla') || !localStorage.getItem('dl7-lig-v1')) y.textContent = '18 takımlı lig kuruluyor'; } catch {   }
   const olmadi = () => { if (window.DL || !a.isConnected) return; a.classList.add('olmadi'); y.textContent = 'Oyun açılamadı. Kaydın duruyor.'; a.querySelector('button').hidden = false; };
   addEventListener('unhandledrejection', olmadi); addEventListener('error', e => { if (!e.target.tagName || e.target.tagName === 'SCRIPT') olmadi(); }, true);
 }</script>
-<script type="module" src="app.js?v=102854611696500"></script>
+<script type="module" src="app.js?v=145276521864060"></script>
 </body>
 </html>
