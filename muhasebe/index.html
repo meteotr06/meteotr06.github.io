@@ -467,7 +467,10 @@ details p{padding:0 0 16px;}
         <div><label class="etiket" for="hs-yaz">Tutar</label>
           <div class="tutar"><input id="hs-yaz" inputmode="decimal" placeholder="0" enterkeyhint="done" aria-describedby="hs-hata"><span aria-hidden="true">₺</span></div></div>
         <p class="hata" id="hs-hata" role="alert" hidden></p>
-        <input class="alan" id="hs-not" placeholder="Not ekle" aria-label="Not (isteğe bağlı)" enterkeyhint="done" maxlength="200">
+        <div class="yanyana">
+          <label class="alan tarih"><span id="hs-gun" aria-hidden="true">Bugün</span><svg class="im"><use href="#i-takvim"/></svg><input id="hs-tarih" type="date" aria-label="Tarih"></label>
+          <input class="alan" id="hs-not" placeholder="Not ekle" aria-label="Not (isteğe bağlı)" enterkeyhint="done" maxlength="200">
+        </div>
         <div class="hs-iki">
           <button type="button" class="dugme sade" id="hs-borc"><b></b><small></small></button>
           <button type="button" class="dugme" id="hs-kasa"><b></b><small></small></button>
@@ -1157,9 +1160,14 @@ $("f-sil").onclick=()=>{
 /* Veresiye kasaya girmez, yalniz bakiyeyi buyutur. Tahsilat ve odeme gercek kasa kaydidir:
    gelir/gider listesinde gorunur, orada duzeltilir ya da silinir, bakiye ona uyar. */
 let hesapNo=null;
+/* Tarih secilmedikce bos durur, "bugun" yazma aninda okunur: pencere gece acik kalsa da gun dogrudur. */
+let hesapGun="";
+function hesapGunSec(t){ hesapGun=t===bugun()?"":t; $("hs-tarih").value=t||bugun(); $("hs-gun").textContent=!hesapGun?"Bugün":gunAdi(t)==="Dün"?"Dün":tarihGoster(t); }
+$("hs-tarih").onchange=function(){ hesapGunSec(this.value); };
+$("hs-tarih").onclick=function(){ try{ this.showPicker(); }catch(e){} };
 const hesapCari=()=>db.cariler.find(c=>c.id===hesapNo);
 function hesapAc(c){
-  hesapNo=c.id; $("bildirim").hidden=true; $("hs-yaz").value=""; $("hs-not").value=""; hataYaz("hs-hata",""); hesapCiz();
+  hesapNo=c.id; $("bildirim").hidden=true; $("hs-yaz").value=""; $("hs-not").value=""; hesapGunSec(""); hataYaz("hs-hata",""); hesapCiz();
   $("form-hesap").querySelector(".form-ic").scrollTop=0; perdeAc($("perde-hesap"), genis.matches?$("hs-yaz"):$("hs-duzelt"));
 }
 function hesapCiz(){
@@ -1182,19 +1190,19 @@ function hesapCiz(){
 }
 function hesapYaz(kasa){
   gunTazele();
-  const c=hesapCari(), k=kurusa($("hs-yaz").value), m=c.tur==="musteri", not=$("hs-not").value.trim();
+  const c=hesapCari(), k=kurusa($("hs-yaz").value), m=c.tur==="musteri", not=$("hs-not").value.trim(), gun=hesapGun||bugun(), eskiGun=gun===bugun()?"":" ("+tarihGoster(gun)+")";
   if(k==null || k<=0){ hataYaz("hs-hata","Önce tutarı yazın. Örnek: 1500 ya da 1.500,50"); $("hs-yaz").focus(); return; }
   let geri;
   if(kasa){
-    const h={id:yeniId(), tarih:bugun(), tur:m?"gelir":"gider", tutar:k, kategori:m?"Satış":"Alış", aciklama:not, cari:c.id};
+    const h={id:yeniId(), tarih:gun, tur:m?"gelir":"gider", tutar:k, kategori:m?"Satış":"Alış", aciklama:not, cari:c.id};
     degistir("hareketler", null, h); geri=()=>degistir("hareketler", h, null);
   }else{
-    const v={id:yeniId(), tarih:bugun(), tutar:m?k:-k, aciklama:not};
+    const v={id:yeniId(), tarih:gun, tutar:m?k:-k, aciklama:not};
     veresiyeDegis(c.id, l=>l.concat(v)); geri=()=>veresiyeDegis(c.id, l=>l.filter(x=>!x || x.id!==v.id));
   }
-  $("hs-yaz").value=""; $("hs-yaz").oninput(); $("hs-not").value=""; if(!genis.matches) document.activeElement.blur(); ciz();
+  $("hs-yaz").value=""; $("hs-yaz").oninput(); $("hs-not").value=""; hesapGunSec(""); if(!genis.matches) document.activeElement.blur(); ciz();
   const b=cariBakiye(hesapCari());
-  bildir(`${kasa?(m?"Tahsilat":"Ödeme"):(m?"Veresiye":"Borç")} yazıldı: ${para(k)}`, geri, `Yazıldı: ${para(k)}. ${c.ad}: ${para(Math.abs(b))} ${$("hs-durum").textContent}.`);
+  bildir(`${kasa?(m?"Tahsilat":"Ödeme"):(m?"Veresiye":"Borç")} yazıldı: ${para(k)}${eskiGun}`, geri, `Yazıldı: ${para(k)}${eskiGun}. ${c.ad}: ${para(Math.abs(b))} ${$("hs-durum").textContent}.`);
 }
 /* Listeye islem uygulanir, saklanan kopya geri konmaz: arada yazilan baska kayit kaybolmaz. */
 function veresiyeDegis(no, is){
