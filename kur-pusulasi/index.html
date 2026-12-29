@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Kur Pusulası — Dolar, Euro, Altın Fiyatları ve Kur Tahmini</title>
 <meta name="description" content="Güncel dolar, euro, altın ve kripto fiyatları. Yarın, 1 hafta ve 1 ay için istatistiksel kur tahmini; geçmiş isabet karnesiyle birlikte. Faiz hesabı, alarm ve portföy takibi. Ücretsiz." />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#14274e" />
 <link rel="canonical" href="https://meteotr06.github.io/kur-pusulasi/" />
 
 <!-- Paylasilinca ciplak link yerine kart cikssin -->
@@ -15,12 +15,12 @@
 <meta property="og:title" content="Kur Pusulası — Dolar, Euro, Altın Fiyatları ve Kur Tahmini" />
 <meta property="og:description" content="Güncel dolar, euro, altın ve kripto fiyatları; yarın, 1 hafta ve 1 ay için istatistiksel tahmin. Ücretsiz, kayıt yok." />
 <meta property="og:url" content="https://meteotr06.github.io/kur-pusulasi/" />
-<meta property="og:image" content="https://meteotr06.github.io/kur-pusulasi/onizleme.png" />
+<meta property="og:image" content="https://meteotr06.github.io/kart/kur.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="Kur Pusulası — döviz, altın ve kripto takibi" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://meteotr06.github.io/kur-pusulasi/onizleme.png" />
+<meta name="twitter:image" content="https://meteotr06.github.io/kart/kur.jpg" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" type="image/png" href="ikon-192.png" />
 <link rel="apple-touch-icon" href="ikon-192.png" />
@@ -31,120 +31,93 @@
 <meta name="application-name" content="Kur Pusulası" />
 <!-- iPhone'da uygulama açılırken görünen ekran (Safari manifest'i kullanmaz) -->
 <link rel="apple-touch-startup-image" href="acilis-ekrani.png" />
-<link rel="stylesheet" href="stil.css?v=63" />
+<link rel="stylesheet" href="stil.css?v=64" />
 </head>
-<body>
+<body data-sayfa="sPiyasa">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-yenile" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></symbol>
+<symbol id="i-kur" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+<symbol id="i-tahmin" viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 4-6"/><path d="M16 9l5-4M16 9l5 1M16 9l5 6" stroke-dasharray="2 2.4"/></symbol>
+<symbol id="i-arac" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-faiz" viewBox="0 0 24 24"><path d="M6 18 18 6"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></symbol>
+<symbol id="i-portfoy" viewBox="0 0 24 24"><path d="M4 8h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 8V6.5A1.5 1.5 0 0 1 5.5 5H16M16 13.500h.01"/></symbol>
+<symbol id="i-alarm" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
+<symbol id="i-ekonomi" viewBox="0 0 24 24"><path d="M4 20h16M6 20v-6M11 20V9M16 20V5"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-geri" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+</defs></svg>
 
-<header class="ust">
-    <div class="ust-sol">
-        <h1>Kur <span>Pusulası</span></h1>
-        <span id="veriDurumu" role="status" class="rozet bekle">yükleniyor…</span>
+<!-- KUR TAHTASI: telefonda Kur ekranının üstü, bilgisayarda hep duran sol sütun -->
+<header class="tahta">
+    <div class="tahta-ust">
+        <h1>Kur Pusulası</h1>
+        <button id="yenileBtn" class="ikon" aria-label="Kurları yenile" title="Kurları yenile"><svg><use href="#i-yenile"/></svg></button>
     </div>
-    <div class="ust-sag">
-        <button id="yenileBtn" class="ikincil" title="Verileri yenile">↻</button>
-        <button id="temaBtn" class="ikincil" title="Açık / koyu tema">◐</button>
-        <button id="ayarBtn" class="ikincil" title="Görünüm ayarları">◈</button>
-    </div>
+    <p id="veriDurumu" class="tazelik" role="status">Kurlar geliyor</p>
+    <div id="satirlar" class="satirlar"></div>
+    <button id="tumBtn" class="tum-btn">Bütün kurlar <svg><use href="#i-ok"/></svg></button>
+    <div id="listeSol"></div>
 </header>
 
-<!-- Görünüm ayarları: renk ve sadelik. Üstteki 🎨 düğmesiyle açılır. -->
-<div id="ayarPanel" class="ayar-panel" hidden>
-    <p id="ayarCihaz" class="ayar-cihaz"></p>
-    <div class="ayar-bolum">
-        <div class="ayar-baslik">Ne kadar ayrıntı?</div>
-        <div class="secenek-satir">
-            <button class="secenek" data-mod="sade">Sade<span>sadece ana bilgiler</span></button>
-            <button class="secenek" data-mod="tam">Tam<span>bütün araçlar</span></button>
-        </div>
-    </div>
-    <div class="ayar-bolum">
-        <div class="ayar-baslik">Renk</div>
-        <div class="renk-satir" id="renkSecenekleri"></div>
-    </div>
-    <div class="ayar-bolum">
-        <div class="ayar-baslik">Paylaş</div>
-        <button class="ikincil" id="paylasBtn" style="width:100%;border-color:var(--cizgi)">Bağlantıyı paylaş</button>
-    </div>
-</div>
-
-<!-- Gezinti: telefonda EKRANIN ALTINDA sabit durur (başparmak oraya rahat uzanır),
-     büyük ekranda üstte hap şeklinde görünür. Simge + yazı ayrı ki alt çubukta alt alta dizilsin. -->
-<nav class="sekmeler" role="tablist">
-    <button class="sekme aktif" data-hedef="sPiyasa" role="tab" aria-selected="true"><span>Piyasa</span></button>
-    <button class="sekme" data-hedef="sTahmin" role="tab" aria-selected="false"><span>Tahmin</span></button>
-    <button class="sekme" data-hedef="sFaiz" role="tab" aria-selected="false"><span>Faiz</span></button>
-    <button class="sekme gelismis" data-hedef="sEkonomi" role="tab" aria-selected="false"><span>Ekonomi</span></button>
-    <button class="sekme gelismis" data-hedef="sPortfoy" role="tab" aria-selected="false"><span>Portföy</span></button>
+<nav class="sekmeler" aria-label="Bölümler">
+    <button class="sekme" data-hedef="sPiyasa"><svg><use href="#i-kur"/></svg><span>Kur</span></button>
+    <button class="sekme" data-hedef="sTahmin"><svg><use href="#i-tahmin"/></svg><span>Tahmin</span></button>
+    <button class="sekme genis" data-hedef="sFaiz"><span>Faiz</span></button>
+    <button class="sekme genis" data-hedef="sPortfoy"><span>Portföy</span></button>
+    <button class="sekme genis" data-hedef="sAlarm"><span>Alarmlar</span></button>
+    <button class="sekme genis" data-hedef="sEkonomi"><span>Ekonomi</span></button>
+    <button class="sekme" data-hedef="sAraclar"><svg><use href="#i-arac"/></svg><span class="dar">Araçlar</span><span class="genis">Ayarlar</span></button>
 </nav>
 
 <main>
 
-<!-- ============ 1) PİYASA — SADE ANA EKRAN ============ -->
-<!-- Kural: burada sadece EN ÖNEMLİ şeyler durur. Ayrıntı isteyen açar. -->
-<section id="sPiyasa" class="sayfa aktif">
-
+<!-- ============ KUR ============ -->
+<section id="sPiyasa" class="sayfa">
     <div id="uyarilar"></div>
-
-    <!-- Telefonda alt alta, bilgisayarda yan yana dizilir -->
-    <div class="piyasa-ust">
-        <!-- Ana para: uygulama açılır açılmaz ilk görülen şey -->
-        <div id="anaKart"></div>
-        <!-- Yanında takip edilen değerler (telefonda 3, bilgisayarda 5) -->
-        <div id="oneCikanlar" class="one-cikan-izgara"></div>
-    </div>
-
-    <!-- Kendiliğinden üretilen bilgiler fiyatın ALTINDA; üstte yalnız
-         kullanıcının kendi kurduğu alarm çıkar (#uyarilar). -->
-    <div id="bilgiler"></div>
-
-    <!-- Geri kalan 30+ varlık burada gizli durur -->
-    <button id="tumunuAcBtn" class="genislet">▾ Tüm paralar, altın ve kripto</button>
-    <div id="tumListe" hidden>
-        <div class="arac-serit">
-            <input id="arama" type="search" placeholder="Ara: dolar, euro, altın…" autocomplete="off" />
-            <select id="siralama">
-                <option value="varsayilan">Standart</option>
-                <option value="gunArtan">En çok yükselen</option>
-                <option value="gunAzalan">En çok düşen</option>
-                <option value="yilArtan">Yıllık en çok artan</option>
-                <option value="ad">İsme göre</option>
-            </select>
+    <div class="kur-iki">
+        <div class="kur-ana">
+            <div class="cevir" role="group" aria-label="Çevirici">
+                <label class="cv"><input id="cevirA" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /><span id="cevirAd">Dolar</span></label>
+                <label class="cv"><input id="cevirB" type="text" inputmode="decimal" autocomplete="off" placeholder="0" /><span>Türk lirası</span></label>
+            </div>
+            <p id="cevirNot" class="not cevir-not"></p>
+            <div class="grafik-bas"><b id="anaOku" aria-live="off"></b><div class="aralik genis" id="anaAralik"></div></div>
+            <div id="anaGrafik" class="grafik"></div>
+            <button id="detayBtn" class="dugme">Bütün veriler</button>
         </div>
-        <p class="ipucu">Bir karta dokunun — o varlığın <b>bütün verileri</b> açılır.</p>
-        <div id="kartlar" class="kart-izgara"></div>
+        <aside id="anaOzet" class="kur-yan genis"></aside>
     </div>
-
-    <!-- Kurulum: kendiliğinden açılmaz, sakin düğmeye dokununca açılır -->
-    <div id="kurulumKutu"></div>
+    <div id="bilgiler"></div>
+    <div data-kurulum-yeri></div>
 </section>
 
-<!-- ============ 2) TAHMİN ============ -->
+<!-- ============ TAHMİN ============ -->
 <section id="sTahmin" class="sayfa">
-    <div class="satir-baslik">
-        <h2>Tahmin</h2>
-        <select id="tahminVarlik" class="buyuk-secim"></select>
-    </div>
+    <div class="sayfa-bas"><h2>Tahmin</h2><select id="tahminVarlik" class="secim" aria-label="Tahmin edilecek varlık"></select></div>
+    <p class="tazelik"></p>
+    <p class="uyari-soz"><b>Uyarı:</b> Buradaki tahminler geçmiş verilerden ve faiz farkından üretilen
+    <b>istatistiksel hesaplardır</b>; kesin bilgi ya da yatırım tavsiyesi değildir.
+    Kur hareketleri beklenmedik olaylardan etkilenir.</p>
+    <div id="tahminKartlar" class="tahminler"></div>
+    <p id="tahminNot" class="not"></p>
 
-    <div id="tahminKartlar" class="tahmin-izgara"></div>
+    <div class="grafik-bas"><b id="tahminOku" aria-live="off"></b></div>
+    <div id="tahminGrafik" class="grafik"></div>
+    <p class="anahtar"><span><i class="a-cizgi"></i>gerçekleşen</span><span><i class="a-orta"></i>merkezi tahmin</span><span><i class="a-68"></i>%68 olası</span><span><i class="a-95"></i>%95 olası</span></p>
 
-    <div class="kutu">
-        <h3>Geçmiş ve tahmin aralığı</h3>
-        <div id="tahminGrafik" class="grafik-alan"></div>
-        <div class="grafik-aciklama">
-            <span><i class="nokta cizgi"></i> gerçekleşen</span>
-            <span><i class="nokta orta"></i> merkezi tahmin</span>
-            <span><i class="nokta band68"></i> %68 olası</span>
-            <span><i class="nokta band95"></i> %95 olası</span>
-        </div>
-    </div>
+    <button id="analizBtn" class="dugme">Ekonomist gibi yorumla</button>
+    <div id="analizSonuc"></div>
 
-    <!-- Ayrıntılar: isteyen açar. "gelismis" olanlar sade modda hiç görünmez. -->
-    <details class="kutu katlanir gelismis">
-        <summary><span>Senaryolar</span><span class="ipuc">başka ne olabilir?</span></summary>
-        <div class="katlanir-ic">
-            <p class="kucuk">Tek bir sayıya güvenmeyin. Hem olasılık dilimleri
+    <button id="ayrintiAcBtn" class="dugme sessiz">Ayrıntılı hesapları göster</button>
+    <div class="gelismis kat-grup">
+    <details class="kat">
+        <summary>Senaryolar</summary>
+        <div class="kat-ic">
+            <p class="not">Tek bir sayıya güvenmeyin. Hem olasılık dilimleri
             (iyimserden kötümsere) hem de <b>"şu olay olursa ne olur"</b> hesapları var.</p>
-            <label style="max-width:220px">Senaryo vadesi
+            <label class="ln"><span>Vade</span>
                 <select id="senaryoVade">
                     <option value="7">1 hafta sonra</option>
                     <option value="30" selected>1 ay sonra</option>
@@ -154,265 +127,281 @@
             <div id="senaryoSonuc" aria-live="polite"></div>
         </div>
     </details>
-
-    <details class="kutu katlanir gelismis">
-        <summary><span>Tahmin nasıl kuruldu?</span><span class="ipuc">yöntem</span></summary>
-        <div class="katlanir-ic">
-            <div id="yontemTablo"></div>
-            <label class="kaydirac-satir">
-                <span>Faiz paritesi ağırlığı: <b id="agirlikDeger">60%</b></span>
-                <input id="agirlik" type="range" min="0" max="100" value="60" />
+    <details class="kat">
+        <summary>Şu seviyeyi geçer mi?</summary>
+        <div class="kat-ic">
+            <label class="ln"><span>Hedef seviye</span><input id="hedefFiyat" type="text" data-para inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Süre</span>
+                <select id="hedefVade">
+                    <option value="1">Yarın</option>
+                    <option value="7" selected>1 hafta</option>
+                    <option value="30">1 ay</option>
+                    <option value="90">3 ay</option>
+                    <option value="365">1 yıl</option>
+                </select>
             </label>
-            <p class="kucuk">Sol uç = tamamen geçmiş trende bakar · Sağ uç = tamamen faiz farkına bakar.
-            Profesyonel piyasalarda vadeli (forward) kur <b>faiz farkından</b> hesaplanır.</p>
+            <div id="olasilikSonuc" aria-live="polite" class="sonuc-kutu"></div>
         </div>
     </details>
-
-    <details class="kutu katlanir gelismis">
-        <summary><span>Model karnesi</span><span class="ipuc">geçmişte ne kadar tuttu?</span></summary>
-        <div class="katlanir-ic">
-            <p class="kucuk">İddia etmiyoruz, ölçüyoruz: aynı model geçmişteki her gün için
+    <details class="kat">
+        <summary>Geçmişte ne kadar tuttu?</summary>
+        <div class="kat-ic">
+            <p class="not">İddia etmiyoruz, ölçüyoruz: aynı model geçmişteki her gün için
             çalıştırıldı ve gerçekleşenle karşılaştırıldı.</p>
             <div id="karne"></div>
         </div>
     </details>
-
-    <details class="kutu katlanir gelismis">
-        <summary><span>Olasılık hesabı</span><span class="ipuc">"şu seviyeyi geçer mi?"</span></summary>
-        <div class="katlanir-ic">
-            <div class="form-satir">
-                <label>Hedef seviye<input id="hedefFiyat" type="text" step="0.01" inputmode="decimal" /></label>
-                <label>Süre
-                    <select id="hedefVade">
-                        <option value="1">Yarın</option>
-                        <option value="7" selected>1 hafta</option>
-                        <option value="30">1 ay</option>
-                        <option value="90">3 ay</option>
-                        <option value="365">1 yıl</option>
-                    </select>
-                </label>
-            </div>
-            <div id="olasilikSonuc" aria-live="polite" class="sonuc-kutu"></div>
+    <details class="kat">
+        <summary>Tahmin nasıl kuruldu?</summary>
+        <div class="kat-ic">
+            <div id="yontemTablo"></div>
+            <label class="kaydirac">
+                <span>Faiz paritesi ağırlığı: <b id="agirlikDeger">60%</b></span>
+                <input id="agirlik" type="range" min="0" max="100" value="60" />
+            </label>
+            <p class="not">Sol uç tamamen geçmiş trende, sağ uç tamamen faiz farkına bakar.
+            Profesyonel piyasalarda vadeli (forward) kur <b>faiz farkından</b> hesaplanır.</p>
         </div>
     </details>
+    </div>
 </section>
 
-<!-- ============ 3) FAİZ ============ -->
+<!-- ============ FAİZ ============ -->
 <section id="sFaiz" class="sayfa">
-    <h2>Faiz ve getiri</h2>
-    <div id="faizNotu"></div>
-
-    <div class="kutu">
-        <h3>Mevduat (vadeli hesap)</h3>
-        <div class="form-izgara">
-            <label>Anapara (TL)<input id="mAna" type="text" value="100000" inputmode="decimal" /></label>
-            <label>Yıllık faiz (%)<input id="mFaiz" type="text" value="37" step="0.01" inputmode="decimal" /></label>
-            <label>Vade (gün)<input id="mVade" type="text" value="32" inputmode="numeric" /></label>
-            <label>Stopaj (%)<input id="mStopaj" type="text" value="15" step="0.1" inputmode="decimal" /></label>
-            <label class="onay"><input id="mBilesik" type="checkbox" /> Vade sonunda yenile (bileşik)</label>
-            <label>Kaç kez yenilensin<input id="mDonem" type="text" value="12" inputmode="numeric" disabled /></label>
+    <div class="sayfa-bas"><button class="ikon geri" data-geri aria-label="Araçlara dön"><svg><use href="#i-geri"/></svg></button><h2>Faiz ve kredi</h2></div>
+    <div class="secmeli dortlu" id="faizSec" role="group" aria-label="Hesap türü">
+        <button data-f="hMevduat">Mevduat</button><button data-f="hBasabas">TL mi, döviz mi?</button><button data-f="hReel">Reel getiri</button><button data-f="hKredi">Kredi taksiti</button>
+    </div>
+    <div class="hesaplar">
+    <div class="hesap" id="hMevduat">
+        <h3>Mevduat</h3>
+        <div class="form">
+            <label class="ln"><span>Anapara (₺)</span><input id="mAna" type="text" data-para value="100.000" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Yıllık faiz (%)</span><input id="mFaiz" type="text" value="37" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Vade (gün)</span><input id="mVade" type="text" value="32" inputmode="numeric" autocomplete="off" /></label>
+            <label class="ln"><span>Stopaj (%)</span><input id="mStopaj" type="text" value="15" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln onay"><span>Vade sonunda yenile (bileşik)</span><input id="mBilesik" type="checkbox" /></label>
+            <label class="ln"><span>Kaç kez yenilensin</span><input id="mDonem" type="text" value="12" inputmode="numeric" autocomplete="off" disabled /></label>
         </div>
         <div id="mevduatSonuc" aria-live="polite" class="sonuc-kutu"></div>
     </div>
-
-    <details class="kutu katlanir vurgu" open>
-        <summary><span>TL mevduat mı, döviz mi?</span><span class="ipuc">başabaş kuru</span></summary>
-        <div class="katlanir-ic">
-            <p class="kucuk">Bu hesap tavsiye vermez; sadece <b>kaç TL kur olursa ikisinin
+    <div class="hesap" id="hBasabas">
+        <h3>TL mi, döviz mi?</h3>
+        <div class="form">
+            <label class="ln"><span>Varlık</span><select id="bbVarlik"></select></label>
+            <label class="ln"><span>TL yıllık faiz (%)</span><input id="bbTlFaiz" type="text" value="37" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Döviz yıllık faiz (%)</span><input id="bbDvFaiz" type="text" value="0" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Süre (gün)</span><input id="bbGun" type="text" value="30" inputmode="numeric" autocomplete="off" /></label>
+            <label class="ln"><span>Stopaj (%)</span><input id="bbStopaj" type="text" value="15" inputmode="decimal" autocomplete="off" /></label>
+        </div>
+        <div id="basabasSonuc" aria-live="polite" class="sonuc-kutu"></div>
+        <p class="not">Bu hesap tavsiye vermez; sadece <b>kaç TL kur olursa ikisinin
             eşitleneceğini</b> söyler.</p>
-            <div class="form-izgara">
-                <label>Varlık<select id="bbVarlik"></select></label>
-                <label>TL yıllık faiz (%)<input id="bbTlFaiz" type="text" value="37" step="0.01" inputmode="decimal" /></label>
-                <label>Döviz yıllık faiz (%)<input id="bbDvFaiz" type="text" value="0" step="0.01" inputmode="decimal" /></label>
-                <label>Süre (gün)<input id="bbGun" type="text" value="30" inputmode="numeric" /></label>
-                <label>Stopaj (%)<input id="bbStopaj" type="text" value="15" step="0.1" inputmode="decimal" /></label>
-            </div>
-            <div id="basabasSonuc" aria-live="polite" class="sonuc-kutu"></div>
-        </div>
-    </details>
-
-    <details class="kutu katlanir gelismis">
-        <summary><span>Reel getiri</span><span class="ipuc">enflasyona karşı</span></summary>
-        <div class="katlanir-ic">
-            <div class="form-izgara">
-                <label>Nominal getiri (%)<input id="rNominal" type="text" value="37" step="0.01" inputmode="decimal" /></label>
-                <label>Enflasyon (%)<input id="rEnf" type="text" value="34.88" step="0.01" inputmode="decimal" /></label>
-            </div>
-            <div id="reelSonuc" aria-live="polite" class="sonuc-kutu"></div>
-        </div>
-    </details>
-
-    <details class="kutu katlanir gelismis">
-        <summary><span>Kredi taksiti</span><span class="ipuc">aylık ödeme</span></summary>
-        <div class="katlanir-ic">
-            <div class="form-izgara">
-                <label>Kredi tutarı (TL)<input id="kTutar" type="text" value="100000" inputmode="decimal" /></label>
-                <label>Aylık faiz (%)<input id="kFaiz" type="text" value="3.29" step="0.01" inputmode="decimal" /></label>
-                <label>Taksit sayısı<input id="kTaksit" type="text" value="12" inputmode="numeric" /></label>
-                <label class="onay"><input id="kVergi" type="checkbox" checked /> KKDF+BSMV ekle</label>
-            </div>
-            <div id="krediSonuc" aria-live="polite" class="sonuc-kutu"></div>
-        </div>
-    </details>
-</section>
-
-<!-- ============ 4) EKONOMİ ============ -->
-<section id="sEkonomi" class="sayfa">
-    <h2>Ekonomi</h2>
-
-    <div class="kutu">
-        <h3>Politika faizleri <span class="rozet bilgi">düzenlenebilir</span></h3>
-        <p class="kucuk">Tahmindeki faiz paritesi bu oranları kullanır. Merkez bankası kararı
-        değişince buradan güncelleyin.</p>
-        <div id="faizKartlari" class="faiz-izgara"></div>
-        <p id="faizGuncelBilgi" class="kucuk"></p>
     </div>
-
-    <details class="kutu katlanir" data-cizim="makro">
-        <summary><span>Türkiye makro göstergeleri</span><span class="ipuc">enflasyon, büyüme, işsizlik</span></summary>
-        <div class="katlanir-ic">
-            <div id="makroTablo"></div>
-            <div id="makroGrafik" class="grafik-alan kisa"></div>
+    <div class="hesap" id="hReel">
+        <h3>Reel getiri</h3>
+        <div class="form">
+            <label class="ln"><span>Nominal getiri (%)</span><input id="rNominal" type="text" value="37" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Enflasyon (%)</span><input id="rEnf" type="text" value="34,88" inputmode="decimal" autocomplete="off" /></label>
         </div>
-    </details>
-
-    <details class="kutu katlanir">
-        <summary><span>Türk lirasının 1 yıllık performansı</span><span class="ipuc">tüm paralara karşı</span></summary>
-        <div class="katlanir-ic"><div id="tlPerformans"></div></div>
-    </details>
-
-    <details class="kutu katlanir">
-        <summary><span>Değerli maden ve kripto</span><span class="ipuc">altın, gümüş ve 7 kripto</span></summary>
-        <div class="katlanir-ic"><div id="madenTablo"></div></div>
-    </details>
-
-    <details class="kutu katlanir">
-        <summary><span>Veri kaynakları</span><span class="ipuc">hangi sayı nereden geliyor</span></summary>
-        <div class="katlanir-ic" id="veriKaynaklari"></div>
-    </details>
-
-    <details class="kutu katlanir">
-        <summary><span>Nereye bakmalı?</span><span class="ipuc">profesyonellerin izlediği göstergeler</span></summary>
-        <div class="katlanir-ic" id="izlenecekler"></div>
-    </details>
+        <div id="reelSonuc" aria-live="polite" class="sonuc-kutu"></div>
+    </div>
+    <div class="hesap" id="hKredi">
+        <h3>Kredi taksiti</h3>
+        <div class="form">
+            <label class="ln"><span>Kredi tutarı (₺)</span><input id="kTutar" type="text" data-para value="100.000" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Aylık faiz (%)</span><input id="kFaiz" type="text" value="3,29" inputmode="decimal" autocomplete="off" /></label>
+            <label class="ln"><span>Taksit sayısı</span><input id="kTaksit" type="text" value="12" inputmode="numeric" autocomplete="off" /></label>
+            <label class="ln onay"><span>KKDF ve BSMV ekle</span><input id="kVergi" type="checkbox" checked /></label>
+        </div>
+        <div id="krediSonuc" aria-live="polite" class="sonuc-kutu"></div>
+    </div>
+    </div>
+    <div id="faizNotu"></div>
 </section>
 
-<!-- ============ 5) PORTFÖY ============ -->
+<!-- ============ PORTFÖY ============ -->
 <section id="sPortfoy" class="sayfa">
-    <h2>Portföy</h2>
-    <p class="kucuk">Elinizdeki varlıkları girin; toplam değeri, dağılımı ve 1 ay sonrası olası
-    aralığı hesaplansın. Veriler yalnızca bu cihazda saklanır.</p>
-
-    <div class="kutu">
-        <h3>Varlık ekle</h3>
-        <div class="form-izgara">
-            <label>Varlık<select id="pVarlik"></select></label>
-            <label>Miktar<input id="pMiktar" type="text" step="any" inputmode="decimal" placeholder="1000" /></label>
-            <label>Alış fiyatı (TL, isteğe bağlı)<input id="pAlis" type="text" step="any" inputmode="decimal" placeholder="boş bırakılabilir" /></label>
-            <button id="pEkleBtn" class="birincil">Ekle</button>
-        </div>
+    <div class="sayfa-bas"><button class="ikon geri" data-geri aria-label="Araçlara dön"><svg><use href="#i-geri"/></svg></button><h2>Portföy</h2></div>
+    <p class="tazelik"></p>
+    <div class="iki">
+        <div id="portfoyOzet" aria-live="polite"></div>
+        <div id="portfoyListe"></div>
     </div>
-
-    <details class="kutu katlanir">
-        <summary><span>Fon / özel varlık</span><span class="ipuc">fiyatı elle girilir</span></summary>
-        <div class="katlanir-ic">
-            <p class="kucuk">Yatırım fonu (TEFAS), hisse gibi varlıkların canlı fiyatı ücretsiz ve
-            açık bir kaynaktan alınamıyor. Bu yüzden fiyatı <b>siz girersiniz</b>; uygulama kaç
-            gündür güncellenmediğini hatırlatır.</p>
-            <div class="form-izgara">
-                <label>Adı<input id="fAd" type="text" placeholder="AFA - Ak Portföy Hisse Fonu" /></label>
-                <label>Pay / adet<input id="fMiktar" type="text" step="any" inputmode="decimal" placeholder="1500" /></label>
-                <label>Güncel birim fiyat (TL)<input id="fFiyat" type="text" step="any" inputmode="decimal" placeholder="12,4567" /></label>
-                <label>Alış birim fiyatı (TL)<input id="fAlis" type="text" step="any" inputmode="decimal" placeholder="isteğe bağlı" /></label>
-                <button id="fEkleBtn" class="birincil">Fon ekle</button>
-            </div>
-        </div>
-    </details>
-
-    <div id="portfoyOzet" aria-live="polite"></div>
-    <div id="portfoyListe"></div>
-
-    <details class="kutu katlanir" id="otomatikKutu">
-        <summary><span>Otomatik uyarılar</span><span class="ipuc">eşik aşılınca haber ver</span></summary>
-        <div class="katlanir-ic">
-            <p class="kucuk" style="margin-top:0">Elle alarm kurmadan da uyarılırsınız. Uygulama her
-            açıldığında kontrol edilir; bildirim izni verirseniz telefon bildirimi de gelir.</p>
-            <div id="otomatikAyar"></div>
-        </div>
-    </details>
-
-    <details class="kutu katlanir" id="alarmKutu">
-        <summary><span>Kur alarmları</span><span class="ipuc" id="alarmSayaci"></span></summary>
-        <div class="katlanir-ic">
-            <p class="kucuk">Belirlediğiniz seviye geçilince uygulama sizi uyarır. Uygulama her
-            açıldığında kontrol edilir; bildirim izni verirseniz telefon bildirimi de gelir.</p>
-            <div class="form-izgara">
-                <label>Varlık<select id="aVarlik"></select></label>
-                <label>Durum
-                    <select id="aYon">
-                        <option value="ust">Şu seviyenin ÜSTÜNE çıkarsa</option>
-                        <option value="alt">Şu seviyenin ALTINA inerse</option>
-                    </select>
-                </label>
-                <label>Seviye<input id="aSeviye" type="text" step="any" inputmode="decimal" /></label>
-                <button id="aEkleBtn" class="birincil">Alarm kur</button>
-            </div>
-            <div id="alarmListe"></div>
-        </div>
-    </details>
+    <button id="pAcBtn" class="dugme ana">Varlık ekle</button>
 </section>
 
+<!-- ============ ALARMLAR ============ -->
+<section id="sAlarm" class="sayfa">
+    <div class="sayfa-bas"><button class="ikon geri" data-geri aria-label="Araçlara dön"><svg><use href="#i-geri"/></svg></button><h2>Alarmlar</h2></div>
+    <p class="tazelik"></p>
+    <div class="iki esit">
+    <div>
+        <div class="form">
+            <label class="ln"><span>Varlık</span><select id="aVarlik"></select></label>
+            <label class="ln"><span>Ne zaman</span>
+                <select id="aYon">
+                    <option value="ust">Üstüne çıkınca</option>
+                    <option value="alt">Altına inince</option>
+                </select>
+            </label>
+            <label class="ln"><span>Seviye</span><input id="aSeviye" type="text" data-para inputmode="decimal" autocomplete="off" placeholder="0" /></label>
+        </div>
+        <button id="aEkleBtn" class="dugme ana">Alarm kur</button>
+        <p class="not">Alarmlar uygulama her açıldığında denetlenir. Uygulama kapalıyken haber gelmez.</p>
+        <div id="alarmListe"></div>
+    </div>
+    <details class="kat" id="otomatikKutu">
+        <summary>Kendiliğinden uyarılar</summary>
+        <div class="kat-ic" id="otomatikAyar"></div>
+    </details>
+    </div>
+</section>
+
+<!-- ============ EKONOMİ ============ -->
+<section id="sEkonomi" class="sayfa">
+    <div class="sayfa-bas"><button class="ikon geri" data-geri aria-label="Araçlara dön"><svg><use href="#i-geri"/></svg></button><h2>Ekonomi</h2></div>
+    <div class="iki esit">
+    <div>
+        <h3>Politika faizleri</h3>
+        <p class="not">Tahmindeki faiz paritesi bu oranları kullanır. Merkez bankası kararı
+        değişince buradan güncelleyin.</p>
+        <div id="faizKartlari" class="form"></div>
+        <p id="faizGuncelBilgi" class="not"></p>
+    </div>
+    <div class="kat-grup">
+    <details class="kat" data-cizim="makro" data-acik>
+        <summary>Enflasyon, büyüme, işsizlik</summary>
+        <div class="kat-ic">
+            <div id="makroTablo"></div>
+            <div class="grafik-bas"><b id="makroOku" aria-live="off"></b></div>
+            <div id="makroGrafik" class="grafik kisa"></div>
+        </div>
+    </details>
+    <details class="kat" data-acik>
+        <summary>Türk lirasının 1 yılı</summary>
+        <div class="kat-ic" id="tlPerformans"></div>
+    </details>
+    <details class="kat">
+        <summary>Altın, gümüş ve kripto</summary>
+        <div class="kat-ic" id="madenTablo"></div>
+    </details>
+    <details class="kat" id="kaynakKutu">
+        <summary>Veri kaynakları</summary>
+        <div class="kat-ic" id="veriKaynaklari"></div>
+    </details>
+    </div>
+    </div>
+</section>
+
+<!-- ============ ARAÇLAR VE AYARLAR ============ -->
+<section id="sAraclar" class="sayfa">
+    <div class="sayfa-bas"><h2 class="dar">Araçlar</h2><h2 class="genis">Ayarlar</h2></div>
+    <div class="iki esit">
+    <div class="menu dar">
+        <button data-git="sFaiz"><svg><use href="#i-faiz"/></svg><span>Faiz ve kredi</span><svg class="ok"><use href="#i-ok"/></svg></button>
+        <button data-git="sPortfoy"><svg><use href="#i-portfoy"/></svg><span>Portföy</span><i id="portfoySayaci"></i><svg class="ok"><use href="#i-ok"/></svg></button>
+        <button data-git="sAlarm"><svg><use href="#i-alarm"/></svg><span>Alarmlar</span><i id="alarmSayaci"></i><svg class="ok"><use href="#i-ok"/></svg></button>
+        <button data-git="sEkonomi"><svg><use href="#i-ekonomi"/></svg><span>Ekonomi</span><svg class="ok"><use href="#i-ok"/></svg></button>
+    </div>
+    <div>
+        <h3>Görünüm</h3>
+        <div class="ayar"><span>Tema</span><div class="secmeli" id="temaSec" role="group" aria-label="Tema"><button data-tema="otomatik">Cihaza uy</button><button data-tema="acik">Açık</button><button data-tema="koyu">Koyu</button></div></div>
+        <div class="ayar"><span>Tahmin ekranı</span><div class="secmeli" id="modSec" role="group" aria-label="Tahmin ekranı"><button data-mod="sade">Sade</button><button data-mod="tam">Ayrıntılı</button></div></div>
+        <div class="ayar"><span>Renk</span><div class="renkler" id="renkSecenekleri" role="group" aria-label="Renk"></div></div>
+        <p id="ayarCihaz" class="not"></p>
+        <div class="dugmeler"><button class="dugme" id="paylasBtn">Bağlantıyı paylaş</button><div id="kurulumKutu"></div></div>
+    </div>
+    </div>
+    <footer>
+    <details class="kat">
+        <summary>Bilgi ve uyarı</summary>
+        <div class="kat-ic">
+        <p><b>Uyarı:</b> Buradaki tahminler geçmiş verilerden ve faiz farkından üretilen
+        <b>istatistiksel hesaplardır</b>; kesin bilgi ya da yatırım tavsiyesi değildir.
+        Kur hareketleri beklenmedik olaylardan etkilenir.</p>
+        <p class="not">Veri: Avrupa Merkez Bankası (Frankfurter) · gold-api.com · CoinGecko ·
+        Dünya Bankası · Faiz oranları elle girilir. Kurlar günlük referans kurudur,
+        bankaların alış/satışından farklıdır. Hafta sonu ve tatilde yeni kur yayımlanmaz.</p>
+        <p class="not">Hiçbir veri sunucuya gönderilmez, bütün hesap kendi cihazınızda yapılır.</p>
+        </div>
+    </details>
+    <details class="kat">
+        <summary>Diğer ücretsiz uygulamalarım</summary>
+        <div class="kat-ic menu">
+        <a href="../hesap/"><span><b>Hesap Araçları</b><br />Net maaş, kredi, kira, KDV: 53 araç</span></a>
+        <a href="../mobil/"><span><b>Hava Durumu</b><br />Saatlik ve 7 günlük</span></a>
+        <a href="../goz-molasi/"><span><b>Göz Molası</b><br />Ekran başında göz yorgunluğuna</span></a>
+        <a href="../planlayici/"><span><b>Haftalık Planlayıcı</b><br />Ders ve iş programı</span></a>
+        <a href="../muhasebe/"><span><b>Muhasebe</b><br />Gelir, gider, kasa ve cari</span></a>
+        </div>
+    </details>
+    <a class="dugme sessiz" href="gizlilik.html">Gizlilik politikası</a>
+    </footer>
+</section>
 </main>
 
-<!-- Tıklayınca açılan "bütün veriler" paneli -->
-<div id="detayArka" class="arka" hidden></div>
-<aside id="detayPanel" class="panel" hidden>
-    <div class="panel-ust">
-        <div>
-            <h2 id="detayAd">—</h2>
-            <div id="detayFiyat" class="dev-fiyat">—</div>
-            <div id="detayDegisim" class="alt-bilgi">—</div>
+<!-- ============ AÇILAN YAPRAKLAR ============ -->
+<dialog id="tumPanel" class="yaprak" aria-label="Tüm paralar, altın ve kripto">
+    <div class="yaprak-bas"><button class="ikon" data-kapat aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button><h2>Bütün kurlar</h2></div>
+    <div id="listePanel" class="yaprak-ic"><div id="listeGovde">
+        <label class="ara"><svg><use href="#i-ara"/></svg><input id="arama" type="search" placeholder="Ara: sterlin, çeyrek" autocomplete="off" aria-label="Ara" /></label>
+        <div class="liste-ayar">
+            <div class="secmeli" id="turSec" role="group" aria-label="Tür"><button data-tur="doviz">Döviz</button><button data-tur="altin">Altın</button><button data-tur="kripto">Kripto</button></div>
+            <select id="siralama" class="secim" aria-label="Sıralama">
+                <option value="varsayilan">Sırala</option>
+                <option value="gunArtan">En çok yükselen</option>
+                <option value="gunAzalan">En çok düşen</option>
+                <option value="yilArtan">Yıllık en çok artan</option>
+                <option value="ad">İsme göre</option>
+            </select>
         </div>
-        <button id="detayKapat" class="ikincil" title="Kapat">✕</button>
-    </div>
-    <div class="panel-govde">
-        <div class="aralik-dugmeler" id="detayAralik">
-            <button data-gun="30" class="aktif">1A</button>
-            <button data-gun="90">3A</button>
-            <button data-gun="180">6A</button>
-            <button data-gun="365">1Y</button>
-            <button data-gun="0">Tümü</button>
-        </div>
-        <div id="detayGrafik" class="grafik-alan"></div>
+        <div id="kartlar"></div>
+    </div></div>
+</dialog>
+
+<dialog id="detayPanel" class="yaprak" aria-labelledby="detayAd">
+    <div class="yaprak-bas"><button class="ikon" data-kapat aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button><h2 id="detayAd"></h2></div>
+    <div class="yaprak-ic">
+        <div id="detayFiyat" class="dev"></div>
+        <div id="detayDegisim"></div>
+        <p id="detayZaman" class="not"></p>
+        <div class="grafik-bas"><b id="detayOku" aria-live="off"></b></div>
+        <div id="detayGrafik" class="grafik"></div>
+        <div class="aralik" id="detayAralik"></div>
         <div id="detayVeriler"></div>
     </div>
-</aside>
+</dialog>
 
-<footer>
-    <p><b>Uyarı:</b> Buradaki tahminler geçmiş verilerden ve faiz farkından üretilen
-    <b>istatistiksel hesaplardır</b>; kesin bilgi ya da yatırım tavsiyesi değildir.
-    Kur hareketleri beklenmedik olaylardan etkilenir.</p>
-    <p class="kucuk"><a href="gizlilik.html">Gizlilik politikası</a> ·
-    <a href="../hesap/">Hesap Araçları</a> · Hiçbir veri sunucuya gönderilmez,
-    bütün hesap kendi cihazınızda yapılır.</p>
-    <p class="kucuk">Veri: Avrupa Merkez Bankası (Frankfurter) · gold-api.com · CoinGecko ·
-    Dünya Bankası · Faiz oranları elle girilir. Kurlar günlük referans kurudur,
-    bankaların alış/satışından farklıdır.</p>
-
-    <!-- Ayni adreste dort uygulama var; birbirlerini tanitsinlar -->
-    <div class="diger-uyg">
-        <h2>Diğer ücretsiz uygulamalarım</h2>
-        <a href="../hesap/"><b>Hesap Araçları</b><span>Net maaş, kredi, kira, KDV — 53 araç</span></a>
-        <a href="../mobil/"><b>Hava Durumu</b><span>Saatlik ve 7 günlük</span></a>
-        <a href="../goz-molasi/"><b>Göz Molası</b><span>Ekran başında göz yorgunluğuna</span></a>
-        <a href="../planlayici/"><b>Haftalık Planlayıcı</b><span>Ders ve iş programı</span></a>
-        <a href="../muhasebe/"><b>Muhasebe</b><span>Gelir, gider, kasa ve cari</span></a>
+<dialog id="eklePanel" class="yaprak kisa-yaprak" aria-label="Varlık ekle">
+    <div class="yaprak-bas"><button class="ikon" data-kapat aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button><h2>Varlık ekle</h2></div>
+    <div class="yaprak-ic">
+        <div class="secmeli" id="ekleTur" role="group" aria-label="Varlık türü"><button data-e="ekVarlik">Döviz, altın, kripto</button><button data-e="ekFon">Fon ya da hisse</button></div>
+        <div id="ekVarlik">
+            <div class="form">
+            <label class="ln"><span>Varlık</span><select id="pVarlik"></select></label>
+            <label class="ln"><span>Miktar</span><input id="pMiktar" type="text" data-para inputmode="decimal" autocomplete="off" placeholder="1.000" /></label>
+            <label class="ln"><span>Alış fiyatı (₺)</span><input id="pAlis" type="text" data-para inputmode="decimal" autocomplete="off" placeholder="boş kalabilir" /></label>
+            </div>
+            <p id="pBirimNot" class="not"></p>
+            <button id="pEkleBtn" class="dugme ana">Ekle</button>
+        </div>
+        <div id="ekFon" hidden>
+            <div class="form">
+            <label class="ln"><span>Adı</span><input id="fAd" type="text" placeholder="Hisse fonu" /></label>
+            <label class="ln"><span>Pay ya da adet</span><input id="fMiktar" type="text" data-para inputmode="decimal" autocomplete="off" placeholder="1.500" /></label>
+            <label class="ln"><span>Birim fiyat (₺)</span><input id="fFiyat" type="text" data-para inputmode="decimal" autocomplete="off" placeholder="12,4567" /></label>
+            <label class="ln"><span>Alış fiyatı (₺)</span><input id="fAlis" type="text" data-para inputmode="decimal" autocomplete="off" placeholder="boş kalabilir" /></label>
+            </div>
+            <p class="not">Fon ve hisse fiyatını siz yazarsınız; açık ve ücretsiz bir canlı kaynak yok. Uygulama fiyat eskiyince hatırlatır.</p>
+            <button id="fEkleBtn" class="dugme ana">Fon ekle</button>
+        </div>
     </div>
-</footer>
+</dialog>
 
-<script src="cekirdek.js?v=63"></script>
-<script src="arayuz.js?v=63"></script>
-<script src="guncelle.js?v=63"></script>
+<script src="cekirdek.js?v=64"></script>
+<script src="arayuz.js?v=64"></script>
+<script src="guncelle.js?v=64"></script>
 <script>
 /* TESLIMAT: duzeltme KURULU kullaniciya iniyor mu?
    Olculdu (2 Eylul 2026): Kur'da `registration.update()` hic

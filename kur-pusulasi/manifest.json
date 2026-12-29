@@ -14,7 +14,7 @@
     ],
     "orientation": "any",
     "background_color": "#ffffff",
-    "theme_color": "#ffffff",
+    "theme_color": "#14274e",
     "categories": [
         "finance",
         "business",
@@ -50,14 +50,14 @@
             "sizes": "412x913",
             "type": "image/png",
             "form_factor": "narrow",
-            "label": "Ana ekran: dolar kuru ve yarın, 1 hafta, 1 ay tahminleri"
+            "label": "Kur ekranı: dolar, euro, gram altın ve çevirici"
         },
         {
             "src": "ekran-telefon-2.png",
             "sizes": "412x913",
             "type": "image/png",
             "form_factor": "narrow",
-            "label": "Tahmin ekranı: olasılık bandı ve geçmiş grafiği"
+            "label": "Tahmin ekranı: yarın, 1 hafta ve 1 ay için olası aralıklar"
         },
         {
             "src": "ekran-genis-1.png",

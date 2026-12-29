@@ -1,5 +1,5 @@
 // ================= ARAYÜZ =================
-// Ekranla ilgili her şey burada. Hesap yok — hesabı cekirdek.js yapar, burası sadece gösterir.
+// Ekranla ilgili her şey burada. Hesap yok: hesabı cekirdek.js yapar, burası sadece gösterir.
 
 const durum = {
     ayar: ayarOku(),
@@ -10,7 +10,14 @@ const durum = {
     secili: "USD",
     detayKod: null,
     detayGun: 30,
-    cevrimdisi: false
+    anaGun: 30,
+    cevrimdisi: false,
+    asama: "ilk",        // ilk | yukleniyor | taze | hata
+    yavas: false,
+    kurAlindi: null,     // döviz kurunun internetten alındığı an
+    madenZaman: {},      // her maden/kripto fiyatının AYRI alınma anı
+    sonDeneme: 0,
+    cevir: { taraf: "A", metin: "1" }
 };
 
 const $ = (s) => document.querySelector(s);
@@ -29,11 +36,28 @@ function olasilikGuvenli(tahmin, hedef) {
     const o = seviyeOlasiligi(tahmin, hedef);
     return o || { ustunde: null, altinda: null, yontem: null, ornek: 0 };
 }
-
 function birim(kod) { return kod === "ONSALTIN" ? "$" : "₺"; }
 function fiyatYaz(kod, deger, basamak) { return sayi(deger, basamak) + " " + birim(kod); }
 function renkSinif(x) { return x > 0.005 ? "yukari" : x < -0.005 ? "asagi" : "notr-renk"; }
-function okIsareti(x) { return x > 0.005 ? "▲" : x < -0.005 ? "▼" : "▬"; }
+/* Kullanıcının yazdığı ad ekrana HTML olarak değil yazı olarak girer. */
+function metinKacis(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function simge(ad) { return `<svg><use href="#i-${ad}"/></svg>`; }
+/* Oran kutusuna yazarken nokta değil VİRGÜL: "34.88" ekranda yabancı biçimdir. */
+function oranYaz(x) { return String(x).replace(".", ","); }
+
+/* Ekranda kısa ad. Birimi 100 olanlarda "(100)" silinmez: fiyat 100 birimin fiyatıdır. */
+const KISA_AD = { USD: "Dolar", GBP: "Sterlin", BILEZIK: "22 Ayar (gram)", ONSALTIN: "Ons Altın" };
+function kisaAd(kod) { const v = varlikBul(kod); return KISA_AD[kod] || (v ? v.ad : kod); }
+function tekAd(kod) { return kisaAd(kod).replace(/ \(100\)$/, ""); }
+
+/* Çekirdekten gelen yorum cümleleri ekrana düzgün noktalamayla çıksın:
+   uzun tire yok, kapanan tırnaktan sonra boşluk var. SAYILARA dokunmaz. */
+function duzYazi(html) {
+    return String(html)
+        .replace(/ — (?=(faiz değişimi|reel getiri|dolar ve euro|bu,))/g, ": ")
+        .replace(/<\/b>\s+— /g, "</b>, ").replace(/ — /g, ", ")
+        .replace(/"([^"<>=]+)"(?=[A-Za-zÇĞİÖŞÜçğıöşü])/g, '"$1" ');
+}
 
 // Bir varlığın TL cinsinden geçmiş serisi
 function seriAl(kod) {
@@ -62,14 +86,12 @@ function seriAl(kod) {
     if (m.coingecko) return null;
     return madenGecmisiUret(m, durum.madenler[m.kaynak], usdSerisi);
 }
-
 // Bu varligin gercek gecmisi elimizde mi?
 function gecmisVarMi(kod) {
     const m = MADENLER.find(x => x.kod === kod);
     if (!m) return true;                       // dovizlerin gecmisi ECB'den geliyor
     return !!durum.onsGecmis[m.kaynak];
 }
-
 function guncelFiyat(kod) {
     // Maden/kripto için anlık fiyat, kurdan daha tazedir.
     // ÖNEMLİ: bunu seriden ÖNCE deniyoruz — geçmişi henüz gelmemiş bir kriptonun
@@ -84,7 +106,6 @@ function guncelFiyat(kod) {
     if (!s || !s.length) return null;
     return s[s.length - 1];
 }
-
 function yabanciFaizAl(kod) {
     const v = varlikBul(kod);
     if (durum.ayar.yabanciFaiz && durum.ayar.yabanciFaiz[kod] !== undefined) return durum.ayar.yabanciFaiz[kod];
@@ -97,7 +118,6 @@ function yabanciFaizAl(kod) {
     }
     return v.faiz;
 }
-
 // Tahmin ayarları. Vade verilirse o vadenin kalibrasyonu da eklenir
 // (band, modelin o vadedeki gerçek hatalarından üretilsin diye).
 function tahminAyari(kod, gun) {
@@ -119,141 +139,425 @@ function tahminAyari(kod, gun) {
     return ayar;
 }
 
-// ---------- SVG ÇİZİM ----------
-
-// Mini grafik (kart içindeki küçük çizgi)
-function sparkline(seri, g, y, renk) {
-    const temiz = seri.filter(x => x && isFinite(x)).slice(-40);
-    if (temiz.length < 2) return "";
-    const en = Math.min(...temiz), ek = Math.max(...temiz);
-    const araliq = (ek - en) || 1;
-    const noktalar = temiz.map((v, i) => {
-        const px = i / (temiz.length - 1) * (g - 2) + 1;
-        const py = y - 3 - (v - en) / araliq * (y - 6);
-        return px.toFixed(1) + "," + py.toFixed(1);
-    }).join(" ");
-    const artis = temiz[temiz.length - 1] >= temiz[0];
-    const c = renk || (artis ? "var(--artis)" : "var(--azalis)");
-    return `<svg class="cizim"viewBox="0 0 ${g} ${y}"preserveAspectRatio="none"> <polyline points="${noktalar}"fill="none"stroke="${c}"stroke-width="1.8"stroke-linejoin="round"stroke-linecap="round"/></svg>`;
+// ---------- KUR HANGİ ANA AİT? ----------
+/* En tehlikeli hata eski sayının yeni gibi durmasıdır. İki ayrı saat var:
+     - döviz: Avrupa Merkez Bankası'nın GÜNLÜK kuru (kurun kendi günü),
+     - altın, gümüş, kripto: anlık fiyat (bizim aldığımız an).
+   İkisi ayrı yazılır; biri gelmezse eskisi kendi saatiyle durur. */
+function gunFarki(iso) { return Math.round((new Date(isoTarih(new Date())) - new Date(iso)) / 86400000); }
+function gunAdi(iso) {
+    const f = gunFarki(iso);
+    return f <= 0 ? "bugünün kuru" : f === 1 ? "dünün kuru" : f + " gün önceki kur";
+}
+function tarihKisa(iso) {
+    const t = tarihYaz(iso);
+    return iso && iso.slice(0, 4) === String(new Date().getFullYear()) ? t.replace(/ \d{4}$/, "") : t;
+}
+function anYaz(zaman) {
+    if (!zaman) return null;
+    const d = new Date(zaman);
+    if (isNaN(d)) return null;
+    const saat = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    const g = isoTarih(d), f = gunFarki(g);
+    return f <= 0 ? saat : f === 1 ? "dün " + saat : tarihKisa(g) + " " + saat;
+}
+function kurGunu() { return durum.veri ? durum.veri.sonTarih || durum.veri.tarihler[durum.veri.tarihler.length - 1] : null; }
+function madenAni(kod) {
+    const m = MADENLER.find(x => x.kod === kod);
+    return m ? durum.madenZaman[m.kaynak] || null : null;
+}
+/* Fiyat eski mi? Döviz 4 günden eskiyse (hafta sonu + pazartesi sabahı olağan),
+   anlık fiyat bugün alınmadıysa ya da son deneme başarısızsa. */
+function eskiMi(kod) {
+    if (!durum.veri) return false;
+    if (durum.asama === "hata" || gunFarki(kurGunu()) > 4) return true;
+    const m = MADENLER.find(x => x.kod === kod);
+    if (!m || !guncelFiyat(kod)) return false;
+    const an = durum.madenZaman[m.kaynak];
+    return !an || Date.now() - new Date(an) > 12 * 3600000;
 }
 
-// Büyük grafik: geçmiş çizgi + (varsa) ileriye doğru tahmin konisi
-function grafikCiz(hedef, tarihler, seri, tahminler) {
-    const el = typeof hedef === "string" ? $(hedef) : hedef;
-    if (!el) return;
-    const G = Math.max(300, el.clientWidth || 600);
-    const Y = el.clientHeight || 230;
-    const solBosluk = 52, sagBosluk = 8, ustBosluk = 10, altBosluk = 22;
-
-    const veriler = [];
-    for (let i = 0; i < seri.length; i++) if (seri[i] && isFinite(seri[i])) veriler.push({ t: tarihler[i], v: seri[i] });
-    if (veriler.length < 2) { el.innerHTML = '<p class="yukleniyor">Yeterli veri yok</p>'; return; }
-
-    // Tahmin varsa eksenin sağına gelecek günleri de ekle
-    const gelecek = tahminler && tahminler.length ? tahminler.slice().sort((a, b) => a.gun - b.gun) : [];
-    const enUzunGun = gelecek.length ? gelecek[gelecek.length - 1].gun : 0;
-    const gelecekAdim = enUzunGun ? isGunu(enUzunGun) : 0;
-    const toplamNokta = veriler.length + gelecekAdim;
-
-    let enAz = Math.min(...veriler.map(d => d.v));
-    let enCok = Math.max(...veriler.map(d => d.v));
-    gelecek.forEach(t => { enAz = Math.min(enAz, t.alt95); enCok = Math.max(enCok, t.ust95); });
-    const pay = (enCok - enAz) * 0.08 || 1;
-    enAz -= pay; enCok += pay;
-
-    const x = (i) => solBosluk + i / (toplamNokta - 1) * (G - solBosluk - sagBosluk);
-    const y = (v) => ustBosluk + (1 - (v - enAz) / (enCok - enAz)) * (Y - ustBosluk - altBosluk);
-
-    let svg = `<svg viewBox="0 0 ${G} ${Y}"width="${G}"height="${Y}">`;
-
-    // Yatay ızgara + fiyat etiketleri
-    for (let k = 0; k <= 4; k++) {
-        const v = enAz + (enCok - enAz) * k / 4;
-        const py = y(v);
-        svg += `<line x1="${solBosluk}"y1="${py.toFixed(1)}"x2="${G - sagBosluk}"y2="${py.toFixed(1)}"stroke="var(--cizgi)"stroke-width="1"stroke-dasharray="3 4"/>`;
-        svg += `<text x="${solBosluk - 6}"y="${(py + 4).toFixed(1)}"text-anchor="end"font-size="13"fill="var(--yazi2)">${sayi(v, v > 1000 ? 0 : 2)}</text>`;
+function tazelikYaz() {
+    const el = $$(".tazelik");
+    let metin, eski = false;
+    if (!durum.veri) {
+        metin = durum.asama === "hata" ? (navigator.onLine === false ? "İnternet yok" : "Kurlar alınamadı")
+            : durum.yavas ? "Bağlantı yavaş, kurlar bekleniyor" : "Kurlar geliyor";
+        eski = durum.asama === "hata";
+    } else {
+        const g = kurGunu(), altin = anYaz(durum.madenZaman.XAU);
+        metin = `Döviz: ${gunAdi(g)}, ${tarihKisa(g)} · Altın: ${altin || "gelmedi"}`;
+        eski = eskiMi("USD") || ((durum.asama !== "yukleniyor" || durum.yavas) && eskiMi("GRAMALTIN"));
+        if (durum.asama === "hata") metin = (navigator.onLine === false ? "İnternet yok, " : "Yeni kur alınamadı, ") + "kayıtlı kurlar. " + metin;
+        else if (durum.asama === "yukleniyor") metin = (durum.yavas ? "Bağlantı yavaş, kayıtlı kurlar. " : "Yenileniyor. ") + metin;
+        else if (durum.kurAlindi) el.forEach(e => e.title = "Döviz " + anYaz(durum.kurAlindi) + " saatinde alındı");
     }
+    el.forEach(e => { if (e.textContent !== metin) e.textContent = metin; e.classList.toggle("eski", eski); });
+    $("#yenileBtn").classList.toggle("mesgul", durum.asama === "yukleniyor");
+}
 
-    // Tahmin konisi (önce çizilir ki çizginin arkasında kalsın)
-    if (gelecek.length) {
-        const bas = veriler.length - 1;
-        const spot = veriler[bas].v;
-        const koni = (altAd, ustAd, dolgu) => {
-            let ust = `${x(bas)},${y(spot)}`, alt = "";
-            gelecek.forEach(t => {
-                const px = x(bas + isGunu(t.gun));
-                ust += ` ${px.toFixed(1)},${y(t[ustAd]).toFixed(1)}`;
-            });
-            for (let i = gelecek.length - 1; i >= 0; i--) {
-                const t = gelecek[i];
-                alt += ` ${x(bas + isGunu(t.gun)).toFixed(1)},${y(t[altAd]).toFixed(1)}`;
+/* Çeviricinin altındaki tek satır: hangi günün kuru ve ne DEĞİL (alış/satış). */
+function kisaDayanak(kod) {
+    const g = tarihKisa(kurGunu()), m = MADENLER.find(x => x.kod === kod);
+    return !m ? `${g} kuru. Banka alış satışı farklıdır.`
+        : m.coingecko ? `${g} dolar kuruyla. Borsa alış satışı farklıdır.` : `${g} dolar kuruyla. Kuyumcu fiyatı farklıdır.`;
+}
+/* Bu sayının dayanağı: her fiyatın yanında kendi günü/saati. */
+function dayanak(kod) {
+    const g = tarihKisa(kurGunu()), m = MADENLER.find(x => x.kod === kod);
+    if (!m) return `${g} referans kuru, ${gunAdi(kurGunu())}. Bankanın alış ve satış kuru farklıdır.`;
+    const an = anYaz(durum.madenZaman[m.kaynak]) || "saati bilinmiyor";
+    if (kod === "ONSALTIN") return `Dolar fiyatı: ${an}. Liraya çeviride ${g} dolar kuru kullanılır.`;
+    return m.coingecko
+        ? `Dolar fiyatı: ${an}, dolar kuru: ${g}. Borsaların alış ve satışı farklıdır.`
+        : `Ons fiyatı: ${an}, dolar kuru: ${g}. Kuyumcunun alış ve satışı farklıdır.`;
+}
+/* Gerçek dolar geçmişi olmayan madende yüzdeler YALNIZ dolar kurunun hareketidir. */
+function yalnizKur(kod) { const m = MADENLER.find(x => x.kod === kod); return !!(m && !m.coingecko && !gecmisVarMi(kod)); }
+
+// ---------- SAYI YAZMA ALANI ----------
+/* Yazarken binlik noktası kendiliğinden konur, imleç rakamların arasında yerini korur.
+   ELLE YAZILAN NOKTA iki anlama gelir ("100.000" ya da "12.5"); hüküm sayiOku'nundur:
+   sonuç belli olana kadar yazıya dokunulmaz, alandan çıkınca okunan sayı yazılır. */
+function sayiMetni(v) { return v.toLocaleString("tr-TR", { maximumFractionDigits: 8 }); }
+function grupla(ham) {
+    let t = ham.replace(/[^\d,]/g, "");
+    const v = t.indexOf(",");
+    let tam = v < 0 ? t : t.slice(0, v), kesir = v < 0 ? null : t.slice(v + 1).replace(/,/g, "").slice(0, 8);
+    tam = tam.replace(/^0+(?=\d)/, "").slice(0, 15);
+    if (tam === "" && kesir !== null) tam = "0";
+    return tam.replace(/\B(?=(\d{3})+$)/g, ".") + (kesir === null ? "" : "," + kesir);
+}
+function paraAlani(inp, sonra) {
+    let once = inp.value, nokta = false;
+    const yaz = (metin, imlec) => {
+        if (inp.value !== metin) inp.value = metin;
+        if (imlec !== undefined && document.activeElement === inp) inp.setSelectionRange(imlec, imlec);
+        once = metin;
+    };
+    inp.addEventListener("focus", () => { once = inp.value; });
+    inp.addEventListener("input", (e) => {
+        let h = inp.value, im = inp.selectionStart === null ? h.length : inp.selectionStart;
+        const tur = e.inputType || "";
+        if (tur === "insertFromPaste" || tur === "insertFromDrop" || tur === "") {
+            const v = sayiOku(h);
+            if (v !== null && v >= 0) yaz(sayiMetni(v), sayiMetni(v).length); else once = h;
+            nokta = false;
+            if (sonra) sonra();
+            return;
+        }
+        const soldaki = (s, n) => s.slice(0, n).replace(/[^\d,]/g, "").length;
+        // Yalnız bizim koyduğumuz nokta silindiyse kullanıcı yanındaki rakamı silmek istiyordur
+        if (tur.startsWith("delete") && !nokta && once.length === h.length + 1 && once.replace(/\./g, "") === h.replace(/\./g, "")) {
+            if (tur === "deleteContentForward") h = h.slice(0, im) + h.slice(im + 1);
+            else if (im > 0) { h = h.slice(0, im - 1) + h.slice(im); im--; }
+        }
+        if (e.data === "." && tur.startsWith("insert")) {
+            const diger = h.slice(0, im - 1) + h.slice(im);
+            if (diger.includes(",")) { h = diger; im--; }                                  // virgül var: fazladan nokta
+            else if (diger.includes(".")) { h = h.slice(0, im - 1) + "," + h.slice(im); }    // binlikler hazır: ondalık demek
+            else if (diger.replace(/\D/g, "") === "") { h = "0,"; im = 2; }
+            else { nokta = true; }
+        }
+        if (nokta) {
+            const p = h.replace(/[^\d.,]/g, "");
+            if (p.includes(".") && !/^\d{1,3}(\.\d{3})+$/.test(p)) {
+                yaz(p, Math.min(im, p.length));
+                if (sonra) sonra();
+                return;
             }
-            svg += `<polygon points="${ust}${alt} ${x(bas)},${y(spot)}"fill="${dolgu}"stroke="none"/>`;
+            nokta = false;
+        }
+        let sol = soldaki(h, im);
+        const bas = (h.replace(/[^\d,]/g, "").match(/^0+(?=\d)/) || [""])[0].length;
+        sol = Math.max(0, sol - bas);
+        const y = grupla(h);
+        if (y.startsWith("0,") && h.replace(/[^\d,]/g, "").startsWith(",")) sol++;
+        let k = 0, s = 0;
+        while (k < y.length && s < sol) { if (y[k] !== ".") s++; k++; }
+        yaz(y, k);
+        if (sonra) sonra();
+    });
+    inp.addEventListener("blur", () => {
+        if (!inp.value.trim()) return;
+        const v = sayiOku(inp.value);
+        if (v !== null && v >= 0) {
+            const y = sayiMetni(v);
+            // "12," gibi yarım kalanı ve elle yazılan noktayı düzelt; "12,50" olduğu gibi kalır
+            if (nokta || /[.,]$/.test(inp.value)) { yaz(y); if (sonra) sonra(); }
+        }
+        nokta = false;
+    });
+}
+
+// ---------- GRAFİK ----------
+/* Durağan SVG: veri değişince bir kez çizilir, boşta hiçbir şey çalışmaz.
+   Parmak gezdirince tarih ve sayı grafiğin ÜSTÜNDEKİ satırda yazar
+   (parmağın altında kalmasın); parmak kalkınca son okunan sayı durur. */
+function grafikCiz(hedef, tarihler, seri, tahminler, secenek) {
+    const el = $(hedef), o = secenek || {};
+    if (!el) return;
+    const oku = $(o.oku), bekleyen = o.bas || "";
+    if (oku) oku.innerHTML = bekleyen;
+    const G = Math.max(260, el.clientWidth || 328), Y = el.clientHeight || 170;
+    const ust = 20, alt = 24, sag = 6, sol = 2;
+    const nokta = [];
+    for (let i = 0; i < seri.length; i++) if (seri[i] && isFinite(seri[i])) nokta.push({ t: tarihler[i], v: seri[i] });
+    if (nokta.length < 2) { el.innerHTML = '<p class="bos">Bu varlığın geçmişi henüz gelmedi.</p>'; el.onpointerdown = el.onpointermove = el.onkeydown = null; return; }
+
+    const gelecek = tahminler && tahminler.length ? tahminler.slice().sort((a, b) => a.gun - b.gun) : [];
+    const toplam = nokta.length + (gelecek.length ? isGunu(gelecek[gelecek.length - 1].gun) : 0);
+    let enAz = Math.min(...nokta.map(d => d.v)), enCok = Math.max(...nokta.map(d => d.v));
+    const gercekAz = enAz, gercekCok = enCok;
+    gelecek.forEach(t => { enAz = Math.min(enAz, t.alt95); enCok = Math.max(enCok, t.ust95); });
+    const pay = (enCok - enAz) * 0.06 || 1;
+    enAz -= pay; enCok += pay;
+    const x = (i) => sol + i / (toplam - 1) * (G - sol - sag);
+    const y = (v) => ust + (1 - (v - enAz) / (enCok - enAz)) * (Y - ust - alt);
+    const s1 = (n) => n.toFixed(1), son = nokta.length - 1;
+    const yaz = (v) => o.kod ? sayi(v, v > 1000 ? 0 : undefined) : sayi(v, 1);
+
+    // En yüksek ve en düşük sayı, çizginin o noktaya UZAK olan ucuna yazılır: çizgiyle çakışmaz
+    const etiket = (v) => {
+        const solda = x(nokta.findIndex(d => d.v === v)) > x(son) / 2;
+        return `<text class="hale" x="${solda ? 0 : s1(x(son))}" y="${s1(y(v) - 5)}"${solda ? "" : ' text-anchor="end"'}>${yaz(v)}</text>`;
+    };
+    // Bir yıldan kısa aralıkta yıl yazılmaz
+    const uzun = nokta[0].t.slice(0, 4) !== nokta[son].t.slice(0, 4) || nokta.length > 200;
+    const etk = (t) => !o.kod ? t.slice(0, 4) : tarihYaz(t).replace(/^(\d+ \S{3})\S* (\d{4})$/, uzun ? "$1 $2" : "$1");
+
+    let svg = `<svg class="cizim" viewBox="0 0 ${G} ${Y}" width="${G}" height="${Y}" aria-hidden="true">`;
+    [gercekCok, gercekAz].forEach(v => {
+        svg += `<line class="iz" x1="0" x2="${G}" y1="${s1(y(v))}" y2="${s1(y(v))}"/>`;
+    });
+    if (gelecek.length) {
+        const koni = (a, u, sinif) => {
+            const ileri = gelecek.map(t => `${s1(x(son + isGunu(t.gun)))},${s1(y(t[u]))}`).join(" ");
+            const geri = gelecek.slice().reverse().map(t => `${s1(x(son + isGunu(t.gun)))},${s1(y(t[a]))}`).join(" ");
+            const bas = `${s1(x(son))},${s1(y(nokta[son].v))}`;
+            svg += `<polygon class="${sinif}" points="${bas} ${ileri} ${geri}"/>`;
         };
-        koni("alt95", "ust95", "rgba(255,179,71,.16)");
-        koni("alt68", "ust68", "rgba(255,179,71,.34)");
-
-        let merkezYol = `M ${x(bas)} ${y(spot)}`;
-        gelecek.forEach(t => { merkezYol += ` L ${x(bas + isGunu(t.gun)).toFixed(1)} ${y(t.merkez).toFixed(1)}`; });
-        svg += `<path d="${merkezYol}"fill="none"stroke="var(--uyari)"stroke-width="2"stroke-dasharray="5 4"/>`;
-        gelecek.forEach(t => {
-            svg += `<circle cx="${x(bas + isGunu(t.gun)).toFixed(1)}"cy="${y(t.merkez).toFixed(1)}"r="3.5"fill="var(--uyari)"/>`;
-        });
-        svg += `<line x1="${x(bas).toFixed(1)}"y1="${ustBosluk}"x2="${x(bas).toFixed(1)}"y2="${Y - altBosluk}"stroke="var(--yazi2)"stroke-width="1"stroke-dasharray="2 3"opacity=".6"/>`;
-        svg += `<text x="${(x(bas) + 4).toFixed(1)}"y="${ustBosluk + 10}"font-size="13"fill="var(--yazi2)">bugün</text>`;
+        koni("alt95", "ust95", "k95"); koni("alt68", "ust68", "k68");
+        svg += `<path class="orta" d="M${s1(x(son))} ${s1(y(nokta[son].v))}${gelecek.map(t => `L${s1(x(son + isGunu(t.gun)))} ${s1(y(t.merkez))}`).join("")}"/>`;
     }
-
-    // Geçmiş çizgi + altındaki dolgu
-    const yol = veriler.map((d, i) => `${i ? "L" : "M"} ${x(i).toFixed(1)} ${y(d.v).toFixed(1)}`).join(" ");
-    svg += `<path d="${yol} L ${x(veriler.length - 1).toFixed(1)} ${Y - altBosluk} L ${x(0).toFixed(1)} ${Y - altBosluk} Z"fill="var(--vurgu2)"opacity=".10"/>`;
-    svg += `<path d="${yol}"fill="none"stroke="var(--vurgu2)"stroke-width="2"stroke-linejoin="round"/>`;
-
-    // Tarih etiketleri (baş / orta / son)
-    [0, Math.floor(veriler.length / 2), veriler.length - 1].forEach((i, k) => {
-        const t = veriler[i].t;
-        svg += `<text x="${x(i).toFixed(1)}"y="${Y - 6}"font-size="13"fill="var(--yazi2)"text-anchor="${k === 0 ? "start" : k === 2 ? "middle" : "middle"}">${t.slice(8, 10)}.${t.slice(5, 7)}.${t.slice(2, 4)}</text>`;
-    });
-
-    svg += `</svg>`;
+    const yol = nokta.map((d, i) => (i ? "L" : "M") + s1(x(i)) + " " + s1(y(d.v))).join("");
+    svg += `<path class="alan" d="${yol}L${s1(x(son))} ${Y - alt}L${s1(x(0))} ${Y - alt}Z"/><path class="cizgi" d="${yol}"/>`;
+    svg += `<circle class="uc" cx="${s1(x(son))}" cy="${s1(y(nokta[son].v))}" r="4"/>`;
+    svg += `${etiket(gercekCok)}${etiket(gercekAz)}`;
+    svg += `<text x="0" y="${Y - 5}">${etk(nokta[0].t)}</text>`;
+    svg += gelecek.length ? `<text x="${s1(x(son))}" y="${Y - 5}" text-anchor="end">${etk(nokta[son].t)}</text><text x="${G}" y="${Y - 5}" text-anchor="end">1 ay sonra</text>`
+        : `<text x="${G}" y="${Y - 5}" text-anchor="end">${etk(nokta[son].t)}</text>`;
+    svg += `<g class="imlec" visibility="hidden"><line y1="${ust - 6}" y2="${Y - alt}"/><circle r="5"/></g></svg>`;
     el.innerHTML = svg;
+
+    const im = el.querySelector(".imlec");
+    let konum = son;
+    const goster = (i) => {
+        let px, py, metin;
+        if (i <= son) {
+            konum = i = Math.max(0, i); px = x(i); py = y(nokta[i].v);
+            metin = o.kod ? `<span>${tarihYaz(nokta[i].t)}</span> ${fiyatYaz(o.kod, nokta[i].v)}` : `<span>${nokta[i].t.slice(0, 4)}</span> %${sayi(nokta[i].v, 2)}`;
+        } else {
+            const t = gelecek.reduce((a, b) => Math.abs(isGunu(b.gun) - (i - son)) < Math.abs(isGunu(a.gun) - (i - son)) ? b : a);
+            konum = son + isGunu(t.gun); px = x(konum); py = y(t.merkez);
+            metin = `<span>Tahmin, ${{ 1: "yarın", 7: "1 hafta", 30: "1 ay" }[t.gun]}</span> ${sayi(t.alt68)} – ${sayi(t.ust68)}`;
+        }
+        im.setAttribute("visibility", "visible");
+        im.setAttribute("transform", `translate(${s1(px)} 0)`);
+        im.lastElementChild.setAttribute("cy", s1(py));
+        if (oku) oku.innerHTML = metin;
+    };
+    const parmak = (e) => {
+        if (e.type === "pointermove" && e.pointerType === "mouse" ? false : e.type === "pointermove" && !e.pressure) return;
+        const r = el.getBoundingClientRect();
+        goster(Math.max(0, Math.min(toplam - 1, Math.round(((e.clientX - r.left) * G / r.width - sol) / (G - sol - sag) * (toplam - 1)))));
+    };
+    el.onpointerdown = parmak; el.onpointermove = parmak;
+    el.onpointerleave = (e) => { if (e.pointerType === "mouse") { im.setAttribute("visibility", "hidden"); if (oku) oku.innerHTML = bekleyen; } };
+    el.tabIndex = 0;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", `Grafik: ${o.kod ? kisaAd(o.kod) : "yıllık enflasyon"}, en düşük ${yaz(gercekAz)}, en yüksek ${yaz(gercekCok)}. Sol ve sağ okla gezilir.`);
+    el.onkeydown = (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        goster(Math.min(toplam - 1, konum + (e.key === "ArrowLeft" ? -1 : 1)));
+        if (oku) el.setAttribute("aria-label", oku.textContent);
+    };
 }
 
-// ---------- ÖNE ÇIKANLAR ----------
-// Ana ekranda ana paranın altında sadece 3 küçük kart durur. Gerisi gizli.
+const ARALIKLAR = [[30, "1 ay", "ay"], [90, "3 ay", "ucAy"], [180, "6 ay", "altiAy"], [365, "1 yıl", "yil"], [0, "Tümü", null]];
+function aralikKur(id, alan, ciz) {
+    $(id).innerHTML = ARALIKLAR.map(a => `<button data-gun="${a[0]}">${a[1]}</button>`).join("");
+    $$(id + " button").forEach(b => b.onclick = () => { durum[alan] = parseInt(b.dataset.gun, 10); ciz(); });
+}
+function aralikIsaretle(id, gun) { $$(id + " button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.gun === String(gun)))); }
 
-function oneCikanlarCiz() {
-    const ana = durum.ayar.anaPara || "USD";
-    // Bilgisayarda yer bol: 5 kart. Telefonda 3 (sepet dahil) yeter.
-    const adet = cihazTuru() === "pc" ? 5 : 2;
-    const kodlar = ["USD", "EUR", "GRAMALTIN", "GBP", "CHF", "BILEZIK"]
-        .filter(k => k !== ana).slice(0, adet);
-    let html = "";
+// ---------- KUR TAHTASI ----------
 
-    kodlar.forEach(kod => {
-        const v = varlikBul(kod);
-        const s = seriAl(kod);
-        if (!s) return;
-        const dgs = degisimYuzde(s[s.length - 2], s[s.length - 1]);
-        html += `<button class="mini-kart"data-kod="${kod}"> <span class="mk-ad">${v.ad}</span> <span class="mk-deger">${fiyatYaz(kod, guncelFiyat(kod))}</span> <span class="mk-fark ${renkSinif(dgs)}">${okIsareti(dgs)} ${yuzde(dgs)}</span> </button>`;
-    });
+function anaKod() { return varlikBul(durum.ayar.anaPara) ? durum.ayar.anaPara : "USD"; }
 
-    // Sepet kur: TCMB'nin izlediği yarı dolar + yarı euro ortalaması
-    if (durum.veri.sepet) {
-        const sp = durum.veri.sepet.filter(x => x);
-        const dgs = degisimYuzde(sp[sp.length - 2], sp[sp.length - 1]);
-        html += `<div class="mini-kart"title="Yarı dolar + yarı euro"> <span class="mk-ad">Sepet Kur</span> <span class="mk-deger">${sayi(sp[sp.length - 1], 3)} ₺</span> <span class="mk-fark ${renkSinif(dgs)}">${okIsareti(dgs)} ${yuzde(dgs)}</span> </div>`;
+function farkYaz(kod, s) {
+    if (!s || s.length < 2) return "";
+    const f = degisimYuzde(s[s.length - 2], s[s.length - 1]);
+    return `<span class="${renkSinif(f)}">${yuzde(f)}</span>`;
+}
+
+function satirlarCiz() {
+    const ana = anaKod(), kodlar = ["USD", "EUR", "GRAMALTIN"];
+    if (!kodlar.includes(ana)) kodlar.push(ana);
+    if (!durum.veri && durum.asama === "hata") {
+        $("#satirlar").innerHTML = `<div class="kur-yok"><p>Bu cihazda kayıtlı kur da yok. İnternet gelince kurlar burada görünür.</p><button class="dugme" id="yenidenBtn">Yeniden dene</button></div>`;
+        $("#yenidenBtn").onclick = () => veriYukle(false);
+        return;
     }
-
-    $("#oneCikanlar").innerHTML = html;
-    $$("#oneCikanlar .mini-kart[data-kod]").forEach(b => b.onclick = () => detayAc(b.dataset.kod));
+    $("#satirlar").innerHTML = kodlar.map(kod => {
+        const f = durum.veri ? guncelFiyat(kod) : null;
+        return `<button class="satir" data-kod="${kod}" aria-pressed="${kod === ana}"><span class="ad">${kisaAd(kod)}</span><b>${f ? fiyatYaz(kod, f) : durum.veri ? "gelmedi" : "…"}</b><i>${f && !yalnizKur(kod) ? farkYaz(kod, seriAl(kod)) : ""}</i></button>`;
+    }).join("") + '<span class="ibre" aria-hidden="true"></span>';
+    $$("#satirlar .satir").forEach(b => b.onclick = () => varlikSec(b.dataset.kod));
+    ibreKoy();
+}
+function ibreKoy() {
+    const s = $('#satirlar [aria-pressed="true"]'), i = $("#satirlar .ibre");
+    if (s && i) i.style.transform = `translateY(${s.offsetTop + s.offsetHeight / 2}px)`;
 }
 
-// ---------- ANA EKRAN UYARILARI ----------
+/* Tek seçim: tahtadaki satır, listedeki satır ve çevirici aynı varlığı gösterir. */
+function varlikSec(kod) {
+    durum.ayar.anaPara = kod;
+    durum.secili = kod;
+    ayarYaz(durum.ayar);
+    const varOlan = $(`#satirlar [data-kod="${kod}"]`);
+    if (varOlan) { $$("#satirlar .satir").forEach(b => b.setAttribute("aria-pressed", String(b === varOlan))); ibreKoy(); }
+    else satirlarCiz();
+    $$("#kartlar .satir").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.kod === kod)));
+    $("#tahminVarlik").value = kod;
+    anaCiz();
+    if (sayfaAcik("sTahmin")) { $("#hedefFiyat").value = ""; tahminCiz(); }
+    const m = MADENLER.find(x => x.kod === kod);
+    if (m && m.coingecko && !durum.onsGecmis[m.kaynak]) kalanGecmisleriYukle(m.kaynak);
+}
+
+// ---------- ÇEVİRİCİ ----------
+/* 1 BİRİM kaç lira? Fiyatı 100 birim için verilenler (yen, rupiah, İzlanda kronu)
+   100'e bölünür; ons altın dolar fiyatıdır, önce liraya çevrilir. */
+function birimLira(kod) {
+    if (!durum.veri) return null;
+    const f = guncelFiyat(kod), v = varlikBul(kod);
+    if (!f || !v) return null;
+    const tl = kod === "ONSALTIN" ? f * durum.veri.seriler.USD[durum.veri.seriler.USD.length - 1] : f;
+    return tl / (v.carpan || 1);
+}
+function cevirMetni(kod, deger) {
+    const m = Math.abs(deger);
+    if (m === 0) return "0";
+    if (kod === null || !MADENLER.some(x => x.kod === kod)) return sayi(deger, m >= 1 ? 2 : 4);
+    return sayi(deger, kriptoMu(kod) ? (m >= 1 ? 4 : 8) : (m >= 1 ? 3 : 4));
+}
+function cevirYaz() {
+    const kod = anaKod(), b = birimLira(kod), c = durum.cevir;
+    const kaynak = $(c.taraf === "A" ? "#cevirA" : "#cevirB"), sonuc = $(c.taraf === "A" ? "#cevirB" : "#cevirA");
+    $("#cevirAd").textContent = tekAd(kod);
+    if (kaynak !== document.activeElement && kaynak.value !== c.metin) kaynak.value = c.metin;
+    const v = sayiOku(c.metin), not = $("#cevirNot");
+    sonuc.value = v === null || !b ? "" : c.taraf === "A" ? cevirMetni(null, v * b) : cevirMetni(kod, v / b);
+    [kaynak, sonuc].forEach(e => e.dataset.boy = e.value.length > 16 ? "3" : e.value.length > 11 ? "2" : "1");
+    const okunmadi = c.metin.trim() !== "" && v === null;
+    not.textContent = okunmadi ? "Bu sayı okunamadı. Örnek: 1.234,56"
+        : !durum.veri ? "" : !b ? `${tekAd(kod)} fiyatı şu an gelmedi.`
+        : (!eskiMi(kod) ? "" : gunFarki(kurGunu()) > 4 ? "Eski kurla hesaplandı: " : "Kayıtlı kurla hesaplandı: ") + kisaDayanak(kod);
+    not.classList.toggle("eski", okunmadi || (!!durum.veri && eskiMi(kod)));
+}
+function ceviriciKur() {
+    [["A", "#cevirA"], ["B", "#cevirB"]].forEach(([taraf, id]) => {
+        const inp = $(id);
+        paraAlani(inp, () => { durum.cevir = { taraf: taraf, metin: inp.value }; cevirYaz(); });
+        // Dokununca hepsi seçilir: yazmaya başlayınca eski sayı kendiliğinden gider
+        inp.addEventListener("focus", () => setTimeout(() => { if (document.activeElement === inp) inp.select(); }, 0));
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+    });
+}
+
+// ---------- KUR EKRANI ----------
+
+function degisimHtml(ozet) {
+    const h = (ad, d) => `<div><dt>${ad}</dt><dd class="${renkSinif(d)}">${yuzde(d)}</dd></div>`;
+    const reel = reelGetiri(ozet.yil || 0, durum.ayar.enflasyon);
+    return `<h3>Değişim</h3><dl class="veri">${h("Önceki güne göre", ozet.gun)}${h("1 hafta", ozet.hafta)}${h("1 ay", ozet.ay)}${h("3 ay", ozet.ucAy)}${h("6 ay", ozet.altiAy)}${h("1 yıl", ozet.yil)}${h("Yılbaşından", ozet.yilBasi)}${h("Enflasyona karşı (yıl)", reel)}</dl>`;
+}
+function bandHtml(kod, ozet) {
+    return `<h3>Son 52 hafta</h3><div class="bant"><i style="left:${Math.max(0, Math.min(100, ozet.bandKonumu)).toFixed(1)}%"></i></div>
+        <div class="bant-etiket"><span>En düşük<b>${fiyatYaz(kod, ozet.enDusuk52)}</b></span><span>En yüksek<b>${fiyatYaz(kod, ozet.enYuksek52)}</b></span></div>
+        <p class="not">Şu an aralığın <b>%${sayi(ozet.bandKonumu, 0)}</b> seviyesinde.</p>`;
+}
+function yalnizKurNotu(kod) {
+    return yalnizKur(kod) ? `<p class="not eski">${tekAd(kod)} için dolar fiyatının geçmişi yok; yüzdeler <b>yalnızca kur hareketini</b> yansıtır.</p>` : "";
+}
+
+function anaCiz() {
+    cevirYaz();
+    if (!durum.veri) { $("#anaGrafik").innerHTML = ""; $("#anaOku").textContent = ""; $("#detayBtn").hidden = true; return; }
+    const kod = anaKod(), s = seriAl(kod);
+    $("#detayBtn").hidden = !s;
+    if (!sayfaAcik("sPiyasa")) return;
+    const gun = cihazTuru() === "pc" ? durum.anaGun : 30;
+    aralikIsaretle("#anaAralik", gun);
+    if (!s) { grafikCiz("#anaGrafik", [], [], null, { oku: "#anaOku", bas: "" }); $("#anaOzet").innerHTML = ""; return; }
+    const ozet = varlikOzeti(kod, durum.veri.tarihler, s), a = ARALIKLAR.find(z => z[0] === gun);
+    const adim = gun ? Math.min(s.length, isGunu(gun) + 1) : s.length;
+    grafikCiz("#anaGrafik", durum.veri.tarihler.slice(-adim), s.slice(-adim), null, {
+        kod: kod, oku: "#anaOku",
+        bas: (gun ? "Son " + a[1] : "Bütün geçmiş") + (a[2] && ozet[a[2]] !== null ? ` <i class="${renkSinif(ozet[a[2]])}">${yuzde(ozet[a[2]])}</i>` : "")
+    });
+    $("#anaOzet").innerHTML = cihazTuru() === "pc" ? degisimHtml(ozet) + yalnizKurNotu(kod) + bandHtml(kod, ozet) : "";
+}
+
+// ---------- TÜM LİSTE ----------
+
+let listeTuru = "doviz";
+function turu(kod) { return kriptoMu(kod) ? "kripto" : MADENLER.some(m => m.kod === kod) ? "altin" : "doviz"; }
+
+function piyasaCiz() {
+    $$("#turSec button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tur === listeTuru)));
+    if (!durum.veri) { $("#kartlar").innerHTML = '<p class="bos">Kurlar henüz gelmedi.</p>'; return; }
+    const arama = ($("#arama").value || "").trim().toLocaleLowerCase("tr"), sirala = $("#siralama").value;
+    let liste = tumVarliklar().map(v => {
+        const s = seriAl(v.kod), fiyat = guncelFiyat(v.kod);
+        if (!s || s.length < 3) {
+            // Geçmişi henüz gelmemiş kripto: fiyatı var, yüzdesi yok. Yanlış yüzde yazmak yerine boş.
+            return fiyat ? { v: v, s: null, ozet: { gun: null, ay: null, yil: null }, fiyat: fiyat } : null;
+        }
+        return { v: v, s: s, ozet: varlikOzeti(v.kod, durum.veri.tarihler, s), fiyat: fiyat };
+    }).filter(Boolean);
+
+    if (arama) liste = liste.filter(x => [x.v.ad, x.v.kod, kisaAd(x.v.kod), turu(x.v.kod) === "kripto" ? "kripto" : ""].some(t => t.toLocaleLowerCase("tr").includes(arama)));
+    else liste = liste.filter(x => turu(x.v.kod) === listeTuru);
+    const say = (x, ad, yon) => x.ozet[ad] === null ? -Infinity : x.ozet[ad] * yon;
+    if (sirala === "gunArtan") liste.sort((a, b) => say(b, "gun", 1) - say(a, "gun", 1) || 0);
+    else if (sirala === "gunAzalan") liste.sort((a, b) => say(b, "gun", -1) - say(a, "gun", -1) || 0);
+    else if (sirala === "yilArtan") liste.sort((a, b) => say(b, "yil", 1) - say(a, "yil", 1) || 0);
+    else if (sirala === "ad") liste.sort((a, b) => kisaAd(a.v.kod).localeCompare(kisaAd(b.v.kod), "tr"));
+
+    let html = liste.map(x => `<button class="satir" data-kod="${x.v.kod}" aria-pressed="${x.v.kod === anaKod()}"><span class="ad">${kisaAd(x.v.kod)}<small>${
+        !x.s ? (kalanGecmisCalisiyor ? "geçmişi geliyor" : "geçmişi yok") : yalnizKur(x.v.kod) ? "yüzde yalnız kurdan" : `ay ${yuzde(x.ozet.ay)} · yıl ${yuzde(x.ozet.yil)}`}</small></span><b>${fiyatYaz(x.v.kod, x.fiyat)}</b><i class="${x.s ? renkSinif(x.ozet.gun) : ""}">${x.s ? yuzde(x.ozet.gun) : ""}</i></button>`).join("");
+    // Sepet kur: TCMB'nin izlediği yarı dolar + yarı euro ortalaması
+    if (!arama && listeTuru === "doviz" && durum.veri.sepet) {
+        const sp = durum.veri.sepet.filter(x => x), f = degisimYuzde(sp[sp.length - 2], sp[sp.length - 1]);
+        html += `<div class="satir"><span class="ad">Sepet Kur<small>yarı dolar + yarı euro</small></span><b>${sayi(sp[sp.length - 1], 3)} ₺</b><i class="${renkSinif(f)}">${yuzde(f)}</i></div>`;
+    }
+    $("#kartlar").innerHTML = html || '<p class="bos">Bu adla bir şey bulunamadı.</p>';
+    $$("#kartlar button.satir").forEach(b => b.onclick = () => {
+        varlikSec(b.dataset.kod);
+        if ($("#tumPanel").open) yaprakKapat($("#tumPanel"));
+    });
+}
+function listeAcik() { return cihazTuru() === "pc" || $("#tumPanel").open; }
+
+// ---------- UYARILAR ----------
 // Faiz güncelleme hatırlatması ve tetiklenen kur alarmları burada görünür.
 
 // Doğrulanmış TCMB Para Politikası Kurulu tarihi. Yenisi açıklanınca buraya eklenir.
 const PPK_TARIHLERI = ["2026-09-10"];
-
 /* SIRADAKI toplanti yalniz GELECEKTEKI dogrulanmis tarihtir. Analizde
    "Siradaki TCMB toplantisi: 10 Eylul 2026" sabit yaziliydi; tarih gecince
    yanlis bilgi oldu. Dogrulanmis yeni tarih yoksa satir hic yazilmaz. */
@@ -262,7 +566,6 @@ function siradakiPPK() {
     const t = PPK_TARIHLERI.filter(x => x > bugun).sort()[0];
     return t ? tarihYaz(t) : null;
 }
-
 function faizHatirlatmasi() {
     const bugun = isoTarih(new Date());
     const sonGuncelleme = durum.ayar.faizGuncelleme || null;
@@ -273,7 +576,7 @@ function faizHatirlatmasi() {
     if (sonPPK && (!sonGuncelleme || sonGuncelleme < sonPPK)) {
         return {
             tur: "uyari",
-            metin: `Tahminlerdeki TCMB politika faizi: <b>%${sayi(durum.ayar.tlFaiz, 2)}</b> — <b>güncelliği doğrulanmadı</b>.
+            metin: `Tahminlerdeki TCMB politika faizi: <b>%${sayi(durum.ayar.tlFaiz, 2)}</b>, <b>güncelliği doğrulanmadı</b>.
                     ${tarihYaz(sonPPK)} ve sonrasındaki kararları TCMB’den kontrol edin.`,
             dugme: "Oranı düzenle"
         };
@@ -286,8 +589,8 @@ function faizHatirlatmasi() {
         if (kalan <= 10) {
             return {
                 tur: "bilgi",
-                metin: ` TCMB faiz kararı <b>${kalan} gün sonra</b> (${tarihYaz(yaklasan)}).
-                        Karar sonrası faizi güncellemeyi unutmayın — tahminler buna göre değişir.`
+                metin: `TCMB faiz kararı <b>${kalan} gün sonra</b> (${tarihYaz(yaklasan)}).
+                        Karar sonrası faizi güncellemeyi unutmayın; tahminler buna göre değişir.`
             };
         }
     }
@@ -296,65 +599,37 @@ function faizHatirlatmasi() {
     if (sonGuncelleme) {
         const gun = Math.round((new Date(bugun) - new Date(sonGuncelleme)) / 86400000);
         if (gun > 60) {
-            return { tur: "bilgi", metin: ` Politika faizini <b>${gun} gündür</b> güncellemediniz. Değiştiyse tahminler sapar.` };
+            return { tur: "bilgi", metin: `Politika faizini <b>${gun} gündür</b> güncellemediniz. Değiştiyse tahminler sapar.` };
         }
     }
     return null;
 }
 
 function uyarilariCiz() {
-    const parcalar = [];     // fiyatın üstü: yalnız kullanıcının kurduğu alarmlar
-    const bilgi = [];        // fiyatın altı: kendiliğinden üretilenler
-
-    // Otomatik eşik uyarıları (yuvarlak seviye, sert hareket, zirve/dip, ortalama)
-    (durum.otomatikUyarilar || []).forEach((u, i) => {
-        bilgi.push(`<div class="uyari alarm">
-            <span>${u.metin}</span>
-            <button class="ikincil" data-oto-kapat="${i}">Tamam</button>
-        </div>`);
-    });
-
-    // Tetiklenen alarmlar
+    const parcalar = [], bilgi = [];     // parcalar: kullanıcının kurduğu alarmlar (üstte) · bilgi: kendiliğinden üretilenler (altta)
+    (durum.otomatikUyarilar || []).forEach((u, i) => bilgi.push(`<div class="haber"><span>${duzYazi(u.metin)}</span><button data-oto-kapat="${i}">Tamam</button></div>`));
     (durum.ayar.alarmlar || []).filter(a => a.tetiklendi && !a.okundu).forEach(a => {
-        const v = varlikBul(a.kod);
-        parcalar.push(`<div class="uyari alarm"> <span> <b>${v ? v.ad : a.kod}</b>, belirlediğiniz seviyenin
-            ${a.yon === "ust" ? "üstüne çıktı" : "altına indi"}:
- <b>${fiyatYaz(a.kod, a.gerceklesen || a.seviye)}</b> · ${tarihYaz(a.tetiklendi)}</span> <button class="ikincil"data-alarm-oku="${a.id}">Tamam</button> </div>`);
+        parcalar.push(`<div class="haber alarm">${simge("alarm")}<span><b>${kisaAd(a.kod)}</b> ${a.yon === "ust" ? "seviyenizin üstüne çıktı" : "seviyenizin altına indi"}:
+            <b>${fiyatYaz(a.kod, a.gerceklesen || a.seviye)}</b>, ${tarihYaz(a.tetiklendi)}</span><button data-alarm-oku="${a.id}">Tamam</button></div>`);
     });
-
-    // Faiz hatırlatması: ana ekranı kaplamaz, Faiz sekmesinde kısa nottur
     const fh = faizHatirlatmasi();
-    $("#faizNotu").innerHTML = fh
-        ? `<div class="faiz-not"> <span>${fh.metin}</span> ${fh.dugme ? `<button class="ikincil" id="faizGitBtn">${fh.dugme}</button>` : ""} </div>`
-        : "";
-
-    // Fiyatı eskimiş fonlar
+    $("#faizNotu").innerHTML = fh ? `<div class="haber"><span>${fh.metin}</span>${fh.dugme ? `<button id="faizGitBtn">${fh.dugme}</button>` : ""}</div>` : "";
     const eskiFon = (durum.ayar.fonlar || []).filter(f => !f.guncelleme || (new Date(isoTarih(new Date())) - new Date(f.guncelleme)) / 86400000 > 14);
-    if (eskiFon.length) {
-        bilgi.push(`<div class="uyari bilgi"> <span> <b>${eskiFon.length} fonun</b> fiyatı 2 haftadan eski. Portföy sekmesinden güncelleyin.</span> </div>`);
-    }
+    if (eskiFon.length) bilgi.push(`<div class="haber"><span><b>${eskiFon.length} fonun</b> fiyatı 2 haftadan eski.</span><button data-fona-git>Güncelle</button></div>`);
 
     $("#uyarilar").innerHTML = parcalar.join("");
-    $("#bilgiler").innerHTML = bilgi.join("");
-
-    $$("[data-oto-kapat]").forEach(b => b.onclick = () => {
-        durum.otomatikUyarilar.splice(parseInt(b.dataset.otoKapat, 10), 1);
-        uyarilariCiz();
-    });
+    $("#bilgiler").innerHTML = bilgi.length ? "<h3>Dikkat çekenler</h3>" + bilgi.join("") : "";
+    $$("[data-oto-kapat]").forEach(b => b.onclick = () => { durum.otomatikUyarilar.splice(parseInt(b.dataset.otoKapat, 10), 1); uyarilariCiz(); });
+    $$("[data-fona-git]").forEach(b => b.onclick = () => sekmeAc("sPortfoy"));
     $$("[data-alarm-oku]").forEach(b => b.onclick = () => {
         const a = (durum.ayar.alarmlar || []).find(x => x.id === b.dataset.alarmOku);
         if (a) { a.okundu = true; ayarYaz(durum.ayar); uyarilariCiz(); alarmListeCiz(); }
     });
     const fgb = $("#faizGitBtn");
-    if (fgb) fgb.onclick = () => {
-        sekmeAc("sEkonomi");
-        setTimeout(() => $("#faizKartlari").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
-    };
+    if (fgb) fgb.onclick = () => sekmeAc("sEkonomi");
 }
 
 // ---------- UYGULAMA OLARAK YÜKLEME ----------
-// Amaç: uygulamayı bilen/bilmeyen herkes tek bakışta kurabilsin.
-// Chrome/Edge tek düğmeyle kurar; Safari (iPhone) kuramaz, ona adım adım anlatırız.
 
 /* KURULU MU -- `display-mode` TEK BASINA YETMEZ.
    O olcut yalnizca uygulamanin KENDI PENCERESINDE dogrudur. Kullanici
@@ -366,20 +641,17 @@ function uyarilariCiz() {
    icin sonucu burada saklayip kutuyu yeniden ciziyoruz. Tarayici
    desteklemiyorsa eski olcut gecerli kalir -- daha kotusu degil. */
 let _tarayiciKuruluDedi = false;
-
 function uygulamaKurulu() {
     return _tarayiciKuruluDedi ||
         window.matchMedia("(display-mode: standalone)").matches ||
         window.navigator.standalone === true;
 }
-
 function kuruluMuSor() {
     if (!navigator.getInstalledRelatedApps) return;
     navigator.getInstalledRelatedApps().then(function (liste) {
         if (liste && liste.length) { _tarayiciKuruluDedi = true; kurulumKutusuCiz(); }
     }).catch(function () { /* desteklemiyorsa eski olcut kalir */ });
 }
-
 function cihazBilgisi() {
     const ua = navigator.userAgent || "";
     const iosCihaz = /iPad|iPhone|iPod/.test(ua) ||
@@ -391,74 +663,27 @@ function cihazBilgisi() {
     return { ios: iosCihaz, safari: safari, android: android, firefox: firefox, masaustu: masaustu };
 }
 
-/* DOKUNMADAN ACILMAZ (28.12.2026). Eskiden kutu her acilista fiyatin
-   ustunde kendiliginden aciliyordu. Simdi listenin altinda sakin bir dugme
-   var: tarayici destekliyorsa dokununca kurulum penceresi, desteklemiyorsa
-   tarif acilir. Kuruluysa dugme hic cizilmez. */
+/* DOKUNMADAN AÇILMAZ (K-136). Araçlar ekranında sakin bir düğme: tarayıcı
+   destekliyorsa kurulum penceresi, desteklemiyorsa tarif açılır. Kuruluysa düğme yok. */
 let kurulumTarifAcik = false;
-
 function kurulumKutusuCiz() {
     const kutu = $("#kurulumKutu");
-    if (!kutu) return;
     if (uygulamaKurulu()) { kutu.innerHTML = ""; return; }
-
-    if (!kurulumTarifAcik) {
-        kutu.innerHTML = `<button class="kurulum-ac" id="kurulumAcBtn" aria-expanded="false">Uygulamayı yükle</button>`;
-        $("#kurulumAcBtn").onclick = async () => {
-            const olay = durum.kurulumOlayi;
-            if (olay) {
-                durum.kurulumOlayi = null;
-                olay.prompt();
-                try { await olay.userChoice; } catch (e) { }
-                kurulumKutusuCiz();
-                return;
-            }
-            kurulumTarifAcik = true;
-            kurulumKutusuCiz();
-            const yeni = $("#kurulumKapatBtn");
-            if (yeni) yeni.focus({ preventScroll: true });
-            kutu.scrollIntoView({ block: "nearest" });
-        };
-        return;
-    }
-
     const c = cihazBilgisi();
-    let govde;
-
-    if (c.ios) {
-        govde = `<p class="kucuk" style="margin:0">iPhone/iPad'de <b>Safari</b> ile açın, sonra:</p>
-                 <ol class="kurulum-adim">
-                    <li>Alttaki <b>Paylaş</b> düğmesine dokunun (kutudan çıkan ok)</li>
-                    <li>Listeyi kaydırıp <b>"Ana Ekrana Ekle"</b>yi seçin</li>
-                    <li><b>Ekle</b> deyin — simge ana ekranınıza düşer</li>
-                 </ol>`;
-    } else if (c.android) {
-        govde = `<p class="kucuk" style="margin:0">Telefonda kurmak için:</p>
-                 <ol class="kurulum-adim">
-                    <li>Tarayıcının sağ üstündeki <b>⋮</b> menüsünü açın</li>
-                    <li><b>"Uygulamayı yükle"</b> ya da <b>"Ana ekrana ekle"</b>yi seçin</li>
-                 </ol>`;
-    } else {
-        govde = `<p class="kucuk" style="margin:0">Bilgisayarda kurmak için Chrome ya da Edge kullanın:</p>
-                 <ol class="kurulum-adim">
-                    <li>Adres çubuğunun sağındaki <b>yükleme simgesine</b> tıklayın</li>
-                    <li>Ya da menü → <b>"Uygulamayı yükle"</b></li>
-                 </ol>
-                 <p class="kucuk">Kurulunca Başlat menüsüne eklenir, kendi penceresinde açılır.</p>`;
-    }
-
-    kutu.innerHTML = `<div class="kurulum-kutu">
-        <div class="kurulum-ust">
-            <b>Uygulama olarak kullanın</b>
-            <button class="ikincil" id="kurulumKapatBtn" title="Kapat" aria-label="Kapat">✕</button>
-        </div>
-        ${govde}
-    </div>`;
-
-    $("#kurulumKapatBtn").onclick = () => {
-        kurulumTarifAcik = false;
+    const adim = c.ios ? ["<b>Safari</b> ile açın, alttaki <b>Paylaş</b> düğmesine dokunun", '<b>"Ana Ekrana Ekle"</b> seçeneğine dokunun', "<b>Ekle</b> deyin"]
+        : c.android ? ["Tarayıcının sağ üstündeki üç noktalı menüyü açın", '<b>"Uygulamayı yükle"</b> ya da <b>"Ana ekrana ekle"</b> seçeneğine dokunun']
+        : ["Chrome ya da Edge ile açın", 'Adres çubuğunun sağındaki yükleme simgesine ya da menüdeki <b>"Uygulamayı yükle"</b> satırına tıklayın'];
+    kutu.innerHTML = `<button class="dugme" id="kurulumAcBtn" aria-expanded="${kurulumTarifAcik}">Uygulamayı yükle</button>` +
+        (kurulumTarifAcik ? `<ol class="adimlar">${adim.map(a => `<li>${a}</li>`).join("")}</ol>` : "");
+    $("#kurulumAcBtn").onclick = async () => {
+        const olay = durum.kurulumOlayi;
+        if (olay) {
+            durum.kurulumOlayi = null;
+            olay.prompt();
+            try { await olay.userChoice; } catch (e) { }
+        } else kurulumTarifAcik = !kurulumTarifAcik;
         kurulumKutusuCiz();
-        $("#kurulumAcBtn").focus({ preventScroll: true });
+        if ($("#kurulumAcBtn")) $("#kurulumAcBtn").focus({ preventScroll: true });
     };
 }
 
@@ -477,15 +702,13 @@ async function baglantiyiPaylas(dugme) {
     }
 }
 
-// ---------- OTOMATİK UYARILAR ----------
-// Elle alarm kurmaya gerek kalmadan, belirlenen eşikler aşılınca haber verir.
+// ---------- KENDİLİĞİNDEN UYARILAR ----------
 
 function bildirimGonder(baslik, govde, etiket) {
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     try { new Notification(baslik, { body: govde, icon: "ikon-192.png", tag: etiket }); }
     catch (e) { /* bildirim engellenmişse sessizce geç */ }
 }
-
 async function bildirimIzniIste() {
     if (!("Notification" in window)) return "yok";
     if (Notification.permission === "granted") return "verildi";
@@ -493,7 +716,6 @@ async function bildirimIzniIste() {
     try { return (await Notification.requestPermission()) === "granted" ? "verildi" : "reddedildi"; }
     catch (e) { return "reddedildi"; }
 }
-
 function otomatikUyarilariKontrolEt() {
     const a = durum.ayar.otomatik;
     if (!a || !a.acik) return [];
@@ -522,9 +744,6 @@ function otomatikUyarilariKontrolEt() {
     durum.otomatikUyarilar = (durum.otomatikUyarilar || []).concat(yeni).slice(-3)   // ekran kalabalik olmasin;
     return yeni;
 }
-
-// ---------- KUR ALARMLARI ----------
-
 function alarmlariKontrolEt() {
     const yeni = [];
     (durum.ayar.alarmlar || []).forEach(a => {
@@ -553,76 +772,39 @@ function alarmlariKontrolEt() {
 }
 
 function otomatikAyarCiz() {
-    const a = durum.ayar.otomatik || {};
+    const a = durum.ayar.otomatik || (durum.ayar.otomatik = {});
     const izlenebilir = ["USD", "EUR", "GBP", "GRAMALTIN", "BILEZIK", "GRAMGUMUS", "BITCOIN"];
-
     $("#otomatikAyar").innerHTML = `
-        <label class="onay">
-            <input type="checkbox" id="otoAcik" ${a.acik ? "checked" : ""} />
-            Otomatik uyarılar açık
-        </label>
-
-        <div class="ayar-baslik" style="margin-top:14px">Hangi varlıklar izlensin?</div>
-        <div class="secim-etiketleri">
-            ${izlenebilir.map(k => {
-                const v = varlikBul(k);
-                const secili = (a.izlenen || []).includes(k);
-                return `<button class="etiket-dugme ${secili ? "secili" : ""}" data-izle="${k}">${v ? v.ad : k}</button>`;
-            }).join("")}
-        </div>
-
-        <div class="ayar-baslik" style="margin-top:16px">Hangi durumlarda?</div>
-        ${UYARI_KURALLARI.map(k => `
-            <label class="onay">
-                <input type="checkbox" data-kural="${k.kod}" ${a[k.kod] ? "checked" : ""} />
-                <span>${k.ad}<br><span class="not">${k.aciklama}</span></span>
-            </label>
-            ${k.esikli ? `<label style="margin:-4px 0 10px 30px;max-width:180px">Eşik (%)
-                <input type="text" inputmode="decimal" data-tur="oran" id="otoSertEsik" value="${a.sertEsik !== undefined ? a.sertEsik : k.varsayilanEsik}" />
-            </label>` : ""}
-        `).join("")}
-
-        <div id="bildirimDurum" class="kucuk"></div>
-        <button class="birincil" id="bildirimIzinBtn" style="width:100%;margin-top:10px">Bildirimlere izin ver</button>`;
-
+        <label class="ln onay"><span>Uyarılar açık</span><input type="checkbox" id="otoAcik" ${a.acik ? "checked" : ""} /></label>
+        <h4>İzlenenler</h4>
+        <div class="etiketler">${izlenebilir.map(k => `<button data-izle="${k}" aria-pressed="${(a.izlenen || []).includes(k)}">${kisaAd(k)}</button>`).join("")}</div>
+        <h4>Ne olunca?</h4>
+        ${UYARI_KURALLARI.map(k => `<label class="ln onay"><span>${k.ad}<small>${k.aciklama}</small></span><input type="checkbox" data-kural="${k.kod}" ${a[k.kod] ? "checked" : ""} /></label>
+            ${k.esikli ? `<label class="ln"><span>Eşik (%)</span><input type="text" inputmode="decimal" autocomplete="off" id="otoSertEsik" value="${oranYaz(a.sertEsik !== undefined ? a.sertEsik : k.varsayilanEsik)}" /></label>` : ""}`).join("")}
+        <p id="bildirimDurum" class="not"></p>
+        <button class="dugme" id="bildirimIzinBtn">Bildirimlere izin ver</button>`;
     const kaydet = () => { ayarYaz(durum.ayar); otomatikAyarCiz(); };
-
-    $("#otoAcik").onchange = (e) => { durum.ayar.otomatik.acik = e.target.checked; kaydet(); };
-
+    $("#otoAcik").onchange = (e) => { a.acik = e.target.checked; ayarYaz(durum.ayar); };
     $$("[data-izle]").forEach(b => b.onclick = () => {
-        const k = b.dataset.izle;
-        const liste = durum.ayar.otomatik.izlenen || [];
-        durum.ayar.otomatik.izlenen = liste.includes(k) ? liste.filter(x => x !== k) : liste.concat([k]);
-        kaydet();
+        const k = b.dataset.izle, liste = a.izlenen || [];
+        a.izlenen = liste.includes(k) ? liste.filter(x => x !== k) : liste.concat([k]);
+        b.setAttribute("aria-pressed", String(a.izlenen.includes(k)));
+        ayarYaz(durum.ayar);
     });
-
-    $$("[data-kural]").forEach(c => c.onchange = () => {
-        durum.ayar.otomatik[c.dataset.kural] = c.checked;
-        kaydet();
-    });
-
+    $$("[data-kural]").forEach(c => c.onchange = () => { a[c.dataset.kural] = c.checked; ayarYaz(durum.ayar); });
     const esik = $("#otoSertEsik");
-    if (esik) esik.onchange = () => {
-        // sayiOku okuyamazsa null doner; o zaman eski deger korunur,
-        // sessizce 1'e dusmez.
+    esik.onchange = () => {
+        // sayiOku okuyamazsa null döner; o zaman eski değer korunur, sessizce 1'e düşmez.
         const e = sayiOku(esik.value, "oran");
-        if (e !== null) durum.ayar.otomatik.sertEsik = Math.max(0.1, e);
+        if (e !== null) a.sertEsik = Math.max(0.1, e);
         kaydet();
     };
-
-    // Bildirim izni durumu
-    const d = $("#bildirimDurum");
-    const btn = $("#bildirimIzinBtn");
-    if (!("Notification" in window)) {
-        d.textContent = "Bu tarayıcı bildirimleri desteklemiyor. Uyarılar yine de ekranda görünür.";
-        btn.hidden = true;
-    } else if (Notification.permission === "granted") {
-        d.innerHTML = "Bildirim izni <b>verildi</b> — uyarılar telefon bildirimi olarak da gelir.";
-        btn.hidden = true;
-    } else if (Notification.permission === "denied") {
-        d.innerHTML = "Bildirim izni <b>reddedilmiş</b>. Tarayıcı ayarlarından açabilirsiniz. Uyarılar yine de ekranda görünür.";
-        btn.hidden = true;
-    } else {
+    const d = $("#bildirimDurum"), btn = $("#bildirimIzinBtn");
+    btn.hidden = true;
+    if (!("Notification" in window)) d.textContent = "Bu tarayıcı bildirimleri desteklemiyor. Uyarılar yine de ekranda görünür.";
+    else if (Notification.permission === "granted") d.textContent = "Bildirim izni verildi: uyarılar bildirim olarak da gelir.";
+    else if (Notification.permission === "denied") d.textContent = "Bildirim izni reddedilmiş. Tarayıcı ayarlarından açabilirsiniz. Uyarılar yine de ekranda görünür.";
+    else {
         d.textContent = "Uyarılar şimdilik sadece ekranda görünüyor.";
         btn.hidden = false;
         btn.onclick = async () => { await bildirimIzniIste(); otomatikAyarCiz(); };
@@ -631,291 +813,234 @@ function otomatikAyarCiz() {
 
 function alarmListeCiz() {
     const alarmlar = durum.ayar.alarmlar || [];
-    $("#alarmSayaci").textContent = alarmlar.length ? alarmlar.length + "alarm" : "yok";
-    if (!alarmlar.length) { $("#alarmListe").innerHTML = '<p class="kucuk">Henüz alarm kurmadınız.</p>'; return; }
+    $("#alarmSayaci").textContent = alarmlar.length || "";
+    $("#portfoySayaci").textContent = ((durum.ayar.portfoy || []).length + (durum.ayar.fonlar || []).length) || "";
     $("#alarmListe").innerHTML = alarmlar.map(a => {
-        const v = varlikBul(a.kod);
-        const fiyat = guncelFiyat(a.kod);
-        const uzaklik = fiyat ? (a.seviye / fiyat - 1) * 100 : null;
-        return `<div class="portfoy-satir"> <span class="bayrak">${a.tetiklendi ? "ÇAL" : "BKL"}</span> <span><b>${v ? v.ad : a.kod}</b><br> <span style="font-size:13px;color:var(--yazi2)"> ${a.yon === "ust" ? "üstüne çıkarsa" : "altına inerse"}: ${fiyatYaz(a.kod, a.seviye)}
-                ${a.tetiklendi ? " · <b>gerçekleşti " + tarihYaz(a.tetiklendi) + "</b>"
-                    : uzaklik !== null ? " · " + yuzde(uzaklik) + "uzakta" : ""}</span></span> <span></span> <button class="sil"data-alarm-sil="${a.id}"title="Sil"></button> </div>`;
+        const fiyat = durum.veri ? guncelFiyat(a.kod) : null, uzaklik = fiyat ? (a.seviye / fiyat - 1) * 100 : null;
+        return `<div class="kayit"><span><b>${kisaAd(a.kod)}</b><small>${fiyatYaz(a.kod, a.seviye)} ${a.yon === "ust" ? "üstüne çıkarsa" : "altına inerse"}${
+            a.tetiklendi ? `, <b>gerçekleşti ${tarihYaz(a.tetiklendi)}</b>` : uzaklik !== null ? `, şu an ${yuzde(uzaklik)} uzakta` : ""}</small></span>
+            <button class="ikon sil" data-alarm-sil="${a.id}" aria-label="${kisaAd(a.kod)} alarmını sil">${simge("kapat")}</button></div>`;
     }).join("");
     $$("[data-alarm-sil]").forEach(b => b.onclick = () => {
-        durum.ayar.alarmlar = durum.ayar.alarmlar.filter(x => x.id !== b.dataset.alarmSil);
-        ayarYaz(durum.ayar); alarmListeCiz(); uyarilariCiz();
+        const sira = durum.ayar.alarmlar.findIndex(x => x.id === b.dataset.alarmSil), silinen = durum.ayar.alarmlar[sira];
+        durum.ayar.alarmlar.splice(sira, 1);
+        const ciz = () => { ayarYaz(durum.ayar); alarmListeCiz(); uyarilariCiz(); };
+        ciz();
+        geriAl("Alarm silindi", () => { durum.ayar.alarmlar.splice(sira, 0, silinen); ciz(); });
     });
 }
 
-// ---------- ANA PARA KARTI (ilk görülen şey) ----------
-
-function anaKartCiz() {
-    const kod = durum.ayar.anaPara || "USD";
-    const v = varlikBul(kod);
-    const s = seriAl(kod);
-    if (!s) return;
-    const ozet = varlikOzeti(kod, durum.veri.tarihler, s);
-    const fiyat = guncelFiyat(kod);
-    const vadeler = [{ g: 1, ad: "Yarın" }, { g: 7, ad: "1 Hafta" }, { g: 30, ad: "1 Ay" }];
-    const tahminler = vadeler.map(x => tahminYap(s, x.g, tahminAyari(kod, x.g))).filter(Boolean);
-
-    $("#anaKart").innerHTML = `<div class="ana-kart"> <div class="ana-ust"> <div class="ana-sol"> <div class="ana-etiket">${v.ad}</div> <div class="ana-fiyat">${fiyatYaz(kod, fiyat)}</div> <div class="ana-fark ${renkSinif(ozet.gun)}">${okIsareti(ozet.gun)} ${yuzde(ozet.gun)} bugün</div> </div> <select id="anaParaSecim"class="ana-secim"title="Ana parayı değiştir"> ${tumVarliklar().map(x => `<option value="${x.kod}" ${x.kod === kod ? "selected" : ""}>${x.bayrak}</option>`).join("")}
- </select> </div> <!-- Ek istatistikler tam genişlikte durur (dar sütunda alt satıra kayıyordu)
-             ve sade modda hiç görünmez --> <div class="ana-istatistik gelismis"> <span>hafta <b class="${renkSinif(ozet.hafta)}">${yuzde(ozet.hafta)}</b></span> <span>ay <b class="${renkSinif(ozet.ay)}">${yuzde(ozet.ay)}</b></span> <span>yıl <b class="${renkSinif(ozet.yil)}">${yuzde(ozet.yil)}</b></span> </div> <div class="ana-tahminler"> ${tahminler.map((t, i) => `<div class="ana-tahmin"> <div class="atv">${vadeler[i].ad}</div> <div class="atm">${sayi(t.merkez)}</div> <div class="atf ${renkSinif(t.degisimYuzde)}">${yuzde(t.degisimYuzde)}</div> <div class="atb">${sayi(t.alt68, 2)} – ${sayi(t.ust68, 2)}</div> </div>`).join("")}
- </div> <div class="ana-alt"> <button class="ikincil"id="anaDetayBtn"> Tüm veriler</button> <button class="birincil"id="anaAnalizBtn"> Ekonomist analizi</button> </div> </div>`;
-
-    $("#anaParaSecim").onchange = (e) => {
-        durum.ayar.anaPara = e.target.value;
-        ayarYaz(durum.ayar);
-        anaKartCiz();
-    };
-    $("#anaDetayBtn").onclick = () => detayAc(kod);
-    $("#anaAnalizBtn").onclick = () => {
-        durum.secili = kod;
-        $("#tahminVarlik").value = kod;
-        sekmeAc("sTahmin");
-        setTimeout(() => { const b = $(".analiz-btn"); if (b) b.click(); }, 100);
-    };
+/* Silinen kayıt için 6 saniyelik geri alma. */
+let geriAlZaman;
+function geriAl(metin, islem) {
+    let s = $("#serit");
+    if (!s) { s = document.createElement("div"); s.id = "serit"; s.setAttribute("role", "status"); document.body.appendChild(s); }
+    s.innerHTML = `<span>${metin}</span>${islem ? "<button>Geri al</button>" : ""}`;
+    s.hidden = false;
+    clearTimeout(geriAlZaman);
+    geriAlZaman = setTimeout(() => { s.hidden = true; }, 6000);
+    if (islem) s.querySelector("button").onclick = () => { s.hidden = true; islem(); };
 }
 
-// ---------- PİYASA SEKMESİ ----------
+// ---------- BÜTÜN VERİLER ----------
 
-function piyasaCiz() {
-    const arama = ($("#arama").value || "").toLocaleLowerCase("tr");
-    const sirala = $("#siralama").value;
-
-    let liste = tumVarliklar().map(v => {
-        const s = seriAl(v.kod);
-        const fiyat = guncelFiyat(v.kod);
-        if (!s || s.length < 3) {
-            // Gecmisi henuz gelmemis kripto: fiyati var, yuzdesi yok.
-            // Yanlis yuzde gostermektense bos birakiyoruz.
-            if (fiyat) return { v: v, s: null, ozet: { gun: null, ay: null, yil: null }, fiyat: fiyat };
-            return null;
-        }
-        const ozet = varlikOzeti(v.kod, durum.veri.tarihler, s);
-        return { v: v, s: s, ozet: ozet, fiyat: fiyat };
-    }).filter(Boolean);
-
-    if (arama) {
-        liste = liste.filter(x => x.v.ad.toLocaleLowerCase("tr").includes(arama) ||
-            x.v.kod.toLocaleLowerCase("tr").includes(arama) ||
-            (arama === "dolar" && x.v.kod === "USD") || (arama === "altın" && x.v.kod.includes("ALTIN")));
-    }
-
-    if (sirala === "gunArtan") liste.sort((a, b) => (b.ozet.gun || 0) - (a.ozet.gun || 0));
-    else if (sirala === "gunAzalan") liste.sort((a, b) => (a.ozet.gun || 0) - (b.ozet.gun || 0));
-    else if (sirala === "yilArtan") liste.sort((a, b) => (b.ozet.yil || 0) - (a.ozet.yil || 0));
-    else if (sirala === "ad") liste.sort((a, b) => a.v.ad.localeCompare(b.v.ad, "tr"));
-
-    $("#kartlar").innerHTML = liste.map(x => `
-        <button class="varlik-kart"data-kod="${x.v.kod}"> <span class="bayrak">${x.v.bayrak}</span> <span> <span class="ad">${x.v.ad}</span><br> <span class="altad">${x.s ? `ay ${yuzde(x.ozet.ay)} · yıl ${yuzde(x.ozet.yil)}` : "geçmiş yükleniyor…"}</span> </span> <span> <span class="fiyat">${fiyatYaz(x.v.kod, x.fiyat)}</span><br> <span class="fark ${x.s ? renkSinif(x.ozet.gun) : ""}">${x.s ? okIsareti(x.ozet.gun) + " " + yuzde(x.ozet.gun) : "—"}</span> </span> ${x.s ? sparkline(x.s, 84, 34) : ""}
- </button>`).join("") || '<p class="yukleniyor">Sonuç yok</p>';
-
-    $$("#kartlar .varlik-kart").forEach(b => b.onclick = () => detayAc(b.dataset.kod));
+/* Modelin ölçümü (son 80 tahminin hatası) yavaş telefonda yarım saniye tutuyor. Dokunuşun
+   cevabını bekletmesin diye önce ekran değişir, sonra ölçüm vade vade, arada nefes vererek
+   yapılır; hesabın kendisi aynıdır. Aynı yere yeni istek gelirse eskisi bırakılır. */
+const hazirlikNo = {};
+function hazirla(yer, kod, bitince) {
+    const no = hazirlikNo[yer] = (hazirlikNo[yer] || 0) + 1, vadeler = [1, 7, 30];
+    const adim = () => {
+        if (no !== hazirlikNo[yer]) return;
+        if (!vadeler.length) { if (bitince) bitince(); return; }
+        tahminAyari(kod, vadeler.shift());
+        setTimeout(adim, 0);
+    };
+    setTimeout(adim, 40);
 }
+function vadeTahminleri(kod, s) { return [1, 7, 30].map(g => tahminYap(s, g, tahminAyari(kod, g))).filter(Boolean); }
 
-// ---------- DETAY PANELİ: "bütün veriler" ----------
-
+let detayCizilen = "";
 function detayAc(kod) {
     durum.detayKod = kod;
     durum.detayGun = 30;
-    $$("#detayAralik button").forEach(b => b.classList.toggle("aktif", b.dataset.gun === "30"));
-    $("#detayArka").hidden = false;
-    $("#detayPanel").hidden = false;
-    document.body.style.overflow = "hidden";
+    $("#detayPanel .yaprak-ic").scrollTop = 0;
     detayCiz();
+    yaprakAc($("#detayPanel"));
 }
 
-function detayKapat() {
-    $("#detayArka").hidden = true;
-    $("#detayPanel").hidden = true;
-    document.body.style.overflow = "";
+function detayGrafik(kod, s, tahminler) {
+    const gun = durum.detayGun, adim = gun ? Math.min(s.length, isGunu(gun)) : s.length;
+    aralikIsaretle("#detayAralik", gun);
+    grafikCiz("#detayGrafik", durum.veri.tarihler.slice(-adim), s.slice(-adim), tahminler,
+        { kod: kod, oku: "#detayOku", bas: (gun ? "Son " + ARALIKLAR.find(z => z[0] === gun)[1] : "Bütün geçmiş") + " ve tahmin aralığı" });
 }
 
 function detayCiz() {
-    const kod = durum.detayKod;
-    const v = varlikBul(kod);
-    const s = seriAl(kod);
+    const kod = durum.detayKod, s = seriAl(kod);
     if (!s) return;
     const ozet = varlikOzeti(kod, durum.veri.tarihler, s);
-    const fiyat = guncelFiyat(kod);
+    $("#detayAd").textContent = varlikBul(kod).ad;
+    $("#detayFiyat").textContent = fiyatYaz(kod, guncelFiyat(kod));
+    $("#detayDegisim").innerHTML = `<span class="${renkSinif(ozet.gun)}">${yuzde(ozet.gun)}</span> önceki güne göre`;
+    $("#detayZaman").textContent = dayanak(kod);
+    $("#detayZaman").classList.toggle("eski", eskiMi(kod));
+    // Başka varlığın sayıları yeni adın altında bir an bile durmasın
+    if (detayCizilen !== kod) ["#detayGrafik", "#detayOku", "#detayVeriler"].forEach(i => { $(i).innerHTML = ""; });
+    hazirla("detay", kod, () => { if (durum.detayKod === kod) detayGovde(kod); });
+}
+function detayGovde(kod) {
+    const s = seriAl(kod);
+    if (!s) return;
+    detayCizilen = kod;
+    const ozet = varlikOzeti(kod, durum.veri.tarihler, s), fiyat = guncelFiyat(kod), tahminler = vadeTahminleri(kod, s);
+    detayGrafik(kod, s, tahminler);
 
-    $("#detayAd").innerHTML = `${v.ad} <span class="rozet">${kod}</span>`;
-    $("#detayFiyat").textContent = fiyatYaz(kod, fiyat);
-    $("#detayDegisim").innerHTML =
-        `<span class="${renkSinif(ozet.gun)}">${okIsareti(ozet.gun)} ${yuzde(ozet.gun)} bugün</span> <span class="not"> · ${tarihYaz(ozet.tarih)} referans kuru</span>`;
-
-    // Grafik (seçili aralık) + tahmin konisi
-    const gun = durum.detayGun;
-    const adim = gun ? Math.min(s.length, isGunu(gun)) : s.length;
-    const tarihDilim = durum.veri.tarihler.slice(-adim);
-    const seriDilim = s.slice(-adim);
-    const tahminler = [1, 7, 30].map(g => tahminYap(s, g, tahminAyari(kod, g))).filter(Boolean);
-    grafikCiz("#detayGrafik", tarihDilim, seriDilim, tahminler);
-
-    // --- Bütün veriler ---
-    const hucre = (etiket, deger, sinif) => `<div class="veri-hucre"><div class="etiket">${etiket}</div><div class="deger ${sinif || ""}">${deger}</div></div>`;
-
-    let html = `<h3> Değişim</h3><div class="veri-izgara"> ${hucre("Bugün", yuzde(ozet.gun), renkSinif(ozet.gun))}
-        ${hucre("1 hafta", yuzde(ozet.hafta), renkSinif(ozet.hafta))}
-        ${hucre("1 ay", yuzde(ozet.ay), renkSinif(ozet.ay))}
-        ${hucre("3 ay", yuzde(ozet.ucAy), renkSinif(ozet.ucAy))}
-        ${hucre("6 ay", yuzde(ozet.altiAy), renkSinif(ozet.altiAy))}
-        ${hucre("1 yıl", yuzde(ozet.yil), renkSinif(ozet.yil))}
-        ${hucre("Yılbaşından", yuzde(ozet.yilBasi), renkSinif(ozet.yilBasi))}
-        ${hucre("Enflasyona karşı (yıl)", yuzde(reelGetiri(ozet.yil || 0, durum.ayar.enflasyon)), renkSinif(reelGetiri(ozet.yil || 0, durum.ayar.enflasyon)))}
- </div>`;
-
-    html += `<h3> Ortalamalar</h3><div class="veri-izgara"> ${hucre("7 günlük", fiyatYaz(kod, ozet.ort7), ozet.son > ozet.ort7 ? "yukari" : "asagi")}
-        ${hucre("30 günlük", fiyatYaz(kod, ozet.ort30), ozet.son > ozet.ort30 ? "yukari" : "asagi")}
-        ${hucre("90 günlük", fiyatYaz(kod, ozet.ort90), ozet.son > ozet.ort90 ? "yukari" : "asagi")}
-        ${hucre("200 günlük", ozet.ort200 ? fiyatYaz(kod, ozet.ort200) : "—", ozet.ort200 && ozet.son > ozet.ort200 ? "yukari" : "asagi")}
- </div> <p class="kucuk">Fiyat ortalamanın üstündeyse yeşil: o vadede yükseliş eğilimi var demektir.</p>`;
-
-    html += `<h3> 52 haftalık aralık</h3> <div class="bant"><div class="imlec"style="left:calc(${Math.max(0, Math.min(100, ozet.bandKonumu)).toFixed(1)}% - 2px)"></div></div> <div class="bant-etiket"><span>En düşük ${fiyatYaz(kod, ozet.enDusuk52)}</span><span>En yüksek ${fiyatYaz(kod, ozet.enYuksek52)}</span></div> <p class="kucuk">Şu an aralığın <b>%${sayi(ozet.bandKonumu, 0)}</b> seviyesinde.</p>`;
-
-    html += `<h3> Risk ve hareket</h3><div class="veri-izgara"> ${hucre("Yıllık oynaklık", "%" + sayi(ozet.yillikOynaklik, 1))}
-        ${hucre("Günlük tipik", "±%" + sayi(ozet.yillikOynaklik / Math.sqrt(IS_GUNU_YIL), 2))}
-        ${hucre("En sert gün (1 yıl)", yuzde(ozet.enSertGun), renkSinif(ozet.enSertGun))}
-        ${hucre("Art arda", Math.abs(ozet.ardArda) + "gün " + (ozet.ardArda > 0 ? "↑" : "↓"), renkSinif(ozet.ardArda))}
- </div>`;
-
-    // Tahminler
-    html += `<h3> Tahmin</h3><div class="tablo-sar"><table><thead><tr> <th>Vade</th><th>Merkez</th><th>Değişim</th><th>%68 aralık</th><th>%95 aralık</th></tr></thead><tbody>`;
-    tahminler.forEach(t => {
-        const ad = t.gun === 1 ? "Yarın" : t.gun === 7 ? "1 hafta" : "1 ay";
-        html += `<tr><td>${ad}</td><td><b>${fiyatYaz(kod, t.merkez)}</b></td> <td class="${renkSinif(t.degisimYuzde)}">${yuzde(t.degisimYuzde)}</td> <td>${sayi(t.alt68)} – ${sayi(t.ust68)}</td> <td>${sayi(t.alt95)} – ${sayi(t.ust95)}</td></tr>`;
-    });
-    html += `</tbody></table></div>`;
-
-    // Sürücüler
+    const h = (ad, deger, sinif) => `<div><dt>${ad}</dt><dd class="${sinif || ""}">${deger}</dd></div>`;
+    const ort = (ad, o) => h(ad, o ? fiyatYaz(kod, o) : "yok", o && ozet.son > o ? "yukari" : "asagi");
     const surucular = surucuAnalizi(kod, ozet, durum.ayar, durum.veri, durum.makro);
-    html += `<h3> Kuru ne hareket ettiriyor?</h3><div class="surucu-izgara">` +
-        surucular.map(s => `<div class="surucu"> <span class="sad">${s.ad}</span> <span class="sdeger ${s.yon === "yukari" ? "yukari" : s.yon === "asagi" ? "asagi" : ""}">${s.deger}</span> <span class="saciklama">${s.aciklama}</span> </div>`).join("") + `</div>`;
-
-    html += `<button class="analiz-btn"id="detayAnalizBtn"style="margin-top:14px"> Ekonomist gibi analiz et</button> <div id="detayAnaliz"></div>`;
-
-    html += `<div class="panel-dugmeler"> <button class="ikincil"id="tahminGitBtn"> Tahmin sekmesinde aç</button> <button class="ikincil"id="alarmKurBtn"> Bu kura alarm kur</button> </div>`;
-
-    $("#detayVeriler").innerHTML = html;
+    $("#detayVeriler").innerHTML = degisimHtml(ozet) + yalnizKurNotu(kod) + bandHtml(kod, ozet) +
+        `<h3>Ortalamalar</h3><dl class="veri">${ort("7 günlük", ozet.ort7)}${ort("30 günlük", ozet.ort30)}${ort("90 günlük", ozet.ort90)}${ort("200 günlük", ozet.ort200)}</dl>
+        <p class="not">Fiyat ortalamanın üstündeyse yeşil: o vadede yükseliş eğilimi var demektir.</p>
+        <h3>Risk ve hareket</h3><dl class="veri">${h("Yıllık oynaklık", "%" + sayi(ozet.yillikOynaklik, 1))}${h("Günlük tipik", "±%" + sayi(ozet.yillikOynaklik / Math.sqrt(IS_GUNU_YIL), 2))}${h("En sert gün (1 yıl)", yuzde(ozet.enSertGun), renkSinif(ozet.enSertGun))}${h("Art arda", `${Math.abs(ozet.ardArda)} gün ${ozet.ardArda > 0 ? "yükseliş" : ozet.ardArda < 0 ? "düşüş" : "değişmedi"}`, renkSinif(ozet.ardArda))}</dl>
+        <h3>Tahmin</h3><div class="tahminler">${tahminler.map(t => tahminBlok(kod, t)).join("")}</div>
+        <p class="not">Tahminler <b>istatistiksel hesaplardır</b>; kesin bilgi ya da yatırım tavsiyesi değildir.</p>
+        <h3>Kuru ne hareket ettiriyor?</h3>${surucuHtml(surucular)}
+        <div class="dugmeler"><button class="dugme" id="alarmKurBtn">Bu kura alarm kur</button><button class="dugme" id="detayAnalizBtn">Ekonomist gibi yorumla</button><button class="dugme" id="tahminGitBtn">Tahmin ekranında aç</button></div>
+        <div id="detayAnaliz"></div>`;
 
     $("#detayAnalizBtn").onclick = () => {
         const karne = karneCikar(s, 30, tahminAyari(kod));
-        const bolumler = ekonomistAnalizi(kod, ozet, tahminler, karne, durum.ayar, { sonrakiPPK: siradakiPPK() });
-        $("#detayAnaliz").innerHTML = analizHtml(bolumler);
-        $("#detayAnaliz").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        $("#detayAnaliz").innerHTML = analizHtml(ekonomistAnalizi(kod, ozet, tahminler, karne, durum.ayar, { sonrakiPPK: siradakiPPK() }));
+        $("#detayAnaliz").scrollIntoView({ block: "start" });
     };
     $("#alarmKurBtn").onclick = () => {
-        detayKapat();
-        sekmeAc("sPortfoy");
-        $("#alarmKutu").open = true;
+        yaprakKapat($("#detayPanel"));
+        sekmeAc("sAlarm");
         $("#aVarlik").value = kod;
         // Bir sonraki yuvarlak seviyeyi öner (kolaylık olsun diye)
         const adim = fiyat > 1000 ? 100 : fiyat > 100 ? 5 : fiyat > 10 ? 1 : 0.5;
-        $("#aSeviye").value = (Math.ceil(fiyat / adim) * adim).toFixed(2);
-        setTimeout(() => $("#alarmKutu").scrollIntoView({ behavior: "smooth", block: "center" }), 150);
+        $("#aSeviye").value = sayi(Math.ceil(fiyat / adim) * adim, 2);
     };
     $("#tahminGitBtn").onclick = () => {
-        detayKapat();
+        yaprakKapat($("#detayPanel"));
         durum.secili = kod;
         $("#tahminVarlik").value = kod;
+        $("#hedefFiyat").value = "";
         sekmeAc("sTahmin");
-        tahminCiz();
     };
 }
 
+function surucuHtml(l) {
+    return l.map(x => `<div class="surucu"><div><span>${duzYazi(x.ad)}</span><b class="${x.yon === "yukari" ? "yukari" : x.yon === "asagi" ? "asagi" : ""}">${x.deger}</b></div><p>${duzYazi(x.aciklama)}</p></div>`).join("");
+}
 function analizHtml(bolumler) {
-    return bolumler.map(b => `<div class="analiz-bolum ${b.onem}"> <h4>${b.baslik}</h4> ${b.satirlar.map(s => `<p>${s}</p>`).join("")}
- </div>`).join("");
+    return bolumler.map(b => `<div class="analiz ${b.onem}"><h4>${b.baslik}</h4>${b.satirlar.map(s => `<p>${duzYazi(s)}</p>`).join("")}</div>`).join("");
 }
 
-// ---------- TAHMİN SEKMESİ ----------
+// ---------- TAHMİN ----------
 
-function tahminSecimDoldur() {
-    const secim = $("#tahminVarlik");
-    secim.innerHTML = tumVarliklar().map(v => `<option value="${v.kod}">${v.ad}</option>`).join("");
-    secim.value = durum.secili;
-    ["#bbVarlik", "#pVarlik", "#aVarlik"].forEach(id => {
-        $(id).innerHTML = tumVarliklar().map(v => `<option value="${v.kod}">${v.bayrak} ${v.ad}</option>`).join("");
-    });
+function secimleriDoldur() {
+    const grup = (ad, l) => `<optgroup label="${ad}">${l.map(v => `<option value="${v.kod}">${v.ad}</option>`).join("")}</optgroup>`;
+    const html = grup("Döviz", PARALAR) + grup("Altın ve gümüş", MADENLER.filter(m => !m.coingecko)) + grup("Kripto", MADENLER.filter(m => m.coingecko));
+    ["#tahminVarlik", "#bbVarlik", "#pVarlik", "#aVarlik"].forEach(id => { $(id).innerHTML = html; });
+    $("#tahminVarlik").value = durum.secili;
 }
 
+/* Aralık çubuğu: açık renk %95, koyu renk %68, çentik merkezi tahmin.
+   Tek sayı değil ARALIK öne çıksın diye çizilir; sayılar modelin sayılarıdır. */
+function tahminBlok(kod, t) {
+    const g = t.ust95 - t.alt95 || 1, yer = (v) => ((v - t.alt95) / g * 100).toFixed(1);
+    return `<div class="tahmin"><div class="t-ust"><span>${{ 1: "Yarın", 7: "1 hafta sonra", 30: "1 ay sonra" }[t.gun]}</span><b>${fiyatYaz(kod, t.merkez)}</b><i class="${renkSinif(t.degisimYuzde)}">${yuzde(t.degisimYuzde)}</i></div>
+        <div class="t-bant"><i style="left:${yer(t.alt68)}%;width:${(yer(t.ust68) - yer(t.alt68)).toFixed(1)}%"></i><u style="left:${yer(t.merkez)}%"></u></div>
+        <dl><div><dt>%68 olasılıkla</dt><dd>${sayi(t.alt68)} – ${sayi(t.ust68)}</dd></div><div><dt>%95 olasılıkla</dt><dd>${sayi(t.alt95)} – ${sayi(t.ust95)}</dd></div><div><dt>Yükselme olasılığı</dt><dd>%${sayi(olasilikGuvenli(t, t.spot).ustunde, 0)}</dd></div></dl></div>`;
+}
+
+let tahminCizilen = "";
 function tahminCiz() {
-    const kod = durum.secili;
+    const kod = durum.secili, s = seriAl(kod);
+    $("#analizSonuc").innerHTML = "";
+    if (!s) {
+        $("#tahminKartlar").innerHTML = `<p class="bos">${durum.veri ? tekAd(kod) + " için geçmiş veri henüz gelmedi; geçmiş olmadan tahmin yapılmaz." : "Kurlar gelince tahmin burada görünür."}</p>`;
+        ["#tahminNot", "#yontemTablo", "#karne", "#senaryoSonuc", "#olasilikSonuc", "#tahminGrafik", "#tahminOku"].forEach(i => $(i).innerHTML = "");
+        $("#analizBtn").hidden = true;
+        tahminCizilen = ""; hazirlikNo.tahmin = (hazirlikNo.tahmin || 0) + 1;
+        $("#sTahmin").classList.remove("bekliyor");
+        return;
+    }
+    $("#analizBtn").hidden = false;
+    // Başka varlığın tahmini yeni adın altında bir an bile durmasın
+    $("#sTahmin").classList.toggle("bekliyor", tahminCizilen !== kod);
+    hazirla("tahmin", kod, () => { if (durum.secili === kod) tahminGovde(kod); });
+}
+function tahminGovde(kod) {
     const s = seriAl(kod);
     if (!s) return;
-    const ozet = varlikOzeti(kod, durum.veri.tarihler, s);
-    const ayar = tahminAyari(kod);
-    const vadeler = [{ g: 1, ad: "Yarın" }, { g: 7, ad: "1 Hafta Sonra" }, { g: 30, ad: "1 Ay Sonra" }];
-    const tahminler = vadeler.map(x => tahminYap(s, x.g, tahminAyari(kod, x.g))).filter(Boolean);
+    tahminCizilen = kod;
+    $("#sTahmin").classList.remove("bekliyor");
+    const ozet = varlikOzeti(kod, durum.veri.tarihler, s), ayar = tahminAyari(kod), vadeAd = ["Yarın", "1 hafta", "1 ay"];
+    const tahminler = vadeTahminleri(kod, s);
+    if (!tahminler.length) { $("#tahminKartlar").innerHTML = '<p class="bos">Tahmin için yeterli geçmiş veri yok.</p>'; return; }
 
-    $("#tahminKartlar").innerHTML = tahminler.map((t, i) => `
-        <div class="tahmin-kart"> <div class="vade">${vadeler[i].ad}</div> <div class="merkez">${fiyatYaz(kod, t.merkez)}</div> <div class="fark ${renkSinif(t.degisimYuzde)}">${okIsareti(t.degisimYuzde)} ${yuzde(t.degisimYuzde)} · bugün ${fiyatYaz(kod, t.spot)}</div> <div class="band-satir"><span>%68 olasılıkla</span><b>${sayi(t.alt68)} – ${sayi(t.ust68)}</b></div> <div class="band-satir"><span>%95 olasılıkla</span><b>${sayi(t.alt95)} – ${sayi(t.ust95)}</b></div> <div class="band-satir"><span>Yükselme olasılığı</span><b>%${sayi(olasilikGuvenli(t, t.spot).ustunde, 0)}</b></div> </div>`).join("") +
-        `<p class="kucuk"style="grid-column:1/-1"> Bu aralıklar, modelin <b>son ${tahminler[0].kalibreAdet || 80} tahmininde
-        ne kadar yanıldığına</b> bakılarak çizildi. Piyasa uzun süredir sakin olduğu için bandlar dar.
-        Beklenmedik bir haber (faiz kararı, seçim, kriz) gelirse kur bu aralığın <b>dışına çıkabilir</b>.</p>`;
+    $("#tahminKartlar").innerHTML = tahminler.map(t => tahminBlok(kod, t)).join("");
+    $("#tahminNot").innerHTML = `Son fiyat <b>${fiyatYaz(kod, tahminler[0].spot)}</b>. Bu aralıklar, modelin <b>son ${tahminler[0].kalibreAdet || 80} tahmininde
+        ne kadar yanıldığına</b> bakılarak çizildi. Piyasa uzun süredir sakin olduğu için bantlar dar.
+        Beklenmedik bir haber (faiz kararı, seçim, kriz) gelirse kur bu aralığın <b>dışına çıkabilir</b>.` +
+        (yalnizKur(kod) ? ` <span class="eski">${tekAd(kod)} için dolar geçmişi yok; bu tahmin yalnızca kur hareketine dayanır.</span>` : "");
 
-    // Grafik: son 90 iş günü + koni
     const adim = Math.min(s.length, 90);
-    grafikCiz("#tahminGrafik", durum.veri.tarihler.slice(-adim), s.slice(-adim), tahminler);
+    grafikCiz("#tahminGrafik", durum.veri.tarihler.slice(-adim), s.slice(-adim), tahminler, { kod: kod, oku: "#tahminOku", bas: "Geçmiş ve tahmin aralığı" });
+    if (gorunumAyari().mod !== "tam") return;      // sade kipte ayrıntılı hesaplar hiç çalışmaz
 
     // Yöntem kırılımı
     const naiveVar = tahminler.some(t => t.naiveModu);
-    $("#yontemTablo").innerHTML = `<div class="tablo-sar"><table><thead><tr> <th>Vade</th><th>Faiz paritesi</th><th>Geçmiş trend</th><th>Sapma düzeltmesi</th><th>Sonuç</th></tr></thead><tbody>` +
-        tahminler.map((t, i) => `<tr> <td>${vadeler[i].ad}${t.naiveModu ? ' <span class="rozet bilgi">naive</span>' : ""}</td> <td>${fiyatYaz(kod, t.parite)}</td> <td>${fiyatYaz(kod, t.trend)}</td> <td class="${renkSinif(t.sapmaDuzeltme)}">${t.sapmaDuzeltme !== undefined ? yuzde(t.sapmaDuzeltme) : "—"}</td> <td><b>${fiyatYaz(kod, t.merkez)}</b></td></tr>`).join("") +
-        `</tbody></table></div> <p class="kucuk"><b>Faiz paritesi:</b> TL faizi %${sayi(durum.ayar.tlFaiz, 2)} · ${varlikBul(kod).ad} tarafı %${sayi(yabanciFaizAl(kod), 2)}.
- <b>Sapma düzeltmesi:</b> model geçmişte hep aynı yöne kaçıyorsa merkez o kadar geri çekilir —
+    const atlanan = Math.max(...tahminler.map(x => x.atlananNokta || 0)), kullanilan = tahminler[0].kullanilanNokta || null;
+    $("#yontemTablo").innerHTML = `<div class="tablo-sar"><table><thead><tr><th>Vade</th><th>Faiz paritesi</th><th>Geçmiş trend</th><th>Sapma düzeltmesi</th><th>Sonuç</th></tr></thead><tbody>` +
+        tahminler.map((t, i) => `<tr><td>${vadeAd[i]}</td><td>${fiyatYaz(kod, t.parite)}</td><td>${fiyatYaz(kod, t.trend)}</td><td class="${renkSinif(t.sapmaDuzeltme)}">${t.sapmaDuzeltme !== undefined ? yuzde(t.sapmaDuzeltme) : "yok"}</td><td><b>${fiyatYaz(kod, t.merkez)}</b></td></tr>`).join("") +
+        `</tbody></table></div><p class="not"><b>Faiz paritesi:</b> TL faizi %${sayi(durum.ayar.tlFaiz, 2)}, ${varlikBul(kod).ad} tarafı %${sayi(yabanciFaizAl(kod), 2)}.
+        <b>Sapma düzeltmesi:</b> model geçmişte hep aynı yöne kaçıyorsa merkez o kadar geri çekilir;
         ölçtük, bu düzeltme dolarda hatayı neredeyse yarıya indirdi.</p>` +
-        /* SUZGEC ARTIK SUSMUYOR -- ekranda da.
-           `hamTahmin` bozuk/eksik noktalari eleyip kac tanesini
-           dustugunu `atlananNokta` olarak DONDURUYORDU, ama arayuz onu
-           HIC GOSTERMIYORDU (olculdu: 0 gecis). Yani cekirdegin
-           "susan bir suzgec olmaktan ciksin" amaci ekrana ulasmiyordu.
-
-           Niye onemli: veri kotulestikce model daha az noktayla calisir
-           ve bant DARALABILIR -- yani uygulama tam da guvenilmemesi
-           gereken anda DAHA EMIN gorunur. Kullanici bunu bilmeli.
-
-           Esik yok, bir nokta bile dusse yaziliyor: "kac gun eksik"
-           sorusunun cevabi kullanicinin kendi karari icin gerekli. */
-        (() => {
-            const atlanan = Math.max(...tahminler.map(x => x.atlananNokta || 0));
-            const kullanilan = tahminler.length ? (tahminler[0].kullanilanNokta || null) : null;
-            if (!atlanan) return "";
-            return `<p class="kucuk"style="color:var(--uyari)"><b>Eksik veri:</b>
-                geçmiş seride <b>${atlanan}</b> gün okunamadı ve hesaba katılmadı${
-                kullanilan ? ` (kalan ${kullanilan} gün kullanıldı)` : ""}.
-                Az veriyle üretilen aralık olduğundan dar görünebilir.</p>`;
-        })() +
+        /* SÜZGEÇ SUSMAZ: veri kötüleştikçe model daha az noktayla çalışır ve bant
+           DARALABİLİR; tam güvenilmeyecek anda daha emin görünür. Bir gün bile düşse yazılır. */
+        (atlanan ? `<p class="not eski"><b>Eksik veri:</b> geçmiş seride <b>${atlanan}</b> gün okunamadı ve hesaba katılmadı${kullanilan ? ` (kalan ${kullanilan} gün kullanıldı)` : ""}.
+            Az veriyle üretilen aralık olduğundan dar görünebilir.</p>` : "") +
         (naiveVar
-            ? `<p class="kucuk"style="color:var(--uyari)"><b> Dikkat:</b> Bu varlıkta model, geçmişte
+            ? `<p class="not eski"><b>Dikkat:</b> Bu varlıkta model, geçmişte
                <i>"fiyat değişmez"</i> varsayımını geçemedi (beceri %${sayi(tahminler.find(t => t.naiveModu).beceri, 0)}).
                Bu yüzden merkez tahmin olarak <b>bugünkü fiyat</b> alındı; sadece olası aralık gösteriliyor.
                Uydurma tahmin vermektense dürüst olmayı tercih ediyoruz.</p>`
-            : `<p class="kucuk"style="color:var(--artis)"> Bu varlıkta model, geçmişte basit varsayımı
- <b>%${sayi(tahminler[tahminler.length - 1].beceri, 0)}</b> geçti — tahmin kullanılıyor.</p>`);
+            : `<p class="not yukari">Bu varlıkta model, geçmişte basit varsayımı
+               <b>%${sayi(tahminler[tahminler.length - 1].beceri, 0)}</b> geçti: tahmin kullanılıyor.</p>`);
 
     // Model karnesi
-    $("#karne").innerHTML = '<p class="yukleniyor">Geçmiş veriyle test ediliyor…</p>';
+    $("#karne").innerHTML = '<p class="bos">Geçmiş veriyle test ediliyor</p>';
     setTimeout(() => {
+        if (durum.secili !== kod) return;          // bu arada başka varlık seçildiyse onun karnesi yazılır
         const satirlar = [1, 7, 30].map(g => karneCikar(s, g, ayar)).filter(Boolean);
-        if (!satirlar.length) { $("#karne").innerHTML = '<p class="kucuk">Test için yeterli geçmiş veri yok.</p>'; return; }
-        $("#karne").innerHTML = `<div class="tablo-sar"><table><thead><tr> <th>Vade</th><th>Ort. sapma</th><th>Basit tahmin</th><th>Kazanç</th><th>%68 band tuttu</th><th>Yön isabeti</th></tr></thead><tbody>` +
-            satirlar.map(k => `<tr> <td>${k.gun === 1 ? "Yarın" : k.gun === 7 ? "1 hafta" : "1 ay"}</td> <td><b>%${sayi(k.ortalamaHata, 2)}</b></td> <td>%${sayi(k.naiveHata, 2)}</td> <td class="${k.iyilesme > 0 ? "yukari" : "asagi"}">${yuzde(k.iyilesme, 0)}</td> <td>${k.band68 === null ? "—" : "%" + sayi(k.band68, 0)}</td> <td>%${sayi(k.yonBasarisi, 0)}</td></tr>`).join("") +
-            `</tbody></table></div> <p class="kucuk"><b>Nasıl okunur:</b> "Ort. sapma"modelin ortalama hatası. "Basit tahmin",
-            <i>"fiyat aynı kalır"</i> demenin hatası. "Kazanç"pozitifse model basit varsayımdan iyi.
-            "%68 band tuttu"ideal olarak <b>%68 civarında</b> olmalı — düşükse band dar, yüksekse gereksiz geniş demektir.</p> <p class="kucuk">Test ${satirlar[0].deneme} geçmiş gün üzerinde yapıldı.
-            Her gün için band, <b>yalnızca o güne kadar sonucu belli olmuş</b> tahminlerle kuruldu;
-            sonucu henüz bilinmeyen tahminler eğitime alınmadı — model kendi sınavının cevabını görmedi.</p>`;
+        if (!satirlar.length) { $("#karne").innerHTML = '<p class="not">Test için yeterli geçmiş veri yok.</p>'; return; }
+        $("#karne").innerHTML = `<div class="tablo-sar"><table><thead><tr><th>Vade</th><th>Ort. sapma</th><th>Basit tahmin</th><th>Kazanç</th><th>%68 bant tuttu</th><th>Yön isabeti</th></tr></thead><tbody>` +
+            satirlar.map(k => `<tr><td>${k.gun === 1 ? "Yarın" : k.gun === 7 ? "1 hafta" : "1 ay"}</td><td><b>%${sayi(k.ortalamaHata, 2)}</b></td><td>%${sayi(k.naiveHata, 2)}</td><td class="${k.iyilesme > 0 ? "yukari" : "asagi"}">${yuzde(k.iyilesme, 0)}</td><td>${k.band68 === null ? "yok" : "%" + sayi(k.band68, 0)}</td><td>%${sayi(k.yonBasarisi, 0)}</td></tr>`).join("") +
+            `</tbody></table></div><p class="not"><b>Nasıl okunur:</b> "Ort. sapma" modelin ortalama hatası. "Basit tahmin",
+            <i>"fiyat aynı kalır"</i> demenin hatası. "Kazanç" pozitifse model basit varsayımdan iyi.
+            "%68 bant tuttu" ideal olarak <b>%68 civarında</b> olmalı; düşükse bant dar, yüksekse gereksiz geniş demektir.</p><p class="not">Test ${satirlar[0].deneme} geçmiş gün üzerinde yapıldı.
+            Her gün için bant, <b>yalnızca o güne kadar sonucu belli olmuş</b> tahminlerle kuruldu;
+            sonucu henüz bilinmeyen tahminler eğitime alınmadı: model kendi sınavının cevabını görmedi.</p>`;
     }, 30);
 
-    // Senaryolar
     senaryoCiz();
-
-    // Olasılık kutusu
-    if (!$("#hedefFiyat").value) $("#hedefFiyat").value = (Math.round(ozet.son * 1.05 * 100) / 100).toFixed(2);
+    if (!$("#hedefFiyat").value) $("#hedefFiyat").value = sayi(Math.round(ozet.son * 1.05 * 100) / 100, 2);
     olasilikHesapla();
+}
+
+function analizYaz() {
+    const kod = durum.secili, s = seriAl(kod);
+    if (!s) return;
+    const ozet = varlikOzeti(kod, durum.veri.tarihler, s);
+    const tahminler = vadeTahminleri(kod, s);
+    const karne = karneCikar(s, 30, tahminAyari(kod));
+    $("#analizSonuc").innerHTML = analizHtml(ekonomistAnalizi(kod, ozet, tahminler, karne, durum.ayar, { sonrakiPPK: siradakiPPK() })) +
+        "<h3>Kuru ne hareket ettiriyor?</h3>" + surucuHtml(surucuAnalizi(kod, ozet, durum.ayar, durum.veri, durum.makro));
+    $("#analizSonuc").scrollIntoView({ block: "start" });
 }
 
 function senaryoCiz() {
@@ -928,25 +1053,21 @@ function senaryoCiz() {
 
     const d = olasilikDilimleri(t);
     // Telefonda tablo dar kalıyor; her senaryo kendi satırında kart olarak gösterilir.
-    const senaryoKart = (ad, deger, aciklama, vurgulu) => `<div class="senaryo ${vurgulu ? "secili" : ""}"> <div class="s-ust"> <span class="s-ad">${ad}</span> <span class="s-deger">${fiyatYaz(kod, deger)}
-                <b class="${renkSinif(deger / d.spot - 1)}">${yuzde((deger / d.spot - 1) * 100)}</b></span> </div> <div class="s-aciklama">${aciklama}</div></div>`;
+    const senaryoKart = (ad, deger, aciklama, vurgulu) => `<div class="senaryo ${vurgulu ? "secili" : ""}"><div><span>${ad}</span><b>${fiyatYaz(kod, deger)}</b><i class="${renkSinif(deger / d.spot - 1)}">${yuzde((deger / d.spot - 1) * 100)}</i></div><p>${duzYazi(aciklama)}</p></div>`;
 
-    let html = `<h4 style="margin:6px 0"> Olasılık dilimleri</h4> ${senaryoKart("Çok iyimser", d.yuzde5, "Kurun bundan daha düşük kalma ihtimali sadece %5.")}
+    let html = `<h4>Olasılık dilimleri</h4> ${senaryoKart("Çok iyimser", d.yuzde5, "Kurun bundan daha düşük kalma ihtimali sadece %5.")}
         ${senaryoKart("İyimser", d.yuzde25, "Bu seviyenin altında kalma ihtimali %25.")}
-        ${senaryoKart("Beklenen", d.orta, "Ortanca senaryo — yarı yarıya ihtimal.", true)}
+        ${senaryoKart("Beklenen", d.orta, "Ortanca senaryo, yarı yarıya ihtimal.", true)}
         ${senaryoKart("Kötümser", d.yuzde75, "Bu seviyeyi aşma ihtimali %25.")}
         ${senaryoKart("Çok kötümser", d.yuzde95, "Bunu aşma ihtimali sadece %5.")}
-        <p class="kucuk">Not: "iyimser"TL açısından yazıldı (düşük kur). Dövizi olan için tersi geçerlidir.</p>`;
+        <p class="kucuk">Not: "iyimser" TL açısından yazıldı (düşük kur). Dövizi olan için tersi geçerlidir.</p>`;
 
     const olaylar = olaySenaryolari(s, kod, durum.ayar, gun);
     if (olaylar.length) {
-        html += `<h4 style="margin:16px 0 6px"> Olay senaryoları</h4>` +
-            olaylar.map(o => `<div class="senaryo ${o.ad.includes("Beklenen") ? "secili" : ""}"> <div class="s-ust"> <span class="s-ad">${o.ad}</span> <span class="s-deger">${fiyatYaz(kod, o.deger)}
-                        <b class="${renkSinif(o.degisim)}">${yuzde(o.degisim)}</b></span> </div> <div class="s-aciklama">${o.aciklama}</div></div>`).join("");
+        html += "<h4>Olay senaryoları</h4>" + olaylar.map(o => `<div class="senaryo ${o.ad.includes("Beklenen") ? "secili" : ""}"><div><span>${duzYazi(o.ad)}</span><b>${fiyatYaz(kod, o.deger)}</b><i class="${renkSinif(o.degisim)}">${yuzde(o.degisim)}</i></div><p>${duzYazi(o.aciklama)}</p></div>`).join("");
     }
     $("#senaryoSonuc").innerHTML = html;
 }
-
 function olasilikHesapla() {
     const kod = durum.secili;
     const s = seriAl(kod);
@@ -961,7 +1082,7 @@ function olasilikHesapla() {
         <div class="sonuc-satir"><span>${fiyatYaz(kod, hedef)} <b>üstünde</b> olma olasılığı (${vadeAd})</span><b class="yukari">%${sayi(ol.ustunde, 1)}</b></div> <div class="sonuc-satir"><span>${fiyatYaz(kod, hedef)} <b>altında</b> olma olasılığı</span><b class="asagi">%${sayi(ol.altinda, 1)}</b></div> <div class="sonuc-satir"><span>Merkezi tahmin</span><b>${fiyatYaz(kod, t.merkez)}</b></div> <p class="kucuk">Log-normal dağılım varsayımıyla, %${sayi(t.yillikOynaklik, 1)} yıllık oynaklık üzerinden hesaplandı.</p>`;
 }
 
-// ---------- FAİZ SEKMESİ ----------
+// ---------- FAİZ ----------
 
 /* ISTEGE BAGLI POZITIF SAYI -- "bos" ile "0 yazdim" ayri seylerdir.
 
@@ -999,7 +1120,6 @@ function istegeBagliPozitif(alan, varsayilan) {
     if (v === null || !isFinite(v) || v <= 0) return null;   // yazdi ama gecersiz
     return v;
 }
-
 function faizHesapla() {
     // Mevduat
     const bilesik = $("#mBilesik").checked;
@@ -1031,15 +1151,14 @@ function faizHesapla() {
        Sessizce ezmek de sessizce yanlis hesaplamak da dogru degil. */
     const stopajKademe = mevduatStopajOrani(mVade);
     const stopajNotu = (stopajKademe !== null && Math.abs(mStopaj - stopajKademe) > 0.01)
-        ? `<div class="kutu uyari-kutu" role="status"><p><b>Stopaj oranını kontrol edin.</b>
-           ${mVade} günlük vadede geçerli oran <b>%${sayi(stopajKademe, 2)}</b>;
-           siz <b>%${sayi(mStopaj, 2)}</b> yazdınız. Aşağıdaki sonuç
-           <b>sizin yazdığınız oranla</b> hesaplandı.</p>
-           <p class="kucuk">Vadeye göre: 183 güne kadar %17,5 · 366 güne kadar
+        ? `<div class="stopaj-not" role="status"><p>${mVade} günlük vadede geçerli stopaj <b>%${sayi(stopajKademe, 2)}</b>;
+           sonuç <b>yazdığınız %${sayi(mStopaj, 2)}</b> ile hesaplandı.</p>
+           <button type="button" data-stopaj="${oranYaz(stopajKademe)}">%${oranYaz(stopajKademe)} yap</button>
+           <details><summary>Oranlar nereden?</summary><p class="kucuk">Vadeye göre: 183 güne kadar %17,5 · 366 güne kadar
            %15 · daha uzun %10. Dayanak: 09.07.2025 tarihli Cumhurbaşkanı
            Kararı; süre 11444 sayılı Karar ile 31.12.2026'ya uzatıldı
            (R.G. 20.06.2026/33286). Karardan önce açılmış ve vadesi süren
-           hesaplarda açılış tarihindeki oran geçerlidir.</p></div>`
+           hesaplarda açılış tarihindeki oran geçerlidir.</p></details></div>`
         : "";
 
     const m = mevduatHesapla(mAna, mFaiz, mVade, mStopaj, bilesik,
@@ -1054,8 +1173,10 @@ function faizHesapla() {
             'Vade en az 1 gün, ana para sıfırdan büyük ve ' +
             'stopaj oranı %0 ile %100 arasında olmalı.</p>';
     } else {
-    $("#mevduatSonuc").innerHTML = stopajNotu + `
-        <div class="sonuc-satir"><span>Brüt faiz</span><b>${paraYaz(m.brutFaiz)}</b></div> <div class="sonuc-satir"><span>Stopaj kesintisi</span><b class="asagi">−${paraYaz(m.stopaj)}</b></div> <div class="sonuc-satir"><span>Net faiz (${m.toplamGun} gün)</span><b class="yukari">${paraYaz(m.netFaiz)}</b></div> <div class="sonuc-satir buyuk"><span>Vade sonu toplam</span><b>${paraYaz(m.vadeSonu)}</b></div> <div class="sonuc-satir"><span>Yıllık net getiri oranı</span><b>${yuzdeOn(m.netYillik)}</b></div> <div class="sonuc-satir"><span>Enflasyon %${sayi(durum.ayar.enflasyon, 2)} ise reel getiri</span> <b class="${reelGetiri(m.netYillik, durum.ayar.enflasyon) > 0 ? "yukari" : "asagi"}">${yuzdeOn(reelGetiri(m.netYillik, durum.ayar.enflasyon))}</b></div>`;
+    $("#mevduatSonuc").innerHTML = `
+        <div class="sonuc-satir"><span>Brüt faiz</span><b>${paraYaz(m.brutFaiz)}</b></div> <div class="sonuc-satir"><span>Stopaj kesintisi</span><b class="asagi">−${paraYaz(m.stopaj)}</b></div> <div class="sonuc-satir"><span>Net faiz (${m.toplamGun} gün)</span><b class="yukari">${paraYaz(m.netFaiz)}</b></div> <div class="sonuc-satir buyuk"><span>Vade sonu toplam</span><b>${paraYaz(m.vadeSonu)}</b></div> <div class="sonuc-satir"><span>Yıllık net getiri oranı</span><b>${yuzdeOn(m.netYillik)}</b></div> <div class="sonuc-satir"><span>Enflasyon %${sayi(durum.ayar.enflasyon, 2)} ise reel getiri</span> <b class="${reelGetiri(m.netYillik, durum.ayar.enflasyon) > 0 ? "yukari" : "asagi"}">${yuzdeOn(reelGetiri(m.netYillik, durum.ayar.enflasyon))}</b></div>` + stopajNotu;
+    const sb = $("[data-stopaj]");
+    if (sb) sb.onclick = () => { $("#mStopaj").value = sb.dataset.stopaj; faizHesapla(); };
     }
     }
 
@@ -1087,14 +1208,14 @@ function faizHesapla() {
         if (t) {
             const ol = olasilikGuvenli(t, bb.kur);
             yorum = `<div class="sonuc-satir"><span>Modelin ${gun} günlük merkezi tahmini</span><b>${fiyatYaz(kod, t.merkez)}</b></div> <div class="sonuc-satir"><span>Kurun başabaşı geçme olasılığı</span><b>%${sayi(ol.ustunde, 0)}</b></div> <p class="kucuk">${ol.ustunde > 55
-                    ? "Model, kurun başabaşı geçmesini daha olası buluyor — yani bu senaryoda döviz önde biter."
+                    ? "Model, kurun başabaşı geçmesini daha olası buluyor; yani bu senaryoda döviz önde biter."
                     : ol.ustunde < 45
-                        ? "Model, kurun başabaşın altında kalmasını daha olası buluyor — yani bu senaryoda TL mevduat önde biter."
+                        ? "Model, kurun başabaşın altında kalmasını daha olası buluyor; yani bu senaryoda TL mevduat önde biter."
                         : "İki seçenek neredeyse başa baş görünüyor."}
  <b>Bu bir tahmindir, tavsiye değildir.</b></p>`;
         }
         $("#basabasSonuc").innerHTML = `
-            <div class="sonuc-satir"><span>Bugünkü kur</span><b>${fiyatYaz(kod, spot)}</b></div> <div class="sonuc-satir"><span>TL mevduatın ${gun} günlük net getirisi</span><b>${yuzdeOn(bb.tlGetiri)}</b></div> <div class="sonuc-satir buyuk"><span>Başabaş kur</span><b>${fiyatYaz(kod, bb.kur)}</b></div> <div class="sonuc-satir"><span>Bunun için gereken artış</span><b>${yuzde(bb.gerekliArtis)}</b></div> ${yorum}`;
+            <div class="sonuc-satir"><span>Son kur</span><b>${fiyatYaz(kod, spot)}</b></div> <div class="sonuc-satir"><span>TL mevduatın ${gun} günlük net getirisi</span><b>${yuzdeOn(bb.tlGetiri)}</b></div> <div class="sonuc-satir buyuk"><span>Başabaş kur</span><b>${fiyatYaz(kod, bb.kur)}</b></div> <div class="sonuc-satir"><span>Bunun için gereken artış</span><b>${yuzde(bb.gerekliArtis)}</b></div> ${yorum}`;
     }
     }
 
@@ -1108,7 +1229,7 @@ function faizHesapla() {
     const r = reelGetiri(rNom, rEnf);
     const anapara = 100000;
     $("#reelSonuc").innerHTML = `
-        <div class="sonuc-satir buyuk"><span>Reel (gerçek) getiri</span><b class="${r > 0 ? "yukari" : "asagi"}">${yuzdeOn(r)}</b></div> <div class="sonuc-satir"><span>100.000 ₺'nin 1 yıl sonraki alım gücü</span><b>${paraYaz(anapara * (1 + r / 100))}</b></div> <p class="kucuk">${r > 0 ? "Paranız enflasyonun üstünde kazandırıyor — alım gücünüz artıyor."
+        <div class="sonuc-satir buyuk"><span>Reel (gerçek) getiri</span><b class="${r > 0 ? "yukari" : "asagi"}">${yuzdeOn(r)}</b></div> <div class="sonuc-satir"><span>100.000 ₺'nin 1 yıl sonraki alım gücü</span><b>${paraYaz(anapara * (1 + r / 100))}</b></div> <p class="kucuk">${r > 0 ? "Paranız enflasyonun üstünde kazandırıyor; alım gücünüz artıyor."
             : "Nominal olarak kazanıyorsunuz ama alım gücünüz azalıyor."}</p>`;
     }
 
@@ -1126,16 +1247,14 @@ function faizHesapla() {
         <div class="sonuc-satir buyuk"><span>Aylık taksit</span><b>${paraYaz(k.taksit)}</b></div> <div class="sonuc-satir"><span>Toplam ödeme</span><b>${paraYaz(k.toplamOdeme)}</b></div> <div class="sonuc-satir"><span>Toplam faiz</span><b class="asagi">${paraYaz(k.toplamFaiz)}</b></div> <div class="sonuc-satir"><span>Vergili aylık maliyet</span><b>${yuzdeOn(k.efektifAylik)}</b></div> <div class="sonuc-satir"><span>Yıllık bileşik maliyet</span><b>${yuzdeOn(k.yillikMaliyet)}</b></div>`;
 }
 
-// ---------- EKONOMİ SEKMESİ ----------
+// ---------- EKONOMİ ----------
 
 function ekonomiCiz() {
     // Faiz kartları
     const onemli = ["USD", "EUR", "GBP", "CHF", "JPY"];
-    let html = `<div class="faiz-kart"> <div class="fad"> TCMB politika faizi</div> <input type="text"inputmode="decimal"data-tur="oran"value="${durum.ayar.tlFaiz}"data-faiz="TL" /> </div> <div class="faiz-kart"> <div class="fad"> TL mevduat faizi</div> <input type="text"inputmode="decimal"data-tur="oran"value="${durum.ayar.mevduatFaiz}"data-faiz="MEVDUAT" /> </div> <div class="faiz-kart"> <div class="fad"> Yıllık enflasyon</div> <input type="text"inputmode="decimal"data-tur="oran"value="${durum.ayar.enflasyon}"data-faiz="ENFLASYON" /> </div>`;
-    onemli.forEach(kod => {
-        const v = varlikBul(kod);
-        html += `<div class="faiz-kart"> <div class="fad">${v.bayrak === kod ? "" : v.bayrak + " "}${kod} faizi</div> <input type="text"inputmode="decimal"data-tur="oran"value="${yabanciFaizAl(kod)}"data-faiz="${kod}" /> </div>`;
-    });
+    const kutu = (ad, deger, d) => `<label class="ln"><span>${ad} (%)</span><input type="text" inputmode="decimal" autocomplete="off" value="${oranYaz(deger)}" data-faiz="${d}" /></label>`;
+    const html = kutu("TCMB politika faizi", durum.ayar.tlFaiz, "TL") + kutu("TL mevduat faizi", durum.ayar.mevduatFaiz, "MEVDUAT") +
+        kutu("Yıllık enflasyon", durum.ayar.enflasyon, "ENFLASYON") + onemli.map(kod => kutu(kisaAd(kod).replace(" (100)", "") + " faizi", yabanciFaizAl(kod), kod)).join("");
     $("#faizKartlari").innerHTML = html;
     $$("#faizKartlari input").forEach(inp => {
         inp.onchange = () => {
@@ -1144,11 +1263,9 @@ function ekonomiCiz() {
             // yuzunden "12,5" yazan kullanicinin faizi sessizce sifirlaniyordu.
             if (ham === null) {
                 // Kutuya eski degeri geri yaz ki kullanici ne oldugunu gorsun.
-                inp.value = d === "TL" ? durum.ayar.tlFaiz
+                inp.value = oranYaz(d === "TL" ? durum.ayar.tlFaiz
                           : d === "MEVDUAT" ? durum.ayar.mevduatFaiz
-                          : d === "ENFLASYON" ? durum.ayar.enflasyon
-                          : ((durum.ayar.yabanciFaiz || {})[d] !== undefined
-                                ? durum.ayar.yabanciFaiz[d] : yabanciFaizAl(d));
+                          : d === "ENFLASYON" ? durum.ayar.enflasyon : yabanciFaizAl(d));
                 return;
             }
             const deger = ham;
@@ -1159,10 +1276,8 @@ function ekonomiCiz() {
             durum.ayar.faizGuncelleme = isoTarih(new Date());   // hatırlatıcı bunu kullanır
             ayarYaz(durum.ayar);
             uyarilariCiz();
-            $("#mFaiz").value = durum.ayar.mevduatFaiz;
-            $("#bbTlFaiz").value = durum.ayar.mevduatFaiz;
-            $("#rEnf").value = durum.ayar.enflasyon;
-            tahminCiz(); faizHesapla(); ekonomiCiz();
+            faizAlanlari();
+            ekonomiCiz();
         };
     });
 
@@ -1171,7 +1286,7 @@ function ekonomiCiz() {
         const satir = (ad, dizi, ek) => {
             if (!dizi || !dizi.length) return "";
             const son = dizi[dizi.length - 1];
-            return `<tr><td>${ad}</td><td><b>${sayi(son.deger, 2)}${ek || ""}</b></td><td>${son.yil}</td></tr>`;
+            return `<tr><td>${ad}</td><td><b>${ek === "%" ? "%" : ""}${sayi(son.deger, 2)}${ek === "%" ? "" : ek}</b></td><td>${son.yil}</td></tr>`;
         };
         $("#makroTablo").innerHTML = `<div class="tablo-sar"><table><thead><tr> <th>Gösterge</th><th>Değer</th><th>Yıl</th></tr></thead><tbody> ${satir("Enflasyon (TÜFE, yıllık ort.)", durum.makro.enflasyon, "%")}
             ${satir("Büyüme (GSYH)", durum.makro.buyume, "%")}
@@ -1179,7 +1294,7 @@ function ekonomiCiz() {
             ${satir("Kişi başı gelir", durum.makro.kisiBasiGsyh, " $")}
  </tbody></table></div> <p class="kucuk">Kaynak: Dünya Bankası (yıllık, resmî). Aylık TÜİK verisinden farklı olabilir.</p>`;
         const e = durum.makro.enflasyon;
-        grafikCiz("#makroGrafik", e.map(x => x.yil + "-01-01"), e.map(x => x.deger), null);
+        grafikCiz("#makroGrafik", e.map(x => x.yil + "-01-01"), e.map(x => x.deger), null, { oku: "#makroOku", bas: "Yıllık enflasyon (%)" });
     } else {
         $("#makroTablo").innerHTML = '<p class="kucuk">Makro veri alınamadı (internet yok olabilir).</p>';
     }
@@ -1219,10 +1334,10 @@ function ekonomiCiz() {
     const enBuyuk = Math.max(...perfGoster.map(x => Math.abs(x.yil)));
     const usdKaydi = perfTumu.find(x => x.p.kod === "USD");
     $("#tlPerformans").innerHTML = perfGoster.map(x => `
-        <div class="sonuc-satir"> <span>${x.p.bayrak} ${x.p.ad}</span> <span style="display:flex;align-items:center;gap:8px"> <span style="display:inline-block;height:8px;border-radius:4px;background:${x.yil > 0 ? "var(--azalis)" : "var(--artis)"};width:${Math.abs(x.yil) / enBuyuk * 70}px"></span> <b class="${x.yil > 0 ? "asagi" : "yukari"}">${yuzde(x.yil)}</b> </span> </div>`).join("") +
+        <div class="sonuc-satir perf"><span>${kisaAd(x.p.kod)}</span><u style="width:${(Math.abs(x.yil) / enBuyuk * 70).toFixed(0)}px" class="${x.yil > 0 ? "asagi" : "yukari"}"></u><b class="${x.yil > 0 ? "asagi" : "yukari"}">${yuzde(x.yil)}</b></div>`).join("") +
         `<p class="kucuk">Pozitif = o para TL karşısında değer kazandı, yani TL değer kaybetti.
         TL'nin dolar karşısındaki 1 yıllık alım gücü kaybı: <b>${
-            usdKaydi ? "%" + sayi(usdKaydi.tlKaybi, 1) : "—"
+            usdKaydi ? "%" + sayi(usdKaydi.tlKaybi, 1) : "bilinmiyor"
         }</b>${usdKaydi ? "" : " <span class=\"kucuk\">(dolar için 1 yıllık geçmiş yok)</span>"}.</p>`;
 
     // Madenler
@@ -1230,13 +1345,13 @@ function ekonomiCiz() {
         const s = seriAl(m.kod);
         if (!s) return "";
         const o = varlikOzeti(m.kod, durum.veri.tarihler, s);
-        return `<tr><td>${m.bayrak} ${m.ad}</td><td><b>${fiyatYaz(m.kod, guncelFiyat(m.kod))}</b></td> <td class="${renkSinif(o.gun)}">${yuzde(o.gun)}</td><td class="${renkSinif(o.yil)}">${yuzde(o.yil)}</td></tr>`;
+        return `<tr><td>${kisaAd(m.kod)}</td><td><b>${fiyatYaz(m.kod, guncelFiyat(m.kod))}</b></td> <td class="${renkSinif(o.gun)}">${yuzde(o.gun)}</td><td class="${renkSinif(o.yil)}">${yuzde(o.yil)}</td></tr>`;
     }).join("");
     const oran = durum.madenler.XAU && durum.madenler.XAG ? durum.madenler.XAU / durum.madenler.XAG : null;
-    $("#madenTablo").innerHTML = `<div class="tablo-sar"><table><thead><tr> <th>Varlık</th><th>Fiyat</th><th>Gün</th><th>Yıl</th></tr></thead><tbody>${madenSatir}</tbody></table></div> ${durum.onsGecmis.XAU ? "" : `<p class="kucuk"style="color:var(--uyari)"> Altının dolar geçmişi henüz
+    $("#madenTablo").innerHTML = `<div class="tablo-sar"><table><thead><tr> <th>Varlık</th><th>Fiyat</th><th>Gün</th><th>Yıl</th></tr></thead><tbody>${madenSatir}</tbody></table></div> ${durum.onsGecmis.XAU ? "" : `<p class="kucuk"style="color:var(--uyari)">Altının dolar geçmişi henüz
             yüklenmedi. O yüzden aşağıdaki değişim yüzdeleri <b>yalnızca kur hareketini</b> yansıtıyor
             (altının kendi dolar fiyatı sabit varsayıldı). Birkaç saniye içinde tazelenir.</p>`}
-        ${oran ? `<p class="kucuk">Altın/Gümüş oranı: <b>${sayi(oran, 1)}</b> — 1 ons altın kaç ons gümüş eder.
+        ${oran ? `<p class="kucuk">Altın/Gümüş oranı: <b>${sayi(oran, 1)}</b>. 1 ons altın kaç ons gümüş eder?
         Tarihsel ortalama 60-70 civarındadır; yüksek değerler gümüşün altına göre ucuz olduğuna işaret sayılır.</p>` : ""}`;
 
     /* VERI KAYNAKLARI — Turkiye ve yabanci AYRI basliklar altinda.
@@ -1247,37 +1362,26 @@ function ekonomiCiz() {
        sonra Turkiye kaynaklari. Turkiye basligini one alsaydik,
        uygulama oradan veri cekiyormus izlenimi verirdi. */
     {
-        const satir = (x) => `<div class="analiz-bolum">
-            <h4>${x.veri}</h4>
-            <p><b>Kaynak:</b> ${x.kaynak}</p>
-            <p class="kucuk"><b>Tazelik:</b> ${x.tazelik}</p>
-            ${x.uyari ? `<p class="kucuk">${x.uyari}</p>` : ""}
-            ${x.adres ? `<p class="kucuk"><a href="${x.adres}" target="_blank" rel="noopener"
-                style="color:var(--vurgu2)">kaynağa git</a></p>` : ""}
-        </div>`;
+        const satir = (x) => duzYazi(`<div class="analiz"><h4>${x.veri}</h4><p>${x.kaynak}</p><p class="kucuk">${x.tazelik}</p>
+            ${x.uyari ? `<p class="kucuk">${x.uyari}</p>` : ""}${x.adres ? `<p><a href="${x.adres}" target="_blank" rel="noopener">Kaynağı aç</a></p>` : ""}</div>`);
 
         const bakilacak = (yerliMi) => IZLENECEKLER.filter(x => x.yerli === yerliMi)
-            .map(x => `<div class="analiz-bolum">
-                <h4>${x.ad}</h4>
-                <p>${x.neden}</p>
-                <p class="kucuk">${x.nereden} — <a href="${x.adres}" target="_blank"
-                    rel="noopener" style="color:var(--vurgu2)">bağlantı</a></p>
-            </div>`).join("");
+            .map(x => duzYazi(`<div class="analiz"><h4>${x.ad}</h4><p>${x.neden}</p><p><a href="${x.adres}" target="_blank" rel="noopener">${x.nereden}</a></p></div>`)).join("");
 
         const yabanci = VERI_KAYNAKLARI.filter(x => x.yerli === false);
         const kendi = VERI_KAYNAKLARI.filter(x => x.yerli === null);
 
         $("#veriKaynaklari").innerHTML =
-            `<h3>Yabancı kaynaklar — uygulamanın otomatik çektiği veri</h3>` +
+            `<h3>Yabancı kaynaklar: uygulamanın otomatik çektiği veri</h3>` +
             `<p class="kucuk">Ekrandaki sayıların hepsi buradan geliyor.
              Bir sayı iki kaynağın çarpımıysa ikisi de yazılı.</p>` +
             yabanci.map(satir).join("") +
             `<h3>Sizin girdiğiniz veri</h3>` +
             kendi.map(satir).join("") +
-            `<h3>Türkiye kaynakları — kendiniz bakmanız gerekenler</h3>` +
-            `<p class="kucuk">${TURKIYE_KAYNAKLARI_NOTU}</p>` +
+            `<h3>Türkiye kaynakları: kendiniz bakmanız gerekenler</h3>` +
+            `<p class="kucuk">${duzYazi(TURKIYE_KAYNAKLARI_NOTU)}</p>` +
             bakilacak(true) +
-            `<h3>Yabancı kaynaklar — kendiniz bakmanız gerekenler</h3>` +
+            `<h3>Yabancı kaynaklar: kendiniz bakmanız gerekenler</h3>` +
             `<p class="kucuk">Bunlar da otomatik çekilmiyor ama kuru doğrudan
              etkiliyor.</p>` +
             bakilacak(false);
@@ -1289,20 +1393,15 @@ function ekonomiCiz() {
         const gruplanan = IZLENECEKLER.filter(x => x.yerli === true || x.yerli === false).length;
         if (gruplanan !== IZLENECEKLER.length) {
             $("#veriKaynaklari").insertAdjacentHTML("beforeend",
-                `<p class="kucuk" style="color:var(--kotu)">Not: ${IZLENECEKLER.length - gruplanan}
+                `<p class="kucuk" style="color:var(--uyari)">Not: ${IZLENECEKLER.length - gruplanan}
                  gösterge etiketsiz kaldığı için listelenemedi.</p>`);
         }
     }
 
-    // İzlenecekler: ücretsiz çekemediğimiz ama profesyonellerin izlediği göstergeler
-    $("#izlenecekler").innerHTML = `<p class="kucuk">Bunları ücretsiz ve otomatik çekemiyoruz
-        (açık veri yok). Uydurmak yerine <b>nereden bakacağınızı</b> söylüyoruz.</p>` +
-        IZLENECEKLER.map(x => `<div class="analiz-bolum"> <h4>${x.ad}</h4> <p>${x.neden}</p> <p class="kucuk"> ${x.nereden} — <a href="${x.adres}"target="_blank"rel="noopener"style="color:var(--vurgu2)">bağlantı</a></p> </div>`).join("");
-
     // Faizin en son ne zaman güncellendiği
     $("#faizGuncelBilgi").innerHTML = durum.ayar.faizGuncelleme
         ? `Son güncelleme: <b>${tarihYaz(durum.ayar.faizGuncelleme)}</b>.`
-        : `Bu oranlar varsayılan değerlerdir — doğruluğunu kontrol edip kaydedin.`;
+        : `Bu oranlar varsayılan değerlerdir; doğruluğunu kontrol edip kaydedin.`;
 }
 
 // ---------- PORTFÖY ----------
@@ -1321,7 +1420,7 @@ function portfoyKalemleri() {
         const tlFiyat = x.kod === "ONSALTIN" ? fiyat * usdSon : fiyat;
         kalemler.push({
             tur: "varlik", dizin: i, kod: x.kod, ad: v.ad, simge: v.bayrak,
-            miktar: x.miktar, fiyat: tlFiyat, alis: x.alis, deger: tlFiyat * x.miktar
+            miktar: x.miktar, carpan: v.carpan, fiyat: tlFiyat, alis: x.alis, deger: tlFiyat * x.miktar
         });
     });
 
@@ -1335,12 +1434,11 @@ function portfoyKalemleri() {
 
     return kalemler;
 }
-
 function portfoyCiz() {
     const kalemler = portfoyKalemleri();
     if (!kalemler.length) {
-        $("#portfoyOzet").innerHTML = "";
-        $("#portfoyListe").innerHTML = '<p class="yukleniyor">Henüz varlık eklemediniz.</p>';
+        $("#portfoyListe").innerHTML = "";
+        $("#portfoyOzet").innerHTML = '<p class="bos">Elinizdeki dolar, altın ya da fonu ekleyin; toplam değerini ve kârınızı burada görün. Yalnızca bu cihazda saklanır.</p>';
         return;
     }
 
@@ -1401,32 +1499,39 @@ function portfoyCiz() {
     /* Pay da payda da AYNI kalemlerden: maliyeti bilinenler. */
     const kar = toplamMaliyet ? maliyetliDeger - toplamMaliyet : null;
 
-    $("#portfoyOzet").innerHTML = `<div class="kutu"> <div class="sonuc-satir buyuk"><span>Toplam değer</span><b>${paraYaz(toplam)}</b></div> <div class="sonuc-satir"><span>Dolar karşılığı</span><b>${sayi(toplam / usdKur, 2)} $</b></div> ${kar !== null ? `<div class="sonuc-satir"><span>Kâr / zarar</span> <b class="${kar >= 0 ? "yukari" : "asagi"}">${paraYaz(kar)} (${yuzde(kar / toplamMaliyet * 100)})</b></div>` : ""}
-        <div class="sonuc-satir"><span>1 ay sonra merkezi tahmin</span><b>${paraYaz(merkez)}</b></div> <div class="sonuc-satir"><span>1 ay sonra %68 aralık</span><b>${paraYaz(alt)} – ${paraYaz(ust)}</b></div> <div class="dagilim">${kalemler.map(k => `<div style="width:${k.deger / toplam * 100}%;background:${k.renk}"></div>`).join("")}</div> <div class="dagilim-liste">${kalemler.map(k => `<span><i style="background:${k.renk}"></i>${k.ad} %${sayi(k.deger / toplam * 100, 1)}</span>`).join("")}</div> ${maliyetsizDeger > 0 && kar !== null ? `<p class="kucuk">Kâr / zarar, portföyün
-            <b>${paraYaz(maliyetliDeger)}</b> kadarlık kısmı için hesaplandı — geri kalan
+    $("#portfoyOzet").innerHTML = `<p class="etiket">Toplam değer</p><p class="dev">${paraYaz(toplam)}</p>
+        ${kar !== null ? `<p class="kar ${kar >= 0 ? "yukari" : "asagi"}">${kar >= 0 ? "Kâr" : "Zarar"} ${paraYaz(Math.abs(kar))} (${yuzde(kar / toplamMaliyet * 100)})</p>` : ""}
+        <div class="dagilim">${kalemler.map(k => `<i style="width:${k.deger / toplam * 100}%;background:${k.renk}"></i>`).join("")}</div>
+        <div class="sonuc-satir"><span>Dolar karşılığı</span><b>${sayi(toplam / usdKur, 2)} $</b></div>
+        <div class="sonuc-satir"><span>1 ay sonra merkezi tahmin</span><b>${paraYaz(merkez)}</b></div>
+        <div class="sonuc-satir"><span>1 ay sonra %68 aralık</span><b>${paraYaz(alt)} – ${paraYaz(ust)}</b></div>
+        <p class="kucuk">Tahminler istatistiksel hesaplardır; yatırım tavsiyesi değildir.</p>
+        ${maliyetsizDeger > 0 && kar !== null ? `<p class="kucuk">Kâr / zarar, portföyün
+            <b>${paraYaz(maliyetliDeger)}</b> kadarlık kısmı için hesaplandı. Geri kalan
             ${paraYaz(maliyetsizDeger)} için alış fiyatı girilmedi, o kısım hesaba
             KATILMADI. Alış fiyatlarını girerseniz gerçek kârınızı görürsünüz.</p>` : ""}
-        ${tahminsiz > 0 ? `<p class="kucuk">Not: portföyün ${paraYaz(tahminsiz)} kadarlık kısmı (fonlar)
-            fiyat geçmişi olmadığı için tahmine katılmadı, olduğu gibi sayıldı.</p>` : ""}
- </div>`;
+        ${tahminsiz > 0 ? `<p class="kucuk">Portföyün ${paraYaz(tahminsiz)} kadarlık kısmı
+            fiyat geçmişi olmadığı için tahmine katılmadı, olduğu gibi sayıldı.</p>` : ""}`;
 
     $("#portfoyListe").innerHTML = kalemler.map(k => {
-        const kazanc = k.alis ? (k.fiyat / k.alis - 1) * 100 : null;
-        const eski = k.tur === "fon" && (!k.guncelleme ||
-            (new Date(isoTarih(new Date())) - new Date(k.guncelleme)) / 86400000 > 14);
-        return `<div class="portfoy-satir"> <span class="bayrak">${k.simge}</span> <span><b>${k.ad}</b><br> <span style="font-size:13px;color:var(--yazi2)"> ${sayi(k.miktar, 4)} × ${paraYaz(k.fiyat)}
-                ${k.tur === "fon" ? ` · <span class="${eski ? "asagi" : ""}">fiyat ${k.guncelleme ? tarihYaz(k.guncelleme) : "girilmedi"}</span>` : ""}
- </span></span> <span style="text-align:right"><b>${paraYaz(k.deger)}</b> ${kazanc !== null ? `<br><span class="${kazanc >= 0 ? "yukari" : "asagi"}"style="font-size:13px">${yuzde(kazanc)}</span>` : ""}</span> <button class="sil"data-sil-tur="${k.tur}"data-sil="${k.tur === "fon" ? k.id : k.dizin}"title="Sil"></button> </div> ${k.tur === "fon" ? `<div class="fon-guncelle"> <label>Yeni birim fiyat
-                <input type="text"inputmode="decimal"placeholder="${sayi(k.fiyat, 4)}"data-fon-fiyat="${k.id}" /> </label> <button class="ikincil"data-fon-kaydet="${k.id}">Güncelle</button> </div>` : ""}`;
+        const kazanc = k.alis ? (k.fiyat / k.alis - 1) * 100 : null, fon = k.tur === "fon";
+        const eski = fon && (!k.guncelleme || (new Date(isoTarih(new Date())) - new Date(k.guncelleme)) / 86400000 > 14);
+        return `<div class="kayit"><i class="renk" style="background:${k.renk}"></i><span><b>${fon ? metinKacis(k.ad) : kisaAd(k.kod)}</b><small>${k.carpan ? `${sayiMetni(k.miktar * k.carpan)} adet, ${k.carpan} tanesi ${paraYaz(k.fiyat)}` : `${sayiMetni(k.miktar)} × ${paraYaz(k.fiyat)}`}, %${sayi(k.deger / toplam * 100, 1)} pay${
+            fon ? `<br><span class="${eski ? "eski" : ""}">fiyat ${k.guncelleme ? tarihYaz(k.guncelleme) : "girilmedi"}</span>` : ""}</small></span>
+            <span class="tutar"><b>${paraYaz(k.deger)}</b>${kazanc !== null ? `<small class="${kazanc >= 0 ? "yukari" : "asagi"}">${yuzde(kazanc)}</small>` : ""}</span>
+            <button class="ikon sil" data-sil-tur="${k.tur}" data-sil="${fon ? k.id : k.dizin}" aria-label="${fon ? metinKacis(k.ad) : kisaAd(k.kod)} kaydını sil">${simge("kapat")}</button></div>${
+            fon ? `<div class="fon-guncelle"><label class="ln"><span>Yeni birim fiyat</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="${sayi(k.fiyat, 4)}" data-fon-fiyat="${k.id}" /></label><button class="dugme" data-fon-kaydet="${k.id}">Güncelle</button></div>` : ""}`;
     }).join("");
+    $$("[data-fon-fiyat]").forEach(i => paraAlani(i));
 
     $$("#portfoyListe .sil").forEach(b => b.onclick = () => {
-        if (b.dataset.silTur === "fon") {
-            durum.ayar.fonlar = (durum.ayar.fonlar || []).filter(f => f.id !== b.dataset.sil);
-        } else {
-            durum.ayar.portfoy.splice(parseInt(b.dataset.sil, 10), 1);
-        }
-        ayarYaz(durum.ayar); portfoyCiz(); uyarilariCiz();
+        // Yanlışlıkla silinen kayıt geri alınabilsin: listenin silmeden önceki hâli tutulur
+        const once = { fonlar: (durum.ayar.fonlar || []).slice(), portfoy: (durum.ayar.portfoy || []).slice() };
+        const ciz = () => { ayarYaz(durum.ayar); portfoyCiz(); uyarilariCiz(); };
+        if (b.dataset.silTur === "fon") durum.ayar.fonlar = once.fonlar.filter(f => f.id !== b.dataset.sil);
+        else durum.ayar.portfoy.splice(parseInt(b.dataset.sil, 10), 1);
+        ciz();
+        geriAl("Kayıt silindi", () => { durum.ayar.fonlar = once.fonlar; durum.ayar.portfoy = once.portfoy; ciz(); });
     });
 
     $$("[data-fon-kaydet]").forEach(b => b.onclick = () => {
@@ -1440,20 +1545,18 @@ function portfoyCiz() {
     });
 }
 
-// ---------- GÖRÜNÜM AYARLARI ----------
-// İki ayar var: kaç ayrıntı görünsün (sade/tam) ve hangi renk.
+// ---------- GÖRÜNÜM ----------
 
 const RENKLER = [
-    { kod: "varsayilan", ad: "Lacivert", ornek: "#1c5fd6" },
-    { kod: "okyanus", ad: "Petrol", ornek: "#0a7ea4" },
-    { kod: "orman", ad: "Yeşil", ornek: "#15803d" },
-    { kod: "gunbatimi", ad: "Kiremit", ornek: "#c2410c" },
-    { kod: "lavanta", ad: "Mor", ornek: "#7c3aed" },
-    { kod: "gri", ad: "Antrasit", ornek: "#475569" }
+    { kod: "varsayilan", ad: "Lacivert" }, { kod: "okyanus", ad: "Petrol" }, { kod: "orman", ad: "Yeşil" },
+    { kod: "gunbatimi", ad: "Kiremit" }, { kod: "lavanta", ad: "Mor" }, { kod: "gri", ad: "Antrasit" }
 ];
 
 // Hangi cihazdayız? Eşik 900px: bunun altı telefon/tablet, üstü bilgisayar sayılır.
-function cihazTuru() { return window.innerWidth >= 900 ? "pc" : "mobil"; }
+// (genişlik her soruda yeniden ölçülmez: ölçmek sayfayı baştan düzenletiyor)
+let genislik = window.innerWidth;
+window.addEventListener("resize", () => { genislik = window.innerWidth; });
+function cihazTuru() { return genislik >= 900 ? "pc" : "mobil"; }
 
 // O cihazın kendi ayarını verir
 function gorunumAyari() {
@@ -1464,91 +1567,108 @@ function gorunumAyari() {
 }
 
 function gorunumUygula() {
-    const g = gorunumAyari();
-
-    // Sade mod: "gelismis"işaretli her şey gizlenir
+    const g = gorunumAyari(), renk = g.renk || "varsayilan", pc = cihazTuru() === "pc", kok = document.documentElement;
     document.body.classList.toggle("sade", g.mod !== "tam");
-    document.body.dataset.cihaz = cihazTuru();
-
-    // Renk
-    const renk = g.renk || "varsayilan";
-    if (renk === "varsayilan") delete document.documentElement.dataset.renk;
-    else document.documentElement.dataset.renk = renk;
-
-    // Telefon üst çubuğunun rengi de uysun
-    const zemin = getComputedStyle(document.documentElement).getPropertyValue("--zemin").trim();
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta && zemin) meta.content = zemin;
-
-    // Panel içindeki seçili işaretleri güncelle
-    $$("#ayarPanel .secenek").forEach(b => b.classList.toggle("aktif", b.dataset.mod === g.mod));
-    $$("#ayarPanel .renk-nokta").forEach(b => b.classList.toggle("aktif", b.dataset.renk === renk));
-
-    // Hangi cihazın ayarını düzenlediğimizi yaz — diğeri etkilenmiyor
-    const etiket = $("#ayarCihaz");
-    if (etiket) {
-        const pc = cihazTuru() === "pc";
-        etiket.innerHTML = pc
-            ? ` <b>Bilgisayar</b> görünümünü ayarlıyorsunuz. Telefonun ayarı ayrıdır.`
-            : ` <b>Telefon</b> görünümünü ayarlıyorsunuz. Bilgisayarın ayarı ayrıdır.`;
-    }
-
-    // Sade moddayken gizli bir sekmede kalmayalım
-    const aktifSayfa = document.querySelector(".sayfa.aktif");
-    if (aktifSayfa && g.mod !== "tam" &&
-        (aktifSayfa.id === "sEkonomi" || aktifSayfa.id === "sPortfoy")) {
-        sekmeAc("sPiyasa");
-    }
+    kok.dataset.renk = renk;
+    // Liste bilgisayarda sol sütunda hep durur, telefonda yaprakta açılır: tek liste, iki yer
+    const yer = $(pc ? "#listeSol" : "#listePanel");
+    if ($("#listeGovde").parentElement !== yer) { yer.appendChild($("#listeGovde")); if (pc && $("#tumPanel").open) $("#tumPanel").close(); }
+    if (pc) piyasaCiz();
+    const zemin = getComputedStyle(kok).getPropertyValue("--bant").trim();
+    if (zemin) $('meta[name="theme-color"]').content = zemin;
+    $$("#temaSec button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tema === durum.ayar.tema)));
+    $$("#modSec button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mod === g.mod)));
+    $$("#renkSecenekleri button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.renk === renk)));
+    $("#ayarCihaz").textContent = `Renk ve tahmin ekranı seçimi yalnızca ${pc ? "bilgisayar" : "telefon"} görünümünü değiştirir.`;
 }
 
-function ayarPaneliKur() {
-    $("#renkSecenekleri").innerHTML = RENKLER.map(r => `<button class="renk-nokta"data-renk="${r.kod}"title="${r.ad}"style="background:${r.ornek}"></button>`).join("");
-
-    $$("#ayarPanel .secenek").forEach(b => b.onclick = () => {
-        gorunumAyari().mod = b.dataset.mod;   // sadece bu cihazın ayarı değişir
-        ayarYaz(durum.ayar);
-        gorunumUygula();
-        ekraniTazele();
-    });
-    $$("#ayarPanel .renk-nokta").forEach(b => b.onclick = () => {
-        gorunumAyari().renk = b.dataset.renk;
-        ayarYaz(durum.ayar);
-        gorunumUygula();
-        ekraniTazele();   // grafikler renkleri değişkenden okuyor, yeniden çizilsin
-    });
-
-    $("#ayarBtn").onclick = () => {
-        const p = $("#ayarPanel");
-        p.hidden = !p.hidden;
-        $("#ayarBtn").classList.toggle("acik", !p.hidden);
-    };
+const koyuSorgu = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+function temayiUygula() {
+    const t = durum.ayar.tema !== "otomatik" ? durum.ayar.tema : koyuSorgu && koyuSorgu.matches ? "koyu" : "acik";
+    document.documentElement.dataset.tema = t;
 }
 
-// ---------- SEKMELER ----------
+function gorunumKur() {
+    /* BİR KEZLİK GÖÇ: eski sürümlerde varsayılan "acik" diye kaydedilmişti ama
+       kullanıcı açık SEÇMEMİŞTİ; telefonu karanlık kipte olan beyaz sayfa görüyordu. */
+    if (durum.ayar.tema === "acik" && !durum.ayar.temaSecildi) { durum.ayar.tema = "otomatik"; ayarYaz(durum.ayar); }
+    temayiUygula();
+    // Sayfa açıkken cihaz kip değiştirirse takip et; yalnız kullanıcının kendi seçimi yokken
+    if (koyuSorgu) {
+        const dinle = () => { if (durum.ayar.tema === "otomatik") { temayiUygula(); gorunumUygula(); } };
+        if (koyuSorgu.addEventListener) koyuSorgu.addEventListener("change", dinle);
+        else if (koyuSorgu.addListener) koyuSorgu.addListener(dinle);
+    }
+    $("#renkSecenekleri").innerHTML = RENKLER.map(r => `<button data-renk="${r.kod}" aria-label="${r.ad}" title="${r.ad}"><i></i></button>`).join("");
+    $$("#temaSec button").forEach(b => b.onclick = () => {
+        durum.ayar.tema = b.dataset.tema;
+        durum.ayar.temaSecildi = b.dataset.tema !== "otomatik";
+        ayarYaz(durum.ayar); temayiUygula(); gorunumUygula();
+    });
+    $$("#modSec button").forEach(b => b.onclick = () => { gorunumAyari().mod = b.dataset.mod; ayarYaz(durum.ayar); gorunumUygula(); });
+    $$("#renkSecenekleri button").forEach(b => b.onclick = () => { gorunumAyari().renk = b.dataset.renk; ayarYaz(durum.ayar); gorunumUygula(); });
+    // Bilgisayarda yer bol: bu bölümler açık başlar
+    if (cihazTuru() === "pc") $$("#otomatikKutu, [data-acik]").forEach(d => { d.open = true; });
+    $("#ayrintiAcBtn").onclick = () => { gorunumAyari().mod = "tam"; ayarYaz(durum.ayar); gorunumUygula(); tahminCiz(); };
+}
 
-// Sekme adları ↔ adres çıpası (böylece "…/#tahmin"doğrudan tahmin sekmesini açar)
-const CIPALAR = { sPiyasa: "piyasa", sTahmin: "tahmin", sFaiz: "faiz", sEkonomi: "ekonomi", sPortfoy: "portfoy" };
+// ---------- YAPRAKLAR (alttan açılan paneller) ----------
+/* Yerleşik <dialog>: odağı içeride tutar, Esc ve telefonun geri tuşu kapatır. */
+function yaprakAc(d) {
+    if (d.open) return;
+    d.classList.remove("kapaniyor");
+    d.showModal();
+}
+function yaprakKapat(d) {
+    if (!d.open || d.classList.contains("kapaniyor")) return;
+    d.classList.add("kapaniyor");
+    const bitir = () => { d.classList.remove("kapaniyor"); if (d.open) d.close(); };
+    setTimeout(bitir, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150);
+}
+function yapraklariKur() {
+    $$("dialog").forEach(d => {
+        d.addEventListener("click", e => { if (e.target === d) yaprakKapat(d); });      // dışına dokununca
+        d.querySelector("[data-kapat]").onclick = () => yaprakKapat(d);
+    });
+}
 
-function sekmeAc(hedef, cipaYazma) {
+// ---------- SAYFALAR ----------
+
+// Sayfa adları ↔ adres çıpası ("…/#tahmin" doğrudan tahmin ekranını açar)
+const CIPALAR = { sPiyasa: "piyasa", sTahmin: "tahmin", sFaiz: "faiz", sEkonomi: "ekonomi", sPortfoy: "portfoy", sAlarm: "alarm", sAraclar: "araclar" };
+
+function sayfaAcik(id) { return document.body.dataset.sayfa === id; }
+
+function sayfaGoster(hedef) {
+    const yeni = document.body.dataset.sayfa !== hedef;
+    document.body.dataset.sayfa = hedef;
     $$(".sayfa").forEach(s => s.classList.toggle("aktif", s.id === hedef));
-    $$(".sekme").forEach(b => {
-        const secili = b.dataset.hedef === hedef;
-        b.classList.toggle("aktif", secili);
-        /* GOREMEYEN KULLANICI HANGI SEKMEDE OLDUGUNU BILMIYORDU.
-           `role="tab"` yaziliydi ama `aria-selected` HIC yazilmiyordu;
-           bes sekmenin besinde de yoktu (olculdu). Gorsel "aktif"
-           sinifi yalniz goze hitap ediyor. Ayni hata Arsa'da bulunup
-           duzeltilmisti, buraya tasinmamisti (K-69). */
-        b.setAttribute("aria-selected", secili ? "true" : "false");
-    });
-    if (!cipaYazma && CIPALAR[hedef]) {
-        try { history.replaceState(null, "", "#" + CIPALAR[hedef]); } catch (e) { }
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const alt = cihazTuru() !== "pc" && !["sPiyasa", "sTahmin", "sAraclar"].includes(hedef) ? "sAraclar" : hedef;
+    $$(".sekme").forEach(b => b.dataset.hedef === alt ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    if (yeni) window.scrollTo(0, 0);
+    if (hedef === "sPiyasa") { ibreKoy(); anaCiz(); }
     if (hedef === "sTahmin") tahminCiz();
-    if (hedef === "sEkonomi") ekonomiCiz();
-    if (hedef === "sPortfoy") { portfoyCiz(); alarmListeCiz(); otomatikAyarCiz(); }
     if (hedef === "sFaiz") faizHesapla();
+    if (hedef === "sAlarm") { alarmListeCiz(); otomatikAyarCiz(); }
+    if (hedef === "sAraclar") { alarmListeCiz(); kurulumKutusuCiz(); }
+    if (hedef === "sEkonomi" && durum.veri) ekonomiCiz();
+    if (hedef === "sPortfoy" && durum.veri) portfoyCiz();
+}
+
+/* Telefonun geri tuşu: Kur ekranından gidilen her yerden Kur ekranına döner. */
+function sekmeAc(hedef) {
+    if (sayfaAcik(hedef)) { window.scrollTo(0, 0); return; }
+    const adres = "#" + CIPALAR[hedef], st = history.state || {};
+    try {
+        if (hedef === "sPiyasa" && st.kurdan) { history.back(); return; }
+        if (sayfaAcik("sPiyasa")) history.pushState({ kurdan: 1 }, "", adres);
+        else history.replaceState(st, "", hedef === "sPiyasa" ? location.pathname + location.search : adres);
+    } catch (e) { }
+    sayfaGoster(hedef);
+}
+function cipaSayfasi() {
+    const c = (location.hash || "").slice(1);
+    return Object.keys(CIPALAR).find(k => CIPALAR[k] === c) || "sPiyasa";
 }
 
 // ---------- VERİ YÜKLEME ----------
@@ -1558,7 +1678,6 @@ function sekmeAc(hedef, cipaYazma) {
 // Altın için PAX Gold (PAXG) kullanılır: 1 token = 1 ons altın karşılığıdır, fiyatı altını takip eder.
 // Son nokta, anlık ons fiyatına oranlanarak hizalanır ki grafikte kopukluk olmasın.
 const GECMIS_ONBELLEK = "kurGecmisOnbellek";
-
 // CoinGecko ucretsiz katmaninda dakikada birkac istek hakki var. 8 varligin
 // gecmisini her acilista cekince sinira takiliyor ve yarisi gelmiyordu.
 // Cozum: ham dolar serisini gunluk onbellege almak.
@@ -1574,7 +1693,6 @@ function gecmisOnbellekOku(ad) {
         return k.tarih === bugun ? k.veri : null;      // gunde bir tazelenir
     } catch (e) { return null; }
 }
-
 function gecmisOnbellekYaz(ad, veri) {
     try {
         const t = JSON.parse(localStorage.getItem(GECMIS_ONBELLEK) || "{}");
@@ -1582,7 +1700,6 @@ function gecmisOnbellekYaz(ad, veri) {
         localStorage.setItem(GECMIS_ONBELLEK, JSON.stringify(t));
     } catch (e) { /* depo doluysa sessizce gec */ }
 }
-
 async function dolarGecmisiCek(coingeckoAdi, tarihler, anlikFiyat) {
     try {
         const onbellekli = gecmisOnbellekOku(coingeckoAdi);
@@ -1597,7 +1714,6 @@ async function dolarGecmisiCek(coingeckoAdi, tarihler, anlikFiyat) {
         return dolarSerisiHizala(ham, tarihler, anlikFiyat);
     } catch (e) { return null; }
 }
-
 // Ham CoinGecko serisini ([[zaman, fiyat], ...]) bizim tarih eksenimize oturtur.
 // Fetch'ten ayrildi ki onbellekten gelen veri de ayni yoldan gecsin.
 function dolarSerisiHizala(hamFiyatlar, tarihler, anlikFiyat) {
@@ -1625,228 +1741,151 @@ function dolarSerisiHizala(hamFiyatlar, tarihler, anlikFiyat) {
     return dizi;
 }
 
-async function veriYukle(sessiz) {
-    const rozet = $("#veriDurumu");
-    if (!sessiz) rozet.textContent = "yükleniyor…", rozet.className = "rozet bekle";
+function kaydet() {
+    onbellekYaz({ kur: durum.veri, madenler: durum.madenler, makro: durum.makro, kurAlindi: durum.kurAlindi, madenZaman: durum.madenZaman });
+}
 
-    // Önce önbellekten göster (uygulama anında açılsın)
-    const onbellek = onbellekOku();
-    if (onbellek && !durum.veri) {
-        durum.veri = onbellek.veri.kur;
-        durum.madenler = onbellek.veri.madenler || {};
-        durum.makro = onbellek.veri.makro || null;
+/* Modelin ölçümü saklanır. Dolar geçmişi SONRADAN gelirse eldeki ölçüm yalnız kur
+   hareketinden yapılmıştır ve altının aralığını yanlış gösterir: atılıp yeniden yapılır. */
+function gecmisKoy(kaynak, seri) { durum.onsGecmis[kaynak] = seri; kalibrasyonTemizle(); }
+
+/* Bugün indirilmiş dolar geçmişleri varsa hemen bağla. Yoksa altının yüzdesi yalnız
+   dolar kurunun hareketi olurdu (internetsiz açılışta +0,14 yerine +0,09 yazıyordu). */
+function kayitliGecmis() {
+    [{ coingecko: "pax-gold", kaynak: "XAU" }].concat(MADENLER.filter(m => m.coingecko)).forEach(m => {
+        const ham = durum.onsGecmis[m.kaynak] ? null : gecmisOnbellekOku(m.coingecko);
+        if (ham) gecmisKoy(m.kaynak, dolarSerisiHizala(ham, durum.veri.tarihler, durum.madenler[m.kaynak]));
+    });
+}
+
+const EN_COK_BEKLE = 25000;     // cevap hiç gelmezse "yenileniyor" yazısı sonsuza kadar durmasın
+async function veriYukle() {
+    if (durum.asama === "yukleniyor") return;
+    durum.asama = "yukleniyor";
+    durum.sonDeneme = Date.now();
+    durum.yavas = false;
+    const yavasSayaci = setTimeout(() => { durum.yavas = true; tazelikYaz(); }, 8000);
+
+    // Önce kayıtlı kurları göster (uygulama anında açılsın); hangi güne ait oldukları üstünde yazar
+    const onbellek = durum.veri ? null : onbellekOku();
+    if (onbellek && onbellek.veri && onbellek.veri.kur) {
+        const v = onbellek.veri;
+        durum.veri = v.kur;
+        durum.madenler = v.madenler || {};
+        durum.makro = v.makro || null;
+        durum.kurAlindi = v.kurAlindi || onbellek.zaman;
+        durum.madenZaman = v.madenZaman || {};
+        // Eski sürümün kaydında ayrı saat yok: hepsi kaydın kendi saatindendir
+        if (!v.madenZaman) Object.keys(durum.madenler).forEach(k => { durum.madenZaman[k] = onbellek.zaman; });
+        kayitliGecmis();
         ekraniTazele();
-        rozet.textContent = "önbellek";
-    }
+    } else tazelikYaz(), satirlarCiz(), cevirYaz();
 
     try {
-        const bas = gunEkle(isoTarih(new Date()), -1100);   // ~3 yıl: backtest için yeterli
-        const [kur, madenler] = await Promise.all([kurGecmisiCek(bas), madenFiyatCek()]);
+        const bas = gunEkle(isoTarih(new Date()), -1100);   // ~3 yıl: geriye dönük sınama için yeterli
+        const [kur, madenler] = await Promise.race([Promise.all([kurGecmisiCek(bas), madenFiyatCek()]),
+            new Promise((_, red) => setTimeout(() => red(new Error("Cevap gelmedi")), EN_COK_BEKLE))]);
+        if (!kur.tarihler.length) throw new Error("Kur verisi boş geldi");
+        const simdi = new Date().toISOString();
         durum.veri = kur;
-        if (Object.keys(madenler).length) durum.madenler = madenler;
+        kalibrasyonTemizle();          // yeni gün geldiyse ölçüm de yeni seriyle yapılır
+        durum.kurAlindi = simdi;
+        /* Gelmeyen fiyat SİLİNMEZ ama yeni de sayılmaz: eski değer kendi saatiyle durur.
+           Önceden bütün altın istekleri düştüğünde eski altın fiyatı "canlı" görünüyordu. */
+        durum.madenler = Object.assign({}, durum.madenler, madenler);
+        Object.keys(madenler).forEach(k => { durum.madenZaman[k] = simdi; });
 
         // Makro veriyi arka planda al (gecikirse uygulama beklemesin)
         makroCek().then(m => {
-            if (m && Object.keys(m).length) {
-                durum.makro = m;
-                if (m.enflasyon && m.enflasyon.length) {
-                    const son = m.enflasyon[m.enflasyon.length - 1];
-                    if (!localStorage.getItem(KAYIT_ADI)) durum.ayar.enflasyon = Math.round(son.deger * 100) / 100;
-                }
-                if ($("#sEkonomi").classList.contains("aktif")) ekonomiCiz();
-                onbellekYaz({ kur: durum.veri, madenler: durum.madenler, makro: durum.makro });
+            if (!m || !Object.keys(m).length) return;
+            durum.makro = m;
+            if (m.enflasyon && m.enflasyon.length && !localStorage.getItem(KAYIT_ADI)) {
+                durum.ayar.enflasyon = Math.round(m.enflasyon[m.enflasyon.length - 1].deger * 100) / 100;
             }
+            if (sayfaAcik("sEkonomi")) ekonomiCiz();
+            kaydet();
         });
 
-        // Altın ve kriptoların gerçek dolar geçmişi (olmazsa kur türevi seriye düşer).
-        // CoinGecko ücretsiz katmanında istek sınırı var; art arda değil SIRAYLA
-        // ve aralıklı çekiyoruz ki 429 yiyip hepsini kaybetmeyelim.
-        // Acilista yalnizca ONE CIKANLARIN gecmisi cekilir (altin + bitcoin).
-        // Digerleri ilk visitte 7 x 6sn = 42 sn suruyordu; kimse ilk saniyede
-        // Dogecoin'in yillik degisimini aramiyor. Onlar liste acilinca gelir.
+        // Altın ve bitcoinin gerçek dolar geçmişi. CoinGecko ücretsiz katmanında istek sınırı
+        // var: art arda değil SIRAYLA ve aralıklı çekilir. Öteki kriptolar istenince gelir.
         (async () => {
             const isler = [{ cg: "pax-gold", kaynak: "XAU" }, { cg: "bitcoin", kaynak: "BTC" }];
-            let degisti = false;
             for (const is of isler) {
-                const onbelleklıMi = !!gecmisOnbellekOku(is.cg);
+                const kayitli = !!gecmisOnbellekOku(is.cg);
                 const seri = await dolarGecmisiCek(is.cg, kur.tarihler, durum.madenler[is.kaynak]);
-                if (seri && seri.filter(Boolean).length > 150) {
-                    durum.onsGecmis[is.kaynak] = seri;
-                    degisti = true;
-                    if (onbelleklıMi) continue;               // önbellekten geldi, beklemeye gerek yok
-                    ekraniTazele();                            // ağdan gelen her seriyi hemen göster
-                }
-                // Ağa gittiysek nefes al: CoinGecko ücretsiz katmanı dakikada
-                // birkaç isteğe izin veriyor, art arda gidince yarısı düşüyordu.
-                if (!onbelleklıMi) await new Promise(r => setTimeout(r, 6000));
+                if (seri && seri.filter(Boolean).length > 150) { gecmisKoy(is.kaynak, seri); ekraniTazele(); }
+                if (!kayitli && is.cg === "pax-gold") await new Promise(r => setTimeout(r, 6000));
             }
-            if (degisti) ekraniTazele();
         })();
 
         durum.cevrimdisi = false;
-        rozet.textContent = tarihYaz(kur.sonTarih);
-        rozet.className = "rozet canli";
-        onbellekYaz({ kur: durum.veri, madenler: durum.madenler, makro: durum.makro });
-        ekraniTazele();
-        cipayiUygula();
+        durum.asama = "taze";
+        kaydet();
     } catch (e) {
         durum.cevrimdisi = true;
-        if (durum.veri) { rozet.textContent = "çevrimdışı"; rozet.className = "rozet hata"; }
-        else {
-            rozet.textContent = "bağlantı yok"; rozet.className = "rozet hata";
-            $("#kartlar").innerHTML = $("#anaKart").innerHTML =
-                `<p class="yukleniyor">İnternet bağlantısı kurulamadı.<br> Bağlanınca yukarıdaki ↻ düğmesine basın.</p>`;
-        }
+        durum.asama = "hata";
     }
+    clearTimeout(yavasSayaci);
+    if (durum.veri) ekraniTazele(); else { tazelikYaz(); satirlarCiz(); anaCiz(); }
+    detayCipasi();
 }
 
-// Adresteki çıpayı uygula: "#tahmin"sekmeyi açar, "#detay=USD"varlık panelini açar
-function cipayiUygula() {
-    const cipa = (location.hash || "").replace("#", "");
-    if (!cipa) return;
-    if (cipa.startsWith("detay=")) {
-        const kod = cipa.slice(6).toUpperCase();
-        if (varlikBul(kod)) detayAc(kod);
-        return;
-    }
-    const hedef = Object.keys(CIPALAR).find(k => CIPALAR[k] === cipa);
-    if (hedef) sekmeAc(hedef, true);
+// "#detay=USD" kısayolu: ilk veri gelince o varlığın bütün verilerini açar (bir kez)
+let detayCipasiBitti = false;
+function detayCipasi() {
+    const c = (location.hash || "").slice(1);
+    if (detayCipasiBitti || !durum.veri || !c.startsWith("detay=")) return;
+    detayCipasiBitti = true;
+    const kod = c.slice(6).toUpperCase();
+    if (varlikBul(kod)) { varlikSec(kod); if (seriAl(kod)) detayAc(kod); }
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { }
 }
 
-// Cihaz değiştiyse (pencere büyütüldü/küçültüldü, telefon döndürüldü) o cihazın
-// ayarına geç. Olaylara güvenmiyoruz: bazı tarayıcılarda resize/matchMedia
-// tetiklenmeyebiliyor — bu yüzden her çizimde sessizce kontrol ediyoruz.
-let _sonCihaz = null;
-function cihazKontrol() {
-    const t = cihazTuru();
-    if (t === _sonCihaz) return;
-    _sonCihaz = t;
-    gorunumUygula();
-}
-
-// Liste ilk kez acilinca, gecmisi henuz olmayan kriptolari cek.
-// Onbellekte olan aninda gelir; olmayan icin CoinGecko sinirina saygi duyup bekleriz.
-let kalanGecmisCalisiyor = false;
-async function kalanGecmisleriYukle() {
+/* Geçmişi henüz olmayan kriptoları çek: seçilen önce. Kayıtlı olan anında gelir;
+   olmayan için CoinGecko sınırına saygı duyup beklenir. */
+let kalanGecmisCalisiyor = false, kalanOncelik = null;
+async function kalanGecmisleriYukle(oncelik) {
+    if (oncelik) kalanOncelik = oncelik;
     if (kalanGecmisCalisiyor || !durum.veri) return;
-    const eksik = MADENLER.filter(m => m.coingecko && !durum.onsGecmis[m.kaynak]);
-    if (!eksik.length) return;
     kalanGecmisCalisiyor = true;
-    for (const m of eksik) {
-        const onbelleklıMi = !!gecmisOnbellekOku(m.coingecko);
+    const denendi = new Set();
+    for (;;) {
+        const eksik = MADENLER.filter(m => m.coingecko && !durum.onsGecmis[m.kaynak] && !denendi.has(m.kaynak));
+        const m = eksik.find(x => x.kaynak === kalanOncelik) || (listeTuru === "kripto" && listeAcik() ? eksik[0] : null);
+        if (!m) break;
+        denendi.add(m.kaynak);
+        const kayitli = !!gecmisOnbellekOku(m.coingecko);
         const seri = await dolarGecmisiCek(m.coingecko, durum.veri.tarihler, durum.madenler[m.kaynak]);
         if (seri && seri.filter(Boolean).length > 150) {
-            durum.onsGecmis[m.kaynak] = seri;
-            if (!$("#tumListe").hidden) piyasaCiz();
+            gecmisKoy(m.kaynak, seri);
+            if (listeAcik()) piyasaCiz();
+            if (anaKod() === m.kod) { satirlarCiz(); anaCiz(); if (sayfaAcik("sTahmin")) tahminCiz(); }
         }
-        if (!onbelleklıMi) await new Promise(r => setTimeout(r, 6000));
+        if (!kayitli) await new Promise(r => setTimeout(r, 6000));
     }
     kalanGecmisCalisiyor = false;
+    if (listeAcik()) piyasaCiz();
 }
 
 function ekraniTazele() {
     if (!durum.veri) return;
-    cihazKontrol();
-    oneCikanlarCiz();
-    anaKartCiz();
-    alarmlariKontrolEt();
-    otomatikUyarilariKontrolEt();
+    tazelikYaz();
+    satirlarCiz();
+    // Alarm yalnız YENİ alınan kurla çalar: kayıtlı eski kurla "bugün geçti" denmez
+    if (durum.asama === "taze") { alarmlariKontrolEt(); otomatikUyarilariKontrolEt(); }
     uyarilariCiz();
-    kurulumKutusuCiz();
-    if (!$("#tumListe").hidden) piyasaCiz();
-    if ($("#sTahmin").classList.contains("aktif")) tahminCiz();
-    if ($("#sEkonomi").classList.contains("aktif")) ekonomiCiz();
-    if ($("#sPortfoy").classList.contains("aktif")) portfoyCiz();
-    if (durum.detayKod && !$("#detayPanel").hidden) detayCiz();
+    anaCiz();
+    if (listeAcik()) piyasaCiz();
+    if (sayfaAcik("sTahmin")) tahminCiz();
+    if (sayfaAcik("sFaiz")) faizHesapla();
+    if (sayfaAcik("sEkonomi") && !(document.activeElement && document.activeElement.dataset.faiz)) ekonomiCiz();
+    if (sayfaAcik("sPortfoy") && !(document.activeElement && document.activeElement.dataset.fonFiyat)) portfoyCiz();
+    if (sayfaAcik("sAlarm")) alarmListeCiz();
+    if (durum.detayKod && $("#detayPanel").open) detayCiz();
 }
 
 // ---------- BAŞLANGIÇ ----------
 
-function baslat() {
-    // Tema — uc durum: otomatik (telefonu dinler) / acik / koyu
-    const koyuSorgu = window.matchMedia
-        ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-
-    /* BIR KEZLIK GOC: eski surumlerde varsayilan "acik" diye kaydedilmisti,
-       ama kullanici acik SECMEMISTI -- bizim varsayilanimizdi. Telefonu
-       karanlik kipte olan herkes beyaz sayfa goruyordu. */
-    if (durum.ayar.tema === "acik" && !durum.ayar.temaSecildi) {
-        durum.ayar.tema = "otomatik";
-        ayarYaz(durum.ayar);
-    }
-
-    function temayiCoz() {
-        if (durum.ayar.tema !== "otomatik") return durum.ayar.tema;
-        return (koyuSorgu && koyuSorgu.matches) ? "koyu" : "acik";
-    }
-
-    function temayiUygula() {
-        const t = temayiCoz();
-        document.documentElement.dataset.tema = t;
-        /* Uc durum uc SIMGE. Ilk yazisimda iki dal da ayni simgeyi
-           veriyordu -- kullanici hangi durumda oldugunu goremezdi. */
-        $("#temaBtn").textContent =
-            durum.ayar.tema === "otomatik" ? "◐"
-          : durum.ayar.tema === "koyu" ? "●" : "○";
-        $("#temaBtn").title = durum.ayar.tema === "otomatik"
-            ? "Tema: telefonun ayarına uyuyor" : "Tema: " + durum.ayar.tema;
-        const m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute("content", t === "koyu" ? "#0f1620" : "#ffffff");
-    }
-    temayiUygula();
-
-    /* Sayfa ACIKKEN telefon kip degistirirse takip et -- ama yalniz
-       kullanicinin kendi secimi yokken. */
-    if (koyuSorgu) {
-        const dinle = () => { if (durum.ayar.tema === "otomatik") temayiUygula(); };
-        if (koyuSorgu.addEventListener) koyuSorgu.addEventListener("change", dinle);
-        else if (koyuSorgu.addListener) koyuSorgu.addListener(dinle);
-    }
-
-    $("#temaBtn").onclick = () => {
-        /* Dugme uc durumu gezer: otomatik -> acik -> koyu -> otomatik.
-           Kullanici bir kez elle sectiyse artik telefonu dinlemeyiz;
-           `temaSecildi` bunu isaretler ki goc onu ezmesin. */
-        durum.ayar.tema = durum.ayar.tema === "otomatik" ? "acik"
-                        : durum.ayar.tema === "acik" ? "koyu" : "otomatik";
-        durum.ayar.temaSecildi = durum.ayar.tema !== "otomatik";
-        temayiUygula();
-        ayarYaz(durum.ayar);
-        gorunumUygula();
-        ekraniTazele();
-    };
-
-    // Görünüm ayarları (sade/tam + renk)
-    ayarPaneliKur();
-    gorunumUygula();
-
-    // Sekmeler
-    $$(".sekme").forEach(b => b.onclick = () => sekmeAc(b.dataset.hedef));
-
-    // Piyasa — tüm liste varsayılan olarak KAPALI (ana ekran sade kalsın)
-    $("#arama").oninput = piyasaCiz;
-    $("#siralama").onchange = piyasaCiz;
-    $("#yenileBtn").onclick = () => veriYukle(false);
-
-    $("#tumunuAcBtn").onclick = () => {
-        const liste = $("#tumListe");
-        const acik = liste.hidden;
-        liste.hidden = !acik;
-        $("#tumunuAcBtn").textContent = acik ? "▴ Listeyi gizle" : "▾ Tüm paralar, altın ve kripto";
-        $("#tumunuAcBtn").classList.toggle("acik", acik);
-        if (acik) { piyasaCiz(); kalanGecmisleriYukle(); }
-    };
-
-    // Katlanır kutular: içinde grafik varsa açılınca yeniden çizilmeli
-    // (kapalıyken genişliği 0'dır, o yüzden grafik boş çıkar)
-    $$("details.katlanir").forEach(d => {
-        d.addEventListener("toggle", () => {
-            if (!d.open) return;
-            if (d.dataset.cizim === "makro" && durum.makro) ekonomiCiz();
-        });
-    });
-
-    // Alarm ekle
 /* ISTEGE BAGLI ALIS FIYATI -- TEK KAPI.
    OLCULDU (03.09.2026, uygulamayi kullanarak): portfoye "5 adet, alis
    -42" girildi ve KABUL EDILDI. Ekranda su cikti:
@@ -1905,170 +1944,179 @@ function alisFiyatiOku(alan) {
     return { deger: v, gecerli: true };
 }
 
+function formlariKur() {
+    $$("[data-para]").forEach(i => paraAlani(i));
+
     $("#aEkleBtn").onclick = async () => {
-        const kod = $("#aVarlik").value;
-        const seviye = sayiOku($("#aSeviye").value);
+        const kod = $("#aVarlik").value, seviye = sayiOku($("#aSeviye").value);
         if (!seviye || seviye <= 0) { $("#aSeviye").focus(); return; }
         durum.ayar.alarmlar = durum.ayar.alarmlar || [];
-        durum.ayar.alarmlar.push({
-            id: "a" + Date.now(), kod: kod, seviye: seviye, yon: $("#aYon").value,
-            kurulum: isoTarih(new Date())
-        });
+        durum.ayar.alarmlar.push({ id: "a" + Date.now(), kod: kod, seviye: seviye, yon: $("#aYon").value, kurulum: isoTarih(new Date()) });
         ayarYaz(durum.ayar);
         $("#aSeviye").value = "";
+        alarmListeCiz(); alarmlariKontrolEt(); uyarilariCiz(); alarmListeCiz();
+        geriAl("Alarm kuruldu");
         // Bildirim izni: kullanıcı düğmeye bastığı için tam zamanı
-        if ("Notification"in window && Notification.permission === "default") {
+        if ("Notification" in window && Notification.permission === "default") {
             try { await Notification.requestPermission(); } catch (e) { }
         }
-        alarmListeCiz(); alarmlariKontrolEt(); uyarilariCiz();
     };
 
-    // Fon / özel varlık ekle
+    $("#pAcBtn").onclick = () => { ekleTuru("ekVarlik"); yaprakAc($("#eklePanel")); };
+    const ekleTuru = (t) => {
+        ["ekVarlik", "ekFon"].forEach(k => { $("#" + k).hidden = k !== t; });
+        $$("#ekleTur button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.e === t)));
+    };
+    $$("#ekleTur button").forEach(b => b.onclick = () => ekleTuru(b.dataset.e));
+    /* Fiyatı 100 birim için verilen paralarda (yen, rupiah, İzlanda kronu) kayıt 100'lük
+       birimle tutulur; kullanıcı ise elindeki parayı yazar. Çevirme kaydederken yapılır,
+       yoksa "1000 yen" yazan 100 kat büyük değer görürdü (29.12.2026). */
+    const birimNotu = () => {
+        const v = varlikBul($("#pVarlik").value);
+        $("#pBirimNot").textContent = v && v.carpan ? `Elinizdeki miktarı olduğu gibi yazın. Alış fiyatı ${v.carpan} birim içindir.` : "";
+    };
+    $("#pVarlik").onchange = birimNotu; birimNotu();
+
+    $("#pEkleBtn").onclick = () => {
+        const miktar = sayiOku($("#pMiktar").value), alisOku = alisFiyatiOku($("#pAlis"));
+        if (!miktar || miktar <= 0) { $("#pMiktar").focus(); return; }
+        if (!alisOku.gecerli) { $("#pAlis").focus(); $("#pAlis").select(); return; }
+        durum.ayar.portfoy = durum.ayar.portfoy || [];
+        durum.ayar.portfoy.push({ kod: $("#pVarlik").value, miktar: miktar / ((varlikBul($("#pVarlik").value) || {}).carpan || 1), alis: alisOku.deger });
+        ayarYaz(durum.ayar);
+        $("#pMiktar").value = ""; $("#pAlis").value = "";
+        yaprakKapat($("#eklePanel"));
+        if (durum.veri) portfoyCiz();
+    };
     $("#fEkleBtn").onclick = () => {
-        const ad = ($("#fAd").value || "").trim();
-        const miktar = sayiOku($("#fMiktar").value);
-        const fiyat = sayiOku($("#fFiyat").value);
+        const ad = ($("#fAd").value || "").trim(), miktar = sayiOku($("#fMiktar").value), fiyat = sayiOku($("#fFiyat").value);
         const alisOku = alisFiyatiOku($("#fAlis"));
         if (!ad) { $("#fAd").focus(); return; }
         if (!miktar || miktar <= 0) { $("#fMiktar").focus(); return; }
         if (!fiyat || fiyat <= 0) { $("#fFiyat").focus(); return; }
         if (!alisOku.gecerli) { $("#fAlis").focus(); $("#fAlis").select(); return; }
         durum.ayar.fonlar = durum.ayar.fonlar || [];
-        durum.ayar.fonlar.push({
-            id: "f" + Date.now(), ad: ad, miktar: miktar, fiyat: fiyat,
-            alis: alisOku.deger, guncelleme: isoTarih(new Date())
-        });
+        durum.ayar.fonlar.push({ id: "f" + Date.now(), ad: ad, miktar: miktar, fiyat: fiyat, alis: alisOku.deger, guncelleme: isoTarih(new Date()) });
         ayarYaz(durum.ayar);
-        $("#fAd").value = ""; $("#fMiktar").value = ""; $("#fFiyat").value = ""; $("#fAlis").value = "";
-        portfoyCiz(); uyarilariCiz();
+        ["#fAd", "#fMiktar", "#fFiyat", "#fAlis"].forEach(i => { $(i).value = ""; });
+        yaprakKapat($("#eklePanel"));
+        if (durum.veri) portfoyCiz();
+        uyarilariCiz();
     };
-
-    // Detay paneli
-    $("#detayKapat").onclick = detayKapat;
-    $("#detayArka").onclick = detayKapat;
-    document.addEventListener("keydown", e => { if (e.key === "Escape") detayKapat(); });
-    $$("#detayAralik button").forEach(b => b.onclick = () => {
-        durum.detayGun = parseInt(b.dataset.gun, 10);
-        $$("#detayAralik button").forEach(x => x.classList.toggle("aktif", x === b));
-        detayCiz();
-    });
 
     // Tahmin
-    tahminSecimDoldur();
-    $("#tahminVarlik").onchange = () => { durum.secili = $("#tahminVarlik").value; $("#hedefFiyat").value = ""; tahminCiz(); };
+    $("#tahminVarlik").onchange = () => {
+        durum.secili = $("#tahminVarlik").value;
+        $("#hedefFiyat").value = "";
+        tahminCiz();
+        const m = MADENLER.find(x => x.kod === durum.secili);
+        if (m && m.coingecko && !durum.onsGecmis[m.kaynak]) kalanGecmisleriYukle(m.kaynak).then(() => { if (sayfaAcik("sTahmin")) tahminCiz(); });
+    };
+    let agirlikBekle;
+    $("#agirlik").value = durum.ayar.pariteAgirlik;
+    $("#agirlikDeger").textContent = "%" + durum.ayar.pariteAgirlik;
     $("#agirlik").oninput = () => {
         durum.ayar.pariteAgirlik = sayiOku($("#agirlik").value);
-        $("#agirlikDeger").textContent = durum.ayar.pariteAgirlik + "%";
-        ayarYaz(durum.ayar);
-        tahminCiz();
+        $("#agirlikDeger").textContent = "%" + durum.ayar.pariteAgirlik;
+        clearTimeout(agirlikBekle);          // kaydırırken her adımda bütün modeli yeniden kurma
+        agirlikBekle = setTimeout(() => { ayarYaz(durum.ayar); tahminCiz(); }, 120);
     };
-    $("#agirlik").value = durum.ayar.pariteAgirlik;
-    $("#agirlikDeger").textContent = durum.ayar.pariteAgirlik + "%";
     $("#hedefFiyat").oninput = olasilikHesapla;
     $("#hedefVade").onchange = olasilikHesapla;
     $("#senaryoVade").onchange = senaryoCiz;
+    $("#analizBtn").onclick = analizYaz;
 
-    // Tek tuş ekonomist analizi (tahmin sekmesinin en üstüne eklenir)
-    const analizBtn = document.createElement("button");
-    analizBtn.className = "analiz-btn";
-    analizBtn.textContent = "Tek tuşla ekonomist analizi";
-    analizBtn.onclick = () => {
-        const kod = durum.secili;
-        const s = seriAl(kod);
-        if (!s) return;
-        analizBtn.textContent = "hesaplanıyor…";
-        setTimeout(() => {
-            const ozet = varlikOzeti(kod, durum.veri.tarihler, s);
-            const tahminler = [1, 7, 30].map(g => tahminYap(s, g, tahminAyari(kod, g))).filter(Boolean);
-            const karne = karneCikar(s, 30, tahminAyari(kod));
-            const bolumler = ekonomistAnalizi(kod, ozet, tahminler, karne, durum.ayar, { sonrakiPPK: siradakiPPK() });
-            const surucular = surucuAnalizi(kod, ozet, durum.ayar, durum.veri, durum.makro);
-            $("#analizSonuc").innerHTML = analizHtml(bolumler) +
-                `<h4 style="margin-top:16px"> Sürücü göstergeler</h4><div class="surucu-izgara">` +
-                surucular.map(x => `<div class="surucu"> <span class="sad">${x.ad}</span> <span class="sdeger ${x.yon === "yukari" ? "yukari" : x.yon === "asagi" ? "asagi" : ""}">${x.deger}</span> <span class="saciklama">${x.aciklama}</span></div>`).join("") + `</div>`;
-            analizBtn.textContent = "Tek tuşla ekonomist analizi";
-        }, 20);
+    // Faiz: her değişiklikte anında hesapla
+    $$("#sFaiz input, #sFaiz select").forEach(el => { el.oninput = faizHesapla; el.onchange = faizHesapla; });
+    faizAlanlari();
+    const hesapAc = (id) => {
+        $$(".hesap").forEach(h => h.classList.toggle("acik", h.id === id));
+        $$("#faizSec button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === id)));
     };
-    const analizKutu = document.createElement("div");
-    analizKutu.className = "kutu";
-    analizKutu.id = "analizSonuc";
-    const tahminSayfa = $("#sTahmin");
-    tahminSayfa.insertBefore(analizBtn, $("#tahminKartlar"));
-    tahminSayfa.appendChild(analizKutu);
-    analizKutu.innerHTML = `<p class="kucuk">Yukarıdaki düğmeye basınca; trend, oynaklık, faiz farkı,
-        enflasyon ve model karnesi birlikte okunup <b>insan diliyle</b> yorumlanır.</p>`;
+    $$("#faizSec button").forEach(b => b.onclick = () => hesapAc(b.dataset.f));
+    hesapAc("hMevduat");
+}
+function faizAlanlari() {
+    $("#mFaiz").value = $("#bbTlFaiz").value = $("#rNominal").value = oranYaz(durum.ayar.mevduatFaiz);
+    $("#rEnf").value = oranYaz(durum.ayar.enflasyon);
+}
 
-    // Faiz sekmesi: her değişiklikte anında hesapla
-    ["#mAna", "#mFaiz", "#mVade", "#mStopaj", "#mBilesik", "#mDonem",
-        "#bbVarlik", "#bbTlFaiz", "#bbDvFaiz", "#bbGun", "#bbStopaj",
-        "#rNominal", "#rEnf", "#kTutar", "#kFaiz", "#kTaksit", "#kVergi"].forEach(id => {
-            const el = $(id);
-            el.oninput = faizHesapla;
-            el.onchange = faizHesapla;
-        });
-    $("#mFaiz").value = durum.ayar.mevduatFaiz;
-    $("#bbTlFaiz").value = durum.ayar.mevduatFaiz;
-    $("#rEnf").value = durum.ayar.enflasyon;
-    $("#rNominal").value = durum.ayar.mevduatFaiz;
+function baslat() {
+    durum.secili = anaKod();
+    gorunumKur();
+    secimleriDoldur();
+    ceviriciKur();
+    yapraklariKur();
+    formlariKur();
+    aralikKur("#anaAralik", "anaGun", anaCiz);
+    aralikKur("#detayAralik", "detayGun", () => {
+        const s = seriAl(durum.detayKod);
+        if (s) detayGrafik(durum.detayKod, s, vadeTahminleri(durum.detayKod, s));
+    });
+    gorunumUygula();
+    sayfaGoster(cipaSayfasi());
 
-    // Portföy
-    $("#pEkleBtn").onclick = () => {
-        const kod = $("#pVarlik").value;
-        const miktar = sayiOku($("#pMiktar").value);
-        const alisOku = alisFiyatiOku($("#pAlis"));
-        if (!miktar || miktar <= 0) { $("#pMiktar").focus(); return; }
-        if (!alisOku.gecerli) { $("#pAlis").focus(); $("#pAlis").select(); return; }
-        durum.ayar.portfoy = durum.ayar.portfoy || [];
-        durum.ayar.portfoy.push({ kod: kod, miktar: miktar, alis: alisOku.deger });
-        ayarYaz(durum.ayar);
-        $("#pMiktar").value = ""; $("#pAlis").value = "";
-        portfoyCiz();
+    $$(".sekme").forEach(b => b.onclick = () => sekmeAc(b.dataset.hedef));
+    $$("[data-git]").forEach(b => b.onclick = () => sekmeAc(b.dataset.git));
+    $$("[data-geri]").forEach(b => b.onclick = () => sekmeAc("sAraclar"));
+    window.addEventListener("popstate", () => sayfaGoster(cipaSayfasi()));
+
+    $("#yenileBtn").onclick = () => veriYukle();
+    $("#detayBtn").onclick = () => detayAc(anaKod());
+    $("#tumBtn").onclick = () => {
+        listeTuru = turu(anaKod());
+        $("#arama").value = "";
+        $("#kartlar").innerHTML = "";
+        yaprakAc($("#tumPanel"));
+        setTimeout(piyasaCiz, 40);         // önce yaprak görünsün
+        if (listeTuru === "kripto") kalanGecmisleriYukle();
     };
+    $("#arama").oninput = piyasaCiz;
+    $("#siralama").onchange = piyasaCiz;
+    $$("#turSec button").forEach(b => b.onclick = () => {
+        listeTuru = b.dataset.tur;
+        $("#arama").value = "";
+        piyasaCiz();
+        if (listeTuru === "kripto") kalanGecmisleriYukle();
+    });
+    $("#paylasBtn").onclick = () => baglantiyiPaylas($("#paylasBtn"));
 
-    // Ekran döndürülünce / boyut değişince grafikleri yeniden çiz
-    // Bilgisayar <-> telefon sınırı geçilince o cihazın KENDİ ayarına dön.
-    // Neden matchMedia? "resize"olayı her tarayıcıda güvenilir tetiklenmiyor;
-    // eşik değişimini dinlemenin doğru yolu bu (ölçtük, resize ile çalışmıyordu).
-    const genisSorgu = window.matchMedia("(min-width: 900px)");
-    const cihazDegisti = () => { gorunumUygula(); ekraniTazele(); };
-    if (genisSorgu.addEventListener) genisSorgu.addEventListener("change", cihazDegisti);
-    else if (genisSorgu.addListener) genisSorgu.addListener(cihazDegisti);   // eski tarayıcılar
+    // Kapalıyken genişliği 0 olan grafik, kutu açılınca çizilir
+    $$("details[data-cizim]").forEach(d => d.addEventListener("toggle", () => { if (d.open && durum.makro) ekonomiCiz(); }));
 
-    // Boyut değişince grafikler yeniden çizilsin (genişliğe göre çiziliyorlar)
-    /* YALNIZ GENISLIK DEGISINCE. Telefonda kaydirirken adres cubugu gizlenip
-       acilir ve her seferinde `resize` gelir; butun ekrani yeniden cizmek
-       kaydirmayi takiltiyordu. */
+    /* YALNIZ GENİŞLİK DEĞİŞİNCE. Telefonda adres çubuğu gizlenip açılırken de `resize`
+       gelir; bütün ekranı yeniden çizmek kaydırmayı takıltıyordu. */
     let zamanlayici, sonGenislik = window.innerWidth;
     window.addEventListener("resize", () => {
         if (window.innerWidth === sonGenislik) return;
         sonGenislik = window.innerWidth;
         clearTimeout(zamanlayici);
-        zamanlayici = setTimeout(ekraniTazele, 200);
+        zamanlayici = setTimeout(() => { gorunumUygula(); sayfaGoster(document.body.dataset.sayfa); ekraniTazele(); }, 200);
     });
 
-    // "Ana ekrana ekle"daveti
+    /* Uygulama arka plandan dönünce kur 10 dakikadan eskiyse kendisi tazelenir;
+       gün döndüyse "bugünün kuru" yazısı da yeniden hesaplanır. */
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") return;
+        tazelikYaz(); cevirYaz();
+        if (Date.now() - durum.sonDeneme > 600000) veriYukle();
+    });
+    // Bağlantı haberi, internet gerçekten çalışmadan önce gelebilir: kısa bir nefes payı bırak
+    window.addEventListener("online", () => setTimeout(() => { if (durum.asama === "hata") veriYukle(); }, 2000));
+
     window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
-        durum.kurulumOlayi = e;      /* pencere ancak dugmeye dokununca acilir */
+        durum.kurulumOlayi = e;      /* pencere ancak düğmeye dokununca açılır */
     });
-
-    // Kurulum bitince kutuyu kaldır
-    kuruluMuSor();          /* tarayiciya sor: zaten kurulu mu */
-
+    kuruluMuSor();
     window.addEventListener("appinstalled", () => {
         durum.kurulumOlayi = null;
         _tarayiciKuruluDedi = true;
         kurulumKutusuCiz();
     });
 
-    // Paylaş düğmesi (görünüm ayarları panelinde)
-    $("#paylasBtn").onclick = () => baglantiyiPaylas($("#paylasBtn"));
-
-    if ("serviceWorker"in navigator) {
-        navigator.serviceWorker.register("sw.js").catch(() => { });
-    }
-
-    veriYukle(false);
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { });
+    veriYukle();
 }
 
 document.addEventListener("DOMContentLoaded", baslat);
