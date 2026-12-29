@@ -40,11 +40,24 @@
   function metin(p, D) { if (dokMu()) return p.dok; return D.KD && D.KD.kip === "gercek" || (D.KL && D.KL.kum === "imlec") ? p.klasik : D.KL && D.KL.kum === "klavye" && p.klv || p.pc; }
   function dokMu() { try { return !!kok.document && kok.document.body.classList.contains("dokunmatik"); } catch (e) { return false; } }
 
+  /* PARMAK IZI (telefon): donmeyi ogrenmemis oyuncuya, sol yarida hedefe dogru kayan parmak. Yazi okumadan anlasilir; ilk donuste ya da ekrana dokununca kalkar. Yon: burnun hedefe gore farki, parmak hedefe dogru gider */
+  function parmakYonu(s, D) {
+    if (!surer(s) || s.bildi.yon || s.t < 1 || !dokMu() || D.u.kaza || D.mola || D.sv.can.oy <= 0 || D.sv.gelen || !gerek(s, D, "yon")) return null;
+    var u = D.u, h = D.sv.hd, d = [h.poz[0] - u.poz[0], h.poz[1] - u.poz[1], h.poz[2] - u.poz[2]], y = Math.atan2(d[0], -d[2]) - Math.atan2(u.v[0], -u.v[2]), g = Math.asin(d[1] / (boy(d) || 1)) - Math.asin(u.v[1] / (boy(u.v) || 1)), m;
+    y = Math.atan2(Math.sin(y), Math.cos(y)); m = Math.hypot(y, g); return m < 0.05 ? null : [y / m, -g / m];
+  }
+  var pE = null, pA = "";
+  function parmak(y) {
+    try { var kol = kok.document && kok.document.getElementById("kol"); if (y && kol && kol.style.display === "block") y = null; if (!y && !pE) return;
+      if (!pE) { pE = kok.document.createElement("div"); pE.id = "parmakIz"; pE.setAttribute("aria-hidden", "true"); pE.innerHTML = "<i></i>"; kok.document.body.appendChild(pE); }
+      var a = y ? Math.round(y[0] * 12) * 4 + "px," + Math.round(y[1] * 12) * 4 + "px" : ""; if (a === pA) return; pA = a; pE.style.display = y ? "block" : "none"; if (y) { a = a.split(","); pE.style.setProperty("--dx", a[0]); pE.style.setProperty("--dy", a[1]); } } catch (x) { /* olsun */ }
+  }
+
   /* oyundaki ornek: SEFER.kare cagirir. Ders bir kez, ilk savunmada; gorulunce hemen yazilir */
   var S = null, U0 = null;
   function kare(D, dt) {
     if (D.u !== U0) { U0 = D.u; S = null; if (D.AKN && kok.SEFER && !kok.SEFER.dersGoruldu()) S = yeni(); }
-    if (!S) return; adim(S, D, dt); if (S.cikan.length === 1 && !S.yazildi) { S.yazildi = true; kok.SEFER.dersGoruldu(true); }
+    if (!S) { parmak(null); return; } adim(S, D, dt); parmak(parmakYonu(S, D)); if (S.cikan.length === 1 && !S.yazildi) { S.yazildi = true; kok.SEFER.dersGoruldu(true); }
   }
   /* atlama tek tustur: Enter. Ucarken baska isi yoktur; ipucu yokken dokunulmaz */
   try { if (kok.addEventListener) kok.addEventListener("keydown", function (e) { if ((e.code === "Enter" || e.code === "NumpadEnter") && !e.repeat && kok.DUNYA && kok.DUNYA.u === U0 && !kok.DUNYA.mola && atla(S)) { e.preventDefault(); e.stopPropagation(); } }, true); } catch (e) { /* olsun */ }
@@ -57,5 +70,5 @@
     s.bildi.hiz = 1; return true;
   }
   try { if (kok.addEventListener) ["keydown", "wheel", "pointerdown", "pointermove"].forEach(function (t) { kok.addEventListener(t, function (e) { var D = kok.DUNYA; if (S && D && D.u === U0) gazEli(S, D, e); }, { capture: true, passive: true }); }); } catch (e) { /* olsun */ }
-  kok.ILKDERS = { A: A, IP: IP, yeni: yeni, adim: adim, atla: atla, kare: kare, surer: function () { return surer(S); }, ipucu: function () { return S ? S.yazi : ""; }, atlaYazi: function () { return surer(S) && S.cikan.length ? (dokMu() ? "İpuçlarını kapat" : "Enter: ipuçlarını kapat") : ""; } };
+  kok.ILKDERS = { parmakYonu: parmakYonu, A: A, IP: IP, yeni: yeni, adim: adim, atla: atla, kare: kare, surer: function () { return surer(S); }, ipucu: function () { return S ? S.yazi : ""; }, atlaYazi: function () { return surer(S) && S.cikan.length ? (dokMu() ? "İpuçlarını kapat" : "Enter: ipuçlarını kapat") : ""; } };
 })(typeof window !== "undefined" ? window : this);

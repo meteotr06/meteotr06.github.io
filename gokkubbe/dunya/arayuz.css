@@ -186,3 +186,18 @@ button.ana:focus-visible{outline-color:#fff}.pano:not(.genis){background:#07101a
 @media(max-height:480px){#ucakD dt small{display:none}}
 body.dokunmatik :is(#hiz,#yon,#irt){bottom:max(2px,env(safe-area-inset-bottom));padding:3px 4px 2px}body.dokunmatik :is(#hiz,#yon,#irt) b{line-height:1.05}body.dokunmatik #canY{bottom:max(2px,env(safe-area-inset-bottom))}body.dokunmatik #parca{bottom:calc(max(2px,env(safe-area-inset-bottom)) + 5px)}
 /* yatay telefonda hiz ve yukseklik ust seritte: yesil kopyasi (knot, feet) kalkar, yalniz g kalir */@media(min-width:561px){body.dokunmatik #kask b:nth-child(-n+2){display:none}body.dokunmatik #kask b:nth-child(3){top:0}}
+/* 83 dik telefon: dugmeler ucagin ustunden kalkar, sag kenarda basparmagin altinda tek sira; gaz kolu onlara yer acar */
+@media(max-width:560px) and (orientation:portrait){
+body.dokunmatik{--sg2:env(safe-area-inset-right)}
+body.dokunmatik #atesTus{width:80px;height:80px;right:calc(10px + var(--sg2));bottom:66px}
+body.dokunmatik #fuzeTus{width:70px;height:70px;right:calc(10px + var(--sg2));bottom:154px}
+body.dokunmatik #bakTus{width:62px;height:62px;right:calc(10px + var(--sg2));bottom:232px}
+body.dokunmatik #tuzakTus{width:76px;height:76px;right:calc(100px + var(--sg2));bottom:68px}
+#gazTut{height:auto;bottom:310px}
+}
+/* 83 ilk ucus: hedefe dogru kayan parmak izi */
+#parmakIz{position:fixed;left:26%;top:62%;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff9;background:#07101a55;pointer-events:none;display:none;z-index:2}
+#parmakIz i{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px #ffffff40;transform:translate(var(--dx),var(--dy));animation:parmak 1.6s ease-in-out infinite}
+@keyframes parmak{0%{transform:translate(0,0) scale(1.35);opacity:0}18%{transform:translate(0,0) scale(1);opacity:1}70%,82%{transform:translate(var(--dx),var(--dy)) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.2);opacity:0}}
+body:not(.ucus) #parmakIz,body:is(.mola,.bitti,.atladi,.egitim) #parmakIz{display:none!important}
+body.dokunmatik #atesTus.hazir{background:#07101aeb;border:3px solid var(--k);color:var(--k)}body.dokunmatik #atesTus.hazir::before{background:var(--k)}
