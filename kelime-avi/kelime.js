@@ -24,7 +24,7 @@ const yakin=(a,b)=>a.bugun===b.bugun||CIFT.has(a.k+" "+b.k)||CIFT.has(b.k+" "+a.
 const fiil=k=>/M[AE]K$/.test(k)&&k.length>4;
 
 // ---------- mektuplar
-const MEKTUP1=[["Sana ","serencamımı","başımdan geçenleri"],[" yazıyorum. Büyük dedem ","istibdat","baskı yönetimi"],[" yıllarında kitaplarını saklarmış, kelimeleri bana kaldı. ","Hodbin","Bencil"],[" insanlar da gördüm. Ama ","payidar","kalıcı"],[" dostluklar kurdum. Bu mektubu sakla: yazılan söz ","bengüdür","sonsuzdur"],[".","",""]];
+const MEKTUP1=[["Büyük dedem ","istibdat","baskı yönetimi"],[" yıllarında kitaplarını saklamış. Ben ","hodbin","bencil"],[" insanlar da gördüm, ","payidar","kalıcı"],[" dostluklar da. ","Serencamım","Başımdan geçenler"],[" uzun, kâğıt kısa. Ama yazılan söz ","bengüdür","sonsuzdur"],[".","",""]];
 const havuzNo=n=>(n-1)%TURSAY+1, mektupu=n=>havuzNo(n)===1?MEKTUP1:HAVUZ[havuzNo(n)-2].mektup;
 
 // mektupta k kelimesinin gectigi cumle
