@@ -16,3 +16,5 @@ veri/ucaklar/f16_u.bin(.gz)
 veri/f16/boya_g.jpg · boya_g_k.jpg
   Bizim gösteri boyamız; zemini aynı FlightGear F-16'nın panel çizgileri (GPL-2.0 veya sonrası). Hiçbir gösteri ekibinin düzeni, adı ya da amblemi değildir. Dikey kuyruktaki Türk bayrağı asıl dokudan kalmıştır.
 f4.js: NASA TM-2003-212145 ve NASA CR-2144 (kamuya açık raporlar).
+veri/gripen_dis.bin(.gz) · veri/ucaklar/gripen_* · gripen.js
+  Asıl model: JAS 39 Gripen, Lionel Adam (2009), Emmanuel Baranger (2010-2024); FlightGear FGAddon, GPL v2. Değişen: biçim, lüle, pilot, füzeler, kanat ucu rayı. Boya bizim.

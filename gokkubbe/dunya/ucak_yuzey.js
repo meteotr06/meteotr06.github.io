@@ -54,6 +54,10 @@ const BOYA = (tam, n) => `
   float kz = smoothstep(.15, .33, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)) * step(diffuseColor.g, diffuseColor.r * .62);
   /* gri boya: gercek F-16 grileri (FS 36118 / 36270) gun isiginda %10-25 yansitir; doku bundan acikti, gunes altinda kum rengine doyuyordu (kisma orani gozle) */
   diffuseColor.rgb = mix(diffuseColor.rgb * vec3(.70, .735, .77), vec3(.36, .002, .008), kz * .86); yKiz = kz;
+  /* SECILEN BOYA (Ayarlar > F-16 boyasi): yalniz gri sac boyanir. Beyaz yazi, bayrak, kokart, tekerlek ve motor parcalari dokudaki yeri ve rengiyle ayrilir; iki ton gri farki ve sac cizgileri kalir. Kanat ucu ve dumenin tepesi ikinci renk */
+  if (yBoy.w > .5) { vec2 bu = vec2(fract(vMapUv.x), 1. - fract(vMapUv.y));   /* doku ters cevrilerek yuklenir (flipY): resmin ustu v = 1 */ float bl = dot(sampledDiffuseColor.rgb, vec3(.3333)), bk = sampledDiffuseColor.r - max(sampledDiffuseColor.g, sampledDiffuseColor.b);
+    float bm = (1. - smoothstep(.36, .55, bl)) * (1. - smoothstep(.02, .08, bk)) * (1. - step(.79, bu.y)) * (1. - step(bu.x, .14) * step(.59, bu.y)) * (1. - step(bu.x, .29) * step(.72, bu.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(yBoy.rgb, yBoy2, max(smoothstep(4.12, 4.14, abs(vYp.x)), smoothstep(2.58, 2.60, vYp.y))) * clamp(bl / .15, .6, 1.4), bm); }
   diffuseColor.rgb *= (1. - clamp(yc * 2.1 * yAy.x, 0., .68)) * (1. + yama * .10 * yAy.x) * (1. + (k1.r - .5) * .12 * yAy.y);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.034, .029, .023), clamp(kir * .55, 0., .55));
   diffuseColor.rgb *= mix(vec3(1.), vec3(1.05, .93, .80), is * .55 * yAy.y);
@@ -82,10 +86,11 @@ const KOR = (ic) => `
 const ISIK = `
 #if NUM_DIR_LIGHTS > 0
 {
+  float yDb = max(material.diffuseColor.r, max(material.diffuseColor.g, material.diffuseColor.b)), yDs = min(material.diffuseColor.r, min(material.diffuseColor.g, material.diffuseColor.b)), yDoy = smoothstep(.32, .44, (yDb - yDs) / max(yDb, .004)) * (1. - yKiz);   /* renkli boya mi: 0 gri sac, 1 kamuflaj */
   /* goz (ve kamera) isigin rengine uyar: gunesin sarisi ve gogun mavisi gri sacta yarisi kadar kalir */
-  vec3 yG = pow(max(yGun, vec3(.02)) / max(dot(yGun, vec3(.3, .59, .11)), .02), vec3(-.76)), yH = pow(max(yGok, vec3(.02)) / max(dot(yGok, vec3(.3, .59, .11)), .02), vec3(-.60)); reflectedLight.directDiffuse *= yG * mix(.60, .82, yKiz); { float gr = (1. - yKiz) * .55; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * vec3(.97, 1., 1.04), gr); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.04), gr); } reflectedLight.directSpecular *= mix(vec3(1.), yG, .7) * (1. - .85 * yKiz); reflectedLight.indirectSpecular *= 1. - .6 * yKiz; reflectedLight.indirectDiffuse *= yH; reflectedLight.indirectSpecular *= mix(vec3(1.), yH, .5);
+  vec3 yG = pow(max(yGun, vec3(.02)) / max(dot(yGun, vec3(.3, .59, .11)), .02), vec3(-.76)), yH = pow(max(yGok, vec3(.02)) / max(dot(yGok, vec3(.3, .59, .11)), .02), vec3(-.60)); reflectedLight.directDiffuse *= yG * mix(.60, .82, yKiz); { float gr = (1. - yKiz) * .55; vec3 yB = max(material.diffuseColor, vec3(.002)), yE = reflectedLight.indirectDiffuse / yB; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, vec3(dot(reflectedLight.indirectDiffuse, vec3(.3, .59, .11))) * vec3(.97, 1., 1.04), gr); yE = mix(yE, vec3(dot(yE, vec3(.3, .59, .11))) * vec3(.97, 1., 1.03), gr) * yB; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, yE, yDoy); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, vec3(dot(reflectedLight.indirectSpecular, vec3(.3, .59, .11))) * vec3(.97, 1., 1.04), gr); } reflectedLight.directSpecular *= mix(vec3(1.), yG, .7) * (1. - .85 * yKiz); reflectedLight.indirectSpecular *= 1. - .6 * yKiz; reflectedLight.indirectDiffuse *= yH; reflectedLight.indirectSpecular *= mix(vec3(1.), yH, .5);
   float yc = dot(normal, directLight.direction), yf = pow(1. - saturate(dot(normal, geometryViewDir)), 5.); vec3 yg = directLight.color * mix(vec3(1.), yG, .7) * RECIPROCAL_PI * yAy.z * (1. - .95 * yKiz);
-  reflectedLight.directSpecular += yg * (yf * .75 * smoothstep(0., .45, yc) + (.035 * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 9.) + .16 * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 60.)) * saturate(yc));
+  reflectedLight.directSpecular += yg * (yf * mix(.75, .25, yDoy) /* mat kamuflaj siyirmada az parlar: TASARIM SECIMI */ * smoothstep(0., .45, yc) + (.035 * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 9.) + .16 * pow(saturate(dot(normal, normalize(directLight.direction + geometryViewDir))), 60.)) * saturate(yc));
   reflectedLight.indirectDiffuse *= mix(vec3(1.), mix(vec3(.90, .92, .97), vec3(1.05, 1., .95), smoothstep(-.35, .55, yc)), min(yAy.z, 1.));
 }
 #endif`;
@@ -124,19 +129,19 @@ const kis = (x, a, b) => Math.max(a, Math.min(b, x));
 
 /* F: f16Kur ciktisi · UN: dunya.js'in ortak degerleri · az: telefon · kademe: 0 kapali, 1 telefon, 2 tam (verilmezse adres, o da yoksa cihaz) · iz: nem izi kurulsun mu (rakipte hayir) */
 export function yuzeyKur(F, { UN, az = false, kademe, iz = true } = {}) {
-  const adres = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("ucakyuz"), K = kademe !== undefined ? kademe : adres !== null && /^[012]$/.test(adres) ? +adres : az ? 1 : 2, bos = { kademe: 0, guncelle() {}, ayar() {} };
+  const adres = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("ucakyuz"), K = kademe !== undefined ? kademe : adres !== null && /^[012]$/.test(adres) ? +adres : az ? 1 : 2, bos = { kademe: 0, guncelle() {}, ayar() {}, boya() {} };
   if (!K || !F || !F.grup) return bos;
   const tam = K > 1, N = tam ? 512 : 256, leke = yuzeyKur["l" + N] || (yuzeyKur["l" + N] = lekeDokusu(N)), v3 = (a) => ({ value: new THREE.Vector3(...a) });
   const gunR = UN.gunR || v3([1.01, .89, .70]), gokR = UN.gokR || v3([.30, .34, .42]), kor = F.kor || { value: 0 };
-  /* yAy: x cizgi ve panel tonu, y kir ve isi rengi, z isik, w kenar */ const yAy = { value: new THREE.Vector4(1, 1, 1, 1) }, yLu = { value: new THREE.Vector4(4.6, 5.9, .5, 0) }, B = new THREE.Box3(), B1 = new THREE.Box3();
+  /* yAy: x cizgi ve panel tonu, y kir ve isi rengi, z isik, w kenar */ const yBoy = { value: new THREE.Vector4(0, 0, 0, 0) }, yBoy2 = { value: new THREE.Vector3() }, yAy = { value: new THREE.Vector4(1, 1, 1, 1) }, yLu = { value: new THREE.Vector4(4.6, 5.9, .5, 0) }, B = new THREE.Box3(), B1 = new THREE.Box3();
   /* lulenin yeri modelden okunur: iki govdede baska */
   F.grup.updateMatrixWorld(true); B.makeEmpty(); for (const n of F.grup.children) if (n.isMesh && n.name === "lule") { n.geometry.computeBoundingBox(); B.union(B1.copy(n.geometry.boundingBox).applyMatrix4(n.matrix)); } if (!B.isEmpty()) yLu.value.set(B.min.z, B.max.z, (B.max.x - B.min.x) / 2, 0);
 
   const tur = (n, m) => /nozzle|^motor$/.test(n.name) || n.name === "lule" ? 2 : m.map && m.roughnessMap ? 1 : 0;
   const ekKur = (t, m) => { const kizgin = /kor/.test(String(m.ilk || "")), T = "|yuz" + K + t + (kizgin ? "k" : ""); const f = (s) => {
-    s.uniforms.yAy = yAy; s.uniforms.yLu = yLu; s.uniforms.yLeke = { value: leke }; s.uniforms.yKor = kor; s.uniforms.yGun = gunR; s.uniforms.yGok = gokR;
+    s.uniforms.yAy = yAy; s.uniforms.yLu = yLu; s.uniforms.yLeke = { value: leke }; s.uniforms.yKor = kor; s.uniforms.yGun = gunR; s.uniforms.yGok = gokR; s.uniforms.yBoy = yBoy; s.uniforms.yBoy2 = yBoy2;
     s.vertexShader = tak(tak(s.vertexShader, "#include <common>", KOSE_BAS), "#include <begin_vertex>", "vYp = position; vYn = normal;");
-    let p = tak(s.fragmentShader, "#include <common>", "varying vec3 vYp; varying vec3 vYn; uniform vec4 yAy; uniform vec4 yLu; uniform float yKor; uniform sampler2D yLeke; uniform vec3 yGun; uniform vec3 yGok; float yKiz = 0.;");
+    let p = tak(s.fragmentShader, "#include <common>", "varying vec3 vYp; varying vec3 vYn; uniform vec4 yAy; uniform vec4 yLu; uniform float yKor; uniform sampler2D yLeke; uniform vec3 yGun; uniform vec3 yGok; uniform vec4 yBoy; uniform vec3 yBoy2; float yKiz = 0.;");
     if (t === 1) p = tak(p, "#include <metalnessmap_fragment>", BOYA(tam, N)); if (t === 2) p = tak(tak(p, "#include <metalnessmap_fragment>", LULE), "#include <emissivemap_fragment>", KOR(!kizgin));
     s.fragmentShader = tak(p, "#include <aomap_fragment>", ISIK); }; f.T = T; return f; };
   /* asil islevin metni anahtardir (ucak.js: "kes" + o.toString()): sarilan islev ayni metni ve kendi adini verir ki baska malzemenin programi kullanilmasin */
@@ -168,6 +173,7 @@ export function yuzeyKur(F, { UN, az = false, kademe, iz = true } = {}) {
   return {
     kademe: K, yAy, yLu, cam, nem, par,
     /* canli ayar: { cizgi, kir, isik, kenar, cam, parlama, iz } 0 = kapali, 1 = tasarim */
+    boya(a, b) { a ? yBoy.value.set(...a, 1) : yBoy.value.set(0, 0, 0, 0); if (b) yBoy2.value.fromArray(b); },
     ayar(o) { const Y = yAy.value; if (o.cizgi !== undefined) Y.x = o.cizgi; if (o.kir !== undefined) Y.y = o.kir; if (o.isik !== undefined) Y.z = o.isik; if (o.kenar !== undefined) Y.w = o.kenar; if (o.parlama !== undefined) A.parlama = cam.uniforms.ay.value.y = o.parlama; if (o.iz !== undefined) A.iz = o.iz; if (o.cam !== undefined) { cam.uniforms.ay.value.z = o.cam || 1; F.cam.forEach((n, i) => { n.material = o.cam ? cam : eskiCam[i]; }); } },
     /* her kare, kamera yerlestikten sonra. kam: kamera · ic: kokpitte mi · nz: yuk (g) · alfa: hucum acisi (rad) · h: yukseklik (m) · V: hiz (m/sn) · t: saat · dt · yerde · sus: acilis ekrani icin en az iz (0..1) */
     guncelle({ kam, ic = false, nz = 1, alfa = 0, h: yuk = 0, V = 200, t = 0, dt = 1 / 60, yerde = false, sus = 0 }) {

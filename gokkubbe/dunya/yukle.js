@@ -19,7 +19,7 @@ const sakla = (L) => { try { for (const a of L) if (OZET[a]) ISTENEN.add(a); } c
 /* ---- sirali isler: uretec her yield'de durur ---- */
 const isler = []; let suan = null;
 /* once: buyuk olan one gecer. kart: isi karttaki yarim resme yazar; goruntu kesilirse o resim yok olur, is de iptal edilir (obur isler kaldigi yerden surer) */
-export function sirala(ad, uretec, once = 0, kart = false) { return new Promise((tamam, hata) => { isler.push({ ad, it: uretec, once, tamam, hata, kart }); isler.sort((a, b) => b.once - a.once); }); }
+export function sirala(ad, uretec, once = 0, kart = false) { if (D && D.hazir && window.ASAMA) ASAMA("arka plan: " + ad); return new Promise((tamam, hata) => { isler.push({ ad, it: uretec, once, tamam, hata, kart }); isler.sort((a, b) => b.once - a.once); }); }
 /* uzun bir async kurulum kendini boldurmek icin: await YUKLE.nefes(). Son nefesten beri ADIM_MS gecmediyse beklemez */
 let nefT = 0; const nefB = [];
 export function nefes() { if (!D || !D.hazir || an() - nefT < ADIM_MS) return undefined; return new Promise((r) => nefB.push(r)); }
@@ -143,8 +143,8 @@ export const EKSIK = "İnternet gelince iner";
 export async function eksikYazi(adlar) { if (navigator.onLine !== false) return ""; for (const a of [].concat(adlar)) try { if (!(await caches.match(damga(a)))) return EKSIK; } catch (e) { return EKSIK; } return ""; }
 
 /* ---- acilis bitince sira: kokpit, dusman govdeleri (yalniz indirilir), buyuk dokular ---- */
-let basladi = false, bak = 0;
-function sira() { kesBagla(); if (!D.hazir || document.hidden) return; if (!basladi) { basladi = true; paySar(); D.zeminHazir = zeminHazir; sakla(["veri/f16_ic.bin.gz", "veri/typhoon_dis.bin.gz", "veri/f4_dis.bin.gz", ...(DOK ? ["veri/f16/ic_k.webp"] : [...PC])]); kokpitGetir(); } if (kpTamam() && !bak) { bak = 1; if (navigator.onLine !== false) for (const a of ["veri/typhoon_dis.bin.gz", "veri/f4_dis.bin.gz"]) fetch(a).then((r) => r.arrayBuffer()).catch(() => {}); } if (kokpitHata && navigator.onLine !== false) kokpitGetir(); buyut(); }
+let basladi = false;
+function sira() { kesBagla(); if (!D.hazir || document.hidden) return; if (!basladi) { basladi = true; paySar(); D.zeminHazir = zeminHazir; sakla(["veri/f16_ic.bin.gz", ...(DOK ? ["veri/f16/ic_k.webp"] : [...PC])]); kokpitGetir(); } /* obur ucaklarin govdesi acilista inmez: secilince ya da rakip olunca iner; internetsiz surumde servis iscisi saklar */ if (kokpitHata && navigator.onLine !== false) kokpitGetir(); buyut(); }
 /* GORUNTU KESILIP GELINCE: serit serit tasinan resimlerin karttaki yeri bosalir. Asil resimler yerine konur (three.js onlari ilk cizimde kendisi yukler), yarim kalan resim isleri iptal olur, buyukler bastan tasinir.
    D.R, bagla() cagrildiginda daha YOK (dunya.js onu sonra kurar): bu yuzden cizici hazir olunca baglanir */
 let kesB = false; function kesGeldi() { buyukK++; buyukS = 0; const L = isler.filter((x) => x.kart); if (suan && suan.kart) { L.push(suan); suan = null; } for (let i = isler.length - 1; i >= 0; i--) if (isler[i].kart) isler.splice(i, 1); for (const x of L) x.hata(new Error("görüntü kesildi")); D0.biten.length = 0; for (const [m, k, t] of degisen.splice(0)) m[k] = t; }

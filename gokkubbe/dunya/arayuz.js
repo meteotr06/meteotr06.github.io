@@ -55,7 +55,7 @@
   function resim(ad) { var i = el("img", null, "rsm"); i.alt = ""; i.decoding = "async"; i.width = 640; i.height = 360; i.onerror = function () { this.remove(); }; i.src = (window.DAMGA || String)("veri/kart/" + ad + ".jpg"); return i; }
   function yildizlar(n) { var y = el("i", null, "yl"); y.setAttribute("role", "img"); y.setAttribute("aria-label", n + " yıldız"); for (var i = 1; i <= 3; i++) y.append(el("i", null, i <= n ? "dolu" : "")); return y; }
   /* gorev kartlari: resim, yildiz, en iyi sonuc. Siradaki gorev en ustte ve buyuk */
-  var KART = { akinAc: ["savunma", "alarm"], havada: ["hava"], yarisAc: ["yaris"], donusAc: ["donus"], bogazAc: ["bogaz"], acikAc: [], gosteriAc: ["gosteri"], atisAc: ["atis"], basla: [] };
+  var KART = { akinAc: ["savunma", "alarm"], takimAc: [], havada: ["hava"], yarisAc: ["yaris"], donusAc: ["donus"], bogazAc: ["bogaz"], acikAc: [], gosteriAc: ["gosteri"], atisAc: ["atis"], basla: [] };
   function enIyi(v, L) { var o = { y: 0, yazi: "" }; L.forEach(function (a) { var x = v && v.enIyi && v.enIyi[a]; if (!x) return; o.y = Math.max(o.y, x.yildiz || 0); if (!o.yazi && x.yazi) o.yazi = [["kolay", "kolay"], ["gercek", "gerçek"]].filter(function (k) { return x.yazi[k[0]]; }).map(function (k) { return x.yazi[k[0]] + " (" + k[1] + ")"; }).join(" · "); }); return o; }
   function kartYaz() {
     var v = window.SEFER && dene(function () { return SEFER.defter(); }, null), s = siradaki(), on = s.gorev && Object.keys(KART).filter(function (a) { var b = $("#" + a); return KART[a].indexOf(s.gorev) >= 0 && b && !b.hidden && b.style.display !== "none"; })[0] || "akinAc";
@@ -69,7 +69,7 @@
   var UCAD = { boy: "Boy", aciklik: "Kanat açıklığı", art: "En büyük itki", g: "En sert dönüş", don: "Tam dönüş, 720 km/sa", yuv: "Tam yuvarlanma" };
   /* secilen ucagin sayilari kartlarin altinda, tek yerde */
   function ucakSayi(u) {
-    var k = $("#ucakD"), sy = u.sayilar, dl = el("dl"); k.textContent = ""; if (!sy) return; k.append(el("h3", u.baslik || u.ad)); Object.keys(sy).filter(function (a) { return !Array.isArray(sy[a]) || UCAD[a]; }).map(function (a) { var v = sy[a]; return Array.isArray(v) ? [UCAD[a], S.say(v[0]) + " " + v[1]] : [a, v]; }).slice(0, 6).forEach(function (x) { var s = el("div"); s.append(el("dt", x[0]), el("dd", S.say(x[1]))); dl.append(s); }); k.append(dl);
+    var k = $("#ucakD"), sy = u.sayilar, dl = el("dl"); $("#f16Sec").hidden = u.ad !== "f16"; k.textContent = ""; if (!sy) return; k.append(el("h3", u.baslik || u.ad)); Object.keys(sy).filter(function (a) { return !Array.isArray(sy[a]) || UCAD[a]; }).map(function (a) { var v = sy[a]; return Array.isArray(v) ? [UCAD[a], S.say(v[0]) + " " + v[1]] : [a, v]; }).slice(0, 6).forEach(function (x) { var s = el("div"); s.append(el("dt", x[0]), el("dd", S.say(x[1]))); dl.append(s); }); k.append(dl);
     if (u.veri) k.append(el("p", u.veri === "yaklaşık" ? "Uçuş verisi yaklaşık" : u.veri === "ölçülü" ? "Uçuş verisi ölçülü" : u.veri));
   }
   function ucaklar() {

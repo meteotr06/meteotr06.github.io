@@ -21,7 +21,7 @@ const kizgin = (m, kor) => { const o = m.onBeforeCompile; m.onBeforeCompile = (s
   s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vLu; varying vec3 vLn; uniform float kor;").replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n{ float yl = dot(vLn.xy, vLu.xy) * (gl_FrontFacing ? 1. : -1.), ab = max(0., kor - 1.), dl = .5 + .5 * cos(atan(vLu.y, vLu.x) * 24.), uz = 1. - .62 * smoothstep(4.5, 5.6, vLu.z); totalEmissiveRadiance += step(yl, 0.) * uz * (.18 + .82 * dl * dl) * (min(kor, 1.) * vec3(.10, .018, .003) + ab * vec3(2.3, .62, .07)); }"); }; m.customProgramCacheKey = () => "kizgin"; return m; };
 /* F-4 VE TYPHOON'UN KOPAN KUYRUGU: F-16'daki gibi tek parca, tek cizim. vurushis.js ucagi ilk gordugunde bir kez kurar; F'ye kuyruk ve kirKuyruk ekler.
    kes: kopma yuksekligi ve egimi (m; govde sirtinin hemen ustu, modelden olculdu), mer: parcanin ortasi */
-const KUY = { f4: { kes: [1.66, 0], mer: [0, 2.25, 6.9] }, typhoon: { kes: [1.44, .04], mer: [0, 2.35, 5.2] } };
+const KUY = { f4: { kes: [1.66, 0], mer: [0, 2.25, 6.9] }, typhoon: { kes: [1.44, .04], mer: [0, 2.35, 5.2] }, gripen: { kes: [.86, .04], mer: [0, 1.7, 3.5] } };
 function kuyrukYap(F) {
   const K = KUY[F.ad], g0 = F.govde, U0 = g0.kesU; if (!K || !U0) return; const M = K.mer, P = [], N = [], T = [], C = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
   for (const n of F.isik.b) if (!n.material.kesU) { kesli(n.material, U0); n.material.needsUpdate = true; }   /* kuyruktaki lamba da kuyrukla gider: havada asili kalmaz */

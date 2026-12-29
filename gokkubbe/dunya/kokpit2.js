@@ -23,7 +23,7 @@ function yapi() {
   const bitir = () => { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(C, 4)); g.computeBoundingSphere(); return g; };
   return { ek, yer, kutu, boru, mil, yuzey, bitir };
 }
-const RENK = { f4: { panel: [.045, .050, .054], siyah: [.006, .0065, .007], metal: [.05, .052, .055] }, typhoon: { panel: [.022, .025, .028], siyah: [.006, .0065, .007], metal: [.045, .048, .05] } };
+const RENK = { f4: { duvar: [.006, .0065, .007], panel: [.045, .050, .054], siyah: [.006, .0065, .007], metal: [.05, .052, .055] }, typhoon: { panel: [.022, .025, .028], siyah: [.006, .0065, .007], metal: [.045, .048, .05] }, gripen: { panel: [.030, .034, .036], siyah: [.006, .0065, .007], metal: [.05, .053, .055] } };   /* Gripen C'de de uc renkli ekran ve genis HUD var; yerlesim Typhoon ciziminden, olculmedi */
 
 /* ortak govde: yan duvar, konsol, siperlik, cerceve, koltuk. t: "f4" | "typhoon" */
 function govdeKur(t) {
@@ -31,7 +31,7 @@ function govdeKur(t) {
   for (const s of [1, -1]) {
     /* yan duvar ve kanopi esigi: goz hizasinin altinda, one dogru daralir */
     const Z = [-5.0, -4.7, -4.4, -4.0, -3.5, -3.0], G = Z.map((z) => kis(ES + (z + 4.4) * .10, ES - .07, ES + .03));
-    Y.yuzey(Z.map((z, i) => [[s * (G[i] - .10), -.25, z], [s * (G[i] - .01), .10, z], [s * G[i], .42, z], [s * (G[i] - .01), EY - .03, z], [s * (G[i] + .015), EY, z], [s * (G[i] + .09), EY - .01, z]]), K.panel);
+    Y.yuzey(Z.map((z, i) => [[s * (G[i] - .10), -.25, z], [s * (G[i] - .01), .10, z], [s * G[i], .42, z], [s * (G[i] - .01), EY - .03, z], [s * (G[i] + .015), EY, z], [s * (G[i] + .09), EY - .01, z]]), K.duvar || K.panel);   /* F-4: yan duvar goge yakin parlakti (136/255), koyultuldu: TASARIM SECIMI */
     Y.boru(Z.map((z, i) => [s * (G[i] + .02), EY + .004, z]), .007, K.siyah);
     /* yan konsol ve ustundeki paneller */
     Y.kutu(s * (ES - .10), .20, -4.02, .17, .34, .92, K.panel, 0, 0, 0, .008);
@@ -41,14 +41,14 @@ function govdeKur(t) {
   /* panelin alti: orta kaide, iki ayak boslugu, pedallar */ Y.kutu(0, .06, -4.80, .92, .50, .04, K.siyah); Y.kutu(0, .10, -4.70, .17, .36, .14, K.panel, 0, 0, 0, .01); for (const s of [1, -1]) Y.kutu(s * .19, .02, -4.66, .11, .09, .02, K.metal, -.5);
   /* koltuk ve basin arkasi: F-4'te arka govde kapali, geri gorus kotu (Pearl Harbor muzesi) */
   Y.kutu(0, .12, -3.66, .40, .62, .10, [.020, .022, .018], -.24); Y.kutu(0, .80, -3.62, .30, .28, .10, K.siyah, -.18, 0, 0, .02); Y.kutu(0, .0, -3.95, .40, .10, .46, [.020, .022, .018], .06, 0, 0, .02);
-  if (F4) { Y.kutu(0, .52, -3.36, .84, 1.02, .05, K.panel, 0, 0, 0, .01); Y.kutu(0, 1.02, -3.34, .52, .20, .06, K.panel, 0, 0, 0, .02); }
+  if (F4) { Y.kutu(0, .52, -3.36, .84, 1.02, .05, K.duvar, 0, 0, 0, .01); Y.kutu(0, 1.02, -3.34, .52, .20, .06, K.panel, 0, 0, 0, .02); }
   /* siperlik: ustu mat siyah, ortada HUD kutusu */
   const SY = F4 ? .728 : .698, SG = F4 ? .37 : .41, egri = (x) => SY - .055 * Math.pow(Math.abs(x) / SG, 2.6), X = Array.from({ length: 17 }, (_, i) => (i / 8 - 1) * SG);
   Y.yuzey([-4.595, -4.60, -4.72, -4.95, -5.25].map((z, i) => X.map((x) => [x, egri(x) - (i === 0 ? .014 : 0) - (i > 2 ? (i - 2) * .02 : 0), z])), K.siyah); Y.boru(X.map((x) => [x, egri(x) - .006, -4.597]), .0065, K.siyah, 40);
   Y.kutu(0, SY - .012, -4.63, F4 ? .15 : .26, .035, .12, K.siyah, 0, 0, 0, .006);
   /* cam cercevesi: F-4 uc parca on cam (iki egik direk) + kemer; Typhoon tek kemer */
   const kemer = (z, g, y0, yT, k) => { const L = []; for (let i = 0; i <= 14; i++) { const a = PI * i / 14; L.push([Math.cos(a) * g, y0 + Math.pow(Math.sin(a), .8) * (yT - y0), z + .05 * (1 - Math.sin(a))]); } Y.boru(L, k, K.siyah, 48); };
-  if (F4) { kemer(-4.42, .44, EY, 1.13, .017); for (const s of [1, -1]) { Y.boru([[s * .20, .70, -5.12], [s * .225, .88, -4.80], [s * .24, 1.085, -4.44]], .012, K.siyah); /* aynalar */ Y.kutu(s * .235, 1.045, -4.40, .11, .045, .015, K.siyah, -.25, s * -.25); Y.kutu(s * .235, 1.045, -4.391, .098, .034, .003, [.30, .34, .38], -.25, s * -.25, 0, .001); } }
+  if (F4) { kemer(-4.42, .44, EY, 1.13, .017); for (const s of [1, -1]) { Y.boru([[s * .20, .70, -5.12], [s * .225, .88, -4.80], [s * .24, 1.085, -4.44]], .012, K.siyah); /* aynalar */ Y.kutu(s * .235, 1.045, -4.40, .11, .045, .015, K.siyah, -.25, s * -.25); for (const [dx, dy, w, h, r, k] of [[0, .006, .098, .022, [.050, .066, .085], 0], [0, -.0095, .098, .015, [.014, .016, .015], 0], [s * -.012, -.004, .026, .020, [.006, .007, .007], 1]]) Y.kutu(s * .235 + dx, 1.045 + dy, -4.391 - dy * .25 + k * .001, w, h, .003, r, -.25, s * -.25, 0, .001);   /* aynada yansiyan: ustte gok, altta arka govde ve koltuk basligi. Duragan resim: TASARIM SECIMI */ } }
   else kemer(-4.38, .47, EY, 1.18, .015);
   return { Y, K, SY };
 }
@@ -93,7 +93,7 @@ export async function kokpit2Kur({ az, tip }) {
   if (F4) {
     TUS.push(["Radar menzili", 0, .642, -4.70, .055, "menzil"], ["Tekerlek kolu", -.345, .40, -4.69, .04, "teker"]);
     for (const [ad, k] of [["Hız saati", "hiz"], ["Yapay ufuk", "ufuk"], ["Pusula", "yon"], ["Yükseklik saati", "irt"], ["Tırmanma hızı", "vvi"], ["Hücum açısı", "aoa"], ["G saati", "g"], ["Yerden yükseklik", "radalt"], ["Saat", "saat"], ["Piste yön", "pist"], ["Yakıt", "yak"], ["Sol motor devri", "dv1"], ["Sağ motor devri", "dv2"], ["Sol türbin sıcaklığı", "is1"], ["Sağ türbin sıcaklığı", "is2"]]) TUS.push([ad, F4P.X(DEL[k][0]), F4P.Y(DEL[k][1]), PZ, DEL[k][2] * .0005]);
-    ekran("mfd1", 0, .637, .105, "mfd1"); yuz = tuval(1536, 924); ekle(levha(0, (PY0 + PY1) / 2, PZ, PW, PY1 - PY0), new THREE.MeshStandardMaterial({ map: yuz.t, roughness: .7, emissive: 0xffffff, emissiveMap: yuz.t, emissiveIntensity: .10 }), "panel", 1);
+    ekran("mfd1", 0, .637, .105, "mfd1"); yuz = tuval(1536, 924); const pg = new THREE.PlaneGeometry(PW, PY1 - PY0, 24, 16); pg.translate(0, (PY0 + PY1) / 2, PZ); { const p = pg.attributes.position, U = pg.attributes.uv; for (let i = 0; i < p.count; i++) { const y = Math.min(p.getY(i), SY - .055 * Math.pow(Math.abs(p.getX(i)) / .37, 2.6) - .012); p.setY(i, y); U.setY(i, (y - PY0) / (PY1 - PY0)); } }   /* ust koseler siperligin altinda kalir */ ekle(pg, new THREE.MeshStandardMaterial({ map: yuz.t, roughness: .7, emissive: 0xffffff, emissiveMap: yuz.t, emissiveIntensity: .10 }), "panel", 1);
     for (const k in DEL) Y.ek(new THREE.TorusGeometry(DEL[k][2] * .0005, .0032, 8, 40), K.siyah, Y.yer(F4P.X(DEL[k][0]), F4P.Y(DEL[k][1]), PZ + .002));
     /* tekerlek kolu, panelin solunda */ Y.mil(-.345, .40, -4.69, .006, .06, K.metal, PI / 2); Y.mil(-.345, .40, -4.655, .020, .014, [.35, .03, .02], 0, 0, PI / 2, 20);
     const im = new THREE.MeshStandardMaterial({ color: 0xf2f2ea, emissive: 0xf2f2ea, emissiveIntensity: .30, roughness: .6 }), ibre = (k, ad, b, w, m = im) => { const r = DEL[k][2] * .0005, s = new THREE.Shape(); s.moveTo(-w * r, -.18 * r); s.lineTo(w * r, -.18 * r); s.lineTo(w * .35 * r, b * r); s.lineTo(-w * .35 * r, b * r); s.closePath(); const n = ekle(new THREE.ShapeGeometry(s), m, "ibre_" + ad); n.position.set(F4P.X(DEL[k][0]), F4P.Y(DEL[k][1]), PZ + .004); IBRE.push(n); ibreler[ad] = n; return n; };
@@ -106,7 +106,7 @@ export async function kokpit2Kur({ az, tip }) {
     pen(F4P.X(432), F4P.Y(185) - .026, .060, .021, 0); pen(F4P.X(678), F4P.Y(230) - .018, .050, .0175, 1); pen(F4P.X(775), F4P.Y(246), .044, .0165, 2);
   } else {
     TUS.push(["Radar menzili", -.20, .485, -4.70, .08, "menzil"], ["Tekerlek kolu", -.375, .40, -4.69, .04, "teker"], ["Motor sayfası", .20, .485, -4.70, .08, "sayfa"], ["Durum ekranı", 0, .455, -4.70, .08], ["Yedek göstergeler", .30, .612, -4.70, .05]);
-    Y.kutu(0, (PY0 + PY1) / 2, PZ - .012, PW, PY1 - PY0, .02, K.panel); ekran("mfd1", -.20, .485, .15, "mfd1"); ekran("orta", 0, .455, .15, "orta"); ekran("mfd2", .20, .485, .15, "mfd2"); ekran("yedek", .30, .612, .068, "yedek");
+    { const X = Array.from({ length: 25 }, (_, i) => (i / 24 - .5) * PW), ust = (x) => Math.min(PY1, SY - .055 * Math.pow(Math.abs(x) / .41, 2.6) - .012); Y.yuzey([0, .34, .67, 1].map((k) => X.map((x) => [x, PY0 + (ust(x) - PY0) * k, PZ - .002])), K.panel); }   /* ust koseler siperligin altinda kalir */ ekran("mfd1", -.20, .485, .15, "mfd1"); ekran("orta", 0, .455, .15, "orta"); ekran("mfd2", .20, .485, .15, "mfd2"); ekran("yedek", .30, .612, .068, "yedek");
     /* sol siper: veri giris tuslari (tuslar calismaz, etiketi yok) */ for (let i = 0; i < 12; i++) Y.kutu(-.325 + (i % 4) * .017, .635 - Math.floor(i / 4) * .017, PZ + .004, .013, .013, .008, K.metal, 0, 0, 0, .002);
     Y.mil(-.375, .40, -4.69, .006, .06, K.metal, PI / 2); Y.mil(-.375, .40, -4.655, .020, .014, [.35, .03, .02], 0, 0, PI / 2, 20);
   }
@@ -148,7 +148,7 @@ export async function kokpit2Kur({ az, tip }) {
   }
   function sistemCiz(o) {
     const { g, w, h, t } = E.mfd2, T = o.tb; g.fillStyle = "#020504"; g.fillRect(0, 0, w, h);
-    for (const [x, ad] of [[136, "SOL"], [376, "SAĞ"]]) { const a = PI * .75, b = PI * 2.25, q = a + (b - a) * kis(T.devir / 110, 0, 1); g.lineCap = "butt"; g.lineWidth = 22; g.strokeStyle = "#17323c"; g.beginPath(); g.arc(x, 128, 96, a, b); g.stroke(); g.strokeStyle = T.a > .02 ? "#ff8b2e" : "#46d37a"; g.beginPath(); g.arc(x, 128, 96, a, q); g.stroke(); yz(g, Math.round(T.devir), x, 122, 80, "center", "#fff"); yz(g, ad + " %", x, 204, 44, "center", "#9fd6e8"); }
+    for (const [x, ad] of tip === "gripen" ? [[256, "MOTOR"]] : [[136, "SOL"], [376, "SAĞ"]]) {   /* Gripen tek motorlu */ const a = PI * .75, b = PI * 2.25, q = a + (b - a) * kis(T.devir / 110, 0, 1); g.lineCap = "butt"; g.lineWidth = 22; g.strokeStyle = "#17323c"; g.beginPath(); g.arc(x, 128, 96, a, b); g.stroke(); g.strokeStyle = T.a > .02 ? "#ff8b2e" : "#46d37a"; g.beginPath(); g.arc(x, 128, 96, a, q); g.stroke(); yz(g, Math.round(T.devir), x, 122, 80, "center", "#fff"); yz(g, ad + " %", x, 204, 44, "center", "#9fd6e8"); }
     const sat = (y, a, b, c) => { yz(g, a, 24, y, 48, "left", "#9fd6e8"); yz(g, b, 488, y, 54, "right", c || "#fff"); }; sat(278, "YAKIT", Math.round(o.yakit) + " kg", o.yakit < 700 ? "#ffb030" : 0); sat(344, "HÜCUM", vir(o.alfa) + "°"); sat(410, "G", vir(o.g)); if (o.detay) sat(476, "ISI", Math.round(T.ftit) + "°"); else sat(476, o.frenAc > .03 ? "FREN AÇIK" : "İTKİ", o.frenAc > .03 ? "" : Math.round(o.itkiKN) + " kN"); t.needsUpdate = true;
   }
   function yedekCiz(o) { const { g, w, h, t } = E.yedek; g.fillStyle = "#020403"; g.fillRect(0, 0, w, h); ufukCiz(g, 128, 60, 52, o); yz(g, "HIZ", 14, 146, 34, "left", "#9fd6e8"); yz(g, SAYI.hiz(o), 244, 146, 50, "right", "#fff"); yz(g, "İRT", 14, 194, 34, "left", "#9fd6e8"); yz(g, SAYI.irt(o), 244, 194, 50, "right", "#fff"); yz(g, "ÜS", 14, 236, 34, "left", "#9fd6e8"); yz(g, D.tcn === undefined ? "—" : String(Math.round(D.tcn + o.yon) % 360).padStart(3, "0") + "°", 244, 236, 42, "right", "#fff"); t.needsUpdate = true; }
