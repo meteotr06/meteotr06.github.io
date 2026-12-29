@@ -147,7 +147,9 @@
 
   /* ---------- UCUS: emir ---------- */
   var U = $("#ustYazi"), kE = $("#emir kbd"), bE = $("#emir b"), nE = $("#emir em"), son = "", parla = null, dalgaY = "", dalgaT = 0, dalgaU = null;
-  function emirBul() { var d = durum(), e = S.emir($("#uyari").textContent, d), s, z = performance.now(); if (e && e.tur === "tehlike") return e; s = window.SEFER && SEFER.ipucu ? dene(function () { return SEFER.ipucu(); }, "") : ""; if (s) return S.emir(s, d); if (dalgaY && z < dalgaT && D() && D().u === dalgaU) return S.emir(dalgaY, d); return e; }
+  function emirBul() { var d = durum(), e = S.emir($("#uyari").textContent, d), s, z = performance.now(); if (e && e.tur === "tehlike") return e; s = window.SEFER && SEFER.ipucu ? dene(function () { return SEFER.ipucu(); }, "") : ""; if (s) return S.emir(s, d); if (dalgaY && z < dalgaT && D() && D().u === dalgaU) return S.emir(dalgaY, d); if (window.ILKDERS && ILKDERS.tekIs && dene(function () { return ILKDERS.tekIs(); }, false)) return null; var sk = !!(window.ILKDERS && ILKDERS.sakin) && dene(function () { return ILKDERS.sakin(); }, false); return e && e.tur === "is" && (sk || e.dugme !== "atesTus") ? otur(e, z, sk) : e; }
+  /* olagan emir ancak yarim saniye ayni kalirsa yazilir: goz kirpar gibi degisen yazi okunmuyordu. Tehlike, ders ve "Ates et" beklemez */
+  var otY = "", otT = 0, otS = 0, otE = null; function otur(e, z, sk) { if (z - otS > 350) { otE = null; otY = ""; } otS = z; if (e.y !== otY) { otY = e.y; otT = z; } if (sk) return z - otT >= 1500 ? otE = e : null; if (!otE || z - otT >= 500) otE = e; return otE; }
   function emirCiz() {
     var e = ucusta() ? emirBul() : null, a = e ? e.tur + "|" + e.t + "|" + e.y + "|" + e.n : ""; if (a === son) return; son = a; U.classList.toggle("bos", !e); if (e) { U.dataset.tur = e.tur; if (bE.textContent !== e.y) bE.textContent = e.y; kE.textContent = e.t; kE.hidden = !e.t; nE.textContent = e.n; nE.hidden = !e.n; }
     var p = e && e.dugme ? $("#" + e.dugme) : null; if (p !== parla) { if (parla) parla.classList.remove("parla"); if (p) p.classList.add("parla"); parla = p; }

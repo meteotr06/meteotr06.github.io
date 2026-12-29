@@ -29,15 +29,23 @@
   function kopya(u) { var v = {}, a; for (a in u) v[a] = u[a] && typeof u[a] === "object" ? (Array.isArray(u[a]) ? u[a].slice() : Object.assign({}, u[a])) : u[a]; return v; }
   /* KURTARMA TAHMINI: "pay" saniye daha simdiki kolu tutar, sonra kurtarirsam yere en az kac metre kalir? yer(x, z) -> arazi + bina.
      Ayri bir hesap degil: ucus modelinin kendisi 1/20 sn adimla ileri sarilir (olcum/gcas3.py: gercek kurtarmadan ortalama 7 m sapar; eski kestirim 60 m sapiyordu) */
-  function tahmin(u, d, pay, yer, kl, gk) {
-    var v = kopya(u), en = u.poz[1] - yer(u.poz[0], u.poz[2]), son = -1, g = { pitch: 0, roll: 0, yaw: 0, gaz: u.gaz };
-    for (var t = 0; t < 14; t += HK) {
-      if (t < pay) { g.pitch = kl ? kl.pitch : 0; g.roll = kl && t < 0.7 ? kl.roll : 0; } else { var r = kurtar(v, durum(v), gk); g.pitch = r.pitch; g.roll = r.roll; }
-      F.adim(v, g, HK, bosluk); en = Math.min(en, v.poz[1] - yer(v.poz[0], v.poz[2])); if (en < -50) break;
-      if (t >= pay && v.v[1] > 0.05 * d.V) { if (son < 0) son = t; if (t - son > 2.5) break; } else son = -1;
+  /* tahmin bolunebilir: isAc ucagin kopyasini alir, isSur en cok n fizik adimi ilerletir (s.bit: bitti). Dongu ve sayilar tek parcali hâliyle aynidir */
+  function isAc(u, d, pay, yer, kl, gk) { return { u: u, v: kopya(u), V: d.V, pay: pay, yer: yer, kl: kl, gk: gk, en: u.poz[1] - yer(u.poz[0], u.poz[2]), son: -1, t: 0, n: 0, bit: false, g: { pitch: 0, roll: 0, yaw: 0, gaz: u.gaz } }; }
+  function isSur(s, n) {
+    var v = s.v, g = s.g, pay = s.pay, kl = s.kl;
+    for (; !s.bit && n > 0; n--) {
+      var t = s.t; if (!(t < 14)) { s.bit = true; break; }
+      if (t < pay) { g.pitch = kl ? kl.pitch : 0; g.roll = kl && t < 0.7 ? kl.roll : 0; } else { var r = kurtar(v, durum(v), s.gk); g.pitch = r.pitch; g.roll = r.roll; }
+      F.adim(v, g, HK, bosluk); s.en = Math.min(s.en, v.poz[1] - s.yer(v.poz[0], v.poz[2])); if (s.en < -50) s.bit = true;
+      else if (t >= pay && v.v[1] > 0.05 * s.V) { if (s.son < 0) s.son = t; if (t - s.son > 2.5) s.bit = true; } else s.son = -1;
+      s.t = t + HK; s.n++;
     }
-    return en;
+    return s.en;
   }
+  function tahmin(u, d, pay, yer, kl, gk) { return isSur(isAc(u, d, pay, yer, kl, gk), 1e9); }
+  /* YAYMA: yalniz pay genisken (en az nokta - sinir >= 1,8 sn'lik yol: en seyrek bakma 0,3 sn) sonraki hesap vaktinden YAY sn once baslar, vaktinde biter; karar ani kaymaz. Sonuc artik genis degilse ayni anda bastan, tek parca hesaplanir */
+  var YAY = 0.1;
+  function yaymaAt(k) { k.is = k.uis = null; k.sayG = k.uyG = false; }
   /* hareket surerken hareketin KENDISI ileri sarilir. Genel kestirim "birak, kanatlari duzelt, 5 g cek" yolunu hesaplar; hareket daha sert cektigi icin bu yol cok daha alcaktan gecer ve
      500 m'de baslayan halkanin son ceyregini, izin verilen yukseklikteki ters dalisi bosuna keserdi (24 Ara, motor/har_koru.mjs) */
   function harTahmin(u, h, yer) {
@@ -50,25 +58,33 @@
   function kopruSinir(u, V, ust) { if (!ust) return null; var g = null; for (var t = 0; t <= 9; t += 0.08) { var y = ust(u.poz[0] + u.v[0] * t, u.poz[2] + u.v[2] * t); if (y < 1e5 && u.poz[1] < y - 4) { var a = Math.atan2(y - 12 - u.poz[1], Math.max(40, V * t)); if (g === null || a < g) g = a; } } return g; }
   /* o: ham girdi {pitch, roll, yaw, gaz, ...; nis: [saga, yukari] rad (KOLAY'da imlec/parmak), tusP, tusR: -1..1}; c: {yer(x,z), basT: toparlama, iptal} */
   function uygula(k, u, o, dt, c) {
-    if (u.yerde || u.kirik || u.kaza || u.kontrolYok) { k.kalkT = k.yard = 0; k.kalkBit = false; k.gama = null; k.gcas = k.pars = false; k.har = null; c.har = null; k.uyari = 0; k.bekle = 0.6; return o; }
+    if (u.yerde || u.kirik || u.kaza || u.kontrolYok) { k.kalkT = k.yard = 0; k.kalkBit = false; k.gama = null; k.gcas = k.pars = false; k.har = null; c.har = null; k.uyari = 0; k.bekle = 0.6; yaymaAt(k); return o; }
     var d = durum(u), kolay = k.kip === "kolay", nx = o.nis ? o.nis[0] : 0, ny = o.nis ? o.nis[1] : 0, guc = Math.max(Math.abs(o.pitch), Math.abs(o.roll), kolay ? 2 * Math.hypot(nx, ny) : 0), r;
     /* egitmen kumandada (egitim gorevi 3) */
-    if (c.kol) { k.har = null; c.har = null; var ek = c.kol; r = kol(u, d, ek.yat, ek.n !== undefined ? ek.n : kis(tut(d, d.yat, kis((ek.gama - d.gama) * 1.2, -0.3, 0.3)), -0.3, 5)); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; o.gaz = ek.gaz; k.gcas = k.pars = false; k.uyari = 0; k.bekle = 1; k.gama = null; return o; }
+    if (c.kol) { k.har = null; c.har = null; var ek = c.kol; r = kol(u, d, ek.yat, ek.n !== undefined ? ek.n : kis(tut(d, d.yat, kis((ek.gama - d.gama) * 1.2, -0.3, 0.3)), -0.3, 5)); o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; o.gaz = ek.gaz; k.gcas = k.pars = false; k.uyari = 0; k.bekle = 1; k.gama = null; yaymaAt(k); return o; }
     k.iptalT = c.iptal ? 1.5 : Math.max(0, k.iptalT - dt);
     /* --- yere carpma onleyici --- */
     /* KALKIS YARDIMI yalniz tirmanan ucak icin: gaz kisilinca (geri inmek istiyor) o ucus icin biter. Yatis siniri 400 m'den yukarida, tekerlek toplandiysa 45 sn sonra da yoktur; tekerlegini hic toplamayanda yer korumasi acik kalir */
     if (!c.kalkis) { k.kalkT = 0; k.kalkBit = false; } else { k.kalkT = (k.kalkT || 0) + dt; if (o.gaz < 0.6 || c.iptal) k.kalkBit = true; }   /* V de o ucus icin kapatir: ekranda "V: kapat" yazar */ var kalkis = !!c.kalkis && !k.kalkBit;
     k.say -= dt; k.bekle -= dt; k.uySay = (k.uySay || 0) - dt; /* tekerlek acikken koruma susar (inis); kolay kipte pistin onunde, ustunde ve yakit bitince susar, pistin cevresinde donerken suya inmeyi yine onler */ /* GERCEK kipte kalkista (c.kalkis: teker kesilince baslar, tekerlek toplaninca biter) 25 m'den sonra koruma acik: gercek ucakta tekerlek acikken kapalidir, burada oyun karari; V kapatir */ var iz = (u.takim && !(kalkis && u.poz[1] - c.yer(u.poz[0], u.poz[2]) > (u.v[1] < -4 ? 10 : 25)) && !(kolay && (u.ias > 130 || (c.desen && c.pistYok && !(u.yakit <= 0))))) || k.iptalT > 0 || d.V < 40 || k.bekle > 0;
     k.harT = (k.harT || 0) - dt; var harEn = function () { if (!k.har) return -1e9; if (k.harT > 0 && k.harKim === k.har) return k.harEn; k.harT = 0.25; k.harKim = k.har; return (k.harEn = harTahmin(u, k.har, c.yer)); };
+    /* bekleyen yarim isi ilerlet; eski sonuc (k.say, k.uy) is bitene kadar gecerli kalir */
+    var pay = kolay ? A.payKolay : A.payGercek, uyPay = A.uyariSn * (((k.uyi || 0) + 1) % 3 + 1) / 3;
+    if (iz || k.gcas || k.har) yaymaAt(k);
+    else { var nAd = function (son) { return Math.ceil((son || 14 / HK) * dt / YAY); };   /* adim butcesi: bir onceki isin boyu YAY'a bolunur; uzun cikarsa kalani vaktinde biter */
+      if (k.sayG && k.say < YAY) { if (!k.is || k.is.u !== u || k.is.pay !== pay) k.is = isAc(u, d, pay, c.yer, k.sonKol); isSur(k.is, nAd(k.isB)); }
+      if (k.uyG && k.uySay < YAY) { if (!k.uis || k.uis.u !== u || k.uis.pay !== uyPay) k.uis = isAc(u, d, uyPay, c.yer, k.sonKol); isSur(k.uis, nAd(k.uyB && k.uyB[uyPay])); } }
     if (iz) { k.gcas = false; k.uyari = 0; k.uy = null; }
     else if (k.say <= 0 || (!k.gcas && k.uySay <= 0)) {
       /* ne siklikta bakilir: pay ne kadar genisse o kadar seyrek (ters donup cekince pay saniyede birkac yuz metre erir); en sik 1/10 sn, en seyrek 0,3 sn. Telefonda hesap yuku boyle dusuk kalir */
-      var boy = u.poz[1] - c.yer(u.poz[0], u.poz[2]), sinir = kis(boy * 0.5, 8, kolay ? A.sikKolay : A.sikGercek), uzak = boy > 1700 + 5 * Math.max(0, -u.v[1]), ara = function (en) { return kis((en - sinir) / (6 * d.V), 0.1, 0.3); }, en;
+      var boy = u.poz[1] - c.yer(u.poz[0], u.poz[2]), sinir = kis(boy * 0.5, 8, kolay ? A.sikKolay : A.sikGercek), uzak = boy > 1700 + 5 * Math.max(0, -u.v[1]), ara = function (en) { return kis((en - sinir) / (6 * d.V), 0.1, 0.3); }, genis = function (en) { return en - sinir >= 1.8 * d.V; }, en;
+      /* yayilmis isin sonucu yalniz hâlâ genisse kullanilir */
+      var boyu = 0, sonuc = function (s, p) { if (s && s.u === u && s.pay === p) { var e = isSur(s, 1e9); if (genis(e)) { boyu = s.n; return e; } } s = isAc(u, d, p, c.yer, k.sonKol); isSur(s, 1e9); boyu = s.n; return s.en; };
       if (k.gcas) { k.say = 0.05; k.kurtarT += 0.05; var kS = kopruSinir(u, d.V, c.ust); if (d.gama > (kS === null ? 0.03 : Math.min(0.03, kS - 0.02)) && Math.abs(d.mu) < 0.35 && tahmin(u, d, kolay ? 1.6 : 1, c.yer) > sinir) { k.gcas = false; k.kurB = kolay; k.gama = kS === null ? (kolay ? 0.02 : Math.max(d.gama, 0.03)) : Math.min(Math.max(d.gama, 0), Math.max(0, kS));   /* KOLAY: kurtarmanin tirmanma acisi tutulmaz; alcak donuste ucak 400-500 m kendiliginden yukseliyordu */ } }
-      else if (k.say <= 0) { en = uzak ? 1e4 : tahmin(u, d, kolay ? A.payKolay : A.payGercek, c.yer, k.sonKol); if (en < sinir && k.har) en = harEn(); k.say = ara(en); if (en < sinir) { k.gcas = true; k.kurG = tahmin(u, d, 0, c.yer, null) < 10 ? 8 : 0;   /* gec kalindiysa (hareket ortasinda kol birakildi) 5 g yetmez, sonuna kadar cekilir */ k.say = 0.05; k.pars = false; k.kurtarT = 0; k.kez = (k.kez || 0) + 1; } }
+      else if (k.say <= 0) { en = uzak ? 1e4 : sonuc(k.is, pay); k.is = null; if (!uzak) k.isB = boyu; k.sayG = !uzak && genis(en); if (en < sinir && k.har) en = harEn(); k.say = ara(en); if (en < sinir) { k.gcas = true; k.kurG = tahmin(u, d, 0, c.yer, null) < 10 ? 8 : 0;   /* gec kalindiysa (hareket ortasinda kol birakildi) 5 g yetmez, sonuna kadar cekilir */ k.say = 0.05; k.pars = false; yaymaAt(k); k.kurtarT = 0; k.kez = (k.kez || 0) + 1; } }
       /* uyari: 1, 2 ve 3 sn sonraya sirayla bakar */
       if (k.gcas) { k.uyari = 1; k.uy = null; k.uySay = 0; }
-      else if (k.uySay <= 0) { k.uy = k.uy || [1e4, 1e4, 1e4]; if (uzak) { k.uy = null; k.uySay = 0.5; k.uyari = 0; } else { k.uyi = ((k.uyi || 0) + 1) % 3; k.uy[k.uyi] = tahmin(u, d, A.uyariSn * (k.uyi + 1) / 3, c.yer, k.sonKol); k.uySay = kis((Math.min(k.uy[0], k.uy[1], k.uy[2]) - sinir) / (6 * d.V), 0.1, 0.3); k.uyari = k.uy[0] < sinir ? 1 : k.uy[1] < sinir ? 2 / 3 : k.uy[2] < sinir ? 1 / 3 : 0; if (k.uyari && k.har && harEn() >= sinir) k.uyari = 0; } }
+      else if (k.uySay <= 0) { k.uy = k.uy || [1e4, 1e4, 1e4]; if (uzak) { k.uy = null; k.uySay = 0.5; k.uyari = 0; k.uis = null; k.uyG = false; } else { k.uyi = ((k.uyi || 0) + 1) % 3; var up = A.uyariSn * (k.uyi + 1) / 3; k.uy[k.uyi] = sonuc(k.uis, up); (k.uyB = k.uyB || {})[up] = boyu; k.uis = null; k.uyG = genis(Math.min(k.uy[0], k.uy[1], k.uy[2])); k.uySay = kis((Math.min(k.uy[0], k.uy[1], k.uy[2]) - sinir) / (6 * d.V), 0.1, 0.3); k.uyari = k.uy[0] < sinir ? 1 : k.uy[1] < sinir ? 2 / 3 : k.uy[2] < sinir ? 1 / 3 : 0; if (k.uyari && k.har && harEn() >= sinir) k.uyari = 0; } }
     }
     o.vek = undefined;   /* hucum siniri yalniz hareket surerken kalkar */
     if (k.gcas) { k.har = null; var pc = o.pitch; r = kurtar(u, d, k.kurG); o.pitch = !kolay && Math.abs(d.mu) < 60 * R ? Math.max(r.pitch, pc) : r.pitch;   /* pilot daha sert cekiyorsa onunki gecer */

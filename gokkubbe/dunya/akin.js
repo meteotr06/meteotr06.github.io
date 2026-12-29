@@ -9,9 +9,9 @@
   /* dalga: g = gelenler [tip, sayi, uzaklik m, yukseklik m], p = pilot duzeyi */
   function dalgalar(tur, kolay) {
     var k = kolay ? 0 : 1, t = Math.min(4, tur - 1), dz = function (n) { return Math.min(5, n + k + Math.min(2, t)); };
-    /* ILK TUR (3 dakika): suru, 11. saniyede arkadan pilot; alcaktan seyir fuzesi; sonda avci */
+    /* ILK TUR (3 dakika): suru oyuncunun yuksekligine yakin (dalmadan vurulur), sonra tek tek tehdit: 27. saniyeden sonra ustune gelen IHA, 38 dolayinda pilot; alcaktan seyir fuzesi; sonda avci */
     if (tur === 1) return [
-      { ad: "İHA'ları köprüden önce düşür", g: [["iha", 4, 2300, 420]], g2: [["iha", 2, 3000, 420]], g2Sn: 24, p: kolay ? 1 : dz(2), uzak: 1500, arka: true, pGec: kolay ? 20 : 8, sn: 55 },
+      { ad: "İHA'ları köprüden önce düşür", g: [["iha", 4, 2300, 1100]], g2: [["iha", 2, 3000, 1100]], g2Sn: 24, p: kolay ? 1 : dz(2), uzak: 1500, arka: true, pGec: kolay ? 38 : 8, sn: 55 },
       { ad: "Seyir füzesi alçaktan geliyor: yetiş", g: [["seyir", 2, 4200, 90]], p: kolay ? 1 : dz(2), uzak: 1500, arka: true, pGec: 1, sn: 45 },
       { ad: "Son dalga: avcı pilot", p: kolay ? 2 : dz(3), p2: kolay ? 1 : dz(2), uzak: 3600, g2: [["iha", 2, 3000, 420]], g2Sn: 20, sn: 75 }];
     return [
@@ -60,7 +60,7 @@
   function gerilim(s, u, sv, yer) { if (s.i < 0 || s.ara > 0 || s.sehir <= 0) return; if (s.gerT === undefined) s.gerT = s.t;
     if (sv.gelen || s.pB > 0 && s.pB < 0.5 || sv.zaman - (sv.yakT || -99) < 1) { if (s.t - s.gerT > 2) gerildi(s, "saldiri"); s.gerT = s.t; return; }
     /* telsiz: korunan yere 1.600 m kalan hedef bir kez bildirilir */ for (var i = 0; i < s.H.length; i++) { var d = s.H[i]; if (!d.ek && !d.dendi) { var l = Math.hypot(d.h[0] - d.poz[0], d.h[1] - d.poz[2]); if (l < (d.tip === "seyir" ? 2600 : 1600)) { d.dendi = true; s.olay.push({ tur: "telsiz", tip: d.tip, ad: d.h[2], m: l }); if (s.t - s.gerT > 2) gerildi(s, "telsiz"); s.gerT = s.t; } } }
-    if (s.t < 20 || s.t - s.gerT < A.ger.sus || s.H.some(function (d) { return d.ek && !(d.t > 12); }) || s.t - (s.ekT || -99) < A.ger.ara + 8) return; s.ekT = s.t; s.ekN = (s.ekN || 0) + 1; if (s.ekN % 2 || !bot(s, u, yer)) avci(s, u, yer); }
+    if (s.t < (s.tur === 1 && s.kolay ? 27 : 20) || s.t - s.gerT < A.ger.sus || s.H.some(function (d) { return d.ek && !(d.t > 12); }) || s.t - (s.ekT || -99) < A.ger.ara + 8) return; s.ekT = s.t; s.ekN = (s.ekN || 0) + 1; if (s.ekN % 2 || !bot(s, u, yer)) avci(s, u, yer); }
   function adim(s, u, sv, dt, yer) {
     s.t += dt; if (s.bitti) return; gerilim(s, u, sv, yer); if (s.seri > 0 && (s.seriT -= dt) <= 0) { s.seri = 0; }
     for (var k = s.H.length - 1; k >= 0; k--) {

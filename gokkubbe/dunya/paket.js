@@ -5,7 +5,7 @@ const ac = async (b) => { const u = new Uint8Array(b, 0, 2); return u[0] === 31 
 export const acar = typeof DecompressionStream === "function";
 /* ayni dosya iki kez istenirse (iki ucak) bir kez iner. Icerigi ayni olan iki ad da (f16_dis.bin ile f16_dis_k.bin) bir kez: surum.json'daki ozetler karsilastirilir */
 const tekAd = (ad) => { const k = ad.replace(/\.bin$/, "_k.bin"); try { return OZET["veri/" + k + ".gz"] && OZET["veri/" + k + ".gz"] === OZET["veri/" + ad + ".gz"] ? k : ad; } catch (e) { return ad; } };
-export function getir(ad) { ad = tekAd(ad); if (!sakla.has(ad)) sakla.set(ad, acar ? iste("veri/" + ad + ".gz").then(ac) : iste("veri/" + ad)); return sakla.get(ad); }
+export function getir(ad) { ad = tekAd(ad); if (!sakla.has(ad)) { const is = acar ? iste("veri/" + ad + ".gz").then(ac) : iste("veri/" + ad); sakla.set(ad, is); is.catch(() => { if (sakla.get(ad) === is) sakla.delete(ad); }); } return sakla.get(ad); }   /* 87: inmeyen dosya saklanmaz, sonraki istek yeniden dener */
 export const unut = () => sakla.clear();
 
 /* bina.paket -> bina.bin ile ayni bayt dizisi */
@@ -19,7 +19,7 @@ export async function binaGetir() {
   return o.buffer;
 }
 /* gok.paket -> { W, H, satir(y, sc) }: RGBE satirlari; saklanmayan alt satirlar son satirin kopyasi */
-export async function gokGetir() {
-  if (!acar) return null; const b = await ac(await iste("veri/gok.paket.gz")), g = new DataView(b), W = g.getUint32(0, true), H = g.getUint32(4, true), K = g.getUint32(8, true), u = new Uint8Array(b, 12);
+export async function gokGetir(kucuk) {   /* kucuk: telefonda 1024 x 512 (87) */
+  if (!acar) return null; const b = await ac(await iste(kucuk ? "veri/gok_k.paket.gz" : "veri/gok.paket.gz")), g = new DataView(b), W = g.getUint32(0, true), H = g.getUint32(4, true), K = g.getUint32(8, true), u = new Uint8Array(b, 12);
   return { W, H, satir(y, sc) { if (y >= K) return; for (let c = 0; c < 4; c++) { let t = 0, p = (c * K + y) * W; for (let x = 0, q = c; x < W; x++, q += 4) sc[q] = t = t + u[p++] & 255; } } };
 }

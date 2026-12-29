@@ -38,7 +38,7 @@ export function uzakKur({ UN, ORTAK, zemin, bina, suda, az }) {
   /* yakindaki kutu, yerine ayrintili bina GELENE KADAR durur (boy.w: karonun hazir oldugu an); yoksa zayif telefonda sehir bombos gorunuyordu. Hazir olunca kutu 0,8 sn'de iner */
   function kapla(b) { if (!b.mesh) return true; const G = b.mesh.geometry.attributes, W = G.boy.array, Y = G.yer.array, t = UN.zaman.value; let tam = true, d = false; if (!b.kd) b.kd = [null, null, null, null]; const y = [0, 1, 2, 3].map((q) => { const k = karo.get(b.i * 2 + (q & 1) + "," + (b.j * 2 + (q >> 1))), v = !k || !!k.mesh; if (!v) tam = false; const e = b.kd[q]; if (e === v) return null; b.kd[q] = v; d = true; return v ? (e === null ? -9 : t) : 1e9; }); if (d) { for (let i = 0; i < b.say; i++) { const v = y[(Y[i * 4] >= b.i * B + 1000 ? 1 : 0) + (Y[i * 4 + 2] >= b.j * B + 1000 ? 2 : 0)]; if (v !== null) W[i * 4 + 3] = v; } G.boy.needsUpdate = true; if (tam) b.tamT = t; } return tam && t - (b.tamT || 0) > 1; }
   /* ucagin cevresinde kutusu bile kurulmamis yer var mi: varsa kutular ayrintidan once gelir */
-  const eksik = (px, pz) => { for (const b of blok.values()) if (!b.hazir && Math.hypot(Math.max(b.i * B - px, 0, px - b.i * B - B), Math.max(b.j * B - pz, 0, pz - b.j * B - B)) < 2600) return true; return false; };
+  const eksik = (px, pz, uz = 2600) => { for (const b of blok.values()) if (!b.hazir && Math.hypot(Math.max(b.i * B - px, 0, px - b.i * B - B), Math.max(b.j * B - pz, 0, pz - b.j * B - B)) < uz) return true; return false; };
   let isi = null;
   function guncelle(px, py, pz, sinir) {
     const yakin = py < M.value * 1.1; U.yakin.value = yakin ? M.value : 0; const r = Math.ceil(F / B), ci = Math.floor(px / B), cj = Math.floor(pz / B); let en = null, ed = 1e9;

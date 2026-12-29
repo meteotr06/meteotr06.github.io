@@ -1,16 +1,15 @@
 {
  "gokkubbe": {
-  "surum": "86",
+  "surum": "87",
   "kayit": "78",
   "tarih": "2026-12-29",
   "yeni": [
-   "Telefonda açılışta yaklaşık 2 MB daha az dosya bekliyor, zemin uçarken yerleşiyor",
-   "Zayıf telefonda daha az bellek harcıyor",
-   "Telefonu daha az yoruyor: hafif görüntüyle açılıyor, telefon rahatsa güzelleşiyor",
-   "Zayıf telefonda baştan düzenli 30 kare",
-   "Menü dokunulmayınca dinleniyor",
-   "Gelen füzenin kaç saniyede varacağı artık doğru",
-   "Kopan kanadın dumanı kesintisiz, hasarlı uçakta görüş daha açık"
+   "Açılış kısaldı: büyük dosyalar birlikte iniyor, telefon 1 MB daha az indiriyor",
+   "İlk 30 saniye sadeleşti: ekranda bir anda tek iş yazıyor, yazılar yanıp sönmüyor",
+   "İlk düşmanlar köprüden uzakta karşılıyor, tehditler sırayla geliyor",
+   "Görev açılırken çevredeki şehir daha dolu",
+   "Her füzeye tek ok; geri sayım sana ilk varacak füzenin",
+   "Yüksekte uçarken daha az uzun kare"
  ]
  },
  "kelime-avi": {
