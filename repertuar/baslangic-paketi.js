@@ -142,7 +142,7 @@ var BASLANGIC_PAKETI = [
 
   /* ================= ANONİM / GELENEKSEL ================= */
   {
-    id: 'p-anonim-ninni', ad: 'Ninni (anonim)', sanatci: 'Anonim',
+    id: 'p-anonim-ninni', ad: 'Ninni', sanatci: 'Anonim',
     yazim: 'duyulan', kapo: 0, calgi: 'gitar', akort: 'standart',
     ton: 'C', tempo: 64, sure: 80, etiketler: ['anonim', 'ağır', 'denetlenmeli'],
     notlar: 'Yöreden yöreye değişir. Kendi bildiğin sözle değiştir.',
@@ -155,7 +155,7 @@ var BASLANGIC_PAKETI = [
     ].join('\n'), eklendi: '2026-09-08'
   },
   {
-    id: 'p-anonim-halay', ad: 'Halay ezgisi (anonim)', sanatci: 'Anonim',
+    id: 'p-anonim-halay', ad: 'Halay ezgisi', sanatci: 'Anonim',
     yazim: 'duyulan', kapo: 0, calgi: 'gitar', akort: 'standart',
     ton: 'Am', tempo: 120, sure: 70, etiketler: ['anonim', 'hızlı', 'denetlenmeli'],
     notlar: 'Hızlı ve düz vuruş. Sözü yörelere göre değişir.',
@@ -168,7 +168,7 @@ var BASLANGIC_PAKETI = [
     ].join('\n'), eklendi: '2026-09-08'
   },
   {
-    id: 'p-anonim-cocuk', ad: 'Çocuk şarkısı (anonim)', sanatci: 'Anonim',
+    id: 'p-anonim-cocuk', ad: 'Çocuk şarkısı', sanatci: 'Anonim',
     yazim: 'duyulan', kapo: 0, calgi: 'ukulele', akort: 'standart',
     ton: 'C', tempo: 108, sure: 45, etiketler: ['anonim', 'çocuk', 'denetlenmeli'],
     notlar: 'Ukulele için kolay. Çocukla birlikte çalınır.',
@@ -179,7 +179,7 @@ var BASLANGIC_PAKETI = [
     ].join('\n'), eklendi: '2026-09-08'
   },
   {
-    id: 'p-anonim-uzunhava', ad: 'Serbest ezgi (anonim)', sanatci: 'Anonim',
+    id: 'p-anonim-uzunhava', ad: 'Serbest ezgi', sanatci: 'Anonim',
     yazim: 'duyulan', kapo: 0, calgi: 'gitar', akort: 'standart',
     ton: 'Dm', tempo: 60, sure: 110, etiketler: ['anonim', 'ağır', 'denetlenmeli'],
     notlar: 'Ölçüsü serbest — otomatik kaydırmayı kapatıp elle takip etmek daha rahat.',

@@ -110,3 +110,5 @@ body:is([data-yazi="1"],[data-yazi="2"]) .onun>.sayac{display:grid;grid-template
 @media (orientation:landscape) and (max-height:500px) and (min-width:480px){body[data-dolu] #sira{flex:1 1 46%;min-width:0;margin:0 8px 4px 0}body[data-dolu] #yaz{flex:1 1 54%}.ornek .kutular button,.ornek .kisa button{min-height:64px;padding:6px 2px}}
 #kur{flex:none;padding:0 4px;font-size:15px;white-space:nowrap}@media (max-width:349px){#kur:not([hidden]){margin-left:auto}#sira:has(#kur:not([hidden])) #surekli small{display:none}}
 #a-renk{margin-right:-10px}#a-renk button{width:44px}#ayar-yuzu .satir:has(#a-renk){gap:6px}#ayar-yuzu li button{min-width:44px;margin-right:-8px}
+#kalan{position:absolute;left:12px;top:50%;transform:translateY(-50%);height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--kutu);color:var(--yazi);font:600 15px/32px inherit;font-family:inherit;font-variant-numeric:tabular-nums}#kalan[hidden]{display:none}
+.ornek .kutular>button.yardim{width:auto;padding:10px 12px 8px}

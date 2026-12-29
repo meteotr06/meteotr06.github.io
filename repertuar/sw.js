@@ -4,7 +4,7 @@
    gider. Bu ekip bu tuzağa bir günde üç kez düştü. Herhangi bir dosyayı
    değiştirdiğinde AŞAĞIDAKİ SÜRÜMÜ DE ARTIR. */
 
-var SURUM = 'repertuar-v28';
+var SURUM = 'repertuar-v29';
 
 /* ONEK, SURUM'den TURETILIYOR, elle yazilmiyor: elle yazilsaydi surum adi
    degistiginde onek geride kalir ve temizlik SESSIZCE hicbir seyi silmez

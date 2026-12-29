@@ -67,7 +67,10 @@ function yukle() {
 
   // Örnek yalnızca İLK açılışta gelir. Kullanıcı hepsini silerse geri gelmez.
   if (sarkilar.length === 0 && bozuklar.length === 0 && !DEPO.tohumlandiMi()) {
-    var paket = ORNEK_SARKILAR.concat(typeof BASLANGIC_PAKETI !== 'undefined' ? BASLANGIC_PAKETI : []);
+    // Önce ezgiler, sonra alıştırmalar; yazım örneği en sonda
+    var gelen = typeof BASLANGIC_PAKETI !== 'undefined' ? BASLANGIC_PAKETI : [];
+    var ezgi = function (s) { return s.id.indexOf('p-anonim') === 0; };
+    var paket = gelen.filter(ezgi).concat(gelen.filter(function (s) { return !ezgi(s); }), ORNEK_SARKILAR);
     if (DEPO.tohumla(paket).tamam) sarkilar = paket;
   }
 }

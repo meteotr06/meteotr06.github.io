@@ -827,6 +827,26 @@ function kalibrasyonAl(anahtar, seri, takvimGun, secenek) {
     return sonuc;
 }
 
+/* UZAK GÜN YAKINDAN DAHA EMİN OLAMAZ (29.12.2026).
+   Dolar ekranında yarının bandı 0,096 TL, bir haftanınki 0,029 TL çıktı.
+   Sebep: "1 gün" hataları cuma-pazartesi sıçramasını da içeriyor, "1 hafta"
+   hep tam 7 gün. Uzun vadenin hataları sıra sıra kısa vadeninkiyle
+   karşılaştırılır, hangisi genişse o alınır. Bant ve olasılık aynı diziden çıkar. */
+function kalibrasyonGenislet(kal, kisa) {
+    if (!kal || !kisa || !kal.hatalar.length || !kisa.hatalar.length) return kal;
+    const adet = kal.hatalar.length;
+    const hatalar = kal.hatalar.map((h, i) => {
+        const oran = adet > 1 ? i / (adet - 1) : 0.5;
+        const uzun = h - kal.medyan, yakin = dilimAl(kisa.hatalar, oran) - kisa.medyan;
+        return kal.medyan + (oran >= 0.5 ? Math.max(uzun, yakin) : Math.min(uzun, yakin));
+    }).sort((x, y) => x - y);
+    return Object.assign({}, kal, {
+        hatalar: hatalar, sigma: stdSapma(hatalar),
+        q16: dilimAl(hatalar, 0.16), q84: dilimAl(hatalar, 0.84),
+        q025: dilimAl(hatalar, 0.025), q975: dilimAl(hatalar, 0.975)
+    });
+}
+
 function kalibrasyonTemizle() { for (const k in _kalibreOnbellek) delete _kalibreOnbellek[k]; }
 
 // Kullanıcıya gösterilen tahmin: ham tahmin + kalibre edilmiş band
@@ -889,6 +909,15 @@ function seviyeOlasiligi(tahmin, hedef) {
 // Olasılık dilimleri: dağılımın %5, %25, %50, %75, %95 noktaları
 function olasilikDilimleri(tahmin) {
     if (!tahmin) return null;
+    // Bant ile aynı kaynaktan: geçmiş hatalar varsa dilimler de onlardan çıkar
+    if (tahmin.hatalar && tahmin.hatalar.length >= 30) {
+        const h = tahmin.hatalar.slice().sort((x, y) => x - y);
+        const yer = (o) => tahmin.merkez * Math.exp(dilimAl(h, o));
+        return {
+            gun: tahmin.gun, yuzde5: yer(0.05), yuzde25: yer(0.25), orta: tahmin.merkez,
+            yuzde75: yer(0.75), yuzde95: yer(0.95), spot: tahmin.spot
+        };
+    }
     const z = { cokIyi: -1.645, iyi: -0.674, orta: 0, kotu: 0.674, cokKotu: 1.645 };
     const nokta = (zz) => tahmin.merkez * Math.exp(zz * tahmin.sigmaVade);
     return {
@@ -928,7 +957,7 @@ function enSertAylikHareket(seri) {
 }
 
 // "Şu olay olursa"senaryoları — hepsi hesapla üretilir, uydurma yok
-function olaySenaryolari(seri, kod, ayar, takvimGun) {
+function olaySenaryolari(seri, kod, ayar, takvimGun, merkez) {
     const temiz = seri.filter(x => x && isFinite(x));
     if (temiz.length < 60) return [];
     const spot = temiz[temiz.length - 1];
@@ -936,6 +965,9 @@ function olaySenaryolari(seri, kod, ayar, takvimGun) {
     const yFaiz = varlikYabanciFaizi(v, ayar, kod);
     const temel = tahminYap(temiz, takvimGun, { tlFaiz: ayar.tlFaiz, yabanciFaiz: yFaiz, pariteAgirlik: ayar.pariteAgirlik });
     if (!temel) return [];
+    // Ekrandaki tahminle aynı merkezden başlar; faiz senaryosu onu oranla kaydırır
+    const hamMerkez = temel.merkez;
+    if (merkez > 0) temel.merkez = merkez;
 
     const senaryolar = [];
     const ekle = (ad, deger, aciklama) => senaryolar.push({
@@ -952,7 +984,7 @@ function olaySenaryolari(seri, kod, ayar, takvimGun) {
         });
         if (t) ekle(
             `TCMB faizi ${delta > 0 ? "+" : ""}${delta} puan`,
-            t.merkez,
+            temel.merkez * t.merkez / hamMerkez,
             delta < 0 ? "Faiz inerse TL'de durmanın getirisi azalır; vadeli kur aşağı gelir ama TL'ye talep de düşebilir."
                 : "Faiz artarsa vadeli kur yukarı fiyatlanır; TL'yi tutmanın getirisi artar."
         );

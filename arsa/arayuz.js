@@ -806,7 +806,7 @@ function ozet_ciz(g) {
     $('fiyatYok').hidden = !!g.emsal_birim_fiyat;
     $('bosNot').hidden = !!(g.alan && g.emsal_birim_fiyat);
     $('bosNot').textContent = g.alan ? 'Metrekare fiyatını yazınca değer aralığı çıkar. Tuzakları şimdiden kontrol edebilirsiniz.'
-        : 'Alanı ve çevrede konuşulan metrekare fiyatını yazın, tuzaklarını birlikte kontrol edelim.';
+        : 'Alanı ve çevrede konuşulan metrekare fiyatını yazın. İmar, yol ve tapu risklerine birlikte bakalım.';
     kroki_ciz($('kroki'), g, kroki_koseleri(g));
     if (!genis.matches) kroki_ciz($('soruKroki').firstElementChild, g, kroki_koseleri(g));
 
@@ -837,7 +837,7 @@ function ozet_ciz(g) {
                 o.appendChild(uclar(an));
                 canli = tl(an.birim_fiyat.orta) + ' ±' + yuzde(an.bant_yuzde);
             }
-            o.appendChild(el('span', 'ince', 'Yazdığınız fiyata göre. Değerleme raporu değildir.'));
+            o.appendChild(el('span', 'ince', 'Yazdığınız fiyata göre'));
         } else if (an && an.hata) {
             o.appendChild(el('span', 'ince', duz(an.hata)));
         }
@@ -845,9 +845,9 @@ function ozet_ciz(g) {
     }
     $('soruCanli').textContent = canli;
 
-    $('kapsamYuzde').textContent = yuzde(y);
+    $('kapsamYuzde').textContent = yuzde(y) + ' dolu';
     $('kapsamDolgu').style.transform = 'scaleX(' + y / 100 + ')';
-    $('kapsamNot').textContent = y < 35 ? 'Bilgi az, aralık geniş' : y < 70 ? 'Doldurdukça aralık daralır' : 'Bilgi iyi, aralık daraldı';
+    $('kapsamNot').textContent = y < 35 ? 'Az bilgi var, aralık geniş' : y < 70 ? 'Doldurdukça aralık daralır' : 'Bilgi iyi, aralık daraldı';
 
     $('ikincilBtn').textContent = g.alan ? 'Kaydet' : 'Örnek gör';
     $('ikincilBtn').onclick = g.alan ? kaydet_ac : ornek_goster;
@@ -992,14 +992,14 @@ function daraltan_sorular(an, emsal, g) {
     var d = el('div', 'daraltan');
     d.appendChild(el('div', 'alt-baslik', 'Aralığı daraltın'));
     d.appendChild(el('p', 'daraltan-not', hepsi !== null && hepsi < an.bant_yuzde
-        ? 'Eksik ' + eksik.length + ' cevabı da verirseniz aralık ±\u2060' + yuzde(an.bant_yuzde) + ' yerine ±\u2060' + yuzde(hepsi) + ' olur. En çok bunlar değiştirir:'
-        : 'Sonucu en çok bunlar değiştirir:'));
+        ? 'Eksik ' + eksik.length + ' cevabı da verirseniz aralık ±\u2060' + yuzde(an.bant_yuzde) + ' yerine ±\u2060' + yuzde(hepsi) + ' olur. Fiyatı en çok bunlar değiştirir:'
+        : 'Fiyatı en çok bunlar değiştirir:'));
     ilk3.forEach(function (x) {
         var b = el('button', 'daraltan-git'), s = el('span', null, x.ad);
         b.type = 'button';
         s.appendChild(el('small', null, x.soru));
         b.appendChild(s);
-        if (x.etki > 1.05) b.appendChild(el('span', 'daraltan-etki', ondalik(x.etki) + ' kat fark'));
+        if (x.etki > 1.05) b.appendChild(el('span', 'daraltan-etki', ondalik(x.etki) + ' kata kadar'));
         b.appendChild(simge('ileri'));
         b.onclick = function () { alana_git(ALAN_ESLEME[x.anahtar]); };
         d.appendChild(b);

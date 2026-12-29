@@ -36,6 +36,8 @@ function olasilikGuvenli(tahmin, hedef) {
     const o = seviyeOlasiligi(tahmin, hedef);
     return o || { ustunde: null, altinda: null, yontem: null, ornek: 0 };
 }
+/* 80 örnekten kesinlik çıkmaz: uçlarda sayı yerine sınır yazılır. */
+function olasilikYaz(o) { return o === null ? "—" : o > 95 ? "%95’ten fazla" : o < 5 ? "%5’ten az" : "%" + sayi(o, 0); }
 function birim(kod) { return kod === "ONSALTIN" ? "$" : "₺"; }
 function fiyatYaz(kod, deger, basamak) { return sayi(deger, basamak) + " " + birim(kod); }
 function renkSinif(x) { return x > 0.005 ? "yukari" : x < -0.005 ? "asagi" : "notr-renk"; }
@@ -131,9 +133,11 @@ function tahminAyari(kod, gun) {
         if (s) {
             const anahtar = [kod, gun, ayar.tlFaiz, ayar.yabanciFaiz, ayar.pariteAgirlik,
                 durum.onsGecmis[kod] ? 1 : 0].join("|");
-            ayar.kalibrasyon = kalibrasyonAl(anahtar, s, gun, {
-                tlFaiz: ayar.tlFaiz, yabanciFaiz: ayar.yabanciFaiz, pariteAgirlik: ayar.pariteAgirlik
-            });
+            const kural = { tlFaiz: ayar.tlFaiz, yabanciFaiz: ayar.yabanciFaiz, pariteAgirlik: ayar.pariteAgirlik };
+            const kal = (g) => kalibrasyonAl(anahtar.replace("|" + gun + "|", "|" + g + "|"), s, g, kural);
+            // Kısa vadeden uzuna: uzak günün bandı yakın günden dar kalamaz
+            ayar.kalibrasyon = [1, 7, 30, 90].filter(g => g < gun).concat([gun])
+                .reduce((onceki, g) => kalibrasyonGenislet(kal(g), onceki), null);
         }
     }
     return ayar;
@@ -956,7 +960,7 @@ function tahminBlok(kod, t) {
     const g = t.ust95 - t.alt95 || 1, yer = (v) => ((v - t.alt95) / g * 100).toFixed(1);
     return `<div class="tahmin"><div class="t-ust"><span>${{ 1: "Yarın", 7: "1 hafta sonra", 30: "1 ay sonra" }[t.gun]}</span><b>${fiyatYaz(kod, t.merkez)}</b><i class="${renkSinif(t.degisimYuzde)}">${yuzde(t.degisimYuzde)}</i></div>
         <div class="t-bant"><i style="left:${yer(t.alt68)}%;width:${(yer(t.ust68) - yer(t.alt68)).toFixed(1)}%"></i><u style="left:${yer(t.merkez)}%"></u></div>
-        <dl><div><dt>%68 olasılıkla</dt><dd>${sayi(t.alt68)} – ${sayi(t.ust68)}</dd></div><div><dt>%95 olasılıkla</dt><dd>${sayi(t.alt95)} – ${sayi(t.ust95)}</dd></div><div><dt>Yükselme olasılığı</dt><dd>%${sayi(olasilikGuvenli(t, t.spot).ustunde, 0)}</dd></div></dl></div>`;
+        <dl><div><dt>%68 olasılıkla</dt><dd>${sayi(t.alt68)} – ${sayi(t.ust68)}</dd></div><div><dt>%95 olasılıkla</dt><dd>${sayi(t.alt95)} – ${sayi(t.ust95)}</dd></div><div><dt>Yükselme olasılığı</dt><dd>${olasilikYaz(olasilikGuvenli(t, t.spot).ustunde)}</dd></div></dl></div>`;
 }
 
 let tahminCizilen = "";
@@ -1065,7 +1069,7 @@ function senaryoCiz() {
         ${senaryoKart("Çok kötümser", d.yuzde95, "Bunu aşma ihtimali sadece %5.")}
         <p class="kucuk">Not: "iyimser" TL açısından yazıldı (düşük kur). Dövizi olan için tersi geçerlidir.</p>`;
 
-    const olaylar = olaySenaryolari(s, kod, durum.ayar, gun);
+    const olaylar = olaySenaryolari(s, kod, durum.ayar, gun, t.merkez);
     if (olaylar.length) {
         html += "<h4>Olay senaryoları</h4>" + olaylar.map(o => `<div class="senaryo ${o.ad.includes("Beklenen") ? "secili" : ""}"><div><span>${duzYazi(o.ad)}</span><b>${fiyatYaz(kod, o.deger)}</b><i class="${renkSinif(o.degisim)}">${yuzde(o.degisim)}</i></div><p>${duzYazi(o.aciklama)}</p></div>`).join("");
     }

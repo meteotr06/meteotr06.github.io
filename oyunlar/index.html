@@ -136,7 +136,7 @@ footer a{display:inline-block;padding:12px 0;color:var(--yazi);text-underline-of
 <div class="sakin"><a class="yukle" href="/gokkubbe/?yukle=1" aria-label="GÖKKUBBE oyununu yükle">Yükle</a></div></div>
 </article>
 
-<article class="oyun" id="dunya-ligi" data-ad="Dünya Ligi">
+<article class="oyun" id="dunya-ligi" data-ad="Dünya Ligi" data-video="tanitim-dunya-ligi.mp4">
 <a class="resim" href="/dunya-ligi/tasarim-9/index.html" tabindex="-1" aria-hidden="true"><img src="k/dunya-ligi-720.webp" srcset="k/dunya-ligi-720.webp 720w, k/dunya-ligi-1067.webp 1067w" sizes="(min-width:1000px) 31vw, (min-width:700px) 48vw, 94vw" width="1067" height="600" loading="lazy" decoding="async" alt=""></a>
 <div class="ic"><h2>Dünya Ligi</h2><p>Takımını kur, kadronu ve taktiğini belirle, transfer yap, 18 takımlı ligi kazan.</p>
 <div class="dg"><a class="oyna" href="/dunya-ligi/tasarim-9/index.html" aria-label="Dünya Ligi oyna">Oyna</a><button class="pay" type="button" aria-label="Dünya Ligi bağlantısını paylaş"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></div>
@@ -185,7 +185,7 @@ for(const o of oyunlar){ if(!o.dataset.video)continue;
   b.addEventListener("click",()=>{ if(kapat)kapat();
     const yer=scrollY, r=$(o,".resim"), k=kur("div","video"), v=kur("video"), x=kur("button","kapat","Videoyu kapat"); x.type="button";
     v.muted=true; v.controls=true; v.playsInline=true; v.setAttribute("aria-label",o.dataset.ad+" tanıtım videosu");
-    v.addEventListener("loadedmetadata",()=>{if(v.videoWidth)v.style.aspectRatio=v.videoWidth+"/"+v.videoHeight});
+    v.addEventListener("loadedmetadata",()=>{if(v.videoWidth){v.style.aspectRatio=v.videoWidth+"/"+v.videoHeight;if(v.videoWidth/v.videoHeight>.6)v.style.cssText+=";width:100%;height:auto"}});
     v.addEventListener("error",()=>{const p=kur("p","","Video açılmadı. İnternetini denetleyip yeniden dene.");p.setAttribute("role","status");v.replaceWith(p)});
     /* ekrandan çıkan video durur */
     const g=new IntersectionObserver(l=>{if(!l[l.length-1].isIntersecting)v.pause()});

@@ -101,7 +101,7 @@ var TABAN_BELIRSIZLIK = 0.158;
 var DUZELTME = {
 
   nitelik: {
-    ad: 'Hukuki vasıf',
+    ad: 'Tapudaki cinsi',
     soru: 'Tapuda ne yazıyor, belediye hizmeti geliyor mu?',
     guven: GUVEN.BASLANGIC,
     kaynak: 'Kategori ayrımı K5 (mevzuat). Oranlar başlangıç tahmini.',
@@ -133,7 +133,7 @@ var DUZELTME = {
      Deger insa edilebilir alanla artar ama dogrusal degil: yuksek emsalde
      birim arsa payina dusen katki azalir. Ustel < 1 bunu temsil eder. */
   kaks: {
-    ad: 'Yapılaşma hakkı (KAKS / Emsal)',
+    ad: 'Ne kadar inşaat yapılabilir (emsal)',
     soru: 'İmar durumunda emsal kaç?',
     /* GUVEN DEGISMEDI: 'baslangic'. Literatur taramasi 27.08.2026'da
        yapildi ve ISLEV BICIMINI dogruladi, BUYUKLUGU dogrulamadi.
