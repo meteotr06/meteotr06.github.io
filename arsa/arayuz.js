@@ -1201,7 +1201,9 @@ function imar_ciz(g) {
         yerine('iCekme'); yerine('iMaliyet');
     } else {
         /* Kat adedi ekranda da mesafede de AYNI tam sayıdır. */
-        var kat = Math.round(im.tahmini_kat_adedi || 0);
+        var kat = Math.round(im.tahmini_kat_adedi || 0), vs = C.vasif_belirle(g).kod;
+        /* İmar planı olmayan yerde bu sayılar hak değildir: önce o söylenir */
+        if (vs !== 'arsa' && vs !== 'bilinmiyor') k1.appendChild(el('p', 'uyari-satir', 'İşaretlediklerinize göre burada imar planı yok, bugün inşaat yapılamaz. Sayılar yalnız yazdığınız KAKS ve TAKS onaylanırsa geçerlidir.'));
         satir_ekle(k1, 'Zeminde kaplanabilecek alan', im.taban_alani ? m2(im.taban_alani) : '–');
         satir_ekle(k1, 'Toplam inşaat alanı', m2(im.toplam_insaat_alani));
         satir_ekle(k1, 'Tahmini kat adedi', kat > 0 ? String(kat) : '–');
@@ -2278,6 +2280,8 @@ function doldur(sec, liste) {
 function durum(metin, sinif) { sonuc.innerHTML = ''; if (metin) sonuc.appendChild(el('p', sinif || 'ince', metin)); }
 function dugmeDurumu() { btn.disabled = !(sIl.value && sIlce.value && sMah.value); }
 
+/* Bilgisayarda kimse arsanın başında değildir: yer seçme açık gelir */
+if (matchMedia('(min-width: 900px) and (hover: hover)').matches) $('parselKutu').open = true;
 $('parselKutu').addEventListener('toggle', function () {
     if (!this.open || yuklendi) return;
     yuklendi = true;

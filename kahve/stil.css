@@ -426,6 +426,7 @@ html[lang="en"] .anlatim:not(.kisa) { display: none; }
     .sekme[aria-selected="true"], .sekme[aria-selected="true"] .im { background: var(--vurgu); color: var(--vurgu-yazi); }
     .sarmal { max-width: 70rem; margin: 0 auto; padding: 2.25rem 2.5rem; }
     .iki-kol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 4rem; align-items: start; }
+    .iki-kol:has(> .depo-kol.bos) { grid-template-columns: minmax(0, 32rem); justify-content: center; }
     .dar-sol { grid-template-columns: 19rem minmax(0, 1fr); }
     .dar-sol > :first-child:not(:empty) { position: sticky; top: 2.25rem; }
     .dar-sol > :first-child:empty { display: none; }

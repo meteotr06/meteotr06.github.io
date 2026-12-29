@@ -167,7 +167,7 @@
         harmanYesilOrt: { tr: 'yeşil ortalaması', en: 'green average' },
         harmanFiyatEksik: { tr: 'Kilo maliyeti için şunların yeşil fiyatı gerekiyor: {0}', en: 'To get the cost per kilo, these still need a green price: {0}' },
         mSatisEt: { tr: 'Satış fiyatım', en: 'My selling price' },
-        yer750: { tr: '750', en: '750' },
+        yer750: { tr: 'örn. 750', en: 'e.g. 750' },
         satisKar: { tr: 'kilo başına kârınız', en: 'your profit per kilo' },
         satisZarar: { tr: 'kilo başına ZARARINIZ', en: 'your LOSS per kilo' },
         ciftMarj: { tr: 'Kâr marjı (satışın yüzdesi)', en: 'Margin (share of the selling price)' },

@@ -256,7 +256,7 @@ function yeriKoru(is) {
 
 function kumandaCiz(secenek) {
   var ton = secili.ton && akorCozumle(secili.ton) ? (secenek ? secenek.hedefTon : secili.ton) : '';
-  $('tonDeger').textContent = ton || isaretli(adim);
+  $('tonDeger').textContent = ton || (adim ? isaretli(adim) : '–');
   $('tonFark').textContent = ton && adim ? isaretli(adim) : 'ton';
   $('tonSifir').setAttribute('aria-label', 'Özgün tona dön. Şimdi ' + (ton ? ton + ', ' : '') + 'fark ' + isaretli(adim));
   $('kapoDeger').textContent = String(kapo);
@@ -974,6 +974,10 @@ function baglantilariKur() {
 
   $('arama').addEventListener('input', listeCiz);
   $('arama').addEventListener('focus', function () { if (!etiketAcik) { etiketAcik = true; etiketSeridiCiz(); } });
+  // Etiketler yalnız ararken açık: başka yere dokununca ya da Esc ile kapanır
+  function etiketKapat() { if (etiketAcik) { etiketAcik = false; etiketSeridiCiz(); } }
+  document.addEventListener('click', function (o) { if (o.target !== $('arama') && o.target.isConnected && !$('etiketler').contains(o.target)) etiketKapat(); });
+  $('arama').addEventListener('keydown', function (o) { if (o.key === 'Escape') { etiketKapat(); this.blur(); } });
   tik('etiketler', function (o) { var b = o.target.closest('button'); if (b) etiketSec(b.getAttribute('data-etiket')); });
   tik('liste', function (o) {
     var b = o.target.closest('button');

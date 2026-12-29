@@ -82,7 +82,7 @@ button,input{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer;touch-action:manipulation}
 svg{display:block;flex:none} a{color:var(--vurgu)}
 :focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
-.manzara :focus-visible{outline-color:var(--g)}
+.manzara :focus-visible{outline-color:var(--g);outline-offset:-2px;border-radius:.5rem}
 [hidden]{display:none!important}
 .okur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cz{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -758,7 +758,11 @@ function gunlerCiz(){
   const d = D.v.daily, idx = d.time.map((_,i) => i).filter(i => i >= B.gi);
   const lo = enAz(idx.map(i => d.temperature_2m_min[i]).filter(sayi)), hi = enCogu(idx.map(i => d.temperature_2m_max[i]).filter(sayi)), en = Math.max(1, hi-lo);
   $("gunler").innerHTML = idx.map(i => {
-    const a = d.temperature_2m_min[i], b = d.temperature_2m_max[i], p = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null, [ad, kat] = kodCoz(d.weather_code[i]), g = gunAdi(d.time[i], B.bugun);
+    const a = d.temperature_2m_min[i], b = d.temperature_2m_max[i]; let p = d.precipitation_probability_max ? d.precipitation_probability_max[i] : null, g = gunAdi(d.time[i], B.bugun);
+    /* Bugünün satırı günün KALANINI söyler: sabah yağıp geçtiyse üstteki cümleyle çelişmesin */
+    const kalan = i === B.gi ? B.saatler.filter(s => s.t.slice(0,10) === B.bugun && sayi(s.olasilik) && sayi(s.kod)) : [];
+    if (kalan.length) p = enCogu(kalan.map(s => s.olasilik));
+    const [ad, kat] = kodCoz(kalan.length ? enCogu(kalan.map(s => s.kod)) : d.weather_code[i]);
     const cz = sayi(a) && sayi(b) ? `<i style="left:${((a-lo)/en*100).toFixed(1)}%;right:${((hi-b)/en*100).toFixed(1)}%;background:linear-gradient(90deg,${isiRengi(a)},${isiRengi(b)})"></i>` : "";
     return `<button type="button" class="gun" data-g="${i}" aria-pressed="${secGun === i}" aria-label="${g}, ${ad}, en yüksek ${sy(b)}, en düşük ${sy(a)} derece${sayi(p) ? `, yağış ihtimali yüzde ${p}` : ""}. Saatlerini göster"><span class="ad">${g}</span>${ikon(kat)}<span class="ols">${sayi(p) ? (p ? "%"+p : "") : YOK}</span><span class="en">${sy(a,"","°")}</span><span class="aralik">${cz}</span><span class="ey">${sy(b,"","°")}</span></button>`;
   }).join("");
