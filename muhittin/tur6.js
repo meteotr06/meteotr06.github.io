@@ -27,7 +27,7 @@ export function adaylar(s, once, Y) {
     if (/(^|\s)(ne|nedir|kaç|kim|kime|kimin|nasıl|hangi|hangisi|nerede|nerde|öner|formülü|ingilizce\S*|başkenti)(\s|$)/.test(e) && !KOMUT.test(e) && k.split(' ').length <= 3 && !/^(evet|hayır|yok|tamam|olur|bitir|dur|kapat|aç)$/.test(k)) {          // "elma ingilizce ne" → "armut"; "dolar kaç" → "euro"; "suyun formülü ne" → "karbondioksitin"
       const p = e.split(' '); for (let n = 1; n <= Math.min(3, p.length - 1); n++) ek(`${k} ${p.slice(n).join(' ')}`); if (p.length > 1 && /^(kim|kimin|ne zaman|nerede|kaç|nasıl|neden|hangi)/.test(k)) { ek(`${p[0]} ${k}`); if (p.length > 2) ek(`${p[0]} ${p[1]} ${k}`); } if (/öner/.test(e)) ek(e.replace(/ öner.*/, '') + ' öner');
     }
-    if (/^youtube/.test(e) && (m = k.match(/^(.+?)(?: videosu| videosunu)? (?:ara|aç|bul|göster)$/))) ek(`youtubeda ${m[1]} aç`);
+    if (/^youtube/.test(e) && !Y.uygulamaMi(k) && (m = k.match(/^(.+?)(?: videosu| videosunu)? (?:ara|aç|bul|göster)$/))) ek(`youtubeda ${m[1]} aç`);
   }
   if ((m = k.match(/^(?:buralarda |burada |etrafta )?(eczane|market|bakkal|fırın|hastane|atm|bankamatik|benzinlik|cami|park|kafe|kırtasiye|kuaför|berber|otobüs durağı|durak|lokanta|restoran|pastane|postane)\S* var m[ıi]$/))) ek(`yakında ${m[1]} var mı`);
   ek(k); if (once?.s && /film/.test(once.s) && TUR.some(([x]) => x.test(k))) L.unshift(`${k.replace(/ (olsun|istiyorum|öner)$/, '')} film öner`); if ((m = k.match(/(?:^|\s)(film|dizi|kitap|şarkı|oyun|yemek) öner/))) ek(`${m[1]} öner`); if (/^(bir )?oyun oyna/.test(k)) ek('oyun öner'); if (/şarkı söyle$/.test(k)) ek('bana şarkı söyle'); return L;
@@ -83,7 +83,7 @@ export function altinci(s, ham, android, d, Y, once) {
   if ((m = q.match(/(?:sınav|yazılı|sözlü|matematik|fizik|kimya|biyoloji|tarih|coğrafya|edebiyat|ingilizce|türkçe|din|felsefe)\S* (\d{1,3}) aldım$|^(\d{2}) aldım (?:sınavdan|yazılıdan)$/))) { const n = +(m[1] || m[2]); if (n <= 100) return n >= 85 ? { soz: 'Helal olsun reğis, emeğinin karşılığı.', duygu: 'mutlu' } : n >= 50 ? { soz: 'Fena değil reğis. Yanlışlarına bakarsan bir dahakine artar.' } : { soz: 'Canın sağ olsun reğis. Yanlış yaptığın konuyu bul, on beş dakika ona ayıralım mı?', secenek: ['15 dakika ders'], duygu: 'uzgun' }; }
   if (/film/.test(s) && /öner|izle(sem|yeyim)|olsun/.test(s)) { const t = TUR.find(([x]) => x.test(s)); if (t) return { soz: R(Y, t[1]), secenek: ['Film öner'] }; }
   if (/^(peki|tamam mı|öyle mi|devam et|hadi|haydi|ee?|ha|hı)$/.test(s)) return { soz: 'Buyur reğis, dinliyorum.' }; if (/^(niye|neden|nasıl yani|anlamadım)$/.test(s)) return { soz: 'Sorunu biraz daha açık söyler misin?' };
-  if (/^\S+$/.test(s)) { const k = Object.keys(d.kisi).find((k) => k === s || s === k + 'm'); if (k) return { soz: `${Y.buyuk(k)} için ne yapayım?`, secenek: [`${Y.buyuk(k)} ara`, `${Y.buyuk(k)} mesaj at`] }; }
+  if (s.length < 40) { const k = Object.keys(d.kisi).find((k) => k === s || s === k + 'm'); if (k) return { soz: `${Y.buyuk(k)} için ne yapayım?`, secenek: [Y.araSoz(k), Y.yazSoz(k)] }; }
   if (/^(bana )?(bir )?(bilgi yarışması|yarışma|test) yap$/.test(s)) return Y.coz('beni sına');
   if (/arayan kimdi|kim aradı|cevapsız arama|^son arama/.test(s)) return { soz: 'Arama kaydını göremem. Telefon uygulamasında en üstte yazar.', ...(android ? { ac: ['Telefonu aç', Y.eylem('android.intent.action.DIAL')] } : {}) };
   if ((m = s.match(/^(\S+[ae]) (?:kaç dakikada|ne kadar sürede|ne kadarda) (?:varırım|giderim|gidilir)$/))) return Y.coz(`${m[1]} nasıl giderim`);

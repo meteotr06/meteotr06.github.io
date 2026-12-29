@@ -71,7 +71,7 @@ input[type=checkbox]::after{content:"";position:absolute;left:4px;top:4px;width:
 /* tablet: satırlar uzamasın */
 @media (min-width:600px){:root{--kenar:max(16px,calc((100vw - 640px)/2))}#ayar-yuzu{left:50%;width:560px;margin-left:-280px}#uyari{align-self:center;max-width:560px}}
 /* yatay telefon: solda yüz ve durum, sağda yazışma; altta tek satır */
-@media (orientation:landscape) and (max-height:500px){
+@media (orientation:landscape) and (max-height:500px) and (min-width:480px){
 :root{--kenar:16px}header{height:46px}h1{line-height:46px}.simge{height:46px}
 #sohbet:not([hidden]){display:grid;grid-template-columns:minmax(170px,30%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto auto auto}
 #yuz,body[data-dolu] #yuz,body[data-dar] #yuz{grid-column:1;grid-row:1;height:auto;min-height:0;visibility:visible;overflow:hidden}#durum{grid-column:1;grid-row:2}#yol{grid-column:1;grid-row:3;padding:0 8px 4px 12px}#uyari{grid-column:1;grid-row:4;margin:0 4px 4px 12px;padding:6px 10px;font-size:14px}

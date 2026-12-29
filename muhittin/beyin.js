@@ -114,7 +114,7 @@ const tarih = (d) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: '
 export const saatYaz = (d) => String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0');
 const HAVA = { 0: 'açık', 1: 'az bulutlu', 2: 'parçalı bulutlu', 3: 'kapalı', 45: 'sisli', 48: 'sisli', 51: 'çiseli', 53: 'çiseli', 55: 'çiseli', 61: 'hafif yağmurlu', 63: 'yağmurlu', 65: 'kuvvetli yağmurlu', 71: 'hafif karlı', 73: 'karlı', 75: 'yoğun karlı', 77: 'karlı', 80: 'sağanaklı', 81: 'sağanaklı', 82: 'kuvvetli sağanaklı', 85: 'karlı', 86: 'karlı', 95: 'gök gürültülü', 96: 'dolulu fırtınalı', 99: 'dolulu fırtınalı' };
 async function al(u) { const k = new AbortController(), z = setTimeout(() => k.abort(), 8000); try { const r = await fetch(u, { signal: k.signal, referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(z); } }
-const AGYOK = 'Şu an internete ulaşamadım. Bağlantına bakıp bir daha söyle.';
+export const AGYOK = 'Şu an internete ulaşamadım. Bağlantına bakıp bir daha söyle.';
 
 const sade = (x) => kucuk(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i'), GUNLER = GUN.map((x) => x.toLocaleLowerCase('tr'));
 const KISA = { urfa: 'şanlıurfa', antep: 'gaziantep', maraş: 'kahramanmaraş', afyon: 'afyonkarahisar', sakarya: 'adapazarı', kocaeli: 'izmit', hatay: 'antakya', kadıköy: 'istanbul' };
@@ -132,15 +132,15 @@ async function yerBul(s, kayitli) {
 async function hava(s) {
   const d = depo(), z = new Date(), bugun = z.getDay(), i = gunFark(s, z);
   if (i < 0) return { soz: 'Geçmiş günlerin havasına bakamıyorum, bugünü ve sonrasını söyleyebilirim.' }; if (i > 8) return { soz: 'O kadar uzağın havasını bilemem, en çok sekiz gün sonrasını söylerim.' };
-  const { ad: sehir, g, ev } = await yerBul(s, d.sehir); if (!sehir) return { soz: 'Hangi şehirdesin? Söylersen aklımda tutarım.', bekle: 'sehir' };
-  if (!g) return { soz: `${sehir} diye bir yer bulamadım. Şehri bir daha söyler misin?`, bekle: 'sehir' };
+  const { ad: sehir, g, ev } = await yerBul(s, d.sehir); if (!sehir) return { soz: 'Hangi şehirdesin? Söylersen aklımda tutarım.', bekle: 'sehir', secenek: SEHIRLER };
+  if (!g) return { soz: `${sehir} diye bir yer bulamadım. Şehri bir daha söyler misin?`, bekle: 'sehir', secenek: SEHIRLER };
   if (!d.sehir) { d.sehir = g.name; yaz(d); } const il = (g.admin1 || '').replace(/ İli$/, ''), yer = ev || !il || sade(il) === sade(g.name) ? g.name : `${g.name} (${il})`;
   const h = await al(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m,weather_code,wind_speed_10m&daily=wind_speed_10m_max,weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=9`);
   const D = h.daily, R = Math.round, kaynak = 'open-meteo.com', ad = (k) => HAVA[k] || 'değişken', gunAd = (n) => n === 0 ? 'Bugün' : n === 1 ? 'Yarın' : GUN[(bugun + n) % 7];
   if (/bu hafta|haftalık|hafta boyu/.test(s) && !/sonu/.test(s)) return { soz: `${yer} için yedi gün burada.`, liste: [0, 1, 2, 3, 4, 5, 6].map((n) => `${gunAd(n)}: ${ad(D.weather_code[n])}, ${R(D.temperature_2m_min[n])} ile ${R(D.temperature_2m_max[n])} derece`), kart: { tur: 'hafta', gun: [0, 1, 2, 3, 4, 5, 6].map((n) => ({ ad: gunAd(n), kod: D.weather_code[n], dus: R(D.temperature_2m_min[n]), yuk: R(D.temperature_2m_max[n]), yag: D.precipitation_probability_max[n] })) }, kaynak };
   const y = D.precipitation_probability_max[i], ek = (y == null ? '' : ` Yağış ihtimali yüzde ${y}.`) + (/rüzg/.test(s) && D.wind_speed_10m_max ? ` Rüzgâr ${i ? '' : `şu an saatte ${R(h.current.wind_speed_10m)}, gün içinde `}en çok saatte ${R(D.wind_speed_10m_max[i])} kilometre.` : '');
   const isi = i ? R(D.temperature_2m_max[i]) : R(h.current.temperature_2m), not = /şemsiye/.test(s) && y != null ? (y >= 50 ? 'Şemsiyeni al.' : y >= 30 ? 'Şemsiye yanında dursun.' : 'Şemsiyeye gerek görünmüyor.') : /mont|ne giy|kalın|hırka|ceket/.test(s) ? (isi < 12 ? 'Montunu giy, hava serin.' : isi < 19 ? 'İnce bir ceket yeter.' : 'Monta gerek yok.') : '', ruz = / Rüzgâr .*/.exec(ek)?.[0].trim() || '';
-  const kart = { tur: 'hava', yer, gun: i === 0 ? 'şu an' : gunAd(i).toLocaleLowerCase('tr'), simdi: !i, kod: i ? D.weather_code[i] : h.current.weather_code, ad: ilk(ad(i ? D.weather_code[i] : h.current.weather_code)), ana: isi, yuk: R(D.temperature_2m_max[i]), dus: R(D.temperature_2m_min[i]), yag: y, not: [not, ruz].filter(Boolean).join(' ') };
+  const kart = { tur: 'hava', yer, gun: i === 0 ? 'şu an' : gunAd(i).toLocaleLowerCase('tr') + ' en yüksek', simdi: !i, kod: i ? D.weather_code[i] : h.current.weather_code, ad: ilk(ad(i ? D.weather_code[i] : h.current.weather_code)), ana: isi, yuk: R(D.temperature_2m_max[i]), dus: R(D.temperature_2m_min[i]), yag: y, not: [not, ruz].filter(Boolean).join(' ') };
   return { kart, soz: (not ? not + ' ' : '') + (i ? `${yer} ${i === 1 ? 'yarın' : i === 7 ? 'haftaya bugün' : gunAd(i).toLocaleLowerCase('tr')} ${ad(D.weather_code[i])}. En yüksek ${R(D.temperature_2m_max[i])}, en düşük ${R(D.temperature_2m_min[i])} derece.${ek}` : `${yer} şu an ${R(h.current.temperature_2m)} derece ve ${ad(h.current.weather_code)}. Bugün en yüksek ${R(D.temperature_2m_max[0])}, en düşük ${R(D.temperature_2m_min[0])}.${ek}`), kaynak };
 }
 export function havaGunu(s, bugun) {          // bugünden kaç gün sonra; geçmiş -1, gün söylenmemişse 0
@@ -176,9 +176,32 @@ export function kisiBul(ad, K, tur = 'ara') {
 }
 const sec = (L) => L[Math.floor(Math.random() * L.length)], ilk = (a) => a[0].toLocaleUpperCase('tr') + a.slice(1), buyuk = (a) => a.replace(/(^|\s)(\S)/g, (_, b, h) => b + h.toLocaleUpperCase('tr'));
 
+// Kişi adına gelen ek: akrabada "annemi", "babama"; özel adda "Ahmet’i", "Ayşe’ye", "Işık’ı". Ek ünlü uyumuna göre seçilir, ünlüyle biten ada y ya da n girer.
+// Emin olunmayan adda (unvan, meslek, yabancı ad, "Meral" gibi iki türlü söylenen) null döner; çağıran o zaman ek istemeyen cümle kurar.
+const AKRABA = /^(anne|baba|abla|abi|ağabey|kardeş|babaanne|anneanne|dede|nine|teyze|hala|dayı|amca|yenge|enişte|yeğen|kuzen|hoca|öğretmen|kanka|arkadaş|komşu|oğl|kız|eş)([ıiuü]?m)?$/;
+const INCE = /(?:^|\s)(?:kemal|cemal|celal|bilal|hilal|nihal|zuhal|şevval|ikbal|iclal|nebahat|melahat|sebahat)$/, KALIN = /(?:^|\s)(?:vural|ünal|önal|erdal|göksal|kartal|tuncal|ertuğrul|tuğrul|serhat|ferhat|nihat|cihat|mithat)$/;
+const EKSUPHE = new RegExp(`[^a-zçğıöşü ]|[qwx]|sh|ch|th|ph|ck|oo|(?:^|\\s)[^aeıioöuü]*(?:\\s|$)|(?:^|\\s)\\S(?:\\s|$)|[^aeıioöuü ]y$|[aiou]e$|(?<!bur|ha)[cç][ıiuü]$|(?:kat|aat)$|(?:^|\\s)(?:${UNVAN}|usta|bey|hanım|baş|ev|iş|okul|taksi|servis|doktor|kuaför|berber|eczane|market|site|güvenlik|avukat|hastane|banka|muhtar|bakkal|kasap|terzi|veteriner|dershane|kurs|yurt|müdür|sekreter|şoför|kargo|patron|sevgilim|aşkım|canım|hayatım)(?:\\s|$)`);
+export function ekli(ad, hal) {
+  const k = kucuk(ad), ak = k.match(AKRABA); if (ak ? ak[1] === 'oğl' && !ak[2] : EKSUPHE.test(k) || k.split(' ').some((x) => AKRABA.test(x)) || /(?:[au]l|hat)$/.test(k) && !INCE.test(k) && !KALIN.test(k)) return null;
+  if (!ak && /[^aeıioöuü]{2}$/.test(k) && !/(?:nt|rt|rk|lk|nç|rç|rs|lt|st|ft|nk|rp|şk|sk|vk|yt|ht)$/.test(k)) return null;
+  const u = INCE.test(k) ? 'i' : k.match(/[aeıioöuü](?=[^aeıioöuü]*$)/)[0], acik = /[aeıioöuü]$/.test(k), dar = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[u], genis = /[aıou]/.test(u) ? 'a' : 'e';
+  return (ak ? k : buyuk(k) + '’') + (acik ? (hal === 'in' ? 'n' : 'y') : '') + (hal === 'e' ? genis : hal === 'in' ? dar + 'n' : dar);
+}
+const araSoz = (ad) => ilk((ekli(ad, 'i') || `${buyuk(ad)} kişisini`) + ' ara'), yazSoz = (ad) => ilk((ekli(ad, 'e') || `${buyuk(ad)} kişisine`) + ' mesaj at');
+const kaydettim = (ad) => { const e = ekli(ad, 'i'); return `${buyuk(ad)} kaydedildi. ${e ? `Artık “${e} ara” diyebilirsin.` : 'Artık arama ve mesaj için adını söylemen yeter.'}`; };
+// "annem" bana göre "annen": kullanıcıya seslenirken "Annenin numarası bende yok". Ad söylenirken kurulmuşsa eki kestirilemez, ek istemeyen cümle kurulur
+const numaraYok = (ad) => { const ak = kucuk(ad).match(AKRABA); return ak ? `${ilk(ak[2] ? senin(ad) : ekli(ad, 'in'))} numarası bende yok.` : `${buyuk(ad)} kayıtlı değil.`; };
+const senin = (ad) => { const k = kucuk(ad).replace(/m$/, 'n'), u = k.match(/[aeıioöuü](?=[^aeıioöuü]*$)/)[0]; return k + { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[u] + 'n'; };
+const numaraSor = (ad, is, metin) => { const y = numaraYok(ad); return { soz: `${y} ${/bende yok/.test(y) ? 'Söyle ya da yaz' : 'Numarasını söyle'}, bir kere yeter.`, kisiForm: { ad: buyuk(ad), is, metin } }; };
+const KISIEKLE = (is) => ({ soz: 'Adını ve numarasını yaz. Yalnız bu telefonda durur.', kisiForm: { ad: '', is } }), SEHIRLER = ['İstanbul', 'Ankara', 'İzmir', 'Bursa', 'Antalya'];
+// Karttaki "Kaydet": ad ve numara burada denetlenir. Kayıttan sonra yarım kalan iş (arama ya da mesaj) düğmesiyle gelir, kendiliğinden açılmaz
+export function kisiYaz(ad, no, is, metin) {
+  const a = kucuk(ad).replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30), n = numara(no); if (a.length < 2) return { hata: 'Adını yaz.', yer: 'ad' }; if (!n) return { hata: 'Numara 5 ile başlar, on hanedir.', yer: 'no' };
+  const d = depo(); d.kisi[a] = n; if (!yaz(d)) return { hata: 'Telefon kaydetmeye izin vermedi.' }; bekle = null; if (is) { const r = is === 'ara' ? aramak(a, n) : mesaj(a, n, metin || ''); return { ...r, soz: 'Kaydettim. ' + r.soz }; } return { soz: kaydettim(a), secenek: [araSoz(a), yazSoz(a)] };
+}
 let son6 = null; let bekle = null, sonSoz = "", sonAndroid = true, iz = null;          // iz: bir önceki sözün konusu (hava ya da liste). "peki izmirde" ona bağlanır, bir söz sonra unutulur
 export const sifirla = () => { bekle = null; sonSoz = ''; iz = null; son6 = null; };
-const ARAC = { rakam, yaz, saatYaz, eylem, rasgele, buyuk: (a) => buyuk(a), gunBul: (s) => gunBul(s), saatBul: (s) => saatBul(s), bekle: (b) => { bekle = b; }, son: () => sonSoz, iz: () => iz, izKoy: (x) => { iz = x; }, saatParca: (s) => saatParca(s), coz: (s) => coz(s, sonAndroid, depo(), 1) };
+const ARAC = { uygulamaMi: (s) => !!yakin(s, ORNEK.filter((x) => / aç$/.test(x))), araSoz: (a) => araSoz(a), yazSoz: (a) => yazSoz(a), rakam, yaz, saatYaz, eylem, rasgele, buyuk: (a) => buyuk(a), gunBul: (s) => gunBul(s), saatBul: (s) => saatBul(s), bekle: (b) => { bekle = b; }, son: () => sonSoz, iz: () => iz, izKoy: (x) => { iz = x; }, saatParca: (s) => saatParca(s), coz: (s) => coz(s, sonAndroid, depo(), 1) };
 // Döner: { soz, ac: [düğme yazısı, adres], kaynak, sayac: sn, ad }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
 let bilinmeyen = null;
 const EMIR = /(aç|kur|tut|ara|yaz|çal|kıs|kapat|çek|oku|göster|söyle|konuş|büyüt|küçült)$/;
@@ -190,7 +213,7 @@ async function calis(ham, android, derin = 0) {
   if (derin > 3) return { soz: 'Bu komut dönüp kendini çağırıyor. Öğrettiklerimden birini sil.' };
   const s = kucuk(ham), P = depo().ders[s] || /^.+ (dersem|dediğimde|deyince) /.test(s) || bekle ? [ham] : parcala(s); if (P.length === 1) return coz(ham, android, depo(), derin);
   const R = []; for (const p of P) R.push(await coz(p, android, depo(), derin + 1)); bekle = null; const bil = R.find((r) => r.bilmedi); if (bil) return bil;
-  return { soz: R.map((r) => r.soz).join(' '), aclar: R.flatMap((r) => r.aclar || (r.ac ? [r.ac] : [])), sayac: R.find((r) => r.sayac)?.sayac, sayacAd: R.find((r) => r.sayac)?.sayacAd };
+  return { soz: R.map((r) => r.soz).join(' '), aclar: R.flatMap((r) => r.aclar || (r.ac ? [r.ac] : [])), sayac: R.find((r) => r.sayac)?.sayac, sayacAd: R.find((r) => r.sayac)?.sayacAd, sayacNot: R.find((r) => r.sayac)?.sayacNot };
 }
 // Bilmediğini önce kendi komutlarında arar, sonra ansiklopedide; ikisi de olmazsa kullanıcıdan öğrenir. Kendiliğinden öğrenmez: "evet" ya da "öğreteyim" denmeden hiçbir şey kaydedilmez
 const ORNEK = ['youtube aç', 'whatsapp aç', 'instagram aç', 'spotify aç', 'tiktok aç', 'kamera aç', 'saat kaç', 'bugün günlerden ne', 'hava nasıl', 'yarın hava nasıl', 'dolar kaç lira', 'euro kaç lira', 'notlarımı oku', 'neler yapabilirsin', 'oyunlar aç', 'dünya ligi aç', 'gökkubbe aç', 'yazıları büyüt', 'yazıları küçült', 'daha yavaş konuş', 'daha hızlı konuş', 'sesini kapat', 'sesini aç', 'wifi aç', 'bluetooth aç', 'müzik aç', 'şarjım kaç', 'yazı tura at', 'zar at', 'fıkra anlat', 'ayarlarını aç', 'kimler kayıtlı'];
@@ -207,8 +230,8 @@ async function arastir(ham, r) {
 }
 // Döner: { soz, ac: [düğme yazısı, adres], aclar, secenek: [söylenecek söz], kaynak, sayac: sn }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
 export async function sor(ham, android = true) {
-  ham = kisiSoz(ham, kucuk, depo().kisi); const eski = iz, s6 = son6; let r = await calis(onceki(kucuk(ham), s6) || ham, android).catch(() => ({ soz: AGYOK })); if (iz === eski) iz = !r.rapor && / en yüksek -?\d/i.test(r.soz) ? { tur: 'hava', s: kucuk(ham) } : r.liste && /liste/i.test(r.soz + ham) && !/^(not|hatırlat|öğret)/.test(kucuk(ham)) ? { tur: 'liste' } : null; if (r.bilmedi && !/diye|mesaj/.test(kucuk(ham))) for (const x of adaylar(kucuk(ham), s6, ARAC)) {          // konuşma dili ya da önceki söze bağlı kısa söz: bilinen bir biçime çevrilir. İş yarım kalan (kişi, numara, şehir soran) sonuç kabul edilmez
-    const e = iz; bekle = null; const y = await calis(x, android).catch(() => null); if (y && !y.bilmedi && !/Vikipedi/.test(y.kaynak || '') && !/listemde yok|kayıtlı değil|kişi yok/.test(y.soz) && bekle?.tur !== 'numara' && bekle?.tur !== 'kime') { r = y; const uz = y.soz.match(/^(-?[\d.]+,\d{5,}) eder\.$/); if (uz) r.soz = `Yaklaşık ${sayiYaz(Math.round(+uz[1].replace(/\./g, '').replace(',', '.') * 100) / 100)} eder.`; if (/ en yüksek -?\d/i.test(y.soz)) iz = { tur: 'hava', s: x }; break; } iz = e; bekle = null; }
+  ham = kisiSoz(ham.replace(/^(.+?) kişisin[ie] (?=(?:ara|mesaj at)[.!]?\s*$)/i, '$1 '), kucuk, depo().kisi); const eski = iz, s6 = son6; let r = await calis(onceki(kucuk(ham), s6) || ham, android).catch(() => ({ soz: AGYOK })); if (iz === eski) iz = !r.rapor && / en yüksek -?\d/i.test(r.soz) ? { tur: 'hava', s: kucuk(ham) } : r.liste && /liste/i.test(r.soz + ham) && !/^(not|hatırlat|öğret)/.test(kucuk(ham)) ? { tur: 'liste' } : null; if (r.bilmedi && !/diye|mesaj/.test(kucuk(ham))) for (const x of adaylar(kucuk(ham), s6, ARAC)) {          // konuşma dili ya da önceki söze bağlı kısa söz: bilinen bir biçime çevrilir. İş yarım kalan (kişi, numara, şehir soran) sonuç kabul edilmez
+    const e = iz; bekle = null; const y = await calis(x, android).catch(() => null); if (y && !y.bilmedi && !/Vikipedi/.test(y.kaynak || '') && !/listemde yok|kayıtlı değil|kişi yok|bende yok/.test(y.soz) && bekle?.tur !== 'numara' && bekle?.tur !== 'kime') { r = y; const uz = y.soz.match(/^(-?[\d.]+,\d{5,}) eder\.$/); if (uz) r.soz = `Yaklaşık ${sayiYaz(Math.round(+uz[1].replace(/\./g, '').replace(',', '.') * 100) / 100)} eder.`; if (/ en yüksek -?\d/i.test(y.soz)) iz = { tur: 'hava', s: x }; break; } iz = e; bekle = null; }
   if (r.bilmedi) r = await arastir(ham, r); else son6 = { s: anla(kucuk(ham)).split(' ').length < 3 && s6 && !/ (aç|ara|kapat)$/.test(kucuk(ham)) ? s6.s : anla(kucuk(ham)), soz: r.soz }; r = globalThis.MuhittinSon?.(r) || r; if (!/^(Tamam|Buyur)\.$/.test(r.soz)) sonSoz = r.soz; const y = depo(); y.sayac[r.bilmedi ? 'bilmedi' : 'tam']++; yaz(y);
   { const k = kucuk(ham); r.duygu ??= (DUYGU.find(([, x]) => x.test(k)) || [r.bilmedi ? 'saskin' : ''])[0]; } const h = ayarOku().hitap; if (h !== 'reğis') r.soz = r.soz.replace(/reğis/g, h); return r;
 }
@@ -224,7 +247,7 @@ const smsYap = (r) => { const u = r?.ac?.[1] || '', m = u.match(/^https:\/\/wa\.
 async function coz(ham, android, d, derin = 0) {
   if (derin < 2 && /^\s*(\S+(?: \S+)?[ae] )?(sms|kısa mesaj)(?=\s)/i.test(ham) && !/\s(aç|oku|göster)$/i.test(ham.trim())) { const r = smsYap(await coz(ham.replace(/(^|\s)(sms|kısa mesaj)(?=\s)/i, '$1mesaj'), android, d, derin + 1)); if (bekle) bekle.sms = true; return r; }
   ham = ham.replace(/^(\s*\S+[ae]) whats ?app'?(?:tan|dan|ta) (?=.*(?:yaz|gönder|yolla|at|de|söyle)[.!]?\s*$)/i, '$1 ').replace(/^(\s*\S+[ae] .+) de[.!]?\s*$/i, (t, a) => (/^\s*(bana|sana|ona|bize|nerede)\s/i.test(a) || !kisiBul(kucuk(a).split(' ')[0], d.kisi, 'mesaj') ? t : a + ' yaz'));
-  ham = ham.replace(/ mesajı (at|yaz|gönder|yolla)([.!]?\s*)$/i, ' mesaj $1$2'); let s = kucuk(ham).replace(/youtube'?dan(?=\s)/, 'youtubeda'), m; const once = bekle; bekle = null; if (!s) return { soz: 'Buyur.' };
+  ham = ham.replace(/ mesajı (at|yaz|gönder|yolla)([.!]?\s*)$/i, ' mesaj $1$2'); let s = kucuk(ham).replace(/youtube'?dan(?=\s)/, 'youtubeda'), m; const once = bekle; bekle = null; if (!s) return { soz: 'Buyur.' }; if (/^(yeni )?(kişi|numara) (ekle|kaydet)$/.test(s)) return KISIEKLE(once?.tur === 'kime' ? once.is : '');
   if ((m = s.match(/^(\S+[ae]) sor (.+)$/)) && !/^(bana|sana|bize|nerede)$/.test(m[1]) && (kisiBul(m[1], d.kisi, 'mesaj') || /^(ann|bab|ab[il]|kardeş|dede|nine|teyze|hala|amca|dayı|hoca)/.test(m[1]))) { ham = ham.trim().replace(/^(\S+) sor (.+?)[.!?]*$/i, '$1 $2 yaz'); s = kucuk(ham); }
   if ((m = s.match(/^(?:bana )?(.+) söyle$/)) && !kisiBul(m[1].split(' ')[0], d.kisi, 'mesaj') && (m[1] = m[1].match(/(^|\s)(hava|dolar|euro|avro|sterlin|altın|döviz|kur|not|liste|tarih|gün|sıcaklı)(\S*)(?: (durum|kur|fiyat)\S*)?$/) && m[1])) { const t = m[1];
     ham = /(^|\s)not/.test(t) ? 'notlarımı oku' : /(^|\s)liste/.test(t) ? 'listemi oku' : /(^|\s)(tarih|gün)\S*$/.test(t) ? 'bugün ayın kaçı' : /(hava|sıcaklı)\S*( durum\S*)?$/.test(t) ? t.replace(/yarınki/, 'yarın').replace(/bugünkü/, 'bugün').replace(/(hava|sıcaklı)\S*( durum\S*)?$/, 'hava nasıl') : /(^|\s)(döviz|kur)\S*$/.test(t) ? 'dolar kaç lira' : t.replace(/ (kur|fiyat)\S*$/, '').replace(/(dolar|euro|avro|sterlin|altın)\S*$/, '$1') + ' kaç lira'; s = kucuk(ham); }
@@ -252,7 +275,7 @@ async function coz(ham, android, d, derin = 0) {
   { const a = sozleAyar(s); if (a) { if (a.sesSec === 'erkek' && android) a.ac = ['Ses ayarını aç', eylem('com.android.settings.TTS_SETTINGS')]; return a; } }
   { const g = gunluk(s, ham, android, d, ARAC, once); if (g) return g; }
   if ((m = s.match(/^(?:şehrim|yaşadığım yer|ben) (\S+?)(?:'?[dt][ae](?:yım|yim|yaşıyorum| yaşıyorum))?$/)) && /^(şehrim|yaşadığım)|yaşıyorum$/.test(s)) { d.sehir = m[1]; yaz(d); return { soz: `Tamam, hava deyince ${buyuk(m[1])} için bakarım.` }; }
-  if (/^(birini |telefonla )?ara$|^(whatsapp )?mesaj (at|yaz|gönder)$/.test(s)) { const a = /ara$/.test(s), K = Object.keys(d.kisi).slice(-4).map(buyuk); bekle = { tur: 'kime', is: a ? 'ara' : 'mesaj' }; return { soz: a ? 'Kimi arayayım?' : 'Kime yazayım?', secenek: K }; }
+  if (/^(birini |telefonla )?ara$|^(whatsapp )?mesaj (at|yaz|gönder)$/.test(s)) { const a = /ara$/.test(s), K = Object.keys(d.kisi).slice(-5).reverse().map(buyuk); bekle = { tur: 'kime', is: a ? 'ara' : 'mesaj' }; return { soz: a ? 'Kimi arayayım?' : 'Kime yazayım?', secenek: [...K, 'Kişi ekle'], ekleSon: K.length > 0 }; }
   if (/^beni ara$/.test(s)) return { soz: 'Ben kimseyi çaldıramam reğis, telefon sende.' };
   if ((m = s.match(/^(?:adım|benim adım|ismim) (\S+(?: \S+)?)$/)) && !/^ne/.test(m[1])) { d.ad = m[1]; yaz(d); return { soz: `Tamam, adın ${buyuk(m[1])}. Yalnız bu telefonda durur.` }; }
   if (/(adım|ismim) ne|ben kimim/.test(s)) return { soz: d.ad ? `Adın ${buyuk(d.ad)}.` : 'Söylemedin ki. “Adım …” dersen aklımda tutarım.' };
@@ -266,23 +289,23 @@ async function coz(ham, android, d, derin = 0) {
   { const a = liste(s, d); if (a) return a; }
   // kişi, arama, mesaj
   s = s.replace(/^(.+?) (?:diye|adında|isminde|adlı) bir(?:in)?i(?:ni)? (?:kaydet|ekle)/, '$1 numarası').replace(/ kaydet (?:numarası|numara|telefonu) (?=[+\d])/, ' kaydet ').replace(/^(?:numara |kişi )?kaydet (\D+?) ([+\d][\d ()+-]{8,})$/, '$1 kaydet $2');
-  if ((m = s.match(/^(.+?)(?: telefon)? numaras[ıi](?:n[ıi])?(?: ne(?:ydi|dir)?| kaç\S*| söyle| göster| ver)?$/) || s.match(/^(.+?[ıiuü]n) telefonu(?:n[uı])? (?:ne\S*|kaç\S*|söyle|ver|göster)$/)) && !/\d/.test(rakam(s))) { const k = kisiBul(m[1], d.kisi, 'sil'); return { soz: k ? `${buyuk(k)}: 0${d.kisi[k].slice(2).replace(/(...)(...)(..)(..)/, '$1 $2 $3 $4')}` : `${buyuk(m[1].replace(/'?[yn]?[ıiuü]n$/, ''))} kayıtlı değil.` }; }
+  if ((m = s.match(/^(.+?)(?: telefon)? numaras[ıi](?:n[ıi])?(?: ne(?:ydi|dir)?| kaç\S*| söyle| göster| ver)?$/) || s.match(/^(.+?[ıiuü]n) telefonu(?:n[uı])? (?:ne\S*|kaç\S*|söyle|ver|göster)$/)) && !/\d/.test(rakam(s))) { const k = kisiBul(m[1], d.kisi, 'sil'); return { soz: k ? `${buyuk(k)}: 0${d.kisi[k].slice(2).replace(/(...)(...)(..)(..)/, '$1 $2 $3 $4')}` : numaraYok(m[1].replace(/'?[yn]?[ıiuü]n$/, '')) }; }
   if ((m = s.match(/^(.+?) (?:numarası|telefonu)(?:nı)? (?:kaydet )?([+\d][\d ()+-]{8,})/)) || (m = s.match(/^([a-zçğıöşü' ]+?) kaydet ([+\d][\d ()+-]{8,})/))) {
-    const n = numara(m[2]), ad = adSade(m[1].trim(), / kaydet [+\d]/.test(s) && !/numarası|telefonu/.test(s) ? 'i' : 'in'); if (!n) return { soz: 'Numara eksik ya da fazla geldi. Beş ile başlayan on haneyi söyle.' }; d.kisi[ad] = n; yaz(d); return { soz: `${buyuk(ad)} kaydedildi. Artık “${buyuk(ad)} ara” diyebilirsin.` };
+    const n = numara(m[2]), ad = adSade(m[1].trim(), / kaydet [+\d]/.test(s) && !/numarası|telefonu/.test(s) ? 'i' : 'in'); if (!n) return { soz: 'Numara eksik ya da fazla geldi. Beş ile başlayan on haneyi söyle.' }; d.kisi[ad] = n; yaz(d); return { soz: kaydettim(ad), secenek: [araSoz(ad), yazSoz(ad)] };
   }
   if ((m = s.match(/^(.+?) (?:numarasını|kişisini) (?:unut|sil)$/))) { const k = kisiBul(m[1], d.kisi, 'sil'); if (!k) return { soz: 'Bende böyle bir kişi yok.' }; delete d.kisi[k]; yaz(d); return { soz: `${buyuk(k)} silindi.` }; }
   if ((m = s.match(/^(?:telefonla )?(.+?) (?:telefonla )?ara(?:r mısın|sana|yalım)?$/)) && !/google|internette|youtube|you tube/.test(s)) {
     const n = numara(rakam(m[1])); if (n) return aramak('', n); const k = kisiBul(m[1], d.kisi); if (k) return aramak(k, d.kisi[k]);
     if (m[1].split(' ').length > 1 && !/(abi|abla|amca|teyze|dayı|hala|hoca|usta|öğretmen)\S*$/.test(m[1])) return { soz: `${buyuk(m[1])} diye bir kişi kayıtlı değil, Google’da arayalım. Kişiyse önce “${buyuk(m[1])} numarası 5…” diye söyle.`, ac: ['Google’da ara', GOOGLE(m[1])] };
-    const ad = adSade(m[1], 'i'); bekle = { tur: 'numara', ad, is: 'ara' }; return { soz: `${buyuk(ad)} kayıtlı değil. Numarasını söyle, bir kere yeter.` };
+    const ad = adSade(m[1], 'i'); bekle = { tur: 'numara', ad, is: 'ara' }; return numaraSor(ad, 'ara');
   }
   if ((m = s.match(/^(\S+[ae]) (.+) (?:de|diye (?:yaz|sor|söyle)|diye mesaj at)$/)) && !/^(bana|sana|ona|bize|nerede|nasıl)$/.test(m[1])) { if (/diye sor$/.test(s)) ham = ham.replace(/ diye sor\S*$/i, ' yaz'); s = `${m[1]} ${m[2]} yaz`; }
   if ((m = s.match(/^(?:whats ?app'?(?:tan|dan|ta) )?(.+?)(?:'?[yn]?[ae])? (?:whats ?app'?(?:tan|dan|ta) )?(?:mesaj )?(?:mesaj at|yaz|mesaj gönder|mesaj yolla|mesaj yaz|de ki|söyle)(?: ki)?(?: (.+))?$/)) && !/^(bana|not|şunu|bunu|saati|şarkı|şiir|hava)(?=\s|$)/.test(s) && !/(dakika|saniye|saat) sonra\S* (söyle|haber)/.test(s)) {
     let ad = m[1], metin = m[2] || ''; const L = ad.split(' '); if (L[1] && new RegExp(`^(${UNVAN})m?(?:y|n)?[ae]?$`).test(L[1])) L.splice(0, 2, L[0] + ' ' + L[1]); let k = kisiBul(L[0], d.kisi, 'mesaj'); if (k && L.length > 1 && !metin) metin = L.slice(1).join(' '); if (!k) k = kisiBul(ad, d.kisi, 'mesaj');
     if (metin) { const i = kucuk(ham).indexOf(metin); if (i >= 0) metin = ham.trim().slice(i).replace(/\s*(?:diye )?(mesaj (at|yolla|yaz)|yaz|gönder|söyle)[.!]*$/i, '').replace(/([ae]c[ae]ğ[ıi]m)[ıi]$/, '$1').replace(/([dt][ıiuü])ğ[ıiuü]m[ıiuü]$/, '$1m') || metin; }
-    if (k) return mesaj(k, d.kisi[k], metin, android); if (L.length <= 2 || /[ae]$/.test(L[0]) && L.length < 12) { const ad = L.length > 1 || /mesaj/.test(s) ? adSade(L[0], 'e') : L[0]; if (L.length > 1 && !metin) metin = L.slice(1).join(' '); bekle = { tur: 'numara', ad, is: 'mesaj', metin }; return { soz: `${buyuk(ad)} kayıtlı değil. Numarasını söyle, bir kere yeter.` }; }
+    if (k) return mesaj(k, d.kisi[k], metin, android); if (L.length <= 2 || /[ae]$/.test(L[0]) && L.length < 12) { const ad = L.length > 1 || /mesaj/.test(s) ? adSade(L[0], 'e') : L[0]; if (L.length > 1 && !metin) metin = L.slice(1).join(' '); bekle = { tur: 'numara', ad, is: 'mesaj', metin }; return numaraSor(ad, 'mesaj', metin); }
   }
-  if (/kimler kayıtlı|kişilerim/.test(s)) { const K = Object.keys(d.kisi).map(buyuk); return { soz: K.length ? 'Kayıtlı olanlar: ' + K.join(', ') + '.' : 'Henüz kimse kayıtlı değil. “Annem’in numarası 5…” diye söyle.' }; }
+  if (/kimler kayıtlı|kişilerim/.test(s)) { const K = Object.keys(d.kisi).map(buyuk); return { soz: K.length ? 'Kayıtlı olanlar: ' + K.join(', ') + '.' : 'Henüz kimse kayıtlı değil. “Annemin numarası 5…” diye söyle ya da buradan ekle.', secenek: ['Kişi ekle'] }; }
 
   // not
   if ((m = s.match(/^(?:bunu |şunu )(?:not (?:al|et)|yaz) (.+)$/)) || (m = s.match(/^not (?:yaz|düş|defter\S* yaz) (.+)$/)) || (m = s.match(/^(.+?) (?:diye )?not (?:al|et)$/)) || (m = s.match(/^(.+) (?:notlarıma|notlara) (?:ekle|yaz)$/))) { d.not.push({ y: buyuk(m[1][0]) + m[1].slice(1), z: Date.now() }); yaz(d); return { soz: 'Yazdım.' }; }
@@ -379,14 +402,14 @@ async function coz(ham, android, d, derin = 0) {
   if (/nasılsın|iyi misin/.test(s)) return { soz: 'İyiyim, sen nasılsın?' }; if (/^(iyiyim|iyi|fena değil)(?=\s|$)/.test(s)) return { soz: 'Sevindim.' };
   if (/teşekkür|sağ ?ol|eyvallah/.test(s)) return { soz: sec(['Rica ederim.', 'Ne demek reğis.']) };
   if (/adın ne|kimsin/.test(s)) return { soz: 'Ben Muhittin Palabıyık. Telefonunda bilgisayarsız çalışan halimim.' };
-  if (/neler yap(abil)?|ne yapabil|yardım/.test(s)) return { soz: 'Bunları yaparım.', liste: ['“Annem ara” · “Ahmet’e geliyorum yaz”', '“Günlük rapor” · “Yediye alarm kur” · “On dakika süre tut”', '“YouTube aç” · “Wi-Fi ayarını aç”', '“Yarın hava nasıl” · “Dolar kaç lira”', '“125 çarpı 48” · “200’ün yüzde 15’i”', '“Not al …” · “Notlarımı oku”', '“Kara delik nedir” · “Şarjım kaç” · “Feneri yak”', '“Yazıları büyüt” · “Daha yavaş konuş” · “Rengini mavi yap”', '“YouTube aç sonra 10 dakika süre tut”', '“Film gecesi dersem YouTube aç” (bana öğretirsin)'] };
+  if (/neler yap(abil)?|ne yapabil|yardım/.test(s)) { const k = Object.keys(d.kisi).find((x) => ekli(x, 'i')) || 'annem'; return { soz: 'Bunları yaparım. Birine dokun.', grup: [['Kişiler', [araSoz(k), `${ilk(ekli(k, 'e'))} geliyorum yaz`]], ['Zaman', ['10 dakika süre tut', 'Yediye alarm kur']], ['Bilgi', ['Yarın hava nasıl', 'Dolar kaç lira']], ['Telefon', ['YouTube aç', 'Feneri yak']], ['Not ve hesap', ['Notlarımı oku', '125 çarpı 48']]], altNot: 'Bana yeni söz de öğretebilirsin: “Film gecesi dersem YouTube aç.”' }; }
   if (/canım sık|üzgünüm|moralim bozuk|sıkıldım/.test(s)) return { ...(/sıkıl/.test(s) ? { secenek: ['Oyunlar aç', 'Fıkra anlat'] } : {}), soz: /sıkıl/.test(s) ? 'Bir oyun açalım mı?' : 'Üzüldüm. Anlatmak istersen dinlerim. Bazen güvendiğin birini aramak da iyi gelir.' };
 
   // bilgi
   if ((m = s.match(/^(.+?) (?:nedir|ne demek|kimdir|nerededir|nerede|kim|ne)$/)) || (m = s.match(/^(.+?)(?:'?[yn]?[ıiuü])? (?:anlat|açıkla)$/)) || (m = s.match(/^(.+?) hakkında (?:bilgi ver|ne biliyorsun|bilgi)$/))) { const b = await bilgi(m[1]); if (b) return b; }
   return { soz: 'Bunu tek başıma bilemedim. Google’a bakalım mı?', ac: ['Google’da ara', GOOGLE(ham.trim())], bilmedi: true };
 }
-function aramak(ad, n, kisa) { if (kisa) return { soz: `${kisa} hazır. Bas, arama ekranı gelsin.`, ac: [`${kisa} numarasını ara`, 'tel:' + kisa] }; return { soz: ad ? `${buyuk(ad)} hazır. Bas, arama ekranı gelsin.` : 'Numara hazır. Bas, arama ekranı gelsin.', ac: [ad ? `${buyuk(ad)} kişisini ara` : 'Ara', 'tel:+' + n] }; }
+function aramak(ad, n, kisa) { if (kisa) return { soz: `${kisa} hazır. Bas, arama ekranı gelsin.`, ac: [`${kisa} numarasını ara`, 'tel:' + kisa] }; return { soz: ad ? `${buyuk(ad)} hazır. Bas, arama ekranı gelsin.` : 'Numara hazır. Bas, arama ekranı gelsin.', ac: [ad ? araSoz(ad) : 'Ara', 'tel:+' + n] }; }
 function mesaj(ad, n, metin) { return { soz: metin ? `${buyuk(ad)} için hazır: “${metin}”. WhatsApp açılınca Gönder’e sen basacaksın.` : `${buyuk(ad)} sohbeti hazır.`, ...(metin ? { kart: { tur: 'mesaj', ad: buyuk(ad), metin } } : {}), ac: ['WhatsApp’ta aç', `https://wa.me/${n}` + (metin ? '?text=' + encodeURIComponent(metin) : '')] }; }
 // Söylenen saat: "yediyi on geçe", "altı kırk beşte", "7 buçukta", "sekize 20 kala". Sayılar yan yana gelince birleşmesi ekten anlaşılır ("yedi on" 7.10, "on yedi" 17). Emin olunmayan söz null döner, tahmin edilmez
 const saySoz = (k) => { let m = k.match(/^(\d{1,2})(?:[.:](\d{2}))?(?:'?(?:y|n)?(?:[eaıiuü]|[dt][ea]))?$/); if (m) return { v: +m[1], dk: m[2] && +m[2], ek: !/\d$/.test(k) }; const b = k.replace(/^dörd/, 'dört'); for (const a in SAYI) if (b.startsWith(a) && /^(?:'?(?:y|n)?(?:[eaıiuü]|[dt][ea]))?$/.test(b.slice(a.length))) return { v: SAYI[a], ek: b.length > a.length, soz: true }; return null; };
@@ -429,7 +452,7 @@ function alarmKur(z, s, android, konu) {          // telefon yalnız EN YAKIN o 
 }
 function sureKur({ sn, ad }, android, konu) {
   if (!(sn > 0 && sn <= 86400)) return null; if (konu) { const k = konu.replace(/^(?:bana )?(?:\S+ ){1,6}?(?:dakika|dk|saat|saniye)(?: \S+ (?:dakika|saniye))? (?:sonra|içinde) (?=\S)/i, ''); if (k !== konu) konu = konuSade(k); if (konu[0]) konu = konu[0].toLocaleUpperCase('tr') + konu.slice(1); } const e = konu ? ` Konusu: “${konu}”.` : '';
-  return { soz: `${ad} başladı.${e} ${android ? 'Beni kapatacaksan telefonun saatine kur.' : 'Beni kapatma, yoksa durur.'}`, sayac: sn, sayacAd: konu || ad, ...(android ? { ac: ['Telefonun saatine kur', eylem('android.intent.action.SET_TIMER', `i.android.intent.extra.alarm.LENGTH=${sn};B.android.intent.extra.alarm.SKIP_UI=true;${konu ? `S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(konu)};` : ''}`)] } : {}) };
+  return { soz: `${ad} başladı.${e} ${android ? 'Beni kapatacaksan telefonun saatine kur.' : 'Beni kapatma, yoksa durur.'}`, sayac: sn, sayacAd: konu || ad, sayacNot: android ? 'Beni kapatacaksan telefonun saatine kur.' : 'Beni kapatma, yoksa durur.', ...(android ? { ac: ['Telefonun saatine kur', eylem('android.intent.action.SET_TIMER', `i.android.intent.extra.alarm.LENGTH=${sn};B.android.intent.extra.alarm.SKIP_UI=true;${konu ? `S.android.intent.extra.alarm.MESSAGE=${encodeURIComponent(konu)};` : ''}`)] } : {}) };
 }
 // "akşam 8 de çöpü atmamı" → "çöpü at": hatırlatmanın yazısında gün ve saat yinelenmez. Emin olunmazsa söz olduğu gibi kalır
 function konuSade(k) {

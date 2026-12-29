@@ -16,6 +16,7 @@
 <link rel="manifest" href="uygulama.json">
 <link rel="stylesheet" href="telefon.css">
 <link rel="stylesheet" href="ek.css">
+<link rel="modulepreload" href="uyg.js"><link rel="modulepreload" href="kart.js"><link rel="modulepreload" href="kulak.js"><link rel="modulepreload" href="beyin.js"><link rel="modulepreload" href="ayar.js"><link rel="modulepreload" href="gunluk.js"><link rel="modulepreload" href="bilgi.js"><link rel="modulepreload" href="tur3.js"><link rel="modulepreload" href="tur4.js"><link rel="modulepreload" href="tur5.js"><link rel="modulepreload" href="tur6.js">
 </head>
 <body data-hal="hazir">
 <header>
@@ -28,7 +29,7 @@
   <p id="durum" role="status">Buradayım</p>
   <section id="akis" aria-label="Yazışma" aria-live="polite"></section>
   <footer>
-    <div id="sira"><button id="surekli" type="button" aria-pressed="false"><i aria-hidden="true"></i>Sürekli sohbet</button><button id="kur" type="button" hidden>Ana ekrana ekle</button></div>
+    <div id="sira"><button id="surekli" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Sürekli<b> sohbet</b><small>Cevaptan sonra yine dinler</small></span></button><nav id="hizli" aria-label="Kısa yollar"></nav><button id="kur" type="button" hidden>Ana ekrana ekle</button></div>
     <form id="yaz">
       <label class="gizli" for="yazi">Muhittin’e yaz</label>
       <textarea id="yazi" rows="1" maxlength="400" autocomplete="off" enterkeyhint="send" placeholder="Yaz ya da konuş"></textarea>

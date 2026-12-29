@@ -1,23 +1,37 @@
 // Telefonda tek başına Muhittin: dinle, cevapla, söyle. Adresler yalnız kullanıcının dokunuşuyla açılır.
 import { kart, halka } from './kart.js';
 import { Kulak, Agiz, AD, Tanima, yanki } from './kulak.js';
-import { sor, sifirla, depo, yaz as depoYaz } from './beyin.js';
+import { sor, sifirla, depo, yaz as depoYaz, kisiYaz, AGYOK } from './beyin.js';
 import { oku as ayarOku, koy as ayarKoy, kisayolEkle, sifirlaAyar, RENKLER } from './ayar.js';
 const $ = (k) => document.getElementById(k), B = document.body, ANDROID = /Android/i.test(navigator.userAgent), AZ = matchMedia('(prefers-reduced-motion:reduce)');
 const SOZ = { hazir: 'Buradayım', dinliyor: 'Dinliyorum', dusunuyor: 'Bakıyorum', konusuyor: 'Anlatıyorum' };
 let hal = 'hazir', surekli = false, bos = 0, canli = 0, no = 0, A = ayarOku(), ses = A.ses, izin = null;
 const agiz = new Agiz(), durgun = () => AZ.matches || !A.hareket;
-let kureUyan = null; function halde(h) { hal = h; kureUyan?.(); B.dataset.hal = h; $('durum').textContent = SOZ[h]; dugme(); }
+let kureUyan = null; function halde(h) { hal = h; kureUyan?.(); B.dataset.hal = h; $('durum').textContent = h === 'hazir' && kopuk ? 'İnternet yok. Süre ve notlar çalışır.' : SOZ[h]; dugme(); }
+// internet: yoksa ne çalıştığı yazar. Telefon bağlı deyip de siteye ulaşılamazsa bir sonraki söze kadar yine öyle yazar
+let kopuk = false; function agDurum(k = navigator.onLine === false) { kopuk = k; B.toggleAttribute('data-kopuk', k); if (hal === 'hazir') $('durum').textContent = k ? 'İnternet yok. Süre ve notlar çalışır.' : SOZ.hazir; } for (const o of ['online', 'offline']) addEventListener(o, () => agDurum());
 function dugme() { const y = $('yazi').value.trim(), i = y ? 'gonder' : hal === 'dinliyor' || hal === 'konusuyor' && surekli ? 'bitir' : 'konus'; $('mik').dataset.is = i; $('mik').setAttribute('aria-label', { gonder: 'Gönder', bitir: 'Bitir', konus: 'Konuş' }[i]); }
 const el = (t, s, y) => { const e = document.createElement(t); if (s) e.className = s; if (y != null) e.textContent = y; return e; };
 // küre: söz azken büyük kalır, yazışma uzadıkça küçülüp yukarı çekilir. Boy değişince eski yerinden süzülür.
 let yz = 0, yzT = 0;
 function kureYeri(degis) { const y = $('yuz'), a = y.getBoundingClientRect(); degis(); const b = y.getBoundingClientRect(), k = (q) => Math.min(q.height * .37, q.width * .34); if (durgun() || b.height < 20 || !y.animate || Math.abs(a.height - b.height) < 2) return; y.getAnimations().forEach((n) => n.effect?.getKeyframes?.().length === 2 && n.id === 'yer' && n.cancel()); y.animate([{ transform: `translateY(${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${Math.min(3, k(a) / k(b))})` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)', id: 'yer' }); }
-function yzOlc() { yzT = 0; if (B.dataset.dolu == null || B.dataset.dar != null) return; const A = $('akis'), C_ = A.children, say = [...C_].reduce((n, e) => n + e.offsetHeight + 12, 24), bos = A.clientHeight + $('yuz').clientHeight - say, n = Math.round(Math.max(A.clientHeight + $('yuz').clientHeight - 162 < (A.lastElementChild?.offsetHeight || 0) + 24 ? 98 : Math.min(162, innerHeight * .25), Math.min(innerHeight * .4, 320, bos)) / 14) * 14; if (n === yz) return; kureYeri(() => { yz = n; B.style.setProperty('--yz', n + 'px'); }); dibe(); }
+const EN_AZ = 168;          // küre yazışmada da en az 124 nokta çapında kalır; yalnız klavye açıkken küçülür
+function yzOlc() {
+  yzT = 0; solma(); if (B.dataset.dolu == null) return; const A = $('akis'), Y = $('yuz').clientHeight, q = A.currentCSSZoom || 1; let n;
+  if (klavye) n = Math.max(56, Math.min(92, Math.round(gorunen() * .2))); else { const say = [...A.children].reduce((t, e) => t + e.offsetHeight + 12, 24) * q; n = Math.round(Math.max(EN_AZ, Math.min(innerHeight * .4, 320, A.clientHeight * q + Y - say)) / 14) * 14; }
+  if (n === yz) return; kureYeri(() => { yz = n; B.style.setProperty('--yz', n + 'px'); }); dibe(); solma(); }
+// Klavye: görünen yükseklik (visualViewport) ölçülür. Kimi telefon sayfayı küçültür, kimi klavyeyi üstüne bindirir; ikisinde de yazı yeri klavyenin hemen üstünde durur
+const VV = window.visualViewport, gorunen = () => (VV && VV.scale < 1.05 ? Math.min(VV.height, innerHeight) : innerHeight), TAM = {}; let klavye = false, ekT = 0;
+function ekran() {
+  ekT = 0; const y = Math.round(gorunen()), g = innerWidth, o = document.activeElement, odak = o && /^(TEXTAREA|INPUT)$/.test(o.tagName) && !/^(checkbox|range)$/.test(o.type); TAM[g] = Math.max(TAM[g] || 0, y); const k = odak && TAM[g] - y > 120 || g < 600 && y < 540, S = document.documentElement.style;
+  const uygulaK = () => { klavye = k; B.toggleAttribute('data-klavye', k); B.toggleAttribute('data-cokdar', y < 260); if (k) { S.setProperty('--h', y + 'px'); S.setProperty('--ust', Math.round(VV?.offsetTop || 0) + 'px'); } else { S.removeProperty('--h'); S.removeProperty('--ust'); } };
+  if (k !== klavye) kureYeri(uygulaK); else uygulaK(); if (k && scrollY) scrollTo(0, 0); yzOlc(); if (B.dataset.dolu != null) { if ($('akis').contains(o) && odak) o.closest('.kart').scrollIntoView({ block: 'end' }); else dibe(); solma(); } }
+const ekranSor = () => { ekT ||= requestAnimationFrame(ekran); }; VV?.addEventListener('resize', ekranSor); VV?.addEventListener('scroll', ekranSor); addEventListener('resize', ekranSor); addEventListener('focusin', ekranSor); addEventListener('focusout', ekranSor);
+const solma = () => { const A = $('akis'); A.classList.toggle('kaydi', A.scrollTop > 6); const s = Math.max(0, Math.min(44, Math.round(A.scrollHeight - A.scrollTop - A.clientHeight))) + 'px'; if (A.style.getPropertyValue('--as') !== s) A.style.setProperty('--as', s); };          // üstte ve altta kalan söz yarıdan kesilmez, solarak gider
 // cevap ekrana sığıyorsa dibe, sığmıyorsa başına kayar: uzun cevap başından okunur
-function dibe(yumusak) { const A = $('akis'), e = A.lastElementChild, a = A.getBoundingClientRect(), r = e?.getBoundingClientRect(); A.scrollTo({ top: e?.classList.contains('onun') && r.height > a.height - 40 ? A.scrollTop + (r.top - a.top - 40) / (A.currentCSSZoom || 1) : 1e6, behavior: yumusak && !durgun() ? 'smooth' : 'auto' }); }
-new MutationObserver(() => { yzT ||= requestAnimationFrame(yzOlc); }).observe($('akis'), { childList: true, subtree: true, characterData: true }); addEventListener('resize', () => { yzT ||= requestAnimationFrame(yzOlc); });
-function koy(e) { document.querySelector('.ornek')?.remove(); if (B.dataset.dolu == null) kureYeri(() => { $('selam').hidden = true; yz = Math.round(Math.min(innerHeight * .4, 320) / 14) * 14; B.style.setProperty('--yz', yz + 'px'); B.dataset.dolu = ''; }); $('akis').append(e); while ($('akis').children.length > 60) $('akis').firstChild.remove(); dibe(true); return e; }
+function dibe(yumusak) { const A = $('akis'), e = A.lastElementChild, a = A.getBoundingClientRect(), r = e?.getBoundingClientRect(); A.scrollTo({ top: e?.classList.contains('onun') && r.height > a.height - 52 ? A.scrollTop + (r.top - a.top - 52) / (A.currentCSSZoom || 1) : 1e6, behavior: yumusak && !durgun() ? 'smooth' : 'auto' }); }
+new MutationObserver(() => { yzT ||= requestAnimationFrame(yzOlc); }).observe($('akis'), { childList: true, subtree: true, characterData: true });
+function koy(e) { document.querySelector('.ornek')?.remove(); if (B.dataset.dolu == null) kureYeri(() => { $('selam').hidden = true; hizliKur(); yz = Math.round(Math.min(innerHeight * .4, 320) / 14) * 14; B.style.setProperty('--yz', yz + 'px'); B.dataset.dolu = ''; }); $('akis').append(e); while ($('akis').children.length > 60) $('akis').firstChild.remove(); dibe(true); return e; }
 function surekliDe(a) { surekli = a; $('surekli').setAttribute('aria-pressed', a); izinTut(a); }
 async function izinTut(a) { try { if (a && !izin) izin = await navigator.wakeLock?.request('screen'); else if (!a && izin) { await izin.release(); izin = null; } } catch { izin = null; } }
 
@@ -29,7 +43,7 @@ const kulak = new Kulak({
 });
 function dinle() { agiz.sus(); if (!Tanima()) { surekliDe(false); halde('hazir'); $('durum').textContent = 'Bu tarayıcı konuşmayı anlamıyor. Yazabilirsin ya da Chrome ile aç.'; $('yazi').focus(); return; } if (kulak.ac()) halde('dinliyor'); }
 async function isle(y) {
-  const n = ++no, s = el('div', 'senin'); s.append(el('p', 'soz', y)); koy(s); halde('dusunuyor'); const r = await sor(y, ANDROID); if (n === no) cevapla(r);
+  const n = ++no, s = el('div', 'senin'); agDurum(); s.append(el('p', 'soz', y)); koy(s); halde('dusunuyor'); const r = await sor(y, ANDROID); if (n === no) cevapla(r);
 }
 // Fener, arka kameranın ışığıdır: görüntü gösterilmez ve saklanmaz; sayfadan çıkınca söner.
 let isik = null; function isikKapat() { isik?.getTracks().forEach((t) => t.stop()); isik = null; }
@@ -37,17 +51,21 @@ async function fener(a) {
   isikKapat(); if (!a) return ''; try { isik = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); const t = isik.getVideoTracks()[0]; if (!t.getCapabilities?.().torch) throw 0; await t.applyConstraints({ advanced: [{ torch: true }] }); return ''; }
   catch (e) { isikKapat(); return e?.name === 'NotAllowedError' ? 'Fener için kamera izni gerekiyor. İzin verirsen yakarım.' : 'Bu telefonda feneri buradan yakamadım. Ekranı yukarıdan aşağı çekince fener düğmesi çıkar.'; }
 }
+const birakDis = () => { surekliDe(false); kulak.kapat(); agiz.sus(); halde('hazir'); };
+const tikla = (y) => () => { agiz.hazirla(); kulak.kapat(); agiz.sus(); isle(y); };
 async function cevapla(r) {
+  if (r.soz === AGYOK) agDurum(true);
   if (r.sesSec === 'erkek') { const v = Agiz.sesler().filter((x) => /^tr/i.test(x.lang)), e = v.find((x) => /Ahmet/i.test(x.name)) || v.find((x) => Agiz.erkek(x)); if (e) { ayarKoy('sesAdi', e.name); r = { soz: /Ahmet/i.test(e.name) ? 'Tamam, artık Ahmet’in sesiyle konuşuyorum.' : 'Bu telefonda Ahmet yok, erkek sese geçtim.' }; } }
   if ('fener' in r) { const h = await fener(r.fener); if (h) r.soz = h; } if (r.titret && !navigator.vibrate?.([200, 100, 400])) r.soz = 'Bu telefon buradan titremiyor.';
   const taze = r.hemen && r.ac && !document.hidden && navigator.userActivation?.isActive && !/^(tel|sms|mailto):|wa\.me\/\d/.test(r.ac[1]); if (taze) r.soz = 'Açıyorum.';
-  const o = el('div', 'onun'), kr = r.rapor ? null : kart(r), tek = !kr && !r.liste && /^(Yaklaşık |Saat )?[−-]?[\d.,/√]+( eder)?\.$/.test(r.soz) && r.soz.match(/^(Yaklaşık )?(?:Saat )?([−-]?[\d.,/√]*[\d√])/); if (kr || tek) o.classList.add('genis'); o.append(el('p', 'soz' + (kr || tek ? ' gizli' : ''), r.soz)); if (kr) o.append(kr); else if (tek) o.append(kart({ kart: { tur: 'sayi', satir: [[tek[1] ? 'Yaklaşık' : '', tek[2].replace('-', '−')]] } })); if (kr?.classList.contains('hafta')) r = { ...r, liste: null }; if (r.liste?.length) { const u = el('ul'); for (const x of r.liste) u.append(el('li', '', x)); o.append(u); }
-  const L = r.aclar || (r.ac ? [r.ac] : []); if (r.duygu) duy(r.duygu); if (r.rapor) try { localStorage['muhittin-rapor'] = new Date().toDateString(); } catch { /* kapalı depo */ } if (L.length || r.secenek || r.alarm) {
-    const d = el('div', 'secenek'); for (const [ad, adres] of L) { const a = el('a', 'dugme', ad); a.href = adres; if (/^https:/.test(adres)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } a.onclick = () => { surekliDe(false); kulak.kapat(); agiz.sus(); halde('hazir'); }; d.append(a); }
+  const o = el('div', 'onun'), kr = r.rapor ? null : kart(r), tek = !kr && !r.liste && /^(Yaklaşık |Saat )?[−-]?[\d.,/√]+( eder)?\.$/.test(r.soz) && r.soz.match(/^(Yaklaşık )?(?:Saat )?([−-]?[\d.,/√]*[\d√])/); if (kr || tek) o.classList.add('genis'); const L = [...(r.aclar || (r.ac ? [r.ac] : []))], saat = r.sayac ? L.splice(L.findIndex((x) => /SET_TIMER/.test(x[1])) >>> 0, 1)[0] : null; o.append(el('p', 'soz' + (kr || tek || r.sayac && !L.length ? ' gizli' : ''), r.soz)); if (kr) o.append(kr); else if (tek) o.append(kart({ kart: { tur: 'sayi', satir: [[tek[1] ? 'Yaklaşık' : '', tek[2].replace('-', '−')]] } })); if (kr?.classList.contains('hafta')) r = { ...r, liste: null }; if (r.liste?.length) { const u = el('ul'); for (const x of r.liste) u.append(el('li', '', x)); o.append(u); }
+  if (r.grup) { for (const [ad, S] of r.grup) { const g = el('div', 'grup'), d = el('div', 'secenek esit'); g.append(el('h3', '', ad), d); for (const y of S) { const b = el('button', 'yan', y); b.type = 'button'; b.onclick = tikla(y); d.append(b); } o.append(g); } if (r.altNot) o.append(el('small', 'kaynak', r.altNot)); }
+  if (r.duygu) duy(r.duygu); if (r.rapor) try { localStorage['muhittin-rapor'] = new Date().toDateString(); } catch { /* kapalı depo */ } if (L.length || r.secenek || r.alarm) {
+    const d = el('div', 'secenek' + (!L.length && (r.secenek?.length > 2 || r.ekleSon) ? ' esit' : '')); for (const [ad, adres] of L) { const a = el('a', 'dugme', ad); a.href = adres; if (/^https:/.test(adres)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } a.onclick = birakDis; d.append(a); }
     if (r.alarm) { const b = el('button', 'yan', 'Sen uyandır'); b.type = 'button'; b.onclick = () => geceKur(r.alarm); d.append(b); }
     for (const y of r.secenek || []) { const b = el('button', 'yan', y); b.type = 'button'; b.onclick = () => { agiz.hazirla(); kulak.kapat(); agiz.sus(); d.querySelectorAll('.yan').forEach((x) => { x.disabled = true; }); isle(y); }; d.append(b); } o.append(d);
   }
-  if (r.kaynak) o.append(el('small', 'kaynak', r.kaynak)); if (r.sayac) o.classList.add('sade'); koy(o); if (taze) { o.querySelector('a.dugme').click(); return; } if (r.sayac) sayac(r.sayac, r.sayacAd); if (r.durdur) document.querySelectorAll('.sayac button').forEach((b) => b.click()); if (r.bitir) surekliDe(false); if (r.ayarAc) { surekliDe(false); ayar(true); }
+  if (r.kaynak) o.append(el('small', 'kaynak', r.kaynak)); if (r.kisiForm || r.grup) o.classList.add('genis'); if (r.kisiForm) o.append(kisiKarti(r.kisiForm)); if (r.sayac) { o.classList.add('sade', 'genis'); sayac(o, r, saat); } koy(o); if (taze) { o.querySelector('a.dugme').click(); return; } if (r.durdur) document.querySelectorAll('.sayac button').forEach((b) => b.click()); if (r.bitir) surekliDe(false); if (r.ayarAc) { surekliDe(false); ayar(true); }
   if (!ses || r.sessizce || Agiz.yok()) return sonra(r); halde('konusuyor'); agiz.soyle(r.soz, () => sonra(r));
 }
 // Başucu saati: ekran açık kaldığı sürece çalışır; çalınca ses yavaş yavaş yükselir, kalkınca günlük rapor okunur. Sayfa kapanırsa çalmaz, bu ekranda da yazar.
@@ -66,11 +84,18 @@ function geceVur() {
 $('g-kapat').onclick = () => { const c = G && Date.now() >= G.an; geceBitir(); if (c) isle('Günlük rapor'); }; $('g-on').onclick = () => { G.an = Date.now() + 6e5; const o = new Date(G.an); G.yazi = `${String(o.getHours()).padStart(2, '0')}.${String(o.getMinutes()).padStart(2, '0')}`; navigator.vibrate?.(0); geceVur(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && G) { G.kilit = null; geceKilit(true); } });
 function sonra(r) { if (surekli && !r.ac && !r.aclar?.length && !document.hidden) { bos = 0; setTimeout(() => surekli && hal !== 'dinliyor' && dinle(), 120); } else { if (r.ac || r.aclar?.length) surekliDe(false); halde('hazir'); } }
-$('akis').addEventListener('scroll', (e) => e.target.classList.toggle('kaydi', e.target.scrollTop > 6), { passive: true });          // üstte kalan söz yarıdan kesilmez, solarak gider
-function sayac(sn, ad) {
-  const e = koy(el('div', 'sayac')), h = halka(), z = el('b'), x = el('button', '', 'Durdur'), son = Date.now() + sn * 1000; x.type = 'button'; if (ad) e.append(el('small', '', ad)); { const d = el('div', 'daire'); d.append(h.s, z); e.append(d, x); } let t = 0, on = -1; const bitir = (y) => { clearInterval(t); h.ayar(y === 'Süre doldu' ? 1 : 0); e.classList.add('bitti'); z.textContent = y; x.remove(); };
-  const vur = () => { const k = Math.max(0, Math.round((son - Date.now()) / 1000)); if (k === on) return; on = k; h.ayar(k / sn); const sa = Math.floor(k / 3600), iki = (n) => String(n).padStart(2, '0'); z.textContent = sa ? `${sa}:${iki(Math.floor(k / 60) % 60)}:${iki(k % 60)}` : `${Math.floor(k / 60)}:${iki(k % 60)}`; if (!k) { bitir('Süre doldu'); if (A.titre) navigator.vibrate?.([300, 120, 300, 120, 600]); if (ses) agiz.soyle('Süre doldu.', () => {}); } };
-  x.onclick = () => bitir('Durduruldu'); t = setInterval(vur, 250); vur(); requestAnimationFrame(() => $('akis').scrollTo({ top: 1e6 })); }
+$('akis').addEventListener('scroll', solma, { passive: true });
+function sayac(o, r, saat) {
+  const sn = r.sayac, e = el('div', 'sayac'), h = halka(), z = el('b'), x = el('button', '', 'Durdur'), son = Date.now() + sn * 1000, d = el('div', 'daire'), sira = el('div', 'secenek'), not = el('small', '', r.sayacNot || ''); x.type = 'button'; if (r.sayacAd) e.append(el('small', '', r.sayacAd)); d.append(h.s, z); sira.append(x);
+  if (saat) { const a = el('a', 'dugme', saat[0]); a.href = saat[1]; a.onclick = birakDis; sira.append(a); } e.append(d, sira, not); o.append(e);
+  let t = 0; const bitir = (y) => { clearTimeout(t); h.ayar(y === 'Süre doldu' ? 1 : 0); e.classList.add('bitti'); z.textContent = y; sira.remove(); not.remove(); };
+  const vur = () => { const kalan = son - Date.now(), k = Math.max(0, Math.round(kalan / 1000)), sa = Math.floor(k / 3600), iki = (n) => String(n).padStart(2, '0'); h.ayar(k / sn); z.textContent = sa ? `${sa}:${iki(Math.floor(k / 60) % 60)}:${iki(k % 60)}` : `${Math.floor(k / 60)}:${iki(k % 60)}`;
+    if (k) t = setTimeout(vur, Math.max(60, kalan - (k - .5) * 1000 + 8)); else { bitir('Süre doldu'); if (A.titre) navigator.vibrate?.([300, 120, 300, 120, 600]); if (ses) agiz.soyle('Süre doldu.', () => {}); } };          // saniyede bir kez uyanır
+  x.onclick = () => bitir('Durduruldu'); vur(); }
+// Kişi kartı: ad ve numara. "Kaydet" yalnız kaydeder; arama ve mesaj düğmesine yine kullanıcı basar
+function kisiKarti(f) {
+  const k = el('form', 'kart kisi'), ad = el('input'), n = el('input'), u = el('small'), b = el('button', 'ana', 'Kaydet'); k.noValidate = true; ad.type = 'text'; ad.maxLength = 30; ad.placeholder = 'Adı'; ad.value = f.ad || ''; ad.enterKeyHint = 'next'; n.type = 'tel'; n.maxLength = 20; n.placeholder = '05…'; n.enterKeyHint = 'done'; ad.autocomplete = n.autocomplete = 'off'; ad.setAttribute('aria-label', 'Adı'); n.setAttribute('aria-label', 'Numarası'); u.setAttribute('role', 'alert'); u.hidden = true; b.type = 'submit'; k.append(ad, n, u, b);
+  k.onsubmit = (e) => { e.preventDefault(); agiz.hazirla(); const r = kisiYaz(ad.value, n.value, f.is, f.metin); if (r.hata) { u.hidden = false; u.textContent = r.hata; if (r.yer) (r.yer === 'ad' ? ad : n).focus({ preventScroll: true }); k.scrollIntoView({ block: 'end' }); return; } document.activeElement?.blur(); k.remove(); kulak.kapat(); agiz.sus(); no++; cevapla(r); }; return k; }
 
 $('yaz').onsubmit = (e) => { e.preventDefault(); agiz.hazirla(); const y = $('yazi').value.trim(); if (y) { kulak.kapat(); $('sozun')?.remove(); agiz.sus(); $('yazi').value = ''; boy(); isle(y); return; } if (hal === 'dinliyor') { if (kulak.yazi) kulak.bitir?.(); else { surekliDe(false); kulak.kapat(); halde('hazir'); } return; } if (hal === 'konusuyor' && surekli) { surekliDe(false); agiz.sus(); halde('hazir'); return; } no++; surekliDe(true); bos = 0; dinle(); };
 const boy = () => { const t = $('yazi'); t.style.height = '52px'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; dugme(); }; $('yazi').oninput = boy; $('yazi').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('yaz').requestSubmit(); } };
@@ -80,7 +105,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { isi
 function uygula() {
   A = ayarOku(); ses = A.ses; Object.assign(Agiz.tercih, { hiz: A.hiz, kalin: A.kalin, ad: A.sesAdi, erkek: A.erkekSes }); const v = RENKLER[A.renk] || RENKLER.limon, n = parseInt(v.slice(1), 16), R = [n >> 16, n >> 8 & 255, n & 255];
   document.documentElement.style.setProperty('--limon', v); RENK.dinliyor = R; RENK.hazir = R.map((x) => Math.round(x * .82)); B.dataset.yazi = A.yazi; B.toggleAttribute('data-durgun', !A.hareket);
-  $('selam').textContent = selam(); if (!$('ayar-yuzu').hidden) ayarCiz(); const K = document.querySelector('.kisa'); if (K) kisalar(K);
+  $('selam').textContent = selam(); if (!$('ayar-yuzu').hidden) ayarCiz(); const K = document.querySelector('.kisa'); if (K) kisalar(K); if (B.dataset.dolu != null) hizliKur();
 }
 function ayarCiz() {
   $('a-ses').checked = A.ses; $('a-titre').checked = A.titre; $('a-hareket').checked = A.hareket; $('a-hiz').value = A.hiz; $('a-kalin').value = A.kalin; if (document.activeElement !== $('a-hitap')) $('a-hitap').value = A.hitap; if (document.activeElement !== $('a-sehir')) $('a-sehir').value = depo().sehir || '';
@@ -103,18 +128,25 @@ $('ilk').onclick = () => { sifirlaAyar(); };
 $('temizle').onclick = (e) => { const t = e.currentTarget; if (!('emin' in t.dataset)) { t.dataset.emin = ''; t.textContent = 'Hepsi silinsin mi? Bir daha bas'; return; } try { localStorage.removeItem('muhittin-telefon'); } catch { /* kapalı depo */ } sifirla(); ayarCiz(); t.textContent = 'Silindi'; delete t.dataset.emin; };
 
 let kur = null; const ana = matchMedia('(display-mode:standalone)').matches; if (ana) B.dataset.ana = ''; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); kur = e; $('kur').hidden = false; }); $('kur').onclick = async () => { if (!kur) return; kur.prompt(); await kur.userChoice; kur = null; $('kur').hidden = true; };
-const kisalar = (K) => K.replaceChildren(...A.kisayol.map((y) => { const b = el('button', '', y); b.type = 'button'; b.onclick = () => { agiz.hazirla(); isle(y); }; return b; }));
 const YOK = { alarm: 'Telefon alarmı buradan kurdurmadı. Saat uygulamasını açıp elle kurman gerekiyor.', sure: 'Telefonun saati açılmadı. Süreyi ben sayabilirim, sayfayı açık bırak.', kamera: 'Kamerayı telefon buradan açtırmadı. Ana ekrandan açman gerekiyor.', ayar: 'Telefon bu ayarı buradan açtırmadı. Ekranı yukarıdan aşağı çekince çoğu ayar orada.' };
 const KUTU = [['Ara', 'ara', 'M6 4h3l1.5 4L8 10a12 12 0 0 0 6 6l2-2.500 4 1.500v3a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 2-2z'], ['Mesaj', 'mesaj at', 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4z'], ['Alarm', 'alarm kur', 'M12 6a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 9.500V13l2.500 1.500M4 6.500 7 4M20 6.500 17 4'], ['Süre', 'süre tut', 'M7 3h10M7 21h10M8 3v4l4 5 4-5V3M8 21v-4l4-5 4 5v4'], ['Hava', 'bugün hava nasıl', 'M7 18a4 4 0 0 1-.5-7.970A6 6 0 0 1 18 11.500 3.300 3.300 0 0 1 17.500 18z'], ['Müzik', 'müzik aç', 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z'], ['Not', 'not al', 'M6 3h9l4 4v14H6zM9 12h7M9 16h5'], ['Oyunlar', 'oyunlar aç', 'M7 8h10a4 4 0 0 1 4 4.500L20 17a2 2 0 0 1-3.500 1L15 16H9l-1.500 2A2 2 0 0 1 4 17l-1-4.500A4 4 0 0 1 7 8zM8 10.500v3M6.500 12h3M16 11.500v.010M17.500 13v.010']];
+// Kendi düğmeleri de aynı çizgi diliyle simge taşır; "Neler yapabilirsin?" hep başa gelir
+const SIMGE = [[/^neler yap|^yardım/i, 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.600 2.200c-.8.4-1.100.9-1.100 1.800M12 16.500v.010'], [/rapor|özet/i, 'M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M7.500 9h6M7.500 12.500h6M7.500 16h4'], [/dolar|euro|avro|sterlin|altın|lira/i, 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.500 9.300c-.4-1-1.300-1.500-2.500-1.500-1.400 0-2.500.8-2.500 2s1 1.800 2.500 2.200 2.500 1 2.500 2.200-1.100 2-2.500 2c-1.200 0-2.200-.5-2.600-1.500M12 6v12'], [/fıkra|bilmece|şaka/i, 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.500 14a4 4 0 0 0 7 0M9 9.500v.010M15 9.500v.010'], [/hava|yağmur/i, KUTU[4][2]], [/alarm|uyandır/i, KUTU[2][2]], [/dakika|süre/i, KUTU[3][2]], [/müzik|şarkı|çal$/i, KUTU[5][2]], [/not/i, KUTU[6][2]], [/oyun/i, KUTU[7][2]], [/ ara$/i, KUTU[0][2]], [/mesaj|yaz$/i, KUTU[1][2]]], YILDIZ = 'M12 4l2.300 5 5.200.600-3.900 3.600 1.100 5.300-4.700-2.700-4.700 2.700 1.100-5.300L4.500 9.600l5.200-.600z';
+const simgeDugme = (ad, y, yol) => { const b = el('button'), N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'); b.type = 'button'; s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', yol); s.append(p); b.append(s, el('span', '', ad)); b.onclick = tikla(y); return b; };
+const kisaDugmeler = () => [...A.kisayol].sort((a, b) => /^(neler yap|yardım)/i.test(b) - /^(neler yap|yardım)/i.test(a)).map((y) => simgeDugme(y, y, (SIMGE.find(([k]) => k.test(y)) || [0, YILDIZ])[1])), kisalar = (K) => K.replaceChildren(...kisaDugmeler());
+const ilkDort = [0, 1, 2, 4], hizliKur = () => $('hizli').replaceChildren(...ilkDort.map((i) => simgeDugme(...KUTU[i])), ...kisaDugmeler(), ...[3, 5, 6, 7].map((i) => simgeDugme(...KUTU[i])));          // yazışırken aynı işler yazı yerinin üstünde ince sıra olur
 const selam = () => { const s = new Date().getHours(); return `${s < 5 ? 'İyi geceler' : s < 11 ? 'Günaydın' : s < 18 ? 'Merhaba' : 'İyi akşamlar'} ${A.hitap}`; };
 function acilis() {
   const k = el('div', 'ornek'), kisa = el('div', 'kisa'), kutu = el('div', 'kutular'); $('selam').textContent = selam();
-  for (const [ad, y, yol] of KUTU) { const b = el('button'), s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); b.type = 'button'; s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', yol); s.append(p); b.append(s, el('span', '', ad)); b.onclick = () => { agiz.hazirla(); isle(y); }; kutu.append(b); }
-  kisalar(kisa); kutu.append(kisa); k.append(kutu); $('akis').append(k); } acilis();
+  kisalar(kisa); kutu.append(...ilkDort.map((i) => simgeDugme(...KUTU[i])), kisa, ...[3, 5, 6, 7].map((i) => simgeDugme(...KUTU[i]))); k.append(kutu); $('akis').append(k); } acilis();
+// #soz= ile gelen söz sunucuya hiç gitmez: okunur okunmaz adresten silinir, 200 harften uzunu ya da bozuğu yok sayılır
+const adresSozu = () => { const h = location.hash; if (!h.startsWith('#soz=')) return ''; history.replaceState(null, '', location.pathname + location.search); try { const y = decodeURIComponent(h.slice(5)).trim(); return y.length > 200 ? '' : y; } catch { return ''; } }, adresten = adresSozu();
+const kutuyaYaz = (y) => { const k = $('yazi'); k.value = y; k.dispatchEvent(new Event('input', { bubbles: true })); k.focus(); };
 { const y = YOK[new URLSearchParams(location.search).get('yok')]; if (y) { history.replaceState(null, '', location.pathname); const o = el('div', 'onun'); o.append(el('p', 'soz', y)); koy(o); } }
 
-// Ana sayfadaki aramadan gelen soru kutuya yazılır; gönderen kullanıcıdır, kendiliğinden çalışmaz
-{ const y = (new URLSearchParams(location.search).get('soz') || '').trim().slice(0, 200); if (y) { history.replaceState(null, '', location.pathname); setTimeout(() => { const k = $('yazi'); k.value = y; k.dispatchEvent(new Event('input', { bubbles: true })); k.focus(); }, 0); } }
+// Ana sayfadaki aramadan (?soz=) ya da başka sayfadan (#soz=) gelen söz kutuya yazılır; gönderen kullanıcıdır, kendiliğinden çalışmaz
+{ const s = (new URLSearchParams(location.search).get('soz') || '').trim().slice(0, 200), y = adresten || s; if (s) history.replaceState(null, '', location.pathname); if (y) setTimeout(() => kutuyaYaz(y), 0); }
+addEventListener('hashchange', () => { const y = adresSozu(); if (y) { if (!$('ayar-yuzu').hidden) ayar(false); kutuyaYaz(y); } });
 { const z = new Date(); let v = ''; try { v = localStorage['muhittin-rapor']; } catch { /* kapalı depo */ } if (z.getHours() >= 5 && z.getHours() < 12 && v !== z.toDateString() && B.dataset.dolu == null) setTimeout(async () => { const n = no, r = await sor('günlük rapor', ANDROID); if (n === no && B.dataset.dolu == null) cevapla({ ...r, sessizce: true }); }, 900); }          // günün ilk açılışında rapor kendiliğinden yazılır
 
 // duygu: kürenin ve çevresinin rengi birkaç saniye değişir; utanınca yanakları kızarır
@@ -149,4 +181,4 @@ function ciz(t) {
   if (!S) tane(x, y, r, R, true);
   yuk += (performance.now() - bas - yuk) * .1; if (++kareNo > 40 && yuk > 9 && enCok > .8) { enCok *= .75; kareNo = 0; olc(); }
 } requestAnimationFrame(ciz);
-window.speechSynthesis?.getVoices(); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js'); depo(); dugme(); uygula();
+window.speechSynthesis?.getVoices(); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js'); depo(); dugme(); uygula(); agDurum(); ekran();
