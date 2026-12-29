@@ -38,7 +38,7 @@ const tazeAl = async (k, u) => {
      · damga TEK yerden türetilir
    ================================================================== */
 
-const SURUM = 'portal-v23';
+const SURUM = 'portal-v24';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.

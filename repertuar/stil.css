@@ -1,327 +1,238 @@
 /* stil.css — Repertuar
-   Kullanım anı: elinde gitar var, telefon sehpada, iki elin de dolu.
-   Bütün ölçüler buna göre: koyu zemin, büyük yazı, 44px'ten küçük hedef yok. */
-
-:root {
-  color-scheme: dark;
-  --zemin: #0e1116;
-  --kart: #161b23;
-  --kart-2: #1d2430;
-  --cizgi: #2a3341;
-  --yazi: #e8ecf3;
-  --soluk: #93a0b4;
-  --akor: #ffb454;
-  --vurgu: #5aa9ff;
-  --uyari: #ff6b7a;
-  --iyi: #7ee2a8;
-  --hedef: 44px;
-
-  /* Renkli zeminin YAZI rengi de belirtec olmali.
-     NIYE: zemin temaya gore degisip yazi SABIT kalirsa, yazi yalniz bir
-     temada okunur; otekinde sessizce kaybolur. Merkez bugun (07.09.2026)
-     Muhasebe'de tam bunu buldu: acik temada 5,31 -- koyu temada 2,34, ve
-     hem de para girilen formda. Bu uygulama su an tek temali; belirtec
-     yine de bastan kuruluyor ki ikinci tema geldigi gun aranmasin (K-102). */
-  --vurgu-yazi: #05111f;   /* --vurgu mavisinin uzerindeki yazi */
-  --akor-yazi:  #2a1a05;   /* --akor amberinin uzerindeki yazi */
+   Kullanım anı: elinde gitar var, telefon sehpada, bir metre uzakta.
+   Söz ve akor ekranın en büyük şeyi; denetimler az, büyük ve kenarda.
+   Kabuk kuralları `.uyg` altındadır: gizlilik ve sınama sayfaları da bu dosyayı kullanır. */
+:root{color-scheme:light;--zemin:#fffdf9;--kart:#ffffff; --kart-2: #f5ecdd;--cizgi:#e4d7c2;--yazi:#261a0b;--soluk:#69573f;--akor:#a34c00;--vurgu:#f3a722;--vurgu-yazi:#2a1700;--vurgu-metin:#8a4a00;--bant:#f3a722;--bant-yazi:#2a1700;--uyari:#b3261e;--uyari-zemin:#fdecea}
+:root[data-tema="koyu"]{color-scheme:dark;--zemin:#14110c;--kart:#1e1912; --kart-2: #2c251a;--cizgi:#3b3224;--yazi:#f7efe2;--soluk:#bcad96;--akor:#ffb950;--vurgu-metin:#ffb950;--bant:#281d0d;--bant-yazi:#f7efe2;--uyari:#ff9384;--uyari-zemin:#35190f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,p{margin:0}
+h3{font-size:.9375rem;color:var(--soluk);margin:20px 0 8px}
+h3:first-child{margin-top:0}
+svg:not([viewBox]){width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.dosya{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;min-width:48px;padding:0 16px;border:0;border-radius:12px;background:var(--kart-2);font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:active,.dosya:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+button.birincil,button.secili{background:var(--vurgu);color:var(--vurgu-yazi)}
+button.tehlike{background:none;color:var(--uyari)}
+button.simge{padding:0;background:none}
+button.genis,.dosya{display:flex;width:100%;margin-bottom:8px}
+:focus-visible{outline:3px solid var(--vurgu-metin);outline-offset:2px}
+.kap:focus{outline:0}
+@media (hover:hover){button:not(:disabled):hover,.dosya:hover{filter:brightness(.95)}
+[data-tema="koyu"] button:not(:disabled):hover,[data-tema="koyu"] .dosya:hover{filter:brightness(1.15)}
 }
-
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-body {
-  margin: 0;
-  background: var(--zemin);
-  color: var(--yazi);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  overscroll-behavior-y: contain;
+input,select,textarea{width:100%;min-width:0;min-height:48px;padding:10px 12px;background:var(--kart);border:1px solid var(--soluk);border-radius:12px}
+input::placeholder,textarea::placeholder{color:var(--soluk);opacity:1}
+textarea{resize:vertical;min-height:110px;font-family:ui-monospace,Consolas,monospace}
+input[type="range"]{padding:0;border:0;background:none;accent-color:var(--vurgu)}
+.gizli{display:none !important}
+.gorunmez{position:absolute;width:1px;min-height:0;height:1px;padding:0;opacity:0}
+.gorunmez:focus-visible + *,.dosya:has(+ .gorunmez:focus-visible){outline:3px solid var(--vurgu-metin);outline-offset:2px}
+.ince{font-size:.875rem;color:var(--soluk);margin:4px 0 8px}
+details{border-top:1px solid var(--cizgi);margin-top:12px}
+summary{min-height:48px;padding:12px 0;font-weight:600;cursor:pointer}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+/* ---------- kabuk: bir anda tek ekran ---------- */
+.uyg{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}
+.sahne{height:100%}
+.ekran{display:none;height:100%;min-width:0;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr)}
+[data-ekran="liste"] #ekranListe,[data-ekran="sarki"] #ekranSarki,[data-ekran="duzen"] #ekranDuzen,[data-ekran="yedek"] #ekranYedek,[data-ekran="setler"] #ekranSetler,[data-ekran="set"] #ekranSet,[data-ekran="bilgi"] #ekranBilgi{display:grid}
+.canli .ekran > .kap{animation:gel .16s ease-out}
+@keyframes gel{ from{opacity:0;transform:translateY(10px)} }
+.kap{overflow:hidden auto;overscroll-behavior:contain;position:relative}
+.ic{padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+.uyg .ust{display:flex;align-items:center;gap:4px;padding:max(4px,env(safe-area-inset-top)) 8px 4px;border-bottom:1px solid var(--cizgi)}
+.ust-ad{flex:1;min-width:0}
+.ust h2{font-size:1.0625rem;line-height:1.3}
+.ust .sanatci{font-weight:400;color:var(--soluk)}
+#sarkiAd{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sarkiDurum{font-size:.875rem;line-height:1.35;color:var(--akor);font-weight:600}
+.ad-kutusu{flex:1;font-weight:700}
+.alt-cubuk{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--cizgi)}
+.alt-cubuk > *{flex:1 1 0;min-height:52px}
+.alt-cubuk > .birincil{flex-grow:1.6}
+#sYeniForm > input{flex-grow:1.6} #sYeniForm > .birincil{flex:none}
+/* ---------- liste ---------- */
+.uyg .bant{background:var(--bant);color:var(--bant-yazi);border:0;flex-wrap:wrap;padding:max(8px,env(safe-area-inset-top)) 12px 12px 16px}
+.bant h1{flex:1;font-size:1.375rem;line-height:1.2;letter-spacing:-.01em}
+.ara-kutu{flex:1 0 100%;position:relative;color:var(--yazi)}
+.ara-kutu svg{position:absolute;left:14px;top:14px;color:var(--soluk);pointer-events:none}
+.ara-kutu input{min-height:52px;padding-left:48px;border:0;font-size:1.0625rem}
+.etiket-serit{display:flex;gap:8px;padding:12px 12px 4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+@media (hover:hover){ .etiket-serit{flex-wrap:wrap} }
+.etiket-serit button{flex:none;border-radius:24px;padding:0 14px;font-weight:500}
+#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.kart,.ekle-satir,.satir-dugme,#sonrakiBuyuk{white-space:normal}
+.kart{display:grid;grid-template-columns:3.25rem minmax(0,1fr);column-gap:4px;align-content:center;width:100%;min-height:86px;padding:8px 16px 8px 14px;text-align:left;font-weight:400;background:none;border-radius:0;border-bottom:1px solid var(--cizgi)}
+.kart .ton{grid-row:1 / 3;align-self:center;color:var(--akor);font-size:1.25rem;font-weight:800;overflow:hidden;text-overflow:ellipsis}
+.kart .ad{font-size:1.125rem;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.kart .alt{grid-column:2;color:var(--soluk);font-size:.875rem}
+.kart.acik{background:var(--kart-2)}
+.bos-durum{color:var(--soluk);text-align:center;padding:48px 24px;max-width:420px;margin:auto}
+.bos-durum button{margin-top:16px}
+.alt-kapi{padding:8px 16px 16px}
+/* ---------- şarkı ---------- */
+#ekranSarki{grid-template:"ust" auto "kap" minmax(0,1fr) "serit" auto "panel" auto "kumanda" auto / minmax(0,1fr);position:relative}
+#ekranSarki > .ust{grid-area:ust}
+#sarkiKap{grid-area:kap;padding:12px 16px 0}
+#sarkiKap::after{content:"";display:block;height:30vh}   /* son dize ekranın dibinde kalmasın */
+.set-serit{grid-area:serit;display:flex;align-items:center;gap:4px;padding:0 8px;border-top:1px solid var(--cizgi)}
+#setKonum{flex:1;min-width:0;text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kumanda{grid-area:kumanda;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 10px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--cizgi)}
+.kumanda button{min-height:60px}
+.kumanda #kaydirma{flex:1;min-width:max-content;max-width:320px;font-size:1.125rem;font-weight:700;padding:0 8px}
+.kumanda #ayarAc{position:relative;background:var(--kart-2)}
+#ayarAc[aria-expanded="true"]{color:var(--vurgu-metin)}
+#ayarAc.vuruyor::after{content:"";position:absolute;right:8px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--akor)}
+.basamak{display:flex;align-items:center;background:var(--kart-2);border-radius:12px}
+.basamak button{background:none;padding:0}
+.deger{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+.kumanda .deger{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;min-width:60px;line-height:1.15}
+.kumanda .deger b{font-size:1.25rem;font-weight:800}
+.kumanda .deger small{font-size:.8125rem;font-weight:500;color:var(--soluk)}
+#hizGrup,.kayiyor #tonGrup{display:none}
+.kayiyor #hizGrup{display:flex}
+#hizGrup.sureli button{visibility:hidden}
+#hizGrup.sureli .deger{margin:0 -40px;width:140px}
+/* Yalnız kendi kutusu yeniden dizilir; saniyelik sayaç sözleri yerleştirmeyi tetiklemez. */
+#hizGrup .deger{contain:layout}
+.ayar-panel{grid-area:panel;padding:12px 16px;border-top:1px solid var(--cizgi);background:var(--kart);max-height:48vh;overflow-y:auto;overscroll-behavior:contain}
+.canli .ayar-panel{animation:gel .16s ease-out}
+.ayar-satir{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.ayar-satir > span,.ayar-satir > label{flex:1 0 auto;max-width:100%}
+.ayar-satir > #hiz{flex:3} .ayar-satir small{display:block;font-size:.8125rem;line-height:1.2;color:var(--soluk)}
+#mCal{flex:1;min-width:max-content} #mOlcu{flex:1} #mCal[aria-pressed="true"]{background:var(--vurgu);color:var(--vurgu-yazi)}
+.secenek{display:flex;flex:4;flex-wrap:wrap;max-width:360px;background:var(--kart-2);border-radius:12px}
+.secenek button{flex:1 0 auto;padding:0 6px;background:none}
+.secenek button.secili{background:var(--vurgu)}
+/* Akor + hece tek kutuda: yazı büyüse de satır kırılsa da akor hecesinden ayrılamaz.
+   Akorsuz sözcükler düz yazıdır; kelime ortasından satır kırılmaz (.kel). */
+.sarki{font-size:var(--sarki-boy,22px);line-height:1.28;container-type:inline-size}
+.satir{margin:0 0 .5em;white-space:pre-wrap;overflow-wrap:anywhere}
+.satir.bos{height:.6em;margin:0}
+.kel{display:inline-block;max-width:100%}
+.parca{display:inline-block;max-width:100%}
+.parca .ak{display:block;height:1.2em;line-height:1.2;font-size:.95em;font-weight:800;color:var(--akor);white-space:pre;padding-right:.35em}
+.parca .ak.gecersiz{color:var(--uyari);text-decoration:underline wavy}
+.parca small{font-size:.7em;font-weight:600}
+.parca .sz{display:block;white-space:pre-wrap}
+.parca .sz:empty::before{content:"\200b"}
+.bolum{color:var(--soluk);font-weight:700;margin:.7em 0 .15em;font-size:max(.8125rem,.7em)}
+.yorum{color:var(--soluk);margin:.2em 0 .5em;font-size:max(.875rem,.72em)}
+/* Tab sütunları bozulmaz: yazı, en uzun satır sığacak kadar küçülür; 13'ün altına inmez, o zaman yana kayar. */
+.tab{font-family:ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto;margin:.3em 0 .9em;line-height:1.35;font-size:14px;font-size:clamp(13px,calc(100cqw / (var(--k,30) * .61)),var(--sarki-boy,22px))}
+.bozuk-satir{color:var(--uyari);font-family:ui-monospace,Consolas,monospace;font-size:.9375rem;margin:4px 0;overflow-wrap:anywhere}
+.yazim-serit{font-size:.875rem;color:var(--soluk);margin-top:16px}
+.yazim-serit:empty{display:none}
+.not-kutu{background:var(--kart-2);border-radius:12px;padding:8px 12px;margin-bottom:12px;white-space:pre-wrap}
+#sonrakiBuyuk{width:100%;min-height:64px;margin-top:16px}
+.sema-baslik{margin-top:24px}
+.semalar{display:flex;flex-wrap:wrap;gap:8px 16px}
+.sema{text-align:center;min-width:84px}
+.sema .ad{color:var(--akor);font-weight:800;font-size:1.125rem}
+.sema.yok{color:var(--soluk);font-size:.875rem}
+.bilgi-serit{font-size:.875rem;color:var(--soluk);margin-top:16px}
+.uyari-kutu{background:var(--uyari-zemin);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:.9375rem}
+#uyariDepo .uyari-kutu,#setListesi .uyari-kutu{margin:12px}
+.uyari-kutu h3{margin:0 0 4px;color:var(--uyari)}
+.uyari-kutu ul{margin:0;padding-left:18px}
+.surum-serit{position:fixed;inset:auto 12px 84px;z-index:30;margin:0;border:1px solid var(--uyari)}
+.surum-serit button{display:flex;margin-top:8px}
+/* ---------- setler, yazma, yedek ---------- */
+.dar > *{max-width:560px}
+.iki-sutun{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:start}
+#ekranSetler .kap{padding:0}
+.cift{display:flex;align-items:center;border-bottom:1px solid var(--cizgi);min-height:56px}
+.cift .kart{border:0;grid-template-columns:minmax(0,1fr);padding-left:16px}
+.cift .kart .alt{grid-column:1}
+.cift > .birincil{flex:none;margin-right:12px}
+.cift .no{min-width:28px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.cift > .ad{flex:1;min-width:0;padding:6px 0}
+.cift.eksik .ad{color:var(--uyari)}
+.ekle-satir{width:100%;justify-content:space-between;min-height:52px;padding:6px 4px;background:none;border-radius:0;border-bottom:1px solid var(--cizgi);text-align:left;font-weight:500}
+#sEklenecek{margin-top:8px}
+@media (min-width:640px){ .iki-sutun > :first-child{position:sticky;top:0;align-self:start} }
+.alan{margin-bottom:12px;flex:1;min-width:0}
+.alan > label{display:block;font-size:.9375rem;color:var(--soluk);margin-bottom:4px}
+.ikili{display:grid;gap:0 12px;grid-template-columns:1fr 1fr}
+#dGovde{min-height:max(180px,42vh);font-size:1.0625rem;line-height:1.55}
+.ekler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ekler button{flex:1 1 auto;padding:0 8px}
+#dHata{flex:1 0 100%;min-height:0;color:var(--uyari);font-weight:600} #dHata:empty{display:none}
+#yRapor:empty{display:none}
+/* ---------- bilgi, menü, bildirim ---------- */
+.anlatim h2{font-size:1.0625rem;margin:20px 0 4px}
+.anlatim a,.yazi a{color:var(--vurgu-metin);display:inline-block;padding:12px 0}
+.tanitim-kutu{position:relative;display:block;width:100%;max-width:300px;aspect-ratio:4/5;padding:0;border-radius:16px;overflow:hidden}
+.tanitim-kutu img,.tanitim-kutu video{display:block;width:100%;height:100%;object-fit:cover}
+.tanitim-isaret{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:var(--vurgu);color:var(--vurgu-yazi);display:grid;place-items:center}
+dialog{width:min(420px,100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:8px 16px 16px;border:0;border-radius:20px;background:var(--kart);color:var(--yazi)}
+dialog::backdrop{background:rgba(20,14,5,.55)}
+dialog[open]{animation:gel .16s ease-out}
+@media (max-width:699px) and (orientation:portrait){ dialog{margin-bottom:max(12px,env(safe-area-inset-bottom))} }
+.menu-ust{display:flex;justify-content:space-between;align-items:center;margin-right:-12px}
+.menu-ust h2{font-size:1.125rem}
+.satir-dugme{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:56px;padding:0 4px;background:none;color:inherit;text-decoration:none;font-weight:600;border-radius:0;border-bottom:1px solid var(--cizgi)}
+.satir-dugme:last-child{border:0}
+dialog .secenek{margin:4px 0 8px;max-width:none}
+#bildirim{position:fixed;left:50%;bottom:96px;z-index:40;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:var(--yazi);color:var(--zemin);font-weight:600;opacity:0;transform:translate(-50%,12px);transition:opacity .16s,transform .16s;pointer-events:none}
+#bildirim.var{opacity:1;transform:translate(-50%,0)}
+.yazi{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.yazi h1{font-size:1.375rem} .yazi h2{font-size:1.0625rem;margin:24px 0 4px} .yazi p{margin:8px 0}
+/* ---------- yatay telefon ve tablet: denetimler sağ kenarda, sözün boyundan yemez ---------- */
+@media (orientation:landscape) and (max-width:1199px){
+#ekranListe,#ekranDuzen{grid-template:"ust alt" auto "kap alt" minmax(0,1fr) / minmax(0,1fr) 172px}
+#ekranListe > .ust,#ekranDuzen > .ust{grid-area:ust} #ekranListe > .kap,#ekranDuzen > .kap{grid-area:kap}
+#ekranListe > .alt-cubuk,#ekranDuzen > .alt-cubuk{grid-area:alt;flex-direction:column;justify-content:flex-end;flex-wrap:nowrap;border-top:0;border-left:1px solid var(--cizgi)}
+#ekranListe > .alt-cubuk > *,#ekranDuzen > .alt-cubuk > *{flex:none}
+.uyg .bant{flex-wrap:nowrap;padding-bottom:8px} .bant h1{flex:none} .ara-kutu{flex:1;order:1;margin-left:12px} #menuAc{order:2}
+#ekranSarki{grid-template:"ust kumanda" auto "kap kumanda" minmax(0,1fr) "serit kumanda" auto / minmax(0,1fr) 100px}
+.kumanda{flex-flow:column nowrap;justify-content:space-between;border-top:0;border-left:1px solid var(--cizgi);padding:8px max(10px,env(safe-area-inset-right)) 8px 10px}
+.kumanda .basamak{flex-direction:column-reverse} .kumanda .basamak button{min-height:52px;width:100%} .kumanda .deger{width:100%;min-width:0}
+.kumanda #kaydirma{flex:1 1 64px;max-height:160px;min-width:0;flex-direction:column;gap:2px;font-size:1rem}
+.kumanda #ayarAc{min-height:48px}
+#hizGrup.sureli .deger{margin:0;width:100%;font-size:.9em}
+.ayar-panel{grid-area:auto;position:absolute;inset:0 100px 0 auto;width:min(360px,60vw);max-height:none;border:0;border-left:1px solid var(--cizgi)}
 }
-
-button, select, input, textarea { font: inherit; color: inherit; }
-
-button {
-  min-height: var(--hedef);
-  min-width: var(--hedef);
-  padding: 0 14px;
-  border: 1px solid var(--cizgi);
-  border-radius: 10px;
-  background: var(--kart-2);
-  cursor: pointer;
+/* ---------- bilgisayar: liste solda, şarkı ortada, ayarlar sağda; üçü birden ---------- */
+@media (min-width:1200px){
+.sahne{display:grid;grid-template:minmax(0,1fr) / 330px minmax(0,1fr)}
+.uyg #ekranListe{display:grid;border-right:1px solid var(--cizgi);min-height:0}
+[data-ekran="liste"] #ekranBos{display:grid;grid-template:1fr / 1fr}
+#ekranListe .kap{animation:none}
+.bant h1{font-size:1.5rem}
+#ekranSarki{grid-template:"ust ust" auto "kap kumanda" auto "kap panel" minmax(0,1fr) "serit panel" auto / minmax(0,1fr) 348px}
+#ekranSarki .geri,#ayarAc{display:none}
+#ekranSarki > .ust{padding:10px 12px 10px 32px} .ust h2{font-size:1.25rem}
+#sarkiKap{padding:20px 32px 0}
+.kumanda{flex-flow:column nowrap;border-top:0;border-left:1px solid var(--cizgi);padding:16px}
+.kumanda .basamak{justify-content:space-between} .kumanda .basamak button{min-width:72px} .kumanda .deger{flex:1}
+.kumanda #kaydirma{max-width:none;flex:none}
+#ekranListe #yeni{background:var(--kart-2);color:inherit}
+.ayar-panel .sema-baslik{margin-top:20px} .ayar-panel .sema svg{width:86px;height:auto} .ayar-panel .semalar{gap:12px 8px}
+.ayar-panel,.ayar-panel[hidden]{display:block;animation:none;background:none;border-top:0;border-left:1px solid var(--cizgi);padding:0 16px 16px;max-height:none}
 }
-button:active { background: #2b3543; }
-button.birincil { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-yazi); font-weight: 700; }
-button.tehlike  { border-color: #6b2630; color: var(--uyari); }
-button.secili   { background: var(--vurgu); border-color: var(--vurgu); color: var(--vurgu-yazi); font-weight: 700; }
-
-input, select, textarea {
-  width: 100%;
-  min-height: var(--hedef);
-  padding: 10px 12px;
-  background: var(--kart-2);
-  border: 1px solid var(--cizgi);
-  border-radius: 10px;
+@media (min-width:900px){
+.duzen{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 28px;align-content:start}
+.yazma{grid-row:1 / 4} .duzen > details:first-of-type{margin-top:0;border-top:0}
+#dGovde{min-height:max(180px,52vh)}
+.duzen #dNotlar{min-height:84px}
 }
-textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, Consolas, monospace; }
-
-/* --- üst çubuk --- */
-.ust {
-  position: sticky; top: 0; z-index: 20;
-  display: flex; gap: 8px; align-items: center;
-  padding: 10px 12px;
-  background: rgba(14,17,22,.94);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--cizgi);
-}
-.ust h1 { font-size: 18px; margin: 0; letter-spacing: .02em; min-width: 0; flex: 0 1 auto;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ust button { flex: 0 0 auto; padding: 0 12px; }
-.ust .bosluk { flex: 1 1 0; }
-
-.govde { padding: 12px 12px 40px; max-width: 900px; margin: 0 auto; }
-
-/* --- listedeki şarkılar --- */
-.kart {
-  display: block; width: 100%; text-align: left;
-  background: var(--kart); border: 1px solid var(--cizgi);
-  border-radius: 14px; padding: 11px 14px; margin-bottom: 8px;
-  min-height: 64px;
-}
-.kart .ad { font-size: 17px; font-weight: 650; }
-.kart .alt { color: var(--soluk); font-size: 14px; margin-top: 2px; }
-
-.bos-durum { color: var(--soluk); text-align: center; padding: 40px 16px; }
-
-/* --- şarkı görünümü --- */
-.baslik-satiri { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
-.baslik-satiri h2 { margin: 0; font-size: 22px; }
-.baslik-satiri .sanatci { color: var(--soluk); }
-
-.kumanda {
-  position: sticky; top: 65px; z-index: 15;
-  background: var(--kart); border: 1px solid var(--cizgi);
-  border-radius: 14px; padding: 8px; margin: 8px 0 10px;
-}
-/* Çalarken tek satır; ton, kapo, metronom bir dokunuş geride. Panel açıkken
-   ekranın yarısını geçmez, kendi içinde kayar. */
-.ana-satir { display: flex; align-items: center; gap: 8px; }
-.ana-satir button { flex: 0 0 auto; }
-.ana-satir #hiz { flex: 1 1 60px; min-width: 60px; width: auto; min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--vurgu); }
-.ana-satir .etiket { white-space: nowrap; }
-.ana-satir .etiket:empty { display: none; }
-.ana-satir #hiz { max-width: 320px; }
-.ana-satir #ayarAc { margin-left: auto; }
-#ayarAc.acik { border-color: var(--vurgu); }
-.ayar-panel {
-  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center;
-  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--cizgi);
-  max-height: 55vh; overflow-y: auto; animation: panelAc .16s ease-out;
-}
-.ayirac { flex-basis: 100%; height: 1px; background: var(--cizgi); }
-@keyframes panelAc { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ayar-panel { animation: none; } }
-
-/* Tanıtım yazısı .govde dışında durur: kenar boşluğu burada verilir.
-   Şarkı açıkken ve kâğıda basarken görünmez: çalan kişinin önüne çıkmasın. */
-.anlatim { max-width: 900px; margin: 0 auto; padding: 8px 14px 32px; }
-/* Yalnız liste ekranında. Şarkıda dururken süreye göre kaydırma bu yazının
-   boyunu da şarkıdan sayıyor, sözler erken bitiyordu. */
-.govde:has(#ekranListe.gizli) ~ .anlatim, .govde:has(#ekranListe.gizli) ~ .alt-kapi { display: none; }
-/* Kurulu uygulamada tanıtım yazısına gerek yok: yalnız şarkılar. */
-@media (display-mode: standalone) { .anlatim { display: none; } }
-.anlatim h2 { font-size: 18px; margin: 24px 0 6px; }
-.anlatim p { margin: 0 0 12px; font-size: 15px; color: #c3ccd9; }
-.anlatim .kucuk { font-size: 13px; color: var(--soluk); margin-top: 8px; }
-.alt-kapi { padding: 0 14px 28px; text-align: center; }
-.alt-kapi:empty { display: none; }
-.alt-kapi button { width: 100%; max-width: 340px; font-size: 15px !important; opacity: 1 !important; }
-.baski .anlatim, .baski .alt-kapi { display: none; }
-@media print { .anlatim, .alt-kapi { display: none; } }
-
-.kumanda .grup { display: flex; gap: 6px; align-items: center; }
-.kumanda .etiket { color: var(--soluk); font-size: 13px; }
-
-/* Ekranda hangi akorun gösterildiği HER ZAMAN yazar (K-22). */
-.yazim-serit {
-  background: var(--kart-2); border: 1px solid var(--cizgi);
-  border-left: 4px solid var(--akor);
-  border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
-  font-size: 14px;
-}
-.yazim-serit b { color: var(--akor); }
-
-/* --- akor + söz: satır içi parçalar, boşluk sayısına DAYANMAZ --- */
-.sarki { font-size: var(--sarki-boy, 18px); line-height: 1.35; }
-.satir { margin: 0 0 6px; }
-.parca { display: inline-block; vertical-align: bottom; }
-.parca .ak {
-  display: block; height: 1.35em; color: var(--akor);
-  font-weight: 700; font-size: .82em; white-space: pre; padding-right: .6em;
-}
-.parca .ak.gecersiz { color: var(--uyari); text-decoration: underline wavy; }
-.parca .sz { display: block; white-space: pre-wrap; }
-.satir.bos { height: .8em; }
-.bolum { color: var(--vurgu); font-weight: 700; margin: 14px 0 4px; font-size: .95em; }
-.yorum { color: var(--soluk); font-style: italic; margin: 6px 0; }
-.tab {
-  font-family: ui-monospace, Consolas, monospace; white-space: pre;
-  overflow-x: auto; background: var(--kart); border: 1px solid var(--cizgi);
-  border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 14px;
-}
-.bozuk-satir {
-  color: var(--uyari); background: rgba(255,107,122,.08);
-  border-left: 3px solid var(--uyari); padding: 4px 8px; margin: 4px 0;
-  font-family: ui-monospace, Consolas, monospace; font-size: 14px;
-}
-
-/* --- şemalar --- */
-.semalar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
-.sema {
-  background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px;
-  padding: 8px 10px; text-align: center; color: var(--yazi); min-width: 84px;
-}
-.sema .ad { color: var(--akor); font-weight: 700; margin-bottom: 4px; }
-.sema.yok { color: var(--soluk); display: flex; flex-direction: column;
-            justify-content: center; min-height: 96px; font-size: 13px; }
-
-/* --- uyarı kutusu --- */
-.uyari-kutu {
-  background: rgba(255,107,122,.08); border: 1px solid #6b2630;
-  border-radius: 12px; padding: 10px 12px; margin: 12px 0; font-size: 14px;
-}
-.uyari-kutu h3 { margin: 0 0 6px; font-size: 14px; color: var(--uyari); }
-.uyari-kutu ul { margin: 0; padding-left: 18px; }
-.surum-serit { margin: 8px 12px; line-height: 1.5; }
-.surum-serit button { min-height: 44px; margin-top: 6px; }
-
-.kart:active { border-color: var(--vurgu); }
-button { transition: background .12s, border-color .12s; touch-action: manipulation; }
-
-/* Telefonda şarkının adı üst çubukta zaten yazıyor; ikinci kez yer yemesin.
-   Kâğıtta (.baski) yine çıkar. */
-@media (max-width: 699px) {
-  body:not(.baski) .baslik-satiri h2 { display: none; }
-  .baslik-satiri .sanatci { font-size: 14px; }
-}
-
-.bilgi-serit { color: var(--soluk); font-size: 13px; margin-top: 20px;
-               border-top: 1px solid var(--cizgi); padding-top: 10px; }
-
-.alan { margin-bottom: 12px; }
-.alan label { display: block; color: var(--soluk); font-size: 13px; margin-bottom: 4px; }
-.ikili { display: flex; gap: 10px; }
-.ikili > * { flex: 1; }
-
-.gizli { display: none !important; }
-
-/* --- etiket şeridi --- */
-/* Tek satır, yana kayar; kenara kadar uzanır ki devamı olduğu görülsün. */
-.etiket-serit {
-  display: flex; gap: 8px; margin: 0 -12px 12px; padding: 0 12px;
-  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
-}
-/* Fareyle yana kaydırmak zor; geniş ekranda yer var, alt satıra iner. */
-@media (hover: hover) and (min-width: 900px) { .etiket-serit { flex-wrap: wrap; } }
-.etiket-serit:empty { display: none; }
-.etiket-serit::-webkit-scrollbar { display: none; }
-.etiket-serit button {
-  flex: 0 0 auto; white-space: nowrap; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px;
-}
-.etiket-serit button.secili { background: var(--vurgu); border-color: var(--vurgu);
-  color: var(--vurgu-yazi); font-weight: 700; }
-
-/* --- set şeridi (şarkı görünümünde) --- */
-.set-serit {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  background: var(--kart-2); border: 1px solid var(--cizgi);
-  border-left: 4px solid var(--vurgu);
-  border-radius: 10px; padding: 8px 10px; margin-bottom: 10px;
-}
-.set-serit #setKonum { flex: 1; text-align: center; font-weight: 650; }
-
-/* --- set içeriği --- */
-.set-satir {
-  display: flex; align-items: center; gap: 8px;
-  background: var(--kart); border: 1px solid var(--cizgi);
-  border-radius: 12px; padding: 8px 10px; margin-bottom: 8px;
-}
-.set-satir .no { color: var(--soluk); min-width: 26px; }
-.set-satir .ad { flex: 1; }
-.set-satir.eksik { border-color: #6b2630; }
-.set-satir.eksik .ad { color: var(--uyari); }
-
-
-/* --- şarkı notu ---
-   Sahnede "2. nakarat kapo 3" gibi bir satır, akorlar kadar işe yarar.
-   Baskıda da görünür: kâğıda bakan kişi de bunu bilmeli. */
-.not-kutu {
-  background: var(--kart-2); border: 1px solid var(--cizgi);
-  border-left: 4px solid var(--iyi);
-  border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;
-  white-space: pre-wrap; font-size: 15px;
-}
-
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after,dialog[open]{animation:none !important;transition:none !important} button:active{transform:none} }
 /* ================= BASKI =================
-   BURADAKI SESSIZ YANLIS: ekranda dogru gorunup KAGITTA bozuk cikmak.
-   Koyu tema oldugu gibi yazdirilirsa yazici ya sayfayi simsiyah basar
-   ya da rengi atar ve beyaz uzerine beyaz kalir. Ikisinde de kullanici
-   ekranda hicbir sey gormedigi icin hatayi ancak kagidi eline alinca
-   anlar -- yani provada, sahneye giderken.
-
-   TEK KAYNAK (K-102): kurallar yalnizca `.baski` sinifinda yazili.
-   `@media print` bu kurallari KOPYALAMAZ; arayuz yazdirmadan hemen once
-   govdeye `.baski` sinifini ekler. Boylece ekranda olctugumuz sey ile
-   kagida giden sey AYNI kural kumesidir -- kopyalasaydik biri duzelip
-   oteki bozuk kalabilirdi ve bunu kimse gormezdi. */
-
-.baski {
-  background: #fff;
-  color: #000;
-}
-.baski .govde { padding: 0; max-width: none; }
-
-/* Kagitta isi olmayanlar */
-.baski .ust,
-.baski .kumanda,
-.baski #metronomSerit,
-.baski .set-serit,
-.baski #etiketler,
-.baski .alan,
-.baski .bilgi-serit,
-.baski .surum-serit,
-.baski button { display: none !important; }
-
-.baski .baslik-satiri h2 { color: #000; font-size: 20pt; }
-.baski .baslik-satiri .sanatci { color: #333; }
-
-/* Hangi akorun gosterildigi KAGITTA DA yazar (K-22) */
-.baski .yazim-serit {
-  background: #fff; color: #000; border: 1px solid #000;
-  border-left-width: 4px; font-size: 10pt;
-}
-.baski .yazim-serit b { color: #000; }
-
-.baski .sarki { color: #000; }
-/* Akor kagitta RENKLE degil, KOYULUK ve olcuyle ayrilir: siyah-beyaz
-   yaziciya girdiginde amber acik gri olur ve soze karisir. */
-.baski .parca .ak { color: #000; font-weight: 800; }
-.baski .parca .ak.gecersiz { color: #000; text-decoration: underline; }
-.baski .bolum { color: #000; font-weight: 800; }
-.baski .yorum { color: #333; }
-.baski .tab { background: #fff; color: #000; border: 1px solid #888; }
-.baski .bozuk-satir { color: #000; background: #eee; border-left-color: #000; }
-.baski .uyari-kutu { background: #fff; color: #000; border: 1px solid #000; }
-.baski .uyari-kutu h3 { color: #000; }
-
-.baski .sema { background: #fff; color: #000; border: 1px solid #888; }
-.baski .sema .ad { color: #000; }
-.baski .sema.yok { color: #333; }
-
-/* Satir ve bolum kagit ortasindan BOLUNMEZ: yarim kalan bir satir,
-   calan kisiye sayfa cevirtir. */
-.baski .satir { break-inside: avoid; page-break-inside: avoid; }
-.baski .bolum { break-after: avoid; page-break-after: avoid; }
-.baski .sema  { break-inside: avoid; page-break-inside: avoid; }
-.baski .tab   { break-inside: avoid; page-break-inside: avoid; }
-
-@page { margin: 14mm; }
-
-.baski .not-kutu { background: #fff; color: #000; border: 1px solid #000; border-left-width: 4px; }
+   Tek kaynak (K-102): kurallar yalnız `.baski` sınıfında. Arayüz yazdırmadan
+   hemen önce bu sınıfı ekler; ekranda ölçülen ile kâğıda giden aynıdır. */
+.baski{background:#fff;color:#000}
+.uyg.baski{height:auto;overflow:visible}
+.baski .sahne,.baski #ekranSarki,.baski #sarkiKap{display:block;height:auto;overflow:visible;padding:0;animation:none}
+.baski .ust,.baski .kumanda,.baski .ayar-panel,.baski .set-serit,.baski .etiket-serit,.baski .alan,.baski .bilgi-serit,.baski .surum-serit,.baski button,.baski #ekranListe,.baski #bildirim{display:none !important}
+.baski #ekranSarki > .ust{display:block !important;padding:0 0 8px;border:0}
+.baski #sarkiAd{font-size:20pt;white-space:normal} .baski #sarkiDurum{font-size:11pt;white-space:normal}
+.baski .sarki{font-size:14pt}
+.baski .sanatci,.baski .bolum,.baski .yorum,.baski .yazim-serit,.baski .bozuk-satir,.baski .uyari-kutu h3,.baski #sarkiDurum,.baski .sema .ad,.baski .sema.yok,.baski .sema-baslik,.baski .parca .ak,.baski .parca .ak.gecersiz{color:#000}
+.baski .not-kutu,.baski .uyari-kutu{background:none;border:1px solid #000}
+.baski .satir,.baski .sema,.baski .tab{break-inside:avoid;page-break-inside:avoid}
+.baski .bolum,.baski .sema-baslik{break-after:avoid;page-break-after:avoid}
+@page{margin:14mm}

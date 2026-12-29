@@ -58,12 +58,13 @@ function disaAktarMetin(sarkilar) {
   }).join('\n') + '\n';
 }
 
-function disaAktarJson(sarkilar) {
+function disaAktarJson(sarkilar, setler) {
   return JSON.stringify({
     surum: 1,
     uygulama: 'Repertuar',
     disaAktarildi: new Date().toISOString(),
-    sarkilar: sarkilar
+    sarkilar: sarkilar,
+    setler: setler || []
   }, null, 2);
 }
 
@@ -244,25 +245,57 @@ function iceAktarJson(metin) {
       iyi.push(liste[i]);
     }
   }
-  return { sarkilar: iyi, uyarilar: uyarilar };
+  /* Eski yedekte `setler` yoktur; o zaman boş liste. */
+  var setler = (paket && Array.isArray(paket.setler) ? paket.setler : []).filter(function (s) {
+    var kotu = setDogrula(s);
+    if (kotu) uyarilar.push(((s && s.ad) || 'Adsız set') + ' alınmadı: ' + kotu);
+    return !kotu;
+  });
+  return { sarkilar: iyi, uyarilar: uyarilar, setler: setler };
+}
+
+/* Alan sırasından bağımsız aynılık: yedekten dönen kaydın sırası değişebilir. */
+function ayniKayit(a, b) {
+  function duz(x) { return JSON.stringify(Object.keys(x).sort().map(function (k) { return [k, x[k]]; })); }
+  return duz(a) === duz(b);
 }
 
 /* İçeri alınanları depoya katar. Var olan id'ler ÜZERİNE YAZILMAZ:
-   yeni id verilir, böylece aktarım kullanıcının mevcut şarkısını ezmez. */
-function iceAktarDepoyaKat(depo, gelenler) {
+   yeni id verilir, böylece aktarım kullanıcının mevcut şarkısını ezmez.
+   Birebir aynı şarkı defterde duruyorsa ikinci kez eklenmez. */
+function iceAktarDepoyaKat(depo, gelenler, setler) {
   var o = depo.oku();
   var mevcutIdler = o.sarkilar.map(function (s) { return s.id; });
-  var eklenen = [];
+  var eklenen = [], ayni = 0, yeniId = {};
 
   for (var i = 0; i < gelenler.length; i++) {
-    var s = gelenler[i];
-    if (mevcutIdler.indexOf(s.id) !== -1) {
+    var s = gelenler[i], eskiId = s.id, yer = mevcutIdler.indexOf(s.id);
+    if (yer !== -1 && ayniKayit(o.sarkilar[yer], s)) { yeniId[eskiId] = eskiId; ayni++; continue; }
+    if (yer !== -1) {
       var kopya = JSON.parse(JSON.stringify(s));
       delete kopya.id;                            // yeniSarki taze id versin
       s = yeniSarki(kopya);
     }
+    if (eskiId) yeniId[eskiId] = s.id;
     eklenen.push(s);
   }
-  var sonuc = depo.yaz(o.sarkilar.concat(eklenen), o.bozuklar);
-  return { tamam: sonuc.tamam, sebep: sonuc.sebep, eklenen: eklenen.length };
+  var sonuc = eklenen.length ? depo.yaz(o.sarkilar.concat(eklenen), o.bozuklar) : { tamam: true };
+  var setSayisi = 0;
+  if (sonuc.tamam && setler && setler.length) {
+    var so = depo.setleriOku(), yeniler = [];
+    setler.forEach(function (st) {
+      var k = JSON.parse(JSON.stringify(st));
+      k.sarkiIdleri = k.sarkiIdleri.map(function (id) { return yeniId[id] || null; }).filter(Boolean);
+      var var0 = so.setler.filter(function (x) { return x.id === k.id; })[0];
+      if (var0 && ayniKayit(var0, k)) return;
+      if (var0 || !k.id) { delete k.id; k = yeniSet(k); }
+      yeniler.push(k);
+    });
+    if (yeniler.length) {
+      var ss = depo.setleriYaz(so.setler.concat(yeniler), so.bozuklar);
+      if (!ss.tamam) return { tamam: false, sebep: ss.sebep, eklenen: eklenen.length, ayni: ayni, set: 0 };
+      setSayisi = yeniler.length;
+    }
+  }
+  return { tamam: sonuc.tamam, sebep: sonuc.sebep, eklenen: eklenen.length, ayni: ayni, set: setSayisi };
 }

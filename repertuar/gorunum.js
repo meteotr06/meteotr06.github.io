@@ -17,37 +17,55 @@ function kacir(s) {
   });
 }
 
+/* Akor, yalnız kendi hecesinden sözcük sonuna kadar olan parçayla kutudadır;
+   gerisi düz yazıdır. Böylece satır her boyda sözcük arasından kırılır ve
+   ortasında akor değişen sözcük (`.kel`) ikiye bölünmez.
+   `.sz` parçaları art arda okununca söz harfi harfine geri gelir. */
 function satirHtml(blok, ikincilAkorlar) {
   var harfler = Array.from(blok.soz);
-  var akorlar = blok.akorlar.slice().sort(function (a, b) { return a.sutun - b.sutun; });
-  var p = [];
-  var okunan = 0;
+  var akorlar = blok.akorlar.map(function (a, i) { return { a: a, i: i }; })
+    .sort(function (x, y) { return x.a.sutun - y.a.sutun || x.i - y.i; });
+  var p = [], sozcuk = [], kutulu = false, duz = '';
 
-  function parca(akorHtml, metin) {
-    p.push('<span class="parca">' + akorHtml +
-           '<span class="sz">' + kacir(metin) + '</span></span>');
+  function duzBitir() {
+    if (duz) (kutulu ? sozcuk : p).push('<span class="sz">' + kacir(duz) + '</span>');
+    duz = '';
+  }
+  function sozcukBitir() {
+    duzBitir();
+    if (kutulu) p.push(sozcuk.length > 1 ? '<span class="kel">' + sozcuk.join('') + '</span>' : sozcuk[0]);
+    sozcuk = []; kutulu = false;
+  }
+  function yaz(metin) {
+    metin.split(/(\s+)/).forEach(function (m) {
+      if (!m) return;
+      if (/^\s/.test(m) && kutulu) sozcukBitir();
+      duz += m;
+    });
+  }
+  function kutu(a, sira, hece) {
+    var ikincil = ikincilAkorlar && ikincilAkorlar[sira] ? ikincilAkorlar[sira].akor : null;
+    var ek = ikiliAkorMetni(a.akor, ikincil).slice(a.akor.length);     // " (F#)", küçük yazılır
+    if (!kutulu) {                               // sözcüğün başı düz yazıdaysa onu da yanına al
+      var bas = /\S*$/.exec(duz)[0];
+      duz = duz.slice(0, duz.length - bas.length);
+      duzBitir(); kutulu = true; duz = bas;
+    }
+    duzBitir();
+    sozcuk.push('<span class="parca"><span class="ak' + (a.gecerli === false
+      ? ' gecersiz" title="Bu akor tanınmadı, olduğu gibi bırakıldı' : '') + '">' +
+      kacir(a.akor) + (ek ? '<small>' + kacir(ek) + '</small>' : '') + '</span><span class="sz">' + kacir(hece) + '</span></span>');
   }
 
-  if (akorlar.length === 0 || akorlar[0].sutun > 0) {
-    var bas = akorlar.length ? akorlar[0].sutun : harfler.length;
-    parca('<span class="ak"></span>', harfler.slice(0, bas).join(''));
-    okunan = bas;
-  }
-
+  yaz(harfler.slice(0, akorlar.length ? akorlar[0].a.sutun : harfler.length).join(''));
   for (var i = 0; i < akorlar.length; i++) {
-    var a = akorlar[i];
-    var son = (i + 1 < akorlar.length) ? akorlar[i + 1].sutun : harfler.length;
-    if (son < a.sutun) son = a.sutun;
-    var sinif = a.gecerli === false ? 'ak gecersiz' : 'ak';
-    var baslik = a.gecerli === false ? ' title="Bu akor tanınmadı — olduğu gibi bırakıldı"' : '';
-    var ikincil = ikincilAkorlar && ikincilAkorlar[i] ? ikincilAkorlar[i].akor : null;
-    parca('<span class="' + sinif + '"' + baslik + '>' +
-          kacir(ikiliAkorMetni(a.akor, ikincil)) + '</span>',
-          harfler.slice(a.sutun, son).join(''));
-    okunan = son;
+    var son = (i + 1 < akorlar.length) ? akorlar[i + 1].a.sutun : harfler.length;
+    var metin = harfler.slice(akorlar[i].a.sutun, son).join('');
+    var hece = /^\S*/.exec(metin)[0];
+    kutu(akorlar[i].a, akorlar[i].i, hece);
+    yaz(metin.slice(hece.length));
   }
-
-  if (okunan < harfler.length) parca('<span class="ak"></span>', harfler.slice(okunan).join(''));
+  sozcukBitir();
   return '<div class="satir">' + p.join('') + '</div>';
 }
 

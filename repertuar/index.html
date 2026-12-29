@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1116">
+<meta name="theme-color" content="#f3a722">
 <title>Repertuar</title>
 <meta name="description" content="Söz, akor ve tab bir arada. Tonu değiştir, sözler kendi kaysın.">
 <meta property="og:type" content="website">
@@ -18,235 +18,215 @@
 <link rel="icon" href="simge.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="ikon-192.png">
 <link rel="manifest" href="manifest.json">
+<script>/* Görünüm çizimden önce seçilir: açık ekran bir an parlayıp sönmesin. */
+(function(){var t;try{t=localStorage.getItem('repertuar.gorunum')}catch(h){}
+document.documentElement.setAttribute('data-tema',t==='acik'||t==='koyu'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'koyu':'acik'))})()</script>
 <link rel="stylesheet" href="stil.css">
 </head>
-<body>
+<body class="uyg" data-ekran="liste">
 
-<div class="ust">
-  <button id="geri" class="gizli" aria-label="Listeye dön">←</button>
-  <h1 id="ustBaslik">Repertuar</h1>
-  <span class="bosluk"></span>
-  <button id="duzenle" class="gizli">Düzenle</button>
-  <button id="setlerAc" title="Sahne sırası: şarkıları çalacağın sıraya koy">Setler</button>
-  <button id="yedek" title="Şarkıları yedekle ya da başka yerden al">Yedek</button>
-  <button id="yeni" class="birincil" title="Yeni şarkı ekle">+ Şarkı</button>
-</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-geri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+ <symbol id="i-ust" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+ <symbol id="i-alt" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+ <symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-eksi" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+ <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+ <symbol id="i-ayar" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.500"/><circle cx="8" cy="16" r="2.500"/></symbol>
+ <symbol id="i-set" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 5l1.500-1v4M4 12h1.500M4 18h1.500"/></symbol>
+ <symbol id="i-kaydir" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+ <symbol id="i-dur" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+ <symbol id="i-kalem" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol>
+ <symbol id="i-yazici" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+</defs></svg>
 
-<div class="govde">
+<main class="sahne">
 
-  <!-- LİSTE -->
-  <section id="ekranListe">
-    <div class="alan">
-      <input id="arama" type="search" placeholder="Şarkı, sanatçı veya etiket ara…" autocomplete="off">
-    </div>
-    <div id="etiketler" class="etiket-serit" role="group" aria-label="Etikete göre süz"></div>
-    <div id="uyariDepo"></div>
-    <div id="liste"></div>
-  </section>
+ <!-- LİSTE -->
+ <section id="ekranListe" class="ekran" aria-label="Şarkılar">
+ <header class="ust bant">
+  <h1 id="uygAd">Repertuar</h1>
+  <button id="menuAc" class="simge" aria-label="Menü"><svg><use href="#i-ayar"/></svg></button>
+  <label class="ara-kutu"><svg><use href="#i-ara"/></svg>
+  <input id="arama" type="search" placeholder="Şarkı, sanatçı, etiket ara" aria-label="Şarkı, sanatçı ya da etiket ara" autocomplete="off" enterkeyhint="search"></label>
+ </header>
+ <div class="kap" id="listeKap">
+  <div id="etiketler" class="etiket-serit gizli" role="group" aria-label="Etikete göre süz"></div>
+  <div id="uyariDepo"></div>
+  <div id="liste"></div>
+  <div class="alt-kapi" data-kurulum-yeri></div>
+ </div>
+ <div class="alt-cubuk">
+  <button id="setlerAc"><svg><use href="#i-set"/></svg>Setler</button>
+  <button id="yeni" class="birincil"><svg><use href="#i-arti"/></svg>Şarkı ekle</button>
+ </div>
+ </section>
 
-  <!-- SET LİSTELERİ -->
-  <section id="ekranSetler" class="gizli">
-    <div class="ikili alan">
-      <input id="sYeniAd" placeholder="Örnek: Cumartesi provası" aria-label="Yeni set adı">
-      <button id="sYeniEkle" class="birincil" style="flex:0 0 auto">+ Set</button>
-    </div>
-    <div id="setListesi"></div>
-  </section>
+ <!-- ŞARKI -->
+ <section id="ekranSarki" class="ekran" aria-label="Şarkı">
+ <header class="ust">
+  <button class="simge geri" aria-label="Geri"><svg><use href="#i-geri"/></svg></button>
+  <div class="ust-ad"><h2 id="sarkiAd"></h2><p id="sarkiDurum"></p></div>
+  <button id="duzenle" class="simge" aria-label="Şarkıyı düzenle"><svg><use href="#i-kalem"/></svg></button>
+ </header>
 
-  <!-- SET DÜZENLEME -->
-  <section id="ekranSet" class="gizli">
-    <div class="alan">
-      <label for="sAd">Set adı</label>
-      <input id="sAd">
-    </div>
-    <div class="ikili alan">
-      <select id="sSarkiSec"></select>
-      <button id="sSarkiEkle" style="flex:0 0 auto">+ Ekle</button>
-    </div>
-    <div id="setIcerik"></div>
-    <div class="ikili">
-      <button id="sCal" class="birincil">▶ Çal</button>
-      <button id="sKaydet">Kaydet</button>
-      <button id="sSil" class="tehlike">Sil</button>
-    </div>
-  </section>
+ <div class="kap" id="sarkiKap" tabindex="-1">
+  <div class="not-kutu gizli" id="sarkiNot"></div>
+  <div id="uyariSarki"></div>
+  <div class="sarki" id="sarkiGovde"></div>
+  <button id="sonrakiBuyuk" class="gizli"></button>
+  <p class="yazim-serit" id="yazimSerit"></p>
+  <div id="akorlar"><h3 class="sema-baslik">Bu şarkının akorları</h3>
+  <div class="semalar" id="semalar"></div>
+  <p class="bilgi-serit" id="sarkiBilgi"></p></div>
+ </div>
 
-  <!-- ŞARKI -->
-  <section id="ekranSarki" class="gizli">
-    <div class="baslik-satiri">
-      <h2 id="sarkiAd"></h2>
-      <span class="sanatci" id="sarkiSanatci"></span>
-    </div>
+ <div class="set-serit gizli" id="setSerit">
+  <button id="setOnceki" class="simge" aria-label="Önceki şarkı"><svg><use href="#i-geri"/></svg></button>
+  <span id="setKonum"></span>
+  <button id="setSonraki" class="simge" aria-label="Sonraki şarkı"><svg><use href="#i-ileri"/></svg></button>
+  <button id="setCik" class="simge" aria-label="Setten çık"><svg><use href="#i-kapat"/></svg></button>
+ </div>
 
-    <div class="kumanda">
-      <div class="ana-satir">
-        <button id="kaydirma" class="birincil">▶ Kaydır</button>
-        <input id="hiz" type="range" min="1" max="10" value="3" aria-label="Kaydırma hızı">
-        <span class="etiket" id="kaydirmaDurum"></span>
-        <button id="ayarAc" aria-expanded="false" aria-controls="ayarPanel">Ayarlar</button>
-      </div>
-      <div class="ayar-panel gizli" id="ayarPanel">
-      <div class="grup">
-        <span class="etiket">Ton</span>
-        <button id="tonAsagi" aria-label="Yarım ses aşağı">−</button>
-        <button id="tonSifir" title="Özgün tona dön">0</button>
-        <button id="tonYukari" aria-label="Yarım ses yukarı">+</button>
-      </div>
-      <div class="grup">
-        <span class="etiket">Kapo</span>
-        <button id="kapoAzalt" aria-label="Kapo azalt">−</button>
-        <span id="kapoDeger" style="min-width:24px;text-align:center">0</span>
-        <button id="kapoArtir" aria-label="Kapo artır">+</button>
-      </div>
-      <div class="grup">
-        <button id="yazimTutulan">Tutulan</button>
-        <button id="yazimDuyulan">Duyulan</button>
-        <button id="yazimIkili" title="Tutulan ve duyulanı birlikte göster">İkili</button>
-      </div>
-      <div class="grup">
-        <span class="etiket">Yazı</span>
-        <button id="yaziKucult" aria-label="Yazıyı küçült">A−</button>
-        <button id="yaziBuyut" aria-label="Yazıyı büyüt">A+</button>
-      </div>
-      <div class="grup">
-        <button id="yazdir" title="Yazdır">⎙ Yazdır</button>
-      </div>
-      <div class="ayirac"></div>
-      <div class="grup">
-        <button id="mCal">♪ Metronom</button>
-      </div>
-      <div class="grup">
-        <button id="mAzalt" aria-label="Tempo azalt">−</button>
-        <span id="mBpm" style="min-width:56px;text-align:center">100</span>
-        <button id="mArtir" aria-label="Tempo artır">+</button>
-      </div>
-      <div class="grup">
-        <span class="etiket">Ölçü</span>
-        <select id="mOlcu" style="width:auto;min-width:72px">
-          <option value="1">yok</option>
-          <option value="2">2/4</option>
-          <option value="3">3/4</option>
-          <option value="4" selected>4/4</option>
-          <option value="6">6/8</option>
-        </select>
-      </div>
-      <div class="grup"><span class="etiket" id="mNot"></span></div>
-      </div>
-    </div>
+ <div class="kumanda" id="cubuk">
+  <div class="basamak" id="tonGrup" role="group" aria-label="Ton">
+  <button id="tonAsagi" aria-label="Yarım ses aşağı"><svg><use href="#i-eksi"/></svg></button>
+  <button id="tonSifir" class="deger"><b id="tonDeger">0</b><small id="tonFark">ton</small></button>
+  <button id="tonYukari" aria-label="Yarım ses yukarı"><svg><use href="#i-arti"/></svg></button>
+  </div>
+  <div class="basamak" id="hizGrup" role="group" aria-label="Kaydırma hızı">
+  <button id="hizAzalt" aria-label="Daha yavaş"><svg><use href="#i-eksi"/></svg></button>
+  <span class="deger"><b id="kaydirmaDurum"></b><small id="kaydirmaAlt">hız</small></span>
+  <button id="hizArtir" aria-label="Daha hızlı"><svg><use href="#i-arti"/></svg></button>
+  </div>
+  <button id="kaydirma" class="birincil"><svg><use href="#i-kaydir"/></svg><span>Kaydır</span></button>
+  <button id="ayarAc" class="simge" aria-label="Şarkı ayarları" aria-expanded="false" aria-controls="ayarPanel"><svg><use href="#i-ayar"/></svg></button>
+ </div>
 
-    <div class="set-serit gizli" id="setSerit">
-      <button id="setOnceki">◀</button>
-      <span id="setKonum"></span>
-      <button id="setSonraki">▶</button>
-      <button id="setCik">Setten çık</button>
-    </div>
-    <div class="yazim-serit" id="yazimSerit"></div>
-    <div class="not-kutu gizli" id="sarkiNot"></div>
-    <div id="uyariSarki"></div>
-    <div class="sarki" id="sarkiGovde"></div>
-    <div class="semalar" id="semalar"></div>
-    <div class="bilgi-serit" id="sarkiBilgi"></div>
-  </section>
+ <div class="ayar-panel" id="ayarPanel" role="group" aria-label="Şarkı ayarları" hidden>
+  <div class="ayar-satir"><span>Kapo</span>
+  <div class="basamak kucuk"><button id="kapoAzalt" aria-label="Kapo azalt"><svg><use href="#i-eksi"/></svg></button><b id="kapoDeger" class="deger">0</b><button id="kapoArtir" aria-label="Kapo artır"><svg><use href="#i-arti"/></svg></button></div></div>
+  <div class="ayar-satir"><span>Akorlar</span>
+  <div class="secenek" role="group" aria-label="Hangi akorlar"><button id="yazimDuyulan">Duyulan</button><button id="yazimTutulan">Tutulan</button><button id="yazimIkili" aria-label="Tutulan ve duyulanı birlikte göster">İkili</button></div></div>
+  <div class="ayar-satir"><span>Yazı</span>
+  <div class="basamak kucuk"><button id="yaziKucult" aria-label="Yazıyı küçült"><svg><use href="#i-eksi"/></svg></button><b id="yaziDeger" class="deger"></b><button id="yaziBuyut" aria-label="Yazıyı büyüt"><svg><use href="#i-arti"/></svg></button></div></div>
+  <div class="ayar-satir"><label for="hiz" id="hizYazi">Hız 3</label>
+  <input id="hiz" type="range" min="1" max="10" value="3" aria-label="Kaydırma hızı"></div>
+  <div class="ayar-satir"><span>Tempo<small id="mNot"></small></span>
+  <div class="basamak kucuk"><button id="mAzalt" aria-label="Tempo azalt"><svg><use href="#i-eksi"/></svg></button><b id="mBpm" class="deger">100</b><button id="mArtir" aria-label="Tempo artır"><svg><use href="#i-arti"/></svg></button></div></div>
+  <div class="ayar-satir"><button id="mCal" aria-pressed="false">Metronom</button>
+  <select id="mOlcu" aria-label="Ölçü"><option value="1">Vurgu yok</option><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select>
+  <button id="yazdir" class="simge" aria-label="Yazdır"><svg><use href="#i-yazici"/></svg></button></div>
+ </div>
+ </section>
 
-  <!-- YEDEK / AKTARIM -->
-  <section id="ekranYedek" class="gizli">
-    <div class="alan">
-      <label>Dışa aktar</label>
-      <div class="ikili">
-        <button id="yDisaMetin">Metin (ChordPro)</button>
-        <button id="yDisaJson">Yedek (JSON)</button>
-      </div>
-      <div class="bilgi-serit" style="border:0;padding-top:6px">
-        Metin okunaklıdır, elle düzenlenir, başka programlarla paylaşılır.
-        JSON kayıpsız yedektir — taşınırken hiçbir alan düşmez.
-      </div>
-    </div>
+ <!-- SET LİSTELERİ -->
+ <section id="ekranSetler" class="ekran" aria-label="Setler">
+ <header class="ust"><button class="simge geri" aria-label="Geri"><svg><use href="#i-geri"/></svg></button><div class="ust-ad"><h2>Setler</h2></div></header>
+ <div class="kap ic"><div id="setListesi"></div></div>
+ <form class="alt-cubuk" id="sYeniForm">
+  <input id="sYeniAd" placeholder="Cumartesi provası" aria-label="Yeni set adı" autocomplete="off">
+  <button id="sYeniEkle" class="birincil">Set ekle</button>
+ </form>
+ </section>
 
-    <div class="alan">
-      <label for="yDosya">İçe aktar — dosya seç</label>
-      <input id="yDosya" type="file" accept=".txt,.cho,.chopro,.crd,.pro,.json,text/plain,application/json">
-    </div>
-    <div class="alan">
-      <label for="yMetin">…ya da buraya yapıştır</label>
-      <textarea id="yMetin" spellcheck="false"
-        placeholder="{baslik: Şarkı}&#10;{calgi: gitar}&#10;{yazim: duyulan}&#10;{kapo: 0}&#10;[Am]söz…"></textarea>
-    </div>
-    <div class="ikili">
-      <button id="yIceAl" class="birincil">İçe al</button>
-      <button id="yKapat">Kapat</button>
-    </div>
-    <div id="yRapor"></div>
-    <div class="bilgi-serit">
-      İçe aktarma mevcut şarkılarını <b>silmez</b>, üstüne ekler. Aynı kimlikli
-      kayıt gelirse yenisi ayrı şarkı olarak eklenir — hiçbir şeyin üzerine yazılmaz.
-    </div>
-  </section>
+ <!-- SET DÜZENLEME -->
+ <section id="ekranSet" class="ekran" aria-label="Seti düzenle">
+ <header class="ust"><button class="simge geri" aria-label="Geri"><svg><use href="#i-geri"/></svg></button>
+  <input id="sAd" class="ad-kutusu" aria-label="Set adı" autocomplete="off">
+  <button id="sSil" class="tehlike">Sil</button></header>
+ <div class="kap ic iki-sutun">
+  <div><h3>Çalma sırası</h3><div id="setIcerik"></div></div>
+  <div><h3>Şarkı ekle</h3><input id="sAra" type="search" placeholder="Şarkı ara" aria-label="Eklenecek şarkıyı ara" autocomplete="off"><div id="sEklenecek"></div></div>
+ </div>
+ <div class="alt-cubuk"><button id="sKaydet">Kaydet</button><button id="sCal" class="birincil"><svg><use href="#i-cal"/></svg>Seti çal</button></div>
+ </section>
 
-  <!-- DÜZENLEME -->
-  <section id="ekranDuzen" class="gizli">
-    <div class="alan">
-      <label for="dAd">Şarkı adı</label>
-      <input id="dAd" placeholder="Örnek: Kara Tren">
-    </div>
-    <div class="alan">
-      <label for="dSanatci">Sanatçı / kaynak</label>
-      <input id="dSanatci" placeholder="Anonim, yöre, ya da sanatçı">
-    </div>
-    <div class="ikili alan">
-      <div>
-        <label for="dCalgi">Çalgı</label>
-        <select id="dCalgi">
-          <option value="gitar">Gitar</option>
-          <option value="ukulele">Ukulele</option>
-          <option value="piyano">Piyano</option>
-        </select>
-      </div>
-      <div>
-        <label for="dTon">Ton</label>
-        <input id="dTon" placeholder="Am, Eb, F#m…">
-      </div>
-      <div>
-        <label for="dSure">Süre</label>
-        <input id="dSure" placeholder="3:35 ya da 215" inputmode="numeric">
-      </div>
-      <div>
-        <label for="dKapo">Kapo</label>
-        <input id="dKapo" type="text" inputmode="numeric" pattern="[0-9]*" value="0">
-      </div>
-    </div>
-    <div class="alan">
-      <label for="dYazim">Aşağıdaki akorlar ne anlama geliyor?</label>
-      <select id="dYazim">
-        <option value="duyulan">Duyulan — gerçekte çıkan ses</option>
-        <option value="tutulan">Tutulan — kapoya göre parmağın bastığı</option>
-      </select>
-    </div>
-    <div class="alan">
-      <label for="dEtiketler">Etiketler (virgülle)</label>
-      <input id="dEtiketler" placeholder="türkü, ağır, prova">
-    </div>
-    <div class="alan">
-      <label for="dNotlar">Notlar — sahnede hatırlaman gerekenler</label>
-      <textarea id="dNotlar" spellcheck="false" style="min-height:80px"
-        placeholder="örn. 2. nakarat kapo 3 · giriş yavaş"></textarea>
-    </div>
-    <div class="alan">
-      <label for="dGovde">Gövde — akoru hecenin önüne köşeli parantezle yaz</label>
-      <textarea id="dGovde" spellcheck="false"></textarea>
-    </div>
-    <div class="ikili">
-      <button id="dKaydet" class="birincil">Kaydet</button>
-      <button id="dVazgec">Vazgeç</button>
-      <button id="dSil" class="tehlike">Sil</button>
-    </div>
-    <div class="bilgi-serit">
-      Komutlar: <code>{baslik: …}</code> <code>{kapo: 3}</code> <code>{nakarat}</code>
-      <code>{not: …}</code> <code>{tab}</code>…<code>{tab_son}</code>.
-      ChordPro karşılıkları (<code>{title}</code>, <code>{soc}</code>, <code>{sot}</code>) da çalışır.
-    </div>
-  </section>
+ <!-- YEDEK / AKTARIM -->
+ <section id="ekranYedek" class="ekran" aria-label="Yedek">
+ <header class="ust"><button class="simge geri" aria-label="Geri"><svg><use href="#i-geri"/></svg></button><div class="ust-ad"><h2>Yedek</h2></div></header>
+ <div class="kap ic dar">
+  <h3>Şarkılarını sakla</h3>
+  <button id="yDisaJson" class="birincil genis">Yedeği indir</button>
+  <button id="yDisaMetin" class="genis">Metin olarak indir</button>
+  <p class="ince">Yedek dosyası şarkılarını ve setlerini taşır. Metin dosyası (ChordPro) başka programlarda da açılır.</p>
+  <h3>Geri yükle</h3>
+  <label class="dosya" for="yDosya">Dosya seç</label>
+  <input id="yDosya" class="gorunmez" type="file" accept=".txt,.cho,.chopro,.crd,.pro,.json,text/plain,application/json">
+  <details><summary>Yazıyı yapıştırarak al</summary>
+  <textarea id="yMetin" spellcheck="false" aria-label="Yapıştırılan şarkılar" placeholder="{baslik: Şarkı}&#10;{calgi: gitar}&#10;{yazim: duyulan}&#10;{kapo: 0}&#10;[Am]söz…"></textarea>
+  <button id="yIceAl" class="genis">Şarkıları al</button></details>
+  <div id="yRapor" role="status"></div>
+  <p class="ince">Var olan şarkıların silinmez, gelenler yanına eklenir.</p>
+ </div>
+ </section>
 
-</div>
+ <!-- ŞARKI YAZMA -->
+ <section id="ekranDuzen" class="ekran" aria-label="Şarkıyı yaz">
+ <header class="ust"><button class="simge geri" aria-label="Geri"><svg><use href="#i-geri"/></svg></button><div class="ust-ad"><h2 id="duzenBaslik">Yeni şarkı</h2></div><button id="dSil" class="tehlike">Sil</button></header>
+ <div class="kap ic duzen">
+  <div class="yazma">
+  <div class="alan"><label for="dAd">Şarkı adı</label><input id="dAd" autocomplete="off"></div>
+  <div class="alan"><label for="dGovde">Söz ve akorlar</label>
+  <div class="ekler" role="group" aria-label="Hazır parçalar"><button data-ek="[|]">[ ] Akor</button><button data-ek="{kita}&#10;|">Kıta</button><button data-ek="{nakarat}&#10;|">Nakarat</button><button data-ek="{tab}&#10;|&#10;{tab_son}">Tab</button></div>
+  <textarea id="dGovde" spellcheck="false" placeholder="[Am]Akoru hecenin önüne [C]yaz"></textarea></div>
+  </div>
+  <details id="dAyrinti"><summary>Ton, kapo, süre ve ötekiler</summary>
+  <div class="alan"><label for="dSanatci">Sanatçı ya da kaynak</label><input id="dSanatci" autocomplete="off"></div>
+  <div class="ikili">
+  <div class="alan"><label for="dTon">Ton</label><input id="dTon" placeholder="Am" autocomplete="off"></div>
+  <div class="alan"><label for="dKapo">Kapo</label><input id="dKapo" type="text" inputmode="numeric" pattern="[0-9]*" value="0"></div>
+  <div class="alan"><label for="dSure">Süre</label><input id="dSure" placeholder="3:35" autocomplete="off"></div>
+  <div class="alan"><label for="dCalgi">Çalgı</label><select id="dCalgi"><option value="gitar">Gitar</option><option value="ukulele">Ukulele</option><option value="piyano">Piyano</option></select></div>
+  </div>
+  <div class="alan"><label for="dYazim">Yazdığın akorlar hangisi?</label><select id="dYazim"><option value="duyulan">Duyulan: gerçekte çıkan ses</option><option value="tutulan">Tutulan: kapoya göre basılan</option></select></div>
+  <div class="alan"><label for="dEtiketler">Etiketler, virgülle ayır</label><input id="dEtiketler" placeholder="türkü, ağır, prova" autocomplete="off"></div>
+  <div class="alan"><label for="dNotlar">Çalarken görünecek not</label><textarea id="dNotlar" spellcheck="false" placeholder="İkinci nakaratta kapo 3"></textarea></div>
+  </details>
+  <details><summary>Yazım komutları</summary><p class="ince"><code>{kita}</code> <code>{nakarat}</code> <code>{not: …}</code> <code>{tab}</code> … <code>{tab_son}</code> <code>{tanim: F/G perde 1 perdeler 1 3 3 2 1 3}</code></p><p class="ince">ChordPro karşılıkları (<code>{title}</code>, <code>{soc}</code>, <code>{sot}</code>, <code>{define}</code>) da çalışır.</p></details>
+ </div>
+ <div class="alt-cubuk"><p id="dHata" role="alert"></p><button id="dVazgec">Vazgeç</button><button id="dKaydet" class="birincil">Kaydet</button></div>
+ </section>
+
+ <!-- BİLGİ -->
+ <section id="ekranBilgi" class="ekran" aria-label="Nasıl çalışır?">
+ <header class="ust"><button class="simge geri" aria-label="Geri"><svg><use href="#i-geri"/></svg></button><div class="ust-ad"><h2>Nasıl çalışır?</h2></div></header>
+ <div class="kap ic dar anlatim">
+  <!-- TANITIM VIDEOSU: resim bu ekran açılınca, video yalnız dokununca istenir. Sessiz, kendiliğinden başlamaz. -->
+  <button type="button" class="tanitim-kutu" id="tanitimKutu" aria-label="Tanıtım videosunu oynat, 17 saniye, sessiz">
+  <img src="/tanitim/repertuar-kapak.webp" width="720" height="900" alt="" loading="lazy" decoding="async">
+  <span class="tanitim-isaret" aria-hidden="true"><svg><use href="#i-cal"/></svg></span>
+  </button>
+  <p class="ince">17 saniye, sessiz. Örnek değerlerle.</p>
+
+  <h2>Sahnede ve provada ne işe yarar?</h2>
+  <p>Şarkı sözü, akor ve tablatürü tek ekranda tutar. Eller gitarda olduğu için ekranı elle kaydırmak zordur, bu yüzden <b>otomatik kaydırma</b> vardır. Kayarken söze dokununca durur. Çalma listesi (set) kurup şarkıdan şarkıya geçebilirsiniz.</p>
+  <h2>Transpoze: tonu değiştirmek</h2>
+  <p>Şarkı sesinize uymayan bir tondaysa yukarı ya da aşağı taşır. <b>E'den F'ye</b> ve <b>B'den C'ye</b> geçiş tam ses değil <b>yarım</b> sestir. Bu yüzden "iki perde yukarı" demek her akorda aynı harf atlaması anlamına gelmez. Uygulama bunu kendisi hesaplar.</p>
+  <h2>Kapo: tutulan akor mu, duyulan akor mu?</h2>
+  <p>Kapoyu 3. perdeye takıp <b>D</b> şekli tutarsanız, duyulan akor <b>F</b>'dir. İkisi karıştırılırsa gruptaki herkes farklı tonda çalar. Bu yüzden hangisinin gösterildiği şarkının adının altında hep yazar.</p>
+  <h2>Akor şemaları</h2>
+  <p>Bilmediğiniz bir akor çıktığında şarkının altındaki parmak basma şemasına bakabilirsiniz. Gitar, ukulele ve piyano için ayrı şemalar vardır; aynı akor adı her çalgıda farklı tutulur.</p>
+  <h2>Sahnede internet olmaz</h2>
+  <p>Uygulama <b>çevrimdışı</b> çalışır. Bir kez açtıktan sonra şarkılarınız telefonda durur. Şarkıları kendiniz girersiniz, kendi defterinizi dijitale taşımış olursunuz.</p>
+  <p><a href="gizlilik.html">Gizlilik</a></p>
+ </div>
+ </section>
+
+ <section id="ekranBos" class="ekran" aria-label="Şarkı seçilmedi"><p class="bos-durum">Soldan bir şarkı seç, sözü ve akorları burada açılsın.</p></section>
+</main>
+
+<dialog id="menu" aria-label="Menü">
+ <div class="menu-ust"><h2>Menü</h2><button id="menuKapat" class="simge" aria-label="Kapat"><svg><use href="#i-kapat"/></svg></button></div>
+ <div class="secenek" role="group" aria-label="Görünüm"><button data-gorunum="acik">Açık</button><button data-gorunum="koyu">Koyu</button><button data-gorunum="cihaz">Cihaz gibi</button></div>
+ <button id="yedek" class="satir-dugme">Yedek ve geri yükleme<svg><use href="#i-ileri"/></svg></button>
+ <button id="bilgi" class="satir-dugme">Nasıl çalışır?<svg><use href="#i-ileri"/></svg></button>
+ <a href="gizlilik.html" class="satir-dugme">Gizlilik<svg><use href="#i-ileri"/></svg></a>
+</dialog>
+<div id="bildirim" role="status"></div>
 
 <script src="akor.js"></script>
 <script src="sarki.js"></script>
@@ -262,70 +242,5 @@
 <script src="guncelle.js"></script>
 <script src="kurulum.js"></script>
 <script src="arayuz.js"></script>
-
-    <section class="anlatim">
-    <!-- TANITIM VIDEOSU: resim tembel yuklenir; video dosyasi yalniz dokununca istenir. Sessiz, kendiliginden baslamaz. -->
-    <section class="tanitim" aria-labelledby="tanitimBaslik">
-        <style>
-            .tanitim{max-width:420px;margin:32px auto 8px} .tanitim h2{margin:0 0 12px}
-            .tanitim-kutu{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;border-radius:16px;overflow:hidden;background:#2f6fd0;cursor:pointer}
-            .tanitim-kutu img,.tanitim-kutu video{display:block;width:100%;height:100%;object-fit:cover}
-            .tanitim-isaret{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#fff;color:#2f6fd0;display:grid;place-items:center;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:transform .16s}
-            @media (hover: hover) { .tanitim-kutu:hover .tanitim-isaret {transform:scale(1.06)} } .tanitim-kutu:focus-visible{outline:3px solid #2f6fd0;outline-offset:3px}
-            @media (prefers-reduced-motion:reduce){.tanitim-isaret{transition:none}}
-        </style>
-        <h2 id="tanitimBaslik">Nasıl çalışır?</h2>
-        <button type="button" class="tanitim-kutu" id="tanitimKutu" aria-label="Tanıtım videosunu oynat, 17 saniye, sessiz">
-            <img src="/tanitim/repertuar-kapak.webp" width="720" height="900" alt="" loading="lazy" decoding="async" />
-            <span class="tanitim-isaret" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg></span>
-        </button>
-        <p class="kucuk">17 saniye, sessiz. Örnek değerlerle.</p>
-        <script>
-        (function () {
-            var d = document.getElementById("tanitimKutu");
-            d.addEventListener("click", function () {
-                var k = document.createElement("div"), v = document.createElement("video");
-                k.className = "tanitim-kutu"; v.muted = true; v.controls = true; v.preload = "none";
-                v.setAttribute("playsinline", ""); v.setAttribute("aria-label", "Tanıtım videosu: ton ve kapo değişir, akorlar yenilenir; akor şemaları, kendi kendine kayan sözler ve prova sırası görünür.");
-                v.poster = "/tanitim/repertuar-kapak.webp"; v.src = "/tanitim/repertuar.mp4";
-                v.onended = function () { k.replaceWith(d); d.focus({ preventScroll: true }); };
-                k.appendChild(v); d.replaceWith(k); v.focus({ preventScroll: true });
-                var o = v.play(); if (o && o.catch) o.catch(function () { });
-            });
-        })();
-        </script>
-    </section>
-
-        <h2>Sahnede ve provada ne işe yarar?</h2>
-        <p>Şarkı sözü, akor ve tablatürü tek ekranda tutar. Eller gitarda olduğu için
-        ekranı elle kaydırmak zordur — bu yüzden <b>otomatik kaydırma</b> vardır, hızı
-        ayarlanır. Çalma listesi (set listesi) kurup sırayla geçebilirsiniz; ara verip
-        telefonu kurcalamanız gerekmez.</p>
-
-        <h2>Transpoze: tonu değiştirmek</h2>
-        <p>Şarkıyı sesinize uymayan bir tondaysa yukarı ya da aşağı taşır. Dikkat
-        edilecek nokta, yarım seslerdir: <b>E'den F'ye</b> ve <b>B'den C'ye</b> geçiş
-        bir tam ses değil <b>yarım</b> sestir. Bu yüzden "iki perde yukarı" demek her
-        akorda aynı harf atlaması anlamına gelmez. Uygulama bunu kendisi hesaplar.</p>
-
-        <h2>Kapo: tutulan akor mu, duyulan akor mu?</h2>
-        <p>Kapoyu 3. perdeye takıp <b>D</b> şekli tutarsanız, duyulan akor <b>F</b>'dir.
-        İkisi karıştırılırsa gruptaki herkes farklı tonda çalar. Bu yüzden ekranda
-        hangisinin gösterildiği <b>açıkça yazar</b> — tutulan mı, duyulan mı. Başkasıyla
-        çalarken hangi tonu söylediğinizi bilmek gerekir.</p>
-
-        <h2>Akor şemaları</h2>
-        <p>Bilmediğiniz bir akor çıktığında parmak basma şemasına bakabilirsiniz.
-        Gitar, ukulele ve piyano için ayrı şemalar vardır; aynı akor adı her çalgıda
-        farklı tutulur. Şema, telin hangi perdede basılacağını ve hangi tellerin boş
-        çalınacağını gösterir.</p>
-
-        <h2>Sahnede internet olmaz</h2>
-        <p>Uygulama <b>çevrimdışı</b> çalışır. Bir kez açtıktan sonra şarkılarınız
-        telefonda durur; prova salonunda ya da sahnede bağlantı olmasa da repertuarınıza
-        ulaşırsınız. Şarkıları kendiniz girersiniz — kendi defterinizi dijitale
-        taşımış olursunuz.</p>
-    </section>
-    <div class="alt-kapi" data-kurulum-yeri></div>
 </body>
 </html>
