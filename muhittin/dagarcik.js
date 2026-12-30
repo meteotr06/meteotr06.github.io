@@ -1,0 +1,27 @@
+// Konu bloklarından cevap: konu adı cümlede geçer ya da az önce konuşulmuştur; satır, sorunun köklerine en çok benzeyendir. Eşik tutmazsa susar, eski yol konuşur.
+import { VERI } from './dagarcik-veri.js';
+const Y = { b: 'p', c: 'ç', d: 't', 'ğ': 'k' }, yum = (k) => k.replace(/[bcdğ]/g, (h) => Y[h]);          // kalp/kalbi, ağaç/ağacı, renk/rengi aynı kök sayılsın
+const BOS = new Set('mi mı mu mü bu şu o bir de da peki ya ama acaba şey yani ki ile ve için var çok en bana sen ben kısaca olarak hiç bunun onun bunlar onlar şimdi tam tamam hani bi bide içinde orada orda böyle öyle zaten sadece oluyor olur oldu olan'.split(' ')), SORU = new Set('kaç neden nasıl nedir zaman nerede kim hangi fark'.split(' '));
+const ES = [[/\b(?:niye|niçin)\b/g, 'neden'], [/(?:^|\s)(?:ne zaman|hangi yıl(?:da)?|hangi tarihte?|kaç yılında|kaçta|hangi sene)(?=\s|$)/g, ' zaman'], [/(?:^|\s)(?:nerde|nerededir|neresi(?:dir)?|nereye|nereden)(?=\s|$)/g, ' nerede'], [/(?:^|\s)(?:ne demek(?:tir)?|kimdir|kimdi|kimmiş|nedir|neymiş|ne oluyor|ne ki)(?=\s|$)/g, ' nedir'], [/(?:^|\s)ne kadar(?=\s|$)/g, ' kaç'], [/(?:^|\s)(?:kaç tane|kaç adet)(?=\s|$)/g, ' kaç']];
+const parca = (s) => { let x = ` ${s} `.replace(/[’'“”".,!?;:()]/g, (h) => (h === '’' || h === "'" ? '' : ' ')); for (const [a, b] of ES) x = x.replace(a, b); return x.trim().split(/\s+/).filter(Boolean); };
+function es(a, b) { a = yum(a); b = yum(b); if (a === b) return true; if (a.length > b.length) [a, b] = [b, a]; let i = 0; while (i < a.length && a[i] === b[i]) i++; if (i === a.length) return a.length >= 4 ? b.length - i <= 7 : a.length === 3 && b.length - i <= 3; return i >= 5 || i >= 4 && i >= a.length - 1; }
+const agir = (k) => (BOS.has(k) || k === 'ne' ? .1 : SORU.has(k) ? 1 : 2);
+let B = null; const kur = () => { B = []; for (const p of VERI.trim().split(/\n\s*\n/)) { const [bas, ...L] = p.trim().split('\n'); if (bas[0] !== '#') continue; const s = L.map((l) => { const i = l.indexOf('=>'); return i > 0 && { v: l.slice(0, i).split('|').map((x) => parca(x.trim())).filter((x) => x.length), c: l.slice(i + 2).trim() }; }).filter(Boolean); if (s.length) B.push({ ad: bas.slice(1).split('|').map((x) => x.trim().split(/\s+/)), s }); } };
+let D = null, SON = null; export const unutD = () => { D = SON = null; };
+const EK = /^(?:l[ae]r)?(?:[yns]?[ıiuüae]|[ns]?[ıiuü]n|[ıiuü]?m(?:[ıiuü]z)?|n?[dt][ae]n?|n?[dt]?[ae]ki|[yn]?l[ae]|s[ıiuü]n[ıiuüae]n?|[yns]?[ıiuü]?n?[dt][ae]n?|d[ıi]r|y?ken)*$/;
+const uyar = (ad, k) => { const a = yum(ad), b = yum(k); if (a === b) return true; if (b.startsWith(a)) return EK.test(k.slice(ad.length)) && !/^(?:[ıiuü]?ms[ıiuü]|m[ae](?![nm]))/.test(k.slice(ad.length)); return a.length >= 5 && b.length > a.length && b.startsWith(a.slice(0, -1)) && /^[aeıioöuü]/.test(k.slice(ad.length)); };
+function bul(T) { let en = null; for (const b of B) for (const ad of b.ad) for (let i = 0; i + ad.length <= T.length; i++) if (ad.every((w, j) => (j < ad.length - 1 ? yum(w) === yum(T[i + j]) || uyar(w, T[i + j]) : uyar(w, T[i + j])))) { const p = ad.join('').length; if (!en || p > en.p) en = { b, p, i, n: ad.length }; } return en; }
+function sec(b, T) { const qa = T.reduce((t, k) => t + agir(k), 0); let en = null; for (const s of b.s) for (const v of s.v) { let m = 0, va = 0; const kul = new Set(); for (const w of v) { const a = agir(w); va += a; const j = T.findIndex((k, i) => !kul.has(i) && es(w, k)); if (j >= 0) { m += Math.min(a, agir(T[j])); kul.add(j); } } const kap = m / va, geri = qa ? m / qa : 0, p = kap * geri; if (!en || p > en.p) en = { s, p, kap, geri, m }; } return en; }
+const EMIR = /(?:^|\s)(?:aç|kapat|ara|çal|kur|not al|hatırlat|ekle|sil|göster|gönder|yaz)$|hava (?:\S+ )*(?:nasıl|durumu)|kaç derece/;
+export function dagarcik(s, t = Date.now()) {
+  if (!B) kur(); if (D && (t - D.t > 6e5 || ++D.ara > 3)) D = null; const T = parca(s); if (!T.length || T.length > 14 || EMIR.test(s)) return null; let m;
+  if (D?.c && T.length <= 5 && (m = s.match(/^(?:yani |peki |ya )?(.+?) (?:mi|mı|mu|mü)(?: yani| ki| peki| gerçekten| var(?: içinde| orada| onda)?)?$/)) && !/ /.test(m[1].trim()) && !/^(?:öyle|gerçek|doğru|emin|güzel|zor|iyi|kötü|tehlikeli)/.test(m[1])) { const ilk = D.c.split(/(?<=[.!]) /)[0]; if (!/değil/.test(ilk) && parca(ilk.toLocaleLowerCase('tr')).some((k) => es(k, m[1]))) { D.t = t; D.ara = 0; return { soz: `Evet. ${D.c}`, baglam: 1 }; } }
+  if (D?.c && /^(?:emin misin|gerçekten mi|doğru mu(?: bu)?|öyle mi)$/.test(s)) { D.ara = 0; return { soz: `Evet. ${D.c}`, baglam: 1 }; }
+  const k = bul(T), ver = (b, x) => { D = { b, t, ara: 0, c: x.c }; return { soz: x.c, baglam: 1 }; };
+  if (k && D?.c && D.b !== k.b && k.n === 1 && T.length <= 6) { const x = sec(D.b, T); if (x && x.kap >= .8 && x.geri >= .6 && x.m >= 2) return ver(D.b, x.s); }
+  if (k) { const R = T.filter((_, i) => i < k.i || i >= k.i + k.n), dolu = R.filter((w) => agir(w) > .1), x = sec(k.b, R.length ? R : ['nedir']);
+    if (!dolu.length && T.length <= 4 || dolu.length === 1 && /^(?:nedir|kim|anlat\S*|bilgi|hakkında|açıkla\S*|tanı\S*)$/.test(dolu[0]) || dolu.length === 2 && /hakkında/.test(s)) return R.some((w) => w === 'ne' || w === 'nedir' || w === 'kim') || dolu.length || k.b.ad.some((a) => a.join(' ') === s) ? ver(k.b, k.b.s[0]) : null;
+    if (x && x.kap >= .6 && x.geri >= .5 && x.m >= 1) return ver(k.b, x.s); if (!D || D.b !== k.b) D = { b: k.b, t, ara: 0 }; return null; }
+  if (D && T.length <= 9) { const x = sec(D.b, T); if (x && x.kap >= .6 && x.geri >= (T.length < 5 ? .5 : .6) && x.m >= 1) return ver(D.b, x.s); }
+  return null;
+}

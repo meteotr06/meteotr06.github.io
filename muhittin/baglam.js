@@ -1,8 +1,8 @@
-import { genel, unut2 } from './baglam2.js'; import { once4, unut4 } from './baglam4.js'; import { konu3 } from './baglam3.js';
+import { genel, unut2 } from './baglam2.js'; import { once4, unut4 } from './baglam4.js'; import { konu3 } from './baglam3.js'; import { dagarcik, unutD } from './dagarcik.js';
 // Konuşma hafızası: bir önceki söze bağlı kısa sözler ("yarım saat geç olsun", "bunun yarısı", "bi de ekmek", "ondan iki gün sonra", "bi tane daha") ve süren dertleşme. Yalnız bellekte durur, sayfa kapanınca gider.
 //   onceki(s, d, rakam, simdi) → null | yeniden yazılmış söz | cevap ({yaz: true} depoyu yazdırır) | {iki, soz}      sonrasi(s, r, d, simdi): her cevaptan sonra      unutBaglam()
 let is = null, eskiIs = null, dert = null, soru = null, ilkU = null, oner = null;
-export const unutBaglam = () => { is = eskiIs = dert = soru = ilkU = oner = null; unut2(); unut4(); };
+export const unutBaglam = () => { is = eskiIs = dert = soru = ilkU = oner = null; unut2(); unut4(); unutD(); };
 const OMUR = 10 * 6e4, AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const kk = (x) => String(x).toLocaleLowerCase('tr'), buyuk = (x) => x && x[0].toLocaleUpperCase('tr') + x.slice(1), sayi = (x) => +String(x).replace(/\./g, '').replace(',', '.');
 const tam = (x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
@@ -149,10 +149,11 @@ const sakaSoz = (k) => `${buyuk(k)} şakası çoğu insana dokunur, belki hep du
 
 // ---- giriş: önceki işe bağlı mı
 export function onceki(s, d, rakam, simdi = new Date()) {
-  { const o4 = once4(s, rakam(s), simdi, konu3, unut2); if (o4) return o4; }
+  { const o4 = once4(s, rakam(s), simdi, konu3, unut2); if (o4) { unutD(); return o4; } }
   const n = +simdi; if (is && n - is.t > OMUR) is = null; if (eskiIs && n - eskiIs.t > OMUR * 2) eskiIs = null; if (dert && n - dert.t > OMUR * 2) dert = null; if (soru && n - soru.t > OMUR) soru = null;
   s = s.replace(/(^|\s)bi(?=\s)/g, '$1bir').replace(/yo(?=\s|$)/g, 'yor').replace(/(\S)ıcam|(\S)icem/g, (t) => t).trim(); let m; const q = rakam(ayir(s)), I = is;
   { const g = genel(s, q, simdi); if (g) { if (g.sayi) is = { tur: 'sayi', t: n, ...g.sayi }; if (g.duygu || /hasta|disla/.test(g.soz)) dert = null; return g; } }
+  { const g = dagarcik(s, +simdi); if (g) { unut4(); is = dert = soru = null; return g; } }
   // konuya dönüş
   if (/(?:ona|oraya|o konuya|konuya|asıl konuya|bizim konuya|oyuna|öneriye) (?:geri )?dön(?:elim|sek|eyim)|nerede kalmıştık|ne diyorduk/.test(s)) { const g = I?.tur === 'oneri' ? I : eskiIs?.tur === 'oneri' ? eskiIs : null; if (g) { is = g; g.t = n; if ((m = q.match(/(\d+) kişi/))) g.kisi = +m[1]; return oyunVer(g); } if (dert) return de({ sinav: `${dert.ders ? buyuk(dert.ders) + ' sınavını' : 'Sınavı'} konuşuyorduk. Seni en çok ne zorluyor?`, arkadas: 'Arkadaşını konuşuyorduk. Ona yazmaya karar verdin mi?', sevinc: 'Güzel haberini konuşuyorduk. Sonra ne oldu?', sikinti: 'Sıkıldığını söylüyordun. Bir şey bulabildin mi?' }[dert.konu] || 'Anlattığın şeyde kalmıştık. Şimdi nasıl oldu?'); }
   // birlikte oynanan oyun
