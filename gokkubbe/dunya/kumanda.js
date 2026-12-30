@@ -111,6 +111,10 @@
     } k.takipte = false;
     /* --- NISAN UCUSU: o.nis3 dunyada istenen yon --- */
     if (o.nis3 && o.nisYat && !o.sabit) { o.pitch = 0; o.roll = o.nisYat; o.yaw = 0; k.nI = null; k.gama = d.gama; k.sonNis = true; return o; }   /* A/D: yatisi tus verir, birakinca nisan surer */
+    if (o.dgr && kok.NISAN) {   /* 93: parmak ve oyun kolu dogrudan aci ister (nisan.js: dogru). Yere dalarken ayni yumusak taban */
+      var cd = { hed: c.hed, boy: u.poz[1] - c.yer(u.poz[0], u.poz[2]) }; if (kolay && !u.takim) { var bD = u.poz[1] - Math.max(c.yer(u.poz[0], u.poz[2]), c.yer(u.poz[0] + u.v[0] * 1.5, u.poz[2] + u.v[2] * 1.5)), dD = bD - 33, qD = d.V * d.V / 68, pD = d.V * 2.1; if (bD < 600) cd.enAz = dD > 0 ? -(Math.sqrt(pD * pD + 4 * qD * dD) - pD) / (2 * qD) : kis(-dD / (1.5 * d.V), 0, 0.1); }
+      if (c.taban) cd.enAz = Math.max(cd.enAz === undefined ? -9 : cd.enAz, kis((c.taban - (u.poz[1] - c.yer(u.poz[0], u.poz[2]))) / (1.2 * d.V), -0.5, 0.12));
+      r = kok.NISAN.dogru(k, u, d, o.dgr[0], o.dgr[1], dt, cd); k.dgS = true; o.pitch = r.pitch; o.roll = r.roll; o.yaw = 0; k.gama = d.gama; k.sonNis = true; k.hizAz = false; return o; }
     if (o.nis3 && kok.NISAN) { o.dt = dt; var n3 = o.nis3;
       /* YUMUSAK TABAN (Kolay, fare nisani): nisan suya ya da yere bakarken ucak dalabilecegi kadar dalar, 33 m'yi hedefler (yavasken 10 m kadar altina sarkar); nisan yerinde kalir. 2.1: koruma payindan biraz genis tepki suresi, 34: 3,5 g ile duzelme (oyun karari) */
       if (o.sabit && kolay && !u.takim) { var bA = u.poz[1] - Math.max(c.yer(u.poz[0], u.poz[2]), c.yer(u.poz[0] + u.v[0] * 1.5, u.poz[2] + u.v[2] * 1.5)), dA = bA - 33, qA = d.V * d.V / 68, pA = d.V * 2.1, aA = dA > 0 ? -(Math.sqrt(pA * pA + 4 * qA * dA) - pA) / (2 * qA) : kis(-dA / (1.5 * d.V), 0, 0.1), eA = Math.asin(kis(n3[1], -1, 1)), hA = Math.hypot(n3[0], n3[2]);
@@ -147,7 +151,7 @@
     if (d.gama > ust + 0.02) n = Math.min(n, tut(d, d.yat, (ust - d.gama) * 1.2)); r = kol(u, d, yatT, Math.min(n, d.nEn)); o.pitch = r.pitch; o.roll = r.roll; o.yaw = (o.yaw || 0) * 0.5; if (d.V > 280 && Math.abs(d.yat) > 55 * R) o.gaz = Math.min(o.gaz, 0.72);   /* sert donuste cok hizliysa gaz kendiliginden kisilir: dar doner */
     return o;
   }
-  kok.KUMANDA = { A: A, yeni: yeni, uygula: function (k, u, o, dt, c) { if (u.kopuk && u.kopO < 1 && k.kip === "kolay" && o.nis) o = Object.assign(o, { nis: [o.nis[0] * A.kopNis, o.nis[1]] }); o = uygula(k, u, o, dt, c);
+  kok.KUMANDA = { A: A, yeni: yeni, uygula: function (k, u, o, dt, c) { if (u.kopuk && u.kopO < 1 && k.kip === "kolay" && o.nis) o = Object.assign(o, { nis: [o.nis[0] * A.kopNis, o.nis[1]] }); k.dgS = false; k.takS = !!k.takipte; o = uygula(k, u, o, dt, c); if (!k.dgS) k.dg = null;
     /* KOLAY kipte yarim kanat: kanatcik sinira dayaninca cekme payi kisilir ki ucak savrulmasin (F-16 g sinirlayicisi gibi). GERCEK kipte bunu pilot yapar. */
     if (u.kopuk && u.kopO < 1 && k.kip === "kolay" && !u.yerde && !u.kirik) { var az = Math.abs(u.ail) / F.UCAK.ailEn; k.kopG = kis((k.kopG === undefined ? 0.25 : k.kopG) + (az > 0.7 ? -(az - 0.7) * 6 : 0.12) * dt, 0, 1); o.pitch = kis(o.pitch, -0.15, k.kopG); o.roll = kis(o.roll, -0.45, 0.45); } else k.kopG = undefined;
     k.sonKol = { pitch: o.pitch, roll: o.roll }; return o; }, durum: durum, tahmin: tahmin };

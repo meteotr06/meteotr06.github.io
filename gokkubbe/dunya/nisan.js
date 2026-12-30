@@ -12,7 +12,7 @@
     var i = F.dondur(u.q, [0, 0, -1]), b = F.dondur(s.q, [0, 0, -1]), g = Math.acos(kis(nok(i, b), -1, 1)), m = Math.hypot(x, y), hz = A.hiz * (duy || 1);
     /* bakis ucagin en cok ~14 derece onunde gider: kamera hep ucagin arkasinda kalir: ucak yetisemiyorsa bekler, ekran basibos donmez */
     if (m > 1e-4) { var yon = F.dondur(s.q, [x / m, y / m, 0]), ileri = nok(yon, [b[0] - i[0], b[1] - i[1], b[2] - i[2]]) > 0, w = Math.min(hz * m, A.donEn) * (ileri ? kis((A.onde - g) / A.yavas, 0, 1) : 1) * dt; s.q = birimQ(F.carp(s.q, F.eksen([y / m, -x / m, 0], w))); }
-    /* imlec ortaya donunce bakis burna doner: ucak yeni yone dogru surunmez, hemen duzelir */ if (m < 0.03) izle(s, u, dt, 5 * (1 - m / 0.03));
+    /* imlec ortaya donunce bakis burna doner: ucak yeni yone dogru surunmez, hemen duzelir */ if (m < 0.03) izle(s, u, dt, (s.iz || 5) * (1 - m / 0.03));
     /* ufku duzeltir; dimdik yukari ya da asagi bakarken karismaz */
     var sg = F.dondur(s.q, [1, 0, 0]), yu = F.dondur(s.q, [0, 1, 0]), b2 = F.dondur(s.q, [0, 0, -1]), dik = Math.hypot(b2[0], b2[2]), r = Math.atan2(sg[1], yu[1]); s.q = birimQ(F.carp(s.q, F.eksen([0, 0, 1], (m > 0.10 && Math.abs(r) > 1.5 ? 0 : 1) * -kis(r, -1, 1) * kis((dik - 0.35) / 0.4, 0, 1) * A.duzel * dt)));
     var cx = Math.sin(x) * Math.cos(y), cy = Math.sin(y); s.n = F.dondur(s.q, [cx, cy, -Math.sqrt(Math.max(0, 1 - cx * cx - cy * cy))]); return s;
@@ -80,6 +80,7 @@
     var e = car(b, n), se = boy(e), ce = nok(b, n), a = Math.atan2(se, ce); if (se < 1e-4) { e = ce > 0 ? [0, 0, 0] : F.dondur(u.q, [1, 0, 0]); se = 1; }
     /* D: yon degistiren ivme (g). Sinirda once yercekimi payi verilir: sert donerken burun dusmez */
     var nE = Math.min(d.nEn, A.gEn), D = car([e[0] / se, e[1] / se, e[2] / se], v), dl = boy(D) || 1, ks = 0.4 + 0.6 * kis(a / 0.05, 0, 1), yP = Math.abs(D[0] * v[2] - D[2] * v[0]) / dl / Math.max(0.2, Math.hypot(v[0], v[2])), kD = o.dt || 1 / 120, m; k.son = (k.son || 0) + (kis(-(k.aH || 0) / S.sh, 0, 1) - (k.son || 0)) * Math.min(1, kD / S.st); /* 92 TOPARLANMA: hata kapanirken kazanc artar, kanat hedefte oyalanmadan duzelir (yalniz yana donuste, yP, ve son birkac derecede, sa: dikeyde burun fazla aciliyordu); hata acilirken eski yumusaklik. Olcum: surum92/olcum/birak.mjs */ m = Math.min(a * S.kz / kg * (ks + Math.max(0, 1 + (S.son - 1) * kis((S.sa - a) / (S.sa * .6), 0, 1) - ks) * k.son * kis((yP - 0.3) / 0.4, 0, 1)), 60);   /* 3 dereceden kucuk hatada yumusak: hizliyken 1 derece icin 25 derece yatmaz */ D = [D[0] / dl, D[1] / dl, D[2] / dl];
+    /* 93: hedef yokken fareyi azicik oynatmak ucagi 35-65 derece yatirmaz: yana donuste en cok yatis, donusun buyuklugune (aE) gore (2 derece -> ~22, 5 -> ~48, 10+ -> serbest). Savasta eski hizli hâli */ k.aE = a < 0.008 ? a : Math.max(k.aE || 0, a); if (k.yumF && k.aE < 0.16) m = Math.min(m, Math.tan(0.1 + 8.5 * k.aE) / Math.max(0.1, yP));
     var du = nok(D, up), uu = nok(up, up), en = -du + Math.sqrt(Math.max(0, du * du - uu + nE * nE)); m = Math.min(m, Math.max(0.5, en)); var L = [up[0] + D[0] * m, up[1] + D[1] * m, up[2] + D[2] * m];
     var x = F.dondur(u.q, [1, 0, 0]), y = F.dondur(u.q, [0, 1, 0]), Lx = nok(L, x), Ly = nok(L, y), Lb = Math.hypot(Lx, Ly), f = Math.atan2(Lx, Ly), yg;
     if (uu > 0.06) {   /* dimdik degilken yatis tanimli */
@@ -114,5 +115,24 @@
     /* ters donukken hep ayni yana doner, ortada kararsiz kalmaz; donerken cekmez */ if (Math.abs(f2) > 2.2) { k.nY = k.nY || (f2 > 0 ? 1 : -1); yt = d.mu + k.nY * 2.6; } else if (Math.abs(f2) < 1.2) k.nY = 0; if (az && Math.abs(d.mu) > 1.6) n2 = kis(n2, -0.8, 0.6);
     return kol(u, { yat: d.mu, yuk: d.yuk }, yt, kis(n2, -1.2, nE));
   }
-  kok.NISAN = { A: A, B: B, yeni: yeni, bak: bak, izle: izle, cevir: cevir, tus: tus, T: T, sabit: sabit, uc: uc, sur: sur, S: S };
+  /* 93 DOGRUDAN KUMANDA (parmak ve oyun kolu, kolay kip): kumandanin yeri dogrudan YATIS ve TIRMANIS acisi ister. Eskisi donus hizi istiyordu: parmagin ucte biri ile sonu ayni 80 dereceyi veriyor, yukari cekip birakinca burun tirmanmayi surduruyordu (olcum: surum92/olcum/egri.mjs).
+     Istek kritik sonumlu izleyiciden gecer: girerken gir, birakinca bir saniyelik sabit; asma ve basamak yok. yEn, tEn: tam itiste yatis ve tirmanis (rad). Sayilar AYAR, OYUN KARARI */
+  var P = { gir: 0.13, bir: 0.32, tGir: 0.24, tBir: 0.42, yEn: 1.43, hedA: 0.36, tEn: 0.72, pH: 2.3, kp: 4.2, kd: 0.9, kg: 1.7 };
+  function egri(a) { var m = Math.min(1, Math.abs(a)); return (a < 0 ? -1 : 1) * (0.45 * m + 0.55 * Math.pow(m, 1.6)); }
+  /* yatista donus hizi tan(yatis) ile artar: 32 derece yatis saniyede 1,6 derece dondurur, 82 derece 19. Parmagin yarisi da is gorsun diye yatis egrisi dolgun; donus hizi yine parmakla yumusak artar */
+  function egriY(a) { var m = Math.min(1, Math.abs(a)); return (a < 0 ? -1 : 1) * Math.pow(m, 0.8); }
+  function izci(s, a, h, T, dt, w) { var v = a + "h", o = 1 / T; s[v] = kis(s[v] + (o * o * (h - s[a]) - 2 * o * s[v]) * dt, -w[0], w[1]); s[a] += s[v] * dt; }
+  function dogru(k, u, d, x, y, dt, c) {
+    var V = Math.max(60, d.V), U = F.UCAK, nE = Math.min(d.nEn, A.gEn), s = k.dg || (k.dg = { b: kis(d.mu, -1.5, 1.5), bh: 0, t: d.gama, th: 0, w: k.takS ? 1 : 0 }), yE = Math.min(P.yEn, Math.acos(1 / Math.max(1.12, 0.94 * nE))), hb = yE * egriY(x), ht = P.tEn * egri(y);
+    /* HEDEFE OTURMA (kolay kip, oyun karari): parmak hedefe dogru iterken hedef burna yaklasinca ucagi sinanmis nisan surucusu (sur) devralir ve hedefte tutar; ters yana ya da baska yone cekince birakir. Kumanda bosken yalniz hedef tam ondeyse tutar. 1.400 m'den yakinda eski takip yardimi calisir */
+    var w = 0, hz = null; if (c.hed) { var i = F.dondur(u.q, [0, 0, -1]), h = c.hed, ex = Math.atan2(h[2] * i[0] - h[0] * i[2], h[0] * i[0] + h[2] * i[2]), ey = Math.asin(kis(h[1], -1, 1)) - Math.asin(kis(i[1], -1, 1)), a = Math.hypot(ex, ey), m = Math.hypot(x, y), tut = (s.w || 0) > 0.4;
+      w = a > P.hedA * (tut ? 1.25 : 1) ? 0 : m < 0.35 && tut ? 1 : m < 0.08 ? (a < 0.08 ? 1 : 0) : a < 0.06 ? (m < 0.75 || (x * ex + y * ey) > 0 || tut && a < 0.03 ? 1 : 0) : (x * ex + y * ey) / (m * a) > (tut ? -0.2 : 0.3) ? 1 : 0; }
+    s.w = kis((s.w || 0) + (w - (s.w || 0)) * Math.min(1, dt / 0.12), 0, 1); if (s.w > 0.02 && c.hed) { hz = sur(k, u, d, c.hed, { dt: dt }, { boy: c.boy }, false); s.b += (kis(d.mu, -1.5, 1.5) - s.b) * s.w; s.bh *= 1 - s.w; s.t += (d.gama - s.t) * s.w; s.th *= 1 - s.w; }
+    if (c.enAz !== undefined) ht = Math.max(ht, c.enAz); if (d.V < 125) ht = Math.min(ht, 0.012 * (d.V - 95));   /* yavasken dik tirmanmaz */
+    izci(s, "b", hb, Math.abs(hb) < Math.abs(s.b) - 0.02 ? P.bir : P.gir, dt, [P.pH, P.pH]); /* ilk tepki de parmakla orantili: cekis siniri parmaga gore 2-8 g; yon degisince eski hiz hemen birakilir, burun artmaz */ var gT = 0.8 + 6.7 * Math.abs(y), wY = Math.max(0.3, Math.min(nE, 8) - 1) * G / V; if ((ht - s.t) * s.th < 0) s.th *= Math.exp(-dt / 0.07); izci(s, "t", ht, Math.abs(ht) < Math.abs(s.t) - 0.01 ? P.tBir : P.tGir, dt, ht < s.t && s.t > 0 && ht > -0.01 ? [3.6 * G / V, wY] : [Math.min(gT, 3.4) * G / V, s.t < 0 && ht <= 0.01 && ht >= -0.01 ? 4 * G / V : Math.min(gT * G / V, wY)]);
+    var f = Math.atan2(Math.sin(s.b - d.mu), Math.cos(s.b - d.mu)), p = kis(s.bh + P.kp * f - P.kd * ((u.p || 0) - s.bh), -4.4, 4.4), g = kis((Math.cos(d.gama) + V * (s.th + P.kg * kis(s.t - d.gama, -0.35, 0.35)) / G) / Math.max(0.13, Math.cos(d.mu)), -2.2, nE);
+    if (Math.abs(d.mu) > 1.6) g = kis(g, 0, 1.2);
+    var ro = kis(p / F.pSinir(u), -1, 1), pi = kis(g >= d.yuk ? (g - d.yuk) / (U.gAzami - d.yuk) : (g - d.yuk) / (d.yuk - U.gAsgari), -1, 1); if (hz) { ro += (hz.roll - ro) * s.w; pi += (hz.pitch - pi) * s.w; } return { roll: ro, pitch: pi };
+  }
+  kok.NISAN = { P: P, dogru: dogru, A: A, B: B, yeni: yeni, bak: bak, izle: izle, cevir: cevir, tus: tus, T: T, sabit: sabit, uc: uc, sur: sur, S: S };
 })(typeof window !== "undefined" ? window : this);

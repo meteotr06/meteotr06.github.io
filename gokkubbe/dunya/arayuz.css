@@ -206,3 +206,13 @@ body.dokunmatik #atesTus.hazir{background:#07101aeb;border:3px solid var(--k);co
 body.dokunmatik #harTus{padding-left:6px;padding-right:6px}
 /* kenara kayan ya da ekran disini gosteren kilitli ok kirmizi degil: kirmizi yalniz tehlikedir */
 #hedef.ok.tamk{color:#ffb020!important}
+/* 93: telefonda hiz, yon ve irtifa tek satir, ince serit: ucagin egzozunu ortmez */
+@media(orientation:landscape){body.dokunmatik.ucus:not(.icerde,.bitti,.atladi)>:is(#hiz,#yon,#irt){display:flex!important;align-items:baseline;justify-content:center;gap:4px;padding:1px 4px;width:calc(100px*min(var(--b),1.1));background:#081018b8}body.dokunmatik.ucus:not(.icerde)>:is(#hiz,#yon,#irt) b{font-size:calc(18px*min(var(--b),1.1));line-height:1.15}body.dokunmatik.ucus:not(.icerde)>#hiz{left:calc(50% - 100px*min(var(--b),1.1))}body.dokunmatik.ucus:not(.icerde)>#irt{left:calc(50% + 100px*min(var(--b),1.1))}}
+/* 93 kolay ucus: sol parmak ucurur, sag basparmak ates eder. Gaz kendiliginden: cubuk inceltilir. Akrobasi ve Bak kucuk, kenarda, yalniz resim */
+@media(min-width:561px){
+body.dokunmatik.sade #harTus{width:56px;height:56px;font-size:0}
+body.dokunmatik.sade #bakTus{width:54px;height:54px;font-size:0;right:calc(12px + var(--sg2));bottom:178px}
+body.dokunmatik.sade #kamTus{opacity:.75}
+body.dokunmatik.sade #gazTut{bottom:auto;top:76px;height:clamp(90px,25vh,130px);opacity:.5}
+body.dokunmatik.sade #gazTut:active{opacity:1}
+}

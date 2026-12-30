@@ -8,7 +8,7 @@
     { ad: "kac", pc: "Q: füzeden sert kaç", klasik: "Yana yat ve çek: kaç", dok: "Yana çek: füzeden kaç" },
     { ad: "fuze", pc: "Sağ tık: füze at", klv: "F: füze at", klasik: "F: füze at", dok: "Füze düğmesine bas" },
     { ad: "top", pc: "Sol tık: ateş et", klv: "Boşluk: ateş et", klasik: "Boşluk: ateş et", dok: "Ateş düğmesine bas" },
-    { ad: "yon", pc: "Fare: hedefe dön", klv: "Ok tuşları: hedefe dön", klasik: "Fare: uçağı yatır", dok: "Parmağını sürükle: hedefe dön" },
+    { ad: "yon", pc: "Fare: hedefe dön", klv: "Ok tuşları: hedefe dön", klasik: "Fare: uçağı yatır", dok: "Parmağını yana çek: uçak döner" },
     { ad: "hiz", pc: "W / S: hızlan, yavaşla", klasik: "Shift: hızlan, X: yavaşla", dok: "Sağdaki çubuk: hız" }];
   var boy = function (a) { return Math.hypot(a[0], a[1], a[2]); }, aci = function (a, b) { return Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / ((boy(a) || 1) * (boy(b) || 1))))); };
   function yeni() { return { t: 0, yazi: "", no: -1, nT: 0, ara: 0.4, bos: 0, kapali: false, bildi: {}, say: {}, din: {}, cikan: [], o: null, v0: null, kac0: 0 }; }
@@ -17,7 +17,7 @@
   /* yapildi mi: her kare bakilir, gosterilmeden once yapan da ogrenmis sayilir. Hiz haric: gazi oyun da kendisi acip kisar, tamken de degismez; bu yuzden gaza degil oyuncunun eline bakilir (asagida gazEli) */
   function yapti(s, D) {
     var u = D.u, sv = D.sv, G = D.G0 || {}, o = s.o, b = s.bildi; if (!o) { s.o = o = { mermi: sv.mermi.oy, fuze: sv.fuze }; s.kac0 = G.kacis || 0; }
-    if (sv.mermi.oy < o.mermi) b.top = 1; if (sv.fuze < o.fuze) b.fuze = 1; o.mermi = sv.mermi.oy; o.fuze = sv.fuze;
+    if (D.dg) b.hiz = 1;   /* 93: telefonda kolay kipte gaz kendiliginden: gaz cubugu ogretilmez */ if (sv.mermi.oy < o.mermi) b.top = 1; if (sv.fuze < o.fuze) b.fuze = 1; o.mermi = sv.mermi.oy; o.fuze = sv.fuze;
     /* donmek, hedefe YAKLASAN donustur: ters yone kivrilan ogrenmis sayilmaz (86). Hedef degisince olcu yeniden baslar */
     var hd = sv.hd, hp = hd && hd.poz || (sv.ra && sv.can.ra > 0 ? sv.ra.poz : null), ha = hp ? aci([hp[0] - u.poz[0], hp[1] - u.poz[1], hp[2] - u.poz[2]], u.v) : -1;
     if (!s.v0 || s.h0 !== hd) { s.v0 = u.v.slice(); s.h0 = hd; s.a0 = ha; } else if (ha >= 0 && aci(s.v0, u.v) > 0.08 && (s.a0 <= 0.06 || ha < s.a0 - Math.min(A.don / 57.29578, s.a0 * 0.6))) b.yon = 1;   /* hedefe burnu donuk baslayan icin donmus olmak yeter: daha fazla yaklasamaz */
