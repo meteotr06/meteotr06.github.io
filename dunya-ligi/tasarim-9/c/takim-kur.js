@@ -1,9 +1,9 @@
 
 
-import * as M from '../motor.js?v=115173675145253';
-import { logoYol, kulupKit, FDESEN, FORMA_DESEN, formaYT, YAKA_TIP, DOKU_TIP, eskidenFm, formaP, pKit, kendiKit, depKit, depOneri, formaKucuk, formaTuval, armaUrl, gozFark, ESIK } from '../gorsel.js?v=115173675145253';
-import { SEKIL, ALAN, SIMGE, KENAR, HARF, kulupTarif, tarifTam, armaTuval } from '../armaci.js?v=115173675145253';
-import { logoAc, logoKayitli, logoKes, logoCiz, logoSinir, GOMULU, EN_AZ, EN_COK } from './logo-yukle.js?v=115173675145253';
+import * as M from '../motor.js?v=256832584814684';
+import { logoYol, kulupKit, FDESEN, FORMA_DESEN, formaYT, YAKA_TIP, DOKU_TIP, eskidenFm, formaP, pKit, kendiKit, depKit, depOneri, formaKucuk, formaTuval, armaUrl, gozFark, ESIK } from '../gorsel.js?v=256832584814684';
+import { SEKIL, ALAN, SIMGE, KENAR, HARF, kulupTarif, tarifTam, armaTuval } from '../armaci.js?v=256832584814684';
+import { logoAc, logoKayitli, logoKes, logoCiz, logoSinir, GOMULU, EN_AZ, EN_COK } from './logo-yukle.js?v=256832584814684';
 
 const PALET = [['Zümrüt', '#0B6E5B'], ['Yeşil', '#2E8B3A'], ['Altın', '#F2C14E'], ['Sarı', '#FFD800'], ['Turuncu', '#F57C00'], ['Kırmızı', '#C8102E'], ['Bordo', '#7B1E2B'], ['Pembe', '#E0457B'], ['Mor', '#6A1B9A'], ['Lacivert', '#12306B'], ['Gök', '#1FA4DB'], ['Beyaz', '#F5F7F7'], ['Siyah', '#14171A']];
 const CIFT = ['0B6E5B F2C14E', 'C8102E F5F7F7', '12306B FFD800', '14171A F2C14E', '7B1E2B 1FA4DB', '6A1B9A F5F7F7', 'F57C00 14171A', '1FA4DB F5F7F7', '2E8B3A F5F7F7', 'C8102E 12306B', 'E0457B 14171A', '7B1E2B F2C14E', 'F5F7F7 C8102E', 'FFD800 14171A', '12306B F57C00', '14171A E0457B'].map((x) => x.split(' ').map((h) => '#' + h));

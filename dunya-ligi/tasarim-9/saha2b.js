@@ -1,9 +1,9 @@
 
 
-import * as M from './motor.js?v=115173675145253';
-import { OYUNCU, S } from './motor.js?v=115173675145253';
-import { macKiti, numara } from './gorsel.js?v=115173675145253';
-import { az, soyad } from './ekran.js?v=115173675145253';
+import * as M from './motor.js?v=256832584814684';
+import { OYUNCU, S } from './motor.js?v=256832584814684';
+import { macKiti, numara } from './gorsel.js?v=256832584814684';
+import { az, soyad } from './ekran.js?v=256832584814684';
 
 const BOY = 105, EN = 68, PAY = 4.2;
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = x => x * x * (3 - 2 * x);

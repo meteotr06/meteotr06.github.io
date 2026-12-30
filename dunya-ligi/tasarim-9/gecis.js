@@ -1,6 +1,6 @@
 
 
-import { $$, E, az } from './ekran.js?v=115173675145253';
+import { $$, E, az } from './ekran.js?v=256832584814684';
 
 const YOL = 'cubic-bezier(.22,.9,.24,1)', SEC = [['#oda .saha .oy[data-slot]', e => 'o' + e.dataset.slot], ['#oda .dk-o[data-i]', e => 'o' + e.dataset.i], ['#oda .formalar .forma', (e, i) => 'f' + i], ['#oda .karsi .tk .arma', (e, i) => 'a' + i]];
 const gor = r => r.width > 0 && r.bottom > -60 && r.top < innerHeight + 60;

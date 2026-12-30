@@ -3,9 +3,9 @@
 export const R = 0.11, G = 9.81;
 export const uc3 = (x, y, h = 0) => [y - 34, h, 105 - x];
 export const yaw3 = (a) => Math.PI - a;
-import { dogalKubik } from './egri.js?v=115173675145253'; export { dogalKubik };
-import { bosTopKur } from './bostop.js?v=115173675145253';
-import { kutla, hakemAc } from './kutlama.js?v=115173675145253';
+import { dogalKubik } from './egri.js?v=256832584814684'; export { dogalKubik };
+import { bosTopKur } from './bostop.js?v=256832584814684';
+import { kutla, hakemAc } from './kutlama.js?v=256832584814684';
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 const yum = (a, b, x) => { const u = kis((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 const sar = (a) => { a = (a + Math.PI) % (2 * Math.PI); return a < 0 ? a + Math.PI : a - Math.PI; };

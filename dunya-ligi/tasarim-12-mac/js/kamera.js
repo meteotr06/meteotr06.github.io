@@ -84,7 +84,7 @@ function duranKam(D, dik) {
   const h = D.tip === 'korner' ? [94, 34] : [105, 34], u = Math.hypot(h[0] - D.x, h[1] - D.y) || 1, d = [(h[0] - D.x) / u, (h[1] - D.y) / u], n = [-d[1], d[0]], K = D.tip === 'korner' ? { geri: 3.6, yan: D.y < 34 ? 1.0 : -1.0, boy: .8, bak: 1.7, ileri: 16, aci: 42 } : { geri: 7.4, yan: D.y < 34 ? 1.5 : -1.5, boy: 1.9, bak: 1.5, ileri: Math.min(22, u), aci: 30 };
   const P = (g, y) => [D.x + d[0] * g + n[0] * y, D.y + d[1] * g + n[1] * y]; return (o) => { const a = P(-K.geri + .35 * o, K.yan), b = P(K.ileri, 0); return { plan: 'duran', yer: uc(a[0], a[1], K.boy), bak: uc(b[0], b[1], K.bak), aci: dik ? K.aci * 1.25 : K.aci, near: .5, far: 340 }; };
 }
-import { seremoniKam } from './seremoni.js?v=115173675145253';
+import { seremoniKam } from './seremoni.js?v=256832584814684';
 const BASPAY = .86;  
  
 const cezaYakin = (atak, t) => { const p = atak.top(Math.min(t, atak.gol)); return 1 - 0.22 * T3((p[0] - 74) / 16) * (1 - 0 * T3((t - atak.sut + 1.6) / 1.2)); };
@@ -94,7 +94,7 @@ export function kameraYolu(atak, { W, H, kadraj = 'a', yakinlik = 1, ters = fals
    
   const genis = (S.ad === 'a' ? kis(.462 / oran, .8, 1.1) : kis(1.778 / oran, .8, 1.15)) * yakinlik;
   const dH = 1 / 20, nH = Math.ceil((son + 2 - bas) / dH), A = [new Float64Array(nH), new Float64Array(nH), new Float64Array(nH)];
-  if (K.ray) { const R = new Float64Array(nH); for (let i = 0; i < nH; i++) R[i] = kis(105 - (atak.top(Math.min(bas + i * dH, son, atak.gol))[0] - K.ray), 42, 134); const Q = yumusat(R, dH, .9); K.yerAl = (t) => [K.yer[0], K.yer[1], oku(Q, (t - bas) / dH)]; }
+  if (K.ray) { const R = new Float64Array(nH); for (let i = 0; i < nH; i++) R[i] = kis(105 - (atak.top(Math.min(bas + i * dH, son, atak.gol))[0] - K.ray), 42, 126  ); const Q = yumusat(R, dH, .9); K.yerAl = (t) => [K.yer[0], K.yer[1], oku(Q, (t - bas) / dH)]; }
   for (let i = 0; i < nH; i++) { const t = Math.min(bas + i * dH, son), h = hedef(K, atak, t, oran, genis * (K.yerAl ? 1 : cezaYakin(atak, t))); A[0][i] = h.don; A[1][i] = h.egil; A[2][i] = h.aci * h.sigmaz; }
   const n = Math.ceil((son - bas) * 120) + 2;
   const don = yay(yumusat(A[0], dH, .16), dH, n, K.don || YAY.don), egil = yay(yumusat(A[1], dH, .3), dH, n, YAY.egil), zum = yay(yumusat(A[2], dH, .3), dH, n, K.zum || YAY.zum);

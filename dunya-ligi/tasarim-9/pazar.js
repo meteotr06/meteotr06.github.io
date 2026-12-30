@@ -1,13 +1,13 @@
 
 
-import { HAT, K, MEVKI_AD, OYUNCU, S, deger, esc, kaydet, kisaAd, siradaki, tr1, ulke } from './motor.js?v=115173675145253';
-import * as M from './motor.js?v=115173675145253';
-import { IK } from './cizim.js?v=115173675145253';
-import { arma, forma, klMi, numara } from './gorsel.js?v=115173675145253';
-import { esBul } from './kars.js?v=115173675145253';
-import { $, $$, E, EY, adBoy, bildir, canlandir, dil, foto, gucYaz, sayfaAc, sayfaKapat, soyad, titre, ui, yak, yasYaz } from './ekran.js?v=115173675145253';
-import { kukreme, tik } from './ses.js?v=115173675145253';
-import { aramaAnahtari } from '../js/arama.js?v=115173675145253';  
+import { HAT, K, MEVKI_AD, OYUNCU, S, deger, esc, kaydet, kisaAd, siradaki, tr1, ulke } from './motor.js?v=256832584814684';
+import * as M from './motor.js?v=256832584814684';
+import { IK } from './cizim.js?v=256832584814684';
+import { arma, forma, klMi, numara } from './gorsel.js?v=256832584814684';
+import { esBul } from './kars.js?v=256832584814684';
+import { $, $$, E, EY, adBoy, bildir, canlandir, dil, foto, gucYaz, sayfaAc, sayfaKapat, soyad, titre, ui, yak, yasYaz } from './ekran.js?v=256832584814684';
+import { kukreme, tik } from './ses.js?v=256832584814684';
+import { aramaAnahtari } from '../js/arama.js?v=256832584814684';  
 
 const P = M.pazar, para = v => P.para(v), DEPO = 'dl7-pazar-v1', TAKIP = 'dl7-takip-v1';
 const SUZ0 = { q: '', kaynak: 'lig', hat: '', yas: 0, enCok: 0, sirala: 'guc' };

@@ -1,10 +1,10 @@
 
 
-import { tribunTel, tribunDoku } from './tribun-tel.js?v=115173675145253';
-import * as T from '../varlik/three.module.min.js?v=115173675145253';
-import { resim } from './cim.js?v=115173675145253';
-import { SEY } from './seyirci_tablo.js?v=115173675145253';
-import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=115173675145253';
+import { tribunTel, tribunDoku } from './tribun-tel.js?v=256832584814684';
+import * as T from '../varlik/three.module.min.js?v=256832584814684';
+import { resim } from './cim.js?v=256832584814684';
+import { SEY } from './seyirci_tablo.js?v=256832584814684';
+import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=256832584814684';
  
 export const DIREK = [[-60, 49, -30], [60, 49, -30], [-60, 49, 135], [60, 49, 135]];
 const SIS = '.0105, .0150, .0190', GUC = .46, ISIK = 'float katIsik(float kat, float oran) { return kat < .5 ? mix(2.35, .62, sqrt(oran)) : mix(.54, .17, oran); }\nfloat pus(float uz) { uz *= .0044; return 1. - exp(-uz * uz); }\n';  
