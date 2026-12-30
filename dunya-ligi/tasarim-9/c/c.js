@@ -188,7 +188,8 @@
     
 
     const ustune = (sec) => { const c = document.querySelector(sec); return c ? { top: "auto", bottom: `${Math.max(8, Math.round(window.innerHeight - c.getBoundingClientRect().top + 8))}px` } : null; };
-    const yerler = [ustune(".saha-kunye"), { top: "", bottom: "" }, ustune(".ana-alan")].filter(Boolean);
+    const mac = document.querySelector("iframe.mac-yeni"), macAlt = mac && { top: "auto", bottom: `${Math.round(window.innerHeight - mac.getBoundingClientRect().bottom + 68)}px` };  
+    const yerler = [macAlt, ustune(".saha-kunye"), { top: "", bottom: "" }, ustune(".ana-alan")].filter(Boolean);
     const hedefler = Array.from(document.querySelectorAll("button, a[href], input, select, textarea, .esles-arma img")).filter((e) => {
       if (e.closest(".bildirim")) return false;
       const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.bottom <= 0 || r.top >= window.innerHeight) return false;

@@ -45,14 +45,14 @@ export function ustPay(d, oran) {
 const yakinOrta = (atak, t, T) => { if (!atak.idler) throw Error('kamera: oyuncu listesi yok'); let X = T[0] * 1.2, Y = T[1] * 1.2, w = 1.2; for (const id of atak.idler) { if (id === 'hakem') continue; const p = atak.yer(id, t), g = 1 - T3((Math.hypot(p[0] - T[0], p[1] - T[1]) - 1.5) / 4); if (g > 0) { X += p[0] * g; Y += p[1] * g; w += g; } } return UC(X / w, Y / w, .2); };
  
 export function bakilan(atak, t) {
-  const T = atak.top(t); if (globalThis.TEPKI_KAPALI || !(atak.sut < Infinity) || atak.gol < Infinity || t < atak.sut || !atak.golcu) return T; const v = atak.yer(atak.golcu, t), n = atak.cikti < Infinity ? Math.hypot(...((q) => [q[0] - v[0], q[1] - v[1]])(atak.top(Math.min(t, atak.cikti)))) : 0, c = T3((t - atak.cikti + .35 + Math.min(.5, n * .012)) / Math.min(2.2, .75 + n * .045));   T[1] += (kis(T[1], 24, 44) - T[1]) * T3((t - atak.sut) / .8);  
+  const T = atak.top(t); if (globalThis.TEPKI_KAPALI || !(atak.sut < Infinity) || atak.gol < Infinity || t < atak.sut || !atak.golcu) return T; const v = atak.yer(atak.golcu, t), n = atak.cikti < Infinity ? Math.hypot(...((q) => [q[0] - v[0], q[1] - v[1]])(atak.top(Math.min(t, atak.cikti)))) : 0, c = T3((t - atak.cikti - .15  ) / Math.min(2.2, .75 + n * .045));   T[1] += (kis(T[1], 24, 44) - T[1]) * T3((t - atak.sut) / .8);  
   let en = 1e9, X = 0, Z = 0, W = 0; const Y = []; for (const i of atak.idler) { if (i === 'hakem') continue; const p = atak.yer(i, t), u = Math.hypot(p[0] - T[0], p[1] - T[1]); Y.push([u, p]); en = Math.min(en, u); } for (const [u, p] of Y) { const g = Math.exp((en - u) / 2.5); X += p[0] * g; Z += p[1] * g; W += g; }
-  const w = .65 * T3((t - atak.sut - .2) / .8) * T3((en - 1.5) / 6), P = [T[0] + (X / W - T[0]) * w, T[1] + (Z / W - T[1]) * w];
+  const w = .3 * T3((t - atak.sut - .2) / .8) * T3((en - 1.5) / 6), P = [T[0] + (X / W - T[0]) * w, T[1] + (Z / W - T[1]) * w];
   return [P[0] + (v[0] - P[0]) * c, P[1] + (v[1] - P[1]) * c, T[2] * (1 - c)];
 }
 function hedef(K, atak, t, oran, genis) {
   const uc = K.ters ? (x, y, h = 0) => UC(105 - x, 68 - y, h) : UC;  
-  const T = K.yerAl ? bakilan(atak, t) : atak.top(t), sn = K.sutaGore && atak.sut < Infinity ? t - atak.sut + 8 : t, y = K.yerAl ? K.yerAl(t) : K.yer, aci = (K.boylar ? 2 * Math.atan(aciAl(K.boylar, sn) / 2 / Math.hypot(T[0] - 105 + y[2], T[1] - 34 - y[0], y[1])) / RAD : aciAl(K.acilar, sn)) * genis * (K.yerAl && atak.gol === Infinity && !globalThis.TEPKI_KAPALI ? 1 - .42 * T3((t - atak.cikti - .1) / 1.2) : 1)  , L = [[uc(T[0], T[1], .2), 1]];
+  const T = K.yerAl ? bakilan(atak, t) : atak.top(t), sn = K.sutaGore && atak.sut < Infinity ? t - atak.sut + 8 : t, y = K.yerAl ? K.yerAl(t) : K.yer, aci = (K.boylar ? 2 * Math.atan(aciAl(K.boylar, sn) / 2 / Math.hypot(T[0] - 105 + y[2], T[1] - 34 - y[0], y[1])) / RAD : aciAl(K.acilar, sn)) * genis * (K.yerAl && atak.gol === Infinity && !globalThis.TEPKI_KAPALI ? 1 - .42 * T3((t - atak.cikti - .5) / 1.2) : 1)  , L = [[uc(T[0], T[1], .2), 1]];
   for (const p of atak.paslar) if (t > p.cikis - .7 && t < p.varis + .1) { const a = atak.yer(p.alan, t); L.push([uc(a[0], a[1], 1), T3((t - p.cikis + .7) / .5) * (K.alici ?? 1)]); }
   const g = T3((t - atak.sut + 1.8) / .9) * T3((atak.gol + 1.2 - t) / .8);
   const gk = g * (K.kaleAgir ?? 1) * (K.yerAl && atak.gol === Infinity ? 1 - T3((t - atak.cikti + .1) / .7) : 1); if (g > 0) L.push([uc(105, 30.34, 2.44), gk], [uc(105, 37.66, 2.44), gk], [uc(105, 37.66, 0), gk]);
@@ -91,7 +91,7 @@ function duranKam(D, dik) {
   const h = D.tip === 'korner' ? [94, 34] : [105, 34], u = Math.hypot(h[0] - D.x, h[1] - D.y) || 1, d = [(h[0] - D.x) / u, (h[1] - D.y) / u], n = [-d[1], d[0]], K = D.tip === 'korner' ? { geri: 3.6, yan: D.y < 34 ? 1.0 : -1.0, boy: .8, bak: 1.7, ileri: 16, aci: 42 } : { geri: 7.4, yan: D.y < 34 ? 1.5 : -1.5, boy: 1.9, bak: 1.5, ileri: Math.min(22, u), aci: 30 };
   const P = (g, y) => [D.x + d[0] * g + n[0] * y, D.y + d[1] * g + n[1] * y]; return (o) => { const a = P(-K.geri + .35 * o, K.yan), b = P(K.ileri, 0); return { plan: 'duran', yer: uc(a[0], a[1], K.boy), bak: uc(b[0], b[1], K.bak), aci: dik ? K.aci * 1.25 : K.aci, near: .5, far: 340 }; };
 }
-import { seremoniKam } from './seremoni.js?v=216523512479917';
+import { seremoniKam } from './seremoni.js?v=210180800431376';
 const BASPAY = .86;  
  
 const cezaYakin = (atak, t) => { const p = atak.top(Math.min(t, atak.gol)); return 1 - 0.22 * T3((p[0] - 74) / 16) * (1 - 0 * T3((t - atak.sut + 1.6) / 1.2)); };

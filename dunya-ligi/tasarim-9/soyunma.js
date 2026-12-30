@@ -1,9 +1,9 @@
  
-import * as M from './motor.js?v=216523512479917';
-import { OYUNCU, durum, esc, kisaAd, moralAd, ortMoral } from './motor.js?v=216523512479917';
-import { E, EY, bildir, dil, foto, sayfaAc, titre } from './ekran.js?v=216523512479917';
-import { IK } from './cizim.js?v=216523512479917';
-import { tik } from './ses.js?v=216523512479917';
+import * as M from './motor.js?v=210180800431376';
+import { OYUNCU, durum, esc, kisaAd, moralAd, ortMoral } from './motor.js?v=210180800431376';
+import { E, EY, bildir, dil, foto, sayfaAc, titre } from './ekran.js?v=210180800431376';
+import { IK } from './cizim.js?v=210180800431376';
+import { tik } from './ses.js?v=210180800431376';
 
 let sec = 0;
 const ren = m => (m >= 60 ? 'iyi' : m >= 47 ? 'orta' : 'kotu'), kat = b => ['', 'b1', 'b2', 'b3'][b];

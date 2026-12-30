@@ -1,12 +1,12 @@
 
 
-import { HAFTA_SAYI, K, S, aiXI, avYaz, bizXI, durum, esc, guc, kisaAd, moralAd, ortMoral, siradaki, siralama, siraNo, tr1 } from './motor.js?v=216523512479917';
-import * as M from './motor.js?v=216523512479917';
-import { IK } from './cizim.js?v=216523512479917';
-import { arma, forma, macKiti, macRenk } from './gorsel.js?v=216523512479917';
-import { ortam } from './ortam.js?v=216523512479917';
-import { riskli } from './akis.js?v=216523512479917';
-import { $, E, EY, adBoy, formHtml, foto, ligAdi, sayfaAc, tamAnlik, tamAnlikHam, ui, yak, yokTur } from './ekran.js?v=216523512479917';
+import { HAFTA_SAYI, K, S, aiXI, avYaz, bizXI, durum, esc, guc, kisaAd, moralAd, ortMoral, siradaki, siralama, siraNo, tr1 } from './motor.js?v=210180800431376';
+import * as M from './motor.js?v=210180800431376';
+import { IK } from './cizim.js?v=210180800431376';
+import { arma, forma, macKiti, macRenk } from './gorsel.js?v=210180800431376';
+import { ortam } from './ortam.js?v=210180800431376';
+import { riskli } from './akis.js?v=210180800431376';
+import { $, E, EY, adBoy, formHtml, foto, ligAdi, sayfaAc, tamAnlik, tamAnlikHam, ui, yak, yokTur } from './ekran.js?v=210180800431376';
 
  
 let yapAcik = false, rz = 0;

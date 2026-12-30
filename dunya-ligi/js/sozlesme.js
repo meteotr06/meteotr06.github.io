@@ -1,10 +1,10 @@
 
 
-import { uretec, tohumla } from './simulasyon.js?v=216523512479917';
-import { piyasaMaasi, maas, maasZamCarpani } from './ekonomi.js?v=216523512479917';
-import { karakter } from './kisilik.js?v=216523512479917';
-import { oyuncuBirak } from './waiver.js?v=216523512479917';
-import { oynayabilirler } from './ceza.js?v=216523512479917';
+import { uretec, tohumla } from './simulasyon.js?v=210180800431376';
+import { piyasaMaasi, maas, maasZamCarpani } from './ekonomi.js?v=210180800431376';
+import { karakter } from './kisilik.js?v=210180800431376';
+import { oyuncuBirak } from './waiver.js?v=210180800431376';
+import { oynayabilirler } from './ceza.js?v=210180800431376';
 
 export const VARSAYILAN_SOZLESME = {
   acik: true,

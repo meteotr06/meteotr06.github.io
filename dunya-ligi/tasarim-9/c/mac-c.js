@@ -1,17 +1,17 @@
 
 
-import * as M from '../motor.js?v=216523512479917';
-import { YAYIN } from '../yayin.js?v=216523512479917';
+import * as M from '../motor.js?v=210180800431376';
+import { YAYIN } from '../yayin.js?v=210180800431376';
  
 const YENI_MAC = true;
-import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=216523512479917';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=216523512479917';
-import { cizerAc } from './saha-ciz.js?v=216523512479917';
-import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=216523512479917';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=216523512479917';
-const YM = YENI_MAC ? await import('./mac-yeni.js?v=216523512479917') : null; if (YM && YAYIN) YM.yuzsuz();
-const MG = YM ? await import('./mac-giris.js?v=216523512479917') : null;
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=216523512479917';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=210180800431376';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=210180800431376';
+import { cizerAc } from './saha-ciz.js?v=210180800431376';
+import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=210180800431376';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=210180800431376';
+const YM = YENI_MAC ? await import('./mac-yeni.js?v=210180800431376') : null; if (YM && YAYIN) YM.yuzsuz();
+const MG = YM ? await import('./mac-giris.js?v=210180800431376') : null;
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=210180800431376';
 
 const C = window.C;
  
@@ -526,7 +526,7 @@ function yeniKur(c, kit, ustten) {
     bitti: () => { if (M.S.canli !== c || c.bitti) return; while (c.t < c.dak.length - 1) M.adim(true); M.adim(true); },
     yavas: () => C.bildir('Maç görüntüsü', 'Maç hafifletildi. İstersen üstten görünüme geçebilirsin.', 8000),
      
-    tel: () => { if (YM.elleAcik()) { C.bildir('Maç görüntüsü', 'Telefonun bu görüntüyü zor taşıyor. Ayarlardan kapatabilirsin.', 8000); return; } YM.yavasNot(); yeniKapat(); sahne = null; ustten(); yaz(); kararYaz(); C.bildir('Maç görüntüsü', 'Telefonun için maç üstten gösteriliyor. Ayarlardan değiştirebilirsin.', 8000); },
+    tel: () => { if (YM.elleAcik()) { if (!C.zorNot) { C.zorNot = true; C.bildir('Maç görüntüsü', 'Telefonun zorlanıyor, ayarlardan kapatabilirsin', 3500); } return; } YM.yavasNot(); yeniKapat(); sahne = null; ustten(); yaz(); kararYaz(); C.bildir('Maç görüntüsü', 'Telefonun için maç üstten gösteriliyor. Ayarlardan değiştirebilirsin.', 8000); },
     hata: (h, sessiz) => { yeniKapat(); sahne = null; ustten(); yaz(); kararYaz(); if (!sessiz) C.bildir('Maç görüntüsü', 'Saha içi görüntü açılamadı, maç üstten görünümle sürüyor.'); } });
   bekKart('bekle', c);  
 }

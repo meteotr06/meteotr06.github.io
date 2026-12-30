@@ -1,6 +1,6 @@
 
 
-import { sutYolu } from '../../js/sut-yolu.js?v=216523512479917';
+import { sutYolu } from '../../js/sut-yolu.js?v=210180800431376';
 const TER = 'dl9-gol-an', V = new URL(import.meta.url).search; let kap = null, cer = null, hal = 'yok', agir = false, bekci = 0, SIRA = [];
 const oku = () => { try { return localStorage.getItem(TER); } catch { return null; } };
  

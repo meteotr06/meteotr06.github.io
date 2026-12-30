@@ -55,5 +55,6 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .skor { transition: opacity .2s; }
 body:has(.dv, .dz, .hb) :is(.skor, .gp-serit, .gp-gec) { opacity: 0; pointer-events: none; }
 .gomulu .skor { display: none; }
+@media (max-aspect-ratio: 1/1) { #sahne:not(.gomulu) .gs canvas { top: calc(var(--ust) + 56px); } }
 .gomulu .gs { bottom: 84px; } .gomulu .gp-kart, .gomulu .gp-serit, .gomulu .gp-gec { bottom: 88px; }
 @media (max-width: 600px) { .gomulu .gp-kart, .gomulu .gp-serit { bottom: 144px; } }  

@@ -1,8 +1,8 @@
  
-import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=216523512479917';
-import { YAYIN } from './yayin.js?v=216523512479917';
-import { paketOku } from './c/logo-paketi.js?v=216523512479917';
-import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=216523512479917';
+import { HAT, K, S, anlik, esc, lum, renkFark, sampiyonluk } from './motor.js?v=210180800431376';
+import { YAYIN } from './yayin.js?v=210180800431376';
+import { paketOku } from './c/logo-paketi.js?v=210180800431376';
+import { ARMA_H, ARMA_W, armaTuval, kulupTarif, tarifTam, ayriSimge } from './armaci.js?v=210180800431376';
 
 const im = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };

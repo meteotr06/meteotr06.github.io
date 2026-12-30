@@ -1,6 +1,6 @@
 
 
-import { ek as dilEk, para as paraYaz, metin as yazi } from './dil.js?v=216523512479917';
+import { ek as dilEk, para as paraYaz, metin as yazi } from './dil.js?v=210180800431376';
  
 const YAKIN = { 'ć': 'ç', 'č': 'ç', 'š': 'ş', 'ś': 'ş', 'ș': 'ş', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'ß': 's', 'ű': 'ü', 'ő': 'ö', 'ý': 'i' }, TANIR = /[a-zçğıöşüáàâãåäæéèêëíìîïóòôõøœúùû\s\d’'.&-]/i;
 const ek = (ad, tur) => { const t = String(ad), d = [...t].map((c) => (TANIR.test(c) || c === 'İ' ? c : YAKIN[c.toLowerCase()] || c.normalize('NFD')[0])).join(''); return t + dilEk(d, tur).slice(d.length); };

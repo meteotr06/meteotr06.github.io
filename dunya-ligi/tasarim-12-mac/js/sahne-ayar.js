@@ -1,8 +1,8 @@
  
-import { dalisKur } from './dalis.js?v=216523512479917';
-import { kaymaKur } from './kayma.js?v=216523512479917';
-import { sarilKur, kucakKur } from './sarilma.js?v=216523512479917';
-import { uzanKur } from './uzan.js?v=216523512479917';
+import { dalisKur } from './dalis.js?v=210180800431376';
+import { kaymaKur } from './kayma.js?v=210180800431376';
+import { sarilKur, kucakKur } from './sarilma.js?v=210180800431376';
+import { uzanKur } from './uzan.js?v=210180800431376';
 export const SIRA = (id) => (id === 'hakem' ? 22 : (id[0] === 'e' ? 0 : 11) + +id.slice(1) - 1);
  
 export const DALIS = (A) => { const k = A.kisi3(A.kaleci.id, A.kaleci.hamle); return { yer: [k.X, k.Z], yaw: k.yaw, hamle: A.kaleci.hamle, sure: A.kaleci.uzanma - A.kaleci.hamle, ucus: .24, yana: (A.kaleci.yana ?? 1.95) * A.kaleci.yerelX, y: A.kaleci.y ?? .62, kalk: A.kaleci.uzanma + (A.olaylar.some((o) => o.tur === 'gol') ? .62 : .40), dik: !A.olaylar.some((o) => o.tur === 'gol'), goz: (t) => A.top3(Math.max(A.sure[0], Math.min(A.sure[1], t - .08))).p, son: A.sure[1] }; };

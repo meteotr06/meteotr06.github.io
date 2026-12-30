@@ -1,6 +1,6 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=216523512479917';
+import * as T from '../varlik/three.module.min.js?v=210180800431376';
 const YOL = new URL('../varlik/', import.meta.url).href, ONCE = new Map(), BEKLE = [];
 export function resim(ad, renk = true, tekrar = false, aniz = 8) {
   if (ONCE.has(ad)) return ONCE.get(ad); const t = new T.Texture(); if (renk) t.colorSpace = T.SRGBColorSpace; if (tekrar) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniz; ONCE.set(ad, t);
@@ -66,7 +66,7 @@ export const CIM_ISIK = `#include <lights_physical_pars_fragment>
       #define RE_Direct cimIsik`;
 export function cimKur({ kademe = 'pc', pano = null } = {}) {
    
-  const U = { cimTers: { value: 0 }, taban: { value: new T.Vector3(.068, .115, .036) }, serit: { value: new T.Vector4(1.135, .875, .022, 0) }, nem: { value: new T.Vector4(3.1, 11, .06, .42) }, dokuGuc: { value: kademe === 'pc' ? .85 : 1.15 }, isikHavuz: { value: .26 }, obek: { value: kademe === 'pc' ? .08 : .32 }, cimPus: { value: .16 }, ot: { value: new T.Vector4(0, 0, 1, 0) }   };
+  const U = { cimTers: { value: 0 }, taban: { value: new T.Vector3(.080, .116, .029)   }, serit: { value: new T.Vector4(1.17, .845, .022, 0)   }, nem: { value: new T.Vector4(3.1, 11, .06, .42) }, dokuGuc: { value: kademe === 'pc' ? .85 : 1.15 }, isikHavuz: { value: .26 }, obek: { value: kademe === 'pc' ? .08 : .32 }, cimPus: { value: .16 }, ot: { value: new T.Vector4(0, 0, 1, 0) }   };
   const g = new T.PlaneGeometry(190, 190); g.rotateX(-Math.PI / 2); g.translate(0, 0, 52.5); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.15, p.getZ(i) / 1.15);
   const m = new T.MeshStandardMaterial({ map: resim('cim.webp', true, true, kademe === 'pc' ? 12 : 6), normalMap: kademe === 'pc' ? resim('cim-n.webp', false, true, 4) : null, normalScale: new T.Vector2(.5, .5), roughness: .85, metalness: 0, envMapIntensity: 0 });
   m.onBeforeCompile = (s) => {
