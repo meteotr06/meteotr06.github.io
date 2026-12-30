@@ -1,0 +1,28 @@
+// Ses düzeltme: 80 Hz altı kesilir, ses yüksekliği BS.1770 (K ağırlığı, kapılı) ile ölçülüp -14 LUFS'a getirilir,
+// tepe ileri bakışlı yumuşak sınırlayıcıyla tutulur. Yalnız 48000 Hz için (katsayılar standarttan).
+export const HEDEF = -14;
+// AAC yazımı tepeyi biraz yükseltebildiği için sınır -1 dB'nin altında tutulur.
+const TAVAN = Math.pow(10, -2 / 20), ILERI = 240, BIRAK = 1 - Math.exp(-1 / (.08 * 48000));
+
+function suz(x, b0, b1, b2, a1, a2, y) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = x[i], s = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = s; y[i] = s; } return y; }
+function altKes(a) { const w = 2 * Math.PI * 80 / 48000, c = Math.cos(w); for (const Q of [.5411961, 1.3065630]) { const al = Math.sin(w) / (2 * Q), a0 = 1 + al; suz(a, (1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, -2 * c / a0, (1 - al) / a0, a); } }
+// K ağırlıklı karelerin 100 ms'lik toplamları (kanallar toplanır)
+function parcalar(K) { const n = Math.floor(K[0].length / 4800), E = new Float64Array(n), y = new Float32Array(K[0].length); for (const a of K) { suz(a, 1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, .73248077421585, y); suz(y, 1, -2, 1, -1.99004745483398, .99007225036621, y); for (let i = 0; i < n; i++) { let t = 0; for (let j = i * 4800, q = j + 4800; j < q; j++) t += y[j] * y[j]; E[i] += t; } } return E; }
+const lufs = (z) => -.691 + 10 * Math.log10(z + 1e-20);
+export function olc(K) { const E = parcalar(K), B = []; if (E.length < 4) { let t = 0; for (const v of E) t += v; return lufs(t / Math.max(1, E.length * 4800)); } for (let i = 0; i + 3 < E.length; i++) B.push((E[i] + E[i + 1] + E[i + 2] + E[i + 3]) / 19200);
+  const ort = (L) => L.reduce((a, b) => a + b, 0) / L.length, m = B.filter((z) => lufs(z) > -70); if (!m.length) return -Infinity; const esik = lufs(ort(m)) - 10; return lufs(ort(m.filter((z) => lufs(z) > esik))); }
+// Gerçek tepe: örnekler arasına düşen tepeler 4 kat sık bakılarak bulunur (12 katsayılı pencereli sinc).
+const FAZ = [.25, .5, .75].map((f) => { const h = []; for (let k = -5; k <= 6; k++) { const x = Math.PI * (k - f); h.push(Math.sin(x) / x * (.54 + .46 * Math.cos(x / 6))); } const t = h.reduce((a, b) => a + b, 0); return Float64Array.from(h, (v) => v / t); });
+export function tepeler(K) { const n = K[0].length, T = new Float32Array(n); let once = 0; for (const a of K) for (let i = 0; i < n; i++) T[i] = Math.max(T[i], Math.abs(a[i]));
+  const A = new Float32Array(n); for (const a of K) for (let i = 5; i < n - 6; i++) { if (T[i] < .05 && T[i + 1] < .05) continue; for (const h of FAZ) { let v = 0; for (let k = 0; k < 12; k++) v += h[k] * a[i - 5 + k]; v = Math.abs(v); if (v > A[i]) A[i] = v; } }
+  for (let i = 0; i < n; i++) { const v = Math.max(T[i], A[i], once); once = A[i]; T[i] = v; } return T; }
+// g kat kazanç uygulanmış sesi tavanı geçmeyecek biçimde yazar. Kazanç inişi 5 ms önceden başlar.
+function sinirla(K, C, T, g) { const n = C[0].length, G = new Float32Array(n); for (let i = 0; i < n; i++) { const t = T[i] * g; G[i] = t > TAVAN ? TAVAN / t : 1; }
+  const q = new Int32Array(n), r = new Float32Array(ILERI + 1); let bas = 0, son = 0, j = 0, once = 1, top = 0;
+  for (let i = 0; i < n; i++) { while (j < n && j <= i + ILERI) { while (son > bas && G[q[son - 1]] >= G[j]) son--; q[son++] = j++; } while (q[bas] < i) bas++; once = Math.min(G[q[bas]], once + (1 - once) * BIRAK);
+    const k = i % (ILERI + 1); if (i > ILERI) top -= r[k]; r[k] = once; top += r[k]; const s = top / Math.min(i + 1, ILERI + 1); for (let c = 0; c < K.length; c++) C[c][i] = K[c][i] * g * s; } }
+export function duzelt(tampon) { const K = []; for (let c = 0; c < tampon.numberOfChannels; c++) { K.push(tampon.getChannelData(c)); altKes(K[c]); }
+  const L = olc(K); if (!(L > -65)) return { once: L, sonra: L }; const C = K.map((a) => new Float32Array(a.length)), T = tepeler(K); let db = Math.min(45, HEDEF - L), son = L, eskiDb = null, eski = 0;
+  // Sınırlayıcı devredeyken kazancın her dB'si sesi daha az yükseltir; adım son iki ölçümün eğimine göre büyür.
+  for (let i = 0; i < 7; i++) { sinirla(K, C, T, Math.pow(10, db / 20)); son = olc(C); if (Math.abs(son - HEDEF) < .2 || i === 6) break; const egim = eskiDb === null ? 1 : Math.max(.3, Math.min(1, (son - eski) / (db - eskiDb || 1))); eskiDb = db; eski = son; db = Math.min(45, db + (HEDEF - son) / egim); }
+  C.forEach((a, c) => K[c].set(a)); return { once: L, sonra: son }; }
