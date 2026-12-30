@@ -16,7 +16,7 @@ vec3 pusRengi(vec3 V){ vec3 s=ufukAl(V); if(havaP.z>0.){ float m=max(dot(V,gunYo
 float pusYol(float y0,float y1,float s){ float d=(y1-y0)*s; return abs(d)>.002?(exp(-y0*s)-exp(-y1*s))/d:exp(-y0*s); }   /* us(-y/kalinlik)'in yol ortalamasi */
 vec3 sisle(vec3 c, vec3 p){ vec3 e=p-kamP; float L=length(e), y0=max(kamP.y,0.), y1=max(y0+e.y,-60.);
   float o=sisB*L*pusYol(y0,y1,1./1500.); if(havaP.x>0.) o+=havaP.x*L*pusYol(y0,y1,havaP.y);
-  o+=pow(smoothstep(38000.,64000.,length(e.xz)),2.)*6.; vec3 f=1.-exp(-o*vec3(.82,1.,1.28)); e/=max(L,.01); vec3 pr=pusRengi(e); { float mv=smoothstep(.10,.42,gunYon.y)*(1.-gece)*smoothstep(.30,.60,max(gunR.r,gunR.g)); if(mv>0.){ float yl=dot(pr,vec3(.3,.59,.11)); pr=mix(pr,mix(pr,yl*vec3(.70,.96,1.40),.75),mv*exp(-o*.55)); } }   /* gunduz pusu: kisa yolda sacilan isik mavidir (Rayleigh), yol uzadikca ufkun rengine doner; oran ucaktan cekilmis Bogaz fotografina gore AYAR */
+  o+=pow(smoothstep(38000.,64000.,length(e.xz)),2.)*6.; vec3 f=1.-exp(-o*vec3(.82,1.,1.28)); e/=max(L,.01); vec3 pr=pusRengi(e); { float mv=smoothstep(.10,.42,gunYon.y)*(1.-gece)*smoothstep(.30,.60,max(gunR.r,gunR.g)); if(mv>0.){ float yl=dot(pr,vec3(.3,.59,.11)); pr=mix(pr,mix(pr,yl*vec3(.46,.70,1.10),.90),mv*exp(-o*.42)); } }   /* gunduz pusu: kisa yolda sacilan isik mavidir (Rayleigh), yol uzadikca ufkun rengine doner; oran ucaktan cekilmis Bogaz fotografina gore AYAR; 91: isik kisildi, pus sehri agartmadan mavilestirir */
 #ifdef SEH_B
   pr+=sehHale(e);   /* sehirisik.js: o yondeki sehrin isigi. Bina, kopru, agac, zemin ayni pusa erir */
 #endif

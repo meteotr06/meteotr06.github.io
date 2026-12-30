@@ -136,6 +136,13 @@ void main(){
   if(disMi<.5&&L<7000.){ float ko=max(smoothstep(.03,.12,w0)*(1.-smoothstep(.27,.34,w0)),smoothstep(-.012,.012,F0.g-max(F0.r*.93,F0.b*1.0))*(1.-smoothstep(.10,.22,dot(F0,vec3(.3,.59,.11))))*(1.-smoothstep(.27,.34,w0)))*(1.-smoothstep(.05,.18,se0))*(1.-smoothstep(4500.,7000.,L)); if(ko>.003){ float kn=GR(13.).r*.5+GR(5.1).g*.5; vec3 kr=mix(vec3(.034,.060,.019),vec3(.088,.132,.042),smoothstep(.34,.66,kn));
       /* 88: 5-13 m'lik benek uzakta ortalanip duz yesil boya oluyordu. 83 ve 41 m'lik obekler uzakta da kalir; gunese bakan yani acik, arkasi koyu */ vec2 gd8=normalize(gunYon.xz+vec2(1e-4))*8.; float o8=GR(41.).g, b8=GR(83.).r*.55+o8*.45, k8=clamp((o8-textureGrad(gurultu,(vP.xz+gd8)/41.,gx/41.,gy/41.).g)*3.2,-.45,.45), u8=smoothstep(150.,700.,L);
       kr*=mix(1.,mix(.52,1.42,smoothstep(.38,.62,b8))*(1.+k8),u8); kr=mix(kr,kr*vec3(1.28,1.06,.72),smoothstep(.5,.7,GR(170.).g)*u8*.6); kr*=vec3(.66,.72,.80); /* 89: gercek fotografta agaclik yerin acik bolumunden cok koyu */ F=mix(F,kr,ko*.93); } }
+  /* 91: BOGAZ SIRTLARI. Ucaktan cekilmis fotograflarda yamacta evlerin arasi koyu yesil bahce ve agac; bizde bej toprakti. Egim yaklasik 8 dereceden sonra baslar, sokaga ve parlak yere girmez. Miktar goz karari */
+  if(disMi<.5&&L<16000.){ float b9=max(se2.r,se2.g), m9=smoothstep(.990,.962,n.y)*(1.-smoothstep(.26,.42,dot(F0,vec3(.3,.59,.11))))*(1.-smoothstep(.05,.25,w0))*(1.-smoothstep(.10,.30,bi.g))*mix(.55,1.,smoothstep(.02,.10,b9))*(1.-smoothstep(11000.,16000.,L))*smoothstep(1500.,2300.,length(vP.xz-pistM.xy));
+    if(m9>.02){ float t9=g2*.6+g1*.4;
+#ifndef ZF
+      t9=t9*.55+GR(13.).r*.45;
+#endif
+      F=mix(F,mix(vec3(.022,.040,.014),vec3(.092,.118,.044),smoothstep(.36,.66,t9)),m9*.78*smoothstep(.22,.42,t9+.10)); } }
   /* kiyi: Istanbul'da kiyinin cogu rihtim ve tas dolgudur; fotografta kiyidaki noktalar suyla karisip acik renkli kumsal gibi gorunuyordu. Sehir disindaki gercek kumsallar (parlak) kalir */
   if(disMi<.5&&w0>.01&&L<6500.){ float ke=max(smoothstep(.02,.12,se0),smoothstep(.02,.12,se2.g)), yp=dot(F,vec3(.3,.59,.11)), kt=smoothstep(.01,.12,w0)*(1.-smoothstep(4000.,6500.,L))*smoothstep(.3,.6,max(max(texture2D(su,uv+vec2(5e-4,0.)).r,texture2D(su,uv-vec2(5e-4,0.)).r),max(texture2D(su,uv+vec2(0.,5e-4)).r,texture2D(su,uv-vec2(0.,5e-4)).r)))*mix(1.-smoothstep(.38,.60,yp),1.,ke); float t5=GR(5.3).g; F=mix(F,mix(vec3(.23,.215,.18),vec3(.33,.325,.31),ke)*(.55+.9*t5*mix(1.,.5,ke)),kt*.82); F*=mix(1.,.48,smoothstep(.25,.37,w0)); }
   /* SEHIR KIYISI: kiyidan uzakliga gore rihtim tasi, sahil yolu, kaldirim, park. ks: su maskesinin 150 m'lik yumusatilmisi; duz kiyida uzaklik = 150*(1-kok(2*ks)) */
@@ -149,7 +156,13 @@ void main(){
   F=mix(vec3(dot(F,vec3(.3,.59,.11))),F,1.08); F*=mix(.8,1.,smoothstep(.02,.35,F.g)); { /* 88: uydu fotografi uzakta acik ve pembe kaliyordu; gunduz isiginda sehir beyaz leke oluyordu. Sehrin tepeden yansitmasi ~.15-.20 (yaklasik): ustu bastirilir, pembesi alinir */ float y8=dot(F,vec3(.3,.59,.11)), u8=smoothstep(900.,3200.,L)*smoothstep(.25,.50,gunYon.y); F=mix(F,mix(vec3(y8),F,.80)*vec3(1.,1.,.95)*((y8>.10?.10+(y8-.10)*.40:y8)/max(y8,.001)),u8); }
   /* 90: SEHRIN UZAK DOKUSU. Uydu noktasi 10 m; birkac km'den sonra sehir bulanik leke oluyordu. Bina boyunda goze (26 m) cati, beyaz duvar, golgeli aralik; piksel buyudukce goze de iki katina cikar, titremez. Oranlar OYUN KARARI */
   if(disMi<.5&&L>1100.){ vec2 s9=textureGrad(sehirT,(vP.xz+30720.)/61440.,gx/61440.,gy/61440.).rg; float k9=smoothstep(.03,.14,max(s9.r,s9.g))*(1.-yesil)*(1.-smoothstep(.10,.30,w0))*smoothstep(1100.,3000.,L)*smoothstep(1500.,2300.,length(vP.xz-pistM.xy));
-    if(k9>.01){ float gece9=1.-smoothstep(.02,.15,gunYon.y), o9=max(0.,log2(max(length(gx),length(gy))*2.4/26.)), i9=floor(o9), f9=smoothstep(0.,1.,o9-i9); vec2 q9=vP.xz+(vec2(textureLod(gurultu,vP.xz/900.,3.).r,textureLod(gurultu,vP.zx/1100.,3.).g)-.5)*420.; q9=vec2(q9.x*.86+q9.y*.51,q9.y*.86-q9.x*.51); vec3 t9=vec3(0.);
+    if(k9>.01){ float gece9=1.-smoothstep(.02,.15,gunYon.y), o9=max(0.,log2(max(length(gx),length(gy))*2.4/26.)), i9=floor(o9), f9=smoothstep(0.,1.,o9-i9); vec2 q9=vP.xz;
+#ifdef ZF
+      q9+=vec2(sin(vP.z/310.),sin(vP.x/370.))*55.;   /* 91: zayif telefonda iki doku okumasi yerine dalga */
+#else
+      q9+=(vec2(textureLod(gurultu,vP.xz/900.,3.).r,textureLod(gurultu,vP.zx/1100.,3.).g)-.5)*420.;
+#endif
+       q9=vec2(q9.x*.86+q9.y*.51,q9.y*.86-q9.x*.51); vec3 t9=vec3(0.);
       for(int j=0;j<2;j++){ float bo=26.*exp2(i9+float(j)); ivec2 g9=ivec2(floor(q9/vec2(bo,bo*.8))); float h9=hsu(g9.x,g9.y,91+int(i9)+j); vec3 r9=h9<.30?vec3(.50,.52,.58):h9<.58?vec3(1.12,.90,.78):h9<.86?vec3(1.05,1.06,1.04):vec3(1.95,1.93,1.85); t9+=r9*(j==0?1.-f9:f9); }
       F*=mix(vec3(1.),t9,k9*.95*exp(-o9*.12)); /* pembe ton: gercek fotografta uzak sehir bej ve gri */ F=mix(F,mix(vec3(dot(F,vec3(.3,.59,.11))),F,.42)*vec3(1.01,1.,.97),k9*(1.-gece9)); } }
   if(disMi<.5&&length(vP.xz-pistM.xy)<2600.){ /* HAVAALANI CIMI: bicilmis seritler, kuru ve yesil yamalar, toprak izleri */ vec2 pq=vP.xz-pistM.xy; float al2=dot(pq,vec2(-pistM.w,pistM.z)), cm2=smoothstep(1.10,1.30,F0.r/max(F0.b,.01))*(1.-smoothstep(1900.,2600.,length(pq)))*(1.-smoothstep(.02,.10,se0)), y1=GR(140.).g, y2=GR(31.).r, y3=GR(7.).g; float bi2=mix(1.,.96+.08*smoothstep(.35,.65,abs(fract(al2/22.)-.5)*2.),1.-smoothstep(120.,600.,L));   /* bicilmis serit: yatik bakista ufka kosut bantlar yapiyordu, artik yalniz yakinda ve hafif */
@@ -178,7 +191,7 @@ void main(){
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-const kum = (foto, su, kutu, dis) => new THREE.ShaderMaterial({ defines: { SU_K, ...(dis ? { DIS: 1 } : {}) }, vertexShader: KOSE, fragmentShader: ZEMIN, uniforms: { ...UN, ...SU_UN, foto: { value: foto }, su: { value: su }, kutu: { value: new THREE.Vector4(...kutu) }, disMi: { value: dis ? 1 : 0 } } });
+const kum = (foto, su, kutu, dis) => new THREE.ShaderMaterial({ defines: { SU_K, ...(ZAYIF ? { ZF: 1 } : {}), ...(dis ? { DIS: 1 } : {}) }, vertexShader: KOSE, fragmentShader: ZEMIN, uniforms: { ...UN, ...SU_UN, foto: { value: foto }, su: { value: su }, kutu: { value: new THREE.Vector4(...kutu) }, disMi: { value: dis ? 1 : 0 } } });
 
 /* DENIZ YANSIMASI RESMI: yansiyan yonun (yarim kure izdusumu: xz/(1+y)) gordugu yayilmis gok. Uc bakisin yukari kaymasi ve agirligi: gercek denizde dalgacik egimi (Cox-Munk 1954) gogu dikine yayar */
 function yansiKur(h) {
