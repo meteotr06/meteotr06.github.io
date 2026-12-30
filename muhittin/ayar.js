@@ -1,6 +1,6 @@
 // Ayarlar: hem ayar yüzünden hem sözle değişir ("daha yavaş konuş", "yazıları büyüt"). Yalnız bu telefonda durur; güvenlikle ilgili hiçbir şey burada ayarlanmaz.
 const YER = 'muhittin-ayar';
-export const VARSAYILAN = { ses: true, hiz: 1.04, kalin: 1, sesAdi: '', yazi: 0, renk: 'mavi', hitap: 'reğis', titre: true, hareket: true, erkekSes: false, kisayol: ['Günlük rapor', 'Dolar kaç lira', 'Neler yapabilirsin?'] };
+export const VARSAYILAN = { ses: true, hiz: 1.04, kalin: 1, sesAdi: '', yazi: 0, renk: 'mavi', hitap: 'reğis', titre: true, hareket: true, erkekSes: false, kisayol: ['Günlük rapor', 'Haberler', 'Dolar kaç lira', 'Neler yapabilirsin?'] };
 export const RENKLER = { limon: '#cee254', mavi: '#7cc4ff', yeşil: '#79dba0', turuncu: '#ffb054', kırmızı: '#ff8f80', mor: '#c5a6ff' };
 export function oku() { let a = {}; try { a = JSON.parse(localStorage.getItem(YER) || '{}'); if (!('ses' in a) && localStorage.getItem('muhittin-ses') === '0') a.ses = false; } catch { /* kapalı depo */ } if (a.renk === 'limon' && !a.secti) delete a.renk; return { ...structuredClone(VARSAYILAN), ...a }; }          // 27.12: ana renk mavi oldu; limonu kendi seçen limonda kalır
 export function koy(k, v) { const a = oku(); a[k] = v; if (k === 'renk') a.secti = 1; try { localStorage.setItem(YER, JSON.stringify(a)); } catch { /* kapalı depo */ } globalThis.dispatchEvent?.(new Event('muhittin-ayar')); return a; }
