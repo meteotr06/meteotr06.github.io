@@ -41,7 +41,7 @@ export function ucuncu(s, android, d, Y, X) {
   if (!/^\d/.test(q) && (m = s.match(/^(.+?[ae]) (?:kaç (?:km|kilometre)|ne kadar uzak\S*)(?: var| kaldı)?$/)) && X.il(yer(m[1]))) return harita(`${Y.buyuk(yer(m[1]))} için yol hazır, uzaklığı harita yazar.`, `&destination=${E(yer(m[1]))}`);
   // hesap ve formül
   if ((m = q.match(/^(?:yüzde|%) ?(\d+(?:,\d+)?)\S*(?: \S{1,3})? (?:kaç|ne) (\d+)\S*$/))) return { soz: `${n2(+m[1].replace(',', '.') * m[2] / 100)} eder.` };
-  if (/(^|\s)(alan|çevre|hacim|hacm)/.test(s) && (m = s.match(/(kare|dikdörtgen|üçgen|daire|çember|küp|silindir)/)) && !/yaz$|hatırlat/.test(s)) {
+  if (/(^|\s)(alan|çevre|hacim|hacm)/.test(s) && (m = s.match(/(?:^|\s)(kare|dikdörtgen|üçgen|daire|çember|küp|silindir)/)) && !/yaz$|hatırlat/.test(s)) {
     const N = (q.match(/\d+(?:,\d+)?/g) || []).map((x) => +x.replace(',', '.')), c = /çevre/.test(s), h = /haci?m/.test(s), k = m[1] === 'çember' ? 'daire' : m[1], [a, b] = N, pi = Math.PI, yari = /yarıçap/.test(s), cap = !yari && /(^|\s)çap/.test(s);
     if (k === 'kare' && !h) return { soz: N.length === 1 ? `${n2(c ? 4 * a : a * a)} eder.` : c ? 'Bir kenarı dörtle çarparsın: 4 × a.' : 'Bir kenarı kendisiyle çarparsın: a × a.' };
     if (k === 'dikdörtgen' && !h) return { soz: N.length === 2 ? `${n2(c ? 2 * (a + b) : a * b)} eder.` : c ? 'İki kenarı toplayıp ikiyle çarparsın: 2 × (a + b).' : 'Kısa kenar çarpı uzun kenar: a × b.' };

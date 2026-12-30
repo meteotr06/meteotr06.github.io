@@ -2,7 +2,7 @@
 import { sozleAyar, oku as ayarOku } from './ayar.js';
 import { adaylar, kisiSoz, onceki } from './tur6.js'; import { duzelt, duzeltme, eksikYaz, gelisim } from './tur9.js'; import { yedinci } from './tur7.js'; import { sekizinci } from './tur8.js'; import { benzer, tahmin } from './tur10.js'; import { yazim } from './tur11.js'; import { onikinci, okulOzet } from './tur12.js';
 import { sohbet as sohbetIc, sohbetMi, gordu, unut, acikSohbet } from './sohbet.js';
-import { aranan, bilinen, cevapBul } from './cevap.js';
+import { aranan, basliklar, bilinen, cevapBul, veriCevap, veriMadde, veriSor } from './cevap.js';
 import { gunluk, ekAt, ikiSayi, yerAdi, adSade, bol, YALIN } from './gunluk.js';
 export const kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[’'`´]/g, "'").replace(/[.!?,;:…]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
 // Gündelik yazım: harf eksikleri, kısaltmalar, bitişik soru ekleri. Yalnız komutu anlamak için; kaydedilen söz kullanıcının yazdığı gibi kalır
@@ -163,8 +163,11 @@ async function kur(s) {
 }
 // Bilgi sorusu: yalnız konu aranır, cevap maddenin giriş metninden seçilir (cevap.js). Emin değilse null; soru olduğu gibi Google'a kalır
 async function bilgiCevap(s) {
-  const h = bilinen(s); if (h) return { soz: h }; const k = aranan(s); if (k.length < 2) return null; const a = await al('https://tr.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=extracts&exintro=1&explaintext=1&exlimit=5&gsrsearch=' + encodeURIComponent(k));
-  const c = cevapBul(s, Object.values(a.query?.pages || {}).sort((x, y) => x.index - y.index).map((p) => [p.title, (p.extract || '').slice(0, 2500)])); return c && { soz: c.soz, kaynak: 'Vikipedi: ' + c.baslik, ac: ['Devamını oku', 'https://tr.m.wikipedia.org/wiki/' + encodeURIComponent(c.baslik.replace(/ /g, '_'))] };
+  const h = bilinen(s); if (h) return { soz: h }; const k = aranan(s); if (k.length < 2) return null; const Y = 'https://tr.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts|pageprops&ppprop=wikibase_item&exintro=1&explaintext=1&exlimit=5&', bas = basliklar(s); let a = bas ? await al(Y + 'redirects=1&titles=' + encodeURIComponent(bas)) : null;
+  if (!Object.values(a?.query?.pages || {}).some((p) => p.extract)) a = await al(Y + 'generator=search&gsrlimit=5&gsrsearch=' + encodeURIComponent(k));
+  const L = Object.values(a.query?.pages || {}).filter((p) => p.title).sort((x, y) => (x.index || 0) - (y.index || 0)).map((p) => [p.title, (p.extract || '').slice(0, 2500), p.pageprops?.wikibase_item]), v = veriSor(s), nufus = v && v[1][0] === 'P1082', veri = async () => { const m = v && veriMadde(s, L); if (!m || !/^Q\d+$/.test(m[2])) return null; for (const p of v[1]) { const w = await al(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${m[2]}&property=${p}&format=json&origin=*`).catch(() => null), y = w && veriCevap(s, m[0], w.claims); if (y) return { ...y, veri: true }; } return null; };
+  const n = nufus ? await veri() : null, c = n?.yil > new Date().getFullYear() - 5 && n || cevapBul(s, L) || n || !nufus && await veri() || null;          // nüfus eskir: yeni tarihli veri metinden önce
+  return c && { soz: c.soz, kaynak: (c.veri ? 'Wikidata: ' : 'Vikipedi: ') + c.baslik, ac: ['Devamını oku', 'https://tr.m.wikipedia.org/wiki/' + encodeURIComponent(c.baslik.replace(/ /g, '_'))] };
 }
 const SORULU = /(^|\s)(ne|kim|nedir|kimdir|kaç|kaçta|nerede|nerde|neresi|nerededir|hangi|hangisi|ne kadar)(?=\s|$)/;
 async function bilgi(k) {
@@ -213,7 +216,7 @@ export const sifirla = () => { unut(); onc = null; bekle = null; sonSoz = ''; iz
 const ARAC = { uygulamaMi: (s) => !!yakin(s, ORNEK.filter((x) => / aç$/.test(x))), araSoz: (a) => araSoz(a), yazSoz: (a) => yazSoz(a), rakam, yaz, saatYaz, eylem, rasgele, buyuk: (a) => buyuk(a), gunBul: (s) => gunBul(s), saatBul: (s) => saatBul(s), bekle: (b) => { bekle = b; }, son: () => sonSoz, iz: () => iz, izKoy: (x) => { iz = x; }, saatParca: (s) => saatParca(s), coz: (s) => coz(s, sonAndroid, depo(), 1) };
 // Döner: { soz, ac: [düğme yazısı, adres], kaynak, sayac: sn, ad }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
 let bilinmeyen = null;
-const EMIR = /(aç|kur|tut|ara|yaz|çal|kıs|kapat|çek|oku|göster|söyle|konuş|büyüt|küçült)$/;
+const EMIR = /(?:^|\s)(aç|kur|tut|ara|yaz|çal|kıs|kapat|çek|oku|göster|söyle|konuş|büyüt|küçült)$/;
 export function parcala(s) {
   const ilk = s.split(' ')[0]; if (/(yaz|de|mesaj at|not al|not et)$/.test(s) && /[ae]$/.test(ilk) && !UYG.some(([k]) => k.test(ilk)) || /^(not |bunu |şunu |aklında )/.test(s)) return [s];          // "youtube aç sonra 10 dakika süre tut" -> iki iş. "10 dakika sonra" bölünmez
   const P = s.split(/ (?:ve )?(?:sonra|ardından)(?: da)? | ve (?=\S+ )/).map((x) => x.trim()).filter(Boolean); return P.length > 1 && P.length < 6 && P.every((x) => EMIR.test(anla(x))) ? P : [s];
@@ -407,7 +410,7 @@ async function coz(ham, android, d, derin = 0) {
     const c = SAATLER.filter(([k]) => k.test(s)), yer = s.match(/(\S+?)'?[dt][ae](?:ki)? saat/)?.[1]; if (c.length) return { soz: c.map(([, z, ad]) => `${ad} saat ${new Intl.DateTimeFormat('tr-TR', { timeZone: z, hour: '2-digit', minute: '2-digit' }).format(new Date()).replace(':', '.')}.`).join(' ') };
     return { soz: `${yer && !/^(şu ?an|bura|şura|ev|türkiye|biz)/.test(yer) ? 'Türkiye’de saat' : 'Saat'} ${saatYaz(new Date())}.` };
   }
-  if (/hangi (ay|yıl|sene)|(^|\s)(ay|yıl)lardan ne/.test(s)) return { soz: `${tarih(new Date()).split(' ')[/hangi ay|aylardan/.test(s) ? 1 : 2]}.` };
+  if (/^(?:(?:şu an(?:da)?|şimdi|bugün|biz|peki|acaba|bu|tam olarak) )*hangi (?:ay|yıl|sene)\S*(?: (?:bu|şimdi|şu an|oldu|içindeyiz|ayı|yılı))*$|(^|\s)(ay|yıl)lardan ne/.test(s)) return { soz: `${tarih(new Date()).split(' ')[/hangi ay|aylardan/.test(s) ? 1 : 2]}.` };
   if ((m = s.match(/^(.+?)(?:'?[yn]?[ae])? kaç gün (?:kaldı|var)/))) { const h = GUNLER.some((x) => m[1].startsWith(x) || m[1].endsWith(' ' + x)) ? havaGunu(m[1], new Date().getDay()) : 0, g = h ? new Date(new Date().setHours(0, 0, 0, 0) + h * 864e5) : gunBul(s); if (g) { const n = Math.round((g - new Date(new Date().setHours(0, 0, 0, 0))) / 864e5); return { soz: n === 0 ? 'O gün bugün.' : `${n} gün kaldı.` }; } }
   if (/günlerden|ne günü|hangi gün|ayın kaçı|tarih/.test(s)) { const o = q.match(/(\d+) gün önce/), w = GUNLER.findIndex((x) => s.includes('geçen ' + x + ' ')), n = o ? -o[1] : w >= 0 ? -((new Date().getDay() - w + 7) % 7 || 7) : /evvelsi/.test(s) ? -2 : /geçen/.test(s) ? 0 : gunFark(s); if (n && !(/geçen/.test(s) && w < 0)) return { soz: `${n === 1 ? "Yarın " : ""}${gunSoz(n)}.` }; }
   if (/bugün (günlerden )?ne(yin)?$|bugün hangi gün|ayın kaçı|tarih ne|günlerden ne/.test(s)) return { soz: `Bugün ${tarih(new Date())}.` };
@@ -445,7 +448,7 @@ async function coz(ham, android, d, derin = 0) {
   if (/^(ne oldu|hayırdır)$/.test(s)) return { soz: 'Bir şey yok reğis, buradayım.' };
   if (/^(napıyo|naptın|ne yapıyo|naber)/.test(s)) return { soz: 'Buradayım reğis, seni bekliyordum.' };
   if (/^kolay gelsin/.test(s)) return { soz: 'Sağ ol reğis, sana da.' };
-  if (/kim (yaptı|yazdı)|yapımcın/.test(s)) return { soz: 'Fikir reğisten, kodumu Claude yazdı.' };
+  if (/^(?:(?:peki|ya) )?(?:seni|muhittin\S*|bunu|bu (?:uygulama|program|yapay zeka)\S*|(?:senin )?kod(?:un|lar)\S*)(?: kim)? ?(?:kim )?(?:yaptı|yazdı)$|^kim (?:yaptı|yazdı)(?: seni| bunu| kodunu)?$|yapımcın/.test(s)) return { soz: 'Fikir reğisten, kodumu Claude yazdı.' };
   if (/seni seviyorum|aferin|süpersin|adamsın|harikasın/.test(s)) return { soz: sec(['Eyvallah reğis, utandırıyorsun beni.', 'Eyvallah reğis, yüzüm kızardı bak.']) };
   if (/nasılsın|iyi misin/.test(s)) return { soz: 'İyiyim, sen nasılsın?' }; if (/^(iyiyim|iyi|fena değil)(?=\s|$)/.test(s)) return { soz: 'Sevindim.' };
   if (/teşekkür|sağ ?ol|eyvallah/.test(s)) return { soz: sec(['Rica ederim.', 'Ne demek reğis.']) };
