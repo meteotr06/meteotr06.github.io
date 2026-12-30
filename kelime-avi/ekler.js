@@ -86,109 +86,109 @@ const EKLER={
   }
  ],
  "okul": [
-  {
-   "id": "ozd",
-   "k": "MAHLAS",
-   "bugun": "takma ad",
-   "anlam": "Şairin eserlerine imza olarak koyduğu, kendi seçtiği ad.",
-   "cumle": "Şair gerçek adını değil, <b>mahlasını</b> afişe yazdırdı.",
-   "tip": "not",
-   "x": 0.72,
-   "y": 1.1,
-   "h": 0.17,
-   "kullanim": "Divan şairleri Fuzuli, Baki gibi mahlaslarla bilinir.",
-   "yanlis": [
-    "unvan",
-    "soyad",
-    "rütbe"
-   ]
-  },
-  {
-   "id": "tin",
-   "k": "TEMAYÜL",
-   "bugun": "eğilim",
-   "anlam": "Bir şeye doğru kayan ilgi; bir yöne meyletme.",
-   "cumle": "Son yıllarda gençlerin spora <b>temayülü</b> arttı.",
-   "tip": "not",
-   "x": -1.52,
-   "y": 1.1,
-   "h": 0.17,
-   "renk": [
-    168,
-    214,
-    226
-   ],
-   "kullanim": "“Meyil” ve “meyletmek” sözleri aynı kökten gelir.",
-   "yanlis": [
-    "direnç",
-    "korku",
-    "alışveriş"
-   ]
-  },
-  {
-   "id": "muh",
-   "k": "MUHAYYİLE",
-   "bugun": "hayal gücü",
-   "anlam": "Görmediğimiz şeyleri zihnimizde canlandırma gücü.",
-   "cumle": "Roman okurken <b>muhayyilem</b> çalışmaya başlar, sahneleri görür gibi olurum.",
-   "tip": "kagit",
-   "x": -0.12,
-   "y": 1.05,
-   "h": 0.34,
-   "kullanim": "“Hayal” ile aynı kökten gelir. “Muhayyilesi çalışmaya başladı”, hayal gücü harekete geçti demektir.",
-   "yanlis": [
-    "kelime bilgisi",
-    "arkadaş çevresi",
-    "çalışma odası"
-   ]
-  },
-  {
-   "id": "vak",
-   "k": "VÂKIF",
-   "bugun": "bilen",
-   "anlam": "Bir konuyu ayrıntısıyla öğrenmiş, ondan haberi olan.",
-   "cumle": "Konuya o kadar <b>vâkıftı</b> ki her soruyu cevapladı.",
-   "tip": "cikartma",
-   "x": 1.86,
-   "y": 1.55,
-   "h": 0.19,
-   "renk": [
-    206,
-    120,
-    40
-   ],
-   "kullanim": "“Bir konuya vâkıf olmak” diye kullanılır. Düzeltme işareti olmayan “vakıf” başka bir kelimedir: yardım kuruluşu.",
-   "yanlis": [
-    "yabancı",
-    "ilgisiz",
-    "uzak"
-   ]
-  },
-  {
-   "id": "ste",
-   "dip": 2.225,
-   "k": "MÜSTEMLEKE",
-   "bugun": "sömürge",
-   "anlam": "Başka bir devletin yönettiği, bağımsız olmayan ülke.",
-   "cumle": "Ülke yıllarca <b>müstemleke</b> kaldı, sonunda bağımsız oldu.",
-   "tip": "kitap",
-   "x": -1.3,
-   "y": 2.343,
-   "h": 0.24,
-   "renk": [
-    98,
-    44,
-    52
-   ],
-   "aci": 0,
-   "kullanim": "Tarih kitaplarında geçer. Bugün buna “sömürge” deriz.",
-   "yanlis": [
-    "tarafsız",
-    "zengin",
-    "kalabalık"
-   ]
-  }
- ],
+ {
+  "id": "ozd",
+  "k": "MAHLAS",
+  "bugun": "takma ad",
+  "anlam": "Şairin eserlerine imza olarak koyduğu, kendi seçtiği ad.",
+  "cumle": "Şair gerçek adını değil, <b>mahlasını</b> afişe yazdırdı.",
+  "tip": "not",
+  "x": -0.45,
+  "y": 1.8,
+  "h": 0.17,
+  "kullanim": "Divan şairleri Fuzuli, Baki gibi mahlaslarla bilinir.",
+  "yanlis": [
+   "unvan",
+   "soyad",
+   "rütbe"
+  ]
+ },
+ {
+  "id": "tin",
+  "k": "TEMAYÜL",
+  "bugun": "eğilim",
+  "anlam": "Bir şeye doğru kayan ilgi; bir yöne meyletme.",
+  "cumle": "Son yıllarda gençlerin spora <b>temayülü</b> arttı.",
+  "tip": "not",
+  "x": -2.76,
+  "y": 1.33,
+  "h": 0.17,
+  "renk": [
+   168,
+   214,
+   226
+  ],
+  "kullanim": "“Meyil” ve “meyletmek” sözleri aynı kökten gelir.",
+  "yanlis": [
+   "direnç",
+   "korku",
+   "alışveriş"
+  ]
+ },
+ {
+  "id": "muh",
+  "k": "MUHAYYİLE",
+  "bugun": "hayal gücü",
+  "anlam": "Görmediğimiz şeyleri zihnimizde canlandırma gücü.",
+  "cumle": "Roman okurken <b>muhayyilem</b> çalışmaya başlar, sahneleri görür gibi olurum.",
+  "tip": "kagit",
+  "x": -2.37,
+  "y": 0.94,
+  "h": 0.32,
+  "kullanim": "“Hayal” ile aynı kökten gelir. “Muhayyilesi çalışmaya başladı”, hayal gücü harekete geçti demektir.",
+  "yanlis": [
+   "kelime bilgisi",
+   "arkadaş çevresi",
+   "çalışma odası"
+  ]
+ },
+ {
+  "id": "vak",
+  "k": "VÂKIF",
+  "bugun": "bilen",
+  "anlam": "Bir konuyu ayrıntısıyla öğrenmiş, ondan haberi olan.",
+  "cumle": "Konuya o kadar <b>vâkıftı</b> ki her soruyu cevapladı.",
+  "tip": "cikartma",
+  "x": -2.37,
+  "y": 1.72,
+  "h": 0.19,
+  "renk": [
+   206,
+   120,
+   40
+  ],
+  "kullanim": "“Bir konuya vâkıf olmak” diye kullanılır. Düzeltme işareti olmayan “vakıf” başka bir kelimedir: yardım kuruluşu.",
+  "yanlis": [
+   "yabancı",
+   "ilgisiz",
+   "uzak"
+  ]
+ },
+ {
+  "id": "ste",
+  "dip": 1.91,
+  "k": "MÜSTEMLEKE",
+  "bugun": "sömürge",
+  "anlam": "Başka bir devletin yönettiği, bağımsız olmayan ülke.",
+  "cumle": "Ülke yıllarca <b>müstemleke</b> kaldı, sonunda bağımsız oldu.",
+  "tip": "kitap",
+  "x": -2.72,
+  "y": 2.03,
+  "h": 0.24,
+  "renk": [
+   98,
+   44,
+   52
+  ],
+  "aci": 0,
+  "kullanim": "Tarih kitaplarında geçer. Bugün buna “sömürge” deriz.",
+  "yanlis": [
+   "tarafsız",
+   "zengin",
+   "kalabalık"
+  ]
+ }
+],
  "sokak": [
   {
    "id": "mef",
@@ -370,102 +370,102 @@ const EKLER={
   }
  ],
  "ev": [
-  {
-   "id": "san",
-   "k": "SANRI",
-   "bugun": "halüsinasyon",
-   "anlam": "Uyanıkken gerçekte olmayan bir şeyi görme ya da duyma.",
-   "cumle": "Ateşi çıkınca <b>sanrı</b> gördü, odada olmayan biriyle konuştu.",
-   "tip": "plak",
-   "x": 2.2,
-   "y": 0.46,
-   "h": 0.32,
-   "aci": 0,
-   "dip": 0.3,
-   "kullanim": "Günlük dilde “halüsinasyon” demektir. Psikiyatride ise yanlış ama sarsılmaz inançtır; olmayanı görmeye orada “varsanı” denir.",
-   "yanlis": [
-    "rüya",
-    "gölge",
-    "yansıma"
-   ]
-  },
-  {
-   "id": "yei",
-   "isiksiz": 1,
-   "k": "YEİS",
-   "bugun": "umutsuzluk",
-   "anlam": "Umudu kalmamanın verdiği derin üzüntü.",
-   "cumle": "İlk yenilgide <b>yeise</b> kapılma, daha çok maç var.",
-   "tip": "kart",
-   "x": -1.36,
-   "y": 1.11,
-   "h": 0.12,
-   "aci": 0,
-   "dip": 1.05,
-   "kullanim": "“Yeise kapılmak” diye kullanılır. Mehmet Âkif bir şiirinde yeisi bataklığa benzetir.",
-   "yanlis": [
-    "gurur",
-    "telaş",
-    "öfke"
-   ]
-  },
-  {
-   "id": "muj",
-   "k": "MÜJGÂN",
-   "bugun": "kirpik",
-   "anlam": "Göz kapağının kenarındaki kıllar, kirpik.",
-   "cumle": "Divan şairi sevgilinin kaşını yaya, <b>müjgânını</b> oka benzetir.",
-   "tip": "levha",
-   "x": -2.45,
-   "y": 1.85,
-   "h": 0.285,
-   "aci": 0,
-   "kullanim": "Divan şiirinde sevgilinin kirpikleri âşığa saplanan oklardır. Bugün kadın adı olarak da yaşar.",
-   "yanlis": [
-    "saç",
-    "diş",
-    "el"
-   ]
-  },
-  {
-   "id": "cal",
-   "k": "MÜTEBESSİM",
-   "bugun": "gülümseyen",
-   "anlam": "Yüzünde hafif bir gülümseme olan.",
-   "cumle": "Kapıyı açan <b>mütebessim</b> teyze bizi içeri çağırdı.",
-   "tip": "kitap",
-   "x": 0.64,
-   "y": 1.17,
-   "h": 0.24,
-   "renk": [
-    52,
-    70,
-    44
-   ],
-   "aci": 0.14,
-   "kullanim": "“Tebessüm” (gülümseme) ile aynı kökten; sözlükte “güleç” diye geçer.",
-   "yanlis": [
-    "kızgın",
-    "utangaç",
-    "yorgun"
-   ]
-  },
-  {
-   "id": "yas",
-   "k": "NİSYAN",
-   "bugun": "unutma",
-   "anlam": "Bir şeyin akıldan silinip gitmesi.",
-   "cumle": "Adları <b>nisyandan</b> kurtarmak için eski fotoğrafın arkasına yazdım.",
-   "tip": "not",
-   "x": 1.6,
-   "y": 1.3,
-   "h": 0.2,
-   "kullanim": "“İnsan nisyan ile maluldür.” sözü bugün de söylenir: İnsan unutmaya yatkındır.",
-   "yanlis": [
-    "kalabalık",
-    "kavga",
-    "yalan"
-   ]
-  }
- ]
+ {
+  "id": "san",
+  "k": "SANRI",
+  "bugun": "halüsinasyon",
+  "anlam": "Uyanıkken gerçekte olmayan bir şeyi görme ya da duyma.",
+  "cumle": "Ateşi çıkınca <b>sanrı</b> gördü, odada olmayan biriyle konuştu.",
+  "tip": "plak",
+  "x": -2.1,
+  "y": 1.06,
+  "h": 0.32,
+  "aci": 0,
+  "dip": 0.9,
+  "kullanim": "Günlük dilde “halüsinasyon” demektir. Psikiyatride ise yanlış ama sarsılmaz inançtır; olmayanı görmeye orada “varsanı” denir.",
+  "yanlis": [
+   "rüya",
+   "gölge",
+   "yansıma"
+  ]
+ },
+ {
+  "id": "yei",
+  "isiksiz": 1,
+  "k": "YEİS",
+  "bugun": "umutsuzluk",
+  "anlam": "Umudu kalmamanın verdiği derin üzüntü.",
+  "cumle": "İlk yenilgide <b>yeise</b> kapılma, daha çok maç var.",
+  "tip": "kart",
+  "x": -1.28,
+  "y": 1.2,
+  "h": 0.12,
+  "aci": 0,
+  "kullanim": "“Yeise kapılmak” diye kullanılır. Mehmet Âkif bir şiirinde yeisi bataklığa benzetir.",
+  "yanlis": [
+   "gurur",
+   "telaş",
+   "öfke"
+  ]
+ },
+ {
+  "id": "muj",
+  "k": "MÜJGÂN",
+  "bugun": "kirpik",
+  "anlam": "Göz kapağının kenarındaki kıllar, kirpik.",
+  "cumle": "Divan şairi sevgilinin kaşını yaya, <b>müjgânını</b> oka benzetir.",
+  "tip": "levha",
+  "x": -1.15,
+  "y": 2.36,
+  "h": 0.285,
+  "aci": 0,
+  "kullanim": "Divan şiirinde sevgilinin kirpikleri âşığa saplanan oklardır. Bugün kadın adı olarak da yaşar.",
+  "yanlis": [
+   "saç",
+   "diş",
+   "el"
+  ]
+ },
+ {
+  "id": "cal",
+  "k": "MÜTEBESSİM",
+  "bugun": "gülümseyen",
+  "anlam": "Yüzünde hafif bir gülümseme olan.",
+  "cumle": "Kapıyı açan <b>mütebessim</b> teyze bizi içeri çağırdı.",
+  "tip": "kitap",
+  "x": 2.47,
+  "y": 0.99,
+  "h": 0.24,
+  "renk": [
+   52,
+   70,
+   44
+  ],
+  "aci": 0.06,
+  "kullanim": "“Tebessüm” (gülümseme) ile aynı kökten; sözlükte “güleç” diye geçer.",
+  "yanlis": [
+   "kızgın",
+   "utangaç",
+   "yorgun"
+  ],
+  "dip": 0.87
+ },
+ {
+  "id": "yas",
+  "k": "NİSYAN",
+  "bugun": "unutma",
+  "anlam": "Bir şeyin akıldan silinip gitmesi.",
+  "cumle": "Adları <b>nisyandan</b> kurtarmak için eski fotoğrafın arkasına yazdım.",
+  "tip": "not",
+  "x": 1.92,
+  "y": 1.65,
+  "h": 0.2,
+  "kullanim": "“İnsan nisyan ile maluldür.” sözü bugün de söylenir: İnsan unutmaya yatkındır.",
+  "yanlis": [
+   "kalabalık",
+   "kavga",
+   "yalan"
+  ]
+ }
+]
 };

@@ -9,7 +9,7 @@ const YLC={ad:null,b:null,q:null,n:0,yon:1,t0:0,no:0};
 function yolcuAl(ad,n,t,bek){ const L=YOLCU[ad],no=++YLC.no,q=L[n%L.length]; YLC.b?.close?.(); Object.assign(YLC,{ad,b:null,q,n,t0:1e9,bas:0}); setTimeout(async()=>{ try{ if(no!==YLC.no)return; const b=await createImageBitmap(await(await fetch(SUR(ADR(q.d)))).blob()); if(no!==YLC.no){b.close();return} q.top??=q.yol.reduce((a,d)=>(a.push(a.at(-1)+d),a),[0]); YLC.b=b; YLC.t0=(D.P||0)+1.2 }catch(e){} },bek*1000) }
 function gecenCiz(s,ofs,t){ YLC.cz=null; if(YLC.ad&&t-(YLC.son??t)>3){YLC.no++;YLC.b?.close?.();YLC.b=YLC.ad=null} YLC.son=t; const G=GECEN[s.ad]; if(!G||AZ||KAL.k<.7||!SAHNEDE.has(D.faz)){if(YLC.ad&&YLC.ad!==s.ad){YLC.no++;YLC.b?.close?.();YLC.b=YLC.ad=null}return}
   if(YLC.ad!==s.ad){YLC.yon=Math.random()<.5?1:-1;yolcuAl(s.ad,Math.random()<.5?0:1,t,2.5);return} const{b,q}=YLC; if(b&&G.tren&&s.tren&&!YLC.bas){const w=trenQ(D.T);if(w>20&&w<63)YLC.t0=t+.4;else if(t>=YLC.t0)YLC.bas=1} const u=t-YLC.t0; if(!b||u<0)return;
-  const dv=q.top[64],kf=u*60,k=Math.floor(kf),i=k%64,yl=Math.floor(k/64)*dv+q.top[i]+(kf-k)*q.yol[i]; if(yl>G.x1-G.x0){YLC.yon*=-1;yolcuAl(s.ad,YLC.n+1,t,G.ara[0]+Math.random()*(G.ara[1]-G.ara[0]));return}
+  const dv=q.top[64],kf=u*60*HVADIM(s),k=Math.floor(kf),i=k%64,yl=Math.floor(k/64)*dv+q.top[i]+(kf-k)*q.yol[i]; if(yl>G.x1-G.x0){YLC.yon*=-1;yolcuAl(s.ad,YLC.n+1,t,G.ara[0]+Math.random()*(G.ara[1]-G.ara[0]));return}
   const x_=YLC.yon>0?G.x0+yl:G.x1-yl,m=3008/(8+G.y),X=540+x_*m+ofs,cik=G.bas==null?0:Math.min(1,Math.max(0,(x_-G.bas)/.3)),Y=732.4+507.6*8/(8+G.y)-cik*cik*(3-2*cik)*.15*m,o=m/q.m,sx=(i%q.sut)*q.en,sy=Math.floor(i/q.sut)*q.boy; if(X<540-VW/2-190||X>540+VW/2+190)return;
   YLC.cz={b,q,sx,sy,X,Y,o,yon:YLC.yon,al:G.yans};
   x.save(); x.imageSmoothingQuality="high"; x.translate(X,Y);
@@ -21,4 +21,4 @@ function gecenCiz(s,ofs,t){ YLC.cz=null; if(YLC.ad&&t-(YLC.son??t)>3){YLC.no++;Y
 const YANSB={metro:[[1113,1161],[1195,1240]]};
 function gecenYans(s){ const c=YLC.cz,B=YANSB[s.ad]; if(!c||!B||!c.al)return; const{b,q,o}=c; x.save(); x.beginPath(); for(const[a,z]of B)x.rect(c.X-q.en*o,a,q.en*o*2,z-a); x.clip(); x.translate(c.X,c.Y); x.scale(c.yon,-.8); const n=6,h=q.boy*.42/n; for(let i=0;i<n;i++){const y0=q.ay-h*(i+1);x.globalAlpha=c.al*(1-(i+.5)/n);x.drawImage(b,c.sx,c.sy+y0,q.en,h,-q.ax*o,-h*(i+1)*o,q.en*o,h*o+.4)} x.restore() }
 // metroda isik sahnesi korku.js'te; buradaki eski adlari sahne.js sorar
-const SK={o:null,an:null,a:0,hop:-9}, skAdim=()=>{krkAdim();hyAdim()}, skKorku=()=>{}, skDolap=()=>{}, skOrt=()=>false;
+const SK={o:null,an:null,a:0,hop:-9}, skAdim=()=>{krkAdim();hyAdim()}, skKorku=()=>{}, skDolap=()=>{}, skOrt=(s,e)=>trenYok(s,e);

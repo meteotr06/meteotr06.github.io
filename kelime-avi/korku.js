@@ -57,7 +57,7 @@ function hySon(ok){ const n=HY.an,ad=SAHNELER[n.s].ad; HY.an=null; if(ok){ const
   if(ad==="okul")can("zil",.08,[[1180,.30,.5],[2790,.22,1],[4310,.12,.6],[5900,.07,.3]],21,1.2,2.1); else if(ad==="metro")trenZil(); else ses("gecis",.5); etiketKoy(0,1.86,ad==="okul"?"Zil çaldı. Olsun, ararım yine.":"Yetişemedim. Olsun, ararım yine.",2.8,D) }
 function hyAdim(){ const dt=Math.min(.1,Math.max(0,D.T-HY.son)); HY.son=D.T; if(D.faz!=="kes")HY.bas=D.T; const n=HY.an; if(D.tur===1&&!D.gor.ilkD&&!HEPSI()&&hyBos()&&D.T-HY.bas>3){D.gor.ilkD=1;ipucu();kaydet()}
   if(n){ if(n.s!==D.s||!SAHNEDE.has(D.faz))HY.an=null; else if(BULUNAN(D.s)>n.b){if(hyAk()&&!D.sec)hySon(true)} else if(hyAk()&&(n.k-=dt)<=0)hySon(false) }
-  else if(hyBos()&&D.T-HY.bas>2.5&&!(hyBit()>>D.s&1)&&!ANAYOK()&&BULUNAN(D.s)===GEREK(D.s)-1&&KALAN().length&&!hyIsik(SAHNELER[D.s]))hyBasla();
+  /* yaris yok */;
   const h=HY.an?1-HY.an.k/HYSN:0; HY.g+=(h-HY.g)*(1-Math.exp(-dt*(h?4:1.6))); if(HY.g<.004&&!h)HY.g=0; hyYaz() }
 // yaris surerken sokakta aksam iner; her yerde son on saniyede kenarlar saniyede bir yumusakca koyulasir. Hareketi azaltan cihazda yoktur, yazilarin oldugu orta kisim acik kalir
 function hyCiz(s){ if(AZ||!HY.g)return; const a=540-VW/2-2; x.save(); x.globalCompositeOperation="multiply";
