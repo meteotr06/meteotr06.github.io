@@ -31,6 +31,7 @@ const google = (q) => ['Google’da ara', 'https://www.google.com/search?q=' + e
 export const YALIN = /^(su|kivi|mantı|un|turşu|halı|silgi|bisküvi|havlu|çakı|jöle|kahvaltı|gofreti|ayı|nivea|tülü|hindi|enginar|pastırma|leblebi|limonlu|zeytinyağı|ayçiçek yağı|sıvı yağ|tereyağı|yağ|kedi maması|çöp torbası)$/;
 const SIFAT = /^(kırmızı|yeşil|beyaz|siyah|sarı|kuru|taze|küçük|büyük|acı|tatlı|light|yarım|kaşar|tam|az|diş|tuvalet|bulaşık|çamaşır|kağıt|ıslak|sıvı|toz|maden)$/, BIRIM = /^(kilo|kg|gram|litre|paket|tane|adet|kutu|şişe|demet|dilim|koli|düzine|ekmek arası)$/;
 export function bol(y) {
+  y = y.replace(/(^|\s)(?:bir|bi) de(?=\s)/g, ' ve').replace(/^ ve /, '');
   if (/,| ve /.test(y)) return y.split(/,| ve /).map((x) => x.trim()).filter(Boolean).flatMap((x) => bol(x));
   const L = y.split(' '), G = []; let yapis = false; for (const k of L) { if (G.length && (yapis || k.length > 3 && /[ıiuü]$/.test(k) && !SIFAT.test(k) && !YALIN.test(k))) G[G.length - 1] += ' ' + k; else G.push(k); yapis = SIFAT.test(k) || BIRIM.test(k) || /^\d/.test(k) || TEMEL.includes(k); } return G;
 }
