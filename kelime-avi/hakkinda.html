@@ -23,7 +23,7 @@ details pre{white-space:pre-wrap;font:17px/1.45 Consolas,monospace;color:var(--s
 <p>Oyunda 19 mektup var. Sözlüğünde 1000 kelimenin anlamı yazıyor. Yapan: Babaoğlan.</p>
 <p>Bu oyun bir öğrenci çalışmasıdır. Millî Eğitim Bakanlığının aynı adı taşıyan bir projesi vardır, ama bu oyun Bakanlığın resmî uygulaması değildir.</p>
 <h2>Sürüm</h2>
-<p>Sürüm 14.2<span id="sTarih"></span>. Yeni sürüm çıkınca oyun onu kendisi indirir. Oyunu güncelleyince bulduğun kelimeler silinmez.</p>
+<p>Sürüm 15<span id="sTarih"></span>. Yeni sürüm çıkınca oyun onu kendisi indirir. Oyunu güncelleyince bulduğun kelimeler silinmez.</p>
 <p><button class="ince" id="bak">Güncellemeyi denetle</button></p><p id="bakS" role="status"></p>
 <h2>Öğretmenler için</h2>
 <p>Sınıfta nasıl oynanacağı ve yazdırılacak çalışma kâğıdı ayrı bir sayfada.</p>
@@ -41,7 +41,7 @@ details pre{white-space:pre-wrap;font:17px/1.45 Consolas,monospace;color:var(--s
 <h2>Kolaylıklar</h2>
 <ul><li>Bilgisayarda ok tuşlarıyla yürünür. Enter en yakın eşyaya bakar, 1, 2, 3 ve 4 tuşlarıyla soru cevaplanır, harf dizme sorusunda harf tuşları kullanılır, Esc ile geri dönülür.</li><li>Cihazında Türkçe ses varsa kelimeler ve anlamları dinlenebilir.</li><li>Cihazında “hareketi azalt” açıksa oyun da hareketi azaltır.</li></ul>
 <h2>Kaynaklar</h2>
-<ul><li>Anlamlar, Türk Dil Kurumunun Güncel Türkçe Sözlük’üne bakılarak sade bir dille yazıldı. “Bengü” o sözlükte “bengi” biçimiyle geçer. Bu oyun TDK’nin uygulaması değildir.</li><li>Öğrenciler ve hareketleri: Microsoft Rocketbox, MIT lisansı.</li><li>Pencereden görünen yerlerin ve ışığın fotoğrafları: Poly Haven, CC0.</li><li>Yerler Blender ile bu oyun için kuruldu.</li><li>Yazı tipi: Linux Libertine, Philipp H. Poll. Lisans: <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Yazı tipinin yalnız oyunda kullanılan harfleri alındı ve adı değiştirildi.</li><li>Müzik: “SCP-x6x (Hopes)” ve “Blue Feather”, Kevin MacLeod (incompetech.com). Lisans: <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atıf 4.0</a>. Parçalar kısaltıldı.</li><li>Metro, otobüs, saat ve ayak sesleri: Joseph Sardin, BigSoundBank.com, CC0. Öbür sesler bu oyun için üretildi.</li></ul>
+<ul><li>Anlamlar, Türk Dil Kurumunun Güncel Türkçe Sözlük’üne bakılarak sade bir dille yazıldı. “Bengü” o sözlükte “bengi” biçimiyle geçer. Bu oyun TDK’nin uygulaması değildir.</li><li>Öğrenciler ve hareketleri: Microsoft Rocketbox, MIT lisansı.</li><li>Yerler gerçek fotoğraflardan kuruldu ve oyuna göre düzenlendi. Fotoğraflar: <a href="https://www.pexels.com/photo/dark-subway-station-and-illuminated-train-with-open-doors-20765896/">Elmir Jafarov</a>, <a href="https://www.pexels.com/photo/brown-brick-wall-with-wooden-door-with-glass-9182424/">Sami Aksu</a>, <a href="https://www.pexels.com/photo/charming-old-town-house-with-classic-door-and-plants-32382117/">Abdullah Öğük</a>, <a href="https://www.pexels.com/photo/traditional-turkish-sitting-area-with-cushions-32965487/">Zülfü Demir</a>, <a href="https://www.pexels.com/photo/vintage-blue-bus-with-open-door-in-daylight-34952126/">Pawel Hordjewicz</a>, <a href="https://www.pexels.com/photo/minimalist-red-lockers-in-indoor-setting-38543280/">Jan van der Wolf</a>. <a href="https://www.pexels.com/license/">Pexels lisansı</a>.</li><li>Öğrencilerin üstüne düşen ışığın fotoğrafları: Poly Haven, CC0.</li><li>Yazı tipi: Linux Libertine, Philipp H. Poll. Lisans: <a href="https://openfontlicense.org">SIL Open Font License 1.1</a>. Yazı tipinin yalnız oyunda kullanılan harfleri alındı ve adı değiştirildi.</li><li>Müzik: “SCP-x6x (Hopes)” ve “Blue Feather”, Kevin MacLeod (incompetech.com). Lisans: <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Atıf 4.0</a>. Parçalar kısaltıldı.</li><li>Metro, otobüs, saat ve ayak sesleri: Joseph Sardin, BigSoundBank.com, CC0. Öbür sesler bu oyun için üretildi.</li></ul>
 <details><summary>Microsoft Rocketbox lisans metni</summary><pre>MIT License
 
 Copyright (c) 2020 Microsoft
@@ -64,7 +64,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
 </main><script>(()=>{const d=document.getElementById("mzD"),y=document.getElementById("mzY"),A="kelimeAviMuzik";let v=100;try{const k=localStorage.getItem(A);if(k!==null&&+k>=0&&+k<=100)v=+k}catch(e){}const yaz=()=>{y.textContent=+d.value?"%"+d.value:"kapalı";d.setAttribute("aria-valuetext",y.textContent)};d.value=v;yaz();d.oninput=()=>{yaz();try{localStorage.setItem(A,d.value)}catch(e){}}})();</script><script>
-const SV="veri.js?s=facebc2e",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
+const SV="veri.js?s=e882d596",bk=document.getElementById("bak"),bs=document.getElementById("bakS"),S=navigator.serviceWorker;let hz=0;
 const indi=w=>new Promise((r,h)=>{const b=()=>w.state==="redundant"?h():w.state!=="installing"&&r();w.addEventListener("statechange",b);b()});
 bk.onclick=async()=>{const g=S?await S.getRegistration().catch(()=>null):null;
  if(hz){const w=g&&g.waiting,ac=()=>location.href="./";bk.disabled=true;if(!w)return ac();S.addEventListener("controllerchange",ac);S.controller?.postMessage({birak:1});w.postMessage({gec:1});setTimeout(ac,7000);return}
@@ -91,5 +91,5 @@ $("kYuk").onclick=()=>{const y=kCoz($("kYaz").value),o=kOku();if(!y){S("Bu kayı
  if(o&&em!==y.h){em=y.h;$("kYuk").textContent="Evet, geri yükle";S(`Yüklenecek kayıt: ${y.k.tur}. mektup. Şimdiki kaydın: ${o.k.tur}. mektup. Yerine bu geçsin mi?`);return}
  try{if(o)localStorage.setItem("kelimeAvi4-onceki",o.h);localStorage.setItem("kelimeAvi4",y.h);if(localStorage.getItem("kelimeAvi4")!==y.h)throw 0;localStorage.setItem("kelimeAviYenile",String(Date.now()));S(`Kaydın geri geldi: ${y.k.tur}. mektup. Oyuna dönebilirsin.`);em=null;$("kYuk").textContent="Geri yükle"}catch(e){try{o?localStorage.setItem("kelimeAvi4",o.h):localStorage.removeItem("kelimeAvi4")}catch(_){}S("Yüklenemedi. Şimdiki kaydın duruyor.")}}}
 
-fetch("surum-notu.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():0).then(n=>{if(n&&n.no==="14.2"&&n.tarih)document.getElementById("sTarih").textContent=", "+n.tarih}).catch(()=>{});
+fetch("surum-notu.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():0).then(n=>{if(n&&n.no==="15"&&n.tarih)document.getElementById("sTarih").textContent=", "+n.tarih}).catch(()=>{});
 </script></body></html>

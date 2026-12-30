@@ -17,7 +17,7 @@ const ADRS=u=>SUR(ADR(u));
 const SES={acik:(()=>{try{return localStorage.getItem("kelimeAviSes")!=="0"}catch(e){return true}})(),b:{},x:null,muzik:null,h:null};
 // ---------- ses yolu.  arayuz: kuru -> cikis.  dunya: oda yankisi + yon + uzaklik -> cikis.  ortam: yerin surekli sesi -> cikis
 // t: yankinin sonme suresi (sn) · tiz: tizler kac kat cabuk soner · p: yanki payi · il: ilk yansimalar (ms)
-const ODA={metro:{t:1.9,tiz:.42,p:.50,il:[13,27,41,66,93]},okul:{t:1.2,tiz:.5,p:.64,il:[9,17,28,43]},sokak:{t:.35,tiz:.6,p:.68,il:[14,31,52]},otobus:{t:.16,tiz:.5,p:1.2,il:[4,8,13]},ev:{t:.33,tiz:.32,p:1.1,il:[6,12,20]}};
+const ODA={metro:{t:1.9,tiz:.42,p:.50,il:[13,27,41,66,93]},okul:{t:1.2,tiz:.5,p:.64,il:[9,17,28,43]},sokak:{t:.35,tiz:.6,p:.68,il:[14,31,52]},otobus:{t:.35,tiz:.6,p:.68,il:[14,31,52]},ev:{t:.33,tiz:.32,p:1.1,il:[6,12,20]}};
 function odaSesi(ad){ const A=SES.x,o=ODA[ad],R=A.sampleRate,n=Math.ceil(R*o.t),b=A.createBuffer(2,n,R);
   for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0;for(let i=0;i<n;i++){const z=i/n,k=.75*Math.exp(-z*3/o.tiz/2.2)+.04;y+=k*(Math.random()*2-1-y);d[i]=y*Math.exp(-6.9*z)*Math.min(1,i/(R*.012))/Math.sqrt(k)*.5}
     o.il.forEach((m,j)=>{const q=Math.round(R*(m+c*1.7+Math.random())/1000);if(q<n)d[q]+=(j%2?-1:1)*1.6/(1+j*.55)})} return b }
@@ -60,7 +60,7 @@ const CAN={}; function can(ad,g,P,hz,sur,top){ if(!SES.acik||!SES.x)return; let 
     let m=0;for(const v of d)m=Math.max(m,Math.abs(v));for(let i=0;i<n;i++)d[i]*=.8/m*Math.min(1,(n-i)/(R*.05)) } cal(b,g,.98+.04*Math.random(),dunya()) }
 
 // ---------- adim: zemine gore. g: govde [Hz, sonme sn, guc] · s: surtunme [alt Hz, ust Hz, sure, guc] · t: ilk temas tiki · kum: tas/kum citirtisi
-const ZEMIN={metro:[7200,1],okul:[5200,.95],sokak:[9500,.95],otobus:[2300,1.25],ev:[850,1.5]};          // [suzgec Hz, guc]: ayni tas adimi; koridorda yumusak taban, otobuste lastik, evde hali
+const ZEMIN={metro:[7200,1],okul:[5200,.95],sokak:[9500,.95],otobus:[9500,.95],ev:[850,1.5]};          // [suzgec Hz, guc]: ayni tas adimi; koridorda yumusak taban, otobuste lastik, evde hali
 let ADM={ad:"",L:[],son:[-1,-1],sol:0};
 function adimHazir(ad){ if(ADM.ad!==ad){ADM.ad=ad;ADM.son=[-1,-1]} const K=SES.b.adim; if(ADM.L.length||!K)return; const n=Math.floor(K.duration/.45+.01),R=K.sampleRate; for(let i=0;i<n;i++){const b=SES.x.createBuffer(1,Math.round(R*.45),R),q=K.getChannelData(0).subarray(Math.round(i*.45*R),Math.round(i*.45*R)+b.length);b.getChannelData(0).set(q);ADM.L.push(b)} }
 function adimCal(g=.5,X=D.bx){ if(!SES.acik||!SES.x)return; const sah=SAHNEDE.has(D.faz),ad=SAHNELER[sah?D.s:D.dur].ad; if(!sah)odaKur(ad); adimHazir(ad); const L=ADM.L; if(!L.length)return; let i,n=0; do i=Math.floor(Math.random()*L.length); while(L.length>2&&ADM.son.includes(i)&&++n<20);
@@ -68,7 +68,7 @@ function adimCal(g=.5,X=D.bx){ if(!SES.acik||!SES.x)return; const sah=SAHNEDE.ha
 
 // ---------- yerin kendi sesi: surekli katmanlar + rastgele aralikli olaylar
 const YERSES={          // yalniz kaydi olmayan yerlerde: cok alcak hava sesi [Hz, Q, guc, tur, dalgalanma]
- metro:{s:[[190,.5,.012,"lowpass",.3]]}, okul:{s:[[230,.5,.020,"lowpass",.3],[620,.6,.004,"bandpass",.4]]}, sokak:{s:[[240,.5,.016,"lowpass",.6],[1100,.4,.0045,"bandpass",.8]]}, otobus:{s:[[170,.6,.010,"lowpass",.3]]}, ev:{s:[[210,.6,.012,"lowpass",.4]]} };
+ metro:{s:[[190,.5,.012,"lowpass",.3]]}, okul:{s:[[230,.5,.020,"lowpass",.3],[620,.6,.004,"bandpass",.4]]}, sokak:{s:[[240,.5,.016,"lowpass",.6],[1100,.4,.0045,"bandpass",.8]]}, otobus:{s:[[240,.5,.016,"lowpass",.6],[1100,.4,.0045,"bandpass",.8]]}, ev:{s:[[210,.6,.012,"lowpass",.4]]} };
 const ara2=(a,b)=>a+(b-a)*Math.random();
 const uzakAdim=(X,n,g)=>{for(let i=0;i<n;i++)setTimeout(()=>{if(ORT&&!KRK.an?.ok)adimCal(g,X+(i*.06))},i*ara2(520,560))};
 const OLAY={          // [en az, en cok saniye, ne olur]
@@ -88,7 +88,7 @@ function ortam(){ const ad=SES.acik&&SES.x&&SAHNEDE.has(D.faz)?SAHNELER[D.s].ad:
   if(ad==="metro"){don("metro",.36,.86,0,-.55,900);don("metro",.36,.79,.5,.55,900)}          // tunelde uzaktan gecen tren
   else if(ad==="sokak"){don("otodur",.42,.62,0,-.5,420);don("otodur",.42,.55,.5,.5,420)}          // arka caddenin ugultusu
   else if(ad==="ev"){don("otodur",.22,.5,0,-.4,240);don("otodur",.22,.44,.5,.4,240)}
-  else if(ad==="otobus"){const g=[don("otogit",.0,1,0,-.4,2600),don("otogit",.0,.94,.5,.4,2600)],r=[don("otodur",.6,1,0,-.3,1500),don("otodur",.6,.95,.5,.3,1500)];if(g[0]&&r[0]){const gez=()=>{if(ORT!==o)return;const t=A.currentTime,h=Math.min(1,OTO.h);g.forEach(w=>w.gain.setTargetAtTime(.30*h,t,.5));r.forEach(w=>w.gain.setTargetAtTime(.9-.4*h,t,.5));z[9]=setTimeout(gez,350)};gez()}}
+  else if(ad==="otobus"){const g=[don("otogit",.0,1,0,-.4,2600),don("otogit",.0,.94,.5,.4,2600)],r=[don("otodur",.6,1,0,-.3,1500),don("otodur",.6,.95,.5,.3,1500)];if(g[0]&&r[0]){const gez=()=>{if(ORT!==o)return;const t=A.currentTime,h=Math.min(1,OTO.h);g.forEach(w=>w.gain.setTargetAtTime(.30*h,t,.5));r.forEach(w=>w.gain.setTargetAtTime(.5-.1*h,t,.5));z[9]=setTimeout(gez,350)};gez()}}
   for(const[f,q,k,tip,p]of Q.s)for(const yn of[-.6,.6]){const n=A.createBufferSource(),s=A.createBiquadFilter(),w=A.createGain(),pn=A.createStereoPanner?.();n.buffer=beyaz();n.loop=true;n.playbackRate.value=ara2(.94,1.06);s.type=tip;s.frequency.value=f*ara2(.95,1.05);s.Q.value=q;w.gain.value=k*.75;sal(w,k*.75,p);n.connect(s).connect(w);if(pn){pn.pan.value=yn;w.connect(pn).connect(yz)}else w.connect(yz);n.start(0,Math.random()*6);d.push(n)}
   OLAY[ad].forEach(([a,b,f],i)=>{const kur=ilk=>z[i]=setTimeout(()=>{if(ORT!==o)return;if(!document.hidden)f();kur()},ara2(ilk?a*.3:a,ilk?b*.5:b)*1000);kur(1)});
   if(ad==="ev"){ let t=A.currentTime+.4,k=0; const say=()=>{if(ORT!==o)return;if(t<A.currentTime)t=A.currentTime+.1;while(t<A.currentTime+1.4){const s=t-A.currentTime;yerden(.18,()=>{if(!SES.b.saat)return;const n=A.createBufferSource();n.buffer=SES.b.saat;n.connect(dunya(.16));n.start(t,k*.5,.5)});k^=1;t+=1}z[8]=setTimeout(say,500)};say() } }          // duvar saati: ses saatiyle dizilir, sekmez
