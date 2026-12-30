@@ -1,7 +1,8 @@
+import { genel, unut2 } from './baglam2.js';
 // Konuşma hafızası: bir önceki söze bağlı kısa sözler ("yarım saat geç olsun", "bunun yarısı", "bi de ekmek", "ondan iki gün sonra", "bi tane daha") ve süren dertleşme. Yalnız bellekte durur, sayfa kapanınca gider.
 //   onceki(s, d, rakam, simdi) → null | yeniden yazılmış söz | cevap ({yaz: true} depoyu yazdırır) | {iki, soz}      sonrasi(s, r, d, simdi): her cevaptan sonra      unutBaglam()
 let is = null, eskiIs = null, dert = null, soru = null, ilkU = null, oner = null;
-export const unutBaglam = () => { is = eskiIs = dert = soru = ilkU = oner = null; };
+export const unutBaglam = () => { is = eskiIs = dert = soru = ilkU = oner = null; unut2(); };
 const OMUR = 10 * 6e4, AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 const kk = (x) => String(x).toLocaleLowerCase('tr'), buyuk = (x) => x && x[0].toLocaleUpperCase('tr') + x.slice(1), sayi = (x) => +String(x).replace(/\./g, '').replace(',', '.');
 const tam = (x) => Math.abs(x * 100 - Math.round(x * 100)) < 1e-6;
@@ -150,6 +151,7 @@ const sakaSoz = (k) => `${buyuk(k)} şakası çoğu insana dokunur, belki hep du
 export function onceki(s, d, rakam, simdi = new Date()) {
   const n = +simdi; if (is && n - is.t > OMUR) is = null; if (eskiIs && n - eskiIs.t > OMUR * 2) eskiIs = null; if (dert && n - dert.t > OMUR * 2) dert = null; if (soru && n - soru.t > OMUR) soru = null;
   s = s.replace(/(^|\s)bi(?=\s)/g, '$1bir').replace(/yo(?=\s|$)/g, 'yor').replace(/(\S)ıcam|(\S)icem/g, (t) => t).trim(); let m; const q = rakam(ayir(s)), I = is;
+  { const g = genel(s, q, simdi); if (g) { if (g.duygu || /hasta|disla/.test(g.soz)) dert = null; return g; } }
   // konuya dönüş
   if (/(?:ona|oraya|o konuya|konuya|asıl konuya|bizim konuya|oyuna|öneriye) (?:geri )?dön(?:elim|sek|eyim)|nerede kalmıştık|ne diyorduk/.test(s)) { const g = I?.tur === 'oneri' ? I : eskiIs?.tur === 'oneri' ? eskiIs : null; if (g) { is = g; g.t = n; if ((m = q.match(/(\d+) kişi/))) g.kisi = +m[1]; return oyunVer(g); } if (dert) return de({ sinav: `${dert.ders ? buyuk(dert.ders) + ' sınavını' : 'Sınavı'} konuşuyorduk. Seni en çok ne zorluyor?`, arkadas: 'Arkadaşını konuşuyorduk. Ona yazmaya karar verdin mi?', sevinc: 'Güzel haberini konuşuyorduk. Sonra ne oldu?', sikinti: 'Sıkıldığını söylüyordun. Bir şey bulabildin mi?' }[dert.konu] || 'Anlattığın şeyde kalmıştık. Şimdi nasıl oldu?'); }
   // birlikte oynanan oyun
@@ -170,6 +172,8 @@ export function onceki(s, d, rakam, simdi = new Date()) {
   if (I?.tur === 'alarm') {
     const sr = q.match(new RegExp('(?:^|\\s)' + SURE + '(?=\\s)')), kay = /(?:^|\s)(geç|ileri|sonra|sonraya|ertele)(?=\s|$)/.test(s) ? 1 : /(?:^|\s)(erken|öne|önce|önceye|geri)(?=\s|$)/.test(s) ? -1 : 0, yeni = (dk) => { let x = (dk % 1440 + 1440) % 1440; return `${I.gun ? I.gun + ' ' : ''}${iki(Math.floor(x / 60))}.${iki(x % 60)} alarm kur`; };
     if (sr && kay && !/uyandır|hatırlat|alarm kur/.test(s)) return yeni(I.dk + kay * Math.round(saniye(sr[1]) / 60));
+    if ((m = q.match(/(\d{1,2})(?:[.: ](\d\d)| (buçuk))?(?:'?[dae]*)? (?:değil(?: de)?|yerine) (\d{1,2})(?:[.: ](\d\d)| (buçuk))?/)) && +m[4] < 24) return yeni(m[4] * 60 + +(m[5] || (m[6] ? 30 : 0)));
+    if (/(?:her gün|hafta içi|hafta sonu|haftanın|tekrar\S*)/.test(s) && /tekrarla|her gün|kapalı|çalmasın|olsun|sadece|yalnız/.test(s) && s.split(' ').length < 8) return { soz: 'Tekrarı ben kuramıyorum. Saat uygulamasında alarma dokun, günleri oradan seç.', baglam: 1 };
     if (VAZGEC.test(s) || /^(?:o |şu |bu )?alarmı? ?(?:kaldır|sil|iptal|kapat|boş ?ver|vazgeç)/.test(s)) { is = null; return { soz: `Tamam, ${iki(Math.floor(I.dk / 60))}.${iki(I.dk % 60)} alarmını bıraktım. Telefonun saatine kurduysan oradan da sil.`, alarmSil: true, baglam: 1 }; }
     if ((m = q.match(/^(?:yok |hayır |ya |aslında |sen onu |onu |ama )*(\d{1,2})(?:[.: ](\d\d)| (buçuk))? ?(?:'?y?[ae])? ?(?:olsun|yap|al|çek|kur)$/)) && +m[1] < 24) return yeni(m[1] * 60 + +(m[2] || (m[3] ? 30 : 0)));
   }
