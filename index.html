@@ -5,98 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Ücretsiz Türkçe Uygulamalar: Hava Durumu, Hesap Araçları, Kur ve Altın</title>
 <meta name="description" content="Kurulum gerektirmeyen ücretsiz Türkçe uygulamalar: hava durumu, 53 hesaplama aracı, döviz ve altın takibi, haftalık planlayıcı, muhasebe, kahve kavurma hesabı, arsa rehberi ve göz molası. Kayıt yok, telefonda ve bilgisayarda çalışır." />
-<meta name="theme-color" content="#ffffff" />
-<meta name="color-scheme" content="light dark" />
-<script>
-/* TELEFONUN KARANLIK KIPINI DINLE.
-   Olculdu (02.09.2026): koyu tema stil dosyasinda ZATEN VARDI
-   (html[data-tema="koyu"], yedi ayri blok) ama portal o ozniteligi
-   HIC KURMUYORDU. Sonuc: telefonu karanlik kipteki kullanici icin
-   ON KAPI bembeyaz aciliyor, icerideki uygulamalar koyu. Gece
-   uygulama listesine bakan biri once beyaz bir patlamayla
-   karsilasiyordu.
-
-   YANLIS TESHISTEN DONDUM: once `prefers-color-scheme` arayip
-   "koyu tema yok" sanmistim. Tema `data-tema` uzerinden kurulu;
-   aradigin ipucunun yoklugu, seyin yoklugu degildir.
-
-   DISKE YAZILMIYOR. Telefondan turetilen tema kaydedilirse ilk
-   acilista DONAR: kullanici sonra telefonunu acik kipe alsa bile
-   sayfa koyu kalirdi -- kaydin, anlattigi seyden uzun yasamasi.
-   Portalda kullaniciya ait bir tema SECIMI yok, o yuzden okunacak
-   bir kayit da yok; dogrudan telefon dinleniyor.
-
-   <head> icinde ve stil dosyasindan ONCE: sonra calissaydi sayfa
-   once beyaz cizilir, sonra koyuya atlardi. */
-/* 04.09.2026 — ARTIK PORTALDA DA TEMA SECIMI VAR.
-   Yukaridaki yorum "Portalda kullaniciya ait bir tema SECIMI yok, o
-   yuzden okunacak bir kayit da yok" diyordu. O gerekce DUSTU: secici
-   eklendi. Gerekce dusunce kodun da dusmesi gerekiyordu, yoksa:
-   kullanici acik secer, aksam telefon otomatik koyuya gecer ve
-   `uygula()` secimi SESSIZCE ezerdi.
-
-   Kayit /hesap/ ile ORTAK (`hesapAraclariAyar`, ayni koken): portalda
-   yapilan secim 53 araca da gecer. Ayri anahtar kullanmak, portaldan
-   bir araca gecerken temanin ATLAMASI demekti.
-
-   TURETILEN DEGER YINE DISKE YAZILMIYOR -- yalniz kullanicinin
-   SECIMI yazilir. Yazsaydik ilk acilista donar ve telefon ayari bir
-   daha dinlenmezdi. */
-(function () {
-    var kok = document.documentElement;
-    function secim() {
-        try {
-            var a = JSON.parse(localStorage.getItem('hesapAraclariAyar')) || {};
-            return a.tema === 'koyu' || a.tema === 'acik' ? a.tema : null;
-        } catch (e) { return null; }
-    }
-    function uygula() {
-        var s = secim();
-        var koyu = s ? s === 'koyu'
-                     : !!(window.matchMedia &&
-                          window.matchMedia('(prefers-color-scheme: dark)').matches);
-        kok.setAttribute('data-tema', koyu ? 'koyu' : 'acik');
-        /* `color-scheme` DE YAZILIR, yoksa tarayicinin KENDI
-           varsayilanlari (baglanti rengi, kaydirma cubugu, form
-           denetimleri) isletim sistemine uymaya devam eder.
-
-           Olculdu: isletim sistemi koyu + kullanici "Acik" secmis
-           iken gizlilik baglantilari #9e9eff cikiyordu -- Chrome'un
-           koyu kip varsayilan baglanti rengi -- ve acik zeminde
-           karsitlik 2,21 idi. Alti vurgu renginin HEPSINDE ayniydi,
-           cunku kusur vurgudan degil tarayicidan geliyordu. */
-        kok.style.colorScheme = koyu ? 'dark' : 'light';
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', koyu ? '#0f1423' : '#ffffff');
-    }
-    function renkUygula() {
-        try {
-            var a = JSON.parse(localStorage.getItem('hesapAraclariAyar')) || {};
-            if (a.renk) kok.setAttribute('data-renk', a.renk);
-            else kok.removeAttribute('data-renk');
-        } catch (e) {}
-    }
-    uygula();
-    renkUygula();
-    try {
-        var s = window.matchMedia('(prefers-color-scheme: dark)');
-        /* Kullanicinin SECIMI varsa isletim sistemi DINLENMEZ. */
-        var d = function () { if (!secim()) uygula(); };
-        if (s.addEventListener) s.addEventListener('change', d);
-        else if (s.addListener) s.addListener(d);
-    } catch (e) {}
-})();
-</script>
+<meta name="theme-color" content="#0b0c0f" />
+<meta name="color-scheme" content="dark" />
 <link rel="manifest" href="/manifest.json" />
-<!-- SIMGE — TEK YERDEN.
-     Olculdu (02.09.2026): burada IKI TAKIM simge bildirimi vardi.
-     Once portalin kendi simgesi, dort satir sonra HESAP ARACLARI'nin
-     simgesi. Sonra gelen kazanir ve tarayici SVG'yi tercih eder; yani
-     sekmede ve iPhone'da portalin degil, BASKA BIR UYGULAMANIN logosu
-     gorunuyordu. manifest.json dogruydu -- Android'de kurulu surum
-     dogru simgeyi gosteriyor, tarayici sekmesi yanlisini. Iki kaynak,
-     iki cevap; kimse ikisini yan yana koymamis.
-     SVG once: sekmede 16-32 pikselde PNG bulaniklasir. -->
 <link rel="icon" href="/portal.svg" type="image/svg+xml" />
 <link rel="icon" type="image/png" sizes="192x192" href="/portal-192.png" />
 <link rel="apple-touch-icon" href="/portal-192.png" />
@@ -116,257 +27,97 @@
 <meta property="og:image:alt" content="Muhittin, Hava Durumu, Hesap Araçları, Kur Pusulası ve Haftalık Planlayıcı ekranları" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://meteotr06.github.io/onizleme.png?v=2" />
-<link rel="stylesheet" href="/hesap/stil.css?v=113" />
+<link rel="preload" as="font" type="font/woff2" href="/varlik/plus-jakarta-sans-latin.woff2" crossorigin>
+<link rel="stylesheet" href="/varlik/sahne.css?v=1">
 <style>
-/* 29.12.2026: her uygulama kendi renginde, içinde o uygulamanın bugünkü ekranından kesilmemiş bir parça.
-   Kutunun tamamı bağlantıdır; Paylaş ayrı düğmedir. Zemin ve yazı değişkenleri /hesap/stil.css'ten gelir.
-   K-136: hiçbir şey kendiliğinden açılmaz ya da oynamaz; üstüne gelme etkisi yalnız fareli cihazda. */
-[hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body { padding: 0; font-size: 16px; line-height: 1.45; }
-main { max-width: 1360px; margin: 0 auto; padding: 0 max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
-h1, h2, h3, p { margin: 0; }
-.ust-serit { display: flex; align-items: center; gap: 24px; max-width: 1360px; margin: 0 auto;
-    padding: env(safe-area-inset-top) max(6px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
-.ust-serit > a { display: flex; align-items: center; min-height: 48px; color: var(--yazi2); text-decoration: none; font-size: 17px; border-bottom: 2px solid transparent; }
-.ust-serit > a[aria-current] { color: var(--yazi); border-color: var(--yazi); font-weight: 700; }
-.ust-serit .gorunum-kutu { margin-left: auto; }
-.ust-serit #gorunumBtn { width: 48px; height: 48px; display: grid; place-items: center; padding: 0; }
-.gorunum-ic { width: min(280px, calc(100vw - 20px)); }
-.gorunum-baslik, .gorunum-ic button { font-size: 14px; }
-:focus-visible { outline: 3px solid var(--vurgu); outline-offset: 3px; }
-
-.bas { padding: 14px 4px 2px; }
-.bas h1 { margin-bottom: 12px; font-size: 27px; line-height: 1.15; letter-spacing: -.02em; }
-.ara { position: relative; }
-.ara input { width: 100%; height: 52px; padding: 0 52px 0 18px; border-radius: 16px; font-size: 17px;
-    background: var(--kart); color: var(--yazi); border: 1px solid var(--cizgi); -webkit-appearance: none; appearance: none; }
-.ara input::-webkit-search-cancel-button { display: none; }
-#aramaTemizle { position: absolute; right: 2px; top: 2px; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--yazi2); font-size: 26px; line-height: 1; }
-#aramaDurum { margin: 10px 2px 0; color: var(--yazi2); }
-#aramaDurum:empty { display: none; }
-.bulunan { list-style: none; margin: 8px 0 0; padding: 0; }
-.bulunan a { display: block; padding: 11px 4px; color: var(--yazi); text-decoration: none; border-bottom: 1px solid var(--cizgi); }
-.bulunan b { display: block; font-size: 17px; }
-.bulunan span { color: var(--yazi2); font-size: 15px; }
-
-/* Telefonun ana ekranı gibi: bilen doğrudan simgeye dokunur. */
-.simgeler { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 2px; margin-top: 18px; }
-.simgeler a { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; color: var(--yazi);
-    text-decoration: none; font-size: 13px; line-height: 1.2; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.simgeler span { white-space: nowrap; letter-spacing: -.01em; }
-.simgeler img { width: 54px; height: 54px; border-radius: 14px; display: block; }
-
-.raf { margin: 0; padding: 0; border: 0; }
-.raf > h2 { margin: 16px 4px 7px; font-size: 20px; line-height: 1.2; letter-spacing: -.01em; }
-.kutular { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-/* r: uygulamanın rengi, y: üstündeki yazı. */
-#muhittin { --r: #05070c; --y: #f6efdf; }
-#hava { --r: #1763c4; --y: #fff; }
-#planlayici { --r: #ccd4ff; --y: #141b4d; }
-#goz { --r: #0b6b59; --y: #fff; }
-#hesap { --r: #5443d6; --y: #fff; }
-#kur { --r: #1d3f8f; --y: #fff; }
-#muhasebe { --r: #bde7ce; --y: #06301f; }
-#repertuar { --r: #f3b53f; --y: #231704; }
-#kahve { --r: #4b2713; --y: #fff3e6; }
-#arsa { --r: #ad4b26; --y: #fff; }
-html[data-tema="koyu"] #planlayici { --r: #a7b2f2; }
-html[data-tema="koyu"] #muhasebe { --r: #90cba9; }
-html[data-tema="koyu"] #repertuar { --r: #dc9f31; }
-html[data-tema="koyu"] #muhittin { box-shadow: inset 0 0 0 1px #242935; }
-
-.k { position: relative; min-width: 0; border-radius: 20px; background: var(--r); color: var(--y); overflow: hidden; }
-.k.genis { grid-column: 1 / -1; }
-.k > a { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 13px 12px 12px; color: inherit; text-decoration: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.k > a:focus-visible { outline-color: var(--y); outline-offset: -6px; border-radius: 20px; }
-.k h3 { padding-right: 34px; font-size: 18px; line-height: 1.15; font-weight: 700; letter-spacing: -.015em; }
-.k p { margin-top: 4px; font-size: 14px; line-height: 1.35; text-wrap: pretty; }
-.k p span { display: none; }
-.k picture { display: block; margin-top: auto; }
-.k picture img { display: block; width: 100%; height: auto; border-radius: 12px; }
-#hava picture img { border-radius: 5.4% / 9.2%; }
-.k.genis > a { padding: 13px 14px 14px; }
-.k.genis h3 { padding-right: 84px; font-size: 22px; }
-.k.genis p { padding-right: 34px; font-size: 15px; }
-
-.pay, .izle { position: absolute; top: 4px; right: 4px; display: grid; grid-auto-flow: column; place-items: center; gap: 7px; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 14px;
-    background: none; color: inherit; font-size: 14px; font-weight: 600; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.pay:active, .izle:active { background: rgb(128 128 128 / .3); }
-.pay:focus-visible, .izle:focus-visible { outline-color: var(--y); outline-offset: -4px; }
-.pay span, .izle span { display: none; }
-.izle { top: auto; bottom: 10px; right: 10px; width: 44px; border-radius: 22px; background: #fff; color: #14161c; box-shadow: 0 2px 10px rgb(0 0 0 / .28); }
-.izle:active { background: #dfe2e8; } .izle:focus-visible { outline-color: #14161c; }
-.oynatici { width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: 22px; background: #14161c; color: #fff; overflow: hidden; }
-.oynatici::backdrop { background: rgb(8 10 16 / .72); }
-.oynatici video { display: block; width: 100%; height: auto; max-height: calc(100dvh - 100px); aspect-ratio: 4 / 5; object-fit: contain; background: #14161c; }
-.oynatici div { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px; }
-.oynatici a, .oynatici button { display: grid; place-items: center; min-height: 48px; padding: 0 18px; border: 0; border-radius: 14px; font: inherit; font-weight: 600; text-decoration: none; }
-.oynatici a { background: #fff; color: #14161c; } .oynatici button { background: rgb(255 255 255 / .14); color: #fff; }
-.oynatici :focus-visible { outline: 3px solid #7fb0ff; outline-offset: -4px; }
-
-#muhittin > a { min-height: 166px; }
-#muhittin .yz { position: relative; z-index: 1; width: 47%; }
-#muhittin h3 { padding: 0; font-size: 26px; }
-#muhittin p { padding: 0; margin-top: 6px; }
-#muhittin p span { display: inline; }
-#muhittin .kure, #muhittin .soz { position: absolute; mix-blend-mode: lighten; }
-#muhittin .kure { right: -44px; top: 50%; width: 264px; height: auto; transform: translateY(-50%); }
-#muhittin .soz { display: none; }
-
-.oyun-serit { display: flex; align-items: stretch; min-height: 84px; margin-top: 14px; border-radius: 20px; overflow: hidden; background: #172932; color: #f4efe6; text-decoration: none; font-size: 15px; line-height: 1.35; -webkit-tap-highlight-color: transparent; }
-.oyun-serit span { flex: 1 1 0; align-self: center; padding: 12px 12px 12px 16px; }
-.oyun-serit b { display: block; margin-bottom: 2px; font-size: 20px; line-height: 1.2; }
-.oyun-serit img { display: block; flex: 0 0 54%; width: 54%; height: auto; object-fit: cover; object-position: 0 50%; }
-
-.anlatim { display: grid; gap: 10px; max-width: none; margin: 0; padding: 16px 4px 0; border: 0; color: var(--yazi2); font-size: 14px; line-height: 1.45; text-align: left; }
-.anlatim p { margin: 0; line-height: 1.45; }
-.anlatim h2 { margin: 0 0 2px; font-size: 16px; color: var(--yazi); }
-.gizlilik { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; }
-.gizlilik b { flex: none; color: var(--yazi); }
-.gizlilik a { display: flex; align-items: center; min-height: 44px; color: var(--yazi); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.kurulum-kapi { width: auto !important; max-width: none !important; min-height: 44px !important; margin: 8px 0 0 !important; padding: 0 16px !important; border-radius: 12px !important; border-color: var(--yazi2) !important; font-size: 15px !important; font-weight: 650 !important; }
-
-#bildirim { position: fixed; z-index: 80; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 12px 20px; border-radius: 14px; background: var(--yazi); color: var(--zemin2); font-weight: 650; }
-#bildirim:empty { display: none; }
-
-@media (hover: hover) {
-    .k > a:hover h3, .simgeler a:hover span, .oyun-serit:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-    .pay:hover { background: rgb(128 128 128 / .28); } .izle:hover { background: #e8ebf0; }
-}
-@media (prefers-reduced-motion: no-preference) {
-    .k, .simgeler img, .oyun-serit { transition: transform .15s; }
-    .k:has(> a:active), .oyun-serit:active { transform: scale(.985); }
-    .simgeler a:active img { transform: scale(.94); }
-}
-
-@media (min-width: 600px) {
-    main { padding-left: 24px; padding-right: 24px; }
-    .ust-serit { padding-left: 28px; padding-right: 20px; }
-    .simgeler { grid-template-columns: repeat(10, 1fr); }
-    .kutular { gap: 16px; }
-    .k > a, .k.genis > a { padding: 20px; }
-    .k h3 { font-size: 22px; } .k.genis h3 { font-size: 26px; } .k p, .k.genis p { font-size: 16px; }
-    .k p span { display: inline; }
-    .pay { top: 10px; right: 10px; }
-    #muhittin > a { min-height: 300px; } #muhittin .kure { width: 420px; right: 0; } #muhittin h3 { font-size: 34px; } #muhittin p { font-size: 17px; }
-    .oyun-serit { min-height: 140px; } .oyun-serit span { padding-left: 24px; font-size: 17px; } .oyun-serit b { font-size: 26px; }
-    .anlatim { font-size: 15px; }
-}
-@media (min-width: 1000px) {
-    .bas { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 30px 4px 14px; }
-    .bas h1 { font-size: 44px; margin-bottom: 20px; }
-    .ara input { height: 58px; font-size: 18px; } #aramaTemizle { top: 5px; right: 5px; }
-    .simgeler { grid-template-columns: repeat(5, 1fr); gap: 18px 8px; margin: 0; }
-    .simgeler img { width: 62px; height: 62px; border-radius: 16px; } .simgeler a { font-size: 14px; }
-    .raf > h2 { margin: 30px 4px 14px; font-size: 26px; }
-    .kutular { grid-template-columns: repeat(12, 1fr); }
-    .k, .k.genis { grid-column: span 3; border-radius: 24px; }
-    .k > a, .k.genis > a { padding: 22px 20px 20px; gap: 18px; }
-    .pay { display: flex; justify-content: center; padding: 0 12px; } .pay span { display: inline; }
-    .izle { width: auto; padding: 0 16px 0 12px; display: flex; } .izle span { display: inline; }
-    .k h3 { padding-right: 90px; }
-    .k p, .k.genis p { padding-right: 0; }
-    .k picture img { border-radius: 14px; }
-    #hesap, #repertuar { grid-column: span 6; }
-    #hesap picture, #repertuar picture { flex: 1; display: grid; align-items: end; }
-    /* Yazı solda, ekran sağda */
-    #hava, #planlayici { grid-column: span 7; } #muhittin, #goz { grid-column: span 5; }
-    .k.yan > a { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: end; gap: 26px; }
-    .k.yan .yz { align-self: start; } .k.yan h3 { padding-right: 0; font-size: 26px; }
-    .k.yan picture { margin: 40px 0 0; }
-    #goz > a { grid-template-columns: minmax(0, 1fr) 196px; }
-    #muhittin > a { min-height: 330px; padding: 24px; }
-    #muhittin .yz { width: 48%; } #muhittin h3 { font-size: 38px; }
-    #muhittin .kure { width: 430px; right: -64px; top: 52%; }
-    #muhittin .soz { display: block; left: 16px; bottom: 16px; width: 256px; height: auto; }
-    .oyun-serit { min-height: 180px; margin-top: 34px; border-radius: 24px; } .oyun-serit span { padding-left: 32px; } .oyun-serit b { font-size: 32px; }
-    .oyun-serit img { flex-basis: 58%; width: 58%; height: 190px; }
-    .anlatim { grid-template-columns: repeat(3, 1fr); gap: 20px 48px; padding: 32px 4px 8px; }
-    .anlatim h2 { font-size: 18px; margin-bottom: 6px; }
-    .gizlilik { grid-column: 1 / -1; column-gap: 24px; border-top: 1px solid var(--cizgi); padding-top: 8px; }
-}
+html{scroll-snap-type:none}.ust{position:absolute}
+.gizle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ilk{height:auto;min-height:100vh;min-height:100svh;display:grid;align-content:end;padding:76px var(--kenar) calc(var(--alt) + 12px)}
+.ariyor .ilk{align-content:start}
+.ilk .resim::after{background:linear-gradient(180deg,#0b0c0f99 0,#0b0c0f33 22%,#0b0c0fb3 55%,#0b0c0f 100%)}
+.ariyor .ilk .resim::after{background:#0b0c0fd9}
+.ilk .soz{position:relative;inset:auto;width:min(760px,100%)}
+.ara{position:relative;margin-top:18px}
+.ara input{width:100%;height:52px;padding:0 56px 0 16px;border:1px solid #ffffff47;border-radius:10px;background:#0b0c0fb3;color:inherit;font:inherit;appearance:none}
+.ara input::placeholder{color:var(--soluk)}.ara input::-webkit-search-cancel-button{display:none}
+.ara button{position:absolute;right:4px;top:4px;width:44px;height:44px;font-size:24px}
+#aramaDurum:empty{display:none}
+.bulunan{list-style:none;margin:10px 0 0;padding:0}
+.bulunan a{display:block;padding:10px 4px;text-decoration:none;border-bottom:1px solid #ffffff24}
+.bulunan b{display:block;font-size:17px}.bulunan span{color:var(--soluk);font-size:15px}
+.izgara{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 4px;margin:20px 0 6px}
+.izgara a{display:grid;justify-items:center;align-content:start;gap:6px;padding:4px 0;text-decoration:none;font-size:13px;font-weight:600;border-radius:10px}
+.izgara img{width:56px;height:56px;border-radius:14px}
+.izgara img[src*=repertuar]{box-shadow:0 0 0 1.5px #ffffff59}
+.liste{max-width:1240px;padding:12px var(--kenar) 0}
+.raf h2{padding-top:40px;font-size:26px}
+.uyg{display:flex;align-items:center;gap:2px;padding:14px 0;border-bottom:1px solid #ffffff1f}
+.yz{flex:1;min-width:0;padding-right:8px}
+.uyg h3{font-size:18px;font-weight:700;line-height:1.3}
+.uyg p{color:var(--soluk);font-size:15px;line-height:1.4;text-wrap:pretty}
+.uyg p span{display:none}#muhittin p span{display:inline}
+.git{color:var(--sicak)}.uyg .yan{padding:0 10px}
+.oyuna{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:40px}.oyuna b{display:block;font-size:26px;font-weight:800;letter-spacing:-.025em}
+.oynatici{margin:auto;padding:0;border:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#000;color:var(--yazi)}
+.oynatici[open]{display:flex;flex-direction:column}
+.oynatici video{flex:1;min-height:0;width:100%;object-fit:contain}
+.oynatici div{display:flex;justify-content:center;gap:4px;padding:8px 8px max(12px,env(safe-area-inset-bottom))}
+.son{padding:48px var(--kenar);display:grid;gap:22px;max-width:1240px;color:var(--soluk);font-size:15px}
+.son h2{font-size:17px;letter-spacing:0;line-height:1.3;color:var(--yazi);margin-bottom:4px}
+.gizlilik{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.gizlilik a{display:inline-flex;align-items:center;min-height:44px}.gizlilik b{color:var(--yazi)}
+@media(min-width:700px){.izgara{grid-template-columns:repeat(5,1fr);gap:20px 8px}.izgara a{font-size:15px}.izgara img{width:64px;height:64px}.uyg p span{display:inline}.uyg h3{font-size:20px}.uyg p{font-size:16px}.uyg .yan{padding:0 16px}}
+@media(min-width:900px){.son{grid-template-columns:repeat(3,1fr)}.gizlilik{grid-column:1/-1}}
 </style>
 </head>
 <body>
-<header class="ust-serit">
-    <a href="/" aria-current="page">Uygulamalar</a><a href="/oyunlar/">Oyunlar</a>
-    <!-- Görünüm seçici: renk düğmeleri sayfa.js'teki GORUNUM_RENKLER listesinden dolar, burada tekrar yazılmaz. -->
-    <div id="gorunumKutu" class="gorunum-kutu">
-        <button id="gorunumBtn" class="ikincil" type="button" aria-expanded="false" aria-controls="gorunumPanel" aria-label="Renk ve tema" title="Renk ve tema"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
-        <div class="gorunum-ic" id="gorunumPanel" role="group" aria-label="Renk ve tema" hidden>
-            <p class="gorunum-baslik" id="portalTemaBaslik">Görünüm</p>
-            <div class="gorunum-boylar" role="group" aria-labelledby="portalTemaBaslik">
-                <button type="button" class="kip-sec" data-kip="otomatik">Cihaza uy</button>
-                <button type="button" class="kip-sec" data-kip="acik">Açık</button>
-                <button type="button" class="kip-sec" data-kip="koyu">Koyu</button>
-            </div>
-            <p class="gorunum-baslik" id="portalRenkBaslik">Renk</p>
-            <div class="gorunum-renkler" id="portalRenkler" role="group" aria-labelledby="portalRenkBaslik"></div>
-        </div>
-    </div>
-</header>
+<nav class="ust" aria-label="Bölümler"><a href="/" aria-current="page">Uygulamalar</a><a href="/oyunlar/">Oyunlar</a></nav>
 <main>
-    <div class="bas">
-        <div class="sor-alan">
-            <h1>Bugün ne lazım?</h1>
-            <div class="ara" role="search">
-                <label class="gorsel-gizli" for="aramaGirdi">Uygulama ya da hesap ara</label>
-                <input id="aramaGirdi" type="search" autocomplete="off" enterkeyhint="go" placeholder="Hava, maaş, dolar, akor…">
-                <button type="button" id="aramaTemizle" hidden aria-label="Aramayı temizle">×</button>
-            </div>
-            <p id="aramaDurum" aria-live="polite"></p>
-            <ul class="bulunan" id="aracListesi" hidden></ul>
-        </div>
-        <!-- Simgeler ve kutular HTML içinde sabit: arama motoru ve JavaScript'siz tarayıcı da görür. -->
-        <nav class="simgeler" id="simgeler" aria-label="Uygulamalar">
-      <a href="/muhittin/"><img src="/vitrin/s-muhittin.webp" width="60" height="60" alt="" decoding="async"><span>Muhittin</span></a>
-      <a href="/mobil/"><img src="/vitrin/s-hava.webp" width="60" height="60" alt="" decoding="async"><span>Hava</span></a>
-      <a href="/planlayici/"><img src="/vitrin/s-planlayici.webp" width="60" height="60" alt="" decoding="async"><span>Planlayıcı</span></a>
-      <a href="/goz-molasi/"><img src="/vitrin/s-goz.webp" width="60" height="60" alt="" decoding="async"><span>Göz Molası</span></a>
-      <a href="/hesap/"><img src="/vitrin/s-hesap.webp" width="60" height="60" alt="" decoding="async"><span>Hesap</span></a>
-      <a href="/kur-pusulasi/"><img src="/vitrin/s-kur.webp" width="60" height="60" alt="" decoding="async"><span>Kur</span></a>
-      <a href="/muhasebe/"><img src="/vitrin/s-muhasebe.webp" width="60" height="60" alt="" decoding="async"><span>Muhasebe</span></a>
-      <a href="/repertuar/"><img src="/vitrin/s-repertuar.svg" width="60" height="60" alt="" decoding="async"><span>Repertuar</span></a>
-      <a href="/kahve/"><img src="/vitrin/s-kahve.webp" width="60" height="60" alt="" decoding="async"><span>Kavurga</span></a>
-      <a href="/arsa/"><img src="/vitrin/s-arsa.webp" width="60" height="60" alt="" decoding="async"><span>Arsa</span></a>
-        </nav>
-    </div>
-
-    <section class="raf" aria-labelledby="g0"><h2 id="g0">Her gün</h2><div class="kutular">
-      <article class="k genis" id="muhittin" data-video="/tanitim/muhittin.mp4" data-ad="Muhittin" data-ara="asistan ses konuş alarm hatırlat not mesaj ara sayaç"><a href="/muhittin/"><div class="yz"><h3>Muhittin</h3><p>Konuş, yapsın:<span> alarm kursun, mesaj yazsın, havayı söylesin, hesap yapsın.</span></p></div><img class="kure" src="/vitrin/v-muhittin.webp" width="720" height="584" alt="" fetchpriority="high" decoding="async"><img class="soz" src="/vitrin/v-muhittin-soz.webp" width="696" height="328" alt="" loading="lazy" decoding="async"></a><button class="pay" type="button" aria-label="Muhittin bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-      <article class="k genis yan" id="hava" data-video="/tanitim/hava.mp4" data-ad="Hava Durumu" data-ara="hava yağmur kar sıcaklık derece rüzgar nem radar"><a href="/mobil/"><div class="yz"><h3>Hava Durumu</h3><p>Saatlik ve 7 günlük tahmin.<span> Yağış ve rüzgâr da var, Türkiye’nin her ilçesi için.</span></p></div><picture><img src="/vitrin/v-hava.webp" width="664" height="390" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Hava Durumu bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-      <article class="k yan" id="planlayici" data-video="/tanitim/planlayici.mp4" data-ad="Haftalık Planlayıcı" data-ara="plan ders programı görev takvim hafta yapılacak"><a href="/planlayici/"><div class="yz"><h3>Haftalık Planlayıcı</h3><p>Haftanı bir kez kur.<span> Ders, iş ve spor saatlerin tek tabloda; tekrarlayanlar kendiliğinden gelir.</span></p></div><picture><source media="(min-width:1000px)" srcset="/vitrin/v-planlayici-hafta.webp" width="1240" height="574"><img src="/vitrin/v-planlayici.webp" width="520" height="567" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Haftalık Planlayıcı bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-      <article class="k yan" id="goz" data-video="/tanitim/goz.mp4" data-ad="Göz Molası" data-ara="göz mola ekran yorgunluk dinlen 20-20-20"><a href="/goz-molasi/"><div class="yz"><h3>Göz Molası</h3><p>20 dakikada bir mola.<span> 20 saniye uzağa bakman için sana haber verir.</span></p></div><picture><img src="/vitrin/v-goz.webp" width="480" height="582" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Göz Molası bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-    </div></section>
-    <section class="raf" aria-labelledby="g1"><h2 id="g1">Para</h2><div class="kutular">
-      <article class="k genis" id="hesap" data-video="/tanitim/hesap.mp4" data-ad="Hesap Araçları" data-ara="hesap maaş kredi kira kdv hesaplama vergi"><a href="/hesap/"><div class="yz"><h3>Hesap Araçları</h3><p>53 hesap aracı, resmî oranlarla.<span> Net maaş, kredi taksiti, kira artışı, KDV.</span></p></div><picture><source media="(min-width:1000px)" srcset="/vitrin/v-hesap.webp" width="704" height="424"><img src="/vitrin/v-hesap-tel.webp" width="704" height="288" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Hesap Araçları bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-      <article class="k " id="kur" data-video="/tanitim/kur.mp4" data-ad="Kur Pusulası" data-ara="dolar euro altın döviz kur kripto bitcoin sterlin gram"><a href="/kur-pusulasi/"><div class="yz"><h3>Kur Pusulası</h3><p>Dolar, euro, altın.<span> Kripto, geçmiş grafiği ve tahmin de var.</span></p></div><picture><img src="/vitrin/v-kur.webp" width="480" height="625" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Kur Pusulası bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-      <article class="k " id="muhasebe" data-video="/tanitim/muhasebe.mp4" data-ad="Muhasebe" data-ara="gelir gider kasa cari borç alacak esnaf defter"><a href="/muhasebe/"><div class="yz"><h3>Muhasebe</h3><p>Gelir, gider, alacak.<span> Kimin ne borcu olduğunu tek ekranda gör.</span></p></div><picture><img src="/vitrin/v-muhasebe.webp" width="480" height="625" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Muhasebe bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-    </div></section>
-    <section class="raf" aria-labelledby="g2"><h2 id="g2">Uğraş ve iş</h2><div class="kutular">
-      <article class="k genis" id="repertuar" data-video="/tanitim/repertuar.mp4" data-ad="Repertuar" data-ara="şarkı akor gitar söz tab ukulele piyano nota ton kapo"><a href="/repertuar/"><div class="yz"><h3>Repertuar</h3><p>Söz, akor ve tab bir arada.<span> Tonu değiştir, sözler kendi kaysın.</span></p></div><picture><source media="(min-width:1000px)" srcset="/vitrin/v-repertuar-genis.webp" width="1100" height="766"><img src="/vitrin/v-repertuar-tel.webp" width="720" height="272" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Repertuar bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-      <article class="k " id="kahve" data-video="/tanitim/kavurga.mp4" data-ad="Kavurga" data-ara="kahve kavurma fire harman çekirdek roast"><a href="/kahve/"><div class="yz"><h3>Kavurga</h3><p>Kahve kavuranlara.<span> Fire, kilo maliyeti, harman ve kavurma defteri.</span></p></div><picture><img src="/vitrin/v-kahve.webp" width="480" height="625" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Kavurga bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-      <article class="k " id="arsa" data-video="/tanitim/arsa.mp4" data-ad="Arsa Rehberi" data-ara="arsa imar tapu emsal parsel arazi tarla emlak"><a href="/arsa/"><div class="yz"><h3>Arsa Rehberi</h3><p>Almadan önce bak.<span> İmar, değer tahmini ve risk kontrolü.</span></p></div><picture><img src="/vitrin/v-arsa.webp" width="480" height="626" alt="" loading="lazy" decoding="async"></picture></a><button class="pay" type="button" aria-label="Arsa Rehberi bağlantısını paylaş"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paylaş</span></button></article>
-    </div></section>
-
-    <a class="oyun-serit" href="/oyunlar/"><span><b>Oyunlar</b>Uçak, futbol, kelime ve kepçe</span><img src="/vitrin/v-oyunlar.webp" width="720" height="264" alt="" loading="lazy" decoding="async"></a>
-
-    <footer class="anlatim">
-        <div><h2>Ücretsiz, üyelik istemez</h2>
-        <p>Hepsi tarayıcıda açılır. Bazı sayfalarda reklam vardır; sonucun yanına değil, altına konur.</p></div>
-        <div><h2>Telefonuna ekle</h2>
-        <p>Simgesi ana ekranına gelir. Çoğu ekran internetsiz de çalışır; hava ve kur internet ister.</p>
-        <div data-kurulum-yeri></div></div>
-        <div><h2>Yazdıkların sende kalır</h2>
-        <p>Girdiğin maaş, gider ve kira gibi bilgiler kendi cihazında durur, bize gönderilmez.</p></div>
-        <nav class="gizlilik" aria-label="Gizlilik sayfaları"><b>Gizlilik</b> <a href="/mobil/gizlilik.html">Hava Durumu</a> <a href="/hesap/gizlilik.html">Hesap Araçları</a> <a href="/kur-pusulasi/gizlilik.html">Kur Pusulası</a> <a href="/muhasebe/gizlilik.html">Muhasebe</a> <a href="/repertuar/gizlilik.html">Repertuar</a> <a href="/arsa/gizlilik.html">Arsa Rehberi</a></nav>
-    </footer>
+<section class="sahne ilk gor">
+<picture class="resim"><source media="(max-width:699px) and (orientation:portrait)" srcset="/varlik/uygulamalar-dik.webp"><img src="/varlik/uygulamalar.webp" alt="" fetchpriority="high"></picture>
+<div class="soz"><h1>Bugün ne lazım?</h1>
+<div class="ara" role="search"><label class="gizle" for="aramaGirdi">Uygulama ya da hesap ara</label><input id="aramaGirdi" type="search" autocomplete="off" enterkeyhint="go" placeholder="Hava, maaş, dolar, akor…"><button type="button" id="aramaTemizle" hidden aria-label="Aramayı temizle">×</button></div>
+<p id="aramaDurum" aria-live="polite"></p>
+<ul class="bulunan" id="aracListesi" hidden></ul>
+<nav class="izgara" id="simgeler" aria-label="Uygulamalar">
+<a href="/muhittin/"><img src="/vitrin/s-muhittin.webp" width="60" height="60" alt="" decoding="async"><span>Muhittin</span></a>
+<a href="/mobil/"><img src="/vitrin/s-hava.webp" width="60" height="60" alt="" decoding="async"><span>Hava</span></a>
+<a href="/planlayici/"><img src="/vitrin/s-planlayici.webp" width="60" height="60" alt="" decoding="async"><span>Planlayıcı</span></a>
+<a href="/goz-molasi/"><img src="/vitrin/s-goz.webp" width="60" height="60" alt="" decoding="async"><span>Göz Molası</span></a>
+<a href="/hesap/"><img src="/vitrin/s-hesap.webp" width="60" height="60" alt="" decoding="async"><span>Hesap</span></a>
+<a href="/kur-pusulasi/"><img src="/vitrin/s-kur.webp" width="60" height="60" alt="" decoding="async"><span>Kur</span></a>
+<a href="/muhasebe/"><img src="/vitrin/s-muhasebe.webp" width="60" height="60" alt="" decoding="async"><span>Muhasebe</span></a>
+<a href="/repertuar/"><img src="/vitrin/s-repertuar.svg" width="60" height="60" alt="" decoding="async"><span>Repertuar</span></a>
+<a href="/kahve/"><img src="/vitrin/s-kahve.webp" width="60" height="60" alt="" decoding="async"><span>Kavurga</span></a>
+<a href="/arsa/"><img src="/vitrin/s-arsa.webp" width="60" height="60" alt="" decoding="async"><span>Arsa</span></a>
+</nav>
+<div class="dg"><a class="ana" href="/oyunlar/">Oyunlar</a></div></div>
+</section>
+<div class="liste">
+<section class="raf"><h2>Her gün</h2>
+<article class="uyg" id="muhittin" data-video="/tanitim/muhittin.mp4" data-ad="Muhittin" data-ara="asistan ses konuş alarm hatırlat not mesaj ara sayaç"><div class="yz"><h3>Muhittin</h3><p>Konuş, yapsın:<span> alarm kursun, mesaj yazsın, havayı söylesin, hesap yapsın.</span></p></div><a class="yan git" href="/muhittin/" aria-label="Muhittin uygulamasını aç">Aç</a></article>
+<article class="uyg" id="hava" data-video="/tanitim/hava.mp4" data-ad="Hava Durumu" data-ara="hava yağmur kar sıcaklık derece rüzgar nem radar"><div class="yz"><h3>Hava Durumu</h3><p>Saatlik ve 7 günlük tahmin.<span> Yağış ve rüzgâr da var, Türkiye’nin her ilçesi için.</span></p></div><a class="yan git" href="/mobil/" aria-label="Hava Durumu uygulamasını aç">Aç</a></article>
+<article class="uyg" id="planlayici" data-video="/tanitim/planlayici.mp4" data-ad="Haftalık Planlayıcı" data-ara="plan ders programı görev takvim hafta yapılacak"><div class="yz"><h3>Haftalık Planlayıcı</h3><p>Haftanı bir kez kur.<span> Ders, iş ve spor saatlerin tek tabloda; tekrarlayanlar kendiliğinden gelir.</span></p></div><a class="yan git" href="/planlayici/" aria-label="Haftalık Planlayıcı uygulamasını aç">Aç</a></article>
+<article class="uyg" id="goz" data-video="/tanitim/goz.mp4" data-ad="Göz Molası" data-ara="göz mola ekran yorgunluk dinlen 20-20-20"><div class="yz"><h3>Göz Molası</h3><p>20 dakikada bir mola.<span> 20 saniye uzağa bakman için sana haber verir.</span></p></div><a class="yan git" href="/goz-molasi/" aria-label="Göz Molası uygulamasını aç">Aç</a></article>
+</section>
+<section class="raf"><h2>Para</h2>
+<article class="uyg" id="hesap" data-video="/tanitim/hesap.mp4" data-ad="Hesap Araçları" data-ara="hesap maaş kredi kira kdv hesaplama vergi"><div class="yz"><h3>Hesap Araçları</h3><p>53 hesap aracı, resmî oranlarla.<span> Net maaş, kredi taksiti, kira artışı, KDV.</span></p></div><a class="yan git" href="/hesap/" aria-label="Hesap Araçları uygulamasını aç">Aç</a></article>
+<article class="uyg" id="kur" data-video="/tanitim/kur.mp4" data-ad="Kur Pusulası" data-ara="dolar euro altın döviz kur kripto bitcoin sterlin gram"><div class="yz"><h3>Kur Pusulası</h3><p>Dolar, euro, altın.<span> Kripto, geçmiş grafiği ve tahmin de var.</span></p></div><a class="yan git" href="/kur-pusulasi/" aria-label="Kur Pusulası uygulamasını aç">Aç</a></article>
+<article class="uyg" id="muhasebe" data-video="/tanitim/muhasebe.mp4" data-ad="Muhasebe" data-ara="gelir gider kasa cari borç alacak esnaf defter"><div class="yz"><h3>Muhasebe</h3><p>Gelir, gider, alacak.<span> Kimin ne borcu olduğunu tek ekranda gör.</span></p></div><a class="yan git" href="/muhasebe/" aria-label="Muhasebe uygulamasını aç">Aç</a></article>
+</section>
+<section class="raf"><h2>Uğraş ve iş</h2>
+<article class="uyg" id="repertuar" data-video="/tanitim/repertuar.mp4" data-ad="Repertuar" data-ara="şarkı akor gitar söz tab ukulele piyano nota ton kapo"><div class="yz"><h3>Repertuar</h3><p>Söz, akor ve tab bir arada.<span> Tonu değiştir, sözler kendi kaysın.</span></p></div><a class="yan git" href="/repertuar/" aria-label="Repertuar uygulamasını aç">Aç</a></article>
+<article class="uyg" id="kahve" data-video="/tanitim/kavurga.mp4" data-ad="Kavurga" data-ara="kahve kavurma fire harman çekirdek roast"><div class="yz"><h3>Kavurga</h3><p>Kahve kavuranlara.<span> Fire, kilo maliyeti, harman ve kavurma defteri.</span></p></div><a class="yan git" href="/kahve/" aria-label="Kavurga uygulamasını aç">Aç</a></article>
+<article class="uyg" id="arsa" data-video="/tanitim/arsa.mp4" data-ad="Arsa Rehberi" data-ara="arsa imar tapu emsal parsel arazi tarla emlak"><div class="yz"><h3>Arsa Rehberi</h3><p>Almadan önce bak.<span> İmar, değer tahmini ve risk kontrolü.</span></p></div><a class="yan git" href="/arsa/" aria-label="Arsa Rehberi uygulamasını aç">Aç</a></article>
+</section>
+<div class="oyuna"><div><b>Oyunlar</b>Uçak, futbol, kelime ve kepçe</div><a class="ana" href="/oyunlar/">Oyunlar</a></div>
+</div>
+<footer class="son"><div><h2>Ücretsiz, üyelik istemez</h2><p>Hepsi tarayıcıda açılır. Bazı sayfalarda reklam vardır; sonucun yanına değil, altına konur.</p></div>
+<div><h2>Telefonuna ekle</h2><p>Simgesi ana ekranına gelir. Çoğu ekran internetsiz de çalışır; hava ve kur internet ister.</p><div data-kurulum-yeri></div></div>
+<div><h2>Yazdıkların sende kalır</h2><p>Girdiğin maaş, gider ve kira gibi bilgiler kendi cihazında durur, bize gönderilmez.</p></div>
+<nav class="gizlilik" aria-label="Gizlilik sayfaları"><b>Gizlilik</b> <a href="/mobil/gizlilik.html">Hava Durumu</a> <a href="/hesap/gizlilik.html">Hesap Araçları</a> <a href="/kur-pusulasi/gizlilik.html">Kur Pusulası</a> <a href="/muhasebe/gizlilik.html">Muhasebe</a> <a href="/repertuar/gizlilik.html">Repertuar</a> <a href="/arsa/gizlilik.html">Arsa Rehberi</a></nav></footer>
 </main>
 <p id="bildirim" role="status"></p>
-
-<dialog class="oynatici" id="oynatici"><video playsinline muted preload="none" width="720" height="900"></video><div><a href="/">Uygulamayı aç</a><button type="button" data-kapat>Kapat</button></div></dialog>
+<dialog class="oynatici" id="oynatici"><video playsinline muted controls preload="none"></video><div><a class="yan git" href="/">Uygulamayı aç</a><button class="yan" type="button" data-pay>Paylaş</button><button class="yan" type="button" data-kapat>Kapat</button></div></dialog>
 
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "ItemList", "name": "meteotr06 ücretsiz Türkçe uygulamaları", "itemListOrder": "https://schema.org/ItemListUnordered", "numberOfItems": 10, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "WebApplication", "name": "Muhittin", "url": "https://meteotr06.github.io/muhittin/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Konuş, yapsın: alarm kursun, mesaj yazsın, havayı söylesin, hesap yapsın.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "WebApplication", "name": "Hava Durumu", "url": "https://meteotr06.github.io/mobil/", "applicationCategory": "WeatherApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Saatlik ve 7 günlük tahmin, yağış ve rüzgâr. Türkiye’nin her ilçesi.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 3, "item": {"@type": "WebApplication", "name": "Hesap Araçları", "url": "https://meteotr06.github.io/hesap/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Net maaş, kredi taksiti, kira artışı, KDV. 53 hesap aracı, resmî oranlarla.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 4, "item": {"@type": "WebApplication", "name": "Kur Pusulası", "url": "https://meteotr06.github.io/kur-pusulasi/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Dolar, euro, altın ve kripto. Geçmiş grafiği ve tahmini yanında.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 5, "item": {"@type": "WebApplication", "name": "Haftalık Planlayıcı", "url": "https://meteotr06.github.io/planlayici/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Ders ve iş programını kur, tekrarlayan işleri bir kez yaz.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 6, "item": {"@type": "WebApplication", "name": "Muhasebe", "url": "https://meteotr06.github.io/muhasebe/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Geliri, gideri ve kimin ne borcu olduğunu tek ekranda gör.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 7, "item": {"@type": "WebApplication", "name": "Repertuar", "url": "https://meteotr06.github.io/repertuar/", "applicationCategory": "MusicApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Söz, akor ve tab bir arada. Tonu değiştir, sözler kendi kaysın.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 8, "item": {"@type": "WebApplication", "name": "Kavurga", "url": "https://meteotr06.github.io/kahve/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Kahve kavuranlara: fire, kilo maliyeti, harman ve kavurma defteri.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 9, "item": {"@type": "WebApplication", "name": "Arsa Rehberi", "url": "https://meteotr06.github.io/arsa/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "Arsa almadan önce: imar, değer tahmini ve risk kontrolü.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}, {"@type": "ListItem", "position": 10, "item": {"@type": "WebApplication", "name": "Göz Molası", "url": "https://meteotr06.github.io/goz-molasi/", "applicationCategory": "HealthApplication", "operatingSystem": "Web", "inLanguage": "tr", "description": "20 dakikada bir 20 saniye uzağa bak. Unutma diye sana haber verir.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}}}]}
@@ -381,7 +132,7 @@ const ortak = (() => {
     return () => s || (s = al("/hesap/hesap.js?v=113").then(() => al("/hesap/sayfa.js?v=113")).catch((e) => { s = null; throw e; }));
 })();
 (function () {
-    const $ = (id) => document.getElementById(id), liste = $("aracListesi"), girdi = $("aramaGirdi"), durum = $("aramaDurum"), temizle = $("aramaTemizle"), simgeler = $("simgeler"), kutular = [...document.querySelectorAll(".k")];
+    const $ = (id) => document.getElementById(id), liste = $("aracListesi"), girdi = $("aramaGirdi"), durum = $("aramaDurum"), temizle = $("aramaTemizle"), simgeler = $("simgeler"), kutular = [...document.querySelectorAll(".uyg")];
     const sade = (m) => m.toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, (h) => "cgiosuaiu"["çğıöşüâîû".indexOf(h)]);
     const hazirla = (a) => Object.assign(a, { adS: " " + sade(a.ad), metin: " " + sade(a.ad + " " + a.aciklama + " " + a.anahtar) });
     let hepsi = kutular.map((e) => hazirla({ ad: e.dataset.ad, aciklama: e.querySelector("p").textContent, anahtar: e.dataset.ara, adres: e.querySelector("a").getAttribute("href"), once: 1 })), araclar = false;
@@ -395,7 +146,7 @@ const ortak = (() => {
     }
     function ciz() {
         const kelime = sade(girdi.value).trim().split(/\s+/).filter((k) => k.length > 1), bos = !kelime.length;
-        temizle.hidden = !girdi.value; simgeler.hidden = !bos; liste.hidden = bos; liste.textContent = "";
+        temizle.hidden = !girdi.value; simgeler.hidden = !bos; liste.hidden = bos; document.body.classList.toggle("ariyor", !!girdi.value); liste.textContent = "";
         if (bos) { durum.textContent = ""; return; }
         const bulunan = hepsi.map((a) => ({ a, p: kelime.reduce((t, k) => t + (a.adS.includes(" " + k) ? 6 : a.metin.includes(" " + k) ? 2 : a.metin.includes(k) ? 1 : -9), 0) }))
             .filter((x) => x.p > 0).sort((x, y) => y.p - x.p || (y.a.once || 0) - (x.a.once || 0)).slice(0, 8);
@@ -424,74 +175,27 @@ const ortak = (() => {
         let oldu = false; try { oldu = document.execCommand("copy"); } catch (e) {}
         t.remove(); return oldu;
     }
-    for (const e of kutular) e.querySelector(".pay").addEventListener("click", async () => {
-        const adres = "https://meteotr06.github.io" + e.querySelector("a").getAttribute("href");
-        if (navigator.share) try { await navigator.share({ title: e.dataset.ad, url: adres }); return; } catch (h) { if (h.name === "AbortError") return; }
-        soyle(await kopyala(adres) ? "Kopyalandı" : adres);
+    let secili = null;
+    $("oynatici").querySelector("[data-pay]").addEventListener("click", async () => {
+        const adres = "https://meteotr06.github.io" + secili.querySelector("a").getAttribute("href");
+        if (navigator.share) try { await navigator.share({ title: secili.dataset.ad, url: adres }); return; } catch (h) { if (h.name === "AbortError") return; }
+        const t = $("oynatici").querySelector("[data-pay]"); t.textContent = await kopyala(adres) ? "Kopyalandı" : "Kopyalanamadı"; setTimeout(() => { t.textContent = "Paylaş"; }, 2200);
     });
 
     // Tanıtım videosu: dosya yalnız dokununca iner, sessizdir, büyük pencerede açılır; kapanınca durur ve bırakılır.
     const oy = $("oynatici"), vd = oy.querySelector("video"), git = oy.querySelector("a");
-    for (const e of document.querySelectorAll(".k[data-video]")) {
+    for (const e of document.querySelectorAll(".uyg[data-video]")) {
         const d = document.createElement("button");
-        d.type = "button"; d.className = "izle"; d.setAttribute("aria-label", e.dataset.ad + " videosunu izle");
-        d.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Videosu</span>';
+        d.type = "button"; d.className = "yan izle"; d.textContent = "Fragman"; d.setAttribute("aria-label", e.dataset.ad + " fragmanını izle");
         d.addEventListener("click", () => {
-            oy.setAttribute("aria-label", e.dataset.ad + " tanıtım videosu"); git.href = e.querySelector("a").getAttribute("href"); 
+            secili = e; oy.setAttribute("aria-label", e.dataset.ad + " fragmanı"); git.href = e.querySelector("a").getAttribute("href"); 
             vd.muted = true; vd.src = e.dataset.video; oy.showModal(); vd.play().catch(() => {});
         });
         e.append(d);
     }
-    vd.addEventListener("click", () => { if (vd.paused) vd.play().catch(() => {}); else vd.pause(); });
     oy.addEventListener("close", () => { vd.pause(); vd.removeAttribute("src"); vd.load(); });
     oy.addEventListener("click", (o) => { if (o.target === oy || o.target.closest("[data-kapat]")) oy.close(); });
     vd.addEventListener("error", () => { if (oy.open && vd.getAttribute("src")) { oy.close(); soyle("Video açılamadı, internete bak"); } });
-})();
-
-/* GÖRÜNÜM. Kayıt /hesap/ ile ortak (hesapAraclariAyar): burada seçilen tema ve renk araçlara da geçer.
-   "Cihaza uy" bir değer değil, kaydın yokluğudur. Renk listesi sayfa.js'ten gelir (GORUNUM_RENKLER), kopyası tutulmaz. */
-(function () {
-    const $ = (id) => document.getElementById(id), kok = document.documentElement, btn = $("gorunumBtn"), panel = $("gorunumPanel"), renkKap = $("portalRenkler");
-    const oku = () => { try { return JSON.parse(localStorage.getItem("hesapAraclariAyar")) || {}; } catch (e) { return {}; } };
-    const yaz = (a) => { try { localStorage.setItem("hesapAraclariAyar", JSON.stringify(a)); } catch (e) {} };
-    function temaUygula(kip) {
-        const koyu = kip === "koyu" || (kip !== "acik" && matchMedia("(prefers-color-scheme: dark)").matches);
-        kok.setAttribute("data-tema", koyu ? "koyu" : "acik");
-        kok.style.colorScheme = koyu ? "dark" : "light";
-        document.querySelector('meta[name="theme-color"]').content = koyu ? "#0f1423" : "#ffffff";
-    }
-    function isaretle() {
-        const a = oku(), kip = a.tema === "koyu" || a.tema === "acik" ? a.tema : "otomatik";
-        for (const b of panel.querySelectorAll("[data-kip]")) b.setAttribute("aria-pressed", String(b.dataset.kip === kip));
-        for (const b of renkKap.children) b.setAttribute("aria-pressed", String(b.dataset.renkSecim === (a.renk || "")));
-    }
-    for (const b of panel.querySelectorAll("[data-kip]")) b.addEventListener("click", () => {
-        const a = oku(), kip = b.dataset.kip;
-        if (kip === "otomatik") delete a.tema; else a.tema = kip;
-        yaz(a); temaUygula(kip); isaretle();
-    });
-    let renkler = false;
-    function renkKur() {
-        if (renkler) return;
-        renkler = true;
-        ortak().then(() => {
-            for (const r of GORUNUM_RENKLER) {
-                const b = document.createElement("button"), n = document.createElement("span");
-                b.type = "button"; b.className = "renk-sec"; b.dataset.renkSecim = r.deger; n.className = "renk-benek"; n.dataset.benek = r.deger; n.setAttribute("aria-hidden", "true"); b.append(n, r.ad);
-                b.addEventListener("click", () => { const a = oku(); a.renk = r.deger; yaz(a); gorunumUygula(a); isaretle(); });
-                renkKap.append(b);
-            }
-            $("portalRenkBaslik").hidden = renkKap.hidden = false; isaretle();
-        }).catch(() => { renkler = false; });
-    }
-    const kapat = (odak) => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); if (odak) btn.focus(); };
-    $("portalRenkBaslik").hidden = renkKap.hidden = true;
-    btn.addEventListener("click", () => {
-        if (!panel.hidden) return kapat();
-        panel.hidden = false; btn.setAttribute("aria-expanded", "true"); isaretle(); renkKur(); panel.querySelector("button").focus();
-    });
-    panel.addEventListener("keydown", (e) => { if (e.key === "Escape") kapat(true); });
-    document.addEventListener("click", (e) => { if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) kapat(); });
 })();
 </script>
 <script src="/kurulum.js?v=4"></script>
