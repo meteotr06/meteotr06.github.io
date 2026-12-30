@@ -8,7 +8,7 @@ const RAD = Math.PI / 180, kis = (v, a, b) => (v < a ? a : v > b ? b : v), T3 = 
 export const KADRAJ = {
   yan: { yer: [79, 17, 52.5], acilar: [[3, 13.2], [6, 11.8], [8, 10.6]], ust: .19, yatay: .8, dikey: [-.30, .26]  , kaleUst: .6, yakinAci: 3.8, kenar: 45.4   },
    
-  a: { yer: [46, 20, 84], kaleAgir: .4,   sutaGore: true,   ray: 34,   boylar: [[0, 18], [4, 17], [7.4, 14.5]]  , acilar: [[0, 16], [4, 14], [7.4, 9.5]], ust: .1, yatay: .62, dikey: [-.5, -.2], kaleUst: .62, yakinAci: 5.4, alici: 1, topKenar: .8, acilir: 2.2,   don: { w: 8, onde: .2 }, zum: { w: 2, onde: 1 } },
+  a: { yer: [46, 20, 84], kaleAgir: .4,   sutaGore: true,   ray: 34,   boylar: [[0, 15.5], [4, 15], [7.4, 14]]  , acilar: [[0, 16], [4, 14], [7.4, 9.5]], ust: .1, yatay: .62, dikey: [-.5, -.2], kaleUst: .62, yakinAci: 5.4, alici: 1, topKenar: .8, acilir: 2.2, bosAcilir: 1.4,     don: { w: 8, onde: .2 }, zum: { w: 2, onde: 1 } },
 };
  
 export const YAY = { don: { w: 4, onde: .1 }, egil: { w: 2, onde: .9 }, zum: { w: 1.2, onde: 1.62 } };
@@ -70,7 +70,7 @@ function hedef(K, atak, t, oran, genis) {
     else if (sag > K.yatay) don += (sag - K.yatay) * yariX; else if (sol < -K.yatay) don += (sol + K.yatay) * yariX;
     if (K.kenar) {   const a0 = durumu(y, don, egil, aci), tasma = kenarTasma(a0, oran, K.kenar), yer = ekranda(a0, oran, top)[1]; if (tasma > 0) egil += Math.max(0, Math.min(tasma, Math.atan((yer + .62) * tY))); }
   }
-  return { don, egil, aci, sigmaz: K.ray ? Math.min(sigmaz, K.acilir ?? 1.22) : sigmaz };
+  return { don, egil, aci, sigmaz: K.ray ? (sigmaz <= (K.acilir ?? 1.22) ? sigmaz : Math.max(K.bosAcilir ?? K.acilir ?? 1.22, K.acilir - (sigmaz - K.acilir) * 1.5))   : sigmaz };
 }
  
 const yumusat = (A, dt, s) => { const n = Math.ceil(2.5 * s / dt), B = new Float64Array(A.length); for (let i = 0; i < A.length; i++) { let t = 0, w = 0; for (let j = -n; j <= n; j++) { const g = Math.exp(-((j * dt / s) ** 2) / 2); t += g * A[kis(i + j, 0, A.length - 1)]; w += g; } B[i] = t / w; } return B; };
@@ -91,7 +91,7 @@ function duranKam(D, dik) {
   const h = D.tip === 'korner' ? [94, 34] : [105, 34], u = Math.hypot(h[0] - D.x, h[1] - D.y) || 1, d = [(h[0] - D.x) / u, (h[1] - D.y) / u], n = [-d[1], d[0]], K = D.tip === 'korner' ? { geri: 3.6, yan: D.y < 34 ? 1.0 : -1.0, boy: .8, bak: 1.7, ileri: 16, aci: 42 } : { geri: 7.4, yan: D.y < 34 ? 1.5 : -1.5, boy: 1.9, bak: 1.5, ileri: Math.min(22, u), aci: 30 };
   const P = (g, y) => [D.x + d[0] * g + n[0] * y, D.y + d[1] * g + n[1] * y]; return (o) => { const a = P(-K.geri + .35 * o, K.yan), b = P(K.ileri, 0); return { plan: 'duran', yer: uc(a[0], a[1], K.boy), bak: uc(b[0], b[1], K.bak), aci: dik ? K.aci * 1.25 : K.aci, near: .5, far: 340 }; };
 }
-import { seremoniKam } from './seremoni.js?v=167955233660272';
+import { seremoniKam } from './seremoni.js?v=216523512479917';
 const BASPAY = .86;  
  
 const cezaYakin = (atak, t) => { const p = atak.top(Math.min(t, atak.gol)); return 1 - 0.22 * T3((p[0] - 74) / 16) * (1 - 0 * T3((t - atak.sut + 1.6) / 1.2)); };

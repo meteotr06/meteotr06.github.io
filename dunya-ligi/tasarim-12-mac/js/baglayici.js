@@ -1,10 +1,10 @@
 
 
-import { sutYolu } from '../../js/sut-yolu.js?v=167955233660272';
-import { atakKur } from './yol.js?v=167955233660272';
-import { dogalKubik } from './egri.js?v=167955233660272';
-import { bosTopKur } from './bostop.js?v=167955233660272';
-import { kutla, hakemAc } from './kutlama.js?v=167955233660272';
+import { sutYolu } from '../../js/sut-yolu.js?v=216523512479917';
+import { atakKur } from './yol.js?v=216523512479917';
+import { dogalKubik } from './egri.js?v=216523512479917';
+import { bosTopKur } from './bostop.js?v=216523512479917';
+import { kutla, hakemAc } from './kutlama.js?v=216523512479917';
 const SARILMA = false;  
 const BOY = 105, EN = 68, G = 9.81, R = .11;
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => { x = kis(x, 0, 1); return x * x * (3 - 2 * x); }, uz = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), yv = (x, n = 3) => +x.toFixed(n);

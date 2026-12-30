@@ -11,8 +11,8 @@
  
  
 
-import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=167955233660272';
-import { maas, piyasaMaasi, haftalikMaas, haftalikPiyasaMaasi, nakitDenetle, VARSAYILAN_EKONOMI } from './ekonomi.js?v=167955233660272';
+import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=216523512479917';
+import { maas, piyasaMaasi, haftalikMaas, haftalikPiyasaMaasi, nakitDenetle, VARSAYILAN_EKONOMI } from './ekonomi.js?v=216523512479917';
 
 export const VARSAYILAN_SOZ = {
   acik: true,

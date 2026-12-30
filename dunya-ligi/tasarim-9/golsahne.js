@@ -1,11 +1,11 @@
 
 
-import { HAT, K, OYUNCU, S, bizXI, esc } from './motor.js?v=167955233660272';
-import { arma, formaTuval, klMi, macKiti, macRenk, numara } from './gorsel.js?v=167955233660272';
-import { ortam } from './ortam.js?v=167955233660272';
-import { adBoy, dil, foto, sahneKunye, soyad } from './ekran.js?v=167955233660272';
-import { CEKIM, cikis, kar, resim, sahneKur, sinemaVar, yumus } from './sinema.js?v=167955233660272';
-import { isikRengi } from './salon.js?v=167955233660272';
+import { HAT, K, OYUNCU, S, bizXI, esc } from './motor.js?v=216523512479917';
+import { arma, formaTuval, klMi, macKiti, macRenk, numara } from './gorsel.js?v=216523512479917';
+import { ortam } from './ortam.js?v=216523512479917';
+import { adBoy, dil, foto, sahneKunye, soyad } from './ekran.js?v=216523512479917';
+import { CEKIM, cikis, kar, resim, sahneKur, sinemaVar, yumus } from './sinema.js?v=216523512479917';
+import { isikRengi } from './salon.js?v=216523512479917';
 
 const G = CEKIM.saha, ORAN = 900 / 780;
 let tuval = null, s = null, an = '', ver = null, sahK = null;    

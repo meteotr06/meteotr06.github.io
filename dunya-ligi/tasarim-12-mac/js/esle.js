@@ -1,6 +1,6 @@
 
 
-import { DUR, UST, BACAK, qx, qt, qe, qv, top3, cik, kat, bir, capraz, nokta, boy, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=167955233660272';
+import { DUR, UST, BACAK, qx, qt, qe, qv, top3, cik, kat, bir, capraz, nokta, boy, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=216523512479917';
 const GEN = 96, FPS = 60, TAM = 2 * Math.PI, KEM = DUR.map((d, i) => (UST[i] < 0 ? [0, 0, 0] : cik(d, DUR[UST[i]]))), ES = [0, 1, 2, 3, 4, 5, 14, 15, 16, 17, 18, 19, 20, 21, 6, 7, 8, 9, 10, 11, 12, 13], UZV = [[10, 11, 12, 13], [18, 19, 20, 21]], YN = ['sol', 'sag'];
 export const HIZLAR = [.87, 1, 1.15], TAU = [.2, .4, .6], NF = 27;
 const sar = (a) => a - Math.round(a / TAM) * TAM, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); };

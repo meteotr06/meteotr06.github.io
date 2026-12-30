@@ -1,6 +1,6 @@
 
 
-import { KAYIT_LIG, KAYIT_DURUM, duzDurumMetni, duzLigMetni, ekAyir, ekle, ligAc, ligGecerli, ligKimligi, numaraliDurum, ozet, paketle } from '../../js/kayit-oku.js?v=167955233660272';
+import { KAYIT_LIG, KAYIT_DURUM, duzDurumMetni, duzLigMetni, ekAyir, ekle, ligAc, ligGecerli, ligKimligi, numaraliDurum, ozet, paketle } from '../../js/kayit-oku.js?v=216523512479917';
 const VT = 'dl9-yedek', DEPO = 'kopya', DURAK = 'dl9-yedek-durak', EN_COK = 3, LIG_BEKLE = 800, DURUM_ARA = 20000;
 const cevir = x => { try { return JSON.parse(x); } catch { return null; } };
 const sayi = x => Number(x) || 0;

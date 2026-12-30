@@ -1,6 +1,6 @@
 
 
-import { UST, BACAK, DUR, qx, qt, qv, qara, top3, cik, kat, bir, karis, kis, ikiKemik, dizYon, qe } from './iskelet.js?v=167955233660272'; import { havuzKur, havuzAdim, Esle, ara, HIZLAR } from './esle.js?v=167955233660272';
+import { UST, BACAK, DUR, qx, qt, qv, qara, top3, cik, kat, bir, karis, kis, ikiKemik, dizYon, qe } from './iskelet.js?v=216523512479917'; import { havuzKur, havuzAdim, Esle, ara, HIZLAR } from './esle.js?v=216523512479917';
 const GS = 0.44, KEM = DUR.map((d, i) => (UST[i] < 0 ? [0, 0, 0] : cik(d, DUR[UST[i]]))), USTG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17], UZ = { sol: [10, 11, 12, 13], sag: [18, 19, 20, 21] }, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 let HV = null;  
 function* acAdim(buf) {

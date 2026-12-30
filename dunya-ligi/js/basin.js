@@ -1,6 +1,6 @@
 
 
-import { uretec, tohumla } from './simulasyon.js?v=167955233660272';
+import { uretec, tohumla } from './simulasyon.js?v=216523512479917';
 
 export const AYAR = { ara: 3, araBuyuk: 2, enCok: 10, bas: 2, esik: 7, esikAz: 9, ek: 0.4, digerKat: 0.55 };
 

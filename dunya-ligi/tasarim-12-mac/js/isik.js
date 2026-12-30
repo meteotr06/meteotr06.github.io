@@ -1,12 +1,12 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=167955233660272';
-import { DIREK } from './stat.js?v=167955233660272';
+import * as T from '../varlik/three.module.min.js?v=216523512479917';
+import { DIREK } from './stat.js?v=216523512479917';
  
 export const ISIK_YER = [{ yer: [-46, 60, 14], kuv: 1.50 }, { yer: [44, 66, 10], kuv: .95 }, { yer: [-44, 62, 96], kuv: 1.10 }, { yer: [48, 58, 90], kuv: 1.35 }];
 export const KADEME = {
-  pc: { oran: 1.25, golge: 2048, golgeli: [0, 1, 2, 3], yari: 22, yon: [0, 1, 2, 3], film: true, leke: .30 },
-  telefon: { oran: 1, golge: 1024, golgeli: [], lamba: [0, 3], lambaKat: 1.85, yari: 200  , yon: [0, 1, 2, 3], yonGuc: .33, govde: .56, film: false, leke: .62 }
+  pc: { oran: 1.25, golge: 2048, golgeli: [0, 1, 2, 3], yari: 22, yon: [0, 1, 2, 3], film: true, leke: .66, govde: .46   },
+  telefon: { oran: 1, golge: 1024, golgeli: [], lamba: [0, 3], lambaKat: 1.85, yari: 200  , yon: [0, 1, 2, 3], yonGuc: .33, govde: .56, film: false, leke: .78 }
 };
  
 const BAKIS = { guc: 1.32, doygun: 1.17, poz: 1.6 };
@@ -53,9 +53,9 @@ export function lekeKur({ kademe = 'pc', kisi = 26, isik = null } = {}) {
   const ag = new T.InstancedMesh(g, m, N), M = new T.Matrix4(), Q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), P = new T.Vector3(), O = new T.Vector3(), K = KADEME[kademe].leke; ag.frustumCulled = false; ag.count = 0; ag.renderOrder = 1; ag.name = 'leke';
   return { ag, guncelle(L, top = null, kaynak = KADEME[kademe].yon  ) {
     let n = 0; const koy = (x, z, aci, en, boy, k, tur) => { if (n >= N || k <= .003) return; M.compose(P.set(x, .008 + n * .0001, z), Q.setFromAxisAngle(Y, aci), O.set(en, 1, boy)); ag.setMatrixAt(n, M); guc.array[n * 2] = k; guc.array[n * 2 + 1] = tur; n++; };
-    for (const o of L) { koy(o.x, o.z, 0, tel ? .92 : 1.05, tel ? .92 : 1.05, KADEME[kademe].govde ?? .30, 0);   for (const [x, y, z, a] of o.ayak || []) { const h = Math.max(0, y); koy(x, z, a || 0, .24 + h * .4, .42 + h * .4, K * Math.max(0, 1 - h / .09), 0); }
+    for (const o of L) { koy(o.x, o.z, 0, tel ? .92 : 1.05, tel ? .92 : 1.05, KADEME[kademe].govde ?? .30, 0);   for (const [x, y, z, a] of o.ayak || []) { const h = Math.max(0, y); koy(x, z, a || 0, .30 + h * .5, .50 + h * .5, K * Math.max(0, 1 - h / .09), 0); }
         const W = isik && isik.pencere, dis = W && Math.max(Math.abs(o.x - W.x), Math.abs(o.z - W.z)) > W.yari * .95;
-      for (const i of dis ? [0, 1, 2, 3] : kaynak) { const [dx, dy, dz] = ISIK_YER[i].yer, ax = o.x - dx, az = o.z - dz, u = Math.hypot(ax, az), boy = 1.8 * u / dy, c = ax / u, s = az / u; koy(o.x + c * boy / 2, o.z + s * boy / 2, Math.atan2(-c, -s), .62, boy, (tel ? KADEME[kademe].yonGuc : dis ? .15 : .23) * ISIK_YER[i].kuv / (tel ? 1.225 : 1), 1); } }
+      for (const i of dis ? [0, 1, 2, 3] : kaynak) { const [dx, dy, dz] = ISIK_YER[i].yer, ax = o.x - dx, az = o.z - dz, u = Math.hypot(ax, az), boy = 1.8 * u / dy, c = ax / u, s = az / u; koy(o.x + c * boy / 2, o.z + s * boy / 2, Math.atan2(-c, -s), .62, boy, (tel ? KADEME[kademe].yonGuc : dis ? .24 : .23) * ISIK_YER[i].kuv / (tel ? 1.225 : 1), 1); } }
     if (top) { const h = Math.max(0, top[1] - .11); koy(top[0], top[2], 0, .24 + h * .3, .24 + h * .3, .45 * Math.max(0, 1 - h / .5), 0); }
     ag.count = n; ag.instanceMatrix.needsUpdate = true; guc.needsUpdate = true; } };
 }

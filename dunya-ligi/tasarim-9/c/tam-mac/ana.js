@@ -1,24 +1,24 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=167955233660272';
-import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=167955233660272';
-import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=167955233660272';
-import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=167955233660272'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=167955233660272';
-import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=167955233660272';
-import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=167955233660272';
-import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=167955233660272';
-import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=167955233660272';
-import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=167955233660272';
-import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=167955233660272'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=167955233660272'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=167955233660272';
-import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=167955233660272';
-import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=167955233660272';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=216523512479917';
+import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=216523512479917';
+import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=216523512479917';
+import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=216523512479917'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=216523512479917';
+import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=216523512479917';
+import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=216523512479917';
+import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=216523512479917';
+import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=216523512479917';
+import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=216523512479917';
+import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=216523512479917'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=216523512479917'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=216523512479917';
+import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=216523512479917';
+import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=216523512479917';
 if (/[?&]temas=0/.test(location.search)) globalThis.TEMAS_KAPALI = true;  
-import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=167955233660272';
-import { olcerKur } from '../tel-kural.js?v=167955233660272';
-import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=167955233660272';
-import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=167955233660272';
-import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=167955233660272';
-import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=167955233660272';
+import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=216523512479917';
+import { olcerKur } from '../tel-kural.js?v=216523512479917';
+import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=216523512479917';
+import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=216523512479917';
+import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=216523512479917';
+import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=216523512479917';
 
 const KOK = new URL('../../../tasarim-12-mac/', import.meta.url).href, BU = new URL('./', import.meta.url).href, SON = 1 / 60, FILE = 1 / 120;
 const al = async (yol) => { const c = await fetch(BU + yol); if (!c.ok) throw new Error(yol + ' ' + c.status); return c.json(); };
@@ -94,7 +94,7 @@ export async function basla(tuval, kok) {
     const p = topYeri(t); top.koy(p, sifir ? 0 : dt); O.guncelle(dt, kam, ciz.domElement.height, p);
      
     const G = K.find((k) => k.id === atak.golcu).yer, y = durum.yer, b = durum.bak, u = y[1] / Math.max(1, y[1] - b[1]); if (yakin) isik.golgeYeri(G[0], G[2], 12); else isik.golgeYeri(y[0] + (b[0] - y[0]) * u, y[2] + (b[2] - y[2]) * u);
-    leke.guncelle(K.map((k) => ({ x: k.yer[0], z: k.yer[2] })));
+    leke.guncelle(K.map((k) => { const P = k.dis ? null : CC.get(k.id)?.c?.P; return { x: k.yer[0], z: k.yer[2], ayak: globalThis.AYAK_KAPALI || !P ? null : [12, 20].map((i) => [(P[i][0] + P[i + 1][0]) / 2, P[i + 1][1] - .012, (P[i][2] + P[i + 1][2]) / 2, Math.atan2(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2])]) }; }), p);  
     if (sifir || (son.t !== null && t < son.t)) stat.sifirla(); if (J.seremoni) stat.U.alT.value.set(1000, 1000.8);   const ger = .25 + .75 * Math.min(1, Math.max(0, (t - 3) / Math.max(.5, sut - 3))); if (t >= gol && (sifir || son.t < gol)) { stat.guncelle(gol, ger); stat.olay('gol', atak.golcu[0] === 'r' ? 2 : 1);   } const kacT = gol < Infinity || !(sut < Infinity) || J.bag?.disari ? Infinity : sut + .7; if (t >= kacT && (sifir || son.t < kacT)) { stat.guncelle(kacT, ger); stat.olay('kacti', atak.golcu[0] === 'r' ? 2 : 1); } stat.guncelle(t, ger);
     if (yayin.ayar) { yayin.ayar.acik.value = yakin ? .016 : 0; if (yakin) {   const bx = b[0] - y[0], bz = b[2] - y[2], bn = Math.hypot(bx, bz) || 1; let od = Math.hypot(y[0] - G[0], y[2] - G[2]); for (const k of K) { if (k.id[0] !== atak.golcu[0]) continue; const kx = k.yer[0] - y[0], kz = k.yer[2] - y[2], ile = (kx * bx + kz * bz) / bn, yan = Math.abs(kx * bz - kz * bx) / bn; if (ile > 3 && ile < od && yan < ile * .055) od = ile; } yayin.ayar.acik.value = .026; const o0 = yayin.ayar.odak.value; yayin.ayar.odak.value = dt && son.yakin ? o0 + (od - o0) * (1 - Math.exp(-7 * dt)) : od; } son.yakin = yakin; } stat.U.egim.value = yakin ? (yayin.ayar ? 1.7 : 2.7) : tribun ? 0 : tel ? .8 : .9; stat.U.guc.value = tribun ? GUC0 * 1.3 : yakin ? GUC0 * .62 : GUC0; isik.plan(yakin); son.t = t;
   }

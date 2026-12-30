@@ -1,7 +1,7 @@
 
 
-import { seansYaz, seansSil, antrenmanAyari } from './antrenman.js?v=167955233660272';
-import { kondisyonDefteriHazirla, kondisyonAl } from './kondisyon.js?v=167955233660272';
+import { seansYaz, seansSil, antrenmanAyari } from './antrenman.js?v=216523512479917';
+import { kondisyonDefteriHazirla, kondisyonAl } from './kondisyon.js?v=216523512479917';
 
 export const PLAN = { HAZIR_GUC: 0.03, HAZIR_KOND: 3, DIN_KOND: 6 };
 export const SECENEK = ['gelisim', 'hazirlik', 'dinlenme'], OZELLIK = { hiz: 'Hız', hucum: 'Hücum', orta: 'Orta saha', defans: 'Savunma', kaleci: 'Kalecilik' };

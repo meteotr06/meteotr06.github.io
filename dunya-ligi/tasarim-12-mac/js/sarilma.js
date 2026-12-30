@@ -1,6 +1,6 @@
 
 
-import { ikiKemik, KOL, UST, DUR, qe, qx, qv, qara, top3, cik, bir, kis, kat } from './iskelet.js?v=167955233660272';
+import { ikiKemik, KOL, UST, DUR, qe, qx, qv, qara, top3, cik, bir, kis, kat } from './iskelet.js?v=216523512479917';
 const T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, KEMIK = DUR.map((d, i) => (UST[i] < 0 ? [0, 0, 0] : cik(d, DUR[UST[i]]))), Y = [0, 1, 0];
 export function sarilKur({ hedef, bas, bitis, kol = 'sol', yuk = 1.40, vur = false }) {
   const s = kol === 'sol' ? 1 : -1, o = KOL[kol], ki = UST[o.i], el = o.k, ALT = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17];

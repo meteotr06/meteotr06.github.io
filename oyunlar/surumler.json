@@ -25,9 +25,13 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "11.0",
+  "surum": "11.1",
   "tarih": "2026-12-30",
   "yeni": [
+   "Telefonda maç kamerası daha yakın, oyuncular daha büyük",
+   "Formalar gerçeğe yakın: düzgün çubuklar, sırtta okunan ad ve numara",
+   "Oyuncuların ve topun yere düşen gölgesi daha belirgin",
+   "Yalnız dokunduğun yer çalışır: Lig tablosu ve Kadro düzeldi",
    "Maçta çalım var: oyuncu savunmacının üstüne sürüp geçiyor",
    "Savunmacı topu ayaktan alıyor, uzun topu kafayla uzaklaştırıyor",
    "Telefonda şuttan sonra kamera boş çime değil, vurana dönüyor"

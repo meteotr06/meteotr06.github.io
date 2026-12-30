@@ -1212,7 +1212,7 @@ button.dk-forma { display: block; padding: 4px; border-radius: 10px; }
 #k-saha .k-zemin path { stroke: rgba(246, 250, 246, .72); stroke-width: 2; } #k-saha .k-zemin .serit { fill: rgba(0, 0, 0, .07); stroke: none; }
 #k-saha { --kw: 92px; --kh: 96px; }
 #k-saha .k-ic { display: block; position: relative; transition: transform .18s cubic-bezier(.2, .9, .25, 1), opacity .12s; }
-#k-saha .k-oy .k-ic::after { content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -9px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .62), transparent); }
+#k-saha .k-oy .k-ic::after { pointer-events: none; content: ""; position: absolute; z-index: -1; left: 6%; right: 6%; bottom: -9px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .62), transparent); }
 #k-saha .k-karo { width: var(--kw); height: var(--kh); border-radius: 12px 12px 0 0; background: radial-gradient(90% 70% at 50% 30%, rgba(255, 255, 255, .3), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--kulup, #2F6FDB) 62%, #8A98A4) 0%, color-mix(in srgb, var(--kulup, #2F6FDB) 48%, #0A1217) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
 #k-saha .k-karo .yuz.yuz-saha img { left: 54%; top: 6px; width: 78%; height: auto; }
 #k-saha .k-karo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(transparent, rgba(6, 11, 15, .82)); pointer-events: none; }

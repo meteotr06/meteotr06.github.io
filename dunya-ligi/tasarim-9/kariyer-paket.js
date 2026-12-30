@@ -1,7 +1,7 @@
 
 
-import { KAYIT, S } from './motor.js?v=167955233660272';
-import { duzDurumMetni, duzLigMetni } from '../js/kayit-oku.js?v=167955233660272';  
+import { KAYIT, S } from './motor.js?v=216523512479917';
+import { duzDurumMetni, duzLigMetni } from '../js/kayit-oku.js?v=216523512479917';  
 
 const DURUM = 'dl7-durum-v1';
 export const DIS = new Set(['dl7-lig-bozuk', 'dl7-durum-bozuk', 'dl7-lig-ozgun-yedek', 'dl7-giris', 'dl7-yeni']), DOSYA_SURUM = 1;

@@ -1,11 +1,11 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=167955233660272';
-import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER, KAFALAR, tohum } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=167955233660272';
-import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=167955233660272';
-import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=167955233660272';
-export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=167955233660272';
-export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=167955233660272';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=216523512479917';
+import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER, KAFALAR, tohum } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=216523512479917';
+import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=216523512479917';
+import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_YON_HAFIF, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=216523512479917';
+export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=216523512479917';
+export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=216523512479917';
 export { KITLER, cesitle };
 const YOL = new URL('../../../tasarim-12-mac/varlik/oyuncu/', import.meta.url).href, YAZI = new URL('../../../tasarim-12-mac/yazi/', import.meta.url).href;
 export const AYAR = { pc: { govde: 1024, kafa: 768, sac: 512, yakin: 150, orta: 42, detay: 1, leke: .62 }, tel: { govde: 512, kafa: 384, sac: 256, yakin: 230, orta: 46, detay: 0, leke: .62 } };    
@@ -29,8 +29,8 @@ async function yaziDoku(L, boy) {
   try { const F = [new FontFace('Mac Yazi', `url(${YAZI}big-shoulders-latin.woff2)`, { weight: '100 900' }), new FontFace('Mac Yazi', `url(${YAZI}big-shoulders-latin-ext.woff2)`, { weight: '100 900', unicodeRange: 'U+0100-024F' })]; await Promise.all(F.map((f) => f.load().then((x) => document.fonts.add(x)))); } catch (e) { console.warn('forma yazı tipi yüklenemedi', e); }
   const c = document.createElement('canvas'), z = boy; c.width = YS * z; c.height = YA * z; const g = c.getContext('2d'), o = z / 256; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
   const yaz = (m, x, y, k, p, en) => { g.font = `800 ${p}px "Mac Yazi", "Arial Narrow", sans-serif`; const w = g.measureText(m).width; g.save(); g.translate(x, y); if (w > en) g.scale(en / w, 1); g.strokeStyle = '#000'; g.lineWidth = k; g.strokeText(m, 0, 0); g.fillStyle = '#fff'; g.fillText(m, 0, 0); g.restore(); };
-  L.forEach((k, i) => { if (k.takim === 'hakem') return; const x = (i % YS) * z + z / 2, y = Math.floor(i / YS) * z; yaz(String(k.sirt || k.ad || '').toLocaleUpperCase('tr'), x, y + 44 * o, 9 * o, 46 * o, 214 * o); yaz(String(k.no ?? ''), x, y + 236 * o, 15 * o, 232 * o, 190 * o); });
-  const t = new T.CanvasTexture(c); t.anisotropy = 8; t.yeniden = (i, k) => { const X = (i % YS) * z, Y = Math.floor(i / YS) * z; g.clearRect(X, Y, z, z); g.save(); g.beginPath(); g.rect(X, Y, z, z); g.clip(); yaz(String(k.ad || '').toLocaleUpperCase('tr'), X + z / 2, Y + 44 * o, 9 * o, 46 * o, 214 * o); yaz(String(k.no ?? ''), X + z / 2, Y + 236 * o, 15 * o, 232 * o, 190 * o); g.restore(); t.needsUpdate = true; }; return t;
+  L.forEach((k, i) => { if (k.takim === 'hakem') return; const x = (i % YS) * z + z / 2, y = Math.floor(i / YS) * z; yaz(String(k.sirt || k.ad || '').toLocaleUpperCase('tr'), x, y + 50 * o, 9 * o, 53 * o, 226 * o); yaz(String(k.no ?? ''), x, y + 236 * o, 15 * o, 232 * o, 190 * o); });
+  const t = new T.CanvasTexture(c); t.anisotropy = 8; t.yeniden = (i, k) => { const X = (i % YS) * z, Y = Math.floor(i / YS) * z; g.clearRect(X, Y, z, z); g.save(); g.beginPath(); g.rect(X, Y, z, z); g.clip(); yaz(String(k.ad || '').toLocaleUpperCase('tr'), X + z / 2, Y + 50 * o, 9 * o, 53 * o, 226 * o); yaz(String(k.no ?? ''), X + z / 2, Y + 236 * o, 15 * o, 232 * o, 190 * o); g.restore(); t.needsUpdate = true; }; return t;
 }
 const lin = (h) => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
 
@@ -97,7 +97,7 @@ function malzeme(kademe, U, detay, kisiSay, sac = false, tel = false) {
     Object.assign(s.uniforms, U); const T_ = `#define KADEME ${kademe}\n#define DETAY ${detay}\n#define SAC ${sac ? 1 : 0}\n#define KSATIR ${kisiSay}\n`;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + T_ + GOVDE_KOSE).replace('#include <begin_vertex>', '#include <begin_vertex>\nkoseBas(transformed); koseSort(transformed, ( boneMatX * vec4(0., skinWeight.x, 0., 0.) + boneMatY * vec4(0., skinWeight.y, 0., 0.) + boneMatZ * vec4(0., skinWeight.z, 0., 0.) + boneMatW * vec4(0., skinWeight.w, 0., 0.) ).xyz * -1.);').replace('#include <skinning_vertex>', '#include <skinning_vertex>\nkoseSon(transformed, objectNormal);');
     let f = s.fragmentShader.replace('#include <common>', '#include <common>\n' + T_ + GOVDE_ORTAK).replace('#include <map_fragment>', sac ? SAC_RENK : GOVDE_RENK).replace('#include <roughnessmap_fragment>', 'float roughnessFactor = puruz;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor *= parlak; material.specularF90 *= parlak;').replace('#include <opaque_fragment>', GOVDE_ISIK + '\n#include <opaque_fragment>');
-    if (!sac && !tel) f = f.replace('#include <normal_fragment_maps>', GOVDE_YON); s.fragmentShader = f.replace('void main() {', GOVDE_PARCA + '\n' + GOVDE_GECIR + '\nvoid main() {');
+    if (!sac) f = f.replace('#include <normal_fragment_maps>', tel ? GOVDE_YON_HAFIF : GOVDE_YON); s.fragmentShader = f.replace('void main() {', GOVDE_PARCA + '\n' + GOVDE_GECIR + '\nvoid main() {');
   }; return m;
 }
 

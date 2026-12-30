@@ -1,19 +1,19 @@
 
 
-import '../kayit-kapisi9.js?v=167955233660272';
-import './ayarlar.js?v=167955233660272';  
-import * as M from '../motor.js?v=167955233660272';
-import { LOGO_PAKET, armaUrl, formaUrl, formaVar, formaHazirla, armaHazirla, numara } from '../gorsel.js?v=167955233660272';
-import { macGoster } from './mac-c.js?v=167955233660272';
-import './ses-bagla.js?v=167955233660272';
-import './hareket.js?v=167955233660272';
-import { transferGoster } from './transfer.js?v=167955233660272';
-import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=167955233660272';  
-import { DISK, YAYIN } from '../yayin.js?v=167955233660272';
-import { kur as kariyerKur } from './kariyer-c.js?v=167955233660272';
-import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=167955233660272';
-import { kur as kulupIciKur } from './kulup-ici.js?v=167955233660272';
-import '../disk-yedek.js?v=167955233660272';  
+import '../kayit-kapisi9.js?v=216523512479917';
+import './ayarlar.js?v=216523512479917';  
+import * as M from '../motor.js?v=216523512479917';
+import { LOGO_PAKET, armaUrl, formaUrl, formaVar, formaHazirla, armaHazirla, numara } from '../gorsel.js?v=216523512479917';
+import { macGoster } from './mac-c.js?v=216523512479917';
+import './ses-bagla.js?v=216523512479917';
+import './hareket.js?v=216523512479917';
+import { transferGoster } from './transfer.js?v=216523512479917';
+import { para as paraYaz, paraSayi, metin as yazi, mektup, takimHal, sonMaclar, ek } from './dil.js?v=216523512479917';  
+import { DISK, YAYIN } from '../yayin.js?v=216523512479917';
+import { kur as kariyerKur } from './kariyer-c.js?v=216523512479917';
+import { formaGoster, haritaVar, ISKELET as FORMA_ISKELET } from './forma-c.js?v=216523512479917';
+import { kur as kulupIciKur } from './kulup-ici.js?v=216523512479917';
+import '../disk-yedek.js?v=216523512479917';  
 
 const C = window.C;
 const K = M.K;
@@ -313,7 +313,7 @@ C.eylem = {
  
  
 const KUNYE = '<p class="kunye"><button class="kunye-ac" type="button" data-kunye>Kaynaklar ve lisanslar</button></p>', AYAR = '<p class="kunye"><button class="kunye-ac" type="button" data-ayarlar>Ayarlar</button></p>';  
-C.KUNYE = KUNYE; C.surum = '11.0';
+C.KUNYE = KUNYE; C.surum = '11.1';
 const WK = 'https://commons.wikimedia.org/wiki/File:', LS = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
  
 const dis = (u, x) => `<a class="atif" href="${u}" target="_blank" rel="noopener noreferrer">${x}</a>`;

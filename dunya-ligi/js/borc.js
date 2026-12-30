@@ -29,9 +29,9 @@
  
  
 
-import { haftalikMaas, serbestSatisFiyati, fiyat } from './ekonomi.js?v=167955233660272';
-import { tdMaasi } from './teknikdirektor.js?v=167955233660272';
-import { mevkiGrubu } from './veri.js?v=167955233660272';
+import { haftalikMaas, serbestSatisFiyati, fiyat } from './ekonomi.js?v=216523512479917';
+import { tdMaasi } from './teknikdirektor.js?v=216523512479917';
+import { mevkiGrubu } from './veri.js?v=216523512479917';
 
 export const VARSAYILAN_BORC = {
   acik: true,

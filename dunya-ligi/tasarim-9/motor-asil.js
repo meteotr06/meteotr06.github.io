@@ -1,7 +1,7 @@
 
 
-import { YAYIN as YYN } from './yayin.js?v=167955233660272'; import * as KO9 from '../js/kayit-oku.js?v=167955233660272';  
-import * as ESKI from './motor.js?saf=167955233660272';  
+import { YAYIN as YYN } from './yayin.js?v=216523512479917'; import * as KO9 from '../js/kayit-oku.js?v=216523512479917';  
+import * as ESKI from './motor.js?saf=216523512479917';  
 
 export const KOPRU = true;
  
@@ -125,7 +125,7 @@ let lig = null, bekleyen = null, ligKirli = false;
 const ki = id => kiB.get(id); let kiB = new Map();
 export const parlak = i => { const [a, b] = K[i].renk, v = lum(a) > lum(b) ? a : b; return lum(v) < .06 ? '#e9eef6' : v; };
 
-async function havuzAl() { return (await import('./c/havuz-isci.js?v=167955233660272')).havuzAl(DAMGA, VE, kur);  
+async function havuzAl() { return (await import('./c/havuz-isci.js?v=216523512479917')).havuzAl(DAMGA, VE, kur);  
   const y = await fetch(`../veri/oyuncular.json?v=${DAMGA}`); if (!y.ok) throw new Error('Oyuncu havuzu bulunamadı: veri/oyuncular.json');
   const h = await y.json(); h.oyuncular.forEach((o, i) => { if (!o.id) o.id = 'o' + i; }); if (h.oyuncular.length < 20000) throw new Error('Oyuncu havuzu eksik: ' + h.oyuncular.length);
   const m = await fetch(`../veri/havuz-yama.json?v=${DAMGA}`); if (m.ok) VE.yamayiUygula(h, await m.json());
@@ -1059,7 +1059,7 @@ const P = new URLSearchParams(location.search), SIFIRLA = KO9.sifirlanabilir(loc
   else { pencereIsle(); if (ligKirli) { gorunumKur(); mesajKur(); } }
   if (gecti || tazelendi) kaydet();  
 }
-export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=167955233660272').catch(() => null); if (r) r.kos(); }
+export async function sinama() { const r = await import('./olcum/kopru-sinama.js?v=216523512479917').catch(() => null); if (r) r.kos(); }
 
 
 export function taraftarOzet() {
