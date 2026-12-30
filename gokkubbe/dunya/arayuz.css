@@ -221,3 +221,5 @@ body.dokunmatik.ucus #egimTus{display:none}
 body.dokunmatik.ucus.egimli #egimTus{display:block;right:calc(max(12px,env(safe-area-inset-right)) + 112px);top:var(--ust);width:74px;height:48px;border-radius:6px}
 body.dokunmatik #egimTus::before{display:none}
 @media(max-width:560px){body.dokunmatik.ucus.egimli #egimTus{right:max(12px,env(safe-area-inset-right));top:calc(var(--ust) + 58px)}}
+/* 95: hasar kutusu hiz sayisinin disinda durur */
+@media(orientation:landscape){body.dokunmatik.ucus:not(.icerde) #canY{right:calc(50% + 150px*min(var(--b),1.1) + 6px)}body.dokunmatik.ucus:not(.icerde) #parca{right:calc(50% + 150px*min(var(--b),1.1) + 90px)}}

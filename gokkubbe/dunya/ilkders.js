@@ -5,10 +5,10 @@
   var A = { don: 12, ates: 1500, atesAci: 0.35, hizBas: 9, hizUzak: 1800, topYakin: 600, hizDur: 5, fuzeSn: 6, gosterSn: 12, dinlenSn: 14, enCok: 2, ara: 0.5 };
   /* oncelik sirasi: tehlike once. pc: fareyle nisan; klasik: gercek ucus ve imlec; dok: telefon */
   var IP = [
-    { ad: "kac", pc: "Q: füzeden sert kaç", klasik: "Yana yat ve çek: kaç", dok: "Yana çek: füzeden kaç" },
+    { ad: "kac", pc: "Q: füzeden sert kaç", klasik: "Yana yat ve çek: kaç", dok: "Yana çek: füzeden kaç", egm: "Yana yatır: füzeden kaç" },
     { ad: "fuze", pc: "Sağ tık: füze at", klv: "F: füze at", klasik: "F: füze at", dok: "Füze düğmesine bas" },
     { ad: "top", pc: "Sol tık: ateş et", klv: "Boşluk: ateş et", klasik: "Boşluk: ateş et", dok: "Ateş düğmesine bas" },
-    { ad: "yon", pc: "Fare: hedefe dön", klv: "Ok tuşları: hedefe dön", klasik: "Fare: uçağı yatır", dok: "Parmağını yana çek: uçak döner" },
+    { ad: "yon", pc: "Fare: hedefe dön", klv: "Ok tuşları: hedefe dön", klasik: "Fare: uçağı yatır", dok: "Parmağını yana çek: uçak döner", egm: "Telefonu yana yatır: uçak döner" },
     { ad: "hiz", pc: "W / S: hızlan, yavaşla", klasik: "Shift: hızlan, X: yavaşla", dok: "Sağdaki çubuk: hız" }];
   var boy = function (a) { return Math.hypot(a[0], a[1], a[2]); }, aci = function (a, b) { return Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / ((boy(a) || 1) * (boy(b) || 1))))); };
   function yeni() { return { t: 0, yazi: "", no: -1, nT: 0, ara: 0.4, bos: 0, kapali: false, bildi: {}, say: {}, din: {}, cikan: [], o: null, v0: null, kac0: 0 }; }
@@ -39,12 +39,12 @@
     if (s.no < 0 && s.ara <= 0) for (i = 0; i < IP.length; i++) { p = IP[i]; if (s.bildi[p.ad] || (s.say[p.ad] || 0) >= A.enCok * (p.ad === "kac" ? 3 : p.ad === "yon" ? 4 : 1) || s.t < (s.din[p.ad] || 0) || !gerek(s, D, p.ad)) continue; s.no = i; s.nT = 0; s.bos = 0; s.say[p.ad] = (s.say[p.ad] || 0) + 1; s.yazi = metin(p, D); s.cikan.push(p.ad); break; }
     return s;
   }
-  function metin(p, D) { if (dokMu()) return p.dok; return D.KD && D.KD.kip === "gercek" || (D.KL && D.KL.kum === "imlec") ? p.klasik : D.KL && D.KL.kum === "klavye" && p.klv || p.pc; }
+  function metin(p, D) { if (dokMu()) return D.egim && D.egim.ac && p.egm || p.dok; return D.KD && D.KD.kip === "gercek" || (D.KL && D.KL.kum === "imlec") ? p.klasik : D.KL && D.KL.kum === "klavye" && p.klv || p.pc; }
   function dokMu() { try { return !!kok.document && kok.document.body.classList.contains("dokunmatik"); } catch (e) { return false; } }
 
   /* PARMAK IZI (telefon): donmeyi ogrenmemis oyuncuya, sol yarida hedefe dogru kayan parmak. Yazi okumadan anlasilir; ilk donuste ya da ekrana dokununca kalkar. Yon: burnun hedefe gore farki, parmak hedefe dogru gider */
   function parmakYonu(s, D) {
-    if (!surer(s) || s.bildi.yon || s.t < 1 || !dokMu() || D.u.kaza || D.mola || D.sv.can.oy <= 0 || D.sv.gelen || !gerek(s, D, "yon")) return null;
+    if (!surer(s) || s.bildi.yon || s.t < 1 || !dokMu() || (D.egim && D.egim.ac) || D.u.kaza || D.mola || D.sv.can.oy <= 0 || D.sv.gelen || !gerek(s, D, "yon")) return null;
     var u = D.u, h = D.sv.hd, d = [h.poz[0] - u.poz[0], h.poz[1] - u.poz[1], h.poz[2] - u.poz[2]], y = Math.atan2(d[0], -d[2]) - Math.atan2(u.v[0], -u.v[2]), g = Math.asin(d[1] / (boy(d) || 1)) - Math.asin(u.v[1] / (boy(u.v) || 1)), m;
     y = Math.atan2(Math.sin(y), Math.cos(y)); m = Math.hypot(y, g); return m < 0.05 ? null : [y / m, -g / m];
   }

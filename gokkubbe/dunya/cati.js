@@ -22,7 +22,7 @@ const TUR = {
 }, AD = Object.keys(TUR), COK = [380, 520, 420, 700, 1100, 420, 2600, 700, 900, 160, 420], YM = 460 /* yerdeki esya bu uzakliga kadar */, CAN = 160.6 * Math.PI / 180 - Math.PI;
 /* catinin rengi ve esyasi: k = binalar.js karosu */
 function* listele(k) {
-  const L = [], B = k.kutu, G = k.mesh.geometry, P = G.attributes.position.array, DU = G.attributes.duv.array, son = P.length / 3, cx = k.kx * 1000 + 500, cz = k.kz * 1000 + 500, say = B.length / 5;
+  const L = [], B = k.kutu, G = k.mesh.geometry, P = G.attributes.position.array, DU = G.attributes.duv.array, son = k.son || P.length / 3, cx = k.kx * 1000 + 500, cz = k.kz * 1000 + 500, say = B.length / 5;
   for (let b = 0; b < say; b++) { if (b % 8 === 7) yield;
     const il = k.kose[b * 2], n = k.kose[b * 2 + 1], ust = B[b * 5 + 4]; if (!n || !ust) continue; const sonra = b + 1 < say && k.kose[b * 2 + 2] ? k.kose[b * 2 + 2] : son, ek = sonra - il - 2 * n - 2, tur = Math.floor(DU[il * 2] / 4096); if (tur !== 0 || ek > 2) continue;
     let ax = 0, az = 0, al = 0; for (let i = 0; i < n; i++) { const a = (il + i * 2) * 3, c = (il + i * 2 + 2) * 3; ax += P[a]; az += P[a + 2]; al += P[a] * P[c + 2] - P[c] * P[a + 2]; } ax /= n; az /= n; al = Math.abs(al) / 2; if (al < 45 || al > 3000) continue;
@@ -61,7 +61,7 @@ function* yerdekiler(k, zemin, suda) {
 function blokla(L, k) { const n = L.length / 9, x0 = k.kx * 1000, z0 = k.kz * 1000, s = (v) => Math.max(0, Math.min(3, Math.floor(v / 250))), N = new Uint8Array(n), say = new Uint32Array(16); for (let i = 0; i < n; i++) say[N[i] = s(L[i * 9 + 3] - z0) * 4 + s(L[i * 9 + 1] - x0)]++; const B = Array.from(say, (v) => new Float32Array(v * 9)), o = new Uint32Array(16); for (let i = 0; i < n; i++) { const b = B[N[i]]; let e = o[N[i]]; for (let q = i * 9, r = q + 9; q < r; q++) b[e++] = L[q]; o[N[i]] = e; } return B.map((b, i) => ({ x: x0 + (i % 4) * 250 + 125, z: z0 + (i >> 2) * 250 + 125, L: b })); }
 /* kubbeli binalarin (cami) minareleri: 4 km'den gorunur, ayri ve kisa liste */
 function minareler(k) {
-  const L = [], B = k.kutu, P = k.mesh.geometry.attributes.position.array, DU = k.mesh.geometry.attributes.duv.array, son = P.length / 3, say = B.length / 5;
+  const L = [], B = k.kutu, P = k.mesh.geometry.attributes.position.array, DU = k.mesh.geometry.attributes.duv.array, son = k.son || P.length / 3, say = B.length / 5;
   for (let b = 0; b < say; b++) { const il = k.kose[b * 2], n = k.kose[b * 2 + 1], ust = B[b * 5 + 4]; if (!n || !ust || Math.floor(DU[il * 2] / 4096) % 3 !== 0) continue; const sonra = b + 1 < say && k.kose[b * 2 + 2] ? k.kose[b * 2 + 2] : son; if (sonra - il - 2 * n - 2 < 50) continue; const X0 = B[b * 5], X1 = B[b * 5 + 1], Z0 = B[b * 5 + 2], Z1 = B[b * 5 + 3], en = Math.min(X1 - X0, Z1 - Z0); if (en < 9) continue; let ax = 0, az = 0; for (let i = 0; i < n; i++) { ax += P[(il + i * 2) * 3]; az += P[(il + i * 2) * 3 + 2]; } ax /= n; az /= n; const t = k.mesh.geometry.attributes.taban.array[il], r = hs(Math.round(X0), Math.round(Z0), 7), ol = Math.max(.75, Math.min(1.9, (ust - t + en * .36) * 1.75 / 34)) * (.94 + .12 * r), ks = en > 68 ? 4 : en > 30 ? 2 : 1;   /* dort minare yalniz cok buyuk yeni camide (Levent); selatin camileri simge.js'te kendi sayisiyla */
     for (let q = 0; q < ks; q++) { const i = Math.floor((r + q / ks) * n) % n, a = (il + i * 2) * 3; L.push(10, P[a] + (P[a] > ax ? 1.6 : -1.6) + k.kx * 1000 + 500, t - .3, P[a + 2] + (P[a + 2] > az ? 1.6 : -1.6) + k.kz * 1000 + 500, 0, ol, .6, .57, .5); } }
   return new Float32Array(L);
