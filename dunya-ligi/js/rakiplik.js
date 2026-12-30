@@ -1,6 +1,6 @@
 
 
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=82027428410077';    
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=135816678838984';    
 
 export const AGIRLIK = {
   karsilasma: 1.0,    

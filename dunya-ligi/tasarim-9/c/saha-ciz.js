@@ -1,8 +1,8 @@
 
 
-import { formaHazirla, kumasRenk } from '../gorsel.js?v=82027428410077';
+import { formaHazirla, kumasRenk } from '../gorsel.js?v=135816678838984';
 const ZAYIF = matchMedia('(pointer: coarse)').matches && (navigator.deviceMemory || 8) <= 4;
-import { zeminGl } from './saha-zemin.js?v=82027428410077';
+import { zeminGl } from './saha-zemin.js?v=135816678838984';
 
 const SW = 68, SL = 105, CX = SW / 2, PAY = 2.4, TAU = Math.PI * 2, DS = 20;
 const YUK = 110;

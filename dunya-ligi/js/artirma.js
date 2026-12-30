@@ -1,6 +1,6 @@
 
 
-import { tohumla, uretec } from './simulasyon.js?v=82027428410077';
+import { tohumla, uretec } from './simulasyon.js?v=135816678838984';
 
 export const ARTIRMA = Object.freeze({ sure: 30, uzatma: 10, artisOran: 0.05, artisEnAz: 0.1, vergi: 0.05, yerAsgari: 0.1 });
 const yuv = x => Math.round(x * 10) / 10;

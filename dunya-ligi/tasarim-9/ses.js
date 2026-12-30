@@ -45,8 +45,8 @@ function hepsiniIste() {
   is.sort((a, b) => a[1] - b[1] || 0); iste(is);
 }
 function iste(is) {
-  const yerinde = () => import('./c/ses-uret.js?v=82027428410077').then((U) => { const bir = () => { const s = is.shift(); if (!s || !c) return; tampon({ ad: s[0], ce: s[1], ...U.uret(s[0], s[1]) }); setTimeout(bir, 30); }; bir(); }).catch((e) => console.warn('ses üretilemedi', e));
-  try { if (!isci) isci = new Worker(new URL('./c/ses-uret.js?v=82027428410077', import.meta.url), { type: 'module' }); const w = isci; let geldi = 0; w.onmessage = (e) => { if (e.data.bitti) { w.terminate(); isci = null; return; } geldi++; if (c) tampon(e.data); }; w.onerror = () => { isci = null; is = is.slice(geldi); yerinde(); }; w.postMessage({ is }); } catch { yerinde(); }
+  const yerinde = () => import('./c/ses-uret.js?v=135816678838984').then((U) => { const bir = () => { const s = is.shift(); if (!s || !c) return; tampon({ ad: s[0], ce: s[1], ...U.uret(s[0], s[1]) }); setTimeout(bir, 30); }; bir(); }).catch((e) => console.warn('ses üretilemedi', e));
+  try { if (!isci) isci = new Worker(new URL('./c/ses-uret.js?v=135816678838984', import.meta.url), { type: 'module' }); const w = isci; let geldi = 0; w.onmessage = (e) => { if (e.data.bitti) { w.terminate(); isci = null; return; } geldi++; if (c) tampon(e.data); }; w.onerror = () => { isci = null; is = is.slice(geldi); yerinde(); }; w.postMessage({ is }); } catch { yerinde(); }
 }
  
 export function kur(baglam) {

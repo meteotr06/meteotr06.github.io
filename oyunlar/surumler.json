@@ -26,15 +26,13 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "10.1",
-  "tarih": "2026-12-29",
+  "surum": "10.2",
+  "tarih": "2026-12-30",
   "yeni": [
-   "Gol sahnesi artık öncesindeki pas ve koşuyla başlıyor; kurtarış ve kaçan şut sahneleri eklendi",
-   "Gerçek bir basın salonu: kameralar, mikrofonlar ve cevabına göre gelen ikinci soru",
-   "Ertesi günün gazetesi sözlerini manşete taşıyor",
-   "Maç ekranı sadeleşti: daha büyük saha, tek şerit, tek cümlelik öneri",
-   "Ekranlar arası geçişte ve maç başında takılma azaldı",
-   "Bilgisayarda oyuncu yüzlerini açan düğme üst şeritte; dosyayı sürükleyip bırakabilirsin"
+   "Güçlü bilgisayarda maçın tamamı artık üç boyutlu: seremoni, dizilişler, 22 oyuncu, yayın kamerası, gol tekrarı ve maç sonu",
+   "Telefonda maç üstten görünür; istersen Ayarlar’dan “Bütün maç gerçek oyuncularla” seçeneğini açabilirsin",
+   "Sayfa kapansa da maç kaldığı dakikadan sürer",
+   "Maç bitince cevaplanmamış öneri ekranda kalmıyor"
   ]
  },
  "insaat-yeni": {

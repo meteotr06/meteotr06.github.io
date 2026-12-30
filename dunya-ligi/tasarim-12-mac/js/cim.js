@@ -1,6 +1,6 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=82027428410077';
+import * as T from '../varlik/three.module.min.js?v=135816678838984';
 const YOL = new URL('../varlik/', import.meta.url).href, ONCE = new Map(), BEKLE = [];
 export function resim(ad, renk = true, tekrar = false, aniz = 8) {
   if (ONCE.has(ad)) return ONCE.get(ad); const t = new T.Texture(); if (renk) t.colorSpace = T.SRGBColorSpace; if (tekrar) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniz; ONCE.set(ad, t);

@@ -1,0 +1,40 @@
+havuz.bin içindeki kayıtların kaynağı ve izni (topsuz koşu, yürüyüş, yan ve geri adım, dönüş, duruş)
+
+1) The 100STYLE Dataset, Ian Mason, https://www.ianxmason.com/100style/ (zenodo.org/records/8127870)
+   Lisans: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+   Kullanılan bölümler: Neutral BR, Neutral BW, Neutral FR, Neutral SR, Neutral SW, Neutral TR1
+   Değişiklik yapıldı: kendi 22 kemikli iskeletimize çevrildi, parçalara bölündü, aynadaki eşi üretildi, saniyede 30 kareye indirildi ve sıkıştırıldı.
+
+2) CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
+   Kullanılan kayıtlar: 02_03, 08_02, 09_01, 09_04, 09_05, 09_06, 09_07, 09_08, 09_11, 10_03, 11_01, 16_08, 16_29, 16_30, 16_35, 16_36, 16_37, 16_38, 16_39, 16_40, 16_41, 16_43, 16_44, 16_45, 16_46, 16_48, 16_49, 16_51, 16_52, 16_53, 35_17, 35_18, 35_19, 35_20, 35_21, 35_22, 35_24, 35_25, 35_26, 38_03, 69_16, 69_17, 69_18, 69_19, 69_34, 69_42, 69_45, 69_47, 69_49, 69_51, 69_69, 69_71, 76_11, 78_20, 78_21, 111_23, 111_24, 113_07, 127_04, 127_05, 127_06, 127_07, 127_08, 127_09, 127_10, 127_11, 127_12, 127_13, 127_14, 127_16, 127_18, 127_19, 127_20, 128_02, 139_10, 139_12, 139_13, 141_02, 141_03, 141_34, 143_01, 143_02, 143_03, 143_04, 143_05, 143_07, 143_09, 143_13, 143_14, 143_15, 143_16, 143_20, 143_22, 143_24, 143_30, 143_32, 143_38, 143_39, 143_40, 143_42
+   Kaynağın izni: araştırma ve ticari işlerde serbestçe kullanılabilir.
+   Kaynağın istediği teşekkür: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+   Aynı biçimde çevrildi, bölündü ve sıkıştırıldı.
+
+3) Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox (MIT, metni aşağıda)
+   Kullanılan kayıtlar: m_idle_neutral_01, m_run_fast_01, m_run_fast_02, m_run_neutral_01, m_run_slow_01, m_turn_left_180, m_walk_fast_02, m_walk_neutral, m_walk_start
+
+----------------------------------------------------------------
+Microsoft Rocketbox lisansı
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
