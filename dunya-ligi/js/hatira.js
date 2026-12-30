@@ -1,7 +1,7 @@
 
 
-import { dkHarita } from './soyunma-dk.js?v=138053098920806';
-import { sozDurumu } from './soz.js?v=138053098920806';
+import { dkHarita } from './soyunma-dk.js?v=115173675145253';
+import { sozDurumu } from './soz.js?v=115173675145253';
 const ENCOK = 12, OYUNCU = 80, YEDEK = 4;
 const benT = (lig) => (lig.takimlar || []).find((t) => t && t.id === 'ben'), sz = (lig) => lig.sezon || null;
 const defter = (lig) => { const D = (lig.hatira7 ||= { an: {}, k: {} }); D.an ||= {}; D.k ||= {}; return D; };

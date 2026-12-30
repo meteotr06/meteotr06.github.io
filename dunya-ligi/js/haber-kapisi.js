@@ -1,7 +1,7 @@
 
 
  
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=138053098920806';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=115173675145253';
 
 export const KALIPLAR = ['mac', 'sakatlik', 'iyilesme', 'ceza', 'kasa', 'odul', 'borc', 'olay',
   'skor', 'surpriz', 'hattrick', 'sonDakika', 'kart', 'transfer', 'lider', 'hoca'];

@@ -1,9 +1,9 @@
 
 
-import { golAnAcik, golAnSec, golAtakAcik, golAtakSec } from './gol-an.js?v=138053098920806';
-import { yeniSecili as tamMacAcik, yeniSec as tamMacSec } from './mac-yeni.js?v=138053098920806';
-import * as SES from '../ses.js?v=138053098920806';
-import { YAYIN } from '../yayin.js?v=138053098920806';
+import { golAnAcik, golAnSec, golAtakAcik, golAtakSec } from './gol-an.js?v=115173675145253';
+import { yeniSecili as tamMacAcik, yeniSec as tamMacSec } from './mac-yeni.js?v=115173675145253';
+import * as SES from '../ses.js?v=115173675145253';
+import { YAYIN } from '../yayin.js?v=115173675145253';
 
 const AD = 'dl7-ayar', VARS = { yazi: 1, hareket: 0, para: 'yazi' };
 const oku = () => { try { const x = JSON.parse(localStorage.getItem(AD)) || {}; return { yazi: [1, 2, 3].includes(x.yazi) ? x.yazi : 1, hareket: x.hareket ? 1 : 0, para: x.para === 'rakam' ? 'rakam' : 'yazi', ...(x.sure > 0 ? { sure: Number(x.sure) } : {}) }; } catch { return { ...VARS }; } };
@@ -38,7 +38,7 @@ export function kur(M, C) {
   const logoYukle = async (L) => { if (!L.length || !LP) return; logoYazi = 'Yükleniyor'; if (kutu) ciz(); else C.bildir('Fotoğraf dosyası', 'Yükleniyor.'); try { for (const d of L) await LP.paketYaz(d); M.kaydet(); location.reload(); } catch (h) { logoYazi = h && h.message === 'Failed to fetch' ? 'Dosya okunamadı.' : (h && h.message) || 'Dosya okunamadı.'; if (kutu) ciz(); else ac(); } };
    
   if (YAYIN) { const dosyaMi = (e) => LP && e.dataTransfer && [...e.dataTransfer.types].includes('Files'); addEventListener('dragover', (e) => { if (dosyaMi(e)) e.preventDefault(); }); addEventListener('drop', (e) => { if (dosyaMi(e)) { e.preventDefault(); logoYukle([...e.dataTransfer.files]); } }); }
-  let LP = null; if (YAYIN) import('./logo-paketi.js?v=138053098920806').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
+  let LP = null; if (YAYIN) import('./logo-paketi.js?v=115173675145253').then(async (x) => { LP = x; const p = await x.paketOku(); logoSay = p ? p.nLogo : 0; fotoSay = p ? p.nFoto : 0; });
   C.paraRakam = paraRakam;
    
   if (M.MAC_SURE.includes(A.sure)) M.S.macSure = A.sure; else if (M.MAC_SURE.includes(M.S.macSure)) yaz({ sure: M.S.macSure });

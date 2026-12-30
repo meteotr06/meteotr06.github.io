@@ -4,7 +4,7 @@ const el = (t, s) => { const e = document.createElement(t); e.className = s; ret
 .gs-ad{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;line-height:1.2;color:#E6EBF0;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.5)}.gs-ad.sag{flex-direction:row-reverse}
 .gs-ad b{flex:none;min-width:30px;height:28px;padding:0 6px;border-radius:7px;display:grid;place-items:center;font:800 17px/1 "Big Shoulders","Plus Jakarta Sans",sans-serif;text-shadow:none;box-shadow:0 0 0 1px rgba(255,255,255,.28)}.gs-ad span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gs-ad i{flex:none;width:7px;height:7px;border-radius:50%;background:#fff;opacity:0;transition:opacity .15s}.gs-ad.topta i{opacity:1}.gs-ad:not(.topta) span{color:#C3CCD5}
-.gs canvas{flex:none;display:block;border-radius:6px;background:rgba(9,14,19,.46)}@media (max-width:600px){.gs-ad{font-size:14px}}`;
+.gs canvas{flex:none;display:block;border-radius:6px;background:rgba(9,14,19,.46)}/* dik ekran: harita sağ üstte, altta adlara yer kalır ve top hep açıkta */@media (max-aspect-ratio:1/1){.gs canvas{position:fixed;top:10px;right:10px;width:104px!important;height:68px!important;background:rgba(9,14,19,.66)}.gs-ad{font-size:16px;gap:7px}}@media (max-width:360px){.gs{padding:0 12px;gap:8px}}`;
  
 export function secici() {
   const son = { e: null, r: null };

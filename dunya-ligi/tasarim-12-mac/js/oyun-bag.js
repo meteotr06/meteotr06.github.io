@@ -1,9 +1,9 @@
 
 
-import { kadroYap, kitYap, sirtAdi } from './kadro-bag.js?v=138053098920806'; import { bedenBag } from './beden-bag.js?v=138053098920806'; import { seremoniKur } from './seremoni.js?v=138053098920806'; import { cesitle, KAFALAR } from './oyuncu-cesit.js?v=138053098920806';
-import { dkYazi } from './dakika.js?v=138053098920806';
-import { golleri } from './akis12.js?v=138053098920806';
-import { devreOku, sonSayi } from './devre.js?v=138053098920806';
+import { kadroYap, kitYap, sirtAdi } from './kadro-bag.js?v=115173675145253'; import { bedenBag } from './beden-bag.js?v=115173675145253'; import { seremoniKur } from './seremoni.js?v=115173675145253'; import { cesitle, KAFALAR } from './oyuncu-cesit.js?v=115173675145253';
+import { dkYazi } from './dakika.js?v=115173675145253';
+import { golleri } from './akis12.js?v=115173675145253';
+import { devreOku, sonSayi } from './devre.js?v=115173675145253';
  
 function dizi(L) { const x = L.filter((o) => o && o.capa).map((o) => o.capa[0]).sort((a, b) => a - b).slice(1); if (!x.length) return ''; const g = [[x[0]]]; for (let i = 1; i < x.length; i++) (x[i] - x[i - 1] > 6 ? (g.push([x[i]]), 0) : g.at(-1).push(x[i])); return g.map((q) => q.length).join('-'); }
 const DIZI_AD = { '4-1-2-2-1': '4-3-3', '4-1-2-3': '4-3-3' };

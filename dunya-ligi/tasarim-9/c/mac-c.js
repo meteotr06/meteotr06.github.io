@@ -1,17 +1,17 @@
 
 
-import * as M from '../motor.js?v=138053098920806';
-import { YAYIN } from '../yayin.js?v=138053098920806';
+import * as M from '../motor.js?v=115173675145253';
+import { YAYIN } from '../yayin.js?v=115173675145253';
  
 const YENI_MAC = true;
-import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=138053098920806';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=138053098920806';
-import { cizerAc } from './saha-ciz.js?v=138053098920806';
-import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=138053098920806';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=138053098920806';
-const YM = YENI_MAC ? await import('./mac-yeni.js?v=138053098920806') : null; if (YM && YAYIN) YM.yuzsuz();
-const MG = YM ? await import('./mac-giris.js?v=138053098920806') : null;
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=138053098920806';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=115173675145253';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=115173675145253';
+import { cizerAc } from './saha-ciz.js?v=115173675145253';
+import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=115173675145253';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=115173675145253';
+const YM = YENI_MAC ? await import('./mac-yeni.js?v=115173675145253') : null; if (YM && YAYIN) YM.yuzsuz();
+const MG = YM ? await import('./mac-giris.js?v=115173675145253') : null;
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=115173675145253';
 
 const C = window.C;
  
@@ -287,7 +287,7 @@ function bekKart(mod, c) {
   if (!document.getElementById('bek-stil')) { const st = document.createElement('style'); st.id = 'bek-stil'; st.textContent = `.bek-kart{position:absolute;z-index:3;left:50%;top:50%;width:min(420px,calc(100% - 24px));transform:translate(-50%,-50%);padding:16px 18px;border-radius:18px;background:#0B1116;box-shadow:0 0 0 1px rgba(255,255,255,.1);color:#E9EDF1}.bek-kart.yazi{padding:14px 16px;text-align:center}.bek-kart>p{margin:0;font-weight:600}.bek-iki{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:12px 0 0}.bek-iki div{min-width:0}.bek-iki b{display:flex;align-items:center;gap:8px;margin-bottom:6px}.bek-iki img{width:22px;height:22px;object-fit:contain}.bek-iki span{display:block;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bek-cubuk{position:relative;height:4px;margin-top:14px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.bek-cubuk i{position:absolute;inset:0 65% 0 0;border-radius:2px;background:#E9EDF1;animation:bek-git 1.4s ease-in-out infinite alternate}@keyframes bek-git{to{transform:translateX(186%)}}@media (prefers-reduced-motion:reduce){.bek-cubuk i{animation:none;right:0;opacity:.5}}`; document.head.appendChild(st); }
   if (!e) { e = document.createElement('div'); e.id = 'bek-kart'; e.setAttribute('role', 'status'); kap.appendChild(e); } e.className = 'bek-kart' + (mod === 'yazi' ? ' yazi' : c.t > 1 ? ' kisa' : '');
   if (mod === 'yazi') { e.innerHTML = '<p>Saha görüntüsü gelmedi, maç yazıyla sürüyor</p>'; return; }
-  e.innerHTML = `<p>${c.t > 1 ? 'Saha hazırlanıyor' : 'Takımlar sahaya çıkıyor'}</p><div class="bek-cubuk"><i></i></div>`; if (c.t > 1) return;
+    e.innerHTML = `<p>${c.t > 1 ? (([a, b]) => `${C.kacis(K[c.ev].kisa || K[c.ev].ad)} ${a}–${b} ${C.kacis(K[c.dep].kisa || K[c.dep].ad)}, ${c.t + 1}. dakikadan sürüyor`)(M.skorAn(c, c.t)) : 'Takımlar sahaya çıkıyor'}</p><div class="bek-cubuk"><i></i></div>`; if (c.t > 1) return;
   Promise.resolve(M.sahaIz(.02)).then((r) => { if (!r || bekMod !== 'bekle' || !e.isConnected || e.querySelector('.bek-iki')) return; const ad = (o) => { const q = M.OYUNCU.get(o.id); return q ? C.soyad(q.ad) : ''; }, L = [c.ev, c.dep].map((ki) => r.m2.oyuncular.filter((o) => o.basladi && (o.takim === r.m2.ev) === (ki === c.ev)).map(ad).filter(Boolean)); if (L.some((l) => l.length !== 11)) return;
     const k = document.createElement('div'); k.className = 'bek-iki'; k.innerHTML = [c.ev, c.dep].map((ki, i) => `<div><b><img src="${C.arma(ki)}" alt="">${C.kacis(K[ki].kisa || K[ki].ad)}</b>${L[i].map((x) => `<span>${C.kacis(x)}</span>`).join('')}</div>`).join(''); e.querySelector('p').after(k); }).catch(() => {});
 }

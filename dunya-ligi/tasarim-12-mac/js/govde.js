@@ -1,8 +1,8 @@
 
 
-import { hayatKur } from './hayat.js?v=138053098920806';
-import { kafaKur, kafaPoz } from './kafa.js?v=138053098920806';
-import { DUR, UST, BACAK, NO, qx, qt, qe, qv, qara, qaci, top3, cik, kat, nokta, boy, bir, karis, capraz, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=138053098920806';
+import { hayatKur } from './hayat.js?v=115173675145253';
+import { kafaKur, kafaPoz } from './kafa.js?v=115173675145253';
+import { DUR, UST, BACAK, NO, qx, qt, qe, qv, qara, qaci, top3, cik, kat, nokta, boy, bir, karis, capraz, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=115173675145253';
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], TAM = 2 * Math.PI, G9 = 9.81, L1 = (a, b, t) => a + (b - a) * t, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, kes = (v) => v - Math.floor(v);
 export const sar = (a) => a - Math.round(a / TAM) * TAM;
 const UZV = { sol: [10, 11, 12, 13], sag: [18, 19, 20, 21] }, OBUR = { sol: 'sag', sag: 'sol' }, IKI = ['sol', 'sag'], EV = { sol: 0, sag: .5 };

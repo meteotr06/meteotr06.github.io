@@ -1,8 +1,8 @@
 
 
-import { klipAl, KLIP } from './govde.js?v=138053098920806';
-import { pozKaris } from './kayma.js?v=138053098920806';
-import { coz, enAlt, parmakYeri, nokta, qx, qe, qv, qt, qara, top3, cik, kat, karis, bir, boy, kis, ikiKemik, BACAK, DUR, UST, NO } from './iskelet.js?v=138053098920806';
+import { klipAl, KLIP } from './govde.js?v=115173675145253';
+import { pozKaris } from './kayma.js?v=115173675145253';
+import { coz, enAlt, parmakYeri, nokta, qx, qe, qv, qt, qara, top3, cik, kat, karis, bir, boy, kis, ikiKemik, BACAK, DUR, UST, NO } from './iskelet.js?v=115173675145253';
 const R = .11, KH = 1 / 120;
 const G = 9.81, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, S3 = (u) => { u = kis(u, 0, 1); return u * u * u - u * u * u * u / 2; }, L1 = (a, b, t) => a + (b - a) * t, d2 = Math.PI / 180;
 const herm = (a, va, b, vb, T, t) => { const u = kis(t / T, 0, 1), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * T * va + (-2 * u3 + 3 * u2) * b + (u3 - u2) * T * vb; };

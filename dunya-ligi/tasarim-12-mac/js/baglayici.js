@@ -1,10 +1,10 @@
 
 
-import { sutYolu } from '../../js/sut-yolu.js?v=138053098920806';
-import { atakKur } from './yol.js?v=138053098920806';
-import { dogalKubik } from './egri.js?v=138053098920806';
-import { bosTopKur } from './bostop.js?v=138053098920806';
-import { kutla, hakemAc } from './kutlama.js?v=138053098920806';
+import { sutYolu } from '../../js/sut-yolu.js?v=115173675145253';
+import { atakKur } from './yol.js?v=115173675145253';
+import { dogalKubik } from './egri.js?v=115173675145253';
+import { bosTopKur } from './bostop.js?v=115173675145253';
+import { kutla, hakemAc } from './kutlama.js?v=115173675145253';
 const SARILMA = false;  
 const BOY = 105, EN = 68, G = 9.81, R = .11;
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => { x = kis(x, 0, 1); return x * x * (3 - 2 * x); }, uz = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), yv = (x, n = 3) => +x.toFixed(n);
@@ -64,10 +64,22 @@ function kafaOrta(D, m, i, cev, KIM, yer0, huc) {
 }
 
  
+
+
+export const TASIMA = { hemen: .24, sur: .40, enAz: 3, enCok: 8.5 };
+function cesitle(D, tohum) {
+  if (globalThis.TASIMA_KAPALI) return D; for (let k = 1; k < D.length - 1; k++) {
+    const a = D[k], b = D[k + 1], o = D[k - 1]; if (a.tur !== 'kontrol' || a.id !== b.id || a.kafa || b.kafa || (b.tur !== 'pas' && b.tur !== 'sut') || uz([a.x, a.y], [b.x, b.y]) > 3) continue;
+    const r = karma32(`${tohum}|${k}|${a.id}`), z = karma32(`${a.id}|${tohum}|${k}s`); if (r < TASIMA.hemen) { a.tut = .55 + .3 * z; continue; } if (r >= TASIMA.hemen + TASIMA.sur) { a.tut = 1 + .9 * z; continue; }
+    if (D.some((q, j) => q.id === a.id && j < k)) { a.tut = 1 + .9 * z; continue; }  
+    const L = TASIMA.enAz + (TASIMA.enCok - TASIMA.enAz) * z, ac = (karma32(`${k}|${a.id}|${tohum}a`) - .5) * 1.3; let x = b.x - Math.cos(ac) * L, y = b.y - Math.sin(ac) * L;
+    if (x < 2 || y < 2 || y > EN - 2 || uz([x, y], [o.x, o.y]) < 6) { a.tut = 1 + .9 * z; continue; } a.x = x; a.y = y; a.tut = L / (4 + 1.4 * karma32(`${tohum}h${k}${a.id}`)) + .3;
+  } return D;
+}
 function zamanla(D) {
   const T = [0]; for (let k = 1; k < D.length; k++) {
     const a = D[k - 1], b = D[k], d = uz([a.x, a.y], [b.x, b.y]), g = b.sn - a.sn; let s;
-    if (a.tur === 'pas') s = Math.max(.35, d / (d > 30 ? 17 : d > 16 ? 13.5 : 11.5)); else s = kis(g, Math.max(.55, d / AY.surme), d / 2.8 + .75);
+    if (a.tur === 'pas') s = Math.max(.35, d / (d > 30 ? 17 : d > 16 ? 13.5 : 11.5)); else s = a.tut ? Math.max(a.tut, .55, d / AY.surme) : kis(g, Math.max(.55, d / AY.surme), d / 2.8 + .75);
     if (a.tur === 'pas' && b.kafa) s = Math.max(s, 1.05);  
     T.push(T[k - 1] + s);
      
@@ -119,11 +131,11 @@ export function eslikKur(J, say = {}) {
   const B = []; for (let k = 0; k < V.length;) { const id = V[k].kim; if (!id) { k++; continue; } let j = k; while (V[j].tur !== 'pas' && V[j].tur !== 'sut' && V[j + 1] && V[j + 1].kim === id) j++; const son = V[j].tur === 'pas' || V[j].tur === 'sut' ? V[j].t : (V[j + 1] ? V[j + 1].t : V[j].t); B.push({ id, a: V[k].t, b: Math.min(son, ts, t1), ilk: k }); k = j + 1; }
   let A = null; const SP = new Map(), YER = (id, t) => { const p = SP.get(id).yer(t); return { x: p[0], y: p[1] }; };
   for (const S of B) {
-    if (S.b - S.a < ESLIK.enAzSurme - 1e-6 || S.id === KS || (duran && S.ilk === 0) || V[S.ilk].tur === 'bekle') continue;
+    if (S.b - S.a < .8 - 1e-6 || S.id === KS || (duran && S.ilk === 0) || V[S.ilk].tur === 'bekle') continue;
     if (!A) { A = hakemAc(bosTopKur(kutla(J)))  ; for (const k of A.kisiler) SP.set(k.id, dogalKubik(k.yol, k.son === 'dur')); } const d = S.id, h = .1;
     const duz = (t) => { let x = 0, y = 0, g = 0; for (let j = -6; j <= 6; j++) { const e = Math.exp(-j * j / 8), p = YER(d, kis(t + j * .1, t0, t1)); x += p.x * e; y += p.y * e; g += e; } return [x / g, y / g]; };
-    const u0 = duz(S.a), u1 = duz(S.b); if (uz(u0, u1) / (S.b - S.a) < ESLIK.enAzHiz) continue;  
-    say.aday = (say.aday || 0) + 1; if (karma32(`${J.bag?.yari}|${Math.round(J.bag?.sn || 0)}|${J.bag?.id}|${d}|${Math.round(S.a * 10)}`) >= ESLIK.pay) continue; say.secilen = (say.secilen || 0) + 1;
+    const u0 = duz(S.a), u1 = duz(S.b); const hizO = uz(u0, u1) / (S.b - S.a), hizli = hizO > 2.6;   if (hizO < ESLIK.enAzHiz || (!hizli && S.b - S.a < ESLIK.enAzSurme - 1e-6)) continue;  
+    say.aday = (say.aday || 0) + 1; if (karma32(`${J.bag?.yari}|${Math.round(J.bag?.sn || 0)}|${J.bag?.id}|${d}|${Math.round(S.a * 10)}`) >= (hizli ? .85 : ESLIK.pay)) continue; if (hizli) say.hizliAday = (say.hizliAday || 0) + 1; say.secilen = (say.secilen || 0) + 1;
     const c1u = Math.min(S.b - .05, t1 - .3), boy_ = Math.min(ESLIK.sure[1], c1u - S.a); if (boy_ < ESLIK.sure[0]) continue;
     const rakipler = J.kisiler.filter((k) => k.takim !== 'hakem' && k.takim !== d[0] && k.gorev !== 'kaleci' && !(J.kayan || []).some((q) => q.id === k.id) && !(J.yatan || []).some((q) => q.id === k.id) && J.sarilan?.id !== k.id);
     let sonuc = null;
@@ -131,7 +143,7 @@ export function eslikKur(J, say = {}) {
       for (const kay of [1, .5, 0]) { if (sonuc) break; const c1 = c1u - (c1u - sure - S.a) * (1 - kay), c0 = c1 - sure; if (c0 < t0 + .1) continue;
         const orta = duz((c0 + c1) / 2), o1 = duz((c0 + c1) / 2 + .1), o0 = duz((c0 + c1) / 2 - .1), vx = o1[0] - o0[0], vy = o1[1] - o0[1], vm = Math.hypot(vx, vy) || 1, yan = (-vy / vm) * (BOY - orta[0]) + (vx / vm) * (EN / 2 - orta[1]) >= 0 ? 1 : -1;
         const hedef = (t) => { const p = duz(t), a = duz(t - .15), b = duz(t + .15), x = b[0] - a[0], y = b[1] - a[1], m = Math.hypot(x, y) || 1; return [p[0] - y / m * yan * ESLIK.yan - x / m * ESLIK.geri, p[1] + x / m * yan * ESLIK.yan - y / m * ESLIK.geri]; };
-        const q0 = hedef(c0), ad = rakipler.map((k) => { const p = YER(k.id, c0), s = YER(d, c0); return { k, m: Math.hypot(p.x - s.x, p.y - s.y), h: Math.hypot(p.x - q0[0], p.y - q0[1]) }; }).filter((q) => q.m <= ESLIK.uzak).sort((a, b) => a.h - b.h).slice(0, 3);
+        const q0 = hedef(c0), ad = rakipler.map((k) => { const p = YER(k.id, c0), s = YER(d, c0); return { k, m: Math.hypot(p.x - s.x, p.y - s.y), h: Math.hypot(p.x - q0[0], p.y - q0[1]) }; }).filter((q) => q.m <= (hizli ? 10 : ESLIK.uzak)).sort((a, b) => a.h - b.h).slice(0, hizli ? 5 : 3);
         for (const { k } of ad) { if (sonuc) break;
           for (const [Tg, Tc, ag] of DENE) { if (sonuc) break; {
             const tA = Math.max(t0, c0 - Tg), tB = Math.min(t1, c1 + Tc); const bs = tA <= t0 + 1e-6, ss = tB >= t1 - 1e-6;   if ((!bs && c0 - tA < .6) || (!ss && tB - c1 < .25)) continue;
@@ -166,7 +178,7 @@ export function atakCikar(m, iz, i, o = {}) {
    
   let D = duraklar(m, i, cev).filter((d) => KIM[d.id]);
   const kafaGol = e.vucut === 'kafa' && e.sonuc === 'gol'; if (kafaGol) D = kafaOrta(D, m, i, cev, KIM, yer0, huc);
-  let T = zamanla(D); { let k = 0; while (k < D.length - 2 && T[T.length - 1] - T[k] > AY.once) k++; D = D.slice(k); const b = T[k]; T = T.slice(k).map((x) => x - b); }
+  cesitle(D, `${m.olaylar[i].yari}|${Math.round(m.olaylar[i].sn)}|${m.olaylar[i].id}`); let T = zamanla(D); { let k = 0; while (k < D.length - 2 && T[T.length - 1] - T[k] > AY.once) k++; D = D.slice(k); const b = T[k]; T = T.slice(k).map((x) => x - b); }
   if (T[T.length - 1] < AY.enAz) {   const ek = Math.min(AY.enAz - T[T.length - 1], 2.2), a = D[0]; if (a.tur === 'pas' || a.tur === 'sut') { D.unshift({ ...a, sn: a.sn - ek, tur: 'bekle' }); T = [0, ...T.map((x) => x + ek)]; } }
     for (const d of D.slice(0, 2)) if (d.x > 103.2 && (d.y < 1.8 || d.y > EN - 1.8) && (d.tur === 'bekle' || d.tur === 'pas')) { d.x = BOY - .28; d.y = d.y < EN / 2 ? .86 : EN - .86; }  
   const ts = T[T.length - 1], sy = e.disari ? disariYolu(e) : sutYolu(e, evden), son = cev(sy.x, sy.y), st = D[D.length - 1], kafa = e.vucut === 'kafa', gol = e.sonuc === 'gol' || kendi;

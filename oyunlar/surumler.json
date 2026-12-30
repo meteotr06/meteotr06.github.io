@@ -24,13 +24,14 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "10.5",
+  "surum": "10.6",
   "tarih": "2026-12-30",
   "yeni": [
-   "Telefonda maç artık gerçek oyuncularla 3B başlıyor",
-   "Telefon yetişemezse maç aynı dakikadan, aynı skorla üstten sürüyor",
-   "Ayarlar’a “3B maç” eklendi: istediğinde açıp kapatırsın",
-   "Veri tasarrufu açıksa telefon 3B’yi kendiliğinden indirmiyor"
+   "Telefonda küçük harita köşeye geçti, topu ve oyuncuyu kapatmıyor",
+   "Oyuncu adları kesilmeden yazılıyor",
+   "Kamera pası alacak oyuncuyu daha çok gösteriyor",
+   "Koşular çeşitlendi, koşarken omuz mücadelesi arttı",
+   "Maça dönünce boş ekran yerine tribün, skor ve dakika görünüyor"
   ]
  },
  "insaat-yeni": {
