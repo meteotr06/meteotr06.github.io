@@ -49,7 +49,7 @@ body:not(.ucus) #sonuc{display:none!important}#sonuc{position:fixed;left:50%;top
 /* ---------- UCUS GOSTERGELERI ---------- */
 body:not(.ucus)>:is(.sayi,#pusu,#pusuO,#gaz,#can,#canY,#parca,#kask,#tusAd,.isaret,#gelen,#nisan,#onle,#imlec,.kurtar,#ustYazi,#kol,#akinP,#egit,#akinK,#stilY,#akinY,#akinI,#semt,#hedefKam,#halka,#tuslar,.dok){display:none!important}
 body.bitti>:is(.sayi,#pusu,#pusuO,#gaz,#can,#canY,#parca,#kask,.isaret,#gelen,#nisan,#onle,#imlec,.kurtar,#ustYazi,#kol,#akinP,#egit,#akinK,#stilY,#akinI,#semt,#hedefKam,#halka,.dok){display:none!important}
-body.atladi>:is(.sayi,#pusu,#pusuO,#gaz,#can,#canY,#parca,#kask,.isaret,#gelen,#nisan,#onle,.kurtar,#akinP,#hedefKam,#halka,#gazTut,#kamTus,#atesTus,#fuzeTus,#bakTus,#harTus,#tuzakTus){display:none!important}
+body.atladi>:is(.sayi,#pusu,#pusuO,#gaz,#can,#canY,#parca,#kask,.isaret,#gelen,#nisan,#onle,.kurtar,#akinP,#hedefKam,#halka,#gazTut,#kamTus,#egimTus,#atesTus,#fuzeTus,#bakTus,#harTus,#tuzakTus){display:none!important}
 body.icerde>:is(.sayi,#gaz,#can,#canY,#parca,#pusu,#pusuO){display:none!important}#akinY,#can{display:none!important}
 .sayi,#akinP,#egit,#canY{position:fixed;pointer-events:none;font-variant-numeric:tabular-nums;color:var(--y);background:var(--z);border-radius:6px}.sayi b{display:block;font-weight:600;line-height:1}.sayi span{color:var(--i)}
 /* emir: tus + en cok dort sozcuk + sayi */
@@ -211,8 +211,13 @@ body.dokunmatik #harTus{padding-left:6px;padding-right:6px}
 /* 93 kolay ucus: sol parmak ucurur, sag basparmak ates eder. Gaz kendiliginden: cubuk inceltilir. Akrobasi ve Bak kucuk, kenarda, yalniz resim */
 @media(min-width:561px){
 body.dokunmatik.sade #harTus{width:56px;height:56px;font-size:0}
-body.dokunmatik.sade #bakTus{width:54px;height:54px;font-size:0;right:calc(12px + var(--sg2));bottom:178px}
+body.dokunmatik.sade #bakTus{width:54px;height:54px;font-size:0;right:calc(66px + var(--sg2));bottom:170px}/* 94: gaz cubugunun kutusuyla cakismaz */
 body.dokunmatik.sade #kamTus{opacity:.75}
 body.dokunmatik.sade #gazTut{bottom:auto;top:76px;height:clamp(90px,25vh,130px);opacity:.5}
 body.dokunmatik.sade #gazTut:active{opacity:1}
 }
+/* 94 egerek ucma: "Ortala", kamera dugmesinin solunda; yalniz egme acikken */
+body.dokunmatik.ucus #egimTus{display:none}
+body.dokunmatik.ucus.egimli #egimTus{display:block;right:calc(max(12px,env(safe-area-inset-right)) + 112px);top:var(--ust);width:74px;height:48px;border-radius:6px}
+body.dokunmatik #egimTus::before{display:none}
+@media(max-width:560px){body.dokunmatik.ucus.egimli #egimTus{right:max(12px,env(safe-area-inset-right));top:calc(var(--ust) + 58px)}}

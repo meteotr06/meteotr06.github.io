@@ -72,14 +72,16 @@ const LULE = `
 {
   float t = clamp((vKes.z - yLu.x) / max(yLu.y - yLu.x, .05), 0., 1.), ac = atan(vKes.y, vKes.x), yp = floor(ac * 3.8197 + .5), yh = fract(sin(yp * 12.9898 + 4.1) * 43758.5453);
   float q = clamp(t + (yh - .5) * .15 + .025 * sin(ac * 61.), 0., 1.);
-  vec3 r = mix(vec3(.62, .60, .57), vec3(.70, .56, .34), smoothstep(.0, .22, q)); r = mix(r, vec3(.46, .27, .15), smoothstep(.20, .42, q)); r = mix(r, vec3(.27, .19, .33), smoothstep(.42, .60, q)); r = mix(r, vec3(.21, .30, .42), smoothstep(.60, .78, q)); r = mix(r, vec3(.10, .095, .09), smoothstep(.82, 1., q));
-  float l = dot(diffuseColor.rgb, vec3(.3333)); diffuseColor.rgb = mix(diffuseColor.rgb, r * (.35 + 1.5 * l), .55 * yAy.y); roughnessFactor = clamp(roughnessFactor + (yh - .5) * .16 + .14 * smoothstep(.75, 1., q), .26, .9);
+  /* 94: gercek F-16 lulesi (Commons: "F-16 Exhaust", "F-16 reactor", "F-16 Outlet nozzle Rear View"): yapraklar gri celik, agza dogru kahverengimsi, dudakta is; is yaprak boyunca cizgi cizgi iner. Bakir ve mor yok. Renkler fotografa bakilarak, goz karari */
+  float cz = fract(sin(floor(ac * 22.) * 7.31) * 9371.7), is9 = smoothstep(.45, 1., q) * (.45 + .55 * smoothstep(.35, .8, cz));
+  vec3 r = mix(vec3(.47, .47, .46), vec3(.40, .38, .35), smoothstep(.05, .4, q)); r = mix(r, vec3(.33, .28, .23), smoothstep(.40, .75, q) * (.5 + .5 * yh)); r = mix(r, vec3(.085, .078, .072), is9);
+  float l = dot(diffuseColor.rgb, vec3(.3333)); diffuseColor.rgb = mix(diffuseColor.rgb, r * (.35 + 1.5 * l), .88 * yAy.y); metalnessFactor *= .75; roughnessFactor = clamp(roughnessFactor + (yh - .5) * .16 + .14 * smoothstep(.75, 1., q), .26, .9);
 }`;
 /* agzin kizarmasi: motor calisirken ic yuz ve dudak. kor: 0 sonuk, .3-.8 kuru guc, 1.7 art yakici */
 const KOR = (ic) => `
 {
   float t = clamp((vKes.z - yLu.x) / max(yLu.y - yLu.x, .05), 0., 1.), icyuz = step(dot(cross(dFdx(vKes), dFdy(vKes)).xy, vKes.xy), 0.), ab = max(0., yKor - 1.), kd = min(yKor, 1.);
-  vec3 sicak = kd * kd * vec3(.16, .030, .005) + ab * vec3(1.9, .50, .06); totalEmissiveRadiance += sicak * smoothstep(.72, 1., t) * ${ic ? "(.25 + .75 * icyuz)" : ".25 * (1. - icyuz)"} * yAy.y;
+  vec3 sicak = kd * kd * vec3(.045, .010, .002) + ab * vec3(1.9, .50, .06); totalEmissiveRadiance += sicak * smoothstep(.72, 1., t) * ${ic ? "(.25 + .75 * icyuz)" : ".25 * (1. - icyuz)"} * yAy.y;
 }`;
 
 /* ISIK: gunese bakan yan siyirma acisinda parlar, obur yan gogun soguk rengine duser. directLight burada son yonlu isiktir (gunes), rengi golgeyle carpilmis gelir */
