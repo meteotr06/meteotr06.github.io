@@ -1,12 +1,12 @@
 
 
-import { K, MEVKI_AD, S, UI, ULKE, esc, siralama, siraNo } from './motor.js?v=135816678838984';
-import * as MO from './motor.js?v=135816678838984';
-import { arma, formaTuval, kit, klMi, macKiti, macRenk, numara } from './gorsel.js?v=135816678838984';
-import { E, adBoy, dil, foto, sahneIzle, soyad, titre } from './ekran.js?v=135816678838984';
-import { CEKIM, cikis, kar, oynat, resim, sinemaVar, yumus } from './sinema.js?v=135816678838984';
-import { isikRengi } from './salon.js?v=135816678838984';
-import { kukreme, tribun } from './ses.js?v=135816678838984';
+import { K, MEVKI_AD, S, UI, ULKE, esc, siralama, siraNo } from './motor.js?v=70921270910710';
+import * as MO from './motor.js?v=70921270910710';
+import { arma, formaTuval, kit, klMi, macKiti, macRenk, numara } from './gorsel.js?v=70921270910710';
+import { E, adBoy, dil, foto, sahneIzle, soyad, titre } from './ekran.js?v=70921270910710';
+import { CEKIM, cikis, kar, oynat, resim, sinemaVar, yumus } from './sinema.js?v=70921270910710';
+import { isikRengi } from './salon.js?v=70921270910710';
+import { kukreme, tribun } from './ses.js?v=70921270910710';
 
 const G = CEKIM.saha, BOY = 900 / 780, N = 24, boyaHex = r => '#' + r.map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
  

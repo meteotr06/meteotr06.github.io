@@ -4,7 +4,7 @@ const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => { x = kis(x, 
  
 const PERDE = .26;  
  
-export const tribunKam = (u, dik = false, z = 33.4) => { const k = kis(u, 0, 1.2) * .5; return { plan: 'tribun', yer: [-25.2, 4.6, z + 1.6 + k], bak: [-42.6, 4.05, z - .2 + k], aci: dik ? 20 : 14.5, near: 4, far: 200 }; };
+export const tribunKam = (u, dik = false, z = 33.4) => { const k = kis(u, 0, 1.2) * .5; return { plan: 'tribun', yer: [-15, 5.2, z - 3 + k * 1.6], bak: [-44, 7.4, z + 1.5 + k * 1.6], aci: dik ? 40 : 29, near: 4, far: 200 }; };  
  
 export const isikKam = (u, dik = false, yon = 1, yan = 1) => { const k = kis(u, 0, 1.2), z = (v) => 52.5 + yon * v; return { plan: 'tribun', yer: [-33.2 * yan, 2.4 + .5 * k, z(6 - 3 * k)], bak: [-52 * yan, 12.5 + 3 * k, z(-44)], aci: dik ? 62 : 40, near: 1, far: 340 }; };
  

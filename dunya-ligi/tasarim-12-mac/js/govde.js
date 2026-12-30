@@ -1,7 +1,8 @@
 
 
-import { hayatKur } from './hayat.js?v=135816678838984';
-import { DUR, UST, BACAK, NO, qx, qt, qe, qv, qara, qaci, top3, cik, kat, nokta, boy, bir, karis, capraz, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=135816678838984';
+import { hayatKur } from './hayat.js?v=70921270910710';
+import { kafaKur, kafaPoz } from './kafa.js?v=70921270910710';
+import { DUR, UST, BACAK, NO, qx, qt, qe, qv, qara, qaci, top3, cik, kat, nokta, boy, bir, karis, capraz, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=70921270910710';
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], TAM = 2 * Math.PI, G9 = 9.81, L1 = (a, b, t) => a + (b - a) * t, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, kes = (v) => v - Math.floor(v);
 export const sar = (a) => a - Math.round(a / TAM) * TAM;
 const UZV = { sol: [10, 11, 12, 13], sag: [18, 19, 20, 21] }, OBUR = { sol: 'sag', sag: 'sol' }, IKI = ['sol', 'sag'], EV = { sol: 0, sag: .5 };
@@ -49,6 +50,7 @@ const pozAl = (c, f, dizi = c.q) => { const [i, u] = kare(c, f), a = dizi[i], b 
  
 export const klipAl = (ad, t) => { const c = KLIP[ad]; return pozAl(c, t * c.fps); };
 export const klipSure = (ad) => KLIP[ad].P / KLIP[ad].fps;
+const kafaKlip = (ad) => { const c = KLIP[ad]; return { to: c.to, ld: c.ld, n: c.n, fps: c.fps, al: (f) => pozAl(c, f) }; };
 
  
  
@@ -118,8 +120,8 @@ export class Akis {
    
   constructor(g, son, D) { this.g = g; this.son = son; this.D = D; this.K = []; }
   coz(t, dt) { const g = this.g; g.adim(dt, this.D(t)); const p = this.son(), o = this.K[this.K.length - 1], L = [], U = []; for (const i of USTG) L[i] = hiza(i ? qx(qt(p.G[UST[i]]), p.G[i]) : p.G[0], o && o.L[i]); for (const i of UCLAR) U[i] = hiza(p.G[i], o && o.U[i]); return { t, U, P: p.P, L, x: p, bas: { sol: g.ayak.sol.bas, sag: g.ayak.sag.bas }, vur: { sol: this.vur('sol', t), sag: this.vur('sag', t) } }; }
-  vur(y, t) { let m = 0; for (const e of this.g.ol || []) if (e.ay === y) m = Math.max(m, 1 - T3((Math.abs(t - e.t) - .03) / .06)); return m; }
-  al(t, bastan = false) { const K = this.K; if (bastan || !K.length || t < K[1].t - 1e-6 || t > K[2].t + .25) { K.length = 0; this.g.t = null; const a = this.coz(t, 0); K.push(a, { ...a }, this.coz(t + ARA, ARA), this.coz(t + 2 * ARA, ARA)); K[0].t = t - ARA; }
+  vur(y, t) { let m = 0; for (const e of this.g.kf || []) if (t > e.tto - .4 && t < e.tld + .4) m = Math.max(m, T3((t - e.tto + .4) / .1) * (1 - T3((t - e.tld - .3) / .1)));   for (const e of this.g.ol || []) if (e.ay === y) m = Math.max(m, 1 - T3((Math.abs(t - e.t) - .03) / .06)); return m; }
+  al(t, bastan = false) { const K = this.K; if (bastan || !K.length || t < K[1].t - 1e-6 || t > K[2].t + .25) { K.length = 0; this.g.t = null; const a = this.coz(t, 0); K.push(a, { ...a }); K.push(this.coz(t + ARA, ARA)); K.push(this.coz(t + 2 * ARA, ARA));   K[0].t = t - ARA; }
     while (t >= K[2].t - 1e-6) { K.shift(); K.push(this.coz(K[2].t + ARA, ARA)); }
     const [a, b, c, d] = K, u = kis((t - b.t) / ARA, 0, 1), u2 = u * u, u3 = u2 * u, w = [(1 - u) * (1 - u) * (1 - u) / 6, (3 * u3 - 6 * u2 + 4) / 6, (-3 * u3 + 3 * u2 + 3 * u + 1) / 6, u3 / 6], cr = [(-u3 + 2 * u2 - u) / 2, (3 * u3 - 5 * u2 + 2) / 2, (-3 * u3 + 4 * u2 + u) / 2, (u3 - u2) / 2], v = { sol: L1(b.vur.sol, c.vur.sol, u), sag: L1(b.vur.sag, c.vur.sag, u) };
     if (Math.hypot(b.P[0][0] - c.P[0][0], b.P[0][2] - c.P[0][2]) > .4) return (u < .5 ? b : c).x;
@@ -133,7 +135,7 @@ const GEC = .16, UZAK = .50, YAT = .72;
 class Govde {
   constructor(iskelet, kisi = {}) {
     if (!KLIP) throw new Error('govde: önce hareketYukle/hareketKur'); const h = kisi.tohum ?? 0, r = (k) => kes(h * k + .137 * k); this.k = { faz: r(1.7), sik: .975 + .05 * r(5.3), kol: .88 + .26 * r(7.7), dep: r(3.1) < .5 ? 'depar1' : 'depar2', dik: (r(9.1) - .5) * .07, gec: .07 + .06 * r(4.7), sa: 11 * r(2.3) };
-    this.boy = kisi.boy;   this.bag = bagla(iskelet); this.t = null; this.poz = null; this.ol = []; this.olKay = null; this.D = {}; this.izg = new Map();
+    this.boy = kisi.boy;   this.u = kisi.uzun || kisi.boy || 1; this.kf = []; this.kfB = new Map(); this.bag = bagla(iskelet); this.t = null; this.poz = null; this.ol = []; this.olKay = null; this.D = {}; this.izg = new Map();
   }
    
   ham(t) { if (this.iz) return this.iz(t); const S = this.S, d = kis(t - S.t, -.3, .35); return [S.x + S.vx * d, S.z + S.vz * d, S.yon]; }
@@ -141,7 +143,7 @@ class Govde {
   hamHiz(t) { const a = this.ham(t - .04), b = this.ham(t + .04); return [(b[0] - a[0]) / .08, (b[1] - a[1]) / .08]; }
    
   yer(t) {
-    const p = this.ham(t); let x = p[0], z = p[1]; for (const e of this.ol) { const u = t - e.t; if (u < -.75 || u > 1) continue; const w = u < -.06 ? T3((u + .75) / .69) : 1 - T3((u - .06) / .94); x += e.kay[0] * w; z += e.kay[1] * w; if (e.vur) { const f = u < -.18 ? T3((u + .75) / .57) : u < .24 ? 1 - 2 * T3((u + .18) / .42) : -1 + T3((u - .24) / .76); x += e.fren[0] * f; z += e.fren[1] * f; } } return [x, z, p[2]];
+    const p = this.ham(t); let x = p[0], z = p[1]; for (const e of this.ol) { const u = t - e.t; if (u < -.75 || u > 1) continue; const w = u < -.06 ? T3((u + .75) / .69) : 1 - T3((u - .06) / .94); x += e.kay[0] * w; z += e.kay[1] * w; if (e.vur) { const f = u < -.18 ? T3((u + .75) / .57) : u < .24 ? 1 - 2 * T3((u + .18) / .42) : -1 + T3((u - .24) / .76); x += e.fren[0] * f; z += e.fren[1] * f; } } for (const e of this.kf) { const w = e.W(t); if (w > 0) { const q = e.des(t); x += (q[0] - x) * w; z += (q[1] - z) * w; } } return [x, z, p[2]];
   }
    
   ileri(t) { const i = Math.round(t * 120), g = i / 120; let K = this.izg.get(i); if (!K) { if (this.izg.size > 6000) this.izg.clear(); K = this.kinH(g); if (this.iz) this.izg.set(i, K); } const d = t - g; return { ...K, t, x: K.x + K.vx * d, z: K.z + K.vz * d }; }
@@ -201,7 +203,9 @@ class Govde {
     }
     const B = S.reduce((a, b) => (b.m < a.m ? b : a)); O.forEach((e, i) => { [e.ay, e.evre] = B.L[i]; });
   }
-  olayIsle(L) { if (L === this.olKay) return; this.olKay = L; const eski = this.ol; this.ol = (L || []).map((o) => eski.find((q) => q.kay_ === o) || Object.assign(olayKur(this, o, o.serbest), { kay_: o })); this.onb = null; this.izg.clear(); if (this.ol.length) this.dizi(); }
+  olayIsle(L) { if (L === this.olKay) return; this.olKay = L; const eski = this.ol; this.kf = (L || []).filter((o) => o.tur === 'kafa').map((o) => kafaKur(o, (x) => this.ham(x), this.u, kafaKlip)); this.kfB.clear(); this.ol = (L || []).filter((o) => o.tur !== 'kafa').map((o) => eski.find((q) => q.kay_ === o) || Object.assign(olayKur(this, o, o.serbest), { kay_: o })); this.onb = null; this.izg.clear(); if (this.ol.length) this.dizi(); }
+   
+  kafaIsle(G, P) { for (const e of this.kf) { let m = this.kfB.get(e); if (!m) this.kfB.set(e, (m = {})); kafaPoz(e, this.t, G, P, m, this.D.topIz); } }
    
   kucuk(dt, sonuncu = true) {
     this.t += dt; this.onb = null; const t = this.t, K = this.kin(t); for (const y of IKI) { const E = this.f[y].ge; if (E) { E.t += dt; if (E.t >= GEC) this.f[y].ge = null; } const e = this.f[y].ek; if (e) { e.t += dt; if (e.t >= .14) this.f[y].ek = null; } }
@@ -268,6 +272,7 @@ class Govde {
       this.suz(G, P, y, K, dt, V, u);
       P[l] = top3(P[k], qv(G[k], KEMIK[l])); this.f[y].sonT = [P[l][0], P[l][2], t];
     }
+    if (this.kf.length) this.kafaIsle(G, P);
     return { G, P, boy: this.boy };
   }
    
@@ -341,7 +346,7 @@ export function atakDurum(A, id) {
   const itme = (o) => { const p = A.top(o.t - .004), q = A.top(o.t + .004), x = q.vx - p.vx, y = q.vy - p.vy; return o.t - .01 < t0 || Math.hypot(x, y) < .4 ? Math.PI - o.yon : Math.PI - Math.atan2(y, x); };
   const hizi = (t) => { const p = A.top(kis(t, t0, t1)); return [p.vy, -p.vx]; };
   const topIz = (t) => { const c = A.top(kis(t, t0, t1)); return [c.y - 34, c.h, 105 - c.x]; };
-  const olaylar = A.olaylar.filter((o) => o.kim === id && VURUS[o.tur]).map((o) => ({ t: o.t, tur: VURUS[o.tur], ayak: o.ayak, serbest: true, itme: itme(o), gel: hizi(o.t - .004), git: hizi(o.t + .004), top: [o.top[1] - 34, o.top[2], 105 - o.top[0]], yon: Math.PI - o.yon, guc: o.siddet, ad: o.tur })), gec = .05 + .13 * kes([...id].reduce((a, c) => a * 1.7 + c.charCodeAt(0) * .37, .31));
+  const olaylar = A.olaylar.filter((o) => o.kim === id && VURUS[o.tur]).map((o) => ({ t: o.t, tur: o.kafa ? 'kafa' : VURUS[o.tur], ayak: o.ayak, serbest: true, itme: itme(o), gel: hizi(o.t - .004), git: hizi(o.t + .004), top: [o.top[1] - 34, o.top[2], 105 - o.top[0]], yon: Math.PI - o.yon, guc: o.siddet, ad: o.tur })), gec = .05 + .13 * kes([...id].reduce((a, c) => a * 1.7 + c.charCodeAt(0) * .37, .31));
    
    
   const YT = A.J?.yatan?.[0], YO = A.J?.bag?.disari?.yon, yatanBak = (t) => { if (!YT || YO == null || id === YT.id || id[0] !== YT.id[0] || t < YT.bas + 1) return null; const p = A.yer(YT.id, YT.bas), x = p.x - Math.sin(YO) * .55, y = p.y + Math.cos(YO) * .55, q = A.yer(id, t); return Math.hypot(q.x - x, q.y - y) < 7 ? [y - 34, .35, 105 - x] : null; };
@@ -349,6 +354,6 @@ export function atakDurum(A, id) {
   const vuran = A.olaylar.filter((e) => e.tur === 'sut').pop(), golT = vuran && A.olaylar.some((e) => e.t > vuran.t && /gol|ag|file|cizgi/.test(e.tur)) ? A.olaylar.find((e) => e.t > vuran.t && /gol|ag|file|cizgi/.test(e.tur)).t : null, kosan = golT != null && id[0] === vuran.kim[0] && id !== 'hakem', benim = golT != null && id === vuran.kim, gc = kes(gec * 71), sT = golT == null ? 1e9 : golT + (benim ? (A.kutlama ? .48 : .15) : .22 + .45 * gc), yakindir = golT != null && A.kaleci && id !== A.kaleci.id && !kosan && id !== 'hakem' ? ((q) => ({ ...q, bas: q.bas + 1.1 * kes(gec * 53) }))(TEPKI[+id.slice(1) === 6 ? 0 : (+id.slice(1)) % TEPKI.length]) : null  , KU = A.kutlama || null, kuc = A.J && A.J.kucak ? A.J.kucak.find((q) => q.id === id) : null, yanasan = kosan && !benim && Math.hypot(A.yer(id, t1).x - A.yer(vuran.kim, t1).x, A.yer(id, t1).y - A.yer(vuran.kim, t1).y) < 1.3;  
   return (t) => {
     const kolu = kosan && !benim && t > sT && A.yer(id, t).x > 60 ? sevincKol([3, 3, 2, 1][+id.slice(1) % 4]  , t - sT) : null, ust = kolu ? { kol: kolu, w: T3((t - sT) / .42) * (kuc ? 1 - T3((t - kuc.bas + .30) / .34) : yanasan ? 1 - T3((t - golT - 1.15) / .6) : 1) } : kosan && t > sT && A.yer(id, t).x > 60 ? benim ? KU ? { kol: golcuKol(t, KU, sT, gc), w: T3((t - sT) / .55) * (kuc ? 1 - T3((t - kuc.bas + .22) / .30) : 1) } : { ad: 'yumruk', ayna: true, kemik: SOLK, yuk: .62, t: .22 + (t - sT) * .95, w: T3((t - sT) / .3) } : { ad: gc < .5 ? 'sevinc2' : 'sevinc', t: gc < .5 ? 5.5 + (t - sT) * .9 : 1.9 + gc + (t - sT) * .9, w: .85 * T3((t - sT) / .4) * (kuc ? 1 - T3((t - kuc.bas + .30) / .34) : 1) } : yakindir && t > golT + yakindir.bas ? yakindir.ust(t - golT - yakindir.bas) : null, kafa = yakindir ? yakindir.kafa * T3((t - golT - yakindir.bas) / .6) : 0, ilk = A.olaylar.filter((e) => e.kim && e.t <= t).pop(), hazir = ilk && id !== 'hakem' && id[0] !== ilk.kim[0] && t < sT ? .85 : 0;
-    const p = A.top3(Math.max(t0, Math.min(t1, t) - gec)).p; let bak = [p[0], Math.max(.3, p[1]), p[2]]; const o = A.olaylar.find((e) => e.kim === id && e.t > t && VURUS[e.tur]); if (o) { const k = o.t - t; if (o.tur === 'pas' && o.kime && k < .85 && k > .36) bak = kisiY(o.kime, Math.min(t1, t + .3)); else if (o.tur === 'sut' && k < .72 && k > .42) bak = [0, 1.2, 0]; else if (o.tur === 'kontrol' && k < 1.0 && k > .62) bak = [0, 1.2, 0]; } if (kosan && t > sT + .2) bak = benim ? (kuc && t > kuc.bas - .5 ? null : [37, 1.9, -4.2]) : kuc && t > kuc.bas + .1 ? null : kisiY(vuran.kim, Math.min(t1, t));   if (yakindir && t > golT + yakindir.bas) bak = null; const hy = !ust && id !== 'hakem' ? hayat(id, t) : null, yt = yatanBak(t); return { t, iz, olaylar, topIz, bak: yt || hy?.bak || bak, ust: ust || hy?.ust || null, hazir, kafa };
+    const p = A.top3(Math.max(t0, Math.min(t1, t) - gec)).p; let bak = [p[0], Math.max(.3, p[1]), p[2]]; const o = A.olaylar.find((e) => e.kim === id && e.t > t && VURUS[e.tur]); if (o) { const k = o.t - t; if (o.tur === 'pas' && o.kime && k < .85 && k > .36) bak = kisiY(o.kime, Math.min(t1, t + .3)); else if (o.tur === 'sut' && !o.kafa && k < .72 && k > .42) bak = [0, 1.2, 0]; else if (o.tur === 'kontrol' && k < 1.0 && k > .62) bak = [0, 1.2, 0]; } if (kosan && t > sT + .2) bak = benim ? (kuc && t > kuc.bas - .5 ? null : [37, 1.9, -4.2]) : kuc && t > kuc.bas + .1 ? null : kisiY(vuran.kim, Math.min(t1, t));   if (yakindir && t > golT + yakindir.bas) bak = null; const hy = !ust && id !== 'hakem' ? hayat(id, t) : null, yt = yatanBak(t); return { t, iz, olaylar, topIz, bak: yt || hy?.bak || bak, ust: ust || hy?.ust || null, hazir, kafa };
   };
 }

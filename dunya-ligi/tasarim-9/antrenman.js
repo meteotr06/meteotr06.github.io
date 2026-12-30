@@ -1,9 +1,9 @@
  
-import * as M from './motor.js?v=135816678838984';
-import { K, MEVKI_AD, OYUNCU, S, bizXI, durum, esc, guc, tr1 } from './motor.js?v=135816678838984';
-import { E, EY, ui, bildir, dil, foto, sayfaAc, tamAnlik, tamAnlikHam, titre } from './ekran.js?v=135816678838984';
-import { IK } from './cizim.js?v=135816678838984';
-import { tik } from './ses.js?v=135816678838984';
+import * as M from './motor.js?v=70921270910710';
+import { K, MEVKI_AD, OYUNCU, S, bizXI, durum, esc, guc, tr1 } from './motor.js?v=70921270910710';
+import { E, EY, ui, bildir, dil, foto, sayfaAc, tamAnlik, tamAnlikHam, titre } from './ekran.js?v=70921270910710';
+import { IK } from './cizim.js?v=70921270910710';
+import { tik } from './ses.js?v=70921270910710';
 
 const A = () => M.antrenman, AD = { gelisim: 'Gelişim', hazirlik: 'Maç hazırlığı', dinlenme: 'Dinlenme' };
 const on = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

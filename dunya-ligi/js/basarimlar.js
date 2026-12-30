@@ -3,7 +3,7 @@
  
  
 
-import { puanDurumu, kralliklar, ligKur, kadroCek, haftaOynat } from './lig.js?v=135816678838984';
+import { puanDurumu, kralliklar, ligKur, kadroCek, haftaOynat } from './lig.js?v=70921270910710';
 
 const sonuc = (m, id) => { const b = m.ev === id ? m.evGol : m.depGol, r = m.ev === id ? m.depGol : m.evGol; return { b, r, g: b > r, m: b < r, ev: m.ev === id }; };
 const maclari = (lig, id) => (lig.sonuclar || []).filter(m => m.ev === id || m.dep === id).sort((a, b) => (Number(a.hafta) || 0) - (Number(b.hafta) || 0));

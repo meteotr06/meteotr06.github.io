@@ -1,7 +1,7 @@
 
 
-import { K, lum } from './motor.js?v=135816678838984';
-import { gozFark } from './gorsel.js?v=135816678838984';
+import { K, lum } from './motor.js?v=70921270910710';
+import { gozFark } from './gorsel.js?v=70921270910710';
 
 const KARELER = {
   

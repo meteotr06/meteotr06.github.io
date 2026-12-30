@@ -26,13 +26,15 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "10.2",
+  "surum": "10.3",
   "tarih": "2026-12-30",
   "yeni": [
-   "Güçlü bilgisayarda maçın tamamı artık üç boyutlu: seremoni, dizilişler, 22 oyuncu, yayın kamerası, gol tekrarı ve maç sonu",
-   "Telefonda maç üstten görünür; istersen Ayarlar’dan “Bütün maç gerçek oyuncularla” seçeneğini açabilirsin",
-   "Sayfa kapansa da maç kaldığı dakikadan sürer",
-   "Maç bitince cevaplanmamış öneri ekranda kalmıyor"
+   "Maç ışığı değişti: dört projektör, dört yöne gölge, gerçek çim rengi",
+   "Tribün iki takımın renklerinde; gol olunca ayağa kalkıyor",
+   "Kafa golü artık oynanıyor: orta, sıçrama, alınla vuruş, sevinç",
+   "Yüzler 6’dan 14’e çıktı; aynı oyuncu her maçta aynı yüz, aynı boy",
+   "Koşu, dönüş ve şut geçişlerinde ayaklar yere oturuyor",
+   "Top ceza sahasına girince kamera yaklaşıyor"
   ]
  },
  "insaat-yeni": {

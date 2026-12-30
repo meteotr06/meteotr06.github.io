@@ -1,14 +1,14 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=135816678838984';
-import { CIZGI, RENK, CIM_ISIK } from './cim.js?v=135816678838984';
+import * as T from '../varlik/three.module.min.js?v=70921270910710';
+import { CIZGI, RENK, CIM_ISIK } from './cim.js?v=70921270910710';
 const AYAR = { pc: { n: 250, ara: .046, yaprak: 7 }, telefon: { n: 130, ara: .060, yaprak: 5 } };
 export function otKur({ cim, kademe = 'pc' }) {
   const { n, ara, yaprak } = AYAR[kademe] || AYAR.pc, g = new T.InstancedBufferGeometry(), P = [], D = [], UV = [];
   for (let k = 0; k < yaprak; k++) { const o = k * 5; P.push(-1, 0, k, 1, 0, k, -.8, .55, k, .8, .55, k, 0, 1, k); for (let i = 0; i < 5; i++) UV.push(0, 0); D.push(o, o + 1, o + 2, o + 2, o + 1, o + 3, o + 2, o + 3, o + 4); }
   g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(D);
   const H = new Float32Array(n * n * 2); for (let i = 0; i < n * n; i++) { H[i * 2] = i % n; H[i * 2 + 1] = Math.floor(i / n); } g.setAttribute('hucre', new T.InstancedBufferAttribute(H, 2)); g.instanceCount = n * n;
-  const U = { otN: { value: new T.Vector3(n, ara, .0021) }, otPx: { value: .001 }, otBoy: { value: .027 }, otTon: { value: new T.Vector2(.50, 1.42) } };
+  const U = { otN: { value: new T.Vector3(n, ara, .0021) }, otPx: { value: .001 }, otBoy: { value: .027 }, otTon: { value: new T.Vector2(.88, 1.38) } };
   const m = new T.MeshStandardMaterial({ map: cim.ag.material.map, roughness: .85, metalness: 0, envMapIntensity: 0, side: T.DoubleSide });
   m.onBeforeCompile = (s) => { Object.assign(s.uniforms, cim.U, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>

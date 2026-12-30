@@ -47,7 +47,7 @@ function hedef(K, atak, t, oran, genis) {
   const uc = K.ters ? (x, y, h = 0) => UC(105 - x, 68 - y, h) : UC;  
   const T = atak.top(t), sn = K.sutaGore && atak.sut < Infinity ? t - atak.sut + 8 : t, y = K.yerAl ? K.yerAl(t) : K.yer, aci = (K.boylar ? 2 * Math.atan(aciAl(K.boylar, sn) / 2 / Math.hypot(T[0] - 105 + y[2], T[1] - 34 - y[0], y[1])) / RAD : aciAl(K.acilar, sn)) * genis, L = [[uc(T[0], T[1], .2), 1]];
   for (const p of atak.paslar) if (t > p.cikis - .7 && t < p.varis + .1) { const a = atak.yer(p.alan, t); L.push([uc(a[0], a[1], 1), T3((t - p.cikis + .7) / .5) * (K.alici ?? 1)]); }
-  const g = T3((t - atak.sut + 1.1) / .8) * T3((atak.gol + 1.2 - t) / .8);
+  const g = T3((t - atak.sut + 1.8) / .9) * T3((atak.gol + 1.2 - t) / .8);
   const gk = g * (K.kaleAgir ?? 1); if (g > 0) L.push([uc(105, 30.34, 2.44), gk], [uc(105, 37.66, 2.44), gk], [uc(105, 37.66, 0), gk]);
   if (t > atak.gol) { const s = atak.yer(atak.golcu, t); L.push([uc(s[0], s[1], 1), T3((t - atak.gol) / .8)]); }
   const tY = Math.tan(aci * RAD / 2), yariX = Math.atan(tY * oran), top = L[0][0], orta = K.yerAl ? yakinOrta(atak, t, T) : top, bosluk = (K.ters ? -1 : 1) * .16 * T3((atak.sut + .3 - t) / .8);    
@@ -84,8 +84,10 @@ function duranKam(D, dik) {
   const h = D.tip === 'korner' ? [94, 34] : [105, 34], u = Math.hypot(h[0] - D.x, h[1] - D.y) || 1, d = [(h[0] - D.x) / u, (h[1] - D.y) / u], n = [-d[1], d[0]], K = D.tip === 'korner' ? { geri: 3.6, yan: D.y < 34 ? 1.0 : -1.0, boy: .8, bak: 1.7, ileri: 16, aci: 42 } : { geri: 7.4, yan: D.y < 34 ? 1.5 : -1.5, boy: 1.9, bak: 1.5, ileri: Math.min(22, u), aci: 30 };
   const P = (g, y) => [D.x + d[0] * g + n[0] * y, D.y + d[1] * g + n[1] * y]; return (o) => { const a = P(-K.geri + .35 * o, K.yan), b = P(K.ileri, 0); return { plan: 'duran', yer: uc(a[0], a[1], K.boy), bak: uc(b[0], b[1], K.bak), aci: dik ? K.aci * 1.25 : K.aci, near: .5, far: 340 }; };
 }
-import { seremoniKam } from './seremoni.js?v=135816678838984';
+import { seremoniKam } from './seremoni.js?v=70921270910710';
 const BASPAY = .86;  
+ 
+const cezaYakin = (atak, t) => { const p = atak.top(Math.min(t, atak.gol)); return 1 - 0.22 * T3((p[0] - 74) / 16) * (1 - 0 * T3((t - atak.sut + 1.6) / 1.2)); };
 export function kameraYolu(atak, { W, H, kadraj = 'a', yakinlik = 1, ters = false }) {
   if (atak.seremoni) { const S = kadrajSec(W, H, kadraj); return { kadraj: S, kesme: Infinity, duranSon: null, al: (t) => seremoniKam(t, S.W < S.H) }; }
   const S = kadrajSec(W, H, kadraj), oran = S.W / S.H, K = { ...KADRAJ[S.ad === 'a' ? 'a' : 'yan'], ters: ters && S.ad !== 'a' },   bas = atak.bas, kes = atak.kesme ?? Infinity, son = Math.max(atak.son, bas + .1);
@@ -93,7 +95,7 @@ export function kameraYolu(atak, { W, H, kadraj = 'a', yakinlik = 1, ters = fals
   const genis = (S.ad === 'a' ? kis(.462 / oran, .8, 1.1) : kis(1.778 / oran, .8, 1.15)) * yakinlik;
   const dH = 1 / 20, nH = Math.ceil((son + 2 - bas) / dH), A = [new Float64Array(nH), new Float64Array(nH), new Float64Array(nH)];
   if (K.ray) { const R = new Float64Array(nH); for (let i = 0; i < nH; i++) R[i] = kis(105 - (atak.top(Math.min(bas + i * dH, son, atak.gol))[0] - K.ray), 42, 134); const Q = yumusat(R, dH, .9); K.yerAl = (t) => [K.yer[0], K.yer[1], oku(Q, (t - bas) / dH)]; }
-  for (let i = 0; i < nH; i++) { const t = Math.min(bas + i * dH, son), h = hedef(K, atak, t, oran, genis); A[0][i] = h.don; A[1][i] = h.egil; A[2][i] = h.aci * h.sigmaz; }
+  for (let i = 0; i < nH; i++) { const t = Math.min(bas + i * dH, son), h = hedef(K, atak, t, oran, genis * (K.yerAl ? 1 : cezaYakin(atak, t))); A[0][i] = h.don; A[1][i] = h.egil; A[2][i] = h.aci * h.sigmaz; }
   const n = Math.ceil((son - bas) * 120) + 2;
   const don = yay(yumusat(A[0], dH, .16), dH, n, K.don || YAY.don), egil = yay(yumusat(A[1], dH, .3), dH, n, YAY.egil), zum = yay(yumusat(A[2], dH, .3), dH, n, K.zum || YAY.zum);
    

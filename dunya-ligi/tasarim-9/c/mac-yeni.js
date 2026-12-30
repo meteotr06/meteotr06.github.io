@@ -1,6 +1,6 @@
 
 
-import { guclu } from './gol-an.js?v=135816678838984';
+import { guclu } from './gol-an.js?v=70921270910710';
 const SAHNE = new URL('../../tasarim-12-mac/', import.meta.url).href, SAYFA = new URL('./tam-mac/', import.meta.url).href;
 const TERCIH = 'dl9-tam-mac', V = new URL(import.meta.url).search;  
  
@@ -39,10 +39,10 @@ function iste(g) {
   return new Promise((coz, red) => { const no = ++isNo; bekler.set(no, [coz, red]); isci.postMessage({ no, ...g }); });
 }
  
-let YUZ = null, YUZ_YOK = false; export const yuzsuz = () => { YUZ_YOK = true; }; const yuzAl = () => (YUZ ||= YUZ_YOK ? Promise.resolve({}) : fetch(SAHNE + 'veri/yuz-renk.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+let YUZ = null, YUZ_YOK = false; export const yuzsuz = () => { YUZ_YOK = true; }; const yuzAl = () => (YUZ ||= YUZ_YOK ? Promise.resolve({}) : fetch(SAHNE + 'veri/yuz-renk.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));   let BOYV = null; const boyAl = () => (BOYV ||= YUZ_YOK ? Promise.resolve({}) : fetch('gercek/oyuncu-ek.json').then((r) => (r.ok ? r.json() : {})).then((x) => x.o || {}).catch(() => ({})));
 
  
-let isindi = false; export function isit() { if (isindi) return; isindi = true; try { isciKur(); } catch {   } import(SAHNE + 'js/oyun-bag.js' + V).catch(() => {}); yuzAl(); for (const d of ['three.module.min.js', 'hareket12.bin', 'cim.webp', 'cim-n.webp', 'seyirci.webp', 'seyirci-m.webp']) fetch(SAHNE + 'varlik/' + d + (d.endsWith('.js') ? V : '')).then((r) => r.arrayBuffer()).catch(() => {}); }
+let isindi = false; export function isit() { if (isindi) return; isindi = true; try { isciKur(); } catch {   } import(SAHNE + 'js/oyun-bag.js' + V).catch(() => {}); yuzAl(); boyAl(); for (const d of ['three.module.min.js', 'hareket12.bin', 'cim.webp', 'cim-n.webp', 'seyirci.webp', 'seyirci-m.webp']) fetch(SAHNE + 'varlik/' + d + (d.endsWith('.js') ? V : '')).then((r) => r.arrayBuffer()).catch(() => {}); }
 
  
 let on_ = null;
@@ -62,8 +62,8 @@ export function yeniMacAc(o) {
   const kur = async () => {
     for (let k = 0; k < 4; k++) {
       const n = c.emirler.length, z0 = performance.now(), k0 = konum(c, d), m = await o.kayit(), z1 = performance.now(); if (!m) throw new Error('maç kaydı yok'); const sade = JSON.parse(JSON.stringify({ ev: m.ev, dep: m.dep, oyuncular: m.oyuncular, olaylar: m.olaylar }));
-      const [A, B, Y] = await Promise.all([iste({ m: sade, sure: o.sure, hareket: o.hareket, hz: 4, bas: c.t < 0 ? null : { yari: k0.yari, sn: k0.sn } }), (bag ||= import(SAHNE + 'js/oyun-bag.js' + V)), yuzAl()]); window.__MAC12SURE = { kayit: Math.round(z1 - z0), akis: Math.round(performance.now() - z1), iz: A.ms }; if (n !== c.emirler.length) continue;  
-      const M = B.macKur({ m: sade, akis: A, adlar: o.adlar, kisa: o.kisa, no: o.no, kitler: o.kit, yuz: Y, foto: o.foto, bosOlur: c.t >= 0 }); M.kalan = c.t < 0 ? M.parca : B.kalanParca(M.parca, k0.yari, k0.sn, k0.devre);
+      const [A, B, Y, BY] = await Promise.all([iste({ m: sade, sure: o.sure, hareket: o.hareket, hz: 4, bas: c.t < 0 ? null : { yari: k0.yari, sn: k0.sn } }), (bag ||= import(SAHNE + 'js/oyun-bag.js' + V)), yuzAl(), boyAl()]); window.__MAC12SURE = { kayit: Math.round(z1 - z0), akis: Math.round(performance.now() - z1), iz: A.ms }; if (n !== c.emirler.length) continue;  
+      const M = B.macKur({ m: sade, akis: A, adlar: o.adlar, kisa: o.kisa, no: o.no, kitler: o.kit, yuz: Y, boy: Object.fromEntries(sade.oyuncular.map((x) => [x.id, BY[x.id]?.[0] || 0])), foto: o.foto, bosOlur: c.t >= 0 }); M.kalan = c.t < 0 ? M.parca : B.kalanParca(M.parca, k0.yari, k0.sn, k0.devre);
       if (!hazir && !M.parca.some((p) => p.J)) { sessiz = true; throw new Error('maçın kalanında gösterilecek an yok'); }   kurulan = n; return M;
     } throw new Error('maç kaydı durulmadı');
   };

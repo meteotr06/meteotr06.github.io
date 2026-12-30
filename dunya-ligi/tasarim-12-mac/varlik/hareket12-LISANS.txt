@@ -5,9 +5,11 @@ hareket12.bin içindeki kayıtların kaynağı ve izni
    Kendi 22 kemikli iskeletimize çevrildi, ileri yol ayrıldı, döngüler kapatıldı.
 
 2) CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu
-   10_03 (ayak içi vuruş), 11_01 (şut), 140_01 (yerden kalkma) ve 113_08 (yere uzanma). Aynı biçimde çevrildi, vuruş bölümü kesildi.
+   10_03 (ayak içi vuruş), 11_01 (şut), 140_01 (yerden kalkma), 113_08 (yere uzanma), 16_05 ve 13_39 (iki ayakla sıçrama; kafa golünde kullanılır). Aynı biçimde çevrildi, gerekli bölüm kesildi.
    Kaynağın izni (çevrimle gelen READMEFIRST.txt): araştırma ve ticari işlerde serbestçe kullanılabilir.
    Kaynağın istediği teşekkür: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+Kafa vuruşu: sıçrama gerçek kayıt (CMU 16_05, 13_39), baş savuruşu eklendi (boyun ve göğüs önce geriye, vuruşta öne; toplam 32 derece). Sıçrama yüksekliği topa ve oyuncunun boyuna göre yerçekimiyle yeniden hesaplanır.
 
 Kayıt olmayan, hesapla üretilen bölümler: top kontrolü ve top sürme dokunuşu, savunmacının açık kolları, bakış, dönüşte yatma, ayak yerleşimi, kaleci dalışı, savunmacının kayması.
 

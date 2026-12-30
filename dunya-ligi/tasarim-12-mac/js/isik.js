@@ -1,12 +1,12 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=135816678838984';
-import { DIREK } from './stat.js?v=135816678838984';
+import * as T from '../varlik/three.module.min.js?v=70921270910710';
+import { DIREK } from './stat.js?v=70921270910710';
  
-export const ISIK_YER = [{ yer: [-44, 74, 22], kuv: 1.55 }, { yer: [40, 80, 14], kuv: .70 }, { yer: [-40, 78, 92], kuv: .60 }, { yer: [46, 72, 84], kuv: 1.75 }];
+export const ISIK_YER = [{ yer: [-46, 60, 14], kuv: 1.50 }, { yer: [44, 66, 10], kuv: .95 }, { yer: [-44, 62, 96], kuv: 1.10 }, { yer: [48, 58, 90], kuv: 1.35 }];
 export const KADEME = {
-  pc: { oran: 1.25, golge: 2048, golgeli: [0, 1, 2, 3], yari: 24, film: true, leke: .30 },
-  telefon: { oran: 1.6, golge: 1024, golgeli: [0, 3], yari: 20, film: false, leke: .45 }
+  pc: { oran: 1.25, golge: 2048, golgeli: [0, 1, 2, 3], yari: 22, yon: [0, 1, 2, 3], film: true, leke: .30 },
+  telefon: { oran: 1.6, golge: 1024, golgeli: [0, 3], yari: 20, yon: [1, 2], film: false, leke: .45 }
 };
  
 const BAKIS = { guc: 1.32, doygun: 1.17, poz: 1.6 };
@@ -23,7 +23,7 @@ export function cizerKur(tuval, { kademe = 'pc' } = {}) {
 }
 export function isikKur(sahne, ciz, { kademe = 'pc' } = {}) {
   const K = KADEME[kademe]; sahne.fog = new T.FogExp2(new T.Color().setRGB(.0105, .0150, .0190), .0044);
-  const gok = new T.HemisphereLight(0xc9d3dc, 0x4a5a30, .46); sahne.add(gok);
+  const gok = new T.HemisphereLight(0xc9d3dc, 0x4a5a30, .38); sahne.add(gok);
   const isiklar = ISIK_YER.map(({ yer: [x, y, z], kuv }, i) => {
     const l = new T.SpotLight(0xf6faff, kuv, 0, 1.45, 0, 0); l.position.set(x, y, z); l.target.position.set(0, 0, 52.5);
     if (K.golgeli.includes(i)) { l.castShadow = true; l.shadow.mapSize.set(K.golge, K.golge); l.shadow.intensity = kademe === 'pc' ? .92 : .80; l.shadow.camera.near = 25; l.shadow.camera.far = 210; l.shadow.bias = -.00012; l.shadow.normalBias = .012; l.shadow.radius = kademe === 'pc' ? 2.0 : 1.5; }
@@ -33,13 +33,13 @@ export function isikKur(sahne, ciz, { kademe = 'pc' } = {}) {
   const ortam = () => { const o = new T.Scene(), ekle = (g, r, f) => { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(...r), side: T.DoubleSide })); f(m); o.add(m); }; o.background = new T.Color(.004, .006, .010);
     for (const [x, y, z] of DIREK) ekle(new T.PlaneGeometry(1.5, 1), [26, 27, 28], (m) => { m.position.set(x, y, z - 52.5).normalize().multiplyScalar(9); m.lookAt(0, 0, 0); });
     ekle(new T.CylinderGeometry(9, 7, 3, 32, 1, true), [.018, .021, .026], (m) => { m.position.y = 1.2; }); ekle(new T.CylinderGeometry(7, 7, .16, 32, 1, true), [.16, .20, .20], (m) => { m.position.y = -.2; }); ekle(new T.CircleGeometry(12, 32), [.055, .12, .022], (m) => { m.rotation.x = -Math.PI / 2; m.position.y = -.9; });
-    const pm = new T.PMREMGenerator(ciz); if (sahne.environment) sahne.environment.dispose(); sahne.environment = pm.fromScene(o, .03).texture; sahne.environmentIntensity = .7; pm.dispose(); };
+    const pm = new T.PMREMGenerator(ciz); if (sahne.environment) sahne.environment.dispose(); sahne.environment = pm.fromScene(o, .03).texture; sahne.environmentIntensity = .85; pm.dispose(); };
   ortam(); ciz.domElement.addEventListener('webglcontextrestored', ortam);
   const S = { isiklar, gok, ortam, pencere: { x: 0, z: 52.5, yari: K.yari },
      
     golgeYeri(x, z, yari = K.yari) { x = Math.round(x); z = Math.round(z); Object.assign(S.pencere, { x, z, yari }); for (const l of isiklar) { l.target.position.set(x, 0, z); l.target.updateMatrixWorld(); if (l.castShadow) { const d = l.position.distanceTo(l.target.position); l.shadow.focus = Math.min(1, 2 * Math.atan(yari / d) / (2 * l.angle)); } } } };
    
-  S.plan = (yakin) => { if (S.yakin === yakin) return; S.yakin = yakin; const k = yakin ? [1.45, .40, .40, .95] : [1, 1, 1, 1]; isiklar.forEach((l, i) => { l.intensity = ISIK_YER[i].kuv * k[i]; }); gok.intensity = yakin ? .27 : .46; sahne.environmentIntensity = yakin ? .50 : .70; };
+  S.plan = (yakin) => { if (S.yakin === yakin) return; S.yakin = yakin; const k = yakin ? [1.45, .40, .40, .95] : [1, 1, 1, 1]; isiklar.forEach((l, i) => { l.intensity = ISIK_YER[i].kuv * k[i]; }); gok.intensity = yakin ? .24 : .38; sahne.environmentIntensity = yakin ? .50 : .85; };
   S.golgeYeri(0, 52.5); return S;
 }
 
@@ -50,11 +50,11 @@ export function lekeKur({ kademe = 'pc', kisi = 26, isik = null } = {}) {
      
     fragmentShader: 'varying vec2 v, vG; uniform float us; void main() { float d = max(0., 1. - length(v)), a = d * d * (3. - 2. * d); if (vG.y > .5) { float y = v.y * .5 + .5, en = mix(.34, .62, smoothstep(.0, .55, y)) * (1. - .55 * smoothstep(.80, .95, y)); a = smoothstep(en + .30, en - .22, abs(v.x)) * smoothstep(0., .05, y) * smoothstep(1., .90, y) * mix(1., .72, y); } float k = 1. - vG.x * a; gl_FragColor = vec4(pow(vec3(pow(k, 1.12), k, pow(k, 1.05)), vec3(us)), 1.); }' });
   const ag = new T.InstancedMesh(g, m, N), M = new T.Matrix4(), Q = new T.Quaternion(), Y = new T.Vector3(0, 1, 0), P = new T.Vector3(), O = new T.Vector3(), K = KADEME[kademe].leke; ag.frustumCulled = false; ag.count = 0; ag.renderOrder = 1; ag.name = 'leke';
-  return { ag, guncelle(L, top = null, kaynak = tel ? [1, 2] : []) {
+  return { ag, guncelle(L, top = null, kaynak = KADEME[kademe].yon  ) {
     let n = 0; const koy = (x, z, aci, en, boy, k, tur) => { if (n >= N || k <= .003) return; M.compose(P.set(x, .008 + n * .0001, z), Q.setFromAxisAngle(Y, aci), O.set(en, 1, boy)); ag.setMatrixAt(n, M); guc.array[n * 2] = k; guc.array[n * 2 + 1] = tur; n++; };
     for (const o of L) { koy(o.x, o.z, 0, 1.05, 1.05, tel ? .34 : .30, 0);   for (const [x, y, z, a] of o.ayak || []) { const h = Math.max(0, y); koy(x, z, a || 0, .24 + h * .4, .42 + h * .4, K * Math.max(0, 1 - h / .09), 0); }
         const W = isik && isik.pencere, dis = W && Math.max(Math.abs(o.x - W.x), Math.abs(o.z - W.z)) > W.yari * .95;
-      for (const i of dis ? [0, 1, 2, 3] : kaynak) { const [dx, dy, dz] = ISIK_YER[i].yer, ax = o.x - dx, az = o.z - dz, u = Math.hypot(ax, az), boy = 1.8 * u / dy, c = ax / u, s = az / u; koy(o.x + c * boy / 2, o.z + s * boy / 2, Math.atan2(-c, -s), .62, boy, .15 * ISIK_YER[i].kuv, 1); } }
+      for (const i of dis ? [0, 1, 2, 3] : kaynak) { const [dx, dy, dz] = ISIK_YER[i].yer, ax = o.x - dx, az = o.z - dz, u = Math.hypot(ax, az), boy = 1.8 * u / dy, c = ax / u, s = az / u; koy(o.x + c * boy / 2, o.z + s * boy / 2, Math.atan2(-c, -s), .62, boy, (tel || dis ? .15 : .23) * ISIK_YER[i].kuv, 1); } }
     if (top) { const h = Math.max(0, top[1] - .11); koy(top[0], top[2], 0, .24 + h * .3, .24 + h * .3, .45 * Math.max(0, 1 - h / .5), 0); }
     ag.count = n; ag.instanceMatrix.needsUpdate = true; guc.needsUpdate = true; } };
 }

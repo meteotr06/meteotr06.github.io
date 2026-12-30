@@ -1,11 +1,11 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=135816678838984';
-import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=135816678838984';
-import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=135816678838984';
-import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=135816678838984';
-export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=135816678838984';
-export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=135816678838984';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=70921270910710';
+import { cesitle, bedenle, yuzle, sakalPay, boyVer, KITLER, KAFALAR, tohum } from '../../../tasarim-12-mac/js/oyuncu-cesit.js?v=70921270910710';
+import { yuzKur, yuzAdim, kosuCaba } from '../../../tasarim-12-mac/js/oyuncu-yuz.js?v=70921270910710';
+import { GOVDE_ORTAK, GOVDE_KOSE as GK0, GOVDE_PARCA, GOVDE_RENK, GOVDE_YON, GOVDE_GECIR, GOVDE_ISIK, SAC_RENK } from '../../../tasarim-12-mac/js/oyuncu-boya.js?v=70921270910710';
+export { topKur } from '../../../tasarim-12-mac/js/oyuncu-top.js?v=70921270910710';
+export { kaleKur } from '../../../tasarim-12-mac/js/oyuncu-kale.js?v=70921270910710';
 export { KITLER, cesitle };
 const YOL = new URL('../../../tasarim-12-mac/varlik/oyuncu/', import.meta.url).href, YAZI = new URL('../../../tasarim-12-mac/yazi/', import.meta.url).href;
 export const AYAR = { pc: { govde: 1024, kafa: 768, sac: 512, yakin: 150, orta: 42, detay: 1, leke: .62 }, tel: { govde: 512, kafa: 384, sac: 256, yakin: 230, orta: 46, detay: 0, leke: .62 } };    
@@ -58,7 +58,8 @@ const sacNo = (k) => k.sacTur ?? k.kafaTur;
 const GORUNUM = { '02': [['02', 0, 0], ['', 0, .8], ['08', 1, .8], ['', 2, .8]], '05': [['', 0, 0], ['08', 0, .75], ['', 3, .8], ['08', 2, .7]], '08': [['08', 0, 0], ['', 0, .85], ['', 1, .85], ['08', 3, .8]], 10: [['10', 0, 0], ['', 1, .7], ['08', 0, .5], ['', 2, .7]], 12: [['', 0, 0], ['', 0, .95], ['', 1, .9], ['', 2, .85]], 13: [['', 0, .15], ['', 0, .95], ['', 1, .9], ['', 2, .9]] };
  
 const YUZLER = [{}, { en: .075, cene: .13, burunEn: .24, uz: -.004, ceneUc: .005, kas: -.003 }, { en: -.075, cene: -.10, burun: .007, uz: .011, elmacik: .004, kas: .004 }, { en: .02, cene: .05, burun: -.004, burunEn: -.14, agizEn: -.11, alin: .007, gozAra: .0022 }];
-function ayir(L) { const S = {}; for (const k of L) { const a = k.takim + k.kafaTur, j = S[a] = (S[a] ?? -1) + 1, G = GORUNUM[k.kafaTur], g = G && G[j % G.length], y = YUZLER[j % YUZLER.length]; if (!g) continue; k.sacTur = g[0]; k.sakalTur = g[1]; k.sakal = g[2]; for (const n in y) k.kafa[n] = y[n]; } return L; }
+ 
+function ayir(L) { const S = {}; for (const k of L) { if (k.tip) continue; const a = k.takim + k.kafaTur, j = k.tohum ? Math.floor(tohum('sac' + k.tohum)() * 4) : (S[a] = (S[a] ?? -1) + 1), G = GORUNUM[k.kafaTur], g = G && G[j % G.length], y = k.tohum ? {} : YUZLER[j % YUZLER.length]; if (!g) continue; k.sacTur = g[0]; k.sakalTur = g[1]; k.sakal = g[2]; for (const n in y) k.kafa[n] = y[n]; } return L; }
  
 function kademeKur(D, L, ad, kat, yuzYer) {
   const Q = L.map((k) => (kat === 's' ? (D.h.parca['sac' + sacNo(k)] ? [parca(D, 'sac' + sacNo(k))] : []) : [parca(D, (k.kaleci ? 'kaleci' : 'govde') + kat), parca(D, 'kafa' + k.kafaTur + kat)])), N = Q.reduce((s, q) => s + q.reduce((a, p) => a + p.n, 0), 0), U = Q.reduce((s, q) => s + q.reduce((a, p) => a + p.u, 0), 0);
@@ -66,7 +67,7 @@ function kademeKur(D, L, ad, kat, yuzYer) {
   L.forEach((k, i) => {
     const b = t; Q[i].forEach((p, j) => {
       poz.set(p.P, v * 3); for (let a = 0; a < p.n; a++) { nor[(v + a) * 4] = p.nor[a * 3]; nor[(v + a) * 4 + 1] = p.nor[a * 3 + 1]; nor[(v + a) * 4 + 2] = p.nor[a * 3 + 2]; } uv.set(p.uv, v * 2); agr.set(p.agr, v * 4); bil.set(p.bilgi, v * 4); for (let a = 0; a < p.n * 4; a++) kem[v * 4 + a] = p.kem[a] + i * KN;
-      if (kat === 's') yuzle(poz, v, v + p.n, k, true); else if (j) { if (k.sakal) for (let a = 0; a < p.n; a++) bil[(v + a) * 4 + 3] = 255 * Math.min(1, k.sakal * sakalPay(p.P[a * 3], p.P[a * 3 + 1], p.P[a * 3 + 2], k.sakalTur)); yuzle(poz, v, v + p.n, k, false, kat === '0' ? 0 : { '02': .10, '08': .055, 10: .06, 12: .03 }[k.kafaTur] || 0); if (yz) for (let a = 0; a < p.n; a++) yz[v + a] = yuzYer[k.kafaTur] + a + 1; } else bedenle(poz, v, v + p.n, k.beden, p.bilgi);
+      if (kat === 's') yuzle(poz, v, v + p.n, k, true); else if (j) { if (k.sakal) for (let a = 0; a < p.n; a++) bil[(v + a) * 4 + 3] = 255 * Math.min(1, k.sakal * sakalPay(p.P[a * 3], p.P[a * 3 + 1], p.P[a * 3 + 2], k.sakalTur)); yuzle(poz, v, v + p.n, k, false, kat === '0' ? 0 : KAFALAR[k.kafaTur].kalkik || 0); if (yz) for (let a = 0; a < p.n; a++) yz[v + a] = yuzYer[k.kafaTur] + a + 1; } else bedenle(poz, v, v + p.n, k.beden, p.bilgi);
       for (let a = 0; a < p.u * 3; a++) IND[t * 3 + a] = p.ind[a] + v; v += p.n; t += p.u;
     }); yer.push([b, t - b]);
   });
@@ -112,16 +113,25 @@ export async function armaKoy(yol) {
   R.forEach((im, i) => { if (!im) return; const w = im.naturalWidth || 256, h = im.naturalHeight || 256, o = 232 / Math.max(w, h); g.drawImage(im, i * 256 + 128 - w * o / 2, 128 - h * o / 2, w * o, h * o); });  
   ARMA.var.set(R[0] ? 1 : 0, R[1] ? 1 : 0); d.needsUpdate = true;
 }
+ 
+const kafaDosya = (a, D) => [`kafa${a}.webp`, `kafa${a}-n.webp`, ...(D.h.parca['sac' + a] ? [`sac${a}.webp`] : [])], evde = (u) => caches.match(YOL + u, { ignoreSearch: true });
+export const inenKafa = async (A, D) => { if (typeof caches === 'undefined' || navigator.onLine !== false) return A; try { const v = await Promise.all(A.map(async (a) => (await Promise.all(kafaDosya(a, D).map(evde))).every(Boolean))), E = A.filter((_, i) => v[i]); return E.length ? E : A; } catch { return A; } };
+let INDI = false; export const kalanKafa = async (A, D) => { if (INDI || typeof caches === 'undefined' || !navigator.serviceWorker?.controller || navigator.onLine === false || navigator.connection?.saveData) return 0; INDI = true; let n = 0; try { for (const u of A.flatMap((a) => kafaDosya(a, D))) if (!(await evde(u))) { await (await fetch(YOL + u, { priority: 'low' })).arrayBuffer(); n++; } } catch { INDI = false; } return n; };
 export async function oyuncularKur({ kisiler = ornekKadro(), kitler = KITLER, kalite = 'pc', ayar = {} } = {}) {
-  const A = { ...AYAR[kalite], ...ayar }, L = ayir(cesitle(kisiler)), n = L.length, D = await dosya(), KAFA = ['02', '05', '08', '10', '12', '13'], SACLAR = ['02', '08', '10'], kitAd = Object.keys(kitler);
+  const A = { ...AYAR[kalite], ...ayar }, D = await dosya(), VR = Object.keys(KAFALAR).filter((a) => D.h.parca['kafa' + a + '0'] && D.h.yuz[a]), L = ayir(cesitle(kisiler, await inenKafa(VR, D))), n = L.length, kitAd = Object.keys(kitler);
+   
+  const KAFA = [...new Set(L.map((k) => k.kafaTur))].sort(), SACLAR = [...new Set(L.map(sacNo))].filter((a) => D.h.parca['sac' + a]).sort(); if (!SACLAR.length) SACLAR.push('02'); for (const k of L) k.kafaNo = KAFA.indexOf(k.kafaTur);
+   
+  if (ayar.kafa == null && typeof matchMedia === 'function') { if ((navigator.deviceMemory || 8) <= 4) A.kafa = Math.min(A.kafa, 384); else if (matchMedia('(pointer: coarse)').matches) A.kafa = Math.min(A.kafa, 512); }
   if (n > YS * YA) throw new Error('en çok 36 kişi');
   const [govdeT, kafaT, sacT, yazi] = await Promise.all([katDoku(['oyuncu-govde.webp', 'kaleci-golge.webp', 'oyuncu-maske.webp', 'oyuncu-govde-n.webp', 'kaleci-govde-n.webp'], A.govde), katDoku([...KAFA.map((k) => `kafa${k}.webp`), ...KAFA.map((k) => `kafa${k}-n.webp`)], A.kafa), katDoku(SACLAR.map((k) => `sac${k}.webp`), A.sac, 4), yaziDoku(L, kalite === 'tel' ? 128 : 256)]);
+  setTimeout(() => kalanKafa(VR, D), 9000);
    
   const KS = YS * YA, sat = KS + kitAd.length, V = new Float32Array(SUT * sat * 4), kisiT = new T.DataTexture(V, SUT, sat, T.RGBAFormat, T.FloatType), koy = (r, s, a) => V.set(a, (r * SUT + s) * 4), kitNo = (k) => kitAd.indexOf(k.kit || (k.takim === 'hakem' ? 'hakem' : k.takim + (k.kaleci ? 'Kaleci' : '')));
-  L.forEach((k, i) => { const kn = kitNo(k); if (kn < 0) throw new Error('forma yok: ' + k.takim); koy(i, 0, [...k.tenR, kn]); koy(i, 1, [...k.sacR, k.kafaNo]); koy(i, 2, [...lin(k.krampon), k.corapBoy]); koy(i, 3, [...k.gozR, k.kaleci ? 1 : 0]); koy(i, 6, [k.takim === 'hakem' ? -1 : i, k.kirisik, .5, Math.max(0, SACLAR.indexOf(sacNo(k)))]); });
+  L.forEach((k, i) => { const kn = kitNo(k); if (kn < 0) throw new Error('forma yok: ' + k.takim); koy(i, 0, [...k.tenR, kn]); koy(i, 1, [...k.sacR, k.kafaNo]); koy(i, 2, [...lin(k.krampon), k.corapBoy]); koy(i, 3, [...k.gozR, k.kaleci ? 1 : 0]); koy(i, 6, [k.takim === 'hakem' ? -1 : i, k.kirisik, .5, Math.max(0, SACLAR.indexOf(sacNo(k)))]); const m_ = KAFALAR[k.kafaTur]; koy(i, 8, [m_.oran, KAFA.length, 0, 0]); koy(i, 9, [...(m_.renk || [1, 1, 1]), 1]); });
   kitAd.forEach((a, i) => { const f = kitler[a], r = KS + i, K = (s, c, x = 0) => koy(r, s, [...lin(c || f.govde), x]); K(0, f.govde, f.desen || 0); K(1, f.desenR, f.desenN || 5); K(2, f.kol); K(3, f.yaka); K(4, f.manset); K(5, f.yan); K(6, f.sort); K(7, f.corap); K(8, f.corapB); K(9, f.yazi); K(10, f.kontur); K(11, f.eldiven); K(12, f.serit, f.serit && f.serit !== f.govde ? 1 : 0); K(13, f.sortYan, a.startsWith('ev') ? 1 : a.startsWith('dep') ? 2 : 0); });
    
-  const YE = 1024, yuzYer = {}, KO = Object.fromEntries(KAFA.map((k) => [k, D.h.yuz[k]])); let top_ = 0; for (const k of KAFA) { yuzYer[k] = top_; top_ += KO[k].n; } const yb = Math.ceil(top_ * 5 / YE), YV = new Uint8Array(YE * yb * 4).fill(128), olcek = Math.max(...KAFA.map((k) => KO[k].olcek)); for (const k of KAFA) { const q = KO[k], S = new Int8Array(D.b, D.o + q.yer, q.n * 15), o = q.olcek / olcek; for (let e = 0; e < 5; e++) for (let v = 0; v < q.n; v++) { const y = ((yuzYer[k] + v) * 5 + e) * 4; for (let c = 0; c < 3; c++) YV[y + c] = Math.round(S[(e * q.n + v) * 3 + c] * o) + 128; } } const yuzT = new T.DataTexture(YV, YE, yb); yuzT.needsUpdate = true;
+  const YE = 1024, yuzYer = {}, KO = Object.fromEntries(KAFA.map((k) => [k, D.h.yuz[k]])); let top_ = 0; for (const k of KAFA) { yuzYer[k] = top_; top_ += KO[k].n; } const yb = Math.ceil(top_ * 5 / YE), YV = new Uint8Array(YE * yb * 4).fill(128), olcek = Math.max(...KAFA.map((k) => KO[k].olcek)); for (const k of KAFA) { const q = KO[k], T0 = new Int8Array(D.b, D.o + q.yer, (q.m ?? q.n) * 15), o = q.olcek / olcek; let S = T0; if (q.m != null) {   const ix = new Uint16Array(D.b, D.o + q.ix, q.m); S = new Int8Array(q.n * 15); for (let e = 0; e < 5; e++) for (let j = 0; j < q.m; j++) for (let c = 0; c < 3; c++) S[(e * q.n + ix[j]) * 3 + c] = T0[(e * q.m + j) * 3 + c]; } for (let e = 0; e < 5; e++) for (let v = 0; v < q.n; v++) { const y = ((yuzYer[k] + v) * 5 + e) * 4; for (let c = 0; c < 3; c++) YV[y + c] = Math.round(S[(e * q.n + v) * 3 + c] * o) + 128; } } const yuzT = new T.DataTexture(YV, YE, yb); yuzT.needsUpdate = true;
   const U = { kisiT: { value: kisiT }, govdeT: { value: govdeT }, kafaT: { value: kafaT }, sacT: { value: sacT }, yaziT: { value: yazi }, armaT: { value: armaDoku() }, armaVar: { value: ARMA.var }, yuzT: { value: yuzT }, yuzOlcek: { value: olcek }, zaman: { value: 0 }, yaziGoz: { value: new T.Vector2(YS, YA) }, yumruk: { value: new T.Vector2(-9, 0) },   gecir: { value: .7 } };
   const kemik = new T.Bone(), sk = new T.Skeleton(new Array(n * KN).fill(kemik), Array.from({ length: n * KN }, () => new T.Matrix4())); sk.computeBoneTexture(); const M = sk.boneMatrices; sk.update = () => { sk.boneTexture.needsUpdate = true; }; M.fill(0);
   const grup = new T.Group(), KD = [['yakin', '0', 0], ['orta', '1', 1], ['uzak', '2', 2], ['sac', 's', 0]].map(([ad, kat, no]) => { const k = kademeKur(D, L, ad, kat, yuzYer), m = new T.SkinnedMesh(k.g, malzeme(no, U, A.detay, KS, kat === 's')); m.bind(sk, new T.Matrix4()); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = ad === 'uzak' || (kalite === 'pc' && kat !== 's'); m.name = 'oyuncu-' + ad; grup.add(m); k.m = m; return k; }), [yakin, ortak, uzak, sacK] = KD;

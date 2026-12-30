@@ -7,7 +7,7 @@ export function golleri(m) {
 }
 export const EN_ATLAMA = 420;  
 const macSn = (e) => (e.yari === 2 ? 2700 : 0) + e.sn;
-export function akisKur(m, cikar, { sure = 5, parca = null, sakat = null, bas = null } = {}) {  
+export function akisKur(m, cikar, { sure = 5, parca = null, sakat = null, bas = null, kafa = true   } = {}) {  
   const S0 = bas ? (bas.yari === 2 ? 2700 : 0) + bas.sn : 0, gecti = (e) => !!bas && (e.yari < bas.yari || macSn(e) < S0);
   const L = m.olaylar, G = golleri(m), skor = (i) => { const z = [0, 0]; for (const g of G) if (g.i <= i) z[g.e.takim === m.ev ? 0 : 1]++; return z; };
   const golu = (i) => { const e = L[i]; if (!GOL(e)) return -1; const g = G.find((q) => q.i >= i && q.e.yari === e.yari && Math.abs(q.e.sn - e.sn) < 12); return g ? g.i : -1; };
@@ -18,7 +18,7 @@ export function akisKur(m, cikar, { sure = 5, parca = null, sakat = null, bas = 
   for (const g of G) if (!gecti(g.e) && !A.some((a) => a.g === g.i)) A.push({ i: g.i, g: g.i, e: g.e, onem: 1e4, yok: 'şut kaydı yok' });
   A.sort((a, b) => b.onem - a.onem || a.i - b.i); const hedef = (Math.min(sure, 20) * 60 - SURE.on - SURE.devre - SURE.son) * Math.max(.02, 1 - S0 / 5400), sec = [], ELE = new Set(); let top = 0;
   const cak = (e, pay = 40) => sec.some((s) => s.e.yari === e.yari && Math.abs(s.e.sn - e.sn) < pay);
-  const sutKoy = (a) => { if (ELE.has(a.i)) return false; ELE.add(a.i); if (a.g < 0 && (a.e.vucut === 'kafa' || cak(a.e))) return false; let J = null, sebep = a.yok || (a.e.vucut === 'kafa' ? 'kafa vuruşu' : a.e.sonuc === 'kendiKalesine' ? 'kendi kalesine' : ''); if (!sebep) try { J = cikar(a.i); } catch (h) { sebep = 'hareket çıkmadı: ' + String(h.message || h).slice(0, 60); }
+  const sutKoy = (a) => { if (ELE.has(a.i)) return false; ELE.add(a.i); if (a.g < 0 && (a.e.vucut === 'kafa' || cak(a.e))) return false; let J = null, sebep = a.yok || (a.e.vucut === 'kafa' && !kafa ? 'kafa vuruşu' : a.e.sonuc === 'kendiKalesine' ? 'kendi kalesine' : ''); if (!sebep) try { J = cikar(a.i); } catch (h) { sebep = 'hareket çıkmadı: ' + String(h.message || h).slice(0, 60); }
     if (!J && a.g < 0) return false; const uz = J ? J.sure[1] - J.sure[0] + SURE.gecis + (a.g >= 0 ? SURE.paket[0] : 0)   : SURE.haber; sec.push({ ...a, J, sebep, uz }); top += uz; return true; };
   for (const a of A) if (a.g >= 0) sutKoy(a);    
    

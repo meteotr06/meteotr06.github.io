@@ -23,17 +23,38 @@ export const boySiniri = (m, kal) => (kal ? [1.035, 1.07] : /STP|DEF|SAV/i.test(
  
 const SAC_DOKU = { '02': [.013, .008, .005], '05': [.018, .010, .006], '08': [.056, .026, .014], 10: [.014, .009, .005], 12: [.009, .007, .005], 13: [.038, .017, .009] }, SAC_HEDEF = { siyah: [.009, .0072, .006], koyu: [.021, .0135, .009], kahve: [.046, .027, .016], kumral: [.105, .066, .037], sari: [.23, .15, .07], kir: [.11, .11, .11] };  
 const fotoSac = (k, kafa) => SAC_HEDEF[k.sac].map((v, i) => Math.min(9, v / SAC_DOKU[kafa][i]));
+
+
+const YENI_SAC = [.042, .023, .012];
+export const KAFALAR = { '02': { oran: .26, kalkik: .10 }, '05': { oran: .36 }, '08': { oran: 1, kalkik: .055, goz: true }, 10: { oran: .28, renk: [.92, .90, 1.38], kalkik: .06 }, 12: { oran: .2, kalkik: .03 }, 13: { oran: .68, goz: true },
+  '04': { oran: .83, kalkik: .03 }, '09': { oran: .83 }, 11: { oran: .83, goz: true }, 16: { oran: .83, goz: true }, 20: { oran: .83, goz: true }, B2: { oran: .83, kalkik: .05 }, S1: { oran: .83, goz: true }, S3: { oran: .83, kalkik: .08 } };
+for (const a of ['04', '09', '11', '16', '20', 'B2', 'S1', 'S3']) SAC_DOKU[a] = YENI_SAC;
+ 
+const SAKALLI = ['04', '05', 'S1', 'S3'];
+export function uyanKafalar(k, ten, var_) {
+  const t = k.tip, buklu = ['kivir', 'orgu', 'orta', 'uzun'].includes(t); let E = ten < .42 ? (buklu ? ['04', '12', 'S3'] : t ? ['12', '05'] : ['12', '04', '05', 'S3']) : t === 'kel' ? ['13'] : t === 'sifir' ? ['05', '08', '11', 'S1'] : ['orta', 'uzun'].includes(t) ? ['02', '10', '09', '20', 'S3'] : t === 'orgu' ? ['S3', '09', '02'] : t === 'kivir' ? ['02', '10'] : t === 'kisa' ? ['08', '05', '11', '16', '20', 'B2', 'S1', '10'] : ['02', '05', '08', '10', '13', '09', '11', '16', '20', 'B2', 'S1', 'S3'];
+  if (ten >= .42 && ten < .66 && (t === 'kivir' || !t)) E = [...new Set([...E, '04', '05'])];    
+  if (ten >= .66) E = E.filter((a) => a !== '04');
+  if (k.tip && k.sakal != null) { const S = E.filter((a) => (k.sakal < .15 ? !SAKALLI.includes(a) : k.sakal >= .4 ? SAKALLI.includes(a) || a === '08' : true)); if (S.length > 1) E = S; }
+  const V = E.filter((a) => var_.includes(a)); return V.length ? V : ['08'];
+}
  
 const ES_KAFA = { '02': ['02', '10'], '08': ['08', '10'], '05': ['05', '08'] }, esKafa = (kafa, ten, sac, S) => { const E = ten < .42 || sac === 'sari' || sac === 'kir' ? null : ES_KAFA[kafa]; const q = E ? E.reduce((a, b) => ((S[b] || 0) < (S[a] || 0) ? b : a)) : kafa; S[q] = (S[q] || 0) + 1; return q; };
 const fotoKafa = (k, ten) => (ten < .42 ? '12' : k.tip === 'kel' ? '13' : k.sac === 'sari' ? '08' : ['orta', 'uzun', 'kivir', 'orgu'].includes(k.tip) ? '02' : k.sakal >= .4 && ten < .72 ? '05' : '08');
-export function cesitle(L) {
+const esSec = (kafa, ten, sac, u) => { const E = ten < .42 || sac === 'sari' || sac === 'kir' ? null : ES_KAFA[kafa]; return E ? E[Math.floor(u * E.length)] : kafa; };
+const kendi = (id) => { const r = tohum('yuz' + id), sec = (O) => Object.fromEntries(Object.entries(O).map(([a, v]) => [a, ara(v[0], v[1], r())])); return { yuz: sec(YUZ), beden: sec(BEDEN), sac: ara(.66, 1.18, r()), boy: r(), ton: ara(-.06, .06, r()), sk: ara(-.55, .75, r()), kr: Math.floor(r() * KRAMPON.length), mix: Math.floor(r() * KARISIM.length), kd: r(), es: r() * .9999, kir: r() }; };
+ 
+export function cesitle(L, var_ = null) {
   const ek = new Map(); L.forEach((k, i) => { const t = k.takim || 'ev'; if (!ek.has(t)) ek.set(t, []); ek.get(t).push(i); }); const S = new Array(L.length);
   let bas = 0; for (const [t, I] of ek) {
     const n = I.length, r = tohum(t + I.map((i) => (L[i].ad || '') + L[i].no).join('|')), karis = () => { const s = I.map((_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; } return s; }, dag = ([a, b]) => karis().map((q) => ara(a, b, (q + .5 + (r() - .5) * .5) / n));
     const y = Object.fromEntries(Object.entries(YUZ).map(([a, v]) => [a, dag(v)])), b = Object.fromEntries(Object.entries(BEDEN).map(([a, v]) => [a, dag(v)])), sac = dag([.66, 1.18]), boy = dag([0, 1]), ton = dag([-.06, .06]), sk = dag([-.55, .75]), kr = karis(), kd = karis(), mix = karis(), sayac = {};
-    I.forEach((ix, i) => { const k = L[ix], g = KARISIM[(mix[i] + bas * 4) % KARISIM.length], ten = k.ten ?? Math.min(1, Math.max(0, g[0] + ton[i] * .5)), kafa = k.kafaTur || (k.tip ? esKafa(fotoKafa(k, ten), ten, k.sac, sayac) : k.ten == null ? g[1] : ten < .42 ? '12' : ten < .66 ? '05' : ['08', '02', '13'][i % 3]), [b0, b1] = boySiniri(k.mevki, k.kaleci);
-      S[ix] = { ...k, ten, tenR: tenRengi(ten).map((v) => v * (1 + ton[i])), kafaTur: kafa, kafaNo: KAFA_NO[kafa], sacR: (k.tip && SAC_HEDEF[k.sac] ? fotoSac(k, kafa) : SACLAR[k.sac] || SACLAR[g[2]]).map((v) => v * (1 + ton[i])), uzun: k.uzun || ara(b0, b1, boy[i]), krampon: k.krampon || KRAMPON[(kr[i] + bas * 5) % KRAMPON.length], sakal: k.sakal ?? Math.max(0, sk[i]), sacOlc: k.sacOlc ?? sac[i], sacKes: ten < .42 ? .42 : undefined,
-        gozR: kafa === '08' || kafa === '13' ? (ten > .82 ? [1, 1, 1] : [.55, .32, .18]) : [1, 1, 1], kafa: { ...Object.fromEntries(Object.keys(y).map((a) => [a, y[a][i]])), ...(ten < .42 ? { dudak: .7 } : {}), ...(k.kafa || {}) }, beden: { ...Object.fromEntries(Object.keys(b).map((a) => [a, b[a][i]])), ...(k.kaleci ? { gogus: Math.max(b.gogus[i], .03) } : {}), ...(k.beden || {}) }, corapBoy: ((kd[i] + .5) / n - .5) * .05, kirisik: r() * 40 }; });
+    I.forEach((ix, i) => { const k = L[ix], z = k.tohum ? kendi(k.tohum) : null;   if (z) { for (const a in y) y[a][i] = z.yuz[a]; for (const a in b) b[a][i] = z.beden[a]; sac[i] = z.sac; boy[i] = z.boy; ton[i] = z.ton; sk[i] = z.sk; kr[i] = z.kr - bas * 5 + 5 * KRAMPON.length; mix[i] = z.mix - bas * 4 + 4 * KARISIM.length; kd[i] = z.kd * n - .5; }
+      const g = KARISIM[(mix[i] + bas * 4) % KARISIM.length], ten = k.ten ?? Math.min(1, Math.max(0, g[0] + ton[i] * .5)), kafa = k.kafaTur || (k.tip ? (z ? esSec(fotoKafa(k, ten), ten, k.sac, z.es) : esKafa(fotoKafa(k, ten), ten, k.sac, sayac)) : k.ten == null ? g[1] : ten < .42 ? '12' : ten < .66 ? '05' : ['08', '02', '13'][z ? Math.floor(z.es * 3) : i % 3]), [b0, b1] = boySiniri(k.mevki, k.kaleci);
+       
+      let kf = kafa; if (var_ && !k.kafaTur && (z || k.tip)) { const E = uyanKafalar(k, ten, var_); kf = z ? E[Math.floor(z.es * E.length)] : E.reduce((a, c) => ((sayac[c] || 0) < (sayac[a] || 0) ? c : a)); if (!z) sayac[kf] = (sayac[kf] || 0) + 1; }
+      S[ix] = { ...k, ten, tenR: tenRengi(ten).map((v) => v * (1 + ton[i])), kafaTur: kf, kafaNo: KAFA_NO[kf], sacR: (k.tip && SAC_HEDEF[k.sac] ? fotoSac(k, kf) : SACLAR[k.sac] || SACLAR[g[2]]).map((v) => v * (1 + ton[i])), uzun: k.uzun || ara(b0, b1, boy[i]), krampon: k.krampon || KRAMPON[(kr[i] + bas * 5) % KRAMPON.length], sakal: k.sakal ?? Math.max(0, sk[i]), sacOlc: k.sacOlc ?? sac[i], sacKes: ten < .42 ? .42 : undefined,
+        gozR: KAFALAR[kf].goz ? (ten > .82 ? [1, 1, 1] : [.55, .32, .18]) : [1, 1, 1], kafa: { ...Object.fromEntries(Object.keys(y).map((a) => [a, y[a][i]])), ...(ten < .42 ? { dudak: .7 } : {}), ...(k.kafa || {}) }, beden: { ...Object.fromEntries(Object.keys(b).map((a) => [a, b[a][i]])), ...(k.kaleci ? { gogus: Math.max(b.gogus[i], .03) } : {}), ...(k.beden || {}) }, corapBoy: ((kd[i] + .5) / n - .5) * .05, kirisik: z ? z.kir * 40 : r() * 40 }; });
     bas++;
   } return S;
 }
