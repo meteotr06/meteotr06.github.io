@@ -301,10 +301,31 @@ async function duz(ham, isle, sonSoz) {
   return null;
 }
 const ERKEN = { kendini_kotu: .5, tekrar: .5, sinav_kaygi: .5, ruya: .4, bir_sey_anlat: .55, deprem_ne_yap: .5, yas: .55, canin_sagolsun: .6, kopya: .55, uyuyamama: .6 };          // bunlarda eski kurallar yanlış cevap veriyordu; daha az eminken de öne geçer
+// tek başına söylenen kısa söz: ansiklopediye değil, konuşmaya aittir ("harika", "kötü", "belki", "öf")
+const TEKSOZ = [
+  ['mutlu', /^(?:(?:çok|baya|valla) )?(?:harika|süper|mükemmel|şahane|muhteşem|efsane|güzel|bomba|on numara|harikasın|süpersin)$/, ['Beğenmene sevindim.', 'Güzel. Sırada ne var?'], ['Keyfin yerinde, belli. Ne oldu da böyle iyisin?', 'Oh, ne güzel. Anlat, ben de sevineyim.']],
+  ['uzgun', /^(?:(?:çok|baya|valla) )?(?:kötü|berbat|rezalet|felaket|fena|iğrenç)$/, ['Beğenmedin, anladım. Nesi kötüydü?', 'Olmadı demek. Neresini değiştireyim?'], ['Kötü mü? Ne oldu, anlat.', 'Hayırdır, canını sıkan ne?']],
+  ['', /^(?:belki|olabilir|muhtemelen|sanırım|galiba|herhalde|kararsızım|emin değilim|fark etmez|farketmez)$/, ['Acelesi yok, sonra da karar verirsin.', 'Peki, aklında dursun.']],
+  ['', /^(?:bilmem|bilmiyorum|hiç bilmiyorum|bilemedim)$/, ['Bilmemek de bir cevap. Acele etme.', 'Olsun, zamanla belli olur.']],
+  ['uzgun', /^(?:ö+f+|p[öüu]+f+|u+f+|o+f+|aman)$/, ['Bunalmışsın. En çok hangisi bıktırdı: okul, ev, yoksa her şey mi?', 'Derin bir nefes al. Neyden bıktın, söyle bakalım.']],
+  ['', /^(?:kafam (?:çok )?karışık|kafam karıştı|aklım karıştı)$/, ['Karışanları tek tek say, sırayla bakalım. İlki ne?', 'Bir kâğıda üç madde yaz: ne oldu, ne istiyorsun, ilk adım ne. Hangisinde takıldın?']],
+  ['uzgun', /^(?:pes ettim|pes ediyorum|yapamıyorum|olmuyor|beceremiyorum|başaramıyorum|bıraktım artık)$/, ['Bugünlük bırakmak pes etmek sayılmaz. Nerede tıkandın?', 'Hepsini değil, yalnız bir adımını yap. En zor yeri neresi?']],
+];
+function tekSoz(d) {
+  const y = d.replace(/ (?:ya|be|valla|vallahi|yani|işte|reğis|muhittin)$/, ''), x = TEKSOZ.find((k) => k[1].test(y)); if (!x || K?.soru && !/karış|pes |yapamıyorum|olmuyor|beceremiyorum|başaramıyorum/.test(y)) return null;          // soru sorulmuşken kısa söz onun cevabıdır
+  const L = x[3] && !son ? x[3] : x[2], soz = sira('tek' + TEKSOZ.indexOf(x) + !son, L); if (soz.endsWith('?')) K = { kod: 'yansit', konu: null, ton: x[0] === 'uzgun' ? 'kotu' : x[0] === 'mutlu' ? 'iyi' : 'notr', tur: 1, soru: true };
+  return { soz, sohbet: 'tek', duygu: x[0] };
+}
 export async function sohbet(ham, { erken = false, sor: isle, sonSoz = '' } = {}) {          // cevap ya da null. erken: kurallardan ÖNCE, yalnız çok emin olunca
   const b = DUGME[duzgun(ham)] ? DUGME[duzgun(ham)] : null; if (b) { if (typeof b === 'function') { const r = b(); if (r) { if (K) K.soru = true; return r; } } else return ozel(b, ham, isle, sonSoz) || yap(b); }
   if (erken) { const r = await duz(ham, isle, sonSoz); if (r) return r; }
-  const d = duzgun(ham); let m; if (!erken) {
+  const d = duzgun(ham); let m;
+  if (/(?:^| )(?:mot[iı]?ve et|motivasyon ver|gaz ver|gaza getir|cesaret ver)(?= |$)/.test(d) && isle) { const r = await isle('bana moral ver'); if (r?.soz && !r.bilmedi) return { ...r, sohbet: 'moral' }; }
+  if (/(?:^| )(?:yağmur|kar)(?= |$).* (?:ne güzel|çok güzel)|(?:ne|çok) güzel (?:yağmur|kar) yağ/.test(d) && !SORULU.test(d.replace(/ne güzel/, ''))) return { soz: sira('yagis', ['Sesini dinlemek bile iyi gelir. Pencerenin yanına geç, bir de çay koy.', 'Böyle havada en güzeli pencere kenarı. Dışarıda mısın, içeride mi?']), sohbet: 'yagis', duygu: 'mutlu' };
+  if (son?.oneri && isle && /^(?:(?:çok|baya) )?(?:kötü|berbat|rezalet)(?: ya| bu| be)?$/.test(d)) { const r = await ozel(/fıkra|espri|şaka|komik/.test(son.d) ? 'komik_degil' : 'baska', ham, isle, sonSoz); if (r) return r; }
+  { const r = tekSoz(d); if (r) return r; }
+  if ((K || /ders|çalış|yazılı|sınav/.test(son?.d || '')) && (m = d.match(/^(?:en çok )?(matematik|fizik|kimya|biyoloji|geometri|tarih|coğrafya|edebiyat|ingilizce|felsefe)(?:te|ten|de|den|da|dan)?$/))) { K = null; const x = m[1] === 'ingilizce' ? 'İngilizce' : m[1]; return { soz: `Tamam, ${x}. En kolay konudan başla, yirmi dakika yeter. Anlatımını açmak istersen aşağıya dokun.`, sohbet: 'ders', secenek: [`YouTube’da ${x} konu anlatımı aç`] }; }
+  if (!erken) {
     if (son && !K && son.d.includes(' ') && (m = d.match(/^(?:peki|ya) (\S+(?: \S+)?)$/)) && !/^(?:sen|siz|neden|niye|nasıl|o zaman|tamam|ne|kim)/.test(m[1]) && isle) for (const x of [`${m[1]} ${son.d.replace(/^\S+ /, '')}`, `${m[1]} ${son.d}`]) { const r = await isle(x); if (r?.soz && !r.bilmedi && !/Vikipedi/.test(r.kaynak || '') && !r.sohbet && !/google|Google/.test(r.soz) && !r.ac) return { ...r, asil: x }; }
   }
   const N = niyet(ham), a = N[0], n = d.split(' ').length, anl = n > 3 && anlatiMi(d); if (!a) return !erken && K?.soru && n < 14 && !BILGI.test(d) ? surdur(d) : null;
