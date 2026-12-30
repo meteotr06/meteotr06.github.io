@@ -18,4 +18,4 @@ const SAHNELER=[
   anlam:"Bir kişinin başından geçenler. Bir işin sonu için de söylenir.", cumle:"Dedem bize gençliğinin <b>serencamını</b> anlattı.",
   kullanim:"Eski romanlarda ve anılarda geçer. Raftaki kitap da birinin başından geçenleri anlatıyor.", yanlis:["okul arkadaşları","en sevdiği oyunlar","aldığı öğütler"], esya:{x:.32,y:1.45,w:.36,h:.46}}
 ];
-// 14.1: Menal Yapım
+// 14.2: Menal Yapım sunar açılışı
