@@ -3,9 +3,9 @@
 export const R = 0.11, G = 9.81;
 export const uc3 = (x, y, h = 0) => [y - 34, h, 105 - x];
 export const yaw3 = (a) => Math.PI - a;
-import { dogalKubik } from './egri.js?v=70921270910710'; export { dogalKubik };
-import { bosTopKur } from './bostop.js?v=70921270910710';
-import { kutla, hakemAc } from './kutlama.js?v=70921270910710';
+import { dogalKubik } from './egri.js?v=233207707890016'; export { dogalKubik };
+import { bosTopKur } from './bostop.js?v=233207707890016';
+import { kutla, hakemAc } from './kutlama.js?v=233207707890016';
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 const yum = (a, b, x) => { const u = kis((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 const sar = (a) => { a = (a + Math.PI) % (2 * Math.PI); return a < 0 ? a + Math.PI : a - Math.PI; };
@@ -76,6 +76,8 @@ export function atakKur(J) {
   }
    
   function yavaslat(y, L) { for (let g = 0; g < 4000; g++) { let oldu = false; for (let k = 0; k < y.length - 1; k++) { const d = y[k + 1] - y[k], f = Math.abs(d) - L; if (f > 1e-5) { const s = Math.sign(d) * f / 2; y[k] += s; y[k + 1] -= s; oldu = true; } } if (!oldu) break; } return y; }
+   
+  for (const q of J.temas || []) { const S = YON[q.sur], R_ = YON[q.rakip]; if (!S || !R_) continue; let f = null; const y = Float64Array.from(R_, (a, k) => { f = f === null ? sar(S[k] - a) : f + sar(S[k] - a - f);   const t = t0 + k * HD, w = yum(q.bas - .9, q.bas - .1, t) * (1 - yum(q.bitis - .05, q.bitis + .55, t)); return a + w * f; }); YON[q.rakip] = yavaslat(y, 4.5 * HD); }
   const cet = (A, t) => { const f = kis((t - t0) / HD, 0, HN - 1.0001), k = Math.floor(f), u = f - k; return A[k] * (1 - u) + A[k + 1] * u; };
   const yon = (id, t) => cet(YON[id], t), donus = (id, t) => (cet(YON[id], t + HD) - cet(YON[id], t - HD)) / (2 * HD), mesafe = (id, t) => cet(MES[id], t);
   const gec = {}; J.kisiler.forEach((k, i) => { gec[k.id] = k.kat === 'A' ? .06 : .14 + .02 * ((i * 7) % 9); });  

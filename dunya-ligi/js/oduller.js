@@ -26,8 +26,8 @@
  
  
 
-import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=70921270910710';
-import { kralliklar } from './lig.js?v=70921270910710';
+import { gucCarpani, defteriYenile, moralAcikMi } from './moral.js?v=233207707890016';
+import { kralliklar } from './lig.js?v=233207707890016';
 
 export const VARSAYILAN_ODUL = {
   acik: true,
@@ -424,7 +424,7 @@ export async function moralMetniSinamasi() {
   const s = [];
   const ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' });
   const kapali = { moral: { acik: false } }, acik = {};
-  const SZ = await import('./soz.js?v=70921270910710');
+  const SZ = await import('./soz.js?v=233207707890016');
   const mo = typeof macinOyuncusuMetni === 'function' ? macinOyuncusuMetni : null, sz = typeof SZ.sozBozukRozetMetni === 'function' ? SZ.sozBozukRozetMetni : null;
   const mk = mo && mo('25 bin', kapali), ma = mo && mo('25 bin', acik);
   ok('MORAL METNI: macin oyuncusu — moral kapaliyken moral artisini SOYLEMEZ, odulu yine soyler; acikken ikisini de',

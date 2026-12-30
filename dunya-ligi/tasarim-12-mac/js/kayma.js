@@ -1,6 +1,6 @@
 
 
-import { coz, enAlt, qx, qe, qv, qt, qara, top3, cik, bir, karis, kis, DUR, UST } from './iskelet.js?v=70921270910710';
+import { coz, enAlt, qx, qe, qv, qt, qara, top3, cik, bir, karis, kis, DUR, UST } from './iskelet.js?v=233207707890016';
 const T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], KEMIK = DUR.map((d, i) => (UST[i] < 0 ? [0, 0, 0] : cik(d, DUR[UST[i]])));
  
 const KAY = { kok: [0, .20, 0], kokQ: qx(qe(Z, -.42), qe(X, -.78)), egil: [.42, 0, .10], el: { sol: { p: [.52, .05, -.42], kutup: [.8, .3, -.9], yon: [.72, -.15, -.6], ic: [0, -1, 0] }, sag: { p: [-.62, .92, .10], kutup: [-.6, -.7, -.5], yon: [-.62, .70, .2], ic: [.2, -.2, 1] } },

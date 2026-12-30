@@ -2,37 +2,37 @@
  
  
 
-import { ulkeAnahtari, kulupAnahtari } from './ulke.js?v=70921270910710';
-import { haftayiIsle, oynayabilirler } from './ceza.js?v=70921270910710';
-import { macKadrosu, kondisyonHaftasiniIsle, kondisyonAcikMi, kondisyonGoruntusu, macSakatlikRiskleri, nuksBolgeleri } from './kondisyon.js?v=70921270910710';
-import { haftaOlayiniIsle } from './olay-motoru.js?v=70921270910710';
-import { haftaHastaliginiIsle } from './hastalik.js?v=70921270910710';
-import { keskinlikHaftasiniIsle } from './keskinlik.js?v=70921270910710';
-import { sozlesmeHazirla } from './sozlesme.js?v=70921270910710';
-import { mevkiIlerlemesi, haftayiIsle as antrenmanHaftasiniIsle } from './antrenman.js?v=70921270910710';
+import { ulkeAnahtari, kulupAnahtari } from './ulke.js?v=233207707890016';
+import { haftayiIsle, oynayabilirler } from './ceza.js?v=233207707890016';
+import { macKadrosu, kondisyonHaftasiniIsle, kondisyonAcikMi, kondisyonGoruntusu, macSakatlikRiskleri, nuksBolgeleri } from './kondisyon.js?v=233207707890016';
+import { haftaOlayiniIsle } from './olay-motoru.js?v=233207707890016';
+import { haftaHastaliginiIsle } from './hastalik.js?v=233207707890016';
+import { keskinlikHaftasiniIsle } from './keskinlik.js?v=233207707890016';
+import { sozlesmeHazirla } from './sozlesme.js?v=233207707890016';
+import { mevkiIlerlemesi, haftayiIsle as antrenmanHaftasiniIsle } from './antrenman.js?v=233207707890016';
 import { fiyat, haftalikMaas, macGeliri, siralamaGeliri, kadroDegeri, dengeliYayinGeliri, yayinGeliriniAl, yayinPaylari, taraftarHazirla, taraftarAdim, formaPaylari, formaPayOrani }
-  from './ekonomi.js?v=70921270910710';
-import { fiksturUret } from './fikstur.js?v=70921270910710';
-import { macOynat, uretec, tohumla, onbirSec } from './simulasyon.js?v=70921270910710';
-import { uyumuUygula } from './uyum.js?v=70921270910710';    
-import { macHavasi, havaliKural } from './hava-durumu.js?v=70921270910710'; import { SAYI2 } from './motor2.js?v=70921270910710';
+  from './ekonomi.js?v=233207707890016';
+import { fiksturUret } from './fikstur.js?v=233207707890016';
+import { macOynat, uretec, tohumla, onbirSec } from './simulasyon.js?v=233207707890016';
+import { uyumuUygula } from './uyum.js?v=233207707890016';    
+import { macHavasi, havaliKural } from './hava-durumu.js?v=233207707890016'; import { SAYI2 } from './motor2.js?v=233207707890016';
 export { macHavasi };
-import { hakemAcikMi, hakemSec, hakemliKural } from './hakem.js?v=70921270910710';
-import { macOynat2, motor2Mi } from './motor2-kopru.js?v=70921270910710';
-import { kisaOzet, tamOzet } from './mac-depo.js?v=70921270910710';
-import { mevkiGrubu } from './veri.js?v=70921270910710';
+import { hakemAcikMi, hakemSec, hakemliKural } from './hakem.js?v=233207707890016';
+import { macOynat2, motor2Mi } from './motor2-kopru.js?v=233207707890016';
+import { kisaOzet, tamOzet } from './mac-depo.js?v=233207707890016';
+import { mevkiGrubu } from './veri.js?v=233207707890016';
 import { defteriYenile as moralDefteriniYenile, onbiriUygula as moraliUygula, gucCarpani as moralGucCarpani, defterTaze as moralDefterTaze }
-  from './moral.js?v=70921270910710';
-import { primiMoraleIsle, primiOde } from './prim.js?v=70921270910710';
-import { tdMaasi } from './teknikdirektor.js?v=70921270910710';
-import { rakipHocaHaftasi } from './rakip-hoca.js?v=70921270910710';
-import { haftaOdulleriniIsle, odulMoraliniIsle, sezonOdulleri } from './oduller.js?v=70921270910710';
-import { borcHaftasiniIsle } from './borc.js?v=70921270910710';
-import { sezonPriminiMoraleIsle, sezonPriminiKapat } from './sezonprimi.js?v=70921270910710';
-import { sozuMoraleIsle } from './soz.js?v=70921270910710';
-import { kararMoraliniIsle } from './karar.js?v=70921270910710';
-import { planGucunuIsle } from './haftaplan.js?v=70921270910710';
-import { tavirMoraliniIsle, tavirGucunuIsle, tavirHaftasiniKapat, tavirAyari, tavirSecimi } from './tavir.js?v=70921270910710';
+  from './moral.js?v=233207707890016';
+import { primiMoraleIsle, primiOde } from './prim.js?v=233207707890016';
+import { tdMaasi } from './teknikdirektor.js?v=233207707890016';
+import { rakipHocaHaftasi } from './rakip-hoca.js?v=233207707890016';
+import { haftaOdulleriniIsle, odulMoraliniIsle, sezonOdulleri } from './oduller.js?v=233207707890016';
+import { borcHaftasiniIsle } from './borc.js?v=233207707890016';
+import { sezonPriminiMoraleIsle, sezonPriminiKapat } from './sezonprimi.js?v=233207707890016';
+import { sozuMoraleIsle } from './soz.js?v=233207707890016';
+import { kararMoraliniIsle } from './karar.js?v=233207707890016';
+import { planGucunuIsle } from './haftaplan.js?v=233207707890016';
+import { tavirMoraliniIsle, tavirGucunuIsle, tavirHaftasiniKapat, tavirAyari, tavirSecimi } from './tavir.js?v=233207707890016';
 
 const RAKIP_ADLARI = [
   ['Kuzey Kartalları', 'KUZ', '#8B1E2D', '#F2E6C9', '#1A1A1A'],

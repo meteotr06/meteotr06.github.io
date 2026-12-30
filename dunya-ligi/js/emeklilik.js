@@ -1,9 +1,9 @@
 
 
-import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=70921270910710';
-import { serbestAlisFiyati } from './ekonomi.js?v=70921270910710';
-import { harcanabilirKasa } from './sezonprimi.js?v=70921270910710';
-import { ulkeSiniri, kulupSayisi } from './ulke.js?v=70921270910710';
+import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=233207707890016';
+import { serbestAlisFiyati } from './ekonomi.js?v=233207707890016';
+import { harcanabilirKasa } from './sezonprimi.js?v=233207707890016';
+import { ulkeSiniri, kulupSayisi } from './ulke.js?v=233207707890016';
 
  
 export const GENC_YAS = [20, 22, 24, 27];

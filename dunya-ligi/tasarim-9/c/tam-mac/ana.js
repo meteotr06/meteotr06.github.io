@@ -1,21 +1,23 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=70921270910710';
-import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=70921270910710';
-import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=70921270910710';
-import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=70921270910710'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=70921270910710';
-import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=70921270910710';
-import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=70921270910710';
-import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=70921270910710';
-import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=70921270910710';
-import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=70921270910710';
-import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=70921270910710'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=70921270910710'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=70921270910710';
-import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=70921270910710';
-import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=70921270910710';
-import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=70921270910710';
-import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=70921270910710';
-import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=70921270910710';
-import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=70921270910710';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=233207707890016';
+import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=233207707890016';
+import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=233207707890016';
+import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=233207707890016'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=233207707890016';
+import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=233207707890016';
+import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=233207707890016';
+import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=233207707890016';
+import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=233207707890016';
+import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=233207707890016';
+import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=233207707890016'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=233207707890016'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=233207707890016';
+import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=233207707890016';
+import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=233207707890016';
+if (/[?&]temas=0/.test(location.search)) globalThis.TEMAS_KAPALI = true;  
+import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=233207707890016';
+import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=233207707890016';
+import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=233207707890016';
+import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=233207707890016';
+import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=233207707890016';
 
 const KOK = new URL('../../../tasarim-12-mac/', import.meta.url).href, BU = new URL('./', import.meta.url).href, SON = 1 / 60, FILE = 1 / 120;
 const al = async (yol) => { const c = await fetch(BU + yol); if (!c.ok) throw new Error(yol + ' ' + c.status); return c.json(); };
@@ -50,7 +52,7 @@ export async function basla(tuval, kok) {
    
   const yerKur = (L) => Object.fromEntries(L.map((k, i) => [k.takim === 'hakem' ? 'hakem' : k.oid, i])); let YER = MAC ? yerKur(MAC.kadro) : null; const sira = (J, id) => (MAC ? YER[id === 'hakem' ? id : J.kisiler.find((k) => k.id === id).oid] : SIRA(id));
    
-  const parcaHazir = (J, ters = false, boy = 0) => { const A = atakKur(J), atak = yayinAtagi(A), PK = paketKur(A, atak, { oran: innerWidth / innerHeight, boy, ters }), K = A.idler.map((id, i) => { const k = { id, i: sira(J, id), D: atakDurum(A, id), ev: id[0] === 'e', poz: null, dis: 0, bekle: 0 }; k.g = govde.kur((p) => { k.poz = p; }, { tohum: (i * .618) % 1, uzun: O?.kisiler?.[k.i]?.uzun || 1   }); const ar = havuzVar() ? topsuz(A, id, k.D) : [], o = { tohum: (i * .618) % 1, sira: i }; k.km = ar.length ? new Karma(k.g, () => k.poz, k.D, ar, o) : null; k.ak = new Akis(k.km || k.g, () => (k.km ? k.km.poz : k.poz), k.D); return k; }); return { J, A, atak, PK, K, KL: K.find((k) => k.id === A.kaleci.id), OZ: ozelKur(A, J), ters, yol: {} }; };
+  const parcaHazir = (J, ters = false, boy = 0) => { const A = atakKur(J), atak = yayinAtagi(A), PK = paketKur(A, atak, { oran: innerWidth / innerHeight, boy, ters }), K = A.idler.map((id, i) => { const k = { id, i: sira(J, id), D: atakDurum(A, id), ev: id[0] === 'e', poz: null, dis: 0, bekle: 0 }; k.g = govde.kur((p) => { k.poz = p; }, { tohum: (i * .618) % 1, uzun: O?.kisiler?.[k.i]?.uzun || 1   }); const ar = havuzVar() ? topsuz(A, id, k.D) : [], o = { tohum: (i * .618) % 1, sira: i }; k.km = ar.length ? new Karma(k.g, () => k.poz, k.D, ar, o) : null; k.ak = new Akis(k.km || k.g, () => (k.km ? k.km.poz : k.poz), k.D); return k; }); return { J, A, atak, PK, K, KL: K.find((k) => k.id === A.kaleci.id), OZ: ozelKur(A, J), TM: temasKur(A), ters, yol: {} }; };
   let A = atakKur(J), atak = yayinAtagi(A), PK = paketKur(A, atak, { oran: innerWidth / innerHeight }), ters = false, simdi = null; const Z = zamanKur({ bas: 0, son: PK.sure }), TKM = MAC ? MAC.takimlar : A.takimlar;
   let Y = null, yolIm = '', B = null, kirli = true, kucult = 1; const yakinlik = +S.get('yakinlik') || .9;
   E = ekranKur(kok, { zaman: Z, takimlar: { e: { ad: kisa(TKM.e.ad), renk: KT.ev.govde }, r: { ad: kisa(TKM.r.ad), renk: KT.dep.govde } }, goller: atak.gol < Infinity ? [{ t: PK.golP, taraf: atak.golcu[0] }] : [], skor: J.skor || [0, 0], dakikaSn: J.dakikaSn ?? 67 * 60 + 12, kadraj: S.get('kadraj') || 'a', kadrajDegis: () => olc() });
@@ -60,7 +62,7 @@ export async function basla(tuval, kok) {
   function olc() { B = E.boy(); yayin.boyut(B.W, B.H, Math.max(1, devicePixelRatio || 1) * kucult); const im = [B.W, B.H, B.kadraj].join(); if (im !== yolIm) { yolIm = im; Y = (simdi && simdi.yol[im]) || kameraYolu(atak, { W: B.W, H: B.H, kadraj: B.kadraj === 'b' ? 'b' : 'a', yakinlik, ters }); }   kirli = true; }
 
    
-  let { K, KL, OZ } = parcaHazir(J); await bitti(nefes());
+  let { K, KL, OZ, TM } = parcaHazir(J); await bitti(nefes());
   let sut = atak.sut, gol = atak.gol; const son = { t: null, file: null, top: null }, q = new T.Vector3();
 
   function topYeri(t) {    
@@ -75,9 +77,14 @@ export async function basla(tuval, kok) {
   let kamP = null;  
   function ilerle(t, sifir = false) {
     const dt = sifir ? 0 : Math.max(0, t - son.t), durum = kamP ? kamP(t) : Y.al(t); uygula(kam, durum, B.W / B.H); kam.updateMatrixWorld(); const yakin = durum.plan === 'yakin', tribun = durum.plan === 'tribun'; stat.yan(durum.plan !== 'yayin'); if (!yakin) stat.panoSabit = null; else if (stat.panoSabit == null || sifir) levhaKoy();
+    const TE = TM.etkin(t), temasta = (id) => TE.some((e) => e.sur === id || e.rakip === id), CC = new Map();
     for (const k of K) {
-      if (tel && !sifir && k.dis && !OZ[k.id] && ++k.bekle < 3) continue; k.bekle = 0;    
-      let c = k.ak.al(t, sifir);   if (OZ[k.id]) c = OZ[k.id].al(t, c) || c; O.giy(k.i, c); k.yer = c.P[0];
+      if (tel && !sifir && k.dis && !OZ[k.id] && !temasta(k.id) && ++k.bekle < 3) continue; k.bekle = 0;    
+      let c = k.ak.al(t, sifir);   if (OZ[k.id]) c = OZ[k.id].al(t, c) || c; CC.set(k.id, { k, c, u: O?.kisiler?.[k.i]?.uzun || 1 });
+    }
+    TM.uygula(t, (id) => CC.get(id));  
+    for (const { k, c } of CC.values()) {
+      O.giy(k.i, c); k.yer = c.P[0];
       if (tel) { q.set(c.P[0][0], 1, c.P[0][2]).project(kam); k.dis = Math.abs(q.x) > 1.2 || Math.abs(q.y) > 1.25 || q.z > 1 ? 1 : 0; }
       if (k.id !== 'hakem') O.yuz(k.i, t > gol + .15 ? (k.id[0] === atak.golcu[0] ? 'sevinc' : 'uzuntu') : 'odak', t > gol ? .2 : k.id === atak.golcu ? .5 : .3);
     }
@@ -86,10 +93,10 @@ export async function basla(tuval, kok) {
      
     const G = K.find((k) => k.id === atak.golcu).yer, y = durum.yer, b = durum.bak, u = y[1] / Math.max(1, y[1] - b[1]); if (yakin) isik.golgeYeri(G[0], G[2], 12); else isik.golgeYeri(y[0] + (b[0] - y[0]) * u, y[2] + (b[2] - y[2]) * u);
     leke.guncelle(K.map((k) => ({ x: k.yer[0], z: k.yer[2] })));
-    if (sifir || (son.t !== null && t < son.t)) stat.sifirla(); const ger = .25 + .75 * Math.min(1, Math.max(0, (t - 3) / Math.max(.5, sut - 3))); if (t >= gol && (sifir || son.t < gol)) { stat.guncelle(gol, ger); stat.olay('gol', atak.golcu[0] === 'r' ? 2 : 1);   } const kacT = gol < Infinity || !(sut < Infinity) || J.bag?.disari ? Infinity : sut + .7; if (t >= kacT && (sifir || son.t < kacT)) { stat.guncelle(kacT, ger); stat.olay('kacti', atak.golcu[0] === 'r' ? 2 : 1); } stat.guncelle(t, ger);
+    if (sifir || (son.t !== null && t < son.t)) stat.sifirla(); if (J.seremoni) stat.U.alT.value.set(1000, 1000.8);   const ger = .25 + .75 * Math.min(1, Math.max(0, (t - 3) / Math.max(.5, sut - 3))); if (t >= gol && (sifir || son.t < gol)) { stat.guncelle(gol, ger); stat.olay('gol', atak.golcu[0] === 'r' ? 2 : 1);   } const kacT = gol < Infinity || !(sut < Infinity) || J.bag?.disari ? Infinity : sut + .7; if (t >= kacT && (sifir || son.t < kacT)) { stat.guncelle(kacT, ger); stat.olay('kacti', atak.golcu[0] === 'r' ? 2 : 1); } stat.guncelle(t, ger);
     if (yayin.ayar) { yayin.ayar.acik.value = yakin ? .016 : 0; if (yakin) {   const bx = b[0] - y[0], bz = b[2] - y[2], bn = Math.hypot(bx, bz) || 1; let od = Math.hypot(y[0] - G[0], y[2] - G[2]); for (const k of K) { if (k.id[0] !== atak.golcu[0]) continue; const kx = k.yer[0] - y[0], kz = k.yer[2] - y[2], ile = (kx * bx + kz * bz) / bn, yan = Math.abs(kx * bz - kz * bx) / bn; if (ile > 3 && ile < od && yan < ile * .055) od = ile; } yayin.ayar.acik.value = .026; const o0 = yayin.ayar.odak.value; yayin.ayar.odak.value = dt && son.yakin ? o0 + (od - o0) * (1 - Math.exp(-7 * dt)) : od; } son.yakin = yakin; } stat.U.egim.value = yakin ? (yayin.ayar ? 1.7 : 2.7) : tribun ? 0 : tel ? .8 : .9; stat.U.guc.value = tribun ? GUC0 * 1.3 : yakin ? GUC0 * .62 : GUC0; isik.plan(yakin); son.t = t;
   }
-  const peKur = () => (atak.gol < Infinity ? paketEkran(kok, { ad: J.bag?.ad || '', no: J.bag?.no ?? null, dk: J.bag?.dk ?? dkYazi({ yari: 1, sn: J.dakikaSn ?? 0 }), foto: J.bag?.foto || null, taraf: atak.golcu[0], takimlar: { e: { ad: kisa(TKM.e.ad), renk: KT.ev.govde }, r: { ad: kisa(TKM.r.ad), renk: KT.dep.govde } }, skor: golSkoru(), gec: () => { Z.t = Z.son; Z.bitti = true; kirli = true; } }) : null);
+  const peKur = () => (atak.gol < Infinity ? paketEkran(kok, { ad: J.bag?.ad || '', no: J.bag?.no ?? null, dk: J.bag?.dk ?? dkYazi({ yari: 1, sn: J.dakikaSn ?? 0 }), foto: J.bag?.foto || null, kendi: !!J.bag?.kendi, taraf: atak.golcu[0], takimlar: { e: { ad: kisa(TKM.e.ad), renk: KT.ev.govde }, r: { ad: kisa(TKM.r.ad), renk: KT.dep.govde } }, skor: golSkoru(), gec: () => { Z.t = Z.son; Z.bitti = true; kirli = true; } }) : null);
   let PE = MAC ? null : peKur();
   let bolum = 0, sonP = null;
    
@@ -108,7 +115,7 @@ export async function basla(tuval, kok) {
   let no = -1, KART = null, sonraki = null, bekleyen = null; const GC = MAC ? gecisKur(kok, [KT.ev.govde, KT.dep.govde]) : null, skorluk = (p) => ({ skor: p.skor0, goller: [], dakikaSn: 0 });
   const im0 = () => [B.W, B.H, B.kadraj].join();
   const hazirla = (n) => { const p = LP[n]; if (!p?.J || bekleyen === n || KP?.bayat()) return; bekleyen = n; const H = parcaHazir(p.J, p.ters, p.boy || 0); H.yol[im0()] = kameraYolu(H.atak, { W: B.W, H: B.H, kadraj: B.kadraj === 'b' ? 'b' : 'a', yakinlik, ters: p.ters }); H.no = n; sonraki = H; };
-  function parcaKoy(H, p) { simdi = H; SKOR1 = p?.skor1 || null; ({ J, A, atak, PK, K, KL, OZ, ters } = H); sut = atak.sut; gol = atak.gol; son.t = son.file = son.top = null; son.yakin = false; kamP = null; kale.sifirla(); PE?.K.remove(); PE = peKur(); for (let i = 0; i < O.kisiler.length; i++) O.gizle(i); yonKoy(ters); yolIm = ''; olc(); bolum = 0; sonP = null;
+  function parcaKoy(H, p) { simdi = H; SKOR1 = p?.skor1 || null; ({ J, A, atak, PK, K, KL, OZ, TM, ters } = H); sut = atak.sut; gol = atak.gol; son.t = son.file = son.top = null; son.yakin = false; kamP = null; kale.sifirla(); PE?.K.remove(); PE = peKur(); for (let i = 0; i < O.kisiler.length; i++) O.gizle(i); yonKoy(ters); yolIm = ''; olc(); bolum = 0; sonP = null;
     const s0 = Math.max(p.saat0, p.yari === saatY ? saatSon : 0); saatY = p.yari; Z.kur(0, PK.sure); E.parca({ skor: p.skor0, goller: p.gol && gol < Infinity ? [{ t: PK.golP, taraf: atak.golcu[0] }] : [], dakikaSn: s0, tut: p.tur === 'seremoni' }); ilerle(atak.bas, true); kirli = true; }
   if (MAC) kok.addEventListener('pointerdown', () => { if (LP[no]?.tur === 'seremoni' && !KART && Z.t > .6) { Z.t = Z.son; Z.bitti = true; kirli = true; } });  
   let saatSon = 0, saatY = 1;

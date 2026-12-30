@@ -1,9 +1,9 @@
 
 
-import { kadroYap, kitYap, sirtAdi } from './kadro-bag.js?v=70921270910710'; import { bedenBag } from './beden-bag.js?v=70921270910710'; import { seremoniKur } from './seremoni.js?v=70921270910710'; import { cesitle, KAFALAR } from './oyuncu-cesit.js?v=70921270910710';
-import { dkYazi } from './dakika.js?v=70921270910710';
-import { golleri } from './akis12.js?v=70921270910710';
-import { devreOku, sonSayi } from './devre.js?v=70921270910710';
+import { kadroYap, kitYap, sirtAdi } from './kadro-bag.js?v=233207707890016'; import { bedenBag } from './beden-bag.js?v=233207707890016'; import { seremoniKur } from './seremoni.js?v=233207707890016'; import { cesitle, KAFALAR } from './oyuncu-cesit.js?v=233207707890016';
+import { dkYazi } from './dakika.js?v=233207707890016';
+import { golleri } from './akis12.js?v=233207707890016';
+import { devreOku, sonSayi } from './devre.js?v=233207707890016';
  
 function dizi(L) { const x = L.filter((o) => o && o.capa).map((o) => o.capa[0]).sort((a, b) => a - b).slice(1); if (!x.length) return ''; const g = [[x[0]]]; for (let i = 1; i < x.length; i++) (x[i] - x[i - 1] > 6 ? (g.push([x[i]]), 0) : g.at(-1).push(x[i])); return g.map((q) => q.length).join('-'); }
 const DIZI_AD = { '4-1-2-2-1': '4-3-3', '4-1-2-3': '4-3-3' };
@@ -21,7 +21,7 @@ export function macKur({ m, akis, adlar, kisa = adlar, no = {}, kitler, yuz = {}
   const dizilis = ['ev', 'dep'].map((t, i) => { const kt = kit[t], on = m.oyuncular.filter((o) => o.takim === TK[i] && o.basladi), yd = m.oyuncular.filter((o) => o.takim === TK[i] && !o.basladi), d = dizi(on); return { ad: kisa[i], renk: kt.govde, yazi: kt.yazi, dizilis: dizilisAd[i] || DIZI_AD[d] || d, on: on.map((o) => ({ no: NO[o.id], ad: sirtAdi(o.ad), kaleci: o.mevki === 'KL', capa: o.capa })), yedek: yd.map((o) => ({ no: NO[o.id], ad: sirtAdi(o.ad) })) }; });
   const parca = akis.parca.map((p) => {
     p = { ...p }; const e = p.i != null ? m.olaylar[p.i] : null; if (e) p.olaySn = macSn(p.gol ? golOlayi(m, p.i) : e);
-    if (p.J) { const J = p.J = { ...p.J, takimlar: { e: { ...p.J.takimlar?.e, ad: adlar[0] }, r: { ...p.J.takimlar?.r, ad: adlar[1] } }, bag: { ...p.J.bag } }; if (p.gol) { const o = KI[e.id], f = o && foto(o.id); Object.assign(J.bag, { ad: o ? o.ad : e.ad, no: NO[e.id] ?? null, dk: dkYazi(e) }); if (f) J.bag.foto = f; } }
+    if (p.J) { const J = p.J = { ...p.J, takimlar: { e: { ...p.J.takimlar?.e, ad: adlar[0] }, r: { ...p.J.takimlar?.r, ad: adlar[1] } }, bag: { ...p.J.bag } }; if (p.gol) { const kd = e.sonuc === 'kendiKalesine' && e.kendiId, id_ = kd || e.id, o = KI[id_], f = o && foto(o.id);   Object.assign(J.bag, { ad: o ? o.ad : kd ? '' : e.ad, no: NO[id_] ?? null, dk: dkYazi(e), kendi: !!kd }); if (f) J.bag.foto = f; } }
     if (p.tur === 'haber') { const t = TK.indexOf(e.takim); p.haber = { baslik: e.sonuc === 'kendiKalesine' || e.kendiKalesine ? 'Kendi kalesine' : e.vucut === 'kafa' ? 'Gol, kafa vuruşu' : 'Gol', ad: e.ad, no: NO[e.id] ?? null, foto: (KI[e.id] && foto(KI[e.id].id)) || null, renk: dizilis[t].renk, alt: `${kisa[t]} · ${dkYazi(e)}. dakika` }; }
     return p;
   });

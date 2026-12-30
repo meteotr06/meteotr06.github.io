@@ -29,9 +29,9 @@
  
  
 
-import { uretec, tohumla } from './simulasyon.js?v=70921270910710';
-import { fiksturUret } from './fikstur.js?v=70921270910710';
-import { dengeliYayinGeliri, yayinGeliriniAl } from './ekonomi.js?v=70921270910710';
+import { uretec, tohumla } from './simulasyon.js?v=233207707890016';
+import { fiksturUret } from './fikstur.js?v=233207707890016';
+import { dengeliYayinGeliri, yayinGeliriniAl } from './ekonomi.js?v=233207707890016';
 
 
 

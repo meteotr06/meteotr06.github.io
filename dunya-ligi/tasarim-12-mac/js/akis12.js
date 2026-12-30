@@ -18,7 +18,7 @@ export function akisKur(m, cikar, { sure = 5, parca = null, sakat = null, bas = 
   for (const g of G) if (!gecti(g.e) && !A.some((a) => a.g === g.i)) A.push({ i: g.i, g: g.i, e: g.e, onem: 1e4, yok: 'şut kaydı yok' });
   A.sort((a, b) => b.onem - a.onem || a.i - b.i); const hedef = (Math.min(sure, 20) * 60 - SURE.on - SURE.devre - SURE.son) * Math.max(.02, 1 - S0 / 5400), sec = [], ELE = new Set(); let top = 0;
   const cak = (e, pay = 40) => sec.some((s) => s.e.yari === e.yari && Math.abs(s.e.sn - e.sn) < pay);
-  const sutKoy = (a) => { if (ELE.has(a.i)) return false; ELE.add(a.i); if (a.g < 0 && (a.e.vucut === 'kafa' || cak(a.e))) return false; let J = null, sebep = a.yok || (a.e.vucut === 'kafa' && !kafa ? 'kafa vuruşu' : a.e.sonuc === 'kendiKalesine' ? 'kendi kalesine' : ''); if (!sebep) try { J = cikar(a.i); } catch (h) { sebep = 'hareket çıkmadı: ' + String(h.message || h).slice(0, 60); }
+  const sutKoy = (a) => { if (ELE.has(a.i)) return false; ELE.add(a.i); if (a.g < 0 && (a.e.vucut === 'kafa' || cak(a.e))) return false; let J = null, sebep = a.yok || (a.e.vucut === 'kafa' && !kafa ? 'kafa vuruşu' : ''); if (!sebep) try { J = cikar(a.i); } catch (h) { sebep = 'hareket çıkmadı: ' + String(h.message || h).slice(0, 60); }
     if (!J && a.g < 0) return false; const uz = J ? J.sure[1] - J.sure[0] + SURE.gecis + (a.g >= 0 ? SURE.paket[0] : 0)   : SURE.haber; sec.push({ ...a, J, sebep, uz }); top += uz; return true; };
   for (const a of A) if (a.g >= 0) sutKoy(a);    
    

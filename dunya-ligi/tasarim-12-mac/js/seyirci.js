@@ -82,6 +82,9 @@ vec3 seyirciDurum(float t, vec3 a, float es, float mes, float ayak, float ger, f
   }
   d = t - kc - .12 - .4 * a.x; float ks = 1.6 + 1.5 * a.y;
   if (d > 0. && d < ks && a.z < .62) { float p = kacik(a.z / .62); if (p == 13. && d > .95) p = 3.; return vec3(p, -alc * (1. - smoothstep(0., .2, d) + smoothstep(ks - .3, ks, d)), 0.); }
+  if (al > 500.) { /* takımlar sahaya çıkarken (al = 1000 + başlangıç): sırayla ayağa kalkılır; alkış, açılan atkı, el sallama ve bakıp duran karışıktır */
+    float e = t - (al - 1000.) - .2 - 2.2 * a.x; if (e > 0. && a.z < .9) { float c = karma1(floor((t + a.z * 5.) / (2.2 + 2.4 * a.y)) + no); float p = c < .40 ? 5. + step(.5, fract(t * 3.6 + a.x)) : (c < .62 ? 11. : (c < .74 ? 8. : 3. + step(.5, karma1(no + 5.)))); return vec3(p, -alc * (1. - smoothstep(0., .3, e)), (karma1(no + 21.) - .5) * .7); }
+  }
   d = t - al;
   if (d > .25 + .9 * a.x && d < 3.5 + 3. * a.y && a.z < .7) return vec3(5. + step(.5, fract(t * 3.6 + a.x)), -alc * (1. - smoothstep(0., .25, d - .25 - .9 * a.x) + smoothstep(3.2 + 3. * a.y, 3.5 + 3. * a.y, d)), 0.);
   float kon = floor(t / 8. + es * 13.); float don = es < .7 && karma1(kon + es * 91.) < .16 ? .85 : (karma1(floor(t / 11. + a.x * 9.) + no) - .5) * .5;

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0A0F14">
 <title>Maç</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="stil.css?v=70921270910710">
+<link rel="stylesheet" href="stil.css?v=233207707890016">
 <script type="importmap">{ "imports": { "three": "../../../tasarim-12-mac/varlik/three.module.min.js" } }</script>
 </head>
 <body>
@@ -15,7 +15,7 @@
 
 <script type="module">
   const kok = document.getElementById('sahne');
-  try { const { basla } = await import('./ana.js?v=70921270910710'); await basla(document.getElementById('tuval'), kok); }
+  try { const { basla } = await import('./ana.js?v=233207707890016'); await basla(document.getElementById('tuval'), kok); }
   catch (h) { console.error(h); try { if (parent !== window && parent.__MAC12) { parent.__MAC12.hata(h); } } catch {   } const y = kok.querySelector('.yukleme') || kok.appendChild(Object.assign(document.createElement('div'), { className: 'yukleme' })); y.hidden = false; y.className = 'yukleme hatali'; y.replaceChildren(Object.assign(document.createElement('p'), { className: 'yk-soz', textContent: 'Maç açılamadı. Bağlantını denetleyip yeniden dene.' }), Object.assign(document.createElement('button'), { className: 'dg ana', textContent: 'Yeniden dene', onclick: () => location.reload() })); }
 </script>
 </body>

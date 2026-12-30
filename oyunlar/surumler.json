@@ -10,7 +10,7 @@
    "Çatı ve duvar renkleri ayrılıyor, Boğaz ve Haliç yüksekten net",
    "İlk dalgayı hızlı bitirince en çok 2 saniye bekliyorsun",
    "Düşman yokken Bak düğmesi başını arkadaşına çeviriyor"
- ]
+  ]
  },
  "kelime-avi": {
   "surum": "14",
@@ -26,15 +26,15 @@
   "yukle": false
  },
  "dunya-ligi": {
-  "surum": "10.3",
+  "surum": "10.4",
   "tarih": "2026-12-30",
   "yeni": [
-   "Maç ışığı değişti: dört projektör, dört yöne gölge, gerçek çim rengi",
-   "Tribün iki takımın renklerinde; gol olunca ayağa kalkıyor",
-   "Kafa golü artık oynanıyor: orta, sıçrama, alınla vuruş, sevinç",
-   "Yüzler 6’dan 14’e çıktı; aynı oyuncu her maçta aynı yüz, aynı boy",
-   "Koşu, dönüş ve şut geçişlerinde ayaklar yere oturuyor",
-   "Top ceza sahasına girince kamera yaklaşıyor"
+   "Omuz omuza mücadele: savunmacı topu sürenin yanında koşar, gövdeler birbirine yaslanır",
+   "Kendi kalesine gol artık oynanıyor, top savunmacıdan sekip giriyor",
+   "Yakından atılan gollerde tekrar alçak kamerayla gösteriliyor",
+   "Işıklı reklam panoları, saha kenarında görevliler",
+   "Forma ve şort numaraları daha okunaklı",
+   "Takımlar çıkarken tribün ayağa kalkıp alkışlıyor"
   ]
  },
  "insaat-yeni": {

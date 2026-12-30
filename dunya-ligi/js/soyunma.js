@@ -1,13 +1,13 @@
 
 
-import { karakter } from './kisilik.js?v=70921270910710';
-import { oynayanlar } from './mac-oynayan.js?v=70921270910710';
+import { karakter } from './kisilik.js?v=233207707890016';
+import { oynayanlar } from './mac-oynayan.js?v=233207707890016';
 
 export const BASAMAK = ['', 'Sıkıldı', 'Konuşmak istiyor', 'Ayrılmak istiyor'], RAHAT = 60, KAPTAN_HAK = 2;
 export const ESIK = 47; const SIRA = 14, PEN = 5;
 const benT = lig => (lig.takimlar || []).find(t => t && t.id === 'ben'), haf = lig => Number(lig.oynananHafta) || 0;
  
-import { dkHarita } from './soyunma-dk.js?v=70921270910710'; import { aniYaz } from './hatira.js?v=70921270910710';
+import { dkHarita } from './soyunma-dk.js?v=233207707890016'; import { aniYaz } from './hatira.js?v=233207707890016';
 export { dkHarita };
  
 const maclar = lig => (lig.sonuclar || []).filter(m => m && (m.ev === 'ben' || m.dep === 'ben')).sort((a, b) => a.hafta - b.hafta).map(m => { const tr = m.ev === 'ben' ? 'ev' : 'dep', e = m[tr + 'EksikId']; return { dk: dkHarita(m, tr), g: m.ev === 'ben' ? m.evGol > m.depGol : m.depGol > m.evGol, eks: new Set(Array.isArray(e) ? e : []) }; });
