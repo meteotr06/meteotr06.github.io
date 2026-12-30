@@ -4,9 +4,9 @@
  
  
 
-import { ciftOzeti } from './rakiplik.js?v=233207707890016';
-import { puanDurumu, kralliklar } from './lig.js?v=233207707890016';
-import { macBeklentisi } from './gelenkutusu.js?v=233207707890016';
+import { ciftOzeti } from './rakiplik.js?v=138053098920806';
+import { puanDurumu, kralliklar } from './lig.js?v=138053098920806';
+import { macBeklentisi } from './gelenkutusu.js?v=138053098920806';
 
  
 export function sezonOzeti(lig, kurallar) {

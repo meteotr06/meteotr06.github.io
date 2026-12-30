@@ -1,9 +1,10 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=233207707890016';
-import { resim } from './cim.js?v=233207707890016';
-import { SEY } from './seyirci_tablo.js?v=233207707890016';
-import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=233207707890016';
+import { tribunTel, tribunDoku } from './tribun-tel.js?v=138053098920806';
+import * as T from '../varlik/three.module.min.js?v=138053098920806';
+import { resim } from './cim.js?v=138053098920806';
+import { SEY } from './seyirci_tablo.js?v=138053098920806';
+import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=138053098920806';
  
 export const DIREK = [[-60, 49, -30], [60, 49, -30], [-60, 49, 135], [60, 49, 135]];
 const SIS = '.0105, .0150, .0190', GUC = .46, ISIK = 'float katIsik(float kat, float oran) { return kat < .5 ? mix(2.35, .62, sqrt(oran)) : mix(.54, .17, oran); }\nfloat pus(float uz) { uz *= .0044; return 1. - exp(-uz * uz); }\n';  
@@ -143,7 +144,7 @@ function direkler(kademe, U) {
   const lm = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: U, vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 v; uniform float lambaGuc; void main() { vec2 q = v * vec2(9., 6.), f = fract(q) - .5; float kn = fwidth(q.x), l = mix(1. - smoothstep(.30, .42, length(f)), .5, smoothstep(.4, 1.2, kn)), h = fract(sin(dot(floor(q), vec2(12.9, 78.2))) * 43758.5); vec3 k = mix(vec3(.02), vec3(.96, 1., 1.05) * lambaGuc * (.75 + .4 * h), l); gl_FragColor = vec4(k, 1.); ${SON}\n }` });
   for (const [x, y, z] of DIREK) {
     const b = new T.Group(), p = new T.Mesh(new T.CylinderGeometry(.35, .8, y - 3, 10), celik); p.position.y = (y - 3) / 2; const k = new T.Group(); const s = new T.Mesh(new T.PlaneGeometry(8.4, 5.4), lm), ar = new T.Mesh(new T.BoxGeometry(8.8, 5.8, .5), celik); ar.position.z = -.35; k.add(s, ar); b.position.set(x * 1.02, 0, z > 52 ? z + 1 : z - 1); k.position.set(0, y, 0); b.add(p, k); g.add(b); g.updateMatrixWorld(true); k.lookAt(0, 0, 52.5);
-    const buyuk = [[14, .95], [46, .30]]; for (const [e, o] of buyuk) { const h = new T.Sprite(new T.SpriteMaterial({ map: hd, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: o * (kademe === 'pc' ? .8 : 1), fog: false })); h.position.set(x * .985, y, z > 52 ? z - 1.5 : z + 1.5); h.scale.set(e * 1.25, e, 1); h.renderOrder = 5; g.add(h); }
+    const buyuk = kademe === 'pc' ? [[14, .95], [46, .30]] : [[14, .95]]; for (const [e, o] of buyuk) { const h = new T.Sprite(new T.SpriteMaterial({ map: hd, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: o * (kademe === 'pc' ? .8 : 1), fog: false })); h.position.set(x * .985, y, z > 52 ? z - 1.5 : z + 1.5); h.scale.set(e * 1.25, e, 1); h.renderOrder = 5; g.add(h); }
   }
   const gok = new T.Mesh(new T.SphereGeometry(400, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, vertexShader: 'varying vec3 v; void main() { v = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec3 v; void main() { float y = normalize(v).y; vec3 c = mix(vec3(.0065, .0092, .0135), vec3(.0014, .0024, .0048), smoothstep(.02, .55, y)); c += vec3(.007, .006, .004) * exp(-max(y, 0.) * 9.); gl_FragColor = vec4(c, 1.); ${SON}\n }` })); gok.position.set(0, -2, 52.5); gok.renderOrder = -10; g.add(gok); return g;
 }
@@ -162,14 +163,14 @@ export function kaleDirekleri() {
 }
 export function statKur({ kademe = 'pc', yakin = false, ev = ['#1f4fa3', '#e8ecef'], dep = ['#c4472f', '#1b1b20'] } = {}) {
   ACIK = PARCA.filter((p) => !/^sag/.test(p.ad)); const tel = kademe !== 'pc';
-  const YOK = -999, U = { t: { value: 0 }, ger: { value: 0 }, hayal: { value: 0 }, golT: { value: new T.Vector4(YOK, YOK, YOK, YOK) }, alT: { value: new T.Vector2(YOK, YOK) }, pal: { value: GIYSI.map((c) => new T.Vector3(...c)) }, kul: { value: [0, 1, 2, 3].map(() => new T.Vector3(.1, .1, .1)) }, sat: { value: SEY.satir.map((s) => new T.Vector4(...s)) }, d: { value: resim('seyirci.webp') }, mk: { value: resim('seyirci-m.webp', false) }, egim: { value: tel ? 1.1 : 2.0 }, guc: { value: GUC },
+  const YOK = -999, U = { t: { value: 0 }, ger: { value: 0 }, hayal: { value: 0 }, golT: { value: new T.Vector4(YOK, YOK, YOK, YOK) }, alT: { value: new T.Vector2(YOK, YOK) }, pal: { value: GIYSI.map((c) => new T.Vector3(...c)) }, kul: { value: [0, 1, 2, 3].map(() => new T.Vector3(.1, .1, .1)) }, sat: { value: SEY.satir.map((s) => new T.Vector4(...s)) }, d: { value: tel ? null : resim('seyirci.webp') }, mk: { value: tel ? null : resim('seyirci-m.webp', false) }  , egim: { value: tel ? 1.1 : 2.0 }, guc: { value: GUC },
     kusRenk: { value: new T.Vector3(.05, .085, .10) }, lambaGuc: { value: 34 }, yakin: { value: yakin }, panoD: { value: panoDokusu() }, panoA: { value: new T.Vector4(0, 2.0, 9, 0) }   };
-  const g = new T.Group(), b = basamaklar(), k = kusak(U), c = cati(), P = panolar(U), D = direkler(kademe, U), BY = bayraklar(U), L = insanlar(U, tel ? .6 : 1); g.add(b, k, c, P, D, BY, ...L); g.name = 'stat'; let t0 = 0;
+  if (tel) tribunDoku(U, ev, dep); const g = new T.Group(), b = tel ? tribunTel(U, ACIK) : basamaklar(), k = kusak(U), c = cati(), P = panolar(U), D = direkler(kademe, U), BY = bayraklar(U), L = tel ? [] : insanlar(U, 1); g.add(b, k, c, P, D, BY, ...L); g.name = 'stat'; let t0 = 0;
    
-  ACIK = PARCA.filter((p) => /^sag/.test(p.ad)); const yan = new T.Group(), b2 = basamaklar(), L2 = insanlar(U, tel ? .6 : 1); yan.add(b2, kusak(U), cati(), panolar(U, true), ...L2); yan.visible = yakin; g.add(yan);
-  const lin = (h) => { const q = new T.Color(h || '#33404a'); return new T.Vector3(q.r, q.g, q.b); };
+  ACIK = PARCA.filter((p) => /^sag/.test(p.ad)); const yan = new T.Group(), b2 = tel ? tribunTel(U, ACIK) : basamaklar(), L2 = tel ? [] : insanlar(U, 1); yan.add(b2, kusak(U), cati(), panolar(U, true), ...L2); yan.visible = yakin; g.add(yan);
+  const lin = (h) => { const q = new T.Color(h || '#33404a'); return new T.Vector3(q.r, q.g, q.b); }; let sonRenk = [ev, dep].join();
   const S = { grup: g, U, yan(v) { yan.visible = v || yakin; }, pano: { U: { panoD: U.panoD, panoA: U.panoA }, GLSL: PANO_GLSL }, insan: L,
-    renk(e, d) { U.kul.value = [lin(e[0]), lin(e[1] || e[0]), lin(d[0]), lin(d[1] || d[0])]; const l = (q) => q.r * .2126 + q.g * .7152 + q.b * .0722, a = new T.Color(e[0]); b.material.uniforms.kol.value.copy(a).multiplyScalar(Math.min(1, .10 / Math.max(.02, l(a)))).multiplyScalar(.50).addScalar(.026); if (b2.material !== b.material) b2.material.uniforms.kol.value.copy(b.material.uniforms.kol.value); },
+    renk(e, d) { if (tel && [e, d].join() !== sonRenk) { sonRenk = [e, d].join(); tribunDoku(U, e, d); } U.kul.value = [lin(e[0]), lin(e[1] || e[0]), lin(d[0]), lin(d[1] || d[0])]; if (tel) return; const l = (q) => q.r * .2126 + q.g * .7152 + q.b * .0722, a = new T.Color(e[0]); b.material.uniforms.kol.value.copy(a).multiplyScalar(Math.min(1, .10 / Math.max(.02, l(a)))).multiplyScalar(.50).addScalar(.026); if (b2.material !== b.material) b2.material.uniforms.kol.value.copy(b.material.uniforms.kol.value); },
     yazi(i, a) { U.panoD.value.userData.yazi(i, a); },
      
     olay(tur, taraf) { const i = taraf === 2 ? 1 : 0; if (tur === 'gol') U.golT.value.setComponent(i, t0); else if (tur === 'kacti') U.golT.value.setComponent(2 + i, t0); else if (tur === 'alkis') U.alT.value.setComponent(i, t0); },

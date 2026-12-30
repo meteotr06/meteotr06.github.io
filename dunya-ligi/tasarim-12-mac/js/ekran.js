@@ -1,6 +1,6 @@
 
 
-import { kadrajSec } from './kamera.js?v=233207707890016';
+import { kadrajSec } from './kamera.js?v=138053098920806';
 
 export function zamanKur({ bas, son, agirHiz = .3 }) {
   let hiz = 1;

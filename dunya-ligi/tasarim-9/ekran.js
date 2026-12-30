@@ -1,7 +1,7 @@
  
-import * as M from './motor.js?v=233207707890016';
-import { DEKUPE, basHarf, esc, fotoUrl, S, anlik, bizXI, aiXI, HAT, kisaAd, tr1 } from './motor.js?v=233207707890016';
-import { YAYIN } from './yayin.js?v=233207707890016';
+import * as M from './motor.js?v=138053098920806';
+import { DEKUPE, basHarf, esc, fotoUrl, S, anlik, bizXI, aiXI, HAT, kisaAd, tr1 } from './motor.js?v=138053098920806';
+import { YAYIN } from './yayin.js?v=138053098920806';
 
  
 export const ligAdi = M.KOPRU ? 'Dünya Ligi' : 'Süper Lig';

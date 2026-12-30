@@ -1,12 +1,12 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=233207707890016';
-import { DIREK } from './stat.js?v=233207707890016';
+import * as T from '../varlik/three.module.min.js?v=138053098920806';
+import { DIREK } from './stat.js?v=138053098920806';
  
 export const ISIK_YER = [{ yer: [-46, 60, 14], kuv: 1.50 }, { yer: [44, 66, 10], kuv: .95 }, { yer: [-44, 62, 96], kuv: 1.10 }, { yer: [48, 58, 90], kuv: 1.35 }];
 export const KADEME = {
   pc: { oran: 1.25, golge: 2048, golgeli: [0, 1, 2, 3], yari: 22, yon: [0, 1, 2, 3], film: true, leke: .30 },
-  telefon: { oran: 1.6, golge: 1024, golgeli: [0, 3], yari: 20, yon: [1, 2], film: false, leke: .45 }
+  telefon: { oran: 1, golge: 1024, golgeli: [], lamba: [0, 3], lambaKat: 1.85, yari: 200  , yon: [1, 2], film: false, leke: .45 }
 };
  
 const BAKIS = { guc: 1.32, doygun: 1.17, poz: 1.6 };
@@ -19,12 +19,13 @@ T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragmen
 
 export function cizerKur(tuval, { kademe = 'pc' } = {}) {
   const r = new T.WebGLRenderer({ canvas: tuval, antialias: !KADEME[kademe].film, powerPreference: 'high-performance' });
-  r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = BAKIS.poz; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;   r.setClearColor(0x03060a); return r;
+  r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = BAKIS.poz; r.shadowMap.enabled = kademe === 'pc'; r.shadowMap.type = T.PCFShadowMap;   r.setClearColor(0x03060a); return r;
 }
 export function isikKur(sahne, ciz, { kademe = 'pc' } = {}) {
   const K = KADEME[kademe]; sahne.fog = new T.FogExp2(new T.Color().setRGB(.0105, .0150, .0190), .0044);
   const gok = new T.HemisphereLight(0xc9d3dc, 0x4a5a30, .38); sahne.add(gok);
-  const isiklar = ISIK_YER.map(({ yer: [x, y, z], kuv }, i) => {
+  const secili = K.lamba || [0, 1, 2, 3], guc_ = (i) => ISIK_YER[i].kuv * (K.lambaKat || 1);
+  const isiklar = secili.map((i) => { const { yer: [x, y, z] } = ISIK_YER[i], kuv = guc_(i);
     const l = new T.SpotLight(0xf6faff, kuv, 0, 1.45, 0, 0); l.position.set(x, y, z); l.target.position.set(0, 0, 52.5);
     if (K.golgeli.includes(i)) { l.castShadow = true; l.shadow.mapSize.set(K.golge, K.golge); l.shadow.intensity = kademe === 'pc' ? .92 : .80; l.shadow.camera.near = 25; l.shadow.camera.far = 210; l.shadow.bias = -.00012; l.shadow.normalBias = .012; l.shadow.radius = kademe === 'pc' ? 2.0 : 1.5; }
     sahne.add(l, l.target); return l;
@@ -39,7 +40,7 @@ export function isikKur(sahne, ciz, { kademe = 'pc' } = {}) {
      
     golgeYeri(x, z, yari = K.yari) { x = Math.round(x); z = Math.round(z); Object.assign(S.pencere, { x, z, yari }); for (const l of isiklar) { l.target.position.set(x, 0, z); l.target.updateMatrixWorld(); if (l.castShadow) { const d = l.position.distanceTo(l.target.position); l.shadow.focus = Math.min(1, 2 * Math.atan(yari / d) / (2 * l.angle)); } } } };
    
-  S.plan = (yakin) => { if (S.yakin === yakin) return; S.yakin = yakin; const k = yakin ? [1.45, .40, .40, .95] : [1, 1, 1, 1]; isiklar.forEach((l, i) => { l.intensity = ISIK_YER[i].kuv * k[i]; }); gok.intensity = yakin ? .24 : .38; sahne.environmentIntensity = yakin ? .50 : .85; };
+  S.plan = (yakin) => { if (S.yakin === yakin) return; S.yakin = yakin; const k = yakin ? [1.45, .40, .40, .95] : [1, 1, 1, 1]; isiklar.forEach((l, j) => { const i = secili[j]; l.intensity = guc_(i) * k[i]; }); gok.intensity = yakin ? .24 : .38; sahne.environmentIntensity = yakin ? .50 : .85; };
   S.golgeYeri(0, 52.5); return S;
 }
 

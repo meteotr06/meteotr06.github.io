@@ -1,10 +1,15 @@
 
 
-import { guclu } from './gol-an.js?v=233207707890016';
+import { guclu } from './gol-an.js?v=138053098920806';
+import { telSec } from './tel-kural.js?v=138053098920806';
 const SAHNE = new URL('../../tasarim-12-mac/', import.meta.url).href, SAYFA = new URL('./tam-mac/', import.meta.url).href;
 const TERCIH = 'dl9-tam-mac', V = new URL(import.meta.url).search;  
  
-export const yeniSecili = () => { let v = null; try { v = localStorage.getItem(TERCIH); } catch {   } return v === '1' || (v !== '0' && guclu()); };
+const YAVAS = 'dl9-tam-mac-yavas', oku = (a) => { try { return localStorage.getItem(a); } catch { return null; } };
+export const telefonMu = () => matchMedia('(pointer: coarse)').matches;
+export const yeniSecili = () => telSec({ tercih: oku(TERCIH), guclu: guclu(), telefon: telefonMu(), webgl2: cizebilir(), saveData: !!navigator.connection?.saveData, azHareket: matchMedia('(prefers-reduced-motion: reduce)').matches, yavas: oku(YAVAS) === '1' });
+export const elleAcik = () => oku(TERCIH) === '1';
+export const yavasNot = () => { try { localStorage.setItem(YAVAS, '1'); } catch {   } };
 export const yeniSec = (ac) => { try { localStorage.setItem(TERCIH, ac ? '1' : '0'); } catch {   } };
 let gl = null; export function cizebilir() { if (gl !== null) return gl; try { const x = document.createElement('canvas').getContext('webgl2'); gl = !!x; const k = x && x.getExtension('WEBGL_lose_context'); if (k) k.loseContext(); } catch { gl = false; } return gl; }
 
@@ -70,7 +75,7 @@ export function yeniMacAc(o) {
   const bozuldu = (h) => { if (!acik) return; if (!sessiz) console.error('yeni maç sahnesi:', h); o.hata(h, sessiz); };
   let hz = on_ && on_.anahtar === o.anahtar ? on_ : null; if (!hz) onBirak(); on_ = null;
   const KP = {
-    arma: o.arma,   paket: kur, yeni: kur, bayat: () => c.emirler.length !== kurulan, hiz: () => c.hiz || 1,   gecti: (yari, sn) => { const k = kesit(c); return yari > k.yari || (yari === k.yari && (yari === 2 ? sn - 2700 : sn) >= k.sn); }, dur: () => !acik || o.dur(), hata: bozuldu, yavas: () => { if (acik) o.yavas?.(); }, bitti: () => { if (acik) o.bitti(); },
+    arma: o.arma,   paket: kur, yeni: kur, bayat: () => c.emirler.length !== kurulan, hiz: () => c.hiz || 1,   gecti: (yari, sn) => { const k = kesit(c); return yari > k.yari || (yari === k.yari && (yari === 2 ? sn - 2700 : sn) >= k.sn); }, dur: () => !acik || o.dur(), hata: bozuldu, yavas: () => { if (acik) o.yavas?.(); }, tel: (fps) => { if (acik) o.tel?.(fps); }, bitti: () => { if (acik) o.bitti(); },
     kare(x) { if (!acik) return; d = x; if (!hazir) { hazir = true; clearTimeout(zaman); f.style.opacity = '1'; o.hazir?.(); } o.kare(x); },
   };
   let f = null;

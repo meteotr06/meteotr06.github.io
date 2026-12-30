@@ -10,7 +10,7 @@
  
  
 
-import { uretec, tohumla } from './simulasyon.js?v=233207707890016';
+import { uretec, tohumla } from './simulasyon.js?v=138053098920806';
 
  
 export function karakter(oyuncu) {

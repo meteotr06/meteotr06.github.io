@@ -5,10 +5,10 @@
  
  
 
-import { sezonKasaSatirlari } from './lig.js?v=233207707890016';
-import { soyunmaHaritasi, haritaCumlesi } from './soyunma-haritasi.js?v=233207707890016';
-import { yuzSvg } from './duygu.js?v=233207707890016';
-import { kacis, hexRgb, karsitlikOrani } from './kabuk.js?v=233207707890016';
+import { sezonKasaSatirlari } from './lig.js?v=138053098920806';
+import { soyunmaHaritasi, haritaCumlesi } from './soyunma-haritasi.js?v=138053098920806';
+import { yuzSvg } from './duygu.js?v=138053098920806';
+import { kacis, hexRgb, karsitlikOrani } from './kabuk.js?v=138053098920806';
 
  
 export const ILETI_TURU = {

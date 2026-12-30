@@ -1,17 +1,17 @@
 
 
-import * as M from '../motor.js?v=233207707890016';
-import { YAYIN } from '../yayin.js?v=233207707890016';
+import * as M from '../motor.js?v=138053098920806';
+import { YAYIN } from '../yayin.js?v=138053098920806';
  
 const YENI_MAC = true;
-import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=233207707890016';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=233207707890016';
-import { cizerAc } from './saha-ciz.js?v=233207707890016';
-import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=233207707890016';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=233207707890016';
-const YM = YENI_MAC ? await import('./mac-yeni.js?v=233207707890016') : null; if (YM && YAYIN) YM.yuzsuz();
-const MG = YM ? await import('./mac-giris.js?v=233207707890016') : null;
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=233207707890016';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=138053098920806';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=138053098920806';
+import { cizerAc } from './saha-ciz.js?v=138053098920806';
+import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=138053098920806';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=138053098920806';
+const YM = YENI_MAC ? await import('./mac-yeni.js?v=138053098920806') : null; if (YM && YAYIN) YM.yuzsuz();
+const MG = YM ? await import('./mac-giris.js?v=138053098920806') : null;
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=138053098920806';
 
 const C = window.C;
  
@@ -146,7 +146,7 @@ async function macOnu() {
   k.querySelector('#mac-karar').addEventListener('click', (e) => { const b = e.target.closest('[data-tv],[data-pr]'); if (!b || b.disabled) return; const r = b.dataset.tv ? C.tavirSec(b.dataset.tv) : C.primSec(b.dataset.pr); if (!r.tamam) { C.bildir('Seçilemedi', r.sebep); return; } const q = b.dataset.tv ? `[data-tv="${b.dataset.tv}"]` : `[data-pr="${b.dataset.pr}"]`, ky = window.scrollY; macOnu(); window.scrollTo(0, ky); k.querySelector(q)?.focus({ preventScroll: true }); });
   k.querySelector('[data-ses]').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-checked', String(sesDegis())));
    
-  if (yeniIste()) { const kz = setTimeout(() => { YM.isit(); const g = Math.max(320, innerWidth - (GENIS.matches ? 400 : 0)); YM.onHazirla({ anahtar: onAnahtar(s.ev, s.dep, kit), kit: kitDizi(kit), kisa: [kisa(s.ev), kisa(s.dep)], W: g, H: Math.max(240, innerHeight - 56) }); }, 900); C.temizle(() => { clearTimeout(kz); setTimeout(() => { if (M.S.asama !== 'canli' && !yuruyor && !document.querySelector('.mo-saha')) YM.onBirak(); }, 50); }); }
+  if (yeniIste() && !YM.telefonMu()  ) { const kz = setTimeout(() => { YM.isit(); const g = Math.max(320, innerWidth - (GENIS.matches ? 400 : 0)); YM.onHazirla({ anahtar: onAnahtar(s.ev, s.dep, kit), kit: kitDizi(kit), kisa: [kisa(s.ev), kisa(s.dep)], W: g, H: Math.max(240, innerHeight - 56) }); }, 900); C.temizle(() => { clearTimeout(kz); setTimeout(() => { if (M.S.asama !== 'canli' && !yuruyor && !document.querySelector('.mo-saha')) YM.onBirak(); }, 50); }); }
   C.anaKur('Maça çık', `${s.gun} · ${sure.toLocaleString('tr-TR')} dakikalık maç`, () => yuruyus(s));
   C.hazir();
 }
@@ -525,6 +525,8 @@ function yeniKur(c, kit, ustten) {
     dur: () => M.S.canli !== c || !!M.UI.perde || document.hidden || yuruyor, kare: (d) => yeniKare(c, d), hazir: () => bekKart('', c),
     bitti: () => { if (M.S.canli !== c || c.bitti) return; while (c.t < c.dak.length - 1) M.adim(true); M.adim(true); },
     yavas: () => C.bildir('Maç görüntüsü', 'Maç hafifletildi. İstersen üstten görünüme geçebilirsin.', 8000),
+     
+    tel: () => { if (YM.elleAcik()) { C.bildir('Maç görüntüsü', 'Telefonun bu görüntüyü zor taşıyor. Ayarlardan kapatabilirsin.', 8000); return; } YM.yavasNot(); yeniKapat(); sahne = null; ustten(); yaz(); kararYaz(); C.bildir('Maç görüntüsü', 'Telefonun için maç üstten gösteriliyor. Ayarlardan değiştirebilirsin.', 8000); },
     hata: (h, sessiz) => { yeniKapat(); sahne = null; ustten(); yaz(); kararYaz(); if (!sessiz) C.bildir('Maç görüntüsü', 'Saha içi görüntü açılamadı, maç üstten görünümle sürüyor.'); } });
   bekKart('bekle', c);  
 }
