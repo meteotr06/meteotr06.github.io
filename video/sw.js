@@ -1,5 +1,5 @@
 // İnternetsiz açılır. İnternet varken sayfa ve betik en çok 2,5 saniye ağdan beklenir, gelmezse cihazdaki açılır.
-const KASA = 'video-atolyesi-4', L = ['./', 'index.html', 'stil.css', 'uyg.js', 'ses.js', 'rahat.js', 'zemin.webp', 'simge.png', 'uygulama.webmanifest', 'arac/mediabunny.js', 'arac/aac.js'];
+const KASA = 'video-atolyesi-5', L = ['./', 'index.html', 'stil.css', 'uyg.js', 'ses.js', 'rahat.js', 'kurgu.js', 'zemin.webp', 'simge.png', 'uygulama.webmanifest', 'arac/mediabunny.js', 'arac/aac.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(KASA).then((k) => k.addAll(L.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((A) => Promise.all(A.filter((a) => a.startsWith('video-atolyesi-') && a !== KASA).map((a) => caches.delete(a)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(new URL('./', location).pathname)) return;
