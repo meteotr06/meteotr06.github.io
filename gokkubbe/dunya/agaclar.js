@@ -17,7 +17,7 @@ export function agacKur({ UN, ORTAK, zemin, yogunluk, foto, kutu, menzil, ara, r
         if(vK.x<-.5){ float r=length(vU), y1=texture2D(gurultu,vP.xz/5.3).g, y2=texture2D(gurultu,vP.zx/1.9).r; if(r>1.) discard; r+=(y1-.5)*.62+(y2-.5)*.30; a=(1.-smoothstep(.42,.92,r))*(.50+.26*y2)*(1.-smoothstep(.85,1.,length(vU))); if(a<.01) discard; c=vC*gokR*.72; }
         else { vec2 u=(vU*.5+.5)*.992+.004; float s0=floor(vK.y), f=smoothstep(.15,.85,vK.y-s0); vec2 a0=vec2((vK.x+u.x)/4.,1.-(s0+1.-u.y)/3.), a1=a0-vec2(0.,1./3.); vec4 A=mix(texture2D(renkA,a0),texture2D(renkA,a1),f); a=A.a; if(a<.32) discard; a=clamp((a-.32)/max(fwidth(a),.02)+.4,0.,1.);
           vec3 n=mix(texture2D(egimA,a0).rgb,texture2D(egimA,a1).rgb,f)*2.-1.; n.x*=vK.z; vec3 N=normalize(vS*n.x+vY*n.y+vZ*n.z); float bgA=bulutGolge(vP), is=dot(N,gunYon)*(dot(N,gunYon)>0.?bgA:1.), ge=pow(max(dot(-vZ,gunYon),0.),3.)*bgA;
-          vec3 al=A.rgb/2.2; float yl=dot(vC,vec3(.3,.59,.11)); al*=mix(vec3(1.),clamp(vC/max(yl,.02),.5,1.6),.55)*vT; if(karO>0.) al=mix(al,vec3(.42,.44,.47),karO*(.25+.55*smoothstep(-.1,.7,N.y))); c=al*(gokR*2.15*(.55+.45*N.y)*.9+gunR*(max(is*.8+.2,0.)*1.30+ge*.6)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.75); }
+          vec3 al=A.rgb/2.2; float yl=dot(vC,vec3(.3,.59,.11)); al*=mix(vec3(1.),clamp(vC/max(yl,.02),.5,1.6),.55)*vT; if(karO>0.) al=mix(al,vec3(.42,.44,.47),karO*(.25+.55*smoothstep(-.1,.7,N.y))); c=al*(gokR*2.15*(.55+.45*N.y)*.9+gunR*(max(is*.8+.2,0.)*1.30+ge*.6)); c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.75)*.88; }
         gl_FragColor=vec4(sisle(c,vP),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

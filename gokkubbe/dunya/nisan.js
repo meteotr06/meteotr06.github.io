@@ -47,7 +47,7 @@
     var k = [ax, ay], k1 = s.k1 || [0, 0], V = Math.max(60, boy(u.v)), b = F.dondur(s.q, [0, 0, -1]), E = [F.dondur(s.q, [1, 0, 0]), F.dondur(s.q, [0, 1, 0])], h = duzBurun(u); s.k1 = k; s.lim = T.lim; s.dr = s.dr || [0, 0]; s.ok = s.ok || [0, 0];
     var bh = nok(h, b), bn = nok(s.n, b), bt = hd ? nok(hd, b) : 0; if (bh < 0.2 || bn < 0.2) { s.dr = [0, 0]; s.ok = [0, 0]; return [1, 1]; }
     var v = [u.v[0] / V, u.v[1] / V, u.v[2] / V], y = F.dondur(u.q, [0, 1, 0]), iv = [y[0] * u.nz, y[1] * u.nz - 1, y[2] * u.nz], d = [0, 0], el = [1, 1], j;
-    var H = [0, 0], M = [0, 0], A = null, w = [0, 0]; if (bt > 0.2) A = [0, 0]; for (j = 0; j < 2; j++) { H[j] = Math.atan2(nok(h, E[j]), bh); M[j] = Math.atan2(nok(s.n, E[j]), bn); if (A) A[j] = Math.atan2(nok(hd, E[j]), bt); w[j] = (nok(iv, E[j]) - nok(iv, v) * nok(v, E[j])) * G / V * T.sure; }
+    var H = [0, 0], M = [0, 0], A = null, w = [0, 0]; if (bt > 0.2) A = [0, 0]; for (j = 0; j < 2; j++) { H[j] = Math.atan2(nok(h, E[j]), bh); M[j] = Math.atan2(nok(s.n, E[j]), bn); if (A) A[j] = Math.atan2(nok(hd, E[j]), bt); w[j] = (nok(iv, E[j]) - nok(iv, v) * nok(v, E[j])) * G / V * (j ? T.sure : s.sure || T.sure); }
     for (j = 0; j < 2; j++) {
       if (k[j] && k[j] !== k1[j]) { s.ok[j] = A && (A[j] - H[j]) * k[j] > T.kur ? 1 : 0; s.dr[j] = 0; }
       if (k[j] && s.ok[j] && A && Math.abs(A[1 - j] - M[1 - j]) < T.yakin * 2 && (A[j] - H[j]) * k[j] < Math.max(0.02, w[j] * k[j])) { s.ok[j] = 0; s.dr[j] = T.durak; }
