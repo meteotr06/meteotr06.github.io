@@ -1,15 +1,15 @@
 {
  "gokkubbe": {
-  "surum": "87",
+  "surum": "88",
   "kayit": "78",
-  "tarih": "2026-12-29",
+  "tarih": "2026-12-30",
   "yeni": [
-   "Açılış kısaldı: büyük dosyalar birlikte iniyor, telefon 1 MB daha az indiriyor",
-   "İlk 30 saniye sadeleşti: ekranda bir anda tek iş yazıyor, yazılar yanıp sönmüyor",
-   "İlk düşmanlar köprüden uzakta karşılıyor, tehditler sırayla geliyor",
-   "Görev açılırken çevredeki şehir daha dolu",
-   "Her füzeye tek ok; geri sayım sana ilk varacak füzenin",
-   "Yüksekte uçarken daha az uzun kare"
+   "Oyun artık gerçek gündüz ışığıyla açılıyor, altın saat ayarlarda duruyor",
+   "İki takım arkadaşın yanında uçuyor, seninle birlikte yatıp dönüyor",
+   "Şehirde sokak ve bahçe aralarına daha çok ağaç geldi, tepeler düz yeşil durmuyor",
+   "Çatı ve duvar renkleri ayrılıyor, Boğaz ve Haliç yüksekten net",
+   "İlk dalgayı hızlı bitirince en çok 2 saniye bekliyorsun",
+   "Düşman yokken Bak düğmesi başını arkadaşına çeviriyor"
  ]
  },
  "kelime-avi": {

@@ -5,7 +5,7 @@ const D2 = Math.PI / 180;
 /* az: gunesin yonu (0 kuzey, 90 dogu). gunR: gunese dik beyaz yuzeye dusen isik, gokR: golgedeki isik (oglen duz zemindeki toplam yaklasik 1) */
 export const SAAT = {
   ikindi: { ad: "İkindi", yuk: 19, az: 262, gunR: [1.34, .92, .53], gokR: [.058, .082, .130], pus: 1 / 15300, gok: 1, gece: 0, isik: 0xffd2a0, guc: 3.5, yer: [.26, .225, .19], poz: .92, dolgu: 3.6 },
-  gun: { ad: "Öğle", yuk: 0, az: 0, gunR: [1.01, .89, .70], gokR: [.30, .34, .42], pus: 1 / 15300, gece: 0, isik: 0xfff0dc, guc: 3.2, yer: [.34, .335, .31], poz: .9, dolgu: 1.5 },
+  gun: { ad: "Öğle", yuk: 0, az: 0, gunR: [1.01, .89, .70], gokR: [.30, .34, .42], pus: 1 / 36000, /* 88: 15300 yuksekten bakinca butun sehri beyazlatiyordu; acik havada gorus (OYUN KARARI) */ gece: 0, isik: 0xfff0dc, guc: 3.2, yer: [.34, .335, .31], poz: .9, dolgu: 1.5 },
   batim: { ad: "Gün batımı", yuk: 3.2, az: 284, gunR: [1.15, .50, .18], gokR: [.066, .066, .095], pus: 1 / 12800, gok: .9, gece: .55, isik: 0xff9a55, guc: 2.7, yer: [.14, .11, .10], poz: 1, dolgu: 2.6 },
   gece: { ad: "Gece", yuk: 42, az: 160, gunR: [.085, .105, .150], gokR: [.026, .036, .062], pus: 1 / 15300, gok: .07, gece: 1, isik: 0xa8bee8, guc: 3.4, yer: [.10, .085, .07], poz: 1, dolgu: 8 }
 };
