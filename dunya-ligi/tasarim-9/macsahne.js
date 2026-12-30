@@ -1,9 +1,9 @@
 
 
-import { K, kirp, rng } from './motor.js?v=271295938438500';
-import { macKiti } from './gorsel.js?v=271295938438500';
-import { yayinHava, yayinZemin } from './ortam.js?v=271295938438500';
-import { KARE, PANO, golPanosu, statAn, statZemin } from './stat.js?v=271295938438500';
+import { K, kirp, rng } from './motor.js?v=167955233660272';
+import { macKiti } from './gorsel.js?v=167955233660272';
+import { yayinHava, yayinZemin } from './ortam.js?v=167955233660272';
+import { KARE, PANO, golPanosu, statAn, statZemin } from './stat.js?v=167955233660272';
 
 const EN = 105, BOY = 68, RW = 2600, RH = 1050;
 const resim = new Image(); resim.src = KARE.src;  

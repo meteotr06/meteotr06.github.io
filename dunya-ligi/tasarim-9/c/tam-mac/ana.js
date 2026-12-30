@@ -1,24 +1,24 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=271295938438500';
-import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=271295938438500';
-import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=271295938438500';
-import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=271295938438500'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=271295938438500';
-import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=271295938438500';
-import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=271295938438500';
-import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=271295938438500';
-import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=271295938438500';
-import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=271295938438500';
-import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=271295938438500'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=271295938438500'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=271295938438500';
-import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=271295938438500';
-import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=271295938438500';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=167955233660272';
+import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=167955233660272';
+import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=167955233660272';
+import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=167955233660272'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=167955233660272';
+import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=167955233660272';
+import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=167955233660272';
+import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=167955233660272';
+import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=167955233660272';
+import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=167955233660272';
+import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=167955233660272'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=167955233660272'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=167955233660272';
+import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=167955233660272';
+import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=167955233660272';
 if (/[?&]temas=0/.test(location.search)) globalThis.TEMAS_KAPALI = true;  
-import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=271295938438500';
-import { olcerKur } from '../tel-kural.js?v=271295938438500';
-import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=271295938438500';
-import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=271295938438500';
-import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=271295938438500';
-import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=271295938438500';
+import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=167955233660272';
+import { olcerKur } from '../tel-kural.js?v=167955233660272';
+import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=167955233660272';
+import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=167955233660272';
+import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=167955233660272';
+import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=167955233660272';
 
 const KOK = new URL('../../../tasarim-12-mac/', import.meta.url).href, BU = new URL('./', import.meta.url).href, SON = 1 / 60, FILE = 1 / 120;
 const al = async (yol) => { const c = await fetch(BU + yol); if (!c.ok) throw new Error(yol + ' ' + c.status); return c.json(); };
@@ -54,7 +54,7 @@ export async function basla(tuval, kok) {
    
   const yerKur = (L) => Object.fromEntries(L.map((k, i) => [k.takim === 'hakem' ? 'hakem' : k.oid, i])); let YER = MAC ? yerKur(MAC.kadro) : null; const sira = (J, id) => (MAC ? YER[id === 'hakem' ? id : J.kisiler.find((k) => k.id === id).oid] : SIRA(id));
    
-  const parcaHazir = (J, ters = false, boy = 0) => { const A = atakKur(J), atak = yayinAtagi(A), PK = paketKur(A, atak, { oran: innerWidth / innerHeight, boy, ters }), K = A.idler.map((id, i) => { const k = { id, i: sira(J, id), D: atakDurum(A, id), ev: id[0] === 'e', poz: null, dis: 0, bekle: 0 }; k.g = govde.kur((p) => { k.poz = p; }, { tohum: (i * .618) % 1, uzun: O?.kisiler?.[k.i]?.uzun || 1   }); const ar = havuzVar() ? topsuz(A, id, k.D) : [], o = { tohum: (i * .618) % 1, sira: i }; k.km = ar.length ? new Karma(k.g, () => k.poz, k.D, ar, o) : null; k.ak = new Akis(k.km || k.g, () => (k.km ? k.km.poz : k.poz), k.D); return k; }); return { J, A, atak, PK, K, KL: K.find((k) => k.id === A.kaleci.id), OZ: ozelKur(A, J), TM: temasKur(A), ters, yol: {} }; };
+  const parcaHazir = (J, ters = false, boy = 0) => { const A = atakKur(J), atak = yayinAtagi(A), PK = paketKur(A, atak, { oran: innerWidth / innerHeight, boy, ters }), K = A.idler.map((id, i) => { const k = { id, i: sira(J, id), D: atakDurum(A, id), ev: id[0] === 'e', poz: null, dis: 0, bekle: 0 }; k.g = govde.kur((p) => { k.poz = p; }, { tohum: (i * .618) % 1, uzun: O?.kisiler?.[k.i]?.uzun || 1   }); const ar = havuzVar() ? topsuz(A, id, k.D) : [], o = { tohum: (i * .618) % 1, sira: i }; k.km = ar.length ? new Karma(k.g, () => k.poz, k.D, ar, o) : null; if (k.km) k.km.cevik = (J.calim || []).filter((c) => c.rakip === id).map((c) => c.t).concat((J.kapma || []).filter((c) => c.kapan === id).map((c) => c.t - .1)); k.ak = new Akis(k.km || k.g, () => (k.km ? k.km.cikti : k.poz), k.D); return k; }); return { J, A, atak, PK, K, KL: K.find((k) => k.id === A.kaleci.id), OZ: ozelKur(A, J), TM: temasKur(A), ters, yol: {} }; };
   let A = atakKur(J), atak = yayinAtagi(A), PK = paketKur(A, atak, { oran: innerWidth / innerHeight }), ters = false, simdi = null; const Z = zamanKur({ bas: 0, son: PK.sure }), TKM = MAC ? MAC.takimlar : A.takimlar;
   let Y = null, yolIm = '', B = null, kirli = true, kucult = 1; const yakinlik = +S.get('yakinlik') || .9;
   E = ekranKur(kok, { zaman: Z, takimlar: { e: { ad: kisa(TKM.e.ad), renk: KT.ev.govde }, r: { ad: kisa(TKM.r.ad), renk: KT.dep.govde } }, goller: atak.gol < Infinity ? [{ t: PK.golP, taraf: atak.golcu[0] }] : [], skor: J.skor || [0, 0], dakikaSn: J.dakikaSn ?? 67 * 60 + 12, kadraj: S.get('kadraj') || 'a', kadrajDegis: () => olc() });

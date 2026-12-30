@@ -1,6 +1,6 @@
 
 
-import { UST, BACAK, DUR, qx, qt, qv, qara, top3, cik, kat, bir, karis, kis, ikiKemik, dizYon } from './iskelet.js?v=271295938438500'; import { havuzKur, havuzAdim, Esle, ara, HIZLAR } from './esle.js?v=271295938438500';
+import { UST, BACAK, DUR, qx, qt, qv, qara, top3, cik, kat, bir, karis, kis, ikiKemik, dizYon, qe } from './iskelet.js?v=167955233660272'; import { havuzKur, havuzAdim, Esle, ara, HIZLAR } from './esle.js?v=167955233660272';
 const GS = 0.44, KEM = DUR.map((d, i) => (UST[i] < 0 ? [0, 0, 0] : cik(d, DUR[UST[i]]))), USTG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17], UZ = { sol: [10, 11, 12, 13], sag: [18, 19, 20, 21] }, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 let HV = null;  
 function* acAdim(buf) {
@@ -26,6 +26,15 @@ export function pozKaris(p, q, w) {
 const yonu = (g) => 2 * Math.atan2(g[1], g[3])  , egri = (a) => [0, Math.sin(a / 2), 0, Math.cos(a / 2)], yonsuz = (g) => qx(egri(-yonu(g)), g), KOPUK = .42, DV = { tut: .85, w: 12, don: 8, dus: 12, ust: .05 };
 const kutup = (k, f) => { const m = Math.hypot(...k), w = T3((m - .01) / .04); return bir(top3(kat(k, w / (m || 1)), kat(f, 1 - w))); };  
 function ayakKoy(p, y, h, G2) { const [i, j, k, l] = UZ[y], P = p.P, G = p.G, kal = P[i], yn = bir(cik(P[k], kal))  , dn = cik(P[j], kal), ic = dn[0] * yn[0] + dn[1] * yn[1] + dn[2] * yn[2], r = ikiKemik(BACAK[y], kal, h, kutup(cik(dn, kat(yn, ic)), qv(G[i], [0, 0, 1])), .05, .004), uc = qx(qt(G[k]), G[l]); G[i] = r.G1; G[j] = r.G2; P[j] = top3(kal, qv(G[i], KEM[j])); P[k] = top3(P[j], qv(G[j], KEM[k])); G[k] = G2; G[l] = qx(G2, uc); P[l] = top3(P[k], qv(G[k], KEM[l])); }
+ 
+export const CEVIK = { al: .105, egil: .24, kol: .30, once: [.95, .4], sonra: [.3, .75] };
+export function alcal(p0, m) {
+  const p = { ...p0, P: p0.P.slice(), G: p0.G.slice() }, P = p.P, G = p.G, f = qv(G[0], [0, 0, 1]), n = Math.hypot(f[0], f[2]) || 1, sagY = [f[2] / n, 0, -f[0] / n], il = [f[0] / n, 0, f[2] / n], E = qe(sagY, CEVIK.egil * m), g = [P[13], P[21]], gG = [G[12], G[20]];
+  P[0] = [P[0][0] - il[0] * .05 * m, P[0][1] - CEVIK.al * m, P[0][2] - il[2] * .05 * m];
+  for (const i of USTG) { const u = UST[i]; P[i] = top3(P[u], qv(G[u], KEM[i])); const kol = i >= 7 && i <= 9 ? 1 : i >= 15 ? -1 : 0; let q = i === 5 ? G[i] : i === 1 ? qx(qe(sagY, CEVIK.egil * m * .5), G[i]) : kol ? G[i] : qx(E, G[i]); if (kol) q = qx(qe(il, kol * CEVIK.kol * m), q); G[i] = q; }
+  for (const y of ['sol', 'sag']) { P[UZ[y][0]] = top3(P[0], qv(G[0], KEM[UZ[y][0]])); ayakKoy(p, y, p0.P[UZ[y][2]], p0.G[UZ[y][2]]); }
+  return p;
+}
 export class Karma {
   constructor(g, son, D, aralik, { tohum = 0, sira = 0 } = {}) { this.g = g; this.gson = son; this.D = D; this.A = aralik; this.e = new Esle(HV, { tohum, ayar: { basisPay: .25, ucusPay: 1.2, ...(globalThis.KARMA_AYAR || {}) } }); this.sira = sira; this._t = null; this.kip = null; this.bl = null; this.poz = null; this.once = null; this.fr = null; this.say = { gecis: 0 }; }
   get t() { return this._t; } set t(v) { this._t = v; if (v === null) { this.fr = null; this.kip = null; this.bl = null; this.poz = null; this.once = null; this.g.t = null; } }
@@ -47,6 +56,6 @@ export class Karma {
     const eli = this.kip === 'e' || this.bl, gli = this.kip === 'g' || this.bl; let pe = null, pg = null; if (eli) pe = this.e.adim(dt, eD(d)); if (gli) { if (!(this.bl && this.bl.yon === 'g' && this.bl.ilk)) this.g.adim(dt, d); pg = this.gson(); } let p = pe || pg;
     if (this.bl) { const ilk = this.bl.ilk, yeni = this.bl.yon === 'e' ? pe : pg, eski = this.bl.yon === 'e' ? pg : pe; if (ilk) { const f0 = this.fr; this.fr = {}; for (const y of ['sol', 'sag']) { const k = UZ[y][2], f = f0?.[y] || { x: [0, 0, 0], a: 0 }; this.fr[y] = { x: top3(cik(eski.P[k], yeni.P[k]), f.x), a: sar(yonu(eski.G[k]) - yonu(yeni.G[k]) + f.a), b: { x: f.x.slice(), a: f.a }, bas: true }; } }
       this.bl.ilk = false; const w = T3((t - this.bl.t + dt) / GS), v = this.bl.yon === 'e' ? w : 1 - w; p = pozKaris(pg, pe, v); this.devir(p, yeni, dt, eski, w); if (w >= 1) { this.kip = this.bl.yon; this.bl = null; } } else if (this.fr) { p = { ...p, P: p.P.slice(), G: p.G.slice() }; this.devir(p, p, dt); }
-    this.once = this.poz; this.poz = p; this._t = t; return p;
+    this.once = this.poz; this.poz = p; this._t = t; let m = 0; for (const c of this.cevik || []) m = Math.max(m, T3((t - c + CEVIK.once[0]) / (CEVIK.once[0] - CEVIK.once[1])) * (1 - T3((t - c - CEVIK.sonra[0]) / (CEVIK.sonra[1] - CEVIK.sonra[0])))); return (this.cikti = m > .002 ? alcal(p, m) : p);
   }
 }

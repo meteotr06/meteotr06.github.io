@@ -1,8 +1,8 @@
 
 
-import * as M from '../motor.js?v=271295938438500';
-import { kulupFormaUrl, logoYol } from '../gorsel.js?v=271295938438500';
-import { aramaAnahtari } from '../../js/arama.js?v=271295938438500';
+import * as M from '../motor.js?v=167955233660272';
+import { kulupFormaUrl, logoYol } from '../gorsel.js?v=167955233660272';
+import { aramaAnahtari } from '../../js/arama.js?v=167955233660272';
 
 const C = window.C, P = M.pazar, tr = (n) => n.toLocaleString('tr-TR'), tr1 = (v) => v.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 let TAB = null, soz = null, D = null;

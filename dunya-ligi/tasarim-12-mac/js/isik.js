@@ -1,7 +1,7 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=271295938438500';
-import { DIREK } from './stat.js?v=271295938438500';
+import * as T from '../varlik/three.module.min.js?v=167955233660272';
+import { DIREK } from './stat.js?v=167955233660272';
  
 export const ISIK_YER = [{ yer: [-46, 60, 14], kuv: 1.50 }, { yer: [44, 66, 10], kuv: .95 }, { yer: [-44, 62, 96], kuv: 1.10 }, { yer: [48, 58, 90], kuv: 1.35 }];
 export const KADEME = {

@@ -4,11 +4,11 @@
  
  
 
-import { oynayanlar } from './mac-oynayan.js?v=271295938438500';
-import { karakter } from './kisilik.js?v=271295938438500';
-import { sozDurumu } from './soz.js?v=271295938438500';
-import { mevkiGrubu } from './veri.js?v=271295938438500';
-import { rehavetBilgisi } from './moral.js?v=271295938438500';
+import { oynayanlar } from './mac-oynayan.js?v=167955233660272';
+import { karakter } from './kisilik.js?v=167955233660272';
+import { sozDurumu } from './soz.js?v=167955233660272';
+import { mevkiGrubu } from './veri.js?v=167955233660272';
+import { rehavetBilgisi } from './moral.js?v=167955233660272';
 
  
 export const DUYGULAR = {

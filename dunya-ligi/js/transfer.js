@@ -5,13 +5,13 @@
  
  
 
-import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=271295938438500';
-import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=271295938438500';
-import { harcanabilirKasa } from './sezonprimi.js?v=271295938438500';
-import { sakatlikKalanHafta } from './kondisyon.js?v=271295938438500';
-import { borcDurumu } from './borc.js?v=271295938438500';
-import { mevkiGrubu } from './veri.js?v=271295938438500';
-import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=271295938438500';
+import { ulkeAnahtari, ulkeAdi, ulkeSayisi, kulupSayimi } from './ulke.js?v=167955233660272';
+import { uretec, tohumla, ilkOnbir, takimGucu } from './simulasyon.js?v=167955233660272';
+import { harcanabilirKasa } from './sezonprimi.js?v=167955233660272';
+import { sakatlikKalanHafta } from './kondisyon.js?v=167955233660272';
+import { borcDurumu } from './borc.js?v=167955233660272';
+import { mevkiGrubu } from './veri.js?v=167955233660272';
+import { nakitDenetle, haftalikMaas, fiyat, VARSAYILAN_EKONOMI } from './ekonomi.js?v=167955233660272';
 
  
 const virgul = x => String(Math.round((Number(x) || 0) * 1000) / 1000).replace('.', ',');    
