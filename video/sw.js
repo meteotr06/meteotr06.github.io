@@ -1,0 +1,6 @@
+// İnternetsiz açılır. İnternet varken sayfa ve betik en çok 2,5 saniye ağdan beklenir, gelmezse cihazdaki açılır.
+const KASA = 'video-atolyesi-1', L = ['./', 'index.html', 'stil.css', 'uyg.js', 'zemin.webp', 'simge.png', 'uygulama.webmanifest', 'arac/mediabunny.js', 'arac/aac.js'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(KASA).then((k) => k.addAll(L.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((A) => Promise.all(A.filter((a) => a.startsWith('video-atolyesi-') && a !== KASA).map((a) => caches.delete(a)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(new URL('./', location).pathname)) return;
+  e.respondWith((async () => { const k = await caches.open(KASA), elde = await k.match(e.request, { ignoreSearch: true }); if (elde && u.pathname.includes('/arac/')) return elde; const ag = fetch(e.request, { cache: 'no-cache' }).then((r) => { if (r.ok) k.put(e.request, r.clone()); return r; }); if (!elde) return ag; ag.catch(() => {}); return Promise.race([ag.catch(() => elde), new Promise((r) => setTimeout(() => r(elde), 2500))]); })()); });
