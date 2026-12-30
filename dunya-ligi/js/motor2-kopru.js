@@ -1,12 +1,12 @@
 
 
-import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=256832584814684';
-import { uyumuUygula } from './uyum.js?v=256832584814684';
-import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=256832584814684';
-import { dizilisBul } from './dizilis.js?v=256832584814684';
-import { yapayPlan } from './mac-plani.js?v=256832584814684';
-import { mac2 } from './motor2.js?v=256832584814684';
-import { stilKati } from './oyun-stili.js?v=256832584814684';
+import { macOynat, onbirSec, takimGucu, hamReytingOrtalama, gucBeklenenHesapla } from './simulasyon.js?v=163160239982226';
+import { uyumuUygula } from './uyum.js?v=163160239982226';
+import { kondisyonCarpani, VARSAYILAN_KONDISYON } from './kondisyon.js?v=163160239982226';
+import { dizilisBul } from './dizilis.js?v=163160239982226';
+import { yapayPlan } from './mac-plani.js?v=163160239982226';
+import { mac2 } from './motor2.js?v=163160239982226';
+import { stilKati } from './oyun-stili.js?v=163160239982226';
 
 
 

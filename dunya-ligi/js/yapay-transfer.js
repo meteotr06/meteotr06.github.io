@@ -1,9 +1,9 @@
 
 
-import { teklifiDenetle, teklifiUygula, pencereDurumu } from './transfer.js?v=256832584814684';
-import { ilkOnbir } from './simulasyon.js?v=256832584814684';
-import { fiyat } from './ekonomi.js?v=256832584814684';
-import { harcanabilirKasa } from './sezonprimi.js?v=256832584814684';
+import { teklifiDenetle, teklifiUygula, pencereDurumu } from './transfer.js?v=163160239982226';
+import { ilkOnbir } from './simulasyon.js?v=163160239982226';
+import { fiyat } from './ekonomi.js?v=163160239982226';
+import { harcanabilirKasa } from './sezonprimi.js?v=163160239982226';
 
 export const EN_AZ_FARK = 3, KASA_PAYI = 0.4, PRIM = 1.05;
 export const yapayTransferAcik = kurallar => ((kurallar || {}).transfer || {}).acik !== false && ((kurallar || {}).transfer || {}).yapayTransfer !== false;

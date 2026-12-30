@@ -1,6 +1,6 @@
 
 
-import { oynayanlar, oynananDk } from './mac-oynayan.js?v=256832584814684';
+import { oynayanlar, oynananDk } from './mac-oynayan.js?v=163160239982226';
 
 export const VARSAYILAN_KESKINLIK = {
   acik: true,

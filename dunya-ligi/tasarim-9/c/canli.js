@@ -1,6 +1,6 @@
 
 
-import './hareket.js?v=256832584814684';  
+import './hareket.js?v=163160239982226';  
 const C = window.C || (window.C = {}), { EGRI, YAY, SURE } = C.hareket, mq = matchMedia('(prefers-reduced-motion: reduce)');
 const sade = () => document.hidden || (C.hareket && C.hareket.sade ? C.hareket.sade() : mq.matches), sayfa = () => document.body.dataset.sayfa || '', macta = () => sayfa() === 'mac';
  

@@ -1,18 +1,18 @@
 
 
-import { puanDurumu, sezonGeliriDagit } from './lig.js?v=256832584814684';
-import { sezonuIsle, ligiGiydir } from './gelisim.js?v=256832584814684';
-import { sezonuSifirla as kondisyonSezonuSifirla } from './kondisyon.js?v=256832584814684';
-import { sezonuSifirla as antrenmanSezonuSifirla } from './antrenman.js?v=256832584814684';
-import { sezonuSifirla as cezaSezonuSifirla } from './ceza.js?v=256832584814684';
-import { siraySifirla } from './waiver.js?v=256832584814684';
-import { sezonuArsivle, sonrakiSezonAdi } from './kulup-tarihi.js?v=256832584814684';
-import { emeklilikIsle } from './emeklilik.js?v=256832584814684';
-import { kutuyaEkle, emeklilikIletisi } from './gelenkutusu.js?v=256832584814684';
-import { gelirleriYaz } from './katilim.js?v=256832584814684';
-import { fiksturUret } from './fikstur.js?v=256832584814684';
-import { sozlesmeHazirla, sozlesmeSezonu, sozlesmeIletisi } from './sozlesme.js?v=256832584814684';
-import { keskinlikSezonuSifirla } from './keskinlik.js?v=256832584814684';
+import { puanDurumu, sezonGeliriDagit } from './lig.js?v=163160239982226';
+import { sezonuIsle, ligiGiydir } from './gelisim.js?v=163160239982226';
+import { sezonuSifirla as kondisyonSezonuSifirla } from './kondisyon.js?v=163160239982226';
+import { sezonuSifirla as antrenmanSezonuSifirla } from './antrenman.js?v=163160239982226';
+import { sezonuSifirla as cezaSezonuSifirla } from './ceza.js?v=163160239982226';
+import { siraySifirla } from './waiver.js?v=163160239982226';
+import { sezonuArsivle, sonrakiSezonAdi } from './kulup-tarihi.js?v=163160239982226';
+import { emeklilikIsle } from './emeklilik.js?v=163160239982226';
+import { kutuyaEkle, emeklilikIletisi } from './gelenkutusu.js?v=163160239982226';
+import { gelirleriYaz } from './katilim.js?v=163160239982226';
+import { fiksturUret } from './fikstur.js?v=163160239982226';
+import { sozlesmeHazirla, sozlesmeSezonu, sozlesmeIletisi } from './sozlesme.js?v=163160239982226';
+import { keskinlikSezonuSifirla } from './keskinlik.js?v=163160239982226';
 
  
 export function sezonuKapat(lig, kurallar) {
@@ -64,10 +64,10 @@ export function yeniSezonuAc(lig, kurallar, { havuz = null, disSahip = null, sez
 
 export async function sezonZinciriSinamasi() {
   const s = [], ok = (ad, g, ayrinti) => s.push({ ad, gecti: !!g, ayrinti: String(ayrinti == null ? '' : ayrinti) });
-  const { sentetikHavuz } = await import('./prim-olcum.js?v=256832584814684');
-  const { VARSAYILAN_KURALLAR } = await import('./kurallar.js?v=256832584814684');
-  const { ligKur, kadroCek, haftaOynat } = await import('./lig.js?v=256832584814684');
-  const { uretec, tohumla } = await import('./simulasyon.js?v=256832584814684');
+  const { sentetikHavuz } = await import('./prim-olcum.js?v=163160239982226');
+  const { VARSAYILAN_KURALLAR } = await import('./kurallar.js?v=163160239982226');
+  const { ligKur, kadroCek, haftaOynat } = await import('./lig.js?v=163160239982226');
+  const { uretec, tohumla } = await import('./simulasyon.js?v=163160239982226');
   const havuz = sentetikHavuz('sezon-zinciri');
   const kur = JSON.parse(JSON.stringify(VARSAYILAN_KURALLAR)); kur.sezon = '2026-27';
   const lig = ligKur({ ad: 'Sinama FK', kisa: 'SIN' }, kadroCek(havuz.oyuncular, new Set(), kur, uretec(tohumla('sz-ben'))), havuz, kur, 8);

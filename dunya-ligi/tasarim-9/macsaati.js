@@ -1,9 +1,9 @@
 
 
-import { HAFTA_SAYI, K, S, UI, esc, siradaki } from './motor.js?v=256832584814684';
-import * as M from './motor.js?v=256832584814684';
-import { IK } from './cizim.js?v=256832584814684';
-import { $, E, EY, bildir, sayfaAc, sayfaKapat, ui } from './ekran.js?v=256832584814684';
+import { HAFTA_SAYI, K, S, UI, esc, siradaki } from './motor.js?v=163160239982226';
+import * as M from './motor.js?v=163160239982226';
+import { IK } from './cizim.js?v=163160239982226';
+import { $, E, EY, bildir, sayfaAc, sayfaKapat, ui } from './ekran.js?v=163160239982226';
 
 const DEPO = 'dl7-macsaati', SURE = { 15: ['Kısa canlı', 1], 30: ['Orta', 3], 90: ['Gerçek süre', 15] }, DK = 60000, SAATLER = [1140, 1200, 1260, 1320];
 let A = { acik: 0, dk: 1260, sure: 15, mac: null }; try { A = { ...A, ...JSON.parse(localStorage.getItem(DEPO) || '{}') }; } catch {   }

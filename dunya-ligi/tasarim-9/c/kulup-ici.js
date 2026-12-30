@@ -1,9 +1,9 @@
  
-import { kur as akisKur } from './dunya-akis.js?v=256832584814684';
-import { kur as odaKur } from './kulup-odasi.js?v=256832584814684';
-import { kur as torenKur } from './sezon-toreni.js?v=256832584814684';
-import { kur as basinKur } from './basin.js?v=256832584814684';
-import { satilikIsle } from '../../js/satilik.js?v=256832584814684';
+import { kur as akisKur } from './dunya-akis.js?v=163160239982226';
+import { kur as odaKur } from './kulup-odasi.js?v=163160239982226';
+import { kur as torenKur } from './sezon-toreni.js?v=163160239982226';
+import { kur as basinKur } from './basin.js?v=163160239982226';
+import { satilikIsle } from '../../js/satilik.js?v=163160239982226';
 const C = window.C;
 export function kur(M) {
   const k = C.kacis, s1 = (v) => Math.max(0, v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), onda = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

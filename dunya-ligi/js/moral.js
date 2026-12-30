@@ -57,9 +57,9 @@
  
  
 
-import { mevkiGrubu } from './veri.js?v=256832584814684';
-import { dizilisBul } from './dizilis.js?v=256832584814684';
-import { karakter } from './kisilik.js?v=256832584814684';
+import { mevkiGrubu } from './veri.js?v=163160239982226';
+import { dizilisBul } from './dizilis.js?v=163160239982226';
+import { karakter } from './kisilik.js?v=163160239982226';
 
  
 const GRUP_SIRA = ['KL', 'DEF', 'OS', 'FOR'];

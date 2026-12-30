@@ -1,10 +1,10 @@
 
 
-import { FIK, HAFTA_SAYI, HAT, HAT_SIRA, K, MEVKI_AD, S, aiXI, avYaz, bizXI, deger, esc, guc, kirp, siralama, siraNo, tr1 } from './motor.js?v=256832584814684';
-import * as M from './motor.js?v=256832584814684';
-import { IK } from './cizim.js?v=256832584814684';
-import { arma, depKit, forma, klMi, macKiti } from './gorsel.js?v=256832584814684';
-import { $, $$, E, EY, YAY, az, canlandir, dil, foto, formHtml, gucYaz, ligAdi, puanR, sayfaAc, soyad, tamAnlik, tamAnlikHam, ui, yak, yasYaz } from './ekran.js?v=256832584814684';
+import { FIK, HAFTA_SAYI, HAT, HAT_SIRA, K, MEVKI_AD, S, aiXI, avYaz, bizXI, deger, esc, guc, kirp, siralama, siraNo, tr1 } from './motor.js?v=163160239982226';
+import * as M from './motor.js?v=163160239982226';
+import { IK } from './cizim.js?v=163160239982226';
+import { arma, depKit, forma, klMi, macKiti } from './gorsel.js?v=163160239982226';
+import { $, $$, E, EY, YAY, az, canlandir, dil, foto, formHtml, gucYaz, ligAdi, puanR, sayfaAc, soyad, tamAnlik, tamAnlikHam, ui, yak, yasYaz } from './ekran.js?v=163160239982226';
 
  
 const oynananHafta = () => (S.asama === 'bitti' || S.asama === 'sezonsonu' ? Math.min(HAFTA_SAYI, S.hafta) : Math.min(HAFTA_SAYI, S.hafta - 1));
