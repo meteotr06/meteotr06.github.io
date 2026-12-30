@@ -48,6 +48,7 @@ const L = [
 const AD = Object.fromEntries(L.map((x) => [x[0], x]));
 let K = null; export const unut3 = () => { K = null; };
 const ver = (x, m, d) => { const s = typeof x === 'function' ? x(m, d) : x; return s ? { soz: s, baglam: 1 } : null; };
+export const konu3 = (s) => L.some((x) => x[1].test(s) && !(x[2] && x[2].test(s)));
 export function devam3(s, d = new Date()) {
   if (!K) return null; if (++K.ara > 3 || d - K.t > 6e5 || s.split(' ').length > 9) { if (K.ara > 3 || d - K.t > 6e5) K = null; return null; }
   const o = L.find((x) => x[1].test(s) && !(x[2] && x[2].test(s))); if (o && o !== K.x && !['hocayane', 'kitap'].includes(o[0])) return null;   // yeni konu açılmış
