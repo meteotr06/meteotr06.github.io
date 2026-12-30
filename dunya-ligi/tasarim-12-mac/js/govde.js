@@ -1,8 +1,8 @@
 
 
-import { hayatKur } from './hayat.js?v=163160239982226';
-import { kafaKur, kafaPoz } from './kafa.js?v=163160239982226';
-import { DUR, UST, BACAK, NO, qx, qt, qe, qv, qara, qaci, top3, cik, kat, nokta, boy, bir, karis, capraz, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=163160239982226';
+import { hayatKur } from './hayat.js?v=271295938438500';
+import { kafaKur, kafaPoz } from './kafa.js?v=271295938438500';
+import { DUR, UST, BACAK, NO, qx, qt, qe, qv, qara, qaci, top3, cik, kat, nokta, boy, bir, karis, capraz, kis, ikiKemik, topuk, tabanAlt, dizYon } from './iskelet.js?v=271295938438500';
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], TAM = 2 * Math.PI, G9 = 9.81, L1 = (a, b, t) => a + (b - a) * t, T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, kes = (v) => v - Math.floor(v);
 export const sar = (a) => a - Math.round(a / TAM) * TAM;
 const UZV = { sol: [10, 11, 12, 13], sag: [18, 19, 20, 21] }, OBUR = { sol: 'sag', sag: 'sol' }, IKI = ['sol', 'sag'], EV = { sol: 0, sag: .5 };
@@ -346,7 +346,7 @@ export function atakDurum(A, id) {
   const itme = (o) => { const p = A.top(o.t - .004), q = A.top(o.t + .004), x = q.vx - p.vx, y = q.vy - p.vy; return o.t - .01 < t0 || Math.hypot(x, y) < .4 ? Math.PI - o.yon : Math.PI - Math.atan2(y, x); };
   const hizi = (t) => { const p = A.top(kis(t, t0, t1)); return [p.vy, -p.vx]; };
   const topIz = (t) => { const c = A.top(kis(t, t0, t1)); return [c.y - 34, c.h, 105 - c.x]; };
-  const olaylar = A.olaylar.filter((o) => o.kim === id && VURUS[o.tur]).map((o) => ({ t: o.t, tur: o.kafa ? 'kafa' : VURUS[o.tur], ayak: o.ayak, serbest: true, itme: itme(o), gel: hizi(o.t - .004), git: hizi(o.t + .004), top: [o.top[1] - 34, o.top[2], 105 - o.top[0]], yon: Math.PI - o.yon, guc: o.siddet, ad: o.tur })), gec = .05 + .13 * kes([...id].reduce((a, c) => a * 1.7 + c.charCodeAt(0) * .37, .31));
+  const olaylar = (A.J?.sicra ? [...A.olaylar, ...A.J.sicra] : A.olaylar).filter((o) => o.kim === id && VURUS[o.tur]).map((o) => ({ t: o.t, tur: o.kafa ? 'kafa' : VURUS[o.tur], ayak: o.ayak, serbest: true, itme: itme(o), gel: hizi(o.t - .004), git: hizi(o.t + .004), top: [o.top[1] - 34, o.top[2], 105 - o.top[0]], yon: Math.PI - o.yon, guc: o.siddet, ad: o.tur })), gec = .05 + .13 * kes([...id].reduce((a, c) => a * 1.7 + c.charCodeAt(0) * .37, .31));
    
    
   const YT = A.J?.yatan?.[0], YO = A.J?.bag?.disari?.yon, yatanBak = (t) => { if (!YT || YO == null || id === YT.id || id[0] !== YT.id[0] || t < YT.bas + 1) return null; const p = A.yer(YT.id, YT.bas), x = p.x - Math.sin(YO) * .55, y = p.y + Math.cos(YO) * .55, q = A.yer(id, t); return Math.hypot(q.x - x, q.y - y) < 7 ? [y - 34, .35, 105 - x] : null; };

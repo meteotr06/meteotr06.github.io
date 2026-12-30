@@ -1,7 +1,7 @@
 
 
-import { atakCikar, parcaCikar, sakatCikar } from './baglayici.js?v=163160239982226';
-import { akisKur } from './akis12.js?v=163160239982226';
+import { atakCikar, parcaCikar, sakatCikar } from './baglayici.js?v=271295938438500';
+import { akisKur } from './akis12.js?v=271295938438500';
  
 const ikinciYari = (m) => ({ ...m, olaylar: m.olaylar.filter((e) => e.yari === 2 || e.tur === 'degisiklik' || e.tur === 'kirmizi').map((e) => (e.yari === 1 ? { ...e, sn: .1 } : e)) });
 export async function akisHesapla({ m, sure, hareket, hz = 4, iz = null, bas = null }) {

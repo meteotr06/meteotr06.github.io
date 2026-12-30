@@ -1,8 +1,8 @@
 
 
-import { klipAl, klipSure, KLIP } from './govde.js?v=163160239982226';
-import { qx, qe, qv, top3, cik, boy, kis, enAlt, DUR, UST, BACAK, capraz, ikiKemik, karis, kat, bir, qara, qt } from './iskelet.js?v=163160239982226';
-import { pozKaris } from './kayma.js?v=163160239982226';
+import { klipAl, klipSure, KLIP } from './govde.js?v=271295938438500';
+import { qx, qe, qv, top3, cik, boy, kis, enAlt, DUR, UST, BACAK, capraz, ikiKemik, karis, kat, bir, qara, qt } from './iskelet.js?v=271295938438500';
+import { pozKaris } from './kayma.js?v=271295938438500';
 const T3 = (u) => { u = kis(u, 0, 1); return u * u * (3 - 2 * u); }, KEMIK = DUR.map((d, i) => (UST[i] < 0 ? [0, 0, 0] : cik(d, DUR[UST[i]])));
  
 const SIRT = .118;

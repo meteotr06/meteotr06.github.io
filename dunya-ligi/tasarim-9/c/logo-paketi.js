@@ -3,7 +3,7 @@
 const DEPO = 'dl-logo', RAF = 'p', BOZUK = 'Bu dosya logo dosyası değil.';
 const ac = () => new Promise((ok, yok) => { const r = indexedDB.open(DEPO, 1); r.onupgradeneeded = () => r.result.createObjectStore(RAF); r.onsuccess = () => ok(r.result); r.onerror = () => yok(r.error); });
 const is = async (kip, f) => { const d = await ac(); try { return await new Promise((ok, yok) => { const t = d.transaction(RAF, kip), q = f(t.objectStore(RAF)); t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => yok(t.error || new Error('depo')); }); } finally { d.close(); } };
-const LOGO = /^(?:\d{1,8}|w-[\w-]{1,60})$/, FOTO = /^[a-z0-9_-]{2,40}$/i, sayi = (x) => Number.isFinite(x);
+const LOGO = /^(?:\d{1,8}|[wo]-[\w-]{1,60})$/, FOTO = /^[a-z0-9_-]{2,40}$/i, sayi = (x) => Number.isFinite(x);
 export async function paketCoz(dosya) {
   if (!dosya || dosya.size < 12) throw new Error(BOZUK);
   const b = new Uint8Array(await dosya.slice(0, 8).arrayBuffer()); if (String.fromCharCode(...b.slice(0, 4)) !== 'DLP1') throw new Error(BOZUK);

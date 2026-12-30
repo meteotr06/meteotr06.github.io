@@ -6,7 +6,7 @@
  
  
 
-import { gucCarpani, moralAcikMi } from './moral.js?v=163160239982226';
+import { gucCarpani, moralAcikMi } from './moral.js?v=271295938438500';
 
 export const VARSAYILAN_TAVIR = {
   acik: true,

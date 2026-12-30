@@ -1,6 +1,6 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=163160239982226';
+import * as T from '../varlik/three.module.min.js?v=271295938438500';
 const YOL = new URL('../varlik/', import.meta.url).href, ONCE = new Map(), BEKLE = [];
 export function resim(ad, renk = true, tekrar = false, aniz = 8) {
   if (ONCE.has(ad)) return ONCE.get(ad); const t = new T.Texture(); if (renk) t.colorSpace = T.SRGBColorSpace; if (tekrar) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniz; ONCE.set(ad, t);
@@ -28,14 +28,14 @@ float hash2(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.3
 float gurul(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash2(i), hash2(i + vec2(1., 0.)), f.x), mix(hash2(i + vec2(0., 1.)), hash2(i + vec2(1., 1.)), f.x), f.y); }
 `;
 export const RENK = `
-uniform float cimTers, cimPus; uniform vec3 taban; uniform vec4 serit; uniform vec4 nem; uniform float dokuGuc;
+uniform float cimTers, cimPus; uniform vec3 taban; uniform vec4 serit; uniform vec4 nem; uniform float dokuGuc, isikHavuz, obek;
 /* +1 açık şerit, -1 koyu şerit; kenarı 15 cm'de döner, uzakta pikselle birlikte yumuşar */
 float seritYonu(float z, float yum) { float y = min(z, 105. - z), en = y < 22. ? 5.5 : 6.1, k = y < 22. ? y / 5.5 : 4. + (y - 22.) / 6.1; if (y < 0.) { en = 5.5; k = y / 5.5; }
   float i = floor(k), f = (k - i) * en, tek = mod(i, 2.) < .5 ? 1. : -1.; float d = min(f, en - f); return tek * smoothstep(-yum, yum, d); }
 vec3 cimRengi(sampler2D h, vec2 w, out float parla) {
   vec3 a = texture2D(h, w / 1.15).rgb / vec3(.0611, .1802, .0214);
   vec2 w2 = mat2(.799, .602, -.602, .799) * w / 2.9, w3 = mat2(.454, -.891, .891, .454) * w / 7.3;
-  float b = texture2D(h, w2).g / .1802, c3 = texture2D(h, w3).g / .1802, n = gurul(w * .33) * .5 + gurul(w * 1.3 + 7.) * .3 + gurul(w * 5.1) * .2;
+  float b = texture2D(h, w2).g / .1802, c3 = texture2D(h, w3).g / .1802, n1 = gurul(w * 1.3 + 7.), n2 = gurul(w * 5.1), n = gurul(w * .33) * .5 + n1 * .3 + n2 * .2;
   vec3 c = taban * mix(vec3(1.), a, dokuGuc) * mix(1., b, .32) * mix(1., c3, .22);
   c *= (.93 + .14 * n) * (.955 + .09 * gurul(w * .085 + 3.)); /* büyük leke: bulut gibi durmasın */
   vec2 bw = vec2(w.x, w.y + (gurul(vec2(w.x * .30, w.y * .11)) - .5) * .13); /* biçen elle sürer: kenar cetvelle çizilmiş gibi durmaz */
@@ -45,6 +45,7 @@ vec3 cimRengi(sampler2D h, vec2 w, out float parla) {
   vec3 gb = normalize((cimTers > .5 ? vec3(-cameraPosition.x, cameraPosition.y, 105. - cameraPosition.z) : cameraPosition) - vec3(w.x, 0., w.y)); float yat = clamp(gb.x * 1.12, -1., 1.), ss = s * yat;
   c *= mix(vec3(1.), ss > 0. ? vec3(serit.x * 1.02, serit.x, serit.x * 1.02) : vec3(serit.y * .98, serit.y, serit.y * .98), abs(ss) * (.72 + .5 * gurul(w * .4 + 60.))); c *= 1. + serit.z * s2;
   { /* makinenin gidiş izleri (yaklaşık 1,9 m) ve şeritten şeride küçük ton farkı */ float yl = min(bw.y, 105. - bw.y), gi = yl / (yl < 22. ? 1.8333 : 2.0333), ge = min(fract(gi), 1. - fract(gi)); c *= 1. + (hash2(vec2(floor(gi), 4.) ) - .5) * .055; c *= 1. - .035 * smoothstep(.09, .0, ge); c *= 1. + (hash2(vec2(floor(w.y / 5.8), 11.)) - .5) * .05; }
+  /* dört direğin ışığı sahaya düşer: çeyreklerde açık, aralarında ve köşelerde koyu; yakında ot öbekleri görünür */ { vec2 hv = (vec2(abs(w.x), abs(w.y - 52.5)) - vec2(13., 24.)) / vec2(17., 21.); c *= .90 + isikHavuz * exp(-dot(hv, hv)); c *= 1. + ((n1 + n2) * .5 - .5) * obek; }
   /* ışık taç çizgilerine doğru hafifçe düşer */ c *= 1.03 - .12 * smoothstep(16., 38., abs(w.x)) - .05 * smoothstep(38., 58., abs(w.y - 52.5));
   /* krampon izi, kopmuş çim: küçük, seyrek, solgun */
   vec2 hc = floor(w * 1.7), hf = fract(w * 1.7) - .5; float hr = hash2(hc + 3.), iz = step(.86, hr) * smoothstep(.34, .06, length((hf - (vec2(hash2(hc), hash2(hc + 9.)) - .5) * .5) * vec2(1., 1.7))); c *= 1. - .20 * iz;
@@ -65,7 +66,7 @@ export const CIM_ISIK = `#include <lights_physical_pars_fragment>
       #define RE_Direct cimIsik`;
 export function cimKur({ kademe = 'pc', pano = null } = {}) {
    
-  const U = { cimTers: { value: 0 }, taban: { value: new T.Vector3(.068, .115, .036) }, serit: { value: new T.Vector4(1.135, .875, .022, 0) }, nem: { value: new T.Vector4(3.1, 11, .06, .42) }, dokuGuc: { value: .85 }, cimPus: { value: .16 }, ot: { value: new T.Vector4(0, 0, 1, 0) }   };
+  const U = { cimTers: { value: 0 }, taban: { value: new T.Vector3(.068, .115, .036) }, serit: { value: new T.Vector4(1.135, .875, .022, 0) }, nem: { value: new T.Vector4(3.1, 11, .06, .42) }, dokuGuc: { value: kademe === 'pc' ? .85 : 1.15 }, isikHavuz: { value: .26 }, obek: { value: kademe === 'pc' ? .08 : .32 }, cimPus: { value: .16 }, ot: { value: new T.Vector4(0, 0, 1, 0) }   };
   const g = new T.PlaneGeometry(190, 190); g.rotateX(-Math.PI / 2); g.translate(0, 0, 52.5); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.15, p.getZ(i) / 1.15);
   const m = new T.MeshStandardMaterial({ map: resim('cim.webp', true, true, kademe === 'pc' ? 12 : 6), normalMap: kademe === 'pc' ? resim('cim-n.webp', false, true, 4) : null, normalScale: new T.Vector2(.5, .5), roughness: .85, metalness: 0, envMapIntensity: 0 });
   m.onBeforeCompile = (s) => {

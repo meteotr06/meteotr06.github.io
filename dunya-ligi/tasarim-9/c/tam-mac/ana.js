@@ -1,24 +1,24 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=163160239982226';
-import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=163160239982226';
-import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=163160239982226';
-import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=163160239982226'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=163160239982226';
-import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=163160239982226';
-import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=163160239982226';
-import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=163160239982226';
-import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=163160239982226';
-import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=163160239982226';
-import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=163160239982226'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=163160239982226'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=163160239982226';
-import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=163160239982226';
-import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=163160239982226';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=271295938438500';
+import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=271295938438500';
+import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=271295938438500';
+import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=271295938438500'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=271295938438500';
+import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=271295938438500';
+import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=271295938438500';
+import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=271295938438500';
+import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=271295938438500';
+import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=271295938438500';
+import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=271295938438500'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=271295938438500'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=271295938438500';
+import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=271295938438500';
+import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=271295938438500';
 if (/[?&]temas=0/.test(location.search)) globalThis.TEMAS_KAPALI = true;  
-import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=163160239982226';
-import { olcerKur } from '../tel-kural.js?v=163160239982226';
-import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=163160239982226';
-import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=163160239982226';
-import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=163160239982226';
-import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=163160239982226';
+import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=271295938438500';
+import { olcerKur } from '../tel-kural.js?v=271295938438500';
+import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=271295938438500';
+import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=271295938438500';
+import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=271295938438500';
+import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=271295938438500';
 
 const KOK = new URL('../../../tasarim-12-mac/', import.meta.url).href, BU = new URL('./', import.meta.url).href, SON = 1 / 60, FILE = 1 / 120;
 const al = async (yol) => { const c = await fetch(BU + yol); if (!c.ok) throw new Error(yol + ' ' + c.status); return c.json(); };
