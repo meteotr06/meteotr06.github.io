@@ -1,6 +1,7 @@
 // Telefonda tek başına çalışan Muhittin'in beyni: kurallar ve hesap. Ağ yalnız hava, kur ve ansiklopedi için kullanılır. Kişiler, notlar ve düzeltmeler yalnız bu telefonda durur.
 import { sozleAyar, oku as ayarOku } from './ayar.js';
 import { adaylar, kisiSoz, onceki } from './tur6.js'; import { duzelt, duzeltme, eksikYaz, gelisim } from './tur9.js'; import { yedinci } from './tur7.js'; import { sekizinci } from './tur8.js'; import { benzer, tahmin } from './tur10.js'; import { yazim } from './tur11.js'; import { onikinci, okulOzet } from './tur12.js';
+import { sohbet as sohbetIc, sohbetMi, gordu, unut, acikSohbet } from './sohbet.js';
 import { gunluk, ekAt, ikiSayi, yerAdi, adSade, bol, YALIN } from './gunluk.js';
 export const kucuk = (s) => s.toLocaleLowerCase('tr').replace(/[’'`´]/g, "'").replace(/[.!?,;:…]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
 // Gündelik yazım: harf eksikleri, kısaltmalar, bitişik soru ekleri. Yalnız komutu anlamak için; kaydedilen söz kullanıcının yazdığı gibi kalır
@@ -201,7 +202,7 @@ export function kisiYaz(ad, no, is, metin) {
   const d = depo(); d.kisi[a] = n; if (!yaz(d)) return { hata: 'Telefon kaydetmeye izin vermedi.' }; bekle = null; if (is) { const r = is === 'ara' ? aramak(a, n) : mesaj(a, n, metin || ''); return { ...r, soz: 'Kaydettim. ' + r.soz }; } return { soz: kaydettim(a), secenek: [araSoz(a), yazSoz(a)] };
 }
 let son6 = null; let bekle = null, sonSoz = "", sonAndroid = true, iz = null;          // iz: bir önceki sözün konusu (hava ya da liste). "peki izmirde" ona bağlanır, bir söz sonra unutulur
-export const sifirla = () => { onc = null; bekle = null; sonSoz = ''; iz = null; son6 = null; };
+export const sifirla = () => { unut(); onc = null; bekle = null; sonSoz = ''; iz = null; son6 = null; };
 const ARAC = { uygulamaMi: (s) => !!yakin(s, ORNEK.filter((x) => / aç$/.test(x))), araSoz: (a) => araSoz(a), yazSoz: (a) => yazSoz(a), rakam, yaz, saatYaz, eylem, rasgele, buyuk: (a) => buyuk(a), gunBul: (s) => gunBul(s), saatBul: (s) => saatBul(s), bekle: (b) => { bekle = b; }, son: () => sonSoz, iz: () => iz, izKoy: (x) => { iz = x; }, saatParca: (s) => saatParca(s), coz: (s) => coz(s, sonAndroid, depo(), 1) };
 // Döner: { soz, ac: [düğme yazısı, adres], kaynak, sayac: sn, ad }. hemen: istenen uygulama ya da sayfa, dokunuş tazeyse kendiliğinden açılır. Arama ve mesajda hemen YOKTUR: son dokunuş hep kullanıcının.
 let bilinmeyen = null;
@@ -221,9 +222,10 @@ const ORNEK = ['youtube aç', 'whatsapp aç', 'instagram aç', 'spotify aç', 't
 export function uzak(a, b) { let o = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const y = [i]; for (let j = 1; j <= b.length; j++) y[j] = Math.min(o[j] + 1, y[j - 1] + 1, o[j - 1] + (a[i - 1] !== b[j - 1])); o = y; } return o[b.length]; }
 const yakin = (s, L) => { let e = null, k = 9; for (const x of L) { const u = uzak(s, x); if (u < k) { k = u; e = x; } } return e && s.length > 4 && k <= Math.max(1, Math.floor(s.length * .22)) ? e : null; };
 async function arastir(ham, r) {
+  if (!bekle) { const h = await sohbet(ham, { sor: ic, sonSoz }); if (h) return h; }          // bilinmeyen söz önce sohbet mi diye bakılır; ansiklopedide aranmaz
   const s = kucuk(ham), y = yakin(anla(s), [...ORNEK, ...Object.keys(depo().ders)]); bilinmeyen = s;
   if (y) { bekle = { tur: 'onay', ne: y, asil: s }; return { soz: `“${y}” mi demek istedin?`, secenek: ['Evet', 'Hayır'], bilmedi: true }; }
-  if (!EMIR.test(anla(s)) && s.split(' ').length < 8 && !/maç|(^|\s)(ben|sen|bana|sana|beni|seni)(?=\s|$)|\S[ıiuü]m (var|yok|lazım)|giy|yes|sil$|durdur|ekle$|ver$|geliştir|çok|(^|\s)m[ıiuü](?=\s|$)|m[ıiuü]y[ıiuü]m/.test(s)) {          // yalnız konu adı sözün içinde geçen madde gösterilir; ilgisiz madde cevap sayılmaz
+  if (!sohbetMi(s) && !EMIR.test(anla(s)) && s.split(' ').length < 8 && !/maç|(^|\s)(ben|sen|bana|sana|beni|seni)(?=\s|$)|\S[ıiuü]m (var|yok|lazım)|giy|yes|sil$|durdur|ekle$|ver$|geliştir|çok|(^|\s)m[ıiuü](?=\s|$)|m[ıiuü]y[ıiuü]m/.test(s)) {          // yalnız konu adı sözün içinde geçen madde gösterilir; ilgisiz madde cevap sayılmaz
     const b = await bilgi(s).catch(() => null), K = b ? kucuk(b.kaynak.replace('Vikipedi: ', '')).split(' ').filter((x) => x.length > 2) : []; if (K.length && K.every((x) => s.includes(x.slice(0, 5)))) { const { ac, ...k } = b; return { ...k, soz: 'Araştırdım. ' + b.soz, aclar: [ac, r.ac].filter(Boolean) }; }
   }
   if (s.split(' ').length > 1 && /(^|\s)(ne|neden|niye|niçin|kim|kimin|kimdir|nedir|nasıl|kaç|kaçta|nerede|nerde|hangi|hangisi|m[ıiuü])(?=\s|$)/.test(s) && !/(^|\s)(ben|sen|bana|sana|beni|seni)(?=\s|$)|s[ae]m(?=\s|$)|[ae]y[ıi]m(?=\s|$)/.test(s)) return { ...r, soz: 'Bunu ben bilmiyorum, cevabı Google’da. Bas, açılsın.', hemen: true, secenek: ['Sana öğreteyim'] };
@@ -242,7 +244,7 @@ async function ogrenme(ham, android) {
     if (sec) { const r = await calis(sec, android).catch(() => null); if (r && !r.bilmedi) { d.ders[o.asil] = sec; d.sonDers = o.asil; if (d.eksik) d.eksik = d.eksik.filter((x) => x.s !== o.asil); const y = depo(); y.ders = d.ders; y.sonDers = o.asil; y.eksik = d.eksik; yaz(y); r.ogrendi = o.asil; } return r; }
     if (/^(hayır|yok|değil|öyle değil)(?=\s|$)/.test(s) && s.split(' ').length < 3) { bekle = { tur: 'neydi', asil: o.asil }; return { soz: 'Peki ne demek istemiştin? Başka türlü söyle, öğreneyim.', secenek: ['Vazgeç'] }; } }
   if (bekle) return null;
-  if (/^(evet|hayır|he|aynen)$/.test(s)) return { soz: s === 'hayır' ? 'Tamam.' : 'Neye evet dediğini anlamadım, işi söyler misin?' };
+  if (/^(evet|hayır|he|aynen)$/.test(s) && !acikSohbet()) return { soz: s === 'hayır' ? 'Tamam.' : 'Neye evet dediğini anlamadım, işi söyler misin?' };
   if (d.bilgim && Object.hasOwn(d.bilgim, s)) return { soz: d.bilgim[s][0].toLocaleUpperCase('tr') + d.bilgim[s].slice(1) + '.', kaynak: 'Senden öğrendim' };
   if ((m = s.match(/^[“"](.+)[”"] öğret$/))) { bekle = { tur: 'neydi', asil: m[1] }; return { soz: `“${m[1]}” deyince ne yapayım ya da ne diyeyim?` }; }
   const D = duzeltme(s, onc);
@@ -260,7 +262,9 @@ async function yazimli(ham, android) {          // yanlış yazılmış söz: ke
   if (!bos && r.bilmedi && !bekle) { const y = await sorIc(ham, android); if (!y.bilmedi && !Y_OLMAZ.test(y.soz)) return y; }          // yarım kalan soru sözü yuttuysa baştan dinlenir
   const son = s.replace(/ (çok|yaa*|off*|ayy*|işte|valla)$/, ''), b = yazim(son, false) || (son !== s ? son : null); if (!b) return r; const e = bekle; bekle = null; son6 = once; const y = await sorIc(b, android); if (!y.bilmedi && (!Y_OLMAZ.test(y.soz) || /numarası bende yok/.test(y.soz) && /^(anne|baba|abi|abla|kardeş|dede)/.test(b))) return de(y, b); bekle = e; return r;
 }
-export async function sor(ham, android = true) { const s = kucuk(ham); const o = await ogrenme(ham, android); const r = o || await yazimli(ham, android); if (o) { sonSoz = o.soz; const h = ayarOku().hitap; if (h !== 'reğis') o.soz = o.soz.replace(/reğis/g, h); } if (r.bilmedi) { const d = depo(); eksikYaz(d, s); yaz(d); const T = !bekle && !o ? tahmin(yazim(s, false) || s) : null; if (T && (/henüz bilmiyorum/.test(r.soz) || benzer(yazim(s, false) || s).puan >= .55)) { r.soz = `Tam anlamadım. “${T[0]}” mi demek istedin?`; r.secenek = ['Evet', ...(T[1] ? [T[1]] : []), 'Hayır']; r.ac = null; r.aclar = null; bekle = { tur: 'benzer', asil: s, ne: T[0], iki: T[1] }; } } if (!o || !/^(yanlış|öyle değil)/.test(s)) onc = { s, soz: r.soz, bilmedi: !!r.bilmedi }; return r; }
+const ic = (x) => sorIc(x, true);
+const sohbet = (h, o) => sohbetIc(h, o).catch(() => null);          // sohbet bozulursa eski yol cevap verir, Muhittin susmaz
+export async function sor(ham, android = true) { const s = kucuk(ham), ders = depo(); const e = bekle || Object.hasOwn(ders.ders || {}, s) || Object.hasOwn(ders.bilgim || {}, s) ? null : await sohbet(ham, { erken: true, sor: ic, sonSoz }); const o = e || await ogrenme(ham, android); const r = o || await yazimli(ham, android); if (o) { sonSoz = o.soz; const h = ayarOku().hitap; if (h !== 'reğis') o.soz = o.soz.replace(/reğis/g, h); } if (r.bilmedi) { const d = depo(); eksikYaz(d, s); yaz(d); const T = !bekle && !o ? tahmin(yazim(s, false) || s) : null; if (T && (/henüz bilmiyorum/.test(r.soz) || benzer(yazim(s, false) || s).puan >= .55)) { r.soz = `Tam anlamadım. “${T[0]}” mi demek istedin?`; r.secenek = ['Evet', ...(T[1] ? [T[1]] : []), 'Hayır']; r.ac = null; r.aclar = null; bekle = { tur: 'benzer', asil: s, ne: T[0], iki: T[1] }; } } if (!o || !/^(yanlış|öyle değil)/.test(s)) onc = { s, soz: r.soz, bilmedi: !!r.bilmedi }; gordu(r.asil || ham, r); return r; }
 async function sorIc(ham, android = true) {
   if (!bekle) ham = duzelt(ham, son6, kucuk, rakam);
   ham = kisiSoz(ham.replace(/^(.+?) kişisin[ie] (?=(?:ara|mesaj at)[.!]?\s*$)/i, '$1 '), kucuk, depo().kisi); const eski = iz, s6 = son6; let r = await calis(onceki(kucuk(ham), s6) || ham, android).catch(() => ({ soz: AGYOK })); if (iz === eski) iz = !r.rapor && / en yüksek -?\d/i.test(r.soz) ? { tur: 'hava', s: kucuk(ham) } : r.liste && /liste/i.test(r.soz + ham) && !/^(not|hatırlat|öğret)/.test(kucuk(ham)) ? { tur: 'liste' } : null; if (r.bilmedi && !/diye|mesaj/.test(kucuk(ham))) for (const x of adaylar(kucuk(ham), s6, ARAC)) {          // konuşma dili ya da önceki söze bağlı kısa söz: bilinen bir biçime çevrilir. İş yarım kalan (kişi, numara, şehir soran) sonuç kabul edilmez

@@ -81,7 +81,8 @@ async function getir([ad, adr, bolum], simdi) {
   const d = new AbortController(), t = setTimeout(() => d.abort(), SURE); try { const y = await fetch(adr, { signal: d.signal, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }); if (!y.ok) throw 0; const b = await y.text(); if (b.length > 3e6) throw 0; return coz(b, ad, bolum, simdi); } finally { clearTimeout(t); }
 }
 export const once = (an, simdi = Date.now()) => { const d = Math.max(0, Math.round((simdi - an) / 6e4)); return d < 2 ? 'şimdi' : d < 60 ? d + ' dk önce' : d < 1440 ? Math.floor(d / 60) + ' saat önce' : Math.floor(d / 1440) + ' gün önce'; };
-const BAGIRAN = (b) => /\?$/.test(b) || (b.match(/(?<!\p{L})\p{Lu}{3,}(?!\p{L})/gu) || []).length > 3;          // "… MI, NE KADAR?" türü başlık aşağıda kalır
+const SOZDUR = /^[^:]{0,80}(?<!\p{L})(?:bakan[ıi]?|başkan[ıi]?|cumhurbaşkan[ıi]|sözcü\p{L}*|vali|milletvekili|rektör|müdür\p{L}*|chp|ak parti|mhp|dem|iyi parti)(?!\p{L})[^:]{0,60}:/iu, KISI = /^(?:\p{Lu}[\p{L}'’.-]*\s*){1,3}:/u;          // "Bakan X: …" haber değil, sözdür (gundem.py ile aynı kural): silinmez, aşağıda kalır
+const BAGIRAN = (b) => SOZDUR.test(kucult(b)) || KISI.test(b) || /\?$/.test(b) || (b.match(/(?<!\p{L})\p{Lu}{3,}(?!\p{L})/gu) || []).length > 3;          // "… MI, NE KADAR?" türü başlık aşağıda kalır
 export async function topla(konu, haber = () => {}, K = secKaynak(konu)) {          // haber(kaynak no, tamam mı, başlık sayısı): her kaynak gelince
   const t0 = performance.now(), simdi = Date.now(), uy = uyar(konu), T = [], VAR = new Set(), gor = new Set();
   await Promise.all(K.map(async (k, i) => { try { const L = await getir(k, simdi); if (!L.length) throw 0; VAR.add(k[0]); for (const h of L) if (!gor.has(h.adr)) { gor.add(h.adr); T.push(h); } haber(i, true, T.length, VAR.size); } catch { haber(i, false, T.length, VAR.size); } }));
