@@ -927,7 +927,7 @@ async function gunluk(d, isle) {
 }
 async function bankadan(d, esik) {          // yalnız kurallar bilemediğinde: gerçek işler (haber, hikâye, arama, ilk yardım) hep öndedir
   while (!BANKAM.adim(40)) await new Promise((r) => setTimeout(r));          // hazır değilse ekranı dondurmadan tamamlanır
-  const b = banka(d); if (b.n < 0 || /doğum gün/.test(d) && /hatırla|unut|kutlamadı/.test(d) || b.puan < esik || b.puan - b.iki < .08 && b.puan < .75 || /(?:^| )(?:neden|niye|niçin)(?= |$)/.test(d) && b.puan < .85) return null;
+  const b = banka(d); if (b.n < 0 || /doğum gün/.test(d) && /hatırla|unut|kutlamadı/.test(d) || b.puan < esik || b.puan - b.iki < .08 && b.puan < .75 || /(?:^| )(?:neden|niye|niçin)(?= |$)/.test(d) && b.puan < .85 || /(?:^| )(?:kim (?:buldu|icat etti|keşfetti|yazdı|yaptı|kurdu|çizdi|besteledi)|ne zaman (?:öldü|doğdu|kuruldu|yapıldı|battı)|kaç (?:metre|kilometre|yıllık))(?= |$)/.test(d) && b.puan < .9) return null;
   { const x = BANKA_L[b.n].split('=>')[0].split('|').map((s) => s.trim()), yi = IYI.test(d) && !KOTU.test(d), yk = KOTU.test(d) && !IYI.test(d); if (yi && x.some((s) => KOTU.test(s) || /sıkkın|keyfim yok|moral/.test(s)) || yk && x.every((s) => IYI.test(s) && !KOTU.test(s))) return null; }
   const L = BANKA_L[b.n].split('=>')[1].split('|').map((s) => s.trim()), soz = sira('b' + b.n, L); K = /\?$/.test(soz) ? { kod: 'yansit', konu: null, ton: 'notr', tur: 1, soru: true } : null;
   return { soz, sohbet: 'banka', duygu: '' };
