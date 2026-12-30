@@ -71,7 +71,7 @@
   /* DUNYAYA SABIT NISANIN SURUCUSU (ikinci dongu). Burun, gidis yonunun hucum acisi kadar onundedir. Eski surucu (uc) yalniz burna bakiyordu: burun nisana varinca g'yi birakiyor, hucum acisi dusunce burun geri aciliyor (30 sagda 6 derece),
      yana + asagida da "it" ile "ters don cek" arasinda gidip geliyordu (20 sag 10 asagida 9 yatis degisimi). Burada istenen kaldirma TEK vektordur: yercekimi payi + gidis yonunun geri kalan acisi kadar hucum acisi.
      Burun nisana varinca orada tutulur, gidis yonu yetisirken g ve yatis kendiliginden, tek yonde azalir. */
-  var S = { a0: 0.0276, kz: 0.85, itA: 0.873, itN: -2.8, fl: 12, f0: 0.8, f1: 0.1, fy: 1.5, iy: 0.3, if: 1.6, io: 0.3, ic: 1.5, kr: 4.4, kd: 0.24, pEn: 4.4 };
+  var S = { a0: 0.0276, kz: 0.85, itA: 0.873, itN: -2.8, fl: 12, f0: 0.8, f1: 0.1, fy: 1.5, iy: 0.3, if: 1.6, io: 0.3, ic: 1.5, kr: 4.4, kd: 0.24, pEn: 4.4, son: 1.5, sh: 0.03, sa: 0.12, st: 0.2 };
   function sur(k, u, d, n, o, c, sert) {
     var i = F.dondur(u.q, [0, 0, -1]), V = Math.max(60, d.V), v = [u.v[0] / V, u.v[1] / V, u.v[2] / V], U = F.UCAK; k.hizAz = d.V < 112 && n[1] > -0.25; n = hizKoru(d, i, n);
     /* g basina hucum acisi ve duz ucus hucumu (rad): kaldirma tablosunun 0-15 derece egimi; a0: kaldirmasiz hucum acisi */
@@ -79,7 +79,7 @@
     var up = [-v[1] * v[0], 1 - v[1] * v[1], -v[1] * v[2]], b = [v[0] + a1 * up[0], v[1] + a1 * up[1], v[2] + a1 * up[2]], l = boy(b); b = [b[0] / l, b[1] / l, b[2] / l];
     var e = car(b, n), se = boy(e), ce = nok(b, n), a = Math.atan2(se, ce); if (se < 1e-4) { e = ce > 0 ? [0, 0, 0] : F.dondur(u.q, [1, 0, 0]); se = 1; }
     /* D: yon degistiren ivme (g). Sinirda once yercekimi payi verilir: sert donerken burun dusmez */
-    var nE = Math.min(d.nEn, A.gEn), D = car([e[0] / se, e[1] / se, e[2] / se], v), dl = boy(D) || 1, m = Math.min(a * S.kz / kg * (0.4 + 0.6 * kis(a / 0.05, 0, 1)), 60);   /* 3 dereceden kucuk hatada yumusak: hizliyken 1 derece icin 25 derece yatmaz */ D = [D[0] / dl, D[1] / dl, D[2] / dl];
+    var nE = Math.min(d.nEn, A.gEn), D = car([e[0] / se, e[1] / se, e[2] / se], v), dl = boy(D) || 1, ks = 0.4 + 0.6 * kis(a / 0.05, 0, 1), yP = Math.abs(D[0] * v[2] - D[2] * v[0]) / dl / Math.max(0.2, Math.hypot(v[0], v[2])), kD = o.dt || 1 / 120, m; k.son = (k.son || 0) + (kis(-(k.aH || 0) / S.sh, 0, 1) - (k.son || 0)) * Math.min(1, kD / S.st); /* 92 TOPARLANMA: hata kapanirken kazanc artar, kanat hedefte oyalanmadan duzelir (yalniz yana donuste, yP, ve son birkac derecede, sa: dikeyde burun fazla aciliyordu); hata acilirken eski yumusaklik. Olcum: surum92/olcum/birak.mjs */ m = Math.min(a * S.kz / kg * (ks + Math.max(0, 1 + (S.son - 1) * kis((S.sa - a) / (S.sa * .6), 0, 1) - ks) * k.son * kis((yP - 0.3) / 0.4, 0, 1)), 60);   /* 3 dereceden kucuk hatada yumusak: hizliyken 1 derece icin 25 derece yatmaz */ D = [D[0] / dl, D[1] / dl, D[2] / dl];
     var du = nok(D, up), uu = nok(up, up), en = -du + Math.sqrt(Math.max(0, du * du - uu + nE * nE)); m = Math.min(m, Math.max(0.5, en)); var L = [up[0] + D[0] * m, up[1] + D[1] * m, up[2] + D[2] * m];
     var x = F.dondur(u.q, [1, 0, 0]), y = F.dondur(u.q, [0, 1, 0]), Lx = nok(L, x), Ly = nok(L, y), Lb = Math.hypot(Lx, Ly), f = Math.atan2(Lx, Ly), yg;
     if (uu > 0.06) {   /* dimdik degilken yatis tanimli */
