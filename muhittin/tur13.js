@@ -55,6 +55,7 @@ export function gunluk13(s, d, rakam, simdi = new Date()) {
   if ((m = q.match(new RegExp(`^(\\d{1,2}) ${AYK}\\S* (?:günü )?(.+?) (?:var )?(?:(\\d+|bir) gün) önce(?:den|sinden)? (?:haber ver|hatırlat|uyar|söyle)$`)))) { const h = new Date(simdi.getFullYear(), ayNo(m[2]), +m[1]); if (gunFarki(h, simdi) < 0) h.setFullYear(h.getFullYear() + 1); h.setDate(h.getDate() - (m[4] === 'bir' ? 1 : +m[4])); return `${h.getDate()} ${AYLAR[h.getMonth()]} ${m[3].replace(/ var$/, '')} hatırlat`; }
   if ((m = s.match(/^(her (?:gün|sabah|akşam|hafta|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar)\S*(?: (?:sabah|akşam|gece)\S*)?.*) (.+m[ae]y?[ıi]?) söyle(?: bana)?$/))) return `${m[1]} ${m[2]} hatırlat`;
   // ---- liste ve not
+  if ((m = s.match(/^(?:bana |hemen )?bir not (?:al|yaz|düş) (.{3,})$/))) return `not al ${m[1]}`;
   if ((m = s.match(/^(.+?)(?: (?:unutmayayım|unutmayım|aklımda kalsın|aklımda dursun|kaybolmasın)(?: diye)?)? (?:yaz|kaydet|not et|not al)(?: (?:bir|bi) (?:köşeye|kenara|yere))$/)) || (m = s.match(/^(.+?) (?:unutmayayım|unutmayım|aklımda kalsın) diye (?:yaz|kaydet|not et|not al)$/))) return 'not al ' + m[1];
   if ((m = s.match(/^.*(?:fikir|aklıma|geldi|buldum|önemli|dinle)\S* not (?:al|et)(?:ır mısın|sana)? (.{4,})$/))) return 'not al ' + m[1];
   if ((m = s.match(/^((?:alışveriş |market )?liste(?:ye|me|sine)) (.+?) (?:da|de) (ekle|yaz|koy)$/))) return `${m[1]} ${m[2]} ${m[3]}`;
