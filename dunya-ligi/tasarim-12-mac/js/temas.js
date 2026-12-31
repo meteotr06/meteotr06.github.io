@@ -1,7 +1,7 @@
 
 
-import { DUR, UST, BACAK, qx, qt, qe, qv, top3, cik, kat, nokta, boy, bir, capraz, karis, ikiKemik, dizYon } from './iskelet.js?v=210180800431376';
-import { boyVer } from './oyuncu-cesit.js?v=210180800431376';
+import { DUR, UST, BACAK, qx, qt, qe, qv, top3, cik, kat, nokta, boy, bir, capraz, karis, ikiKemik, dizYon } from './iskelet.js?v=46167438648147';
+import { boyVer } from './oyuncu-cesit.js?v=46167438648147';
 export const TEMAS = { rGovde: .16, rKol: .05, elUc: .07, egim: [4, 7], sarsinti: [2, 4], sarsintiSure: .35, rampa: .4, erken: .25, gec: .15, kayEn: .06, girme: .008, uzak: 1.15, omuz: .48, tur: 7, kolPay: .8, adim: .3, donHiz: 12, kayHiz: .009, son: .07, surUst: [.50, -.84, -.12], surOn: [.42, .05, .90], rakUst: [.05, -.97, -.22], rakOn: [-.3, -.3, .9] };
 const RAD = Math.PI / 180, kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => { x = kis(x, 0, 1); return x * x * (3 - 2 * x); };
 const KEM = DUR.map((d, i) => (UST[i] < 0 ? [0, 0, 0] : cik(d, DUR[UST[i]]))), USTG = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 17], ALT = UST.map((_, i) => USTG.filter((j) => { for (let k = j; k >= 0; k = UST[k]) if (k === i) return true; return false; }));

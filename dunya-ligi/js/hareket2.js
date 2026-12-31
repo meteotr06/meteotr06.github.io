@@ -1,11 +1,11 @@
 
 
-import { BOY, EN } from './motor2.js?v=210180800431376';
+import { BOY, EN } from './motor2.js?v=46167438648147';
 
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 
 
-import { sutYolu } from './sut-yolu.js?v=210180800431376';
+import { sutYolu } from './sut-yolu.js?v=46167438648147';
 const uzak = (a, b) => Math.sqrt(a * a + b * b);  
 const DAV = { tepki: [.35, .95], olu: 2.4, sure: [1.1, 3.2], hat: .75, adam: .55, ara: 1.5 };
 const sac = (i, n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -28,8 +28,11 @@ function yumusakAdim(o, Q, dt) {
 }
 
  
+ 
+export const KOSU = { kapali: false, enAz: 8.1, enCok: 9.3, is: 8.63, dinc: 1.5, tempo: 1.35, pres: .22, presDinc: 1.1, uzak: 15, uzakG: 8   };
+const tepeHizi = (k) => (KOSU.kapali || !k ? SINIR.tepe : KOSU.enAz + (KOSU.enCok - KOSU.enAz) * kis((k[0] - 40) / 55, 0, 1));
 export function hareketKur(m, a = {}) {
-  const hz = a.hz || 5, dt = 1 / hz, HX = { }, oy = m.oyuncular.map((o, i) => ({ i, id: o.id, ev: o.takim === m.ev, m: o.mevki, capa: o.capa || [50, 34], x: 0, y: 0, vx: 0, vy: 0, hedef: null, dur: null, gec: 0, faz: i * 1.7, tx: .5, ty: .5, tau: .5, px: null, py: null, pz: .5, pn: 0, hx: .5, hy: .5, tb: false, at: -1, kyan: 1 }));
+  const hz = a.hz || 5, dt = 1 / hz, HX = { }, oy = m.oyuncular.map((o, i) => ({ i, id: o.id, ev: o.takim === m.ev, m: o.mevki, capa: o.capa || [50, 34], x: 0, y: 0, vx: 0, vy: 0, hedef: null, dur: null, gec: 0, faz: i * 1.7, tx: .5, ty: .5, tau: .5, px: null, py: null, pz: .5, pn: 0, hx: .5, hy: .5, tb: false, at: -1, kyan: 1, tepe: tepeHizi(o.kosu), kon: o.kosu ? kis((o.kosu[1] - 40) / 60, 0, 1) : 1, gir: o.girdi || 0 }));
   oy.forEach(o => { HX[o.id] = o; });
   const don = (o, x, y) => (o.ev ? [x, y] : [BOY - x, EN - y]);        
   const orada = new Set(m.oyuncular.filter(o => o.basladi).map(o => o.id));  
@@ -139,13 +142,14 @@ export function hareketKur(m, a = {}) {
         if (D && D[2] === 'santra') { hx = Math.min(hx, 49.5); if (o.m === 'KL') hx = Math.min(hx, 8); }
         else if (D) { const huc = o.ev === D[4]; if (o.id === D[3]) { hx = 91; hy = 34; } else if (huc) hx = Math.min(hx, 85.5); else if (o.m === 'KL') { hx = .4; hy = 34; } else hx = Math.max(hx, 19.5); }
         let [mx, my] = don(o, hx, hy), hizli = SINIR.kos, v;
+        const yor = KOSU.kapali ? 0 : kis(((Y.yr - 1) * 45 + t / 60 - o.gir) / 90, 0, 1) * (1.3 - .3 * o.kon);  
         if (D) { hizli = 4.2; }
-        else if (o === y1 && d1 < 22 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { mx = rx + bvx * .4 + kux * 1.7; my = ry + bvy * .4 + kuy * 1.7; hizli = 7.2; }
-        else if (o === y2 && d2 < 24 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { mx = rx + bvx * .4 + kux * kd; my = ry + bvy * .4 + kuy * kd + o.kyan * USTA.yanKay; hizli = 6.2; }
-        const ux0 = mx - o.x, uy0 = my - o.y, uz0 = uzak(ux0, uy0); v = Math.min(hizli + kis((uz0 - 9) / 14, 0, 1) * 2.0, uz0 / 1.45);
+        else if (o === y1 && d1 < 22 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { mx = rx + bvx * .4 + kux * 1.7; my = ry + bvy * .4 + kuy * 1.7; hizli = KOSU.kapali ? 7.2 : Math.min(o.tepe * .92, 7.2 * (KOSU.presDinc - KOSU.pres * yor)); }
+        else if (o === y2 && d2 < 24 && Math.abs(tx - BOY / 2) < BOY / 2 + 3) { mx = rx + bvx * .4 + kux * kd; my = ry + bvy * .4 + kuy * kd + o.kyan * USTA.yanKay; hizli = KOSU.kapali ? 6.2 : 5.6; }
+        const ux0 = mx - o.x, uy0 = my - o.y, uz0 = uzak(ux0, uy0); v = Math.min(hizli + kis((uz0 - (KOSU.kapali ? 9 : KOSU.uzak)) / (KOSU.kapali ? 14 : KOSU.uzakG), 0, 1) * 2.0 * (KOSU.kapali ? 1 : KOSU.dinc - KOSU.tempo * yor), uz0 / (1.45 + .3 * yor), o.tepe);
         const eski = o.hedef && o.m === 'KL'; if (eski) { mx = o.hedef[0]; my = o.hedef[1]; const uz = uzak(mx - o.x, my - o.y); v = Math.min(SINIR.tepe * .97, uz / Math.max(.25, o.hedef[2])); }
         const ux = mx - o.x, uy = my - o.y, uz = uzak(ux, uy) || 1, rol = !o.hedef && !D && (o === y1 && d1 < 22 || o === y2 && d2 < 24); let wx = ux / uz * v, wy = uy / uz * v;
-        if (o.hedef && !eski) { const kh = o.hedef[2], zx = (o.hedef[0] - o.x) / kh, zy = (o.hedef[1] - o.y) / kh; const ard = o.dur.find(w => w[3] === USTA.bagli && w[2] > kh + .05 && w[2] < kh + 2); if (kh > dt && !ard && uzak(zx, zy) > 7.5) { const b = Math.max(1, Math.min(1.35, 1 + 1.2 * uzak(zx - o.vx, zy - o.vy) / USTA.is / kh)); wx = zx * b; wy = zy * b; }   else [wx, wy] = yumusakAdim(o, o.dur, dt); const h = uzak(wx, wy), e = SINIR.tepe * .97; if (h > e) { wx *= e / h; wy *= e / h; } }
+        if (o.hedef && !eski) { const kh = o.hedef[2], zx = (o.hedef[0] - o.x) / kh, zy = (o.hedef[1] - o.y) / kh; const ard = o.dur.find(w => w[3] === USTA.bagli && w[2] > kh + .05 && w[2] < kh + 2); if (kh > dt && !ard && uzak(zx, zy) > 7.5) { const b = Math.max(1, Math.min(1.35, 1 + 1.2 * uzak(zx - o.vx, zy - o.vy) / USTA.is / kh)); wx = zx * b; wy = zy * b; }   else [wx, wy] = yumusakAdim(o, o.dur, dt); const h = uzak(wx, wy), e = KOSU.kapali ? SINIR.tepe * .97 : Math.max(KOSU.is, o.tepe * .97);   if (h > e) { wx *= e / h; wy *= e / h; } }
         else if (rol && (o === y1 && d1 < 9 || o === y2 && d2 < 14) && (topYavas || yolda)) {   wx = bvx * .92 + ux / .9; wy = bvy * .92 + uy / .9; const h = uzak(wx, wy), e = o === y1 ? 7.6 : 6.6; if (h > e) { wx *= e / h; wy *= e / h; } }
         let ax = wx - o.vx, ay = wy - o.vy; const h0 = uzak(o.vx, o.vy), yavasla = uzak(wx, wy) < h0, saha = o.m !== 'KL', ix = h0 > 2 ? o.vx / h0 : 1, iy = h0 > 2 ? o.vy / h0 : 0;
         if (!o.hedef && saha && h0 > 2) { const yl = (rol ? USTA.yanRol : USTA.yan) * dt, ileri = ax * ix + ay * iy, yan = kis(ay * ix - ax * iy, -yl, yl); ax = ix * ileri - iy * yan; ay = iy * ileri + ix * yan; }  
@@ -155,7 +159,7 @@ export function hareketKur(m, a = {}) {
           const top2 = Math.sqrt(ax * ax + ay * ay), tl = USTA.tum * dt; if (top2 > tl) { ax *= tl / top2; ay *= tl / top2; } }  
         o.vx += ax; o.vy += ay;
         if (saha) { const fren = (u, v) => Math.min(v, Math.sqrt(.25 + 10 * Math.max(0, u)) - .5); if (o.vx > 0) o.vx = fren(BOY - o.x, o.vx); else o.vx = -fren(o.x, -o.vx); if (o.vy > 0) o.vy = fren(EN + USTA.tasma - o.y, o.vy); else o.vy = -fren(o.y + USTA.tasma, -o.vy); }  
-        const s = uzak(o.vx, o.vy); if (s > SINIR.tepe) { o.vx *= SINIR.tepe / s; o.vy *= SINIR.tepe / s; }
+        const s = uzak(o.vx, o.vy); const ts = o.hedef && !KOSU.kapali ? Math.max(o.tepe, SINIR.tepe) : o.tepe; if (s > ts) { o.vx *= ts / s; o.vy *= ts / s; }
         o.x = kis(o.x + o.vx * dt, 0, BOY); o.y = kis(o.y + o.vy * dt, o.m === 'KL' ? 0 : -USTA.tasma, o.m === 'KL' ? EN : EN + USTA.tasma); QX[oj] = o.x; QY[oj] = o.y;
       }
       for (const o of ic) { poz[(f * oy.length + o.i) * 2] = o.x; poz[(f * oy.length + o.i) * 2 + 1] = o.y; }

@@ -1411,3 +1411,5 @@ html #c-ana.lig .t-satir.ben { position: sticky; top: 56px; bottom: var(--ana-us
 @media (min-width: 1000px) { .yuz-ac { display: inline-flex; align-items: center; order: 9; margin-left: auto; min-height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: #fff; color: #0a0f14; font: 700 16px/1 var(--yazi, "Plus Jakarta Sans", sans-serif); cursor: pointer; } }
 @media (min-width: 1000px) and (hover: hover) { .yuz-ac:hover { background: #dfe7ee; } }
 .yuz-ac:focus-visible { outline: 3px solid var(--vurgu, #35d0b0); outline-offset: 3px; }
+@media (max-width: 899px) { body:has(.ana-alan) #oyC { bottom: calc(104px + env(safe-area-inset-bottom)); } }
+body:has(.tr-geldi, .bs-salon, .tk2, .k-kart-kutu.acik, [role="dialog"].acik) #oyC { visibility: hidden; }

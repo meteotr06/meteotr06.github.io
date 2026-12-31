@@ -1,7 +1,7 @@
 
 
-import { guclu } from './gol-an.js?v=210180800431376';
-import { telSec } from './tel-kural.js?v=210180800431376';
+import { guclu } from './gol-an.js?v=46167438648147';
+import { telSec } from './tel-kural.js?v=46167438648147';
 const SAHNE = new URL('../../tasarim-12-mac/', import.meta.url).href, SAYFA = new URL('./tam-mac/', import.meta.url).href;
 const TERCIH = 'dl9-tam-mac', V = new URL(import.meta.url).search;  
  
@@ -63,19 +63,19 @@ const cerceveKur = (ek) => { const f = document.createElement('iframe'); f.title
 
  
 export function yeniMacAc(o) {
-  const c = o.c; let acik = true, hazir = false, kurulan = -1, bag = null, d = null, zaman = 0, sessiz = false;
-  const kur = async () => {
+  const c = o.c; const TAM = o.sure >= 90, PENCERE = 100;   let uc = null; const MACNO = Date.now(); let acik = true, hazir = false, kurulan = -1, bag = null, d = null, zaman = 0, sessiz = false;
+  const kur = async (surdur = null) => { surdur = surdur?.sn != null ? surdur : null;
     for (let k = 0; k < 4; k++) {
-      const n = c.emirler.length, z0 = performance.now(), k0 = konum(c, d), m = await o.kayit(), z1 = performance.now(); if (!m) throw new Error('maç kaydı yok'); const sade = JSON.parse(JSON.stringify({ ev: m.ev, dep: m.dep, oyuncular: m.oyuncular, olaylar: m.olaylar }));
-      const [A, B, Y, BY] = await Promise.all([iste({ m: sade, sure: o.sure, hareket: o.hareket, hz: 4, bas: c.t < 0 ? null : { yari: k0.yari, sn: k0.sn } }), (bag ||= import(SAHNE + 'js/oyun-bag.js' + V)), yuzAl(), boyAl()]); window.__MAC12SURE = { kayit: Math.round(z1 - z0), akis: Math.round(performance.now() - z1), iz: A.ms }; if (n !== c.emirler.length) continue;  
-      const M = B.macKur({ m: sade, akis: A, adlar: o.adlar, kisa: o.kisa, no: o.no, kitler: o.kit, yuz: Y, boy: Object.fromEntries(sade.oyuncular.map((x) => [x.id, BY[x.id]?.[0] || 0])), foto: o.foto, bosOlur: c.t >= 0 }); M.kalan = c.t < 0 ? M.parca : B.kalanParca(M.parca, k0.yari, k0.sn, k0.devre);
+      const n = c.emirler.length, z0 = performance.now(), k0 = konum(c, d), m = await o.kayit(), z1 = performance.now(); if (!m) throw new Error('maç kaydı yok'); const sade = JSON.parse(JSON.stringify({ ev: m.ev, dep: m.dep, oyuncular: m.oyuncular, olaylar: m.olaylar, hava: o.hava?.tur || null }));
+      const [A, B, Y, BY] = await Promise.all([iste({ m: sade, sure: o.sure, hareket: o.hareket, hz: 4, bas: surdur || (c.t < 0 ? null : { yari: k0.yari, sn: k0.sn }), ...(TAM ? { enSn: surdur ? PENCERE : PENCERE / 2, anahtar: MACNO + '|' + n } : {}) }), (bag ||= import(SAHNE + 'js/oyun-bag.js' + V)), yuzAl(), boyAl()]); window.__MAC12SURE = { kayit: Math.round(z1 - z0), akis: Math.round(performance.now() - z1), iz: A.ms }; if (n !== c.emirler.length) continue;  
+      const M = B.macKur({ m: sade, akis: A, adlar: o.adlar, kisa: o.kisa, no: o.no, kitler: o.kit, yuz: Y, boy: Object.fromEntries(sade.oyuncular.map((x) => [x.id, BY[x.id]?.[0] || 0])), foto: o.foto, bosOlur: c.t >= 0 || !!surdur }); uc = TAM ? A.uc || null : null; M.tam = TAM; M.kalan = c.t < 0 || surdur ? M.parca : B.kalanParca(M.parca, k0.yari, k0.sn, k0.devre);
       if (!hazir && !M.parca.some((p) => p.J)) { sessiz = true; throw new Error('maçın kalanında gösterilecek an yok'); }   kurulan = n; return M;
     } throw new Error('maç kaydı durulmadı');
   };
-  const bozuldu = (h) => { if (!acik) return; if (!sessiz) console.error('yeni maç sahnesi:', h); o.hata(h, sessiz); };
+  const bozuldu = (h) => { if (!acik) return; if (o.bittiMi?.()) sessiz = true;   if (!sessiz) console.error('yeni maç sahnesi:', h); o.hata(h, sessiz); };
   let hz = on_ && on_.anahtar === o.anahtar ? on_ : null; if (!hz) onBirak(); on_ = null;
   const KP = {
-    arma: o.arma,   paket: kur, yeni: kur, bayat: () => c.emirler.length !== kurulan, hiz: () => c.hiz || 1,   gecti: (yari, sn) => { const k = kesit(c); return yari > k.yari || (yari === k.yari && (yari === 2 ? sn - 2700 : sn) >= k.sn); }, dur: () => !acik || o.dur(), hata: bozuldu, yavas: () => { if (acik) o.yavas?.(); }, tel: (fps) => { if (acik) o.tel?.(fps); }, bitti: () => { if (acik) o.bitti(); },
+    hava: o.hava || null,   arma: o.arma,   paket: () => kur(), yeni: () => kur(), devamVar: () => !!uc, devam: () => { const u = uc; uc = null; return kur(u); }, bayat: () => c.emirler.length !== kurulan, hiz: () => c.hiz || 1,   gecti: (yari, sn) => { const k = kesit(c); return yari > k.yari || (yari === k.yari && (yari === 2 ? sn - 2700 : sn) >= k.sn); }, dur: () => !acik || o.dur(), hata: bozuldu, yavas: () => { if (acik) o.yavas?.(); }, tel: (fps) => { if (acik) o.tel?.(fps); }, bitti: () => { if (acik) o.bitti(); },
     kare(x) { if (!acik) return; d = x; if (!hazir) { hazir = true; clearTimeout(zaman); f.style.opacity = '1'; o.hazir?.(); } o.kare(x); },
   };
   let f = null;

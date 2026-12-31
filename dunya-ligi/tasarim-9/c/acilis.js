@@ -62,12 +62,20 @@
   const kapa = (hizli) => { if (bitti) return; bitti = true; removeEventListener('resize', boy); removeEventListener('hashchange', bolum); removeEventListener('dl-arma', tazele); document.removeEventListener('visibilitychange', uyu); document.removeEventListener('keydown', tus); kok.classList.remove('ac-bekle'); if (CC) arka(CC, false); if (goz) goz.disconnect(); if (hizli) { cikti = true; a.classList.add('gec'); } else { if (!cikti) ileri(); a.classList.add('git'); } setTimeout(() => { is ? is() : a.remove(); }, hizli ? 370 : 670); };
    
   let eski = null; const arka = (C, dur) => { const h = C.hareket; if (!h) return; if (dur) { eski = h.sade; h.sade = () => true; document.querySelectorAll('.sahne-foto').forEach((f) => { if (f._cn) { f._cn.cancel(); f._cn = null; } }); } else if (eski) { h.sade = eski; eski = null; } };
+   
+  let bekler = '', tahmin = ''; const erken = () => {
+    if (hal || location.hash || ADRES) return; let k = ''; try { if (sessionStorage.getItem('dl-acilis-gec') === '1') return; k = localStorage.getItem('dl7-durum-v1') || ''; } catch {   }
+    tahmin = /"takim":\{/.test(k) ? 'Devam et' : 'Takımını kur'; if (tahmin === 'Takımını kur') { alt.innerHTML = '<q></q>'; alt.firstChild.textContent = SOZ; } dug.textContent = tahmin; dug.hidden = false; a.classList.add('erken');
+  };
+  const SOZ = 'Kendi takımını kur,\nen alttan başla, dünyaya çık.';
+   
+  const surdur = (ms) => { a.classList.remove('erken'); dug.removeAttribute('aria-busy'); if (!bekler) return; const b = bekler; bekler = ''; setTimeout(() => { if (!cikti && !bitti && dug.textContent === b) dug.click(); }, ms); };
   let CC = null; const tazele = () => { if (hal === 'kariyer' && !cikti) try { kariyer(CC); sigdir(); } catch {   } };
   const bolum = () => { if (hal === 'kariyer' && location.hash) kapa(true); };
   const tus = (e) => { if (e.key === 'Enter' && !e.repeat && hal && !cikti && !document.querySelector('.k-kart-kutu.acik') && !(e.target.closest && e.target.closest('button'))) dug.click(); };
   document.addEventListener('keydown', tus);
   dug.addEventListener('click', (e) => {
-    if (cikti || e.target !== dug) return; if (hal === 'kariyer') { kapa(); return; }
+    if (cikti || e.target !== dug) return; if (!hal) { if (!bekler) { bekler = tahmin; dug.textContent = 'Oyun açılıyor'; dug.setAttribute('aria-busy', 'true'); } return; } if (hal === 'kariyer') { kapa(); return; }
      
     const kod = dug.dataset.is, b = $(`.c-acilis-ic [data-ka="${kod}"]`); if (!b) return; if (kod !== 'kur') { if (kod === 'disk') try { sessionStorage.setItem('dl-acilis-gec', '1'); } catch {   } b.click(); return; }
     ileri(); setTimeout(() => { b.click(); a.classList.add('uyu'); const k = new MutationObserver(() => { if (kok.classList.contains('tk2-acik')) return; k.disconnect(); setTimeout(() => { a.classList.remove('uyu'); if (!bitti) don(); }, 160); }); if (kok.classList.contains('tk2-acik')) k.observe(kok, { attributes: true, attributeFilter: ['class'] }); else { a.classList.remove('uyu'); don(); } }, sade() ? 0 : 330);
@@ -78,13 +86,14 @@
     hazir(C, kapat) {
       is = kapat; if (bitti) return; if (dogrudan() || hal === 'yeni') { oran(1); kapa(true); return; }
       try { CC = C; kariyer(C); } catch (e) { console.warn('başlangıç ekranı:', e); kapa(true); return; }  
-      dug.textContent = 'Devam et'; kok.classList.add('ac-bekle'); arka(C, true); goster('kariyer'); addEventListener('hashchange', bolum); addEventListener('dl-arma', tazele);
+      dug.textContent = 'Devam et'; kok.classList.add('ac-bekle'); arka(C, true); goster('kariyer'); addEventListener('hashchange', bolum); addEventListener('dl-arma', tazele); surdur(260);
     },
     yeni() {
-      const kutu = $('.c-acilis-ic'); const cumle = (t) => { alt.innerHTML = '<q></q>'; alt.firstChild.textContent = t; }; cumle('Kendi takımını kur,\nen alttan başla, dünyaya çık.'); dug.textContent = 'Takımını kur'; dug.dataset.is = 'kur'; goster('yeni');
+      const kutu = $('.c-acilis-ic'); const cumle = (t) => { alt.innerHTML = '<q></q>'; alt.firstChild.textContent = t; }; cumle(SOZ); dug.textContent = 'Takımını kur'; dug.dataset.is = 'kur'; goster('yeni');
        
       const bak = () => { if (cikti || bitti) return; for (const kod of ['disk', 'onceki']) { const b = kutu.querySelector(`[data-ka="${kod}"]`); if (!b) continue; const t = b.querySelector('.ana-alt'); cumle(t ? t.textContent : 'Önceki kariyerin bu cihazda duruyor.'); dug.textContent = 'Devam et'; dug.dataset.is = kod; return; } };
-      new MutationObserver(bak).observe(kutu, { childList: true, subtree: true }); bak();
+      new MutationObserver(bak).observe(kutu, { childList: true, subtree: true }); bak(); surdur(700);  
     },
   };
+  erken();
 })();

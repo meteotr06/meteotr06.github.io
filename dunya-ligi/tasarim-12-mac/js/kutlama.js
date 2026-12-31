@@ -1,6 +1,6 @@
 
 
-import { onceki } from './egri.js?v=210180800431376';
+import { onceki } from './egri.js?v=46167438648147';
 export const SARILMA = false;  
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), kes = (x) => x - Math.floor(x), H = 1 / 60;
 const orneklem = (N, t) => { let k = 0; while (k < N.length - 2 && t > N[k + 1][0]) k++; const a = N[k], b = N[k + 1], u = kis((t - a[0]) / (b[0] - a[0]), 0, 1); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };

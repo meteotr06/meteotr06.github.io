@@ -52,12 +52,12 @@ export function bakilan(atak, t) {
 }
 function hedef(K, atak, t, oran, genis) {
   const uc = K.ters ? (x, y, h = 0) => UC(105 - x, 68 - y, h) : UC;  
-  const T = K.yerAl ? bakilan(atak, t) : atak.top(t), sn = K.sutaGore && atak.sut < Infinity ? t - atak.sut + 8 : t, y = K.yerAl ? K.yerAl(t) : K.yer, aci = (K.boylar ? 2 * Math.atan(aciAl(K.boylar, sn) / 2 / Math.hypot(T[0] - 105 + y[2], T[1] - 34 - y[0], y[1])) / RAD : aciAl(K.acilar, sn)) * genis * (K.yerAl && atak.gol === Infinity && !globalThis.TEPKI_KAPALI ? 1 - .42 * T3((t - atak.cikti - .5) / 1.2) : 1)  , L = [[uc(T[0], T[1], .2), 1]];
+  const T = K.yerAl ? bakilan(atak, t) : atak.top(t), sn = K.sutaGore && atak.sut < Infinity ? t - atak.sut + 8 : t, y = K.yerAl ? K.yerAl(t) : K.yer, aci = (K.boylar ? 2 * Math.atan(aciAl(K.boylar, sn) / 2 / Math.hypot((K.ters ? 105 - T[0] : T[0]) - 105 + y[2], (K.ters ? 68 - T[1] : T[1]) - 34 - y[0], y[1])) / RAD : aciAl(K.acilar, sn)) * genis * (K.yerAl && atak.gol === Infinity && !globalThis.TEPKI_KAPALI ? 1 - .42 * T3((t - atak.cikti - .5) / 1.2) : 1)  , L = [[uc(T[0], T[1], .2), 1]];
   for (const p of atak.paslar) if (t > p.cikis - .7 && t < p.varis + .1) { const a = atak.yer(p.alan, t); L.push([uc(a[0], a[1], 1), T3((t - p.cikis + .7) / .5) * (K.alici ?? 1)]); }
   const g = T3((t - atak.sut + 1.8) / .9) * T3((atak.gol + 1.2 - t) / .8);
   const gk = g * (K.kaleAgir ?? 1) * (K.yerAl && atak.gol === Infinity ? 1 - T3((t - atak.cikti + .1) / .7) : 1); if (g > 0) L.push([uc(105, 30.34, 2.44), gk], [uc(105, 37.66, 2.44), gk], [uc(105, 37.66, 0), gk]);
   if (t > atak.gol) { const s = atak.yer(atak.golcu, t); L.push([uc(s[0], s[1], 1), T3((t - atak.gol) / .8)]); }
-  const tY = Math.tan(aci * RAD / 2), yariX = Math.atan(tY * oran), top = L[0][0], orta = K.yerAl ? yakinOrta(atak, t, T) : top, bosluk = (K.ters ? -1 : 1) * .16 * T3((atak.sut + .3 - t) / .8);    
+  const tY = Math.tan(aci * RAD / 2), yariX = Math.atan(tY * oran), top = L[0][0], orta = K.yerAl ? ((q) => (K.ters ? [-q[0], q[1], 105 - q[2]] : q))(yakinOrta(atak, t, T)) : top, bosluk = (K.ters ? -1 : 1) * .16 * T3((atak.sut + .3 - t) / .8);    
   let don = Math.atan2(y[2] - orta[2], y[0] - orta[0]) + bosluk * yariX, egil = 0, sigmaz = 1;
   egil = -Math.atan(y[1] * Math.cos(don) / (y[0] + 34)) - Math.atan((1 - 2 * K.ust) * tY);    
   const kale = g > 0 && !(K.yerAl && t > atak.cikti) ? uc(105, 34, 2.44) : null;
@@ -91,22 +91,22 @@ function duranKam(D, dik) {
   const h = D.tip === 'korner' ? [94, 34] : [105, 34], u = Math.hypot(h[0] - D.x, h[1] - D.y) || 1, d = [(h[0] - D.x) / u, (h[1] - D.y) / u], n = [-d[1], d[0]], K = D.tip === 'korner' ? { geri: 3.6, yan: D.y < 34 ? 1.0 : -1.0, boy: .8, bak: 1.7, ileri: 16, aci: 42 } : { geri: 7.4, yan: D.y < 34 ? 1.5 : -1.5, boy: 1.9, bak: 1.5, ileri: Math.min(22, u), aci: 30 };
   const P = (g, y) => [D.x + d[0] * g + n[0] * y, D.y + d[1] * g + n[1] * y]; return (o) => { const a = P(-K.geri + .35 * o, K.yan), b = P(K.ileri, 0); return { plan: 'duran', yer: uc(a[0], a[1], K.boy), bak: uc(b[0], b[1], K.bak), aci: dik ? K.aci * 1.25 : K.aci, near: .5, far: 340 }; };
 }
-import { seremoniKam } from './seremoni.js?v=210180800431376';
+import { seremoniKam } from './seremoni.js?v=46167438648147';
 const BASPAY = .86;  
  
 const cezaYakin = (atak, t) => { const p = atak.top(Math.min(t, atak.gol)); return 1 - 0.22 * T3((p[0] - 74) / 16) * (1 - 0 * T3((t - atak.sut + 1.6) / 1.2)); };
-export function kameraYolu(atak, { W, H, kadraj = 'a', yakinlik = 1, ters = false }) {
+export function kameraYolu(atak, { W, H, kadraj = 'a', yakinlik = 1, ters = false, sabitYon = false }) {
   if (atak.seremoni) { const S = kadrajSec(W, H, kadraj); return { kadraj: S, kesme: Infinity, duranSon: null, al: (t) => seremoniKam(t, S.W < S.H) }; }
-  const S = kadrajSec(W, H, kadraj), oran = S.W / S.H, K = { ...KADRAJ[S.ad === 'a' ? 'a' : 'yan'], ters: ters && S.ad !== 'a' },   bas = atak.bas, kes = atak.kesme ?? Infinity, son = Math.max(atak.son, bas + .1);
+  const S = kadrajSec(W, H, kadraj), oran = S.W / S.H, K = { ...KADRAJ[S.ad === 'a' ? 'a' : 'yan'], ters: ters && (sabitYon || S.ad !== 'a') },   bas = atak.bas, kes = atak.kesme ?? Infinity, son = Math.max(atak.son, bas + .1);
    
   const genis = (S.ad === 'a' ? kis(.462 / oran, .8, 1.1) : kis(1.778 / oran, .8, 1.15)) * yakinlik;
   const dH = 1 / 20, nH = Math.ceil((son + 2 - bas) / dH), A = [new Float64Array(nH), new Float64Array(nH), new Float64Array(nH)];
-  if (K.ray) { const R = new Float64Array(nH); for (let i = 0; i < nH; i++) R[i] = kis(105 - (atak.top(Math.min(bas + i * dH, son, atak.gol))[0] - K.ray), 42, 126  ); const Q = yumusat(R, dH, .9); K.yerAl = (t) => [K.yer[0], K.yer[1], oku(Q, (t - bas) / dH)]; }
+  if (K.ray) { const R = new Float64Array(nH); for (let i = 0; i < nH; i++) { const x = atak.top(Math.min(bas + i * dH, son, atak.gol))[0]; R[i] = kis(105 - ((K.ters ? 105 - x : x) - K.ray), 42, 126  ); } const Q = yumusat(R, dH, .9); K.yerAl = (t) => [K.yer[0], K.yer[1], oku(Q, (t - bas) / dH)]; }
   for (let i = 0; i < nH; i++) { const t = Math.min(bas + i * dH, son), h = hedef(K, atak, t, oran, genis * (K.yerAl ? 1 : cezaYakin(atak, t))); A[0][i] = h.don; A[1][i] = h.egil; A[2][i] = h.aci * h.sigmaz; }
   const n = Math.ceil((son - bas) * 120) + 2;
   const don = yay(yumusat(A[0], dH, .16), dH, n, K.don || YAY.don), egil = yay(yumusat(A[1], dH, .3), dH, n, YAY.egil), zum = yay(yumusat(A[2], dH, .3), dH, n, K.zum || YAY.zum);
    
-  if (K.ray) { const m = Math.ceil((son - bas) * 30) + 1, F = new Float64Array(m), G = new Float64Array(m); for (let i = 0; i < m; i++) { const t = bas + i / 30; if (t > son || t >= kes) break; const T = bakilan(atak, t), y = K.yerAl(t), a = Math.atan2(y[2] - 105 + T[0], y[0] - T[1] + 34), yx = Math.atan(Math.tan(oku(zum, i * 4) * RAD / 2) * oran) * .82 / Math.cos(oku(egil, i * 4)), f = a - oku(don, i * 4); F[i] = f > yx ? f - yx : f < -yx ? f + yx : 0; } for (let i = 0; i < m; i++) { let e = 0; for (let j = Math.max(0, i - 6); j <= Math.min(m - 1, i + 6); j++) if (Math.abs(F[j]) > Math.abs(e)) e = F[j]; G[i] = e; } const Q = yumusat(G, 1 / 30, .08); for (let i = 0; i < n; i++) don[i] += oku(Q, i / 4); }
+  if (K.ray) { const m = Math.ceil((son - bas) * 30) + 1, F = new Float64Array(m), G = new Float64Array(m); for (let i = 0; i < m; i++) { const t = bas + i / 30; if (t > son || t >= kes) break; const T = K.ters ? ((q) => [105 - q[0], 68 - q[1], q[2]])(bakilan(atak, t)) : bakilan(atak, t), y = K.yerAl(t), a = Math.atan2(y[2] - 105 + T[0], y[0] - T[1] + 34), yx = Math.atan(Math.tan(oku(zum, i * 4) * RAD / 2) * oran) * .82 / Math.cos(oku(egil, i * 4)), f = a - oku(don, i * 4); F[i] = f > yx ? f - yx : f < -yx ? f + yx : 0; } for (let i = 0; i < m; i++) { let e = 0; for (let j = Math.max(0, i - 6); j <= Math.min(m - 1, i + 6); j++) if (Math.abs(F[j]) > Math.abs(e)) e = F[j]; G[i] = e; } const Q = yumusat(G, 1 / 30, .08); for (let i = 0; i < n; i++) don[i] += oku(Q, i / 4); }
    
   const Y = uc(104.5, 71, 1.7), nY = 600, yk = new Float64Array(nY), yd = new Float64Array(nY), t0 = Math.min(kes, son) - .5; let k = null, v = 0;
   if (atak.golcu && kes < son) for (let i = 0; i < nY; i++) { const T = Math.min(t0 + i / 60 + .24, son), s = atak.yer(atak.golcu, T), g = atak.sarilan ? atak.yer(atak.sarilan, T) : s, o = .22 * T3((T - kes - .3) / .9) * T3((6 - Math.hypot(g[0] - s[0], g[1] - s[1])) / 3.5)    , p = uc(s[0] + (g[0] - s[0]) * o, s[1] + (g[1] - s[1]) * o, 0), a = Math.atan2(Y[2] - p[2], Y[0] - p[0]), u = Math.hypot(Y[2] - p[2], Y[0] - p[0]); if (k === null) k = a; v += (49 * (a - k) - 14 * v) / 60; k += v / 60; yk[i] = k; yd[i] = u; }

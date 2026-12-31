@@ -1,17 +1,17 @@
 
 
-import * as M from '../motor.js?v=210180800431376';
-import { YAYIN } from '../yayin.js?v=210180800431376';
+import * as M from '../motor.js?v=46167438648147';
+import { YAYIN } from '../yayin.js?v=46167438648147';
  
 const YENI_MAC = true;
-import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=210180800431376';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=210180800431376';
-import { cizerAc } from './saha-ciz.js?v=210180800431376';
-import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=210180800431376';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=210180800431376';
-const YM = YENI_MAC ? await import('./mac-yeni.js?v=210180800431376') : null; if (YM && YAYIN) YM.yuzsuz();
-const MG = YM ? await import('./mac-giris.js?v=210180800431376') : null;
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=210180800431376';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=46167438648147';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=46167438648147';
+import { cizerAc } from './saha-ciz.js?v=46167438648147';
+import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=46167438648147';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=46167438648147';
+const YM = YENI_MAC ? await import('./mac-yeni.js?v=46167438648147') : null; if (YM && YAYIN) YM.yuzsuz();
+const MG = YM ? await import('./mac-giris.js?v=46167438648147') : null;
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=46167438648147';
 
 const C = window.C;
  
@@ -511,7 +511,7 @@ function gercekDakika(c, ms, arasiz) {
 
 const SESSIZ = { hazir: () => true, hiz() {}, gec() {}, durum: () => null, dakika() {}, varis: () => 0, oynat: async () => true };
 const yeniIste = () => yeniOlur() && YM.yeniSecili();  
-const yeniOlur = () => !!YM && M.macSure() <= 20 && YM.cizebilir();
+const yeniOlur = () => !!YM && (M.macSure() <= 20 || M.macSure() >= 90) && YM.cizebilir();
 let yn = null, yeniOl = [];  
 const kitDizi = (kit) => [kit[0], kit[1], kit.kl[0], kit.kl[1]].map((k) => ({ ...k, p: parcaKit(k) })), onAnahtar = (ev, dep, kit) => JSON.stringify([ev, dep, kitDizi(kit)]);
 const yeniKapat = () => { if (yeni) yeni.bit(); yeni = null; yn = null; };
@@ -520,9 +520,9 @@ const olayIm = (o) => [o.yr, o.sn, o.tip, o.id || '', o.cikanId || '', o.t].join
 function yeniKur(c, kit, ustten) {
   const tam = (u) => (u ? new URL(u, document.baseURI).href : null), kt = kitDizi(kit);
   sahne = SESSIZ; cizer = null; saat.plan = null;
-  yeni = YM.yeniMacAc({ anahtar: onAnahtar(c.ev, c.dep, kit), kap: document.getElementById('saha-kap'), c, kayit: () => Promise.resolve(M.sahaIz(.02)).then((r) => { yeniOl = (r && r.m2 && r.m2.olaylar) || []; return r && r.m2; }), hareket: new URL(`../../js/hareket2.js?v=${M._ic.DAMGA}`, import.meta.url).href, sure: M.macSure(),
+  yeni = YM.yeniMacAc({ anahtar: onAnahtar(c.ev, c.dep, kit), kap: document.getElementById('saha-kap'), c, hava: !c.kupa && M.macHavasi ? M.macHavasi(c.h) : null, kayit: () => Promise.resolve(M.sahaIz(.02)).then((r) => { yeniOl = (r && r.m2 && r.m2.olaylar) || []; return r && r.m2; }), hareket: new URL(`../../js/hareket2.js?v=${M._ic.DAMGA}`, import.meta.url).href, sure: M.macSure(),
     adlar: [K[c.ev].ad, K[c.dep].ad], kisa: [kisa(c.ev), kisa(c.dep)], kit: kt, arma: [tam(C.arma(c.ev)), tam(C.arma(c.dep))], no: YM.numaraKur([K[c.ev].kadro, K[c.dep].kadro], numara), foto: (id) => { const p = M.OYUNCU.get(id); return !YAYIN && p && M.DEKUPE.has(id) ? tam(M.fotoUrl(p)) : null; },
-    dur: () => M.S.canli !== c || !!M.UI.perde || document.hidden || yuruyor, kare: (d) => yeniKare(c, d), hazir: () => bekKart('', c),
+    bittiMi: () => M.S.canli !== c || !!c.bitti, dur: () => M.S.canli !== c || !!M.UI.perde || document.hidden || yuruyor, kare: (d) => yeniKare(c, d), hazir: () => bekKart('', c),
     bitti: () => { if (M.S.canli !== c || c.bitti) return; while (c.t < c.dak.length - 1) M.adim(true); M.adim(true); },
     yavas: () => C.bildir('Maç görüntüsü', 'Maç hafifletildi. İstersen üstten görünüme geçebilirsin.', 8000),
      

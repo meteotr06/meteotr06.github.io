@@ -41,7 +41,7 @@ html { background: #04070b; }
 .ac-alt img { width: 28px; height: 30px; object-fit: contain; flex: none; } .ac-alt b { color: #fff; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ac-alt span { flex: none; } .ac-alt.iki { flex-wrap: wrap; row-gap: 4px; } .ac-alt.iki span { flex: 1 0 100%; } .ac-alt q { quotes: none; flex: 0 1 auto; text-wrap: balance; }
 .ac-durum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.hata .ac-durum { position: static; width: auto; height: auto; clip-path: none; max-width: 420px; margin-top: 18px; } .hata .ac-cizgi { display: none; }
+.hata .ac-durum { position: static; width: auto; height: auto; clip-path: none; max-width: 420px; margin-top: 18px; } .hata .ac-cizgi { display: none; } .hata #ac-dug { display: none; } .ac-dug[aria-busy] { background: #C9D6E4; }
 .ac-dug { margin-top: auto; flex: none; width: min(342px, 100%); min-height: 60px; padding: 0 24px; border: 0; border-radius: 16px; background: #fff; color: #0A0F14; font: 700 19px/1.2 "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 .ac-dug:focus-visible { outline: 3px solid #9CC8F5; outline-offset: 4px; } @media (hover: hover) { .ac-dug:hover { background: #E3EEF9; } }
 .ac-arma { position: absolute; left: calc(var(--mx) - var(--a) * .23); top: calc(var(--my) - var(--a) * .13); width: calc(var(--a) * .46); height: calc(var(--a) * .46); pointer-events: none; }

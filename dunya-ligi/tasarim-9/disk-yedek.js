@@ -1,10 +1,10 @@
 
 
-import * as M from './motor.js?v=210180800431376';
-import { DISK } from './yayin.js?v=210180800431376';
-import { kariyerPaketi } from './kariyer-paket.js?v=210180800431376';  
-import { kapiBayat } from './kayit-kapisi9.js?v=210180800431376';
-import { duzDurumMetni } from '../js/kayit-oku.js?v=210180800431376';
+import * as M from './motor.js?v=46167438648147';
+import { DISK } from './yayin.js?v=46167438648147';
+import { kariyerPaketi } from './kariyer-paket.js?v=46167438648147';  
+import { kapiBayat } from './kayit-kapisi9.js?v=46167438648147';
+import { duzDurumMetni } from '../js/kayit-oku.js?v=46167438648147';
 
 const DURUM = 'dl7-durum-v1', EN_SIK = 60000, BAKIS = 15000;
 let sonGiden = null, sonZaman = 0, gidiyor = false, hata = 0;

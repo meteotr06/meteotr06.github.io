@@ -2,17 +2,17 @@
  
  
 
-import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=210180800431376';
-import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=210180800431376';
-import { VARSAYILAN_GELISIM } from './gelisim.js?v=210180800431376';
-import { VARSAYILAN_UYUM } from './uyum.js?v=210180800431376';
-import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=210180800431376';
-import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=210180800431376';
-import { veriTemizle } from './guvenli-veri.js?v=210180800431376';
+import { ulkeAnahtari, ulkeAdi, kulupSayimi } from './ulke.js?v=46167438648147';
+import { VARSAYILAN_EKONOMI, kadroDegeri, paraYaz } from './ekonomi.js?v=46167438648147';
+import { VARSAYILAN_GELISIM } from './gelisim.js?v=46167438648147';
+import { VARSAYILAN_UYUM } from './uyum.js?v=46167438648147';
+import { VARSAYILAN_KONDISYON } from './kondisyon.js?v=46167438648147';
+import { VARSAYILAN_ANTRENMAN } from './antrenman.js?v=46167438648147';
+import { veriTemizle } from './guvenli-veri.js?v=46167438648147';
 
 
 
-export const MAC_KURALI = 1;
+export const MAC_KURALI = 2;
  
 export function ligeMacKuraliBas(lig) { if (lig) lig.macKurali = MAC_KURALI; return lig; }
  
@@ -801,7 +801,7 @@ export const KURAL_BILGI = {
   'simulasyon.ligDuzeltme': { ad: 'Lig gücü düzeltmesi (yeni dünya)', tur: 'evetHayir',
     kisa: 'Açıkken yeni kurulan dünyada oyuncu güçleri, kulübün gerçek gücüne göre lig içinde düzeltilir (şimdilik Premier Lig; yalnız yerel oyunda). Kurulmuş dünya değişmez.',
     aciklama: 'Oyuncu reytingi piyasa değerinden gelir; değer ligin parasını da taşır. Açıkken yeni kurulan dünyada havuz, kulüplerin gerçek gücüyle (ClubElo) lig içinde düzeltilir; şimdilik yalnız Premier Lig. Puan tablosundaki açılma gerçeğe yaklaşır. Oyuncu gelişim tavanının üstüne çıkmaz. Kurulmuş bir dünyanın oyuncuları değişmez.' },
-  'simulasyon.macKurali': { gizli: true, ad: 'Maç kuralı damgası', tur: 'sayi', adim: 1, enAz: 0, enCok: 1, aciklama: 'Ligin hangi maç kurallarıyla oynandığı. Lig kurulurken ya da yeni sezonda yazılır; başlamış sezonun maçı yarıda değişmez.' },
+  'simulasyon.macKurali': { gizli: true, ad: 'Maç kuralı damgası', tur: 'sayi', adim: 1, enAz: 0, enCok: 2, aciklama: 'Ligin hangi maç kurallarıyla oynandığı. Lig kurulurken ya da yeni sezonda yazılır; başlamış sezonun maçı yarıda değişmez.' },
   'simulasyon.kafaBoy': { ad: 'Kafa topunda boy etkisi', tur: 'sayi', adim: 0.001, enAz: 0, enCok: 0.02,
     kisa: 'Kafa şutunu kimin çekeceğinde oyuncunun gerçek boyu (yalnız yerel oyunda). 196 cm bir oyuncu ortalamanın 1,2 katı, 168 cm 0,8 katı. Kafa golü sayısını değil, atanı değiştirir.',
     aciklama: 'Kafa şutunu takımdan kimin çekeceğinde oyuncunun gerçek boyu (yalnız yerel veriyle; boy bilinmiyorsa etkisiz). 0,007: hava topunu kazanma olasılığı santim başına 0,7 puan artar (StatsBomb HOPS). 196 cm oyuncu ortalamanın 1,2 katı, 168 cm 0,8 katı. Kafa golü sayısını değil, kimin attığını değiştirir.' },

@@ -1,24 +1,24 @@
 
 
-import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=210180800431376';
-import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=210180800431376';
-import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=210180800431376';
-import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=210180800431376'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=210180800431376';
-import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=210180800431376';
-import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=210180800431376';
-import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=210180800431376';
-import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=210180800431376';
-import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=210180800431376';
-import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=210180800431376'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=210180800431376'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=210180800431376';
-import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=210180800431376';
-import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=210180800431376';
+import * as T from '../../../tasarim-12-mac/varlik/three.module.min.js?v=46167438648147';
+import { atakKur } from '../../../tasarim-12-mac/js/yol.js?v=46167438648147';
+import { kameraYolu, yayinAtagi, uygula } from '../../../tasarim-12-mac/js/kamera.js?v=46167438648147';
+import { ekranKur, zamanKur } from '../../../tasarim-12-mac/js/ekran.js?v=46167438648147'; import { gostergeKur } from '../../../tasarim-12-mac/js/gosterge.js?v=46167438648147';
+import { cimKur, cimHazir } from '../../../tasarim-12-mac/js/cim.js?v=46167438648147';
+import { havaKur } from '../../../tasarim-12-mac/js/hava.js?v=46167438648147'; import { otKur } from '../../../tasarim-12-mac/js/ot.js?v=46167438648147';
+import { statKur } from '../../../tasarim-12-mac/js/stat.js?v=46167438648147';
+import { cizerKur, isikKur, yayinKur, lekeKur } from '../../../tasarim-12-mac/js/isik.js?v=46167438648147';
+import { oyuncularKur, armaKoy, ornekKadro, topKur, kaleKur, KITLER } from '../gol-an/oyuncu.js?v=46167438648147';
+import { hareketYukle, govde, atakDurum, Akis } from '../../../tasarim-12-mac/js/govde.js?v=46167438648147'; import { hafifKur } from '../../../tasarim-12-mac/js/hafif.js?v=46167438648147'; import { havuzYavas, havuzVar, topsuz, Karma } from '../../../tasarim-12-mac/js/karma.js?v=46167438648147';
+import { SIRA, KADRO, ozelKur } from '../../../tasarim-12-mac/js/sahne-ayar.js?v=46167438648147';
+import { temasKur } from '../../../tasarim-12-mac/js/temas.js?v=46167438648147';
 if (/[?&]temas=0/.test(location.search)) globalThis.TEMAS_KAPALI = true;  
-import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=210180800431376';
-import { olcerKur } from '../tel-kural.js?v=210180800431376';
-import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=210180800431376';
-import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=210180800431376';
-import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=210180800431376';
-import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=210180800431376';
+import { paketKur, paketEkran, isikKam } from '../../../tasarim-12-mac/js/paket.js?v=46167438648147';
+import { olcerKur } from '../tel-kural.js?v=46167438648147';
+import { dkYazi } from '../../../tasarim-12-mac/js/dakika.js?v=46167438648147';
+import { dizilisKur } from '../../../tasarim-12-mac/js/dizilis.js?v=46167438648147';
+import { devreKur } from '../../../tasarim-12-mac/js/devre.js?v=46167438648147';
+import { gecisKur, haberKur, sonKur } from '../../../tasarim-12-mac/js/gecis.js?v=46167438648147';
 
 const KOK = new URL('../../../tasarim-12-mac/', import.meta.url).href, BU = new URL('./', import.meta.url).href, SON = 1 / 60, FILE = 1 / 120;
 const al = async (yol) => { const c = await fetch(BU + yol); if (!c.ok) throw new Error(yol + ' ' + c.status); return c.json(); };
@@ -61,7 +61,7 @@ export async function basla(tuval, kok) {
   let biten = 0; const TOPLAM = 6, bitti = (p) => p.then((v) => { E.yukle(++biten / (TOPLAM + 2)); return v; }); E.yukle(.02);
 
   let [O] = await Promise.all([bitti(oyuncularKur({ kisiler: (MAC || J).kadro || KADRO(ornekKadro()), kitler: KT, kalite: tel ? 'tel' : 'pc' })), ...ortak.map(bitti)]); im_('dosyalar ve oyuncular'); sahne.add(O.grup); armaKoy(KP ? KP.arma : MAC?.arma).then(() => { kirli = true; });
-  function olc() { B = E.boy(); yayin.boyut(B.W, B.H, tel ? Math.max(.6, TEL_PAY * kucult)   : Math.max(1, devicePixelRatio || 1) * kucult); const im = [B.W, B.H, B.kadraj].join(); if (im !== yolIm) { yolIm = im; Y = (simdi && simdi.yol[im]) || kameraYolu(atak, { W: B.W, H: B.H, kadraj: B.kadraj === 'b' ? 'b' : 'a', yakinlik, ters }); }   kirli = true; }
+  function olc() { B = E.boy(); yayin.boyut(B.W, B.H, tel ? Math.max(.6, TEL_PAY * kucult)   : Math.max(1, devicePixelRatio || 1) * kucult); const im = [B.W, B.H, B.kadraj].join(); if (im !== yolIm) { yolIm = im; Y = (simdi && simdi.yol[im]) || kameraYolu(atak, { W: B.W, H: B.H, kadraj: B.kadraj === 'b' ? 'b' : 'a', yakinlik, ters, sabitYon: !!(MAC && MAC.tam) }); }   kirli = true; }
 
    
   let { K, KL, OZ, TM } = parcaHazir(J); await bitti(nefes());
@@ -76,21 +76,25 @@ export async function basla(tuval, kok) {
   const GUC0 = stat.U.guc.value;
    
   function levhaKoy() { stat.panoSabit = null; const d = Y.al(Math.min(atak.son, atak.kesme + 2.4)); if (d.plan !== 'yakin') return; const f = Math.atan2(d.bak[0] - d.yer[0], d.bak[2] - d.yer[2]) - Math.atan(Math.tan(d.aci * Math.PI / 360) * B.W / B.H * (tel ? 0 : .5)), c = ters ? -1 : 1; stat.panoOrtala(ters ? [-d.yer[0], 105 - d.yer[2]] : [d.yer[0], d.yer[2]], [Math.sin(f) * c, Math.cos(f) * c]); }
+   
+  let kamSon = null, kamBas = null; const kamYumus = (d) => { if (kamBas && kamBas.t0 == null) { kamBas.t0 = Z.t; const q = kamBas.d; kamBas.f = { yer: q.yer.map((x, i) => x - d.yer[i]), bak: q.bak.map((x, i) => x - d.bak[i]), aci: q.aci - d.aci }; }   if (kamBas) { const u = (Z.t - kamBas.t0) / 1.4; if (u >= 1 || u < 0 || d.plan !== kamBas.d.plan) kamBas = null; else { const w = 1 - u * u * (3 - 2 * u), f = kamBas.f; d = { ...d, yer: d.yer.map((x, i) => x + f.yer[i] * w), bak: d.bak.map((x, i) => x + f.bak[i] * w), aci: d.aci + f.aci * w }; } } kamSon = d; return d; };
   let kamP = null;  
+  let HAVA; const havaTur = () => KP?.hava || (S.get('hava') ? { tur: S.get('hava'), ruzgar: 12 } : null);
   function ilerle(t, sifir = false) {
-    const dt = sifir ? 0 : Math.max(0, t - son.t), durum = kamP ? kamP(t) : Y.al(t); uygula(kam, durum, B.W / B.H); kam.updateMatrixWorld(); const yakin = durum.plan === 'yakin', tribun = durum.plan === 'tribun'; stat.yan(durum.plan !== 'yayin' || B.H > B.W);   if (!yakin) stat.panoSabit = null; else if (stat.panoSabit == null || sifir) levhaKoy();
+    if (HAVA === undefined) { const h = havaTur(); HAVA = (h && havaKur({ ...h, kademe, cim })) || null; if (HAVA) sahne.add(HAVA.ag); }
+    const dt = sifir ? 0 : Math.max(0, t - son.t), durum = kamYumus(kamP ? kamP(t) : Y.al(t)); uygula(kam, durum, B.W / B.H); kam.updateMatrixWorld(); const yakin = durum.plan === 'yakin', tribun = durum.plan === 'tribun'; stat.yan(durum.plan !== 'yayin' || B.H > B.W);   if (!yakin) stat.panoSabit = null; else if (stat.panoSabit == null || sifir) levhaKoy();
     const TE = TM.etkin(t), temasta = (id) => TE.some((e) => e.sur === id || e.rakip === id), CC = new Map();
     for (const k of K) {
       if (tel && !sifir && k.dis && !OZ[k.id] && !temasta(k.id) && ++k.bekle < 3) continue; k.bekle = 0;    
       let c = k.ak.al(t, sifir);   if (OZ[k.id]) c = OZ[k.id].al(t, c) || c; CC.set(k.id, { k, c, u: O?.kisiler?.[k.i]?.uzun || 1 });
     }
-    TM.uygula(t, (id) => CC.get(id));  
+    HAVA?.guncelle(t, kam, ciz.domElement.height); TM.uygula(t, (id) => CC.get(id));  
     for (const { k, c } of CC.values()) {
       O.giy(k.i, c); k.yer = c.P[0];
       if (tel) { q.set(c.P[0][0], 1, c.P[0][2]).project(kam); k.dis = Math.abs(q.x) > 1.2 || Math.abs(q.y) > 1.25 || q.z > 1 ? 1 : 0; }
       if (k.id !== 'hakem') O.yuz(k.i, t > gol + .15 ? (k.id[0] === atak.golcu[0] ? 'sevinc' : 'uzuntu') : 'odak', t > gol ? .2 : k.id === atak.golcu ? .5 : .3);
     }
-    O.yumruk(sira(J, atak.golcu), Math.min(1, Math.max(0, (t - gol - .1) / .3)));
+    if (atak.golcu) O.yumruk(sira(J, atak.golcu), Math.min(1, Math.max(0, (t - gol - .1) / .3)));
     const p = topYeri(t); top.koy(p, sifir ? 0 : dt); O.guncelle(dt, kam, ciz.domElement.height, p);
      
     const G = K.find((k) => k.id === atak.golcu).yer, y = durum.yer, b = durum.bak, u = y[1] / Math.max(1, y[1] - b[1]); if (yakin) isik.golgeYeri(G[0], G[2], 12); else isik.golgeYeri(y[0] + (b[0] - y[0]) * u, y[2] + (b[2] - y[2]) * u);
@@ -116,8 +120,8 @@ export async function basla(tuval, kok) {
    
   let no = -1, KART = null, sonraki = null, bekleyen = null; const GC = MAC ? gecisKur(kok, [KT.ev.govde, KT.dep.govde]) : null, skorluk = (p) => ({ skor: p.skor0, goller: [], dakikaSn: 0 });
   const im0 = () => [B.W, B.H, B.kadraj].join();
-  const hazirla = (n) => { const p = LP[n]; if (!p?.J || bekleyen === n || KP?.bayat()) return; bekleyen = n; const H = parcaHazir(p.J, p.ters, p.boy || 0); H.yol[im0()] = kameraYolu(H.atak, { W: B.W, H: B.H, kadraj: B.kadraj === 'b' ? 'b' : 'a', yakinlik, ters: p.ters }); H.no = n; sonraki = H; };
-  function parcaKoy(H, p) { simdi = H; SKOR1 = p?.skor1 || null; ({ J, A, atak, PK, K, KL, OZ, TM, ters } = H); sut = atak.sut; gol = atak.gol; son.t = son.file = son.top = null; son.yakin = false; kamP = null; kale.sifirla(); PE?.K.remove(); PE = peKur(); for (let i = 0; i < O.kisiler.length; i++) O.gizle(i); yonKoy(ters); yolIm = ''; olc(); bolum = 0; sonP = null;
+  const hazirla = (n) => { const p = LP[n]; if (!p?.J || bekleyen === n || KP?.bayat()) return; bekleyen = n; const H = parcaHazir(p.J, p.ters, p.boy || 0); H.yol[im0()] = kameraYolu(H.atak, { W: B.W, H: B.H, kadraj: B.kadraj === 'b' ? 'b' : 'a', yakinlik, ters: p.ters, sabitYon: !!MAC.tam }); H.no = n; sonraki = H; };
+  function parcaKoy(H, p) { kamBas = p?.bitisik && kamSon ? { d: { ...kamSon, yer: [...kamSon.yer], bak: [...kamSon.bak] }, t0: null } : null; if (kamBas && !!p.ters !== !!ters) { const d = kamBas.d; for (const v of [d.yer, d.bak]) { v[0] = -v[0]; v[2] = 105 - v[2]; } }   simdi = H; SKOR1 = p?.skor1 || null; ({ J, A, atak, PK, K, KL, OZ, TM, ters } = H); sut = atak.sut; gol = atak.gol; son.t = son.file = son.top = null; son.yakin = false; kamP = null; kale.sifirla(); PE?.K.remove(); PE = peKur(); for (let i = 0; i < O.kisiler.length; i++) O.gizle(i); yonKoy(ters); yolIm = ''; olc(); bolum = 0; sonP = null;
     const s0 = Math.max(p.saat0, p.yari === saatY ? saatSon : 0); saatY = p.yari; Z.kur(0, PK.sure); E.parca({ skor: p.skor0, goller: p.gol && gol < Infinity ? [{ t: PK.golP, taraf: atak.golcu[0] }] : [], dakikaSn: s0, tut: p.tur === 'seremoni' }); ilerle(atak.bas, true); kirli = true; }
   if (MAC) kok.addEventListener('pointerdown', () => { if (LP[no]?.tur === 'seremoni' && !KART && Z.t > .6) { Z.t = Z.son; Z.bitti = true; kirli = true; } });  
   let saatSon = 0, saatY = 1;
@@ -125,7 +129,7 @@ export async function basla(tuval, kok) {
   let BEKLE = null; const bekleKur = () => { ARA = null; if (KART) KART.K?.remove?.(); KART = null; const B0 = BEKLE = { u: 0, hazir: false, sira: (no + 4) % 4 }; KP.yeni().then(tazele).then(() => { B0.hazir = true; }, (h) => KP.hata(h)); };
   async function tazele(y) {
     if (y.kadro.some((k) => YER[k.takim === 'hakem' ? 'hakem' : k.oid] == null)) { const N = await oyuncularKur({ kisiler: y.kadro, kitler: KT, kalite: tel ? 'tel' : 'pc' }); sahne.remove(O.grup); O.at?.(); O = API.O = N; sahne.add(O.grup); YER = yerKur(y.kadro); }
-    Object.assign(MAC, { dizilis: y.dizilis, devre: y.devre, sonuc: y.sonuc }); LP = API.LP = [...(no >= 0 ? [LP[no]] : []), ...y.kalan]; no = no >= 0 ? 0 : -1; sonraki = bekleyen = null; }
+    EKLE = null;   Object.assign(MAC, { dizilis: y.dizilis, devre: y.devre, sonuc: y.sonuc }); LP = API.LP = [...(no >= 0 ? [LP[no]] : []), ...y.kalan]; no = no >= 0 ? 0 : -1; sonraki = bekleyen = null; }
   function gecis(n) {  
     if (KP?.bayat()) { no = n - 1; bekleKur(); return; }
     no = n; const p = LP[n]; if (!p) return; const bit = () => { KART = null; ileri(); };
@@ -139,7 +143,11 @@ export async function basla(tuval, kok) {
    
   let ARA = null; const ARA_SN = 1.2, araKam = () => isikKam(ARA.u / ARA_SN, B.H > B.W, ...[[1, 1], [-1, -1], [1, -1], [-1, 1]][ARA.sira % 4]);   const araSira = (n) => { let s = -1; for (let i = 1; i <= n; i++) if (LP[i].J && LP[i - 1].J && LP[i].yari === LP[i - 1].yari && LP[i].saat0 - LP[i - 1].saat1 > 90) s++; return Math.max(0, s); };
   const araKare = (g) => { ARA.u += g; const u = Math.min(1, ARA.u / ARA_SN), w = u * u * (3 - 2 * u); E.parca({ skor: ARA.skor, goller: [], dakikaSn: ARA.a + (ARA.b - ARA.a) * w - (Z.t - Z.bas) }); uygula(kam, araKam(), B.W / B.H); kam.updateMatrixWorld(); stat.guncelle(son.t + ARA.u, .5); if (yayin.ayar) yayin.ayar.acik.value = 0; isik.plan(false); stat.yan(true); stat.U.egim.value = 0; stat.U.guc.value = GUC0 * 1.3; yayin.ciz(sahne, kam, son.t); if (ARA.u >= ARA_SN && !GC.acik) { if (KP?.bayat()) { bekleKur(); return; } const n = ARA.n; GC.ac(() => { ARA = null; gecis(n); }); } };
-  const ileri = () => { if (LP[no] && LP[no].J) { saatSon = E.saat(); } if (KP?.bayat()) { bekleKur(); return; } const n = no + 1, p = LP[n]; if (n >= LP.length) return; if (p.J && LP[no]?.J && p.yari === saatY && p.saat0 - saatSon > 90 && B.H <= B.W  ) { ARA = { u: 0, n, sira: araSira(n), a: saatSon, b: p.saat0, skor: LP[no].skor1, z: 34 + (n * 17) % 38 }; hazirla(n); return; } GC.ac(() => gecis(n)); };
+   
+  let EKLE = null; const surdur = () => { if (EKLE || !KP?.devamVar?.() || KP.bayat()) return; const e0 = EKLE = { bitti: false }; KP.devam().then(async (y) => { if (EKLE !== e0 || KP.bayat()) return; if (y.kadro.some((k) => YER[k.takim === 'hakem' ? 'hakem' : k.oid] == null)) e0.kadro = y.kadro; e0.y = y; e0.bitti = true; }, (h) => KP.hata(h)); };
+  const ekleKoy = async () => { const e0 = EKLE; if (!e0?.bitti || e0.kondu) return; e0.kondu = true; if (e0.kadro) { const N = await oyuncularKur({ kisiler: e0.kadro, kitler: KT, kalite: tel ? 'tel' : 'pc' }); sahne.remove(O.grup); O.at?.(); O = API.O = N; sahne.add(O.grup); YER = yerKur(e0.kadro); sonraki = bekleyen = null; } Object.assign(MAC, { devre: e0.y.devre || MAC.devre, sonuc: e0.y.sonuc }); LP.push(...e0.y.kalan); EKLE = null; };
+  const bekleSurdur = () => { const B0 = BEKLE = { u: 0, hazir: false, sira: (no + 4) % 4 }; const bak = () => { if (BEKLE !== B0) return; if (EKLE?.bitti) ekleKoy().then(() => { B0.hazir = true; }, (h) => KP.hata(h)); else setTimeout(bak, 120); }; bak(); };
+  const ileri = () => { if (LP[no] && LP[no].J) { saatSon = E.saat(); } if (KP?.bayat()) { bekleKur(); return; } const n = no + 1, p = LP[n]; if (n >= LP.length) { if (KP?.devamVar && (EKLE || KP.devamVar())) { surdur(); if (!BEKLE) bekleSurdur(); } return; } if (p.bitisik && p.J && LP[no]?.J && sonraki?.no === n) { gecis(n); return; } if (p.J && LP[no]?.J && p.yari === saatY && p.saat0 - saatSon > 90 && B.H <= B.W  ) { ARA = { u: 0, n, sira: araSira(n), a: saatSon, b: p.saat0, skor: LP[no].skor1, z: 34 + (n * 17) % 38 }; hazirla(n); return; } GC.ac(() => gecis(n)); };
   const bekleKare = (g) => { BEKLE.u += g; const w = 1 - Math.exp(-BEKLE.u / 5); uygula(kam, isikKam(w * .98, B.H > B.W, ...[[1, 1], [-1, -1], [1, -1], [-1, 1]][BEKLE.sira]), B.W / B.H); kam.updateMatrixWorld(); stat.guncelle(son.t + BEKLE.u, .4); if (yayin.ayar) yayin.ayar.acik.value = 0; isik.plan(false); stat.yan(true); stat.U.egim.value = 0; stat.U.guc.value = GUC0 * 1.3; yayin.ciz(sahne, kam, son.t); if (BEKLE.hazir && BEKLE.u > 1) { BEKLE = null; ileri(); } };
    
    
@@ -151,15 +159,15 @@ export async function basla(tuval, kok) {
   if (MAC) { API.ara = (n, u) => { gecis(n - 1); KART = null; saatSon = LP[n - 1].saat1; ARA = { u: ARA_SN * u, n, sira: API.araSec ?? araSira(n), a: saatSon, b: LP[n].saat0, skor: LP[n].skor0, z: 34 + (n * 17) % 38 }; araKare(0); E.kare(); ARA = null; }; API.gecis = gecis; API.LP = LP; API.hazirla = hazirla; API.durum = () => ({ no, tur: LP[no]?.tur, t: Z.t, son: Z.son, kart: !!KART }); API.bolumGit = (n, ad, u) => { gecis(n); KART = null; const b = PK.bolum.find((q) => q.ad === ad); if (!b) return null; gitP(b.p0 + (b.p1 - b.p0) * u); return b; }; API.anaGit = (n, P) => { gecis(n); if (LP[n].J) { KART = null; gitP(P); } }; API.sonaGit = () => { Z.t = Z.son; Z.bitti = true; }; API.parcaGit = (n, oran = .7) => { gecis(n); if (LP[n].J) { KART = null; gitP(PK.sure * oran); } }; }
 
    
-  let o = null; const HA = 'dl7-c-mac-hafif', HB = (() => { try { return Math.max(0, (+localStorage.getItem(HA) || 0) - 1); } catch { return 0; } })();
-  const HF = API.hafif = hafifKur({ tel, bas: HB, yavas: () => KP?.yavas?.(), yaz: (n) => { try { localStorage.setItem(HA, n); } catch {   } }, uygula: (a, v) => { if (a === 'boy') { kucult = v; olc(); } else if (a === 'ot') ot.acik = v; else if (a === 'golge') golgeAra = v; else if (yayin.film) yayin.film[a === 'temas' ? 'temassiz' : 'tasmasiz'] = true; } }); window.HAZIR = true; if (MAC) {   Z.macSuruyor = true; Z.gomulu = !!KP; const tek = Z.yenidenIzle; Z.yenidenIzle = () => { if (Z.macSuruyor) { if (LP[no]?.J) tek(); return; } Z.macSuruyor = true; saatSon = 0; Z.durdu = false; gecis(0); }; if (sabit !== null) return API; gecis(0); } let DZ = null; if (MAC) {   } else if (J.dizilis && !S.has('direk')) DZ = dizilisKur(kok, { takimlar: J.dizilis, bitti: () => { DZ = null; Z.basla(); } }); else Z.basla();
+  let o = null, boyBekle = null;   const boyUygula = () => { if (boyBekle === null) return; kucult = boyBekle; boyBekle = null; olc(); }; const HA = 'dl7-c-mac-hafif', HB = (() => { try { return Math.max(0, (+localStorage.getItem(HA) || 0) - 1); } catch { return 0; } })();
+  const HF = API.hafif = hafifKur({ tel, bas: HB, yavas: () => KP?.yavas?.(), yaz: (n) => { try { localStorage.setItem(HA, n); } catch {   } }, uygula: (a, v) => { if (a === 'boy') { boyBekle = v; } else if (a === 'ot') ot.acik = v; else if (a === 'golge') golgeAra = v; else if (yayin.film) yayin.film[a === 'temas' ? 'temassiz' : 'tasmasiz'] = true; } }); window.HAZIR = true; if (MAC) {   Z.macSuruyor = true; Z.gomulu = !!KP; const tek = Z.yenidenIzle; Z.yenidenIzle = () => { if (Z.macSuruyor) { if (LP[no]?.J) tek(); return; } Z.macSuruyor = true; saatSon = 0; Z.durdu = false; gecis(0); }; if (sabit !== null) return API; gecis(0); } let DZ = null; if (MAC) {   } else if (J.dizilis && !S.has('direk')) DZ = dizilisKur(kok, { takimlar: J.dizilis, bitti: () => { DZ = null; Z.basla(); } }); else Z.basla();
   let OL = tel ? olcerKur() : null; const toren = () => LP?.[no]?.tur === 'seremoni' || !!LP?.[no]?.J?.seremoni;   let cizdi = false;
   const don = (n) => {
      
     if (tel && ((KP && KP.dur()) || (Z.durdu && !GC?.acik && !KART && !BEKLE && !ARA) || (MAC && !Z.macSuruyor && Z.bitti))) setTimeout(() => requestAnimationFrame(don), 200); else requestAnimationFrame(don);
-    if (tel && o !== null && n - o < TEL_KARE - 4) return; if (OL && !cizdi) OL.kes(); cizdi = false; if (KART || BEKLE || ARA) GS.gizle(); let g = o === null ? 0 : (n - o) / 1000; o = n; if (tel) g = Math.min(g, .1); if (KP) { const dur = KP.dur(); if (dur && (!GC.acik || GC.bekler())) { GC.sakla(true); bildir(); return; }   if (GC.acik) GC.sakla(false); g = Math.min(g, .1) * KP.hiz(); if (dur) {   GC.kare(Math.min(g, .05)); g = 0; } } if (MAC) { if (g) GC.kare(g); if (KP) { const p = LP[no];   const esk = p && !BEKLE && KP.bayat() && !['son', 'devre', 'on', 'seremoni'].includes(p.tur) && (KP.gecti(p.yari, E.saat()) || (p.olaySn != null && KP.gecti(p.yari, p.olaySn))); if (esk && !GC.acik) bekleKur(); if (!esk || BEKLE) bildir();   } if (BEKLE) { bekleKare(g); return; } if (KART) { KART.kare(Math.min(g, KP ? .4 : .1)); E.kare(); return; } if (ARA) { araKare(Math.min(g, .1)); E.kare(); return; } if (GC.kapali || no < 0 || !LP[no].J) return; if (Z.bitti) { if (!GC.acik) ileri(); return; } if (Z.t > Z.son * .45 && bekleyen !== no + 1) hazirla(no + 1); } if (DZ) { DZ.kare(Math.min(g, .1)); return; } const P = Z.adim(g), q = PK.al(P), t = q.t; E.kare(); PE?.kare(q.ad, q.bolumde, q.perde); if (P === sonP && !kirli) return; sonP = P;
+    if (tel && o !== null && n - o < TEL_KARE - 4) return; if (OL && !cizdi) OL.kes(); cizdi = false; if (KART || BEKLE || ARA) GS.gizle(); let g = o === null ? 0 : (n - o) / 1000; o = n; if (tel) g = Math.min(g, .1); if (KP) { const dur = KP.dur(); if (dur && (!GC.acik || GC.bekler())) { GC.sakla(true); bildir(); return; }   if (GC.acik) GC.sakla(false); g = Math.min(g, .1) * KP.hiz(); if (dur) {   GC.kare(Math.min(g, .05)); g = 0; } } if (MAC) { if (g) GC.kare(g); if (KP) { const p = LP[no];   const esk = p && !BEKLE && KP.bayat() && !['son', 'devre', 'on', 'seremoni'].includes(p.tur) && (KP.gecti(p.yari, E.saat()) || (p.olaySn != null && KP.gecti(p.yari, p.olaySn))); if (esk && !GC.acik) bekleKur(); if (!esk || BEKLE) bildir();   } if (BEKLE) { bekleKare(g); return; } if (KART) { KART.kare(Math.min(g, KP ? .4 : .1)); E.kare(); return; } if (ARA) { araKare(Math.min(g, .1)); E.kare(); return; } if (GC.kapali || no < 0 || !LP[no].J) return; if (Z.bitti) { if (!GC.acik) ileri(); return; } if (KP?.devamVar && LP.length - no < 14) surdur(); if (EKLE?.bitti && !EKLE.kadro) ekleKoy(); if (Z.t > Z.son * .45 && bekleyen !== no + 1) hazirla(no + 1); } if (DZ) { DZ.kare(Math.min(g, .1)); return; } const P = Z.adim(g), q = PK.al(P), t = q.t; E.kare(); PE?.kare(q.ad, q.bolumde, q.perde); if (P === sonP && !kirli) return; sonP = P;
     if (q.no !== bolum) { bolum = q.no; kamP = q.kam; if (t < son.t - 1e-6 || t - son.t > .24) { const a = Math.max(atak.bas, t - .3); ilerle(a, true); for (let i = 1; i <= 8; i++) ilerle(a + (t - a) * i / 8); } else ilerle(t); }    
-    else ilerle(t, t < son.t - 1e-6 || t - son.t > .24); boya(); cizdi = true;
+    else ilerle(t, t < son.t - 1e-6 || t - son.t > .24); boyUygula(); boya(); cizdi = true;
     if (OL) { const s = OL.an(n, document.hidden || (OL.oyun && toren())); if (s) { API.telOlcum = s; if (s.yavas && !OL.oyun && s.fps >= 12 && toren()) { OL = olcerKur(); OL.oyun = true; } else if (s.yavas) KP?.tel?.(s.fps); } }
      
     const gz = KP ? g / KP.hiz() : g;   if (g > 0) HF.kare(gz);
