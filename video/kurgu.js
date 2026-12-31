@@ -149,10 +149,12 @@ export function enIyiBolum({ a, b, notlar = [], yuz, ses }) { const N = notlar.f
 // ---- kesim listesi ----
 // medya: [{ k, tur: 'video'|'foto', a, b (kullanılacak aralık), gw, gh, kareler, notlar (puan çıktısı), ses (guclu çıktısı ya da null), yuz (varsa) }]
 // ses: dışarıdan eklenen müziğin guclu çıktısı, zamanlar videonun başına göre; yoksa null.
+// kadraj: 'genis' (hep geniş), 'yakin' (hep yakın), 'tek' (hiç kesilmez). sus: her türde uzun susmalar atılır.
 // surekli: tek çekim ve sesi kendi içinde (zaman atlanmaz). sabit: yazılar müziğe bağlanmış, baştan kırpılmaz.
-export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis = { g: 720, y: 1280 }, ritim = 1, surekli = medya.length === 1 && medya[0].tur === 'video' && !ses, sabit = false }) {
+export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis = { g: 720, y: 1280 }, ritim = 1, surekli = medya.length === 1 && medya[0].tur === 'video' && !ses, sabit = false, kadraj = '', sus = false }) {
+  const kad = (m) => { const L = kademeler(m.gw, m.gh, cikis); return kadraj === 'genis' || kadraj === 'tek' ? [1] : kadraj === 'yakin' ? [L[L.length - 1]] : L; };
   const R = rast(tohum * 2654435761 | 0), oranC = cikis.g / cikis.y, konusmaTuru = tur === 'konus' || tur === 'ders';
-  let onceki = null; const kademeSec = (m, ilk) => { const L = kademeler(m.gw, m.gh, cikis); if (ilk) return (onceki = L[tohum % 2 ? L.length - 1 : 0]); const s = L.filter((z) => !onceki || Math.max(z, onceki) / Math.min(z, onceki) >= 1.2); return (onceki = s.length ? s[Math.floor(R() * s.length)] : L[0]); };
+  let onceki = null; const kademeSec = (m, ilk) => { const L = kad(m); if (ilk) return (onceki = L[tohum % 2 ? L.length - 1 : 0]); const s = L.filter((z) => !onceki || Math.max(z, onceki) / Math.min(z, onceki) >= 1.2); return (onceki = s.length ? s[Math.floor(R() * s.length)] : L[0]); };
   const degisimler = (m) => (m.notlar || []).filter((o) => o.degisim).map((o) => o.t);
   const odakla = (m, a, b) => { if (!m.kareler?.length) return { cx: .5, ust: .2 }; const D = degisimler(m), orta = (a + b) / 2; let x = 0, y = 1e9; for (const t of D) { if (t <= orta + .01) x = Math.max(x, t); else y = Math.min(y, t); } let K = m.kareler.filter((k) => k.t >= x - .001 && k.t < y - .001); if (!K.length) K = [m.kareler.reduce((p, k) => Math.abs(k.t - orta) < Math.abs(p.t - orta) ? k : p)]; return { ...odak(ortanca(K)), kisi: m.gw < m.gh && oranC > .9 ? kisiYeri(K) : null }; };
   const notOrt = (m, a, b) => { const L = (m.notlar || []).filter((o) => o.t >= a - .3 && o.t <= b + .3); return L.length ? L.reduce((t, o) => t + o.not, 0) / L.length : .5; };
@@ -177,11 +179,11 @@ export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis
     const hedef = sure || 1e9; let toplam = 0;
     for (const m of L) { const G = m.ses; let P = [[m.a, m.b]];
       if (G && !sabit) { const es = G.sessiz.filter(([x, y]) => y > m.a && x < m.b); let a = m.a, b = m.b; for (const [x, y] of es) { if (x <= m.a + .05 && y - m.a > .5) a = Math.max(a, y - .2); if (y >= m.b - .05 && m.b - x > .8) b = Math.min(b, x + .4); } if (b - a > 1) P = [[a, b]];
-        if (konusmaTuru) { P = []; let t = a; for (const [x, y] of es) if (y - x > .7 && x > t + .3 && y < b - .3) { P.push([t, x + .2]); t = y - .2; } P.push([t, b]); } }
+        if ((konusmaTuru || sus) && kadraj !== 'tek') { P = []; let t = a; for (const [x, y] of es) if (y - x > .7 && x > t + .3 && y < b - .3) { P.push([t, x + .2]); t = y - .2; } P.push([t, b]); } }
       const boy = P.reduce((t, [x, y]) => t + y - x, 0);
       // İstenen süre kısaysa en güçlü pencere seçilir (yazılar bağlıysa baştan).
       if (medya.length === 1 && boy > hedef && !sabit) { let iyi = null; for (const x of [P[0][0], ...(G?.an || []).filter((c) => c.g > .25 && c.t > P[0][0]).map((c) => c.t - .03)]) { if (x + hedef > m.b) continue; const v = eOrt(G, x, x + 3) * .5 + eOrt(G, x, x + hedef) + notOrt(m, x, x + 3) + notOrt(m, x, x + hedef) + R() * .15; if (!iyi || v > iyi.v) iyi = { x, v }; } if (iyi) P = P.filter(([, y]) => y > iyi.x).map(([x, y]) => [Math.max(x, iyi.x), y]); }
-      const D = duzen(G, konusmaTuru || tur !== 'calip' && !G?.tempo), tekKadraj = kademeler(m.gw, m.gh, cikis).length < 2;
+      const D = duzen(G, konusmaTuru || tur !== 'calip' && !G?.tempo), tekKadraj = kad(m).length < 2;
       for (let [a, b] of P) { if (toplam >= hedef - .3) break; b = Math.min(b, a + hedef - toplam); if (b - a < .2) continue;
         // Yakınlaşılamıyorsa (çözünürlük yetmiyor) kesmenin anlamı yok: geniş kalır.
         const N = tekKadraj ? [a, b] : bol(a, b, D, degisimler(m));
