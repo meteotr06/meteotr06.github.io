@@ -38,7 +38,7 @@ const tazeAl = async (k, u) => {
      · damga TEK yerden türetilir
    ================================================================== */
 
-const SURUM = 'portal-v36';
+const SURUM = 'portal-v37';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -116,7 +116,7 @@ const CEKIRDEK = [
     '/portal-192.png',
     '/portal-512.png',
     '/portal-maskeli.png',
-    '/vitrin/i-muhittin.svg', '/vitrin/i-hava.svg', '/vitrin/i-hesap.svg', '/vitrin/i-kur.svg', '/vitrin/i-planlayici.svg', '/vitrin/i-goz.svg', '/vitrin/i-muhasebe.svg', '/vitrin/i-repertuar.svg', '/vitrin/i-kahve.svg', '/vitrin/i-arsa.svg',
+    '/vitrin/i-muhittin.svg', '/vitrin/i-video.svg', '/vitrin/i-hava.svg', '/vitrin/i-hesap.svg', '/vitrin/i-kur.svg', '/vitrin/i-planlayici.svg', '/vitrin/i-goz.svg', '/vitrin/i-muhasebe.svg', '/vitrin/i-repertuar.svg', '/vitrin/i-kahve.svg', '/vitrin/i-arsa.svg',
     /* 30.12.2026: yeni on yuz. Obur sahnelerin resimleri goruldukce saklanir. */
     '/varlik/sahne.css?v=1', '/varlik/plus-jakarta-sans-latin.woff2', '/varlik/plus-jakarta-sans-latin-ext.woff2',
     '/varlik/dunya-ligi-dik.webp', '/varlik/dunya-ligi.webp', '/varlik/soz-sandigi-dik.webp', '/varlik/gokkubbe-dik.webp', '/varlik/insaat-dik.webp',
