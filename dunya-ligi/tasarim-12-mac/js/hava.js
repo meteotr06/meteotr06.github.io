@@ -1,6 +1,6 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=46167438648147';
+import * as T from '../varlik/three.module.min.js?v=27256664412702';
  
 const KUTU = { pc: [36, 18, 36], tel: [34, 16, 34] }, UZAK = { pc: 20, tel: 32 };
 export function havaKur({ tur, kademe = 'pc', cim = null, ruzgar = 10 }) {

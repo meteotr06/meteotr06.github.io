@@ -23,11 +23,11 @@
  
  
 
-import { oynayanlar } from './mac-oynayan.js?v=46167438648147';
-import { uretec, tohumla } from './simulasyon.js?v=46167438648147';
-import { antrenmanKazanciniIsle, ozellikKazanci, OZEL_TAVAN, giydir } from './gelisim.js?v=46167438648147';
-import { tdGelisimKati } from './teknikdirektor.js?v=46167438648147';
-import { potansiyel as potansiyelHesapla, gelisimProfili, gelisimKurallari, egriDegeri } from './gelisim.js?v=46167438648147';
+import { oynayanlar } from './mac-oynayan.js?v=27256664412702';
+import { uretec, tohumla } from './simulasyon.js?v=27256664412702';
+import { antrenmanKazanciniIsle, ozellikKazanci, OZEL_TAVAN, giydir } from './gelisim.js?v=27256664412702';
+import { tdGelisimKati } from './teknikdirektor.js?v=27256664412702';
+import { potansiyel as potansiyelHesapla, gelisimProfili, gelisimKurallari, egriDegeri } from './gelisim.js?v=27256664412702';
 
  
 export const OZ_KAT = 2;

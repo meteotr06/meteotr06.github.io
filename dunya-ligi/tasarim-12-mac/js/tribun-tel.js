@@ -1,7 +1,7 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=46167438648147';
-import { KAT, merdivenler } from './seyirci.js?v=46167438648147';
+import * as T from '../varlik/three.module.min.js?v=27256664412702';
+import { KAT, merdivenler } from './seyirci.js?v=27256664412702';
 const EN = 16, W = 512, H = 512, SIRA = 24, SIS = '.0105, .0150, .0190';
 const rast = (t) => () => { t = (t + 0x6D2B79F5) | 0; let x = Math.imul(t ^ (t >>> 15), 1 | t); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
 const MONT =   ['#2c2a2a', '#3f3b38', '#4b5058', '#5e5348', '#35373a', '#78726a', '#46423f', '#573a3a', '#96918a', '#29292b', '#4f5a68', '#c0b8ab', '#6a4f3a', '#3a4a40'], TEN = ['#b08a70', '#c9a084', '#8d6c56', '#d4ad92', '#735440'], SAC = ['#181412', '#2e2118', '#4a3521', '#777779', '#1a1a1a'];

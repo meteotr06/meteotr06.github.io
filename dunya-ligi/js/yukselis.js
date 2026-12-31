@@ -1,7 +1,7 @@
 
 
-import { alinanPuan, beklentiDurumu } from './beklenti.js?v=46167438648147';
-import { macBeklentisi } from './gelenkutusu.js?v=46167438648147';
+import { alinanPuan, beklentiDurumu } from './beklenti.js?v=27256664412702';
+import { macBeklentisi } from './gelenkutusu.js?v=27256664412702';
 
 export const GUVEN = {
   temel: 60, puanKat: 3, puanSinir: 30, siraKat: 1.5, siraSinir: 12, siraHafta: 5, formKat: 8, formSinir: 8, eksiKasa: -8,

@@ -1,9 +1,9 @@
 
 
 
-import { sezonNeti } from './merkez.js?v=46167438648147';
-import { haberKapisi } from './haber-kapisi.js?v=46167438648147';
-import { VARSAYILAN_KURALLAR } from './kurallar.js?v=46167438648147';
+import { sezonNeti } from './merkez.js?v=27256664412702';
+import { haberKapisi } from './haber-kapisi.js?v=27256664412702';
+import { VARSAYILAN_KURALLAR } from './kurallar.js?v=27256664412702';
 
 export const GONDERENLER = {
   mac: 'Maç Raporu',

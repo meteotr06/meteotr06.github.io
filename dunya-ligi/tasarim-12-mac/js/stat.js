@@ -1,10 +1,10 @@
 
 
-import { tribunTel, tribunDoku } from './tribun-tel.js?v=46167438648147';
-import * as T from '../varlik/three.module.min.js?v=46167438648147';
-import { resim } from './cim.js?v=46167438648147';
-import { SEY } from './seyirci_tablo.js?v=46167438648147';
-import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=46167438648147';
+import { tribunTel, tribunDoku } from './tribun-tel.js?v=27256664412702';
+import * as T from '../varlik/three.module.min.js?v=27256664412702';
+import { resim } from './cim.js?v=27256664412702';
+import { SEY } from './seyirci_tablo.js?v=27256664412702';
+import { KAT, PARCA, merdivenler, AGIZ, agizVar, yerlesim, DURUM_GLSL } from './seyirci.js?v=27256664412702';
  
 export const DIREK = [[-60, 49, -30], [60, 49, -30], [-60, 49, 135], [60, 49, 135]];
  

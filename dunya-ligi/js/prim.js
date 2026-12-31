@@ -26,10 +26,10 @@
  
  
 
-import { haftalikMaas, paraTam } from './ekonomi.js?v=46167438648147';
-import { gucCarpani, moralAcikMi } from './moral.js?v=46167438648147';
+import { haftalikMaas, paraTam } from './ekonomi.js?v=27256664412702';
+import { gucCarpani, moralAcikMi } from './moral.js?v=27256664412702';
 const MORAL_KAPALI = 'Moral kapalı: prim takımın gücünü moral üzerinden değiştirir, şu an etkisi olmaz. Söz verilemez.';
-import { harcanabilirKasa } from './sezonprimi.js?v=46167438648147';
+import { harcanabilirKasa } from './sezonprimi.js?v=27256664412702';
 
 export const VARSAYILAN_PRIM = {
   acik: true,

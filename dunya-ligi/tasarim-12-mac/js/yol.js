@@ -3,9 +3,9 @@
 export const R = 0.11, G = 9.81;
 export const uc3 = (x, y, h = 0) => [y - 34, h, 105 - x];
 export const yaw3 = (a) => Math.PI - a;
-import { dogalKubik } from './egri.js?v=46167438648147'; export { dogalKubik };
-import { bosTopKur } from './bostop.js?v=46167438648147';
-import { kutla, hakemAc } from './kutlama.js?v=46167438648147';
+import { dogalKubik } from './egri.js?v=27256664412702'; export { dogalKubik };
+import { bosTopKur } from './bostop.js?v=27256664412702';
+import { kutla, hakemAc } from './kutlama.js?v=27256664412702';
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x);
 const yum = (a, b, x) => { const u = kis((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 const sar = (a) => { a = (a + Math.PI) % (2 * Math.PI); return a < 0 ? a + Math.PI : a - Math.PI; };
@@ -66,12 +66,15 @@ export function atakKur(J) {
   const YT = J.yatan?.[0], YP = YT && yer(YT.id, YT.bas), YO = J.bag?.disari?.yon, YM = YP && YO != null ? { x: YP.x - Math.sin(YO) * .55, y: YP.y + Math.cos(YO) * .55 } : null, yaninda = (id, p, t) => (YM && id !== YT.id && id[0] === YT.id[0] && t > YT.bas + 1 && Math.hypot(p.x - YM.x, p.y - YM.y) < 5 ? YM : null);
   const HD = 1 / 60, HN = Math.ceil((t1 - t0) / HD) + 1, YON = {}, MES = {};
   for (const id of K.keys()) {
-    const ham = new Float64Array(HN), mes = new Float64Array(HN), kal = KB[id].gorev === 'kaleci', vur = olaylar.filter((o) => o.kim === id && o.vurus); let fark = 0;
+    const ham = new Float64Array(HN), mes = new Float64Array(HN), kal = KB[id].gorev === 'kaleci', vur = olaylar.filter((o) => o.kim === id && o.vurus), yan = new Map(); let fark = 0;
     for (let k = 0; k < HN; k++) {
       const t = t0 + k * HD, p = yer(id, t), v = hiz(id, t), b = top(J.kaleci && J.kaleci.id === id ? Math.min(t, J.kaleci.hamle) : t), he = KU && t > KU.t0 + .3 && (id === KU.golcu || KU.kisiler.includes(id)) ? (id === KU.golcu ? { x: p.x + KU.yon[0] * 5, y: p.y + KU.yon[1] * 5 } : yer(KU.golcu, t)) : yaninda(id, p, t) || (J.elde && id === J.elde.id && t < J.elde.bit + .5 ? { x: p.x + J.elde.f[0] * 9, y: p.y + J.elde.f[1] * 9 }   : b), bx = he.x - p.x, by = he.y - p.y, gidis = v.v > 1e-6 ? Math.atan2(v.vy, v.vx) : Math.atan2(by, bx), h0 = sar(Math.atan2(by, bx) - gidis), hizli = yum(1.5, 2.6, v.v), agir = yum(.5, 1.1, v.v);
        
-      fark = k === 0 || hizli >= 1 ? h0 : fark + sar(h0 - fark); const sap = kal ? fark * (1 - yum(3, 4, v.v))   : fark * (1 - agir) + kis(fark, -1.31, 1.31) * agir * (1 - hizli); let X = Math.cos(gidis + sap), Y = Math.sin(gidis + sap);
-      for (const o of vur) { const c = .5 * (t < o.t ? yum(o.t - .42, o.t - .08, t) : 1 - yum(o.t + .12, o.t + .5, t)), n = Math.hypot(X, Y) || 1; X = X / n * (1 - c) + Math.cos(o.yon) * c; Y = Y / n * (1 - c) + Math.sin(o.yon) * c; }
+      fark = k === 0 || hizli >= 1 ? h0 : fark + sar(h0 - fark); const sap = kal ? fark * (1 - yum(3, 4, v.v))   : fark * (1 - agir) + kis(fark, -1.31, 1.31) * agir * (1 - hizli); let X = Math.cos(gidis + sap), Y = Math.sin(gidis + sap); if (!kal && agir < .02) fark = sar(fark);  
+      if (!kal) for (const o of vur) {  
+        const L = .6 + 2.6 * (t < o.t ? 1 - yum(o.t - 1.3, o.t - .25, t) : yum(o.t + .35, o.t + 1.1, t)); if (L > 3.15) { yan.delete(o); continue; }
+        const e = sar(Math.atan2(Y, X) - o.yon), q = yan.has(o) ? yan.get(o) : e, u = kis(q + sar(e - q), -L, L); yan.set(o, u); X = Math.cos(o.yon + u); Y = Math.sin(o.yon + u); }
+      else for (const o of vur) { const c = .5 * (t < o.t ? yum(o.t - .42, o.t - .08, t) : 1 - yum(o.t + .12, o.t + .5, t)), n = Math.hypot(X, Y) || 1; X = X / n * (1 - c) + Math.cos(o.yon) * c; Y = Y / n * (1 - c) + Math.sin(o.yon) * c; }
       const a = Math.atan2(Y, X); ham[k] = k ? ham[k - 1] + sar(a - ham[k - 1]) : a; mes[k] = k ? mes[k - 1] + (v.v + hiz(id, t - HD).v) / 2 * HD : 0;
     }
     const S = .13 / HD, W = Math.ceil(S * 3), yu = new Float64Array(HN);

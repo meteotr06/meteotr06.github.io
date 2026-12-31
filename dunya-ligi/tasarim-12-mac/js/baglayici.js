@@ -1,11 +1,11 @@
 
 
-import { sutYolu } from '../../js/sut-yolu.js?v=46167438648147';
-import { atakKur, topParca } from './yol.js?v=46167438648147';
-import { dogalKubik } from './egri.js?v=46167438648147';
-import { bosTopKur } from './bostop.js?v=46167438648147';
-import { kutla, hakemAc } from './kutlama.js?v=46167438648147';
-import { kapan, kaptiran } from './sahiplik.js?v=46167438648147';
+import { sutYolu } from '../../js/sut-yolu.js?v=27256664412702';
+import { atakKur, topParca } from './yol.js?v=27256664412702';
+import { dogalKubik } from './egri.js?v=27256664412702';
+import { bosTopKur } from './bostop.js?v=27256664412702';
+import { kutla, hakemAc } from './kutlama.js?v=27256664412702';
+import { kapan, kaptiran } from './sahiplik.js?v=27256664412702';
 const SARILMA = false;  
 const BOY = 105, EN = 68, G = 9.81, R = .11;
 const kis = (x, a, b) => (x < a ? a : x > b ? b : x), yum = (x) => { x = kis(x, 0, 1); return x * x * (3 - 2 * x); }, uz = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), yv = (x, n = 3) => +x.toFixed(n);
@@ -41,6 +41,7 @@ function duraklar(m, i, cev, tam = false) {
   for (let k = i - 1; k >= 0; k--) {
     const e = L[k], once = s.sn - e.sn; if (e.yari !== s.yari || once > (tam ? 240 : 45)) break;
     if (['gol', 'devre', 'basla', 'ikinciYari', 'penalti'].includes(e.tur)) break;
+    if (tam && e.tur === 'sut') break;  
     if (e.x == null || e.sn > D[0].sn) continue;
     if (e.tur === 'pas') {
       const d = Math.hypot(e.x2 - e.x, e.y2 - e.y), u = d / (d > 30 ? 15 : 11.8); if (e.takim === s.takim && e.iyi && e.digerId) { if (D[0].id !== e.digerId || uz(cev(e.x2, e.y2), [D[0].x, D[0].y]) > .4 || D[0].tur !== 'sut') koy({ sn: e.sn, id: e.digerId, x: e.x2, y: e.y2, tur: 'kontrol' }); else D[0].tek = true;  
@@ -266,8 +267,10 @@ export function atakCikar(m, iz, i, o = {}) {
     bitis = tk + AY.sonra; kal = { t: tk, y: yk, h, tut: true };
   } else {
     const h = kis(sy.z, R, 10), tk = ts + sy.T, dir = e.sonuc === 'direk', blk = e.sonuc === 'blok', n = Math.hypot(...yon) || 1; koy(tk, dir ? 'direk' : blk ? 'blok' : 'yer', null, { top: [son[0], son[1], h], oran: 1.2, siddet: .3, ...(blk ? { kapatan: true } : {}), ...(e.disari ? { disari: true } : {}) });
-    const dus = Math.max(.35, Math.sqrt(2 * Math.max(.05, h - R) / G)), g = e.disari ? [son[0] + yon[0] / n * .8, son[1] + yon[1] / n * .8] : dir || blk ? [son[0] - 5, son[1] + (son[1] > EN / 2 ? 3 : -3)] : [son[0] + yon[0] / n * 3, son[1] + yon[1] / n * 3]; koy(tk + dus, 'yer', null, { top: [...g, R], oran: 1.3, siddet: .1 }); koy(tk + dus + 1.1, 'dur', null, { top: [g[0] + (e.disari ? .2 : dir || blk ? -2 : 1.2), g[1], R] });
-    bitis = tk + (e.disari ? 3.4 : AY.sonra); kal = blk || e.disari ? null : { t: ts + (sy.x === (evden ? BOY : 0) ? sy.T : sy.T * .8), y: ileri(103.5), h, tut: false };
+     
+    const S1 = blk && !e.disari ? L.slice(i + 1, i + 5).find((a) => a.yari === e.yari && a.id && a.x != null) : null, S1g = S1 && !S1.bas && ['pas', 'sut', 'kapma', 'kesme', 'uzaklastirma', 'hava', 'calim'].includes(S1.tur) && S1.sn - e.sn <= 8 ? cev(S1.x, S1.y) : null;
+    const dus = Math.max(.35, Math.sqrt(2 * Math.max(.05, h - R) / G)), S1d = S1g ? Math.hypot(S1g[0] - son[0], S1g[1] - son[1]) : 0, S1t = S1g ? kis(S1.sn - e.sn - sy.T, Math.max(dus + .2, S1d / 16), Math.max(3.5, S1d / 5)) : 0, S1u = S1g ? kis(1.25 * dus / S1t, .15, .8) : 0, g = S1g ? [son[0] + (S1g[0] - son[0]) * S1u, son[1] + (S1g[1] - son[1]) * S1u] : e.disari ? [son[0] + yon[0] / n * .8, son[1] + yon[1] / n * .8] : dir || blk ? [son[0] - 5, son[1] + (son[1] > EN / 2 ? 3 : -3)] : [son[0] + yon[0] / n * 3, son[1] + yon[1] / n * 3]; koy(tk + dus, 'yer', null, { top: [...g, R], oran: 1.3, siddet: .1 });   const S1k = S1g && o.tam && KIM[S1.id] ? S1 : null; koy(tk + (S1g ? S1t : dus + 1.1), S1k ? 'kontrol' : 'dur', S1k, { top: S1g ? [...S1g, R] : [g[0] + (e.disari ? .2 : dir || blk ? -2 : 1.2), g[1], R] });
+    bitis = S1g && o.tam ? Math.max(ts + .7, tk + S1t + .02) : tk + (e.disari ? 3.4 : Math.max(AY.sonra, S1g ? S1t + .1 : 0)); kal = blk || e.disari ? null : { t: ts + (sy.x === (evden ? BOY : 0) ? sy.T : sy.T * .8), y: ileri(103.5), h, tut: false };
   }
   V.sort((a, b) => a.t - b.t); for (let k = 1; k < V.length; k++) if (V[k].t < V[k - 1].t + .02) V[k].t = yv(V[k - 1].t + .02);
   const topYer = (t) => { let k = 0; while (k < V.length - 2 && t > V[k + 1].t) k++; const a = V[k], b = V[k + 1], u = kis((t - a.t) / (b.t - a.t), 0, 1), r = a.oran ?? 1, s = r * u + (1 - r) * u * u; return [a.top[0] + (b.top[0] - a.top[0]) * s, a.top[1] + (b.top[1] - a.top[1]) * s]; };
@@ -383,6 +386,8 @@ export function atakCikar(m, iz, i, o = {}) {
   { const hakYer = (b) => { const g = yum(kis((b[0] - 20) / 24, 0, 1)); return [kis(b[0] + 14 - 27 * g, 19, 88), kis(b[1] + (b[1] > 34 ? -12 : 12), 8, 60)]; };   const w = [], p = (() => { const b = topYer(0); return hakYer(b); })(), v = [0, 0]; for (let f = 0; f < n; f++) { const t = f * dt, b = topYer(Math.min(t, ts)); if (f % 18 === 0) w.push([yv(t), yv(p[0], 2), yv(p[1], 2)]); const c = hakYer(b); let ix = (c[0] - p[0]) * .8, iy = (c[1] - p[1]) * .8; const h = Math.hypot(ix, iy), q = h > 6 ? 6 / h : 1; ix *= q; iy *= q; const a = Math.hypot(ix - v[0], iy - v[1]) * 3, g = a > 3.5 ? 3.5 / a : 1; v[0] += (ix - v[0]) * 3 * g * dt; v[1] += (iy - v[1]) * 3 * g * dt; p[0] += v[0] * dt; p[1] += v[1] * dt; } YOL.hakem = w; }
 
    
+   
+  if (!gol && e.cins !== 'penalti' && !e.disari && YOL[golcu] && !V.some((v) => v.kim === golcu && v.t > ts + .02)) { const N = YOL[golcu], nx = (t) => { let k = 0; while (k < N.length - 2 && t > N[k + 1][0]) k++; const a = N[k], b = N[k + 1], u = kis((t - a[0]) / (b[0] - a[0]), 0, 1); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; }; YOL[golcu] = N.map((q) => (q[0] <= ts + .02 ? q : [q[0], ...nx(ts + 1.2 * (1 - Math.exp(-(q[0] - ts) / 1.2))).map((v) => Math.round(v * 100) / 100), ...q.slice(3)])); }
   let kayan = null; if (gol && e.cins !== 'penalti') { const xy = (N, t) => { let k = 0; while (k < N.length - 2 && t > N[k + 1][0]) k++; const a = N[k], b = N[k + 1], u = kis((t - a[0]) / (b[0] - a[0]), 0, 1); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; }, v = xy(YOL[golcu], ts), aday = DUR.filter((s) => s.k.h !== huc && s.k.id !== KS.id && !DEG[s.k.id]).map((s) => { const N = YOL[s.k.id], a = xy(N, ts - .1), b = xy(N, ts + .1), h = [(b[0] - a[0]) / .2, (b[1] - a[1]) / .2], hh = Math.hypot(...h), dx = v[0] - a[0], dy = v[1] - a[1], m = Math.hypot(dx, dy); return { id: s.k.id, m, hh, h, yon: (dx * h[0] + dy * h[1]) / (m * hh || 1) }; }).filter((q) => q.m > 1.6 && q.m < 5.2 && q.hh > 3.2 && q.yon > .7).sort((a, b) => a.m - b.m)[0]; if (aday) { const S = (BOY - v[0]) * aday.h[1] - (EN / 2 - v[1]) * aday.h[0]; kayan = [{ id: aday.id, bas: yv(ts - .28), taraf: S > 0 ? 1 : -1, otur: yv(ts + 1.15) }]; } }
   if (sarilan) { sarilan.kol = sarilan.yan > 0 ? 'sol' : 'sag'; delete sarilan.yan; }
   const KY = YOL[KS.id], yk = (() => { let r = KY[0]; for (const q of KY) if (q[0] <= ts + .05) r = q; return r; })(), yx = kal && kal.y < yk[2] ? -1 : 1, svn = kal ? kal.t : ts + .5;

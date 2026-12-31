@@ -3,9 +3,9 @@
  
  
 
-import { mevkiGrubu } from './veri.js?v=46167438648147';
-import { uyumuUygula } from './uyum.js?v=46167438648147';
-import { karakter } from './kisilik.js?v=46167438648147';    
+import { mevkiGrubu } from './veri.js?v=27256664412702';
+import { uyumuUygula } from './uyum.js?v=27256664412702';
+import { karakter } from './kisilik.js?v=27256664412702';    
 
  
 export function uretec(tohum) {
@@ -491,7 +491,7 @@ export async function simulasyonSinamasi(kurallar) {
 
   let kur = kurallar || null;
   if (!kur) {
-    try { kur = JSON.parse(JSON.stringify((await import('./kurallar.js?v=46167438648147')).VARSAYILAN_KURALLAR)); }
+    try { kur = JSON.parse(JSON.stringify((await import('./kurallar.js?v=27256664412702')).VARSAYILAN_KURALLAR)); }
     catch (e) { kur = null; }
   }
   if (!kur || !kur.simulasyon) {

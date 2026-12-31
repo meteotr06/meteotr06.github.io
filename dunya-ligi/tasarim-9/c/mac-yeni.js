@@ -1,7 +1,7 @@
 
 
-import { guclu } from './gol-an.js?v=46167438648147';
-import { telSec } from './tel-kural.js?v=46167438648147';
+import { guclu } from './gol-an.js?v=27256664412702';
+import { telSec } from './tel-kural.js?v=27256664412702';
 const SAHNE = new URL('../../tasarim-12-mac/', import.meta.url).href, SAYFA = new URL('./tam-mac/', import.meta.url).href;
 const TERCIH = 'dl9-tam-mac', V = new URL(import.meta.url).search;  
  

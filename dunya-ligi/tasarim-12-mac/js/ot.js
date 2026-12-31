@@ -1,7 +1,7 @@
 
 
-import * as T from '../varlik/three.module.min.js?v=46167438648147';
-import { CIZGI, RENK, CIM_ISIK } from './cim.js?v=46167438648147';
+import * as T from '../varlik/three.module.min.js?v=27256664412702';
+import { CIZGI, RENK, CIM_ISIK } from './cim.js?v=27256664412702';
 const AYAR = { pc: { n: 250, ara: .046, yaprak: 7 }, telefon: { n: 130, ara: .060, yaprak: 5 } };
 export function otKur({ cim, kademe = 'pc' }) {
   const { n, ara, yaprak } = AYAR[kademe] || AYAR.pc, g = new T.InstancedBufferGeometry(), P = [], D = [], UV = [];

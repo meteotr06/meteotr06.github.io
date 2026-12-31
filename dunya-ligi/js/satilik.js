@@ -1,10 +1,10 @@
 
 
-import { teklifiDenetle, pencereDurumu, pencereMetni, VARSAYILAN_DEGERLENDIRME } from './transfer.js?v=46167438648147';
-import { pazarlikAc, karsiTalep } from './pazarlik.js?v=46167438648147';
-import { ilgi, rizaGirdisi } from './riza.js?v=46167438648147';
-import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=46167438648147';
-import { harcanabilirKasa } from './sezonprimi.js?v=46167438648147';
+import { teklifiDenetle, pencereDurumu, pencereMetni, VARSAYILAN_DEGERLENDIRME } from './transfer.js?v=27256664412702';
+import { pazarlikAc, karsiTalep } from './pazarlik.js?v=27256664412702';
+import { ilgi, rizaGirdisi } from './riza.js?v=27256664412702';
+import { ilkOnbir, uretec, tohumla } from './simulasyon.js?v=27256664412702';
+import { harcanabilirKasa } from './sezonprimi.js?v=27256664412702';
 
 export const AYAR = { enCokListe: 3, enCokTeklif: 2, enAzFark: 2, kasaPayi: 0.6, kucuk: 0.05, acilisAlt: 0.78, acilisUst: 0.94, enAzOran: 0.55, enCokIz: 60 };
 const BEN = 'ben', hafta = lig => Number(lig && lig.oynananHafta) || 0, bul = (lig, id) => lig.takimlar.find(t => t.id === id), yuv = v => Math.floor(v * 20 + 1e-9) / 20, r3 = v => Math.round(v * 1000) / 1000;
@@ -129,7 +129,7 @@ export function istekCumlesi(lig, id) {
 
  
 export async function satilikSinamasi() {
-  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=46167438648147'), GT = await import('./gelen-teklif.js?v=46167438648147'), TM = await import('./transfer-masasi.js?v=46167438648147'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
+  const s = [], ok = (ad, sart, not) => s.push({ ad, gecti: !!sart, not: not || '' }), KU = await import('./kurallar.js?v=27256664412702'), GT = await import('./gelen-teklif.js?v=27256664412702'), TM = await import('./transfer-masasi.js?v=27256664412702'), kur = JSON.parse(JSON.stringify(KU.VARSAYILAN_KURALLAR));
   const M = ['KL', 'KL', 'STP', 'STP', 'STP', 'STP', 'SLB', 'SGB', 'SLB', 'DOS', 'DOS', 'OS', 'OS', 'OOS', 'SLK', 'SGK', 'SNT', 'SNT'], takim = (id, r, n = 18, kasa = 60) => ({ id, ad: id.toUpperCase(), kasa, kullanici: id === BEN, kadro: M.slice(0, n).map((m, i) => ({ id: id + i, ad: id + ' ' + i, mevki: m, reyting: r + (i % 5), yas: 24 + (i % 6), deger: 3, ulke: 'U' + i, kulup: 'K' + i })) });
   const lig = (h = 0, kasa = 60) => ({ kurulus: 'x', sezon: '2026-27', oynananHafta: h, fikstur: Array(34).fill({ maclar: [] }), sonuclar: [], takimlar: [takim(BEN, 80), takim('r', 72, 18, kasa), takim('q', 70, 17, kasa), takim('z', 90, 18, kasa)] });
   const l = lig(); ok('liste boşken hiçbir kulüp teklif vermez', satilikIsle(l, kur) === false && !l.gelenTeklif);

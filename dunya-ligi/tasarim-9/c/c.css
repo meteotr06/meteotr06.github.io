@@ -1413,3 +1413,4 @@ html #c-ana.lig .t-satir.ben { position: sticky; top: 56px; bottom: var(--ana-us
 .yuz-ac:focus-visible { outline: 3px solid var(--vurgu, #35d0b0); outline-offset: 3px; }
 @media (max-width: 899px) { body:has(.ana-alan) #oyC { bottom: calc(104px + env(safe-area-inset-bottom)); } }
 body:has(.tr-geldi, .bs-salon, .tk2, .k-kart-kutu.acik, [role="dialog"].acik) #oyC { visibility: hidden; }
+@media (max-width: 899px) { [data-st="kapat"] { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 6px 0 14px rgb(7, 12, 20), 0 -14px 26px 14px rgba(7, 12, 20, .9); } }

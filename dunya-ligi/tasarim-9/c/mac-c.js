@@ -1,17 +1,17 @@
 
 
-import * as M from '../motor.js?v=46167438648147';
-import { YAYIN } from '../yayin.js?v=46167438648147';
+import * as M from '../motor.js?v=27256664412702';
+import { YAYIN } from '../yayin.js?v=27256664412702';
  
 const YENI_MAC = true;
-import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=46167438648147';
-import { saha2bAc, saha2bDur } from './saha2b-c.js?v=46167438648147';
-import { cizerAc } from './saha-ciz.js?v=46167438648147';
-import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=46167438648147';
-import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=46167438648147';
-const YM = YENI_MAC ? await import('./mac-yeni.js?v=46167438648147') : null; if (YM && YAYIN) YM.yuzsuz();
-const MG = YM ? await import('./mac-giris.js?v=46167438648147') : null;
-import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=46167438648147';
+import { formaUrl, haritaTuval, macKiti, macRenk, numara, parcaKit } from '../gorsel.js?v=27256664412702';
+import { saha2bAc, saha2bDur } from './saha2b-c.js?v=27256664412702';
+import { cizerAc } from './saha-ciz.js?v=27256664412702';
+import { EN_COK, golAnBit, golAnHedef, golAnKur, golAnOynat, golAnSec3, golAnSira, golAtakAcik, uyar, uyarAtak } from './gol-an.js?v=27256664412702';
+import { akisPlan, BUYUK, oynaKat } from './akis-c.js?v=27256664412702';
+const YM = YENI_MAC ? await import('./mac-yeni.js?v=27256664412702') : null; if (YM && YAYIN) YM.yuzsuz();
+const MG = YM ? await import('./mac-giris.js?v=27256664412702') : null;
+import { sesAcik, sesDegis, tribun, duduk, kukreme, ah, islik } from '../ses.js?v=27256664412702';
 
 const C = window.C;
  

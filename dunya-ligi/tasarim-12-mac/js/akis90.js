@@ -1,9 +1,9 @@
 
 
-import { SURE, golleri } from './akis12.js?v=46167438648147';
-import { sahiplikler, kesim } from './sahiplik.js?v=46167438648147';
-import { atakKur } from './yol.js?v=46167438648147';
-import { bastanBul, bastanAc } from './bastan.js?v=46167438648147';
+import { SURE, golleri } from './akis12.js?v=27256664412702';
+import { sahiplikler, kesim } from './sahiplik.js?v=27256664412702';
+import { atakKur } from './yol.js?v=27256664412702';
+import { bastanBul, bastanAc } from './bastan.js?v=27256664412702';
 const TOP_PAY = 2.5, ILK_PAY = 2.5, SAAT_PAY = 8;    
 const mac = (e) => (e.yari === 2 ? 2700 : 0) + e.sn;
 const durum = (p, t) => { const y = p.ev ? 1 : -1, R = {}; for (const [o, id] of p.oid) { const a = p.A.yer(id, t), b = p.A.yer(id, t - .15); R[o] = [p.ev ? a.x : 105 - a.x, p.ev ? a.y : 68 - a.y, (a.x - b.x) / .15 * y, (a.y - b.y) / .15 * y]; } return R; };
@@ -32,14 +32,14 @@ export function akis90(m, { atak, pas }, { bas = null, enSn = Infinity } = {}) {
     let y = null, bagli = false, k = null; try {
       if (s.tur === 'gol') throw new Error('şut kaydı yok');
       if (once) { const b0 = durum(once, once.J.sure[1]); y = kur(s, b0); k = kesim(once, y); const ilk = y.J.top.dokunuslar.find((v) => v.kim), o = ilk && ilk.t < .05 && y.oid.find((z) => z[1] === ilk.kim)?.[0]; let b = b0; if (k.t < once.J.sure[1] - .1) b = durum(once, k.t);
-        const yer = o && y.J.oyuncular?.[ilk.kim], q = o && b[o] ? durum(y, y.J.sure[0] + .001)[o] : null; bagli = k.top < TOP_PAY && !(q && Math.hypot(b[o][0] - q[0], b[o][1] - q[1]) > ILK_PAY); if (bagli) { const son1 = P[P.length - 1].saat1 - Math.max(0, once.J.sure[1] - k.t), ol = s.tur === 'sut' ? y.J.bag.sutT - y.J.sure[0] : y.J.sure[1] - y.J.sure[0]; if (mac(s.e) - ol - son1 > SAAT_PAY) bagli = false; }
+        const yer = o && y.J.oyuncular?.[ilk.kim], q = o && b[o] ? durum(y, y.J.sure[0] + .001)[o] : null; bagli = k.top < TOP_PAY && !(once.sut && k.t < once.J.bag.sutT + .5)   && !(q && Math.hypot(b[o][0] - q[0], b[o][1] - q[1]) > ILK_PAY); if (bagli) { const son1 = P[P.length - 1].saat1 - Math.max(0, once.J.sure[1] - k.t), ol = s.tur === 'sut' ? y.J.bag.sutT - y.J.sure[0] : y.J.sure[1] - y.J.sure[0]; if (mac(s.e) - ol - son1 > SAAT_PAY) bagli = false; }
         if (!bagli) y = kur(s); else if (b !== b0) y = kur(s, b);
         if (bagli && sicra(y)) { bagli = false; y = kur(s); } }
       else y = kur(s);
     } catch (h) { atlanan++; once = null; if (s.g >= 0) { koy({ ...ortak, tur: 'haber', J: null, saat0: Math.max(saat, mac(s.e)), saat1: Math.max(saat, mac(s.e)), sebep: String(h.message || h).slice(0, 60) }, SURE.haber); saat = Math.max(saat, mac(s.e)); } continue; }
     if (bagli && k.t < once.J.sure[1] - .02) { const p = P[P.length - 1], az = once.J.sure[1] - k.t; p.J = { ...p.J, sure: [p.J.sure[0], +k.t.toFixed(3)] }; p.son -= az; p.saat1 = Math.max(p.saat0, p.saat1 - az); t -= az; saat = p.saat1; }
     const uz = y.J.sure[1] - y.J.sure[0], olay = s.tur === 'sut' ? y.J.bag.sutT - y.J.sure[0] : uz, s0 = Math.max(saat, mac(s.e) - olay), s1 = s0 + uz + (s.g >= 0 ? SURE.paket[0] : 0);
-    koy({ ...ortak, tur: s.tur === 'sut' ? 'atak' : 'oyun', J: y.J, bitisik: bagli, saat0: s0, saat1: s1 }, uz + (bagli ? 0 : SURE.gecis) + (s.g >= 0 ? SURE.paket[0] : 0)); saat = s1; once = s.tur === 'sut' ? null : y;
+    koy({ ...ortak, tur: s.tur === 'sut' ? 'atak' : 'oyun', J: y.J, bitisik: bagli, saat0: s0, saat1: s1 }, uz + (bagli ? 0 : SURE.gecis) + (s.g >= 0 ? SURE.paket[0] : 0)); saat = s1; once = s.tur === 'sut' && (s.g >= 0 || y.J.bag.cins === 'penalti' || y.J.bag.disari) ? null : Object.assign(y, { sut: s.tur === 'sut' });  
   }
   const z = skor(L.length); if (bitti) { if (yari === 1) devre(); koy({ tur: 'son', yari: 2, saat0: Math.max(saat, 5400), saat1: Math.max(saat, 5400), skor0: z, skor1: z }, SURE.son); }
   return { parca: P, toplam: t, son: z, bitti, atlanan, uc: bitti ? null : { yari, sn: saat - (yari === 2 ? 2700 : 0) } };

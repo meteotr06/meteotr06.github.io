@@ -1,5 +1,5 @@
-import {renderCrestLayers as detailed,crestFrames,crestMotifs,paletteContrast} from './arma-katmanli60-original.mjs?v=46167438648147';
-import {renderMotifLayer} from './arma-motif-lod.mjs?v=46167438648147';
+import {renderCrestLayers as detailed,crestFrames,crestMotifs,paletteContrast} from './arma-katmanli60-original.mjs?v=27256664412702';
+import {renderMotifLayer} from './arma-motif-lod.mjs?v=27256664412702';
 export {crestFrames,crestMotifs,paletteContrast};
 let serial=0;
 export function renderCrestLayers({frame='classic',motif='falcon',colors=['{{RENK1}}','{{RENK2}}','{{RENK3}}'],id='arma-lod-'+(++serial),size=240}={}) {

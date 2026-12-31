@@ -1,7 +1,7 @@
 
 
-import { sahayaCikabilirler } from './kondisyon.js?v=46167438648147';
-import { uretec, tohumla } from './simulasyon.js?v=46167438648147';
+import { sahayaCikabilirler } from './kondisyon.js?v=27256664412702';
+import { uretec, tohumla } from './simulasyon.js?v=27256664412702';
 const ADLAR = (
   'Ali Zaning,Can Verski,Emre Pelmont,Mert Marford,Deniz Morsoy,Arda Norent,Kaan Torsen,Efe Demas,Umut Tunani,Barış Cordal,Onur Corson,Selim Salell,Tarık Karmont,Yusuf Walford,Kerem ' +
   'Stenton,Alp Malent,Luca Salmont,Mateo Yalsen,Noah Ralski,Leo Salez,Hugo Linov,Theo Zanovic,Milan Morman,Ivan Velini,Nico Verov,Dario Delani,Joel Talur,Tomas Harman,Rafael ' +

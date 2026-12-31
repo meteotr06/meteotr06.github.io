@@ -1,8 +1,8 @@
 
 
-import { atakCikar, parcaCikar, sakatCikar } from './baglayici.js?v=46167438648147';
-import { akisKur } from './akis12.js?v=46167438648147';
-import { akis90 } from './akis90.js?v=46167438648147';
+import { atakCikar, parcaCikar, sakatCikar } from './baglayici.js?v=27256664412702';
+import { akisKur } from './akis12.js?v=27256664412702';
+import { akis90 } from './akis90.js?v=27256664412702';
 let IZ = null;  
  
 const ikinciYari = (m) => ({ ...m, olaylar: m.olaylar.filter((e) => e.yari === 2 || e.tur === 'degisiklik' || e.tur === 'kirmizi').map((e) => (e.yari === 1 ? { ...e, sn: .1 } : e)) });
