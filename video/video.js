@@ -44,7 +44,9 @@ const B = [
   [/\b(izin al\w*|baskasini cek\w*|yuz\w* gorun\w*|mahrem\w*|cocuk\w* cek\w*|ozel hayat)\b/, 'Tanınan biri görünüyorsa paylaşmadan önce sor; çocuksa ailesine sor. Ev adresi, plaka, okul adı ve belge görünmesin, çekim yerini de o an paylaşma.', ['Arka plan nasıl olmalı?'], 1],
   [/\b(video\w* (nasil cek|cekerken|icin ipucu)\w*|nasil (iyi |guzel )?video cek\w*|ipucu\w*|video hakkinda|cekim\w* (nasil|icin)|daha iyi cek\w*|neler bilmeliyim)\b/, 'Beş kural çoğu işi çözer: merceği sil, ışığı yüzüne al, telefonu sabitle, sese yaklaş, en güzel anı başa koy. Hangisini açayım?', ['Işık nasıl olmalı?', 'Ses nasıl temiz çıkar?', 'Kadraj nasıl olmalı?', 'İlk saniyeler nasıl olmalı?'], 1],
 ];
-export function videoSor(metin) {
+// Soru gibi görünen istekler yardımcıya bırakılır.
+const ISTEK = /\b(beni|yuzumu|kafami) ortala\w*\b|\bdaha heyecanli\b|\b(telefon|bilgisayar|televizyon)\w* izle/;
+export function videoSor(metin) { if (ISTEK.test(sade(metin))) return null;
   const p = sade(metin).replace(/[!.,;:"“”/-]+/g, ' ').replace(/\s+/g, ' ').trim(), soru = SORU.test(p); if (!p) return null;
   for (const [kalip, m, k, serbest] of B) if ((soru || serbest) && kalip.test(p)) return { m, k };
   return null;
@@ -52,7 +54,7 @@ export function videoSor(metin) {
 
 // "Videoma bak": çekim gerçekten ölçülür, yalnız ölçülen söylenir.
 // { kareler:[{t,w,h,d}], yuz:[[t,x,y,en]], ses:AudioBuffer|null, gw, gh, sure, tur } → { iyi:[söz], duzelt:[[söz, düğme, kurgunun düzelttiği]] }
-export const BAK = /\b(video\w*|cekim\w*|kayd\w*|kayit\w*|bu|bunu|bana)\b.*\b(bak\w*|degerlendir\w*|yorumla\w*|elestir\w*|puan\w*|nasil (olmus|cikmis|gorunuyor|duruyor|sence)|sence nasil|sorun\w*|hata\w*|eksik\w*)\b|\b(neyi duzelt\w*|ne eksik|neresi kotu|hatam ne)\b/;
+export const BAK = /\b(video\w*|cekim\w*|kayd\w*|kayit\w*|bu|bunu|bana)\b.*\b(bak\w*|degerlendir\w*|yorumla\w*|elestir\w*|puan\w*|nasil (olmus|cikmis|gorunuyor|duruyor|sence)|sence nasil|sorun\w*|hata\w*|eksik\w*)\b|^sence nasil$|\b(yuzum gorunmuyor|basim kesil\w*|neyi duzelt\w*|ne eksik|neresi kotu|hatam ne)\b/;
 const orta = (a) => a.length ? a.slice().sort((x, y) => x - y)[a.length >> 1] : null, isikta = (k, x0, y0, x1, y1) => { let t = 0, n = 0; for (let y = Math.max(0, y0 | 0); y < Math.min(k.h, y1); y++) for (let x = Math.max(0, x0 | 0); x < Math.min(k.w, x1); x++) { const i = (y * k.w + x) * 4; t += .2126 * k.d[i] + .7152 * k.d[i + 1] + .0722 * k.d[i + 2]; n++; } return n ? t / n : null; };
 export function sesOlc(ses) { const hz = ses.sampleRate, b = Math.round(hz * .05), k = Array.from({ length: ses.numberOfChannels }, (_, c) => ses.getChannelData(c)), L = []; let tepe = 0; for (let i = 0; i + b <= ses.length; i += b) { let t = 0; for (const a of k) for (let j = i; j < i + b; j++) { const s = a[j]; t += s * s; if (s > .985 || s < -.985) tepe++; } L.push(10 * Math.log10(t / b / k.length + 1e-10)); } const S = L.slice().sort((x, y) => x - y), y = (o) => S[Math.min(S.length - 1, Math.floor(o * S.length))], ust = y(.9), ilk = L.findIndex((d) => d > ust - 18); return { ust, taban: y(.1), patlak: tepe / (ses.length * k.length), bosBas: Math.max(0, ilk) * .05 }; }
 export function bakis({ kareler: K, yuz: Y, ses, gw, gh, sure, tur }) {
