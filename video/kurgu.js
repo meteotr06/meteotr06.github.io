@@ -61,8 +61,8 @@ export function yuzKadraj(yuz, a, b, z, gw, gh, oranC, degisim = [], foto = fals
   const hep = T.map((t) => kutu(K.get(t))), tek = dilim(hep.map((k) => k.sag - k.sol), .5) > cw * .95;
   const B = T.map((t) => kutu(tek ? buyuk(K.get(t)) : K.get(t)));
   const boy = dilim(B.map((k) => k.boy), .5), uy = dilim(B.map((k) => k.alt - k.ust), .8), ux = dilim(B.map((k) => k.sag - k.sol), .8);
-  // Yakınlık: baş sığacak ve yüz kadrajın boyunun üçte birini geçmeyecek kadar.
-  const Z = sinir(Math.min(z, .8 * ch / uy, .95 * cw / ux, .34 * ch / boy), 1, z), W = cw / Z, H = ch / Z;
+  // Yakınlık: baş sığacak ve yüz kadrajın boyunun üçte birini geçmeyecek kadar; yatay videoda yarısına yakın (yan boşluk zaten var).
+  const yat = oranC > 1.2 && gw > gh, Z = sinir(Math.min(z, (yat ? .96 : .8) * ch / uy, .95 * cw / ux, (yat ? .47 : .34) * ch / boy), 1, z), W = cw / Z, H = ch / Z;
   const hedef = B.map((k, i) => { const L = tek ? buyuk(K.get(T[i])) : K.get(T[i]), orta = L.reduce((t, f) => t + f.y + f.boy / 2, 0) / L.length;
     let ust = orta - H / 3; ust = Math.max(ust, k.alt - H); ust = Math.min(ust, k.ust - H * .06); return [sinir((k.sol + k.sag) / 2 - W / 2, 0, 1 - W), sinir(ust, 0, 1 - H)]; });
   // Yumuşatma: küçük kıpırtıda kadraj durur; hız saniyede kadraj eninin (boyunun) %11'ini geçmez. İleri ve geri geçişin ortası alınır:
@@ -85,10 +85,10 @@ export function kirp(kare, k, oranCikis, gen = 54) { const { w, h, d } = kare, o
 // Kaynak çözünürlüğüne göre kadraj kademeleri: adım en az 1,25; 1080p'de toplam büyütme en çok 1,4 (4K'da daha fazla). Bulanıklaşacaksa yalnız geniş.
 export function kademeler(gw, gh, cikis) { const enCok = Math.min(Math.min(gw, gh) >= 2000 ? 1.8 : 1.4, 1.4 / Math.max(cikis.g / gw, cikis.y / gh)); if (enCok < 1.25) return [1]; return enCok >= 1.75 ? [1, 1.4, enCok] : [1, enCok]; }
 
-// ---- otomatik ışık: beyaz dengesi az düzelir (kanallar arası en çok %8), gölge açılır ----
+// ---- otomatik ışık: olağan görüntüde beyaz dengesi az düzelir (en çok %8); lamba ışığı gibi belirgin renk kaymasında kaymanın yaklaşık yarısı alınır, gölge açılır ----
 export function golge(kare) { const { w, h, d } = kare; let r = 0, g = 0, b = 0, n = 0, p = 0, m = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, Y = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]; if (Y > 30 && Y < 225) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } if (x > w * .2 && x < w * .8 && y > h * .12 && y < h * .7) { p += Y; m++; } }
-  let k = [1, 1, 1]; if (n) { const ort = (r + g + b) / 3; k = [r, g, b].map((v) => sinir(1 + .3 * (ort / (v || 1) - 1), .96, 1.04)); const u = Math.max(...k); k = k.map((v) => Math.round(v / u * 1000) / 1000); }
-  return { k, a: Math.round(sinir((.62 - p / (m || 1) / 255) * 2, .16, .5) * 100) / 100 }; }
+  let k = [1, 1, 1]; if (n) { const ort = (r + g + b) / 3, kay = sinir((Math.max(r, g, b) / (Math.min(r, g, b) || 1) - 1.5) / .5, 0, 1), gc = .3 + .18 * kay; k = [r, g, b].map((v) => sinir(1 + gc * (ort / (v || 1) - 1), .96 - .12 * kay, 1.04 + .21 * kay)); const u = Math.max(...k); k = k.map((v) => Math.round(v / u * 1000) / 1000); }
+  const isigi = p / (m || 1) / 255 * (.299 * k[0] + .587 * k[1] + .114 * k[2]), cok = Math.min(...k) < .9; return { k, a: Math.round(sinir((.62 - (cok ? isigi : p / (m || 1) / 255)) * 2, .16, cok ? .6 : .5) * 100) / 100 }; }
 
 // ---- yazı yeri: üstte ya da altta en sakin yatay şerit. Yüz ve el (ten), ayrıntı, kıpırtı ve başın durduğu yer cezalıdır. ----
 // tavan: üstte yazıya açık ilk yer (dizi başlığı varsa aşağı iner). tercih: eşit sayılacak yerde öteki planlarla aynı yükseklik.
