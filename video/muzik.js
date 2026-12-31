@@ -1,0 +1,89 @@
+// Müzik bilgisi: akor, gam, ton, aktarma ve kapo hesapla bulunur; terim, makam ve akort bilgisi listededir. Cihazda çalışır.
+// muzikSor(metin) → { m: cevap } | { olc: true } | null (müzik sorusu değil). Bilmediğini söyler.
+import { sade } from './yardimci.js';
+const AD = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Si'], YER = [0, 2, 4, 5, 7, 9, 11], HARF = 'cdefgab';
+const mod = (a, b) => ((a % b) + b) % b;
+// Nota: h harf sırası, y yarım ses. Aralık [derece, yarım ses] ile harfi doğru yazılır (La minörün üçlüsü Do'dur, Si diyez değil).
+const nota = (h, ek = 0) => ({ h, y: mod(YER[h] + ek, 12) });
+const ek = (n) => { const d = mod(n.y - YER[n.h] + 6, 12) - 6; return d; };
+export const yazN = (n) => { const d = ek(n); return AD[n.h] + (d === 0 ? '' : d === 1 ? ' diyez' : d === -1 ? ' bemol' : d === 2 ? ' çift diyez' : d === -2 ? ' çift bemol' : '?'); };
+const aralik = (n, [d, y]) => ({ h: mod(n.h + d - 1, 7), y: mod(n.y + y, 12) });
+const SADEN = [[0, 0], [0, 1], [1, 0], [2, -1], [2, 0], [3, 0], [3, 1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]].map(([h, e]) => nota(h, e));
+const AKOR = { '': ['majör', [[1, 0], [3, 4], [5, 7]]], m: ['minör', [[1, 0], [3, 3], [5, 7]]], 7: ['7', [[1, 0], [3, 4], [5, 7], [7, 10]]], m7: ['minör 7', [[1, 0], [3, 3], [5, 7], [7, 10]]], maj7: ['majör 7', [[1, 0], [3, 4], [5, 7], [7, 11]]], dim: ['eksik (dim)', [[1, 0], [3, 3], [5, 6]]], aug: ['artık (aug)', [[1, 0], [3, 4], [5, 8]]], sus2: ['sus2', [[1, 0], [2, 2], [5, 7]]], sus4: ['sus4', [[1, 0], [4, 5], [5, 7]]] };
+const GAM = { major: ['majör', [[1, 0], [2, 2], [3, 4], [4, 5], [5, 7], [6, 9], [7, 11]]], minor: ['doğal minör', [[1, 0], [2, 2], [3, 3], [4, 5], [5, 7], [6, 8], [7, 10]]], armonik: ['armonik minör', [[1, 0], [2, 2], [3, 3], [4, 5], [5, 7], [6, 8], [7, 11]]], pentaM: ['majör pentatonik', [[1, 0], [2, 2], [3, 4], [5, 7], [6, 9]]], pentam: ['minör pentatonik', [[1, 0], [3, 3], [4, 5], [5, 7], [7, 10]]], blues: ['blues', [[1, 0], [3, 3], [4, 5], [5, 6], [5, 7], [7, 10]]] };
+// Gitar basışları kalın telden inceye; x çalınmaz. Listede yoksa bare akor hesaplanır.
+export const BASIS = { C: 'x32010', D: 'xx0232', E: '022100', F: '133211', G: '320003', A: 'x02220', B: 'x24442', Am: 'x02210', Bm: 'x24432', Cm: 'x35543', Dm: 'xx0231', Em: '022000', Fm: '133111', Gm: '355333', A7: 'x02020', B7: 'x21202', C7: 'x32310', D7: 'xx0212', E7: '020100', G7: '320001', F7: '131211', Am7: 'x02010', Dm7: 'xx0211', Em7: '020000', Bm7: 'x24232', Cmaj7: 'x32000', Fmaj7: 'xx3210', Gmaj7: '320002', Amaj7: 'x02120', Dmaj7: 'xx0222', Asus2: 'x02200', Asus4: 'x02230', Dsus2: 'xx0230', Dsus4: 'xx0233', Esus4: '022200' };
+const kisaAd = (n, t) => HARF[n.h].toUpperCase() + (ek(n) > 0 ? '#' : ek(n) < 0 ? 'b' : '') + t;
+export function basis(n, t) { const b = BASIS[kisaAd(n, t)]; if (b) return [...b]; const f = mod(n.y - 4, 12), K = { '': [0, 2, 2, 1, 0, 0], m: [0, 2, 2, 0, 0, 0], 7: [0, 2, 0, 1, 0, 0], m7: [0, 2, 0, 0, 0, 0], sus4: [0, 2, 2, 2, 0, 0] }[t]; return K ? K.map((v) => String(v + (f || 12))) : null; }
+const akorNot = (n, t) => AKOR[t][1].map((a) => aralik(n, a)), akorAd = (n, t) => `${yazN(n)} ${AKOR[t][0]} (${kisaAd(n, t)})`, dizi = (L) => L.map(yazN).join(', ');
+// Metindeki akor ya da ton: "la minör", "fa diyez minör 7", "Am", "C#m7"
+function bul(p, ozgun) { const t = p.match(/\b(do|re|mi|fa|sol|la|si)\b(?: (diyez|bemol))?(?: (major 7|maj7|major|minor 7|minor|min|eksik|artik|dim|aug|sus2|sus4|7))?/g) || []; let en = null; for (const x of t) { const m = x.match(/^(\w+)(?: (diyez|bemol))?(?: (.+))?$/), g = (m[2] ? 1 : 0) + (m[3] ? 2 : 0); if (!en || g > en.g) en = { g, n: nota(AD.findIndex((a) => sade(a) === m[1]), m[2] === 'diyez' ? 1 : m[2] ? -1 : 0), t: { 'major 7': 'maj7', maj7: 'maj7', major: '', 'minor 7': 'm7', minor: 'm', min: 'm', eksik: 'dim', artik: 'aug', dim: 'dim', aug: 'aug', sus2: 'sus2', sus4: 'sus4', 7: '7' }[m[3]] ?? '', acik: g > 0 }; }
+  if (en?.acik) return en; const k = ozgun.match(/(?:^|\s)([A-G])(#|b|♯|♭)?(maj7|m7|m|7|dim|aug|sus2|sus4)?(?=$|[\s,.?!'’])/); if (k) return { n: nota(HARF.indexOf(k[1].toLowerCase()), k[2] ? (/[#♯]/.test(k[2]) ? 1 : -1) : 0), t: k[3] || '', acik: !!(k[2] || k[3]) }; return en; }
+const TERIM = [
+[/\bbpm\b|\btempo ne(dir)?\b|\btempo nedir\b/, 'Tempo, müziğin hızıdır. BPM ile ölçülür: bir dakikadaki vuruş sayısı. 60 BPM saniyede bir vuruş, 120 BPM saniyede iki vuruştur.'],
+[/\b(largo|adagio|andante|moderato|allegro|presto)\b/, 'Hız terimleri, yaklaşık BPM: Largo 40–60, Adagio 60–76, Andante 76–108, Moderato 108–120, Allegro 120–168, Presto 168–200.'],
+[/\bmetronom\w*/, 'Metronom, seçtiğin hızda düzenli vuruş verir. Zor yeri önce yavaş çal; hatasız olunca 5 BPM artır.'],
+[/\b(9\/8|dokuz sekizlik|aksak)\b/, '9/8 aksak ölçüdür. En bilinen bölünüşü 2+2+2+3: üç kısa, bir uzun vuruş.'],
+[/\b(7\/8|yedi sekizlik)\b/, '7/8 aksak ölçüdür. Sık görülen bölünüşleri 3+2+2 ve 2+2+3.'],
+[/\b6\/8\b/, '6/8 ölçüde altı sekizlik vardır; iki ana vuruş, üçerli bölünerek sayılır: 1-2-3, 4-5-6.'],
+[/\b3\/4\b|\bvals\b/, '3/4 ölçüde üç dörtlük vuruş vardır; ilki kuvvetlidir. Vals bu ölçüdedir.'],
+[/\b4\/4\b/, '4/4 ölçüde dört dörtlük vuruş vardır. En kuvvetlisi birinci, sonra üçüncü vuruştur.'],
+[/\bolcu (ne|nedir|sayisi)\b/, 'Ölçü, vuruşların eşit gruplara bölünmesidir. Üstteki sayı ölçüde kaç vuruş olduğunu, alttaki vuruşun hangi nota değeri olduğunu söyler.'],
+[/\b(nota deger\w*|birlik|ikilik|dortluk|sekizlik|onaltilik)\b/, '4/4 ölçüde birlik nota 4 vuruş, ikilik 2, dörtlük 1, sekizlik yarım, onaltılık çeyrek vuruş sürer. Notanın yanındaki nokta süreyi yarısı kadar uzatır.'],
+[/\bdiyez\w* ne|\bbemol\w* ne|\bnaturel\b|\bbekar\b/, 'Diyez notayı yarım ses inceltir, bemol yarım ses kalınlaştırır, natürel (bekar) ikisini de kaldırır.'],
+[/\bmajor\w* .*minor\w* .*fark|\bminor\w* .*major\w* .*fark/, 'Fark üçüncü seste: majörde üçüncü ses kökten 4, minörde 3 yarım ses yukarıdadır. Majör genelde aydınlık, minör daha hüzünlü duyulur.'],
+[/\bakor ne(dir)?\b/, 'Akor, en az üç farklı sesin birlikte duyulmasıdır. En temel akor kök, üçlü ve beşliden kurulur.'],
+[/\barpej\w*/, 'Arpej, akorun seslerini aynı anda değil, sırayla çalmaktır. Sakin şarkılarda sözün altını doldurur.'],
+[/\bbare\b|\bbare akor\w*/, 'Bare, bir parmakla bütün tellere birden basmaktır. Parmağını perde demirine yakın ve hafif yan yatırarak bas; önce Fa majör ile çalış.'],
+[/\bkapo\w* ne|\bcapo\w* ne|\b(kapo|capo) nedir\b/, 'Kapo, bütün telleri bir perdeden kısar. Her perde sesi yarım ses inceltir; aynı akor şekilleriyle başka tonda çalarsın.'],
+[/\bpentatonik ne/, 'Pentatonik, beş sesli gamdır. Yarım ses aralığı olmadığı için doğaçlamaya başlamak kolaydır.'],
+[/\b(dogaclama|solo)\w*/, 'Şarkının tonundaki minör pentatonikle başla. Az nota çal, cümle kur, sus, sonra cevap ver. Cümleni akorun seslerinden birinde bitir.'],
+[/\bkoma\b/, 'Türk müziğinde bir tam ses 9 komaya bölünür. Bu yüzden piyanoda olmayan ara sesler vardır.'],
+[/\bmakam ne(dir)?\b/, 'Makam yalnız bir dizi değildir; hangi sesten başlandığını, hangi sesin güçlü olduğunu ve nerede karar verildiğini de anlatır.'],
+[/\b(falso\w*|detone)\b/, 'Falso ya da detone, sesin olması gereken notadan sapmasıdır. Telefonuna bir akort uygulaması kurup uzun ses tutarak çalışabilirsin.'],
+[/\bvibrato\w*/, 'Vibrato, uzun bir notada sesin hafif ve düzenli titremesidir. Önce sesi düz tutmayı öğren, sonra ekle.'],
+[/\b(legato|staccato)\b/, 'Legato notaları birbirine bağlayarak, staccato kısa ve ayrık çalmaktır.'],
+[/\b(nakarat|kopru|kita|sarki yapisi|sarkinin bolum\w*)\b/, 'Şarkıların çoğu şöyle ilerler: giriş, kıta, nakarat, kıta, nakarat, köprü, nakarat. Nakarat sözü ve ezgisi tekrar eden, akılda kalan bölümdür.'],
+[/\b(ses|sesimi|sesini)\b.*\b(isit\w*|ac(ma|mak|ilma)\w*|egzersiz\w*|calistir\w*)|\bnefes\b/, 'Önce rahat nefes al, karnın dolsun. Sonra 5 dakika dudak titreterek ve “mmm” diyerek kalından inceye çık. Boğazın acırsa dur, zorlama; ılık su iç.'],
+[/\bgitar\w*.*\b(basla\w*|ogren\w*|nereden)|\bgitar(a|i)? nasil/, 'Şu beş akorla başla: Em, Am, C, G, D. Her gün 15 dakika, metronomla yavaşça ikişer ikişer geçiş yap. Ses cızırdıyorsa parmağını perde demirine yaklaştır.'],
+[/\bciz(ir|irt)\w*|\btel\w* vizil\w*/, 'Cızırtının sebebi genelde parmağın perde demirinden uzak olması ya da az bastırmasıdır. Boş telde de varsa sap ayarına bir ustanın bakması gerekir.'],
+[/\b(tel\w* (degis\w*|ne zaman)|telleri)\b/, 'Tel matlaşınca, kararınca ya da akort tutmayınca değiştirilir. Düzenli çalıyorsan bu genelde 2–3 aydır.'],
+[/\b(nasil|daha iyi).*(kaydet\w*|kayit|cekeyim|cekim)|\bkayit onerisi/, 'Telefonu yarım ile bir metre uzağa koy, çalgının deliğine değil gövdeyle sapın birleştiği yere baksın. Perdeli, eşyalı oda yankıyı azaltır. Önce kısa bir deneme çekip dinle.'],
+[/\b(baglama|saz)\w*.*(akor[td]|duzen|telle)/, 'Bağlamada iki yaygın düzen vardır, alttan üste: bozuk düzen La, Re, Sol; bağlama düzeni La, Re, Mi.'],
+[/\bukulele\w*.*(akor[td]|tel)/, 'Ukulele akordu yukarıdan aşağıya: Sol, Do, Mi, La.'], [/\bkeman\w*.*(akor[td]|tel)/, 'Keman telleri kalından inceye: Sol, Re, La, Mi.'], [/\b(viyolonsel|cello|viyola)\w*.*(akor[td]|tel)/, 'Viyola ve viyolonsel telleri kalından inceye: Do, Sol, Re, La.'], [/\bbas gitar\w*.*(akor[td]|tel)/, 'Dört telli bas gitar kalından inceye: Mi, La, Re, Sol.'],
+[/\bdrop d\b/, 'Drop D: gitarın en kalın teli Mi yerine Re olur. Sıra: Re, La, Re, Sol, Si, Mi.'],
+[/\b(gitar\w*.*(akort|akord|telle\w*)|akort (nasil|nedir)|akordu? nasil)/, 'Gitar telleri kalından inceye: Mi, La, Re, Sol, Si, Mi. Frekansları: 82, 110, 147, 196, 247, 330 Hz.'],
+[/\b440\b|\bdiyapazon\b/, 'Akort için ölçü alınan La sesi saniyede 440 titreşimdir (440 Hz). Diyapazon bu sesi verir.']];
+// Karar ve güçlü perdeleri, Türk müziği yazımındaki nota adlarıyla
+const MAKAM = { rast: ['Rast', 'Rast (Sol)', 'Neva (Re)', 'ağırbaşlı ve ferah'], ussak: ['Uşşak', 'Dügâh (La)', 'Neva (Re)', 'içli'], huseyni: ['Hüseynî', 'Dügâh (La)', 'Hüseynî (Mi)', 'türkülerde çok kullanılan, yanık'], hicaz: ['Hicaz', 'Dügâh (La)', 'Neva (Re)', 'özlemli; ikinci ile üçüncü ses arası geniştir'], nihavent: ['Nihavent', 'Rast (Sol)', 'Neva (Re)', 'duygulu; Sol minöre benzer'], kurdi: ['Kürdî', 'Dügâh (La)', 'Neva (Re)', 'hüzünlü; ikinci ses pestir'], buselik: ['Buselik', 'Dügâh (La)', 'Hüseynî (Mi)', 'La minöre benzer'], segah: ['Segâh', 'Segâh (Si’ye yakın)', 'Neva (Re)', 'dingin'], huzzam: ['Hüzzam', 'Segâh (Si’ye yakın)', 'Neva (Re)', 'dokunaklı'], saba: ['Saba', 'Dügâh (La)', 'Çargâh (Do)', 'çok hüzünlü'], muhayyer: ['Muhayyer', 'Dügâh (La)', 'Hüseynî (Mi)', 'Hüseynî’nin tizden başlayan, inen hâli'] };
+export function tonAkorlari(n, minor) { const G = GAM[minor ? 'minor' : 'major'][1].map((a) => aralik(n, a)), T = minor ? ['m', 'dim', '', 'm', 'm', '', ''] : ['', 'm', 'm', '', '', 'm', 'dim']; return G.map((x, i) => kisaAd(x, T[i])); }
+export const esle = (n, minor) => minor ? aralik(n, [3, 3]) : aralik(n, [6, 9]);
+export const onerAkor = (n, minor) => { const A = tonAkorlari(n, minor); return (minor ? [0, 5, 2, 6] : [0, 4, 5, 3]).map((i) => A[i]).join(' – '); };
+export function muzikSor(metin) { const p = sade(metin).replace(/[?!.,;:"“”]+/g, ' ').replace(/\s+/g, ' ').trim(); if (!p || /\bbaslik|\bbasligi/.test(p)) return null; const soru = /\b(ne|nedir|nasil|hangi|kac|neler|nelerdir|goster\w*|soyle\w*|ogret\w*|anlat\w*|fark\w*|m[iu]|nereden|bul\w*|oner\w*|calayim)\b/.test(p) || /\?/.test(metin), b = bul(p, metin), yar = p.match(/(\d+|yarim|bir|iki|uc|dort|bes)\s*(yarim ses|yarim|perde|tam ses|ses|ton)/), yon = /\b(asagi|pes\w*|kalin\w*|indir\w*|dusur\w*)\b/.test(p) ? -1 : 1;
+  // Kaydın kendisi
+  if (/\b(ton|tonda|tonu|tonum|tempo|temposu|bpm)\b/.test(p) && /\b(bu|benim|kayd\w*|kayit\w*|video\w*|sarki|sarkim|sarkinin|cekim\w*|caldigim|soyledigim)\b/.test(p) && !b?.acik || /^(hangi ton\w*|ton\w* ne|tempo\w* kac|kac bpm|bpm kac)( \w{2,5})?$/.test(p)) return { olc: true };
+  if (b && /\b(kapo|capo)\w*/.test(p)) { const k = +(p.match(/\b(\d{1,2})\b/) || [])[1]; if (k >= 1 && k <= 11) { const s = SADEN[mod(b.n.y + k, 12)]; return { m: `Kapo ${k}. perdedeyken ${kisaAd(b.n, b.t)} şeklini basarsan ${akorAd(s, b.t)} duyulur.` }; } }
+  if (b?.acik && yar && /\b(yukari|asagi|tiz\w*|pes\w*|cikar\w*|indir\w*|aktar\w*|transpoz\w*|ince\w*|kalin\w*|dusur\w*)\b/.test(p)) { const N = { yarim: 1, bir: 1, iki: 2, uc: 3, dort: 4, bes: 5 }, say = yar[1] === 'yarim' ? 1 : (N[yar[1]] ?? +yar[1]) * (/^(tam ses|ses|ton)$/.test(yar[2]) ? 2 : 1), s = SADEN[mod(b.n.y + yon * say, 12)]; return { m: `${akorAd(b.n, b.t)}, ${say} yarım ses ${yon > 0 ? 'yukarı' : 'aşağı'} aktarılınca ${akorAd(s, b.t)} olur.` }; }
+  const G = /\bblues\b/.test(p) ? 'blues' : /\bpentatonik\b/.test(p) ? (b?.t === '' && /\bmajor\b/.test(p) ? 'pentaM' : 'pentam') : /\barmonik\b/.test(p) ? 'armonik' : b?.t === 'm' ? 'minor' : 'major';
+  if (b && /\b(gam\w*|dizi\w*|pentatonik|blues|armonik)\b/.test(p)) return { m: `${yazN(b.n)} ${GAM[G][0]} gamı: ${dizi(GAM[G][1].map((a) => aralik(b.n, a)))}.` };
+  if (b?.acik && /\b(ilgili|paralel|akraba)\b/.test(p)) return { m: `${akorAd(b.n, b.t)} ile aynı sesleri kullanan ton: ${akorAd(esle(b.n, b.t === 'm'), b.t === 'm' ? '' : 'm')}.` };
+  if (b && (/\bakorlar\w*\b/.test(p) || /\bhangi akor\w*/.test(p) || /\bton\w*\b/.test(p) || /\b(beste|oner\w*|calayim)\b/.test(p)) && (b.t === 'm' || b.t === '')) return { m: `${akorAd(b.n, b.t)} tonunun akorları: ${tonAkorlari(b.n, b.t === 'm').join(', ')}. Çalması güzel bir sıra: ${onerAkor(b.n, b.t === 'm')}.` };
+  if (b && (b.acik && p.split(' ').length <= 6 && !/\b(yap|olsun|yaz)\b/.test(p) || /\bakor\w*\b/.test(p))) { const F = basis(b.n, b.t); return { m: `${akorAd(b.n, b.t)} akorunun sesleri: ${dizi(akorNot(b.n, b.t))}.${F ? ` Gitarda kalın telden inceye: ${F.map((x) => x === 'x' ? 'çalma' : x).join(' · ')}${F.includes('0') ? ' (0 boş tel)' : ''}.` : ''}` }; }
+  for (const [k, v] of Object.entries(MAKAM)) if (new RegExp(`\\b${k}\\b`).test(p) && (/makam/.test(p) || soru)) return { m: `${v[0]} makamı: karar sesi ${v[1]}, güçlü sesi ${v[2]}. Havası ${v[3]}.` };
+  if (/\bmakam\w*\b/.test(p) && /\b(hangi|neler|liste|oner\w*|say)\b/.test(p)) return { m: `Bildiğim makamlar: ${Object.values(MAKAM).map((v) => v[0]).join(', ')}. Birini sor, karar ve güçlü sesini söyleyeyim.` };
+  for (const [r, m] of TERIM) if (r.test(p)) return { m };
+  if (/\b(beste|sarki)\b.*\b(yap\w*|yaz\w*|oner\w*)\b.*|\bakor oner\w*/.test(p) && soru) return { m: `Dört akorla başla: ${onerAkor(nota(5), true)} ya da ${onerAkor(nota(4), false)}. Üstüne mırıldan, beğendiğin ezgiyi hemen kaydet, sözü sonra yaz.` };
+  if (soru && /\b(akor\w*|gam|gami|nota\w*|muzik\w*|gitar\w*|piyano\w*|baglama\w*|saz|sarki\w*|makam\w*|ritim\w*|enstruman\w*|calgi\w*|turku\w*)\b/.test(p) && !/\b(kis\w*|ac|kapat\w*|yukselt\w*|ekle\w*|kaldir\w*)\b/.test(p)) return { m: 'Bunu bilmiyorum, uydurmak da istemem. Akor, gam, ton, tempo, akort, makam ve çalışma önerisi sorabilirsin.' };
+  return null; }
+// ---- kayıttan ton ----
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } } for (let u = 2; u <= n; u <<= 1) { const a = -2 * Math.PI / u, h = u >> 1; for (let k = 0; k < h; k++) { const c = Math.cos(a * k), s = Math.sin(a * k); for (let i = k; i < n; i += u) { const x = re[i + h] * c - im[i + h] * s, y = re[i + h] * s + im[i + h] * c; re[i + h] = re[i] - x; im[i + h] = im[i] - y; re[i] += x; im[i] += y; } } } }
+const MAJ = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88], MIN = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+const kor = (a, b) => { const o = (x) => x.reduce((s, v) => s + v, 0) / 12, p = o(a), q = o(b); let u = 0, v = 0, w = 0; for (let i = 0; i < 12; i++) { u += (a[i] - p) * (b[i] - q); v += (a[i] - p) ** 2; w += (b[i] - q) ** 2; } return u / Math.sqrt(v * w + 1e-12); };
+// a: 48000 Hz tek kanal. Döner { n, minor, guven, ikinci } ya da null
+export function tonBul(a) { const N = 8192, D = 8, hz = 6000, n = Math.min(Math.floor(a.length / D), hz * 120); if (n < N * 2) return null; const x = new Float32Array(n); for (let i = 0; i < n; i++) { let t = 0; for (let j = 0; j < D; j++) t += a[i * D + j]; x[i] = t / D; }
+  const P = new Float64Array(N >> 1); for (let p = 0; p + N <= n; p += N >> 1) { const re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < N; i++) re[i] = x[p + i] * (.5 - .5 * Math.cos(2 * Math.PI * i / N)); fft(re, im); let en = 1e-12; const M = new Float64Array(N >> 1); for (let i = 1; i < N >> 1; i++) { M[i] = Math.hypot(re[i], im[i]); en += M[i] * M[i]; } en = Math.sqrt(en); if (en > 1e-3) for (let i = 1; i < N >> 1; i++) P[i] += M[i] / en; }
+  // Yalnız tepeler sayılır; akort kayması tepelerin ortak sapmasından bulunur.
+  const T = []; for (let i = Math.ceil(75 * N / hz); i < 1400 * N / hz; i++) if (P[i] > P[i - 1] && P[i] >= P[i + 1]) { const s = (P[i - 1] - P[i + 1]) / (2 * (P[i - 1] - 2 * P[i] + P[i + 1]) || 1), f = (i + s) * hz / N; T.push([69 + 12 * Math.log2(f / 440), P[i]]); } if (!T.length) return null;
+  let c = 0, s = 0; for (const [m, g] of T) { c += g * Math.cos(2 * Math.PI * m); s += g * Math.sin(2 * Math.PI * m); } const kay = Math.atan2(s, c) / (2 * Math.PI), K = new Array(12).fill(0); for (const [m, g] of T) { const y = Math.round(m - kay); if (Math.abs(m - kay - y) < .3) K[mod(y, 12)] += g; }
+  const L = []; for (let k = 0; k < 12; k++) { const d = K.map((_, i) => K[(i + k) % 12]); L.push({ k, minor: false, r: kor(d, MAJ) }, { k, minor: true, r: kor(d, MIN) }); } L.sort((p, q) => q.r - p.r); const ad = (e) => ({ n: SADEN[e.k], minor: e.minor }); return { ...ad(L[0]), guven: L[0].r, fark: L[0].r - L[1].r, ikinci: ad(L[1]), kay }; }
+export const tonYaz = (t) => akorAd(t.n, t.minor ? 'm' : '');
