@@ -257,6 +257,18 @@ function ayarYaz(a) {
    yazilir; ikisi ayrissa da bildirim calisir. */
 const DEGISIKLIKLER = [
     {
+        surum: 116,
+        tarih: "1 Ocak 2027",
+        ozet: "2027 vergi tutarları girildi.",
+        maddeler: [
+            "<b>Net maaş:</b> 2027 vergi dilimleri. İlk dilim 240.000 ₺ oldu.",
+            "<b>MTV:</b> 2027 tarifesi. Araç yaşı da yeni yıla göre hesaplanır.",
+            "<b>Araç satışı:</b> en az harç 1.278,30 ₺. <b>Damga vergisi:</b> üst sınır 37.218.933 ₺.",
+            "<b>İşyeri kirası:</b> 2027 gelirlerinde beyan sınırı 500.000 ₺.",
+            "Veraset, emlak ve tapu tutarları henüz girilmedi; o sayfalar bunu en üstte söyler."
+        ],
+    },
+    {
         surum: 113,
         tarih: "29 Aralık 2026",
         ozet: "2027 asgari ücreti hazır.",

@@ -21,7 +21,7 @@ const PARAMETRE = {
        duzeltmeden habersiz kaliyordu.
        Artik yayin nobetcisi (02 Hava Dururmu/yayin_denetle.py) bu alani
        git gecmisiyle karsilastirip uyariyor. Elle degistirirken git'e bak. */
-    guncelleme: "2026-12-25",
+    guncelleme: "2027-01-01",
 
     // Asgari ücret (1 Ocak 2026'dan itibaren)
     asgariBrut: 33030.00,
@@ -122,12 +122,15 @@ const PARAMETRE = {
 /* 2027 (29.12.2026'da girildi, 1 Ocak 2027'de kendiliginden devreye girer).
    Asgari ucret: R.G. 25.12.2026 / 33471, gunluk brut 1.432,20; x30 = 42.966,00; net x0,85 = 36.521,10.
    SGK tavani: taban x 9 (7566 s.K., 1.1.2026'dan beri; 2026'da 33.030 x 9 = 297.270 tutuyor).
-   Vergi dilimleri BILEREK YOK: 2027 tebligi henuz yayimlanmadi, haberlerdeki tablo hesap.
-   Yayimlaninca buraya vergiDilimleri ve dilimYili: 2027 eklenir, uyari kendiliginden kalkar. */
+   Vergi dilimleri: GVK Genel Tebligi Seri 337, R.G. 31.12.2026 / 33477 (5. mukerrer), md.3.
+   Metin MuhasebeTR kopyasindan okundu (Resmi Gazete sitesi o gun baglanti kesiyordu); birikmis
+   vergi tutarlari (36.000 / 88.000 / 466.000 / 2.146.000) carpilarak da tuttu. */
 const PARAMETRE_2027 = {
-    yil: 2027, guncelleme: "2026-12-29",
+    yil: 2027, dilimYili: 2027, guncelleme: "2027-01-01",
     asgariBrut: 42966.00, asgariNet: 36521.10, asgariGunlukBrut: 1432.20,
-    sgkTaban: 42966.00, sgkTavan: 386694.00
+    sgkTaban: 42966.00, sgkTavan: 386694.00,
+    // UCRET tarifesi (3. dilim siniri ucret disinda 1.270.000)
+    vergiDilimleri: [[240000, 0.15], [500000, 0.20], [1900000, 0.27], [6700000, 0.35], [Infinity, 0.40]]
 };
 if (new Date().getFullYear() >= 2027) Object.assign(PARAMETRE, PARAMETRE_2027);
 
@@ -2680,49 +2683,48 @@ function lpgAmortisman(g) {
 // vade farkı hariç). BUGÜNKÜ PİYASA DEĞERİ DEĞİLDİR. Kullanıcı bugünkü
 // değeri girerse yanlış dilime düşer; sayfa bunu açıkça yazar.
 const MTV_TARIFE = {
-    yil: 2026,
-    kaynak: "MTV Genel Tebliği Seri No: 58 — Resmî Gazete 31.12.2025, sayı 33124 (5. mükerrer)",
-    guncelleme: "2026-01-01",
-    // Her sınıf: hacim üst sınırı (cm³), değer eşikleri ve
-    // her değer dilimi için [1-3, 4-6, 7-11, 12-15, 16+] yaş tutarları.
+    yil: 2027,
+    kaynak: "MTV Genel Tebliği Seri No: 59 — Resmî Gazete 31.12.2026, sayı 33477 (5. mükerrer)",
+    guncelleme: "2027-01-01",
+    // 100 hucrenin tamami 2026 tutari x 1,2783 (kurus atilir) ile ayrica denetlendi.
     siniflar: [
-        { ustHacim: 1300, esikler: [309100, 541500], tutarlar: [
-            [5750, 4010, 2238, 1689, 593],
-            [6319, 4409, 2459, 1861, 655],
-            [6902, 4807, 2693, 2032, 706]
+        { ustHacim: 1300, esikler: [395100, 692100], tutarlar: [
+            [7350, 5125, 2860, 2159, 758],
+            [8077, 5636, 3143, 2378, 837],
+            [8822, 6144, 3442, 2597, 902]
         ] },
-        { ustHacim: 1600, esikler: [309100, 541500], tutarlar: [
-            [10016, 7510, 4354, 3077, 1181],
-            [11023, 8264, 4794, 3375, 1290],
-            [12028, 9012, 5220, 3685, 1408]
+        { ustHacim: 1600, esikler: [395100, 692100], tutarlar: [
+            [12803, 9600, 5565, 3933, 1509],
+            [14090, 10563, 6128, 4314, 1649],
+            [15375, 11520, 6672, 4710, 1799]
         ] },
-        { ustHacim: 1800, esikler: [775100], tutarlar: [
-            [19472, 15226, 8948, 5458, 2113],
-            [21251, 16600, 9775, 5964, 2307]
+        { ustHacim: 1800, esikler: [990800], tutarlar: [
+            [24891, 19463, 11438, 6976, 2701],
+            [27165, 21219, 12495, 7623, 2949]
         ] },
-        { ustHacim: 2000, esikler: [775100], tutarlar: [
-            [30679, 23625, 13886, 8264, 3248],
-            [33474, 25784, 15147, 9012, 3547]
+        { ustHacim: 2000, esikler: [990800], tutarlar: [
+            [39216, 30199, 17750, 10563, 4151],
+            [42789, 32959, 19362, 11520, 4534]
         ] },
-        { ustHacim: 2500, esikler: [968100], tutarlar: [
-            [46027, 33413, 20874, 12465, 4930],
-            [50217, 36448, 22768, 13606, 5378]
+        { ustHacim: 2500, esikler: [1237500], tutarlar: [
+            [58836, 42711, 26683, 15934, 6302],
+            [64192, 46591, 29104, 17392, 6874]
         ] },
-        { ustHacim: 3000, esikler: [1937500], tutarlar: [
-            [64175, 55837, 34878, 18758, 6875],
-            [70018, 60905, 38053, 20466, 7503]
+        { ustHacim: 3000, esikler: [2476700], tutarlar: [
+            [82034, 71376, 44584, 23978, 8788],
+            [89504, 77854, 48643, 26161, 9591]
         ] },
-        { ustHacim: 3500, esikler: [1937500], tutarlar: [
-            [97744, 87954, 52976, 26443, 9684],
-            [106641, 95940, 57791, 28839, 10578]
+        { ustHacim: 3500, esikler: [2476700], tutarlar: [
+            [124946, 112431, 67719, 33802, 12379],
+            [136319, 122640, 73874, 36864, 13521]
         ] },
-        { ustHacim: 4000, esikler: [3101800], tutarlar: [
-            [153684, 132712, 78152, 34878, 13886],
-            [167671, 144770, 85271, 38053, 15147]
+        { ustHacim: 4000, esikler: [3965000], tutarlar: [
+            [196454, 169645, 99901, 44584, 17750],
+            [214333, 185059, 109001, 48643, 19362]
         ] },
-        { ustHacim: Infinity, esikler: [3683200], tutarlar: [
-            [251554, 188627, 111714, 50202, 19472],
-            [274415, 205781, 121873, 54769, 21251]
+        { ustHacim: Infinity, esikler: [4708200], tutarlar: [
+            [321561, 241121, 142804, 64178, 24891],
+            [350784, 263049, 155790, 70011, 27165]
         ] }
     ]
 };
@@ -2830,13 +2832,13 @@ function dalSec(deger, gecerliler, varsayilan) {
 //         işyeri kirası var: kirayı ödeyen taraf stopajı keser ve
 //         vergi dairesine yatırır.
 const KIRA_STOPAJ = {
-    yil: 2026,
+    yil: 2027,
     oran: 0.20,                  // GVK 94/5-a
-    beyanSiniriTevkifatli: 400000,   // GVK 86/1-c
-    beyanSiniriTevkifatsiz: 22000,   // GVK 86/1-d
+    beyanSiniriTevkifatli: 500000,   // GVK 86/1-c
+    beyanSiniriTevkifatsiz: 28000,   // GVK 86/1-d
     kdvOran: 0.20,
     kaynak: "193 sayılı GVK md.94/5-a, md.86/1-c ve 86/1-d",
-    guncelleme: "2026-01-01"
+    guncelleme: "2027-01-01"
 };
 
 /* İşyeri kira stopajı.
@@ -3156,13 +3158,13 @@ function verasetVergisi(g) {
 // doğar. İki kaynak bu noktada çelişti; kanunun tablosuna bakılarak
 // çözüldü. Aynı sözleşme "kefilsiz 0 ₺, kefilli 453 ₺" olabiliyor.
 const DAMGA = {
-    yil: 2026,
+    yil: 2027,
     oranKira: 0.00189,        // (1) sayılı tablo I/A-2 — kira mukavelenameleri
     oranSozlesme: 0.00948,    // belli parayı ihtiva eden sözleşmeler
     oranUcret: 0.00759,       // ücret ödemeleri
-    azami: 29115961.10,       // her bir kâğıt için üst sınır
-    kaynak: "488 sayılı Kanun — Genel Tebliğ Seri No: 71 (RG 31.12.2025)",
-    guncelleme: "2026-01-01"
+    azami: 37218933.00,       // her bir kâğıt için üst sınır
+    kaynak: "488 sayılı Kanun — Genel Tebliğ Seri No: 72 (RG 31.12.2026)",
+    guncelleme: "2027-01-01"
 };
 
 /* Damga vergisi.
@@ -3580,11 +3582,11 @@ function bagkurPrimi(g) {
 // satis ve devirlerinde bu harc alinmaz" diyor. Once tersi yaziyordu:
 // araci musterisine satan galerici harci 0 goruyordu.
 const NOTER = {
-    yil: 2026,
+    yil: 2027,
     harcOran: 0.002,          // binde 2
-    asgariHarc: 1000,
+    asgariHarc: 1278.30,
     kaynak: "492 s. Harçlar Kanunu (2) sayılı tarife I/5 · 2918 s. Kanun md.20/1-d",
-    guncelleme: "2026-01-01"
+    guncelleme: "2027-01-01"
 };
 
 /* g: { satisBedeli, kaskoDegeri, noterUcreti, aliciYetkiBelgeli } */
