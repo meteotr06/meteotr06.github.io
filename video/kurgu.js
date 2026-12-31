@@ -77,8 +77,8 @@ export function yuzKadraj(yuz, a, b, z, gw, gh, oranC, degisim = [], foto = fals
   const X = yumusat(hedef.map((h) => h[0]), W), Y = yumusat(hedef.map((h) => h[1]), H), yuv = (v) => Math.round(v * 10000) / 10000;
   const oynar = Math.max(...X) - Math.min(...X) > .004 || Math.max(...Y) - Math.min(...Y) > .004;
   // Yüzlerin çıkan görüntüde kapladığı dikey şerit (yavaş yaklaşma payıyla): yazı buraya konmaz.
-  let y0 = 1, y1 = 0; T.forEach((t, i) => { for (const f of K.get(t)) { if (f.x + f.en < X[i] || f.x > X[i] + W) continue; const u = (f.y - .15 * f.boy - Y[i]) / H, v = (f.y + 1.08 * f.boy - Y[i]) / H; y0 = Math.min(y0, u, 1 / 3 + (u - 1 / 3) * 1.12); y1 = Math.max(y1, v, 1 / 3 + (v - 1 / 3) * 1.12); } });
-  return { z: yuv(Z), x: yuv(W < .999 ? X[0] / (1 - W) : .5), y: yuv(H < .999 ? Y[0] / (1 - H) : .5), yf: 1, ...(y1 > y0 && { yb: [yuv(sinir(y0, 0, 1)), yuv(sinir(y1, 0, 1))] }), ...(oynar && { iz: T.map((t, i) => [yuv(t), yuv(X[i]), yuv(Y[i])]) }) };
+  let y0 = 1, y1 = 0; const YZ = []; T.forEach((t, i) => { for (const f of K.get(t)) { if (f.x + f.en < X[i] || f.x > X[i] + W) continue; const u = (f.y - .15 * f.boy - Y[i]) / H, v = (f.y + 1.08 * f.boy - Y[i]) / H; const ust = Math.min(u, 1 / 3 + (u - 1 / 3) * 1.12), alt = Math.max(v, 1 / 3 + (v - 1 / 3) * 1.12); y0 = Math.min(y0, ust); y1 = Math.max(y1, alt); YZ.push([yuv(T[i]), yuv(sinir(ust, 0, 1)), yuv(sinir(alt, 0, 1))]); } });
+  return { z: yuv(Z), x: yuv(W < .999 ? X[0] / (1 - W) : .5), y: yuv(H < .999 ? Y[0] / (1 - H) : .5), yf: 1, ...(y1 > y0 && { yb: [yuv(sinir(y0, 0, 1)), yuv(sinir(y1, 0, 1))], ...(!foto && y1 - y0 > .3 && { yz: YZ }) }), ...(oynar && { iz: T.map((t, i) => [yuv(t), yuv(X[i]), yuv(Y[i])]) }) };
 }
 // İzdeki yeri zamana göre verir (kayıtlar arasında doğrusal).
 export function izYeri(iz, t) { if (t <= iz[0][0]) return iz[0].slice(1); for (let i = 1; i < iz.length; i++) if (t <= iz[i][0]) { const [a, x, y] = iz[i - 1], [b, p, q] = iz[i], u = (t - a) / Math.max(.001, b - a); return [x + (p - x) * u, y + (q - y) * u]; } return iz[iz.length - 1].slice(1); }
@@ -107,7 +107,7 @@ export const KOY = [...Array.from({ length: 17 }, (_, i) => Math.round((.205 + i
 function koyuluk(kareler, u, h, BOY = .13) { const P = []; for (const k of kareler) { const Y = parlak(k.d); for (let y = Math.max(0, Math.floor(u * h)); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) for (let x = Math.floor(k.w * .12); x < k.w * .88; x++) P.push(Y[y * k.w + x]); } return Math.round(sinir(1 - 92 / (dilim(P, .9) * 1.08 || 1), .25, .72) * 100) / 100; }
 // Satır ekrandayken yeri değişmesin: göründüğü bütün planlara birden bakılır, tek yer ve tek koyuluk seçilir.
 // L: [{ yy, yk, ka, yb, sure }]. Yüze değmek en ağır cezadır (plan ne kadar kısa olursa olsun); çalgı görünen süreyle tartılır.
-export function satirYeri(L, enUst = .205) { const T = L.reduce((t, p) => t + p.sure, 0) || 1, A = new Set(L.map((p) => p.yy)); if (A.size > 1) for (const y of KOY) if (y >= enUst) A.add(y);
+export function satirYeri(L, enUst = .205, ek = []) { const T = L.reduce((t, p) => t + p.sure, 0) || 1, A = new Set(L.map((p) => p.yy)); if (A.size > 1 || L.some((p) => p.dar)) for (const y of [...KOY, ...ek]) if (y >= enUst) A.add(y);
   let iyi = null; for (const y of A) { let c = 0; for (const p of L) { if (p.yb) { const o = Math.max(0, Math.min(y + .077, p.yb[1]) - Math.max(y - .077, p.yb[0])) / .13; if (o > 0) c += 1e4 + 1e5 * o; } c += (p.kc ? p.kc[enYakin(y)] : 1000 * Math.abs(y - p.yy)) * p.sure / T; } if (!iyi || c < iyi.c) iyi = { c, y }; }
   return { y: iyi.y, karart: karartYeri(L, iyi.y) }; }
 export const karartYeri = (L, y) => Math.max(...L.map((p) => { if (Math.abs(p.yy - y) < .004) return p.yk; if (!p.ka) return Math.max(p.yk, .6); const i = enYakin(y); return Math.max(p.ka[i], p.ka[Math.max(0, Math.min(KOY.length - 1, i + (y > KOY[i] ? 1 : -1)))]); }));
