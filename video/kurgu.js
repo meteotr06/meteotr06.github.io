@@ -47,6 +47,38 @@ export function odak(kare) { const { w, h } = kare, E = kenar(parlak(kare.d), w,
   if (!top) return { cx: .5, ust: .2 }; let t = 0, ust = 0; for (let y = 0; y < h; y++) { t += sat[y]; if (t >= top * .06) { ust = y / h; break; } } return { cx: tx / top, ust }; }
 // z kat yakınlaştırmada tuvalin kapla() kaydırması: baş yukarıda biraz boşlukla, özne ortada.
 export function cerceve(o, z, oranKaynak, oranCikis) { const gen = Math.min(1, oranCikis / oranKaynak) / z, yuk = Math.min(1, oranKaynak / oranCikis) / z, px = gen > .999 ? .5 : sinir((o.cx - gen / 2) / (1 - gen), 0, 1), py = yuk > .999 ? .5 : sinir((o.ust - yuk * .09) / (1 - yuk), 0, 1); return { z: Math.round(z * 1000) / 1000, x: Math.round(px * 1000) / 1000, y: Math.round(py * 1000) / 1000 }; }
+// ---- yüzü izleyen kadraj ----
+// yuz: [[zaman, sol, üst, en], ...] (kaynak videoda saniye; sol ve en kareye oranlı, kutu piksel olarak karedir).
+// Dönen: { z, x, y, yf: 1, yb: [üst, alt] (yüzün çıkan görüntüdeki şeridi), iz: [[zaman, sol, üst], ...] (yalnız yüz kıpırdıyorsa) }.
+// Yüz bu aralığın en az beşte ikisinde görünmüyorsa null döner: kadraj eskisi gibi seçilir.
+export function yuzKadraj(yuz, a, b, z, gw, gh, oranC, degisim = [], foto = false) {
+  const K = new Map(); for (const [t, x, y, en] of yuz) { if (!foto && (t < a - .25 || t > b + .25)) continue; if (!K.has(t)) K.set(t, []); K.get(t).push({ x, y, en, boy: en * gw / gh }); }
+  if (!K.size || !foto && K.size < .4 * Math.max(1, Math.floor((b - a) * 2))) return null;
+  const T = [...K.keys()].sort((p, q) => p - q), oran = gw / gh, cw = Math.min(1, oranC / oran), ch = Math.min(1, oran / oranC);
+  // Baş kutusu: saç ve çene payıyla. Birden çok yüz sığmıyorsa en büyüğü alınır.
+  const kutu = (L) => ({ sol: Math.min(...L.map((f) => f.x - .1 * f.en)), sag: Math.max(...L.map((f) => f.x + 1.1 * f.en)), ust: Math.min(...L.map((f) => f.y - .35 * f.boy)), alt: Math.max(...L.map((f) => f.y + 1.1 * f.boy)), boy: Math.max(...L.map((f) => f.boy)) });
+  const buyuk = (L) => [L.reduce((p, f) => f.en > p.en ? f : p)];
+  const hep = T.map((t) => kutu(K.get(t))), tek = dilim(hep.map((k) => k.sag - k.sol), .5) > cw * .95;
+  const B = T.map((t) => kutu(tek ? buyuk(K.get(t)) : K.get(t)));
+  const boy = dilim(B.map((k) => k.boy), .5), uy = dilim(B.map((k) => k.alt - k.ust), .8), ux = dilim(B.map((k) => k.sag - k.sol), .8);
+  // Yakınlık: baş sığacak ve yüz kadrajın boyunun üçte birini geçmeyecek kadar.
+  const Z = sinir(Math.min(z, .8 * ch / uy, .95 * cw / ux, .34 * ch / boy), 1, z), W = cw / Z, H = ch / Z;
+  const hedef = B.map((k, i) => { const L = tek ? buyuk(K.get(T[i])) : K.get(T[i]), orta = L.reduce((t, f) => t + f.y + f.boy / 2, 0) / L.length;
+    let ust = orta - H / 3; ust = Math.max(ust, k.alt - H); ust = Math.min(ust, k.ust - H * .06); return [sinir((k.sol + k.sag) / 2 - W / 2, 0, 1 - W), sinir(ust, 0, 1 - H)]; });
+  // Yumuşatma: küçük kıpırtıda kadraj durur; hız saniyede kadraj eninin (boyunun) %11'ini geçmez. İleri ve geri geçişin ortası alınır:
+  // kadraj yüzden önce davranır. Kaynakta kesme olan yerde (degisim) yeni yere doğrudan geçilir.
+  const yumusat = (V, olcu) => { const n = V.length, orta = V.map((v, i) => [V[Math.max(0, i - 1)], v, V[Math.min(n - 1, i + 1)]].sort((p, q) => p - q)[1]);
+    const gec = (S) => { const R = []; let v = orta[S[0]]; R[S[0]] = v; for (let j = 1; j < S.length; j++) { const i = S[j], o = S[j - 1], en = .11 * olcu * Math.abs(T[i] - T[o]), d = orta[i] - v; if (Math.abs(d) > .07 * olcu) v += sinir(d - Math.sign(d) * .02 * olcu, -en, en); R[i] = v; } return R; };
+    const R = []; let bas = 0; for (let i = 1; i <= n; i++) if (i === n || degisim.some((t) => t > T[i - 1] + .001 && t <= T[i] + .001)) { const S = []; for (let j = bas; j < i; j++) S.push(j); const f = gec(S), g = gec([...S].reverse()); for (const j of S) R[j] = (f[j] + g[j]) / 2; bas = i; } return R; };
+  const X = yumusat(hedef.map((h) => h[0]), W), Y = yumusat(hedef.map((h) => h[1]), H), yuv = (v) => Math.round(v * 10000) / 10000;
+  const oynar = Math.max(...X) - Math.min(...X) > .004 || Math.max(...Y) - Math.min(...Y) > .004;
+  // Yüzlerin çıkan görüntüde kapladığı dikey şerit (yavaş yaklaşma payıyla): yazı buraya konmaz.
+  let y0 = 1, y1 = 0; T.forEach((t, i) => { for (const f of K.get(t)) { if (f.x + f.en < X[i] || f.x > X[i] + W) continue; const u = (f.y - .15 * f.boy - Y[i]) / H, v = (f.y + 1.08 * f.boy - Y[i]) / H; y0 = Math.min(y0, u, 1 / 3 + (u - 1 / 3) * 1.12); y1 = Math.max(y1, v, 1 / 3 + (v - 1 / 3) * 1.12); } });
+  return { z: yuv(Z), x: yuv(W < .999 ? X[0] / (1 - W) : .5), y: yuv(H < .999 ? Y[0] / (1 - H) : .5), yf: 1, ...(y1 > y0 && { yb: [yuv(sinir(y0, 0, 1)), yuv(sinir(y1, 0, 1))] }), ...(oynar && { iz: T.map((t, i) => [yuv(t), yuv(X[i]), yuv(Y[i])]) }) };
+}
+// İzdeki yeri zamana göre verir (kayıtlar arasında doğrusal).
+export function izYeri(iz, t) { if (t <= iz[0][0]) return iz[0].slice(1); for (let i = 1; i < iz.length; i++) if (t <= iz[i][0]) { const [a, x, y] = iz[i - 1], [b, p, q] = iz[i], u = (t - a) / Math.max(.001, b - a); return [x + (p - x) * u, y + (q - y) * u]; } return iz[iz.length - 1].slice(1); }
+
 // Kurgulanmış kadrajın küçük karesi (yazı yeri, çıkacak görüntüye göre aranır).
 export function kirp(kare, k, oranCikis, gen = 54) { const { w, h, d } = kare, oran = w / h, fw = Math.min(1, oranCikis / oran) / k.z, fh = Math.min(1, oran / oranCikis) / k.z, x0 = (1 - fw) * k.x, y0 = (1 - fh) * k.y, W = gen, H = Math.round(gen / oranCikis), c = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) { const sy = Math.min(h - 1, Math.floor((y0 + fh * (y + .5) / H) * h)); for (let x = 0; x < W; x++) { const p = (sy * w + Math.min(w - 1, Math.floor((x0 + fw * (x + .5) / W) * w))) * 4, q = (y * W + x) * 4; c[q] = d[p]; c[q + 1] = d[p + 1]; c[q + 2] = d[p + 2]; c[q + 3] = 255; } } return { w: W, h: H, d: c }; }
 
@@ -61,12 +93,15 @@ export function golge(kare) { const { w, h, d } = kare; let r = 0, g = 0, b = 0,
 // ---- yazı yeri: üstte ya da altta en sakin yatay şerit. Yüz ve el (ten), ayrıntı, kıpırtı ve başın durduğu yer cezalıdır. ----
 // tavan: üstte yazıya açık ilk yer (dizi başlığı varsa aşağı iner). tercih: eşit sayılacak yerde öteki planlarla aynı yükseklik.
 // karart: şeridin parlak yerleri, sarı ya da açık yazıyla 4,5:1 karşıtlık verene kadar koyulaştırılır.
-export function yer(kareler, tavan = .14, tercih) { const BOY = .13, h = kareler[0]?.h; if (!h) return { y: .56, ayrinti: 0, karart: .5 };
+export function yer(kareler, tavan = .14, tercih, yasak = []) { const BOY = .13, h = kareler[0]?.h; if (!h) return { y: .56, ayrinti: 0, karart: .5 };
+  // Yasak şeritler [üst, alt]: yazının kapladığı yer bunlara değmesin.
+  const deger = (u) => yasak.reduce((t, [a, b]) => t + Math.max(0, Math.min(u + BOY + .012, b) - Math.max(u - .012, a)) / BOY, 0);
   const sat = new Float64Array(h), yuz = new Float64Array(h), kip = new Float64Array(h); let once = null; for (const k of kareler) { const Y = parlak(k.d), E = kenar(Y, k.w, k.h), T = ten(k, .3), x0 = Math.floor(k.w * .1), x1 = Math.ceil(k.w * .9), es = once?.length === Y.length; for (let y = 0; y < h; y++) for (let x = x0; x < x1; x++) { const i = y * k.w + x; sat[y] += E[i] / (x1 - x0) / kareler.length; if (T[i]) yuz[y] += 1 / (x1 - x0) / kareler.length; if (es) kip[y] += Math.abs(Y[i] - once[i]) / (x1 - x0) / kareler.length; } once = Y; }
   // Başın durduğu yer (kare.bas: başın üstü, 0–1) yazıya kapalıdır.
   const basUstu = (u) => kareler.reduce((t, k) => t + (k.bas === undefined ? 0 : Math.max(0, Math.min(u + BOY, k.bas + (k.boy || .2)) - Math.max(u, k.bas)) / BOY), 0) / kareler.length;
-  const adaylar = []; for (let u = tavan; u <= Math.max(tavan, .2) + .001; u += .01) adaylar.push(u); for (let u = .48; u <= .6101; u += .01) adaylar.push(u);
-  let iyi = null; for (const u of adaylar) { let a = 0, t = 0, q = 0, n = 0; for (let y = Math.floor(u * h); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) { a += sat[y]; t += yuz[y]; q += kip[y]; n++; } const orta = u + BOY / 2, c = a / n + 260 * t / n + .6 * q / n + 60 * basUstu(u) + 10 * Math.abs(orta - .6) - (tercih && Math.abs(orta - tercih) < .03 ? 5 : 0); if (!iyi || c < iyi.c) iyi = { c, u, y: orta, ayrinti: a / n }; }
+  // Yazı alt üçte birde durur ve alttaki %18’lik paya (telefon uygulamalarının düğmeleri) inmez. Orası yüze değiyorsa başka yere bakılır.
+  const asil = (u) => u > .654 && u < .671, adaylar = [.655, .66, .665, .67]; for (let u = tavan; u <= Math.max(tavan, .2) + .001; u += .01) adaylar.push(u); for (let u = .2; u < .61; u += .01) adaylar.push(u);
+  let iyi = null; for (const u of adaylar) { let a = 0, t = 0, q = 0, n = 0; for (let y = Math.floor(u * h); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) { a += sat[y]; t += yuz[y]; q += kip[y]; n++; } const orta = u + BOY / 2, c = a / n + 260 * t / n + .6 * q / n + 60 * basUstu(u) + 10 * Math.abs(orta - .6) + 2000 * deger(u) + (asil(u) ? 0 : 500) - (tercih && Math.abs(orta - tercih) < .03 ? 5 : 0); if (!iyi || c < iyi.c) iyi = { c, u, y: orta, ayrinti: a / n }; }
   const P = []; for (const k of kareler) { const Y = parlak(k.d); for (let y = Math.floor(iyi.u * h); y < Math.min(h, Math.ceil((iyi.u + BOY) * h)); y++) for (let x = Math.floor(k.w * .12); x < k.w * .88; x++) P.push(Y[y * k.w + x]); }
   return { y: Math.round(iyi.y * 1000) / 1000, ayrinti: Math.round(iyi.ayrinti * 10) / 10, karart: Math.round(sinir(1 - 92 / (dilim(P, .9) * 1.08 || 1), .25, .72) * 100) / 100 }; }
 
@@ -75,7 +110,7 @@ export function fark(eski, yeni) { const kes = (P) => { let t = 0; return P.slic
   const z = (P, t) => { let b = 0; for (const p of P) { b += p.son - p.ic; if (t < b) return p.z; } return P[P.length - 1]?.z; }, T = yeni.reduce((t, p) => t + p.son - p.ic, 0); let n = 0, d = 0; for (let t = .1; t < T; t += .25) { n++; if (Math.abs(z(eski, t) - z(yeni, t)) > .1) d++; } return Math.max(kesim, n ? d / n : 0); }
 
 // ---- kesim listesi ----
-// medya: [{ k, tur: 'video'|'foto', a, b (kullanılacak aralık), gw, gh, kareler, notlar (puan çıktısı), ses (guclu çıktısı ya da null) }]
+// medya: [{ k, tur: 'video'|'foto', a, b (kullanılacak aralık), gw, gh, kareler, notlar (puan çıktısı), ses (guclu çıktısı ya da null), yuz (varsa) }]
 // ses: dışarıdan eklenen müziğin guclu çıktısı, zamanlar videonun başına göre; yoksa null.
 // surekli: tek çekim ve sesi kendi içinde (zaman atlanmaz). sabit: yazılar müziğe bağlanmış, baştan kırpılmaz.
 export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis = { g: 720, y: 1280 }, ritim = 1, surekli = medya.length === 1 && medya[0].tur === 'video' && !ses, sabit = false }) {
@@ -86,7 +121,7 @@ export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis
   const notOrt = (m, a, b) => { const L = (m.notlar || []).filter((o) => o.t >= a - .3 && o.t <= b + .3); return L.length ? L.reduce((t, o) => t + o.not, 0) / L.length : .5; };
   const eOrt = (G, a, b) => { if (!G) return 0; const L = G.enerji.slice(Math.floor(a * 10), Math.ceil(b * 10)); return L.length ? L.reduce((t, v) => t + v, 0) / L.length : 0; };
   const plan = [], anlar = [];
-  const ekle = (m, ic, son, z) => { const yuv = (v) => Math.round(v * 10000) / 10000; plan.push({ k: m.k, ic: yuv(ic), son: yuv(son), h: (plan.length + tohum) % 2 ? 1 : -1, ...cerceve(odakla(m, ic, son), z, m.gw / m.gh, oranC) }); };
+  const ekle = (m, ic, son, z) => { const yuv = (v) => Math.round(v * 10000) / 10000, yz = m.yuz?.length ? yuzKadraj(m.yuz, ic, son, z, m.gw, m.gh, oranC, degisimler(m), m.tur === 'foto') : null; plan.push({ k: m.k, ic: yuv(ic), son: yuv(son), h: (plan.length + tohum) % 2 ? 1 : -1, ...(yz || cerceve(odakla(m, ic, son), z, m.gw / m.gh, oranC)) }); };
   // Kesim adayları ve plan boyu. Tempo güvenliyse 4–8 vuruş (en güçlü yerde 2); değilse ızgara yok: önce nefes/es sonu, sonra güçlü başlangıç.
   const duzen = (G, konusma) => { if (!G) return { aday: [], boy: () => [2.5, 5] };
     if (G.tempo && !konusma) { const v = G.tempo.ara, az = sinir(4 * v, 2, 4), cok = sinir(8 * v, az + .5, 5), tepe = dilim(G.enerji, .85); return { aday: G.tempo.vurus, boy: (t) => eOrt(G, t, t + 2 * v) >= tepe && t > 1 ? [Math.max(1, 2 * v - .05), Math.max(1.5, 2 * v + .05)] : [az - .05, cok + .05] }; }

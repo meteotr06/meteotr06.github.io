@@ -9,13 +9,15 @@ const tab = (p) => document.querySelector(`#sekmeler [data-p=${p}]`).click();
 
 function git(e) { const onceki = document.body.dataset.ekran; A.dur(); if (onceki === 'ince') sekme = document.querySelector('#sekmeler [aria-selected=true]').dataset.p;
   document.body.dataset.ekran = e; $('bas').textContent = BASLIK[e]; $('geri').hidden = e === 'bir'; $('inceAc').hidden = e !== 'uc'; $('menuAc').hidden = !(e === 'bir' || e === 'ince'); $('menu').hidden = true; if (SEKME[e]) tab(SEKME[e]); if (e === 'ince') tab(sekme);
-  if (e === 'bir') $('devam').hidden = !A.toplam(); if (e === 'iki') ikiYaz(); yenile(); scrollTo(0, 0); A.ciz1(); esitle(); if (e === 'gorunum' || e === 'ince' && sekme === 'gorunum') setTimeout(A.resimler, 60); }
+  for (const b of hepsi('#isler button')) b.toggleAttribute('aria-current', b.dataset.ekran === e); if (e === 'bir') devamYaz(); if (e === 'iki') ikiYaz(); yenile(); scrollTo(0, 0); A.ciz1(); esitle(); if (e === 'gorunum' || e === 'ince' && sekme === 'gorunum') setTimeout(A.resimler, 60); }
 // Telefonun geri tuşu: ekran derinliği kadar geçmiş kaydı tutulur; her geri bir adım döner, uygulamadan atmaz.
 const derin = () => ({ bir: 0, iki: 1, uc: 2 })[document.body.dataset.ekran] ?? 3; let gecmis = 0, atla = false; if (history.state?.d) history.replaceState({ d: 0 }, '');
 function esitle() { const h = derin(); if (h > gecmis) while (gecmis < h) history.pushState({ d: ++gecmis }, ''); else if (h < gecmis) { atla = true; history.go(h - gecmis); gecmis = h; } }
 // Açık bir pencere varsa geri tuşu önce onu kapatır.
 function katKapat() { if (!$('menu').hidden) $('menu').hidden = true; else if (!$('odaK').hidden) $('odaK').hidden = true; else if (!$('esleK').hidden) $('esleBit').click(); else if (!$('gunK').hidden) $('gunVazgec').click(); else if (!$('yapK').hidden) $('yapKapat').click(); else return false; return true; }
 addEventListener('popstate', (e) => { if (atla) { atla = false; return; } const h = derin(); gecmis = e.state?.d || 0; if (!katKapat() && gecmis < h) geri(); esitle(); });
+// Son projenin küçük kapağı ve adı.
+function devamYaz() { const var_ = !!A.toplam(); $('devam').hidden = !var_; if (!var_) return; const m = D.med[0]; $('devamK').src = m?.kucuk || 'simge.png'; $('devamB').textContent = D.baslik || D.dizi || D.soz[0]?.m || hepsi(`.kart[data-tur="${D.tur}"] span`)[0]?.textContent || m?.ad || 'Son proje'; }
 function ikiYaz() { const foto = tur === 'soz', ad = kip === 'ekle' ? `Gün ${D.gun} için videonu seç` : foto ? 'Fotoğrafını seç' : 'Videonu seç'; $('a2B').textContent = ad; $('sec').textContent = foto ? 'Fotoğraf seç' : 'Videonu seç'; $('atla').hidden = !foto; $('a2N').textContent = kip === 'yeni' && A.toplam() ? 'Seçtiğinde önceki işin yerine yenisi açılır.' : 'Birden çok seçersen sırayla dizilir.'; for (const b of hepsi('#bicimS [data-b]')) b.setAttribute('aria-pressed', b.dataset.b === bicim); }
 // Ekrandaki yardımcı yazılar projeye göre değişir.
 function yenile() { const T = A.toplam(), ses = D.med.some((m) => m.ses), kg = !!D.kurgu; $('kurguS').hidden = !D.med.length; $('kurgula').hidden = kg; $('kurguBaska').hidden = $('kurguGeri').hidden = $('kalipSakla').hidden = !kg; $('kalipUygula').hidden = kg || !A.kalipOku(); document.body.classList.toggle('kurgulu', kg); $('isYazi').lastChild.textContent = D.tur === 'calip' ? 'Sözler' : 'Yazı'; $('parcaAc').hidden = !D.med.some((m) => m.tur === 'video');
@@ -37,7 +39,7 @@ addEventListener('drop', (e) => { if (e.dataTransfer.files.length) git('uc'); })
 // Video yazılamayan tarayıcı en başta söylenir.
 (async () => { let olur = typeof VideoEncoder !== 'undefined'; if (olur) try { olur = (await VideoEncoder.isConfigSupported({ codec: 'avc1.42001f', width: 720, height: 1280, bitrate: 4.5e6, framerate: 30 })).supported; } catch { olur = false; } $('olmaz').hidden = olur; })();
 
-A.rahat = { git }; git('bir'); A.acilis.then(() => { if (document.body.dataset.ekran === 'bir') $('devam').hidden = !A.toplam(); });
+A.rahat = { git }; git('bir'); A.acilis.then(() => { if (document.body.dataset.ekran === 'bir') devamYaz(); });
 
 // Deneme odası: yalnız yapan için. ?deneme=1 ile ya da sürüm satırına beş dokunuşla açılır; ayrı veritabanı kullanır.
 let dok = 0, dokZ; $('surum').onclick = () => { clearTimeout(dokZ); dokZ = setTimeout(() => { dok = 0; }, 1500); if (++dok === 5 && !A.DENEME) location.search = '?deneme=1'; };
