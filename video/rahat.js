@@ -9,7 +9,7 @@ const tab = (p) => document.querySelector(`#sekmeler [data-p=${p}]`).click();
 
 function git(e) { const onceki = document.body.dataset.ekran; A.dur(); if (onceki === 'ince') sekme = document.querySelector('#sekmeler [aria-selected=true]').dataset.p;
   document.body.dataset.ekran = e; $('bas').textContent = BASLIK[e]; $('geri').hidden = e === 'bir'; $('inceAc').hidden = e !== 'uc'; $('menuAc').hidden = !(e === 'bir' || e === 'ince'); $('menu').hidden = true; if (SEKME[e]) tab(SEKME[e]); if (e === 'ince') tab(sekme);
-  if (e === 'bir') $('devam').hidden = !A.toplam(); if (e === 'iki') ikiYaz(); yenile(); scrollTo(0, 0); A.ciz1(); esitle(); }
+  if (e === 'bir') $('devam').hidden = !A.toplam(); if (e === 'iki') ikiYaz(); yenile(); scrollTo(0, 0); A.ciz1(); esitle(); if (e === 'gorunum' || e === 'ince' && sekme === 'gorunum') setTimeout(A.resimler, 60); }
 // Telefonun geri tuşu: ekran derinliği kadar geçmiş kaydı tutulur; her geri bir adım döner, uygulamadan atmaz.
 const derin = () => ({ bir: 0, iki: 1, uc: 2 })[document.body.dataset.ekran] ?? 3; let gecmis = 0, atla = false; if (history.state?.d) history.replaceState({ d: 0 }, '');
 function esitle() { const h = derin(); if (h > gecmis) while (gecmis < h) history.pushState({ d: ++gecmis }, ''); else if (h < gecmis) { atla = true; history.go(h - gecmis); gecmis = h; } }
@@ -18,8 +18,8 @@ function katKapat() { if (!$('menu').hidden) $('menu').hidden = true; else if (!
 addEventListener('popstate', (e) => { if (atla) { atla = false; return; } const h = derin(); gecmis = e.state?.d || 0; if (!katKapat() && gecmis < h) geri(); esitle(); });
 function ikiYaz() { const foto = tur === 'soz', ad = kip === 'ekle' ? `Gün ${D.gun} için videonu seç` : foto ? 'Fotoğrafını seç' : 'Videonu seç'; $('a2B').textContent = ad; $('sec').textContent = foto ? 'Fotoğraf seç' : 'Videonu seç'; $('atla').hidden = !foto; $('a2N').textContent = kip === 'yeni' && A.toplam() ? 'Seçtiğinde önceki işin yerine yenisi açılır.' : 'Birden çok seçersen sırayla dizilir.'; for (const b of hepsi('#bicimS [data-b]')) b.setAttribute('aria-pressed', b.dataset.b === bicim); }
 // Ekrandaki yardımcı yazılar projeye göre değişir.
-function yenile() { const T = A.toplam(), ses = D.med.some((m) => m.ses), kg = !!D.kurgu; $('kurguS').hidden = !D.med.length; $('kurgula').hidden = kg; $('kurguBaska').hidden = $('kurguGeri').hidden = !kg; $('isYazi').textContent = D.tur === 'calip' ? 'Sözleri yaz' : 'Yazı ekle'; $('parcaAc').hidden = !D.med.some((m) => m.tur === 'video');
-  $('kadN').textContent = !T ? 'Önce yazı ekle ya da geri dönüp görüntü seç.' : D.med.length ? 'Sürükle; iki parmakla yaklaştır.' : ''; $('sarki').hidden = !!D.muz || ses && D.tur !== 'soz' && D.tur !== 'tanitim'; }
+function yenile() { const T = A.toplam(), ses = D.med.some((m) => m.ses), kg = !!D.kurgu; $('kurguS').hidden = !D.med.length; $('kurgula').hidden = kg; $('kurguBaska').hidden = $('kurguGeri').hidden = $('kalipSakla').hidden = !kg; $('kalipUygula').hidden = kg || !A.kalipOku(); document.body.classList.toggle('kurgulu', kg); $('isYazi').lastChild.textContent = D.tur === 'calip' ? 'Sözler' : 'Yazı'; $('parcaAc').hidden = !D.med.some((m) => m.tur === 'video');
+  $('kadN').textContent = !T ? 'Önce yazı ekle ya da geri dönüp görüntü seç.' : ''; $('sarki').hidden = !!D.muz || ses && D.tur !== 'soz' && D.tur !== 'tanitim'; }
 async function sec(L) { if (mesgul) return; mesgul = true; try { if (kip === 'yeni') await A.yukle(yeniProje(tur, bicim), [], null); else { D.bicim = bicim; if (kip === 'degistir' && L.length) A.bosalt(); } if (L.length) await A.ekle(L); else A.tazele(); if (D.med.length || !L.length) git('uc'); else { kip = 'degistir'; ikiYaz(); } } finally { mesgul = false; } }
 A.secildi = (L) => { if (document.body.dataset.ekran !== 'iki') return false; sec(L); return true; };
 

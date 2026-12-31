@@ -21,6 +21,15 @@ function sinirla(K, C, T, g) { const n = C[0].length, G = new Float32Array(n); f
   const q = new Int32Array(n), r = new Float32Array(ILERI + 1); let bas = 0, son = 0, j = 0, once = 1, top = 0;
   for (let i = 0; i < n; i++) { while (j < n && j <= i + ILERI) { while (son > bas && G[q[son - 1]] >= G[j]) son--; q[son++] = j++; } while (q[bas] < i) bas++; once = Math.min(G[q[bas]], once + (1 - once) * BIRAK);
     const k = i % (ILERI + 1); if (i > ILERI) top -= r[k]; r[k] = once; top += r[k]; const s = top / Math.min(i + 1, ILERI + 1); for (let c = 0; c < K.length; c++) C[c][i] = K[c][i] * g * s; } }
+// Konuşma: 80 Hz altı kesilir, 316 Hz çevresi (200–500 Hz) 3,5 dB kısılır, yumuşak dizli 3:1 sıkıştırma en çok 5 dB iner.
+// K: 48000 Hz kanallar; yerinde değişir. Kazanç hiçbir yerde 1 üstüne çıkmaz.
+export function konusmaSesi(K) { const n = K[0].length, w = 2 * Math.PI * 316 / 48000, g = Math.pow(10, -3.5 / 40), al = Math.sin(w) / (2 * .8), a0 = 1 + al / g, c = Math.cos(w);
+  for (const a of K) { altKes(a); suz(a, (1 + al * g) / a0, -2 * c / a0, (1 - al * g) / a0, -2 * c / a0, (1 - al / g) / a0, a); }
+  // Eşik konuşmanın kendi düzeyine göre: duyulan 50 ms parçalarının ortancası.
+  const L = []; for (let p = 0; p + 2400 <= n; p += 2400) { let t = 0; for (const a of K) for (let j = p; j < p + 2400; j++) t += a[j] * a[j]; const db = 10 * Math.log10(t / (2400 * K.length) + 1e-12); if (db > -50) L.push(db); }
+  if (!L.length) return K; L.sort((a, b) => a - b); const esik = L[Math.floor(L.length * .5)] - 4, DIZ = 6, gir = 1 - Math.exp(-1 / (.008 * 48000)), cik = 1 - Math.exp(-1 / (.15 * 48000)), orta = 1 - Math.exp(-1 / (.01 * 48000));
+  let e = 0, ind = 0, db = -120; for (let i = 0; i < n; i++) { let v = 0; for (const a of K) v = Math.max(v, a[i] * a[i]); e += (v - e) * orta; if (!(i % 16)) db = 10 * Math.log10(e + 1e-12); const u = db - esik, h = Math.min(5, u <= -DIZ / 2 ? 0 : u >= DIZ / 2 ? u * 2 / 3 : (u + DIZ / 2) ** 2 / (2 * DIZ) * 2 / 3); ind += (h - ind) * (h > ind ? gir : cik); const k = Math.pow(10, -ind / 20); for (const a of K) a[i] *= k; }
+  return K; }
 export function duzelt(tampon) { const K = []; for (let c = 0; c < tampon.numberOfChannels; c++) { K.push(tampon.getChannelData(c)); altKes(K[c]); }
   const L = olc(K); if (!(L > -65)) return { once: L, sonra: L }; const C = K.map((a) => new Float32Array(a.length)), T = tepeler(K); let db = Math.min(45, HEDEF - L), son = L, eskiDb = null, eski = 0;
   // Sınırlayıcı devredeyken kazancın her dB'si sesi daha az yükseltir; adım son iki ölçümün eğimine göre büyür.
