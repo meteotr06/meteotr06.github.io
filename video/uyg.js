@@ -1,5 +1,5 @@
 import { duzelt, konusmaSesi } from './ses.js';
-import { fft, guclu, kaydir, puan, planla, yer, kirp, golge, ortanca, odak, fark, izYeri } from './kurgu.js';
+import { fft, guclu, kaydir, puan, planla, yer, kirp, golge, ortanca, odak, fark, izYeri, calgi } from './kurgu.js';
 // Video Atölyesi. Her şey cihazda olur: önizleme ve MP4 aynı ciz() işlevinden çıkar, gördüğün neyse o yazılır.
 const $ = (i) => document.getElementById(i), HZ = 48000, FPS = 30, BICIM = { '916': [720, 1280], '11': [720, 720], '169': [1280, 720] };
 let G = 720, Y = 1280; // ekran biçimi; kısa kenar hep 720
@@ -290,9 +290,9 @@ async function kurgula(kalip) { if (IPT) return; if (!D.med.length) { bildir('Ö
     // Başka bir kurgu: kesimlerin ya da kadraj süresinin en az üçte biri değişene kadar yeni tohum denenir.
     let P, enFark = -1; for (let i = 0, t = tohum; i < 8; i++, t++) { const Q = planla({ medya, ses: surekli ? null : muzik, tur: D.tur, sure: D.sure, tohum: t, ritim: RITIM[D.ritim], cikis: { g: g * O, y: y * O }, surekli, sabit: D.soz.some((x) => x.t !== null) }), f = eski ? fark(eski, Q.plan) : 1; if (f > enFark) { enFark = f; P = Q; tohum = t; } if (f >= 1 / 3) break; } if (!P.plan.length) throw new Error('bos');
     const isik = {}, dilimler = [], planKare = []; for (const m of medya) { isik[m.k] = golge(ortanca(m.kareler)); for (const p of P.plan) { if (p.k !== m.k) continue; let K = m.tur === 'foto' ? m.kareler : m.kareler.filter((k) => k.t >= p.ic && k.t <= p.son); if (!K.length) K = [m.kareler.reduce((a, k) => Math.abs(k.t - p.ic) < Math.abs(a.t - p.ic) ? k : a)]; const o = odak(ortanca(K)), yb = Math.min(1, (m.gw / m.gh) / (g / y)) / p.z, bas = (o.ust - (1 - yb) * p.y) / yb; const L = K.filter((_, i) => i % Math.max(1, Math.floor(K.length / 6)) === 0).map((k) => ({ ...kirp(k, p, g / y), bas, boy: .2 * p.z })); dilimler.push(...L); planKare.push([p, L]); } }
-    const tavan = D.dizi ? .27 : .14, genel = yer(dilimler, tavan); for (const [p, L] of planKare) { const yasak = p.yb ? [p.yb] : []; const q = yer(L, tavan, genel.y, yasak); p.yy = q.y; p.yk = q.karart; }
+    const tavan = D.dizi ? .27 : .14, genel = yer(dilimler, tavan); for (const [p, L] of planKare) { const yasak = p.yb ? [p.yb] : []; const q = yer(L, tavan, genel.y, yasak, D.tur === 'calip' ? calgi(p.yb) : []); p.yy = q.y; p.yk = q.karart; }
     D.kurgu = { v: 1, tohum, plan: P.plan, isik, yazi: genel, once, ...(kalip && !kalip.isik && { isikAcik: false }) };
-    D.klipSes = !surekli && D.muz ? false : once.klipSes; if (!kalip && !renkKalsin) D.renk = ['kendi', 'canli', 'sicak'].includes(once.renk) && ['calip', 'gunluk', ''].includes(D.tur) ? 'film' : once.renk; an = 0; tazele(); $('yapK').hidden = true; bildir(kalip ? 'Kalıbınla kurgu hazır.' : eski ? 'Yeni kurgu hazır.' : 'Kurgu hazır.', kurguGeri);
+    D.klipSes = !surekli && D.muz ? false : once.klipSes; if (!kalip && !renkKalsin) D.renk = ['kendi', 'canli', 'sicak'].includes(once.renk) && ['calip', ''].includes(D.tur) ? 'film' : once.renk; an = 0; tazele(); $('yapK').hidden = true; bildir(kalip ? 'Kalıbınla kurgu hazır.' : eski ? 'Yeni kurgu hazır.' : 'Kurgu hazır.', kurguGeri);
     window.ATOLYE.sonKurgu = { sn: (performance.now() - t0) / 1000, anlar: P.anlar, ani: vid.map((m) => m.an.notlar.filter((n) => n.degisim).map((n) => n.t)), tempo: (muzik || vid[0]?.an?.ses)?.tempo?.bpm || null, ornek: vid.reduce((t, m) => t + m.an.kareler.length, 0) }; }
   catch (h) { if (iptal.dur) return; console.error(h); $('cubuk').hidden = true; $('yapB').textContent = 'Kurgu yapılamadı'; $('yapN').textContent = 'Videon olduğu gibi duruyor. Daha kısa bir parçayla yeniden dene.'; $('yapKapat').textContent = 'Kapat'; }
   finally { if (IPT === iptal) IPT = null; } }

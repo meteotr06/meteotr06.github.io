@@ -93,15 +93,17 @@ export function golge(kare) { const { w, h, d } = kare; let r = 0, g = 0, b = 0,
 // ---- yazı yeri: üstte ya da altta en sakin yatay şerit. Yüz ve el (ten), ayrıntı, kıpırtı ve başın durduğu yer cezalıdır. ----
 // tavan: üstte yazıya açık ilk yer (dizi başlığı varsa aşağı iner). tercih: eşit sayılacak yerde öteki planlarla aynı yükseklik.
 // karart: şeridin parlak yerleri, sarı ya da açık yazıyla 4,5:1 karşıtlık verene kadar koyulaştırılır.
-export function yer(kareler, tavan = .14, tercih, yasak = []) { const BOY = .13, h = kareler[0]?.h; if (!h) return { y: .56, ayrinti: 0, karart: .5 };
-  // Yasak şeritler [üst, alt]: yazının kapladığı yer bunlara değmesin.
-  const deger = (u) => yasak.reduce((t, [a, b]) => t + Math.max(0, Math.min(u + BOY + .012, b) - Math.max(u - .012, a)) / BOY, 0);
+// Çalgının ve çalan ellerin durduğu şerit (yalnız çalıp söyleyenlerde): çenenin biraz altından başlar, boyu yüzün 3 katı kadardır.
+export function calgi(yb) { if (!yb) return []; const f = yb[1] - yb[0], a = yb[1] + .5 * f, b = Math.min(1, yb[1] + 3.4 * f); return b - a > .02 ? [[a, b]] : []; }
+export function yer(kareler, tavan = .14, tercih, yasak = [], hafif = []) { const BOY = .13, h = kareler[0]?.h; if (!h) return { y: .56, ayrinti: 0, karart: .5 };
+  // Yasak şeritler [üst, alt]: yazının kapladığı yer bunlara değmesin. Hafif şeritlerden (çalgı) boş yer varsa kaçılır.
+  const deger = (u, L = yasak) => L.reduce((t, [a, b]) => t + Math.max(0, Math.min(u + BOY + .012, b) - Math.max(u - .012, a)) / BOY, 0);
   const sat = new Float64Array(h), yuz = new Float64Array(h), kip = new Float64Array(h); let once = null; for (const k of kareler) { const Y = parlak(k.d), E = kenar(Y, k.w, k.h), T = ten(k, .3), x0 = Math.floor(k.w * .1), x1 = Math.ceil(k.w * .9), es = once?.length === Y.length; for (let y = 0; y < h; y++) for (let x = x0; x < x1; x++) { const i = y * k.w + x; sat[y] += E[i] / (x1 - x0) / kareler.length; if (T[i]) yuz[y] += 1 / (x1 - x0) / kareler.length; if (es) kip[y] += Math.abs(Y[i] - once[i]) / (x1 - x0) / kareler.length; } once = Y; }
   // Başın durduğu yer (kare.bas: başın üstü, 0–1) yazıya kapalıdır.
   const basUstu = (u) => kareler.reduce((t, k) => t + (k.bas === undefined ? 0 : Math.max(0, Math.min(u + BOY, k.bas + (k.boy || .2)) - Math.max(u, k.bas)) / BOY), 0) / kareler.length;
   // Yazı alt üçte birde durur ve alttaki %18’lik paya (telefon uygulamalarının düğmeleri) inmez. Orası yüze değiyorsa başka yere bakılır.
   const asil = (u) => u > .654 && u < .671, adaylar = [.655, .66, .665, .67]; for (let u = tavan; u <= Math.max(tavan, .2) + .001; u += .01) adaylar.push(u); for (let u = .2; u < .61; u += .01) adaylar.push(u);
-  let iyi = null; for (const u of adaylar) { let a = 0, t = 0, q = 0, n = 0; for (let y = Math.floor(u * h); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) { a += sat[y]; t += yuz[y]; q += kip[y]; n++; } const orta = u + BOY / 2, c = a / n + 260 * t / n + .6 * q / n + 60 * basUstu(u) + 10 * Math.abs(orta - .6) + 2000 * deger(u) + (asil(u) ? 0 : 500) - (tercih && Math.abs(orta - tercih) < .03 ? 5 : 0); if (!iyi || c < iyi.c) iyi = { c, u, y: orta, ayrinti: a / n }; }
+  let iyi = null; for (const u of adaylar) { let a = 0, t = 0, q = 0, n = 0; for (let y = Math.floor(u * h); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) { a += sat[y]; t += yuz[y]; q += kip[y]; n++; } const orta = u + BOY / 2, c = a / n + 260 * t / n + .6 * q / n + 60 * basUstu(u) + 10 * Math.abs(orta - .6) + 2000 * deger(u) + 1100 * deger(u, hafif) + (asil(u) ? 0 : 500) - (tercih && Math.abs(orta - tercih) < .03 ? 5 : 0); if (!iyi || c < iyi.c) iyi = { c, u, y: orta, ayrinti: a / n }; }
   const P = []; for (const k of kareler) { const Y = parlak(k.d); for (let y = Math.floor(iyi.u * h); y < Math.min(h, Math.ceil((iyi.u + BOY) * h)); y++) for (let x = Math.floor(k.w * .12); x < k.w * .88; x++) P.push(Y[y * k.w + x]); }
   return { y: Math.round(iyi.y * 1000) / 1000, ayrinti: Math.round(iyi.ayrinti * 10) / 10, karart: Math.round(sinir(1 - 92 / (dilim(P, .9) * 1.08 || 1), .25, .72) * 100) / 100 }; }
 
