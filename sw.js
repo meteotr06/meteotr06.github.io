@@ -38,7 +38,7 @@ const tazeAl = async (k, u) => {
      · damga TEK yerden türetilir
    ================================================================== */
 
-const SURUM = 'portal-v35';
+const SURUM = 'portal-v36';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
@@ -101,7 +101,7 @@ const ALT_UYGULAMALAR = [
    TAM URL oldugu icin (bu sw `ignoreSearch` kullanmiyor) kaymis damga
    sessizce ISKALAR. Bu yuzden esitligi `ON-ONBELLEK-EKSIGI.py`
    denetliyor; elle hatirlanacak bir kural degil. */
-const HESAP_DAMGA = '?v=114';
+const HESAP_DAMGA = '?v=115';
 const ODUNC = [
     '/hesap/stil.css' + HESAP_DAMGA,
     '/hesap/hesap.js' + HESAP_DAMGA,
@@ -116,7 +116,7 @@ const CEKIRDEK = [
     '/portal-192.png',
     '/portal-512.png',
     '/portal-maskeli.png',
-    '/vitrin/k-muhittin.webp', '/vitrin/k-hava.webp', '/vitrin/k-hesap.webp', '/vitrin/k-kur.webp', '/vitrin/k-planlayici.webp', '/vitrin/k-goz.webp', '/vitrin/k-muhasebe.webp', '/vitrin/k-repertuar.webp', '/vitrin/k-kahve.webp', '/vitrin/k-arsa.webp',
+    '/vitrin/i-muhittin.svg', '/vitrin/i-hava.svg', '/vitrin/i-hesap.svg', '/vitrin/i-kur.svg', '/vitrin/i-planlayici.svg', '/vitrin/i-goz.svg', '/vitrin/i-muhasebe.svg', '/vitrin/i-repertuar.svg', '/vitrin/i-kahve.svg', '/vitrin/i-arsa.svg',
     /* 30.12.2026: yeni on yuz. Obur sahnelerin resimleri goruldukce saklanir. */
     '/varlik/sahne.css?v=1', '/varlik/plus-jakarta-sans-latin.woff2', '/varlik/plus-jakarta-sans-latin-ext.woff2',
     '/varlik/dunya-ligi-dik.webp', '/varlik/dunya-ligi.webp', '/varlik/soz-sandigi-dik.webp', '/varlik/gokkubbe-dik.webp', '/varlik/insaat-dik.webp',
