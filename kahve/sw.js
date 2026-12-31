@@ -41,7 +41,7 @@ const tazeAl = async (k, u) => {
       hatayı kalıcı hâle getirir.
    ================================================================== */
 
-const SURUM = 'kahve-v98';
+const SURUM = 'kahve-v99';
 /* ONBELLEK ADI ONEKI -- YALNIZ KENDI ONBELLEKLERIMIZI SILIYORUZ.
 
    `caches` (CacheStorage) KOKEN basinadir, kapsam basina DEGIL.
