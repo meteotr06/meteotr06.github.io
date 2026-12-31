@@ -138,3 +138,5 @@ body[data-ekran=soz] #sozler{min-height:28dvh}
 body[data-ekran=gorunum] main{grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px 32px}body[data-ekran=gorunum] #on{grid-row:1/5}body[data-ekran=gorunum] #t{width:min(100%,calc(79dvh*var(--o)))}body[data-ekran=gorunum] #is{grid-row:3}body[data-ekran=gorunum] #yapS{grid-row:4}body[data-ekran=gorunum] #zaman{display:flex}
 }
 @media(min-width:900px){#bildir{top:0;min-height:44px;padding:0 12px}}
+#yrd{margin:12px 0;display:grid;gap:8px}#yrd label{font-weight:600}.yrdS{display:flex;gap:8px}#yrdM{flex:1;min-width:0;min-height:48px;margin:0}#yrdB{min-width:72px;min-height:48px}
+#yrdK{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#yrdK button{flex:none;min-height:44px;padding:0 14px;white-space:nowrap}#yrdN{margin:0;line-height:1.4}#yrdG{justify-self:start;min-height:44px;padding:0 16px}#yrd [hidden]{display:none}
