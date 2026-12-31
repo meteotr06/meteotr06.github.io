@@ -80,7 +80,7 @@ async function ornek(t) { if (!A.DENEME || mesgul) return; mesgul = true; $('oda
     await A.yukle({ ...yeniProje(t, '916'), soz: yazi.map((m) => ({ m, t: null })), baslik: 'Örnek başlık', dizi: t === 'calip' ? 'Her gün bir şarkı' : '', gun: 3 }, [], null);
     if (t === 'soz') { const q = document.createElement('canvas'); q.width = 720; q.height = 1280; sahneCiz(q.getContext('2d'), 720, 1280, 0, true); await A.ekle([new File([await new Promise((r) => q.toBlob(r))], 'ornek.png', { type: 'image/png' })]); await A.muzKoy(ornekSes(), 'ornek.wav'); } else await A.ekle([await ornekVideo(t === 'konus')]); git('uc'); A.bildir('Örnek hazır.'); } catch (h) { console.error(h); A.bildir('Örnek bu tarayıcıda üretilemedi.'); } finally { mesgul = false; } }
 // Yardımcı: yazılan isteği uygular. Yalnız istenen şey değişir; ne yaptığını ve neyi anlamadığını söyler, tek dokunuşla geri alınır.
-let yrdYedek = null; const YRD = ['sure', 'bicim', 'kalite', 'ritim', 'gecis', 'renk', 'baslik', 'soz', 'muzDuz', 'klipSes'];
+let yrdYedek = null; const YRD = ['sure', 'bicim', 'kalite', 'ritim', 'gecis', 'renk', 'baslik', 'soz', 'muzDuz', 'klipSes', 'duzelt'];
 const yrdSoyle = (m) => { $('yrdN').textContent = m; $('yrdN').hidden = !m; $('yrdG').hidden = !yrdYedek; };
 async function yardim(metin) { if (mesgul || !metin.trim()) return; if (!D.med.length) { yrdSoyle('Önce bir video ya da fotoğraf ekle.'); return; } const { is, anlasilmayan } = anla(metin); const bilmem = anlasilmayan.length ? `Bunu yapamıyorum: ${anlasilmayan.join(', ')}.` : '';
   if (!is.length) { yrdSoyle(`${bilmem} Süre, biçim, renk, hız, başlık ve ses için yazabilirsin.`); return; }
