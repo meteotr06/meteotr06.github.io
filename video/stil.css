@@ -140,3 +140,24 @@ body[data-ekran=gorunum] main{grid-template-rows:auto auto minmax(0,1fr) auto;ga
 @media(min-width:900px){#bildir{top:0;min-height:44px;padding:0 12px}}
 #yrd{margin:12px 0;display:grid;gap:8px}#yrd label{font-weight:600}.yrdS{display:flex;gap:8px}#yrdM{flex:1;min-width:0;min-height:48px;margin:0}#yrdB{min-width:72px;min-height:48px}
 #yrdK{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#yrdK button{flex:none;min-height:44px;padding:0 14px;white-space:nowrap}#yrdN{margin:0;line-height:1.4}#yrdG{justify-self:start;min-height:44px;padding:0 16px}#yrd [hidden]{display:none}
+/* 0.18: tek renk düzeni, hizalı ekranlar; bildirim düğmeleri örtmez */
+#kartlar{grid-template-columns:minmax(0,1fr);gap:10px}
+.kart{flex-direction:row;justify-content:flex-start;gap:16px;min-height:64px;padding:8px 18px 8px 14px;background:var(--k);border-radius:14px;font-size:17px;text-align:left}.kart:active{background:#2c241d;transform:scale(.985)}
+.kart svg{width:44px;height:44px}.kart svg>rect{fill:none}.kart svg [fill="#fff"]{fill:var(--v)}.kart svg [stroke="#fff"]{stroke:var(--v)}.kart svg g [fill]:not([fill="#fff"],[fill=none]){fill:var(--k)}.kart svg g [stroke]:not([stroke="#fff"],[stroke=none]){stroke:var(--k)}
+.kart::after{content:"";width:8px;height:8px;margin-left:auto;border:solid var(--s);border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.7}
+#a1 h2,#a2 h2{text-align:left;font-size:24px;margin:0 0 6px}
+body[data-ekran=bir] main{max-width:560px;justify-content:flex-start;padding-top:20px}body:is([data-ekran=bir],[data-ekran=ince]) #yrdK:not(.yanit){display:none}
+body[data-ekran=bir] #yrd{width:100%;margin-top:22px}
+body[data-ekran=iki] main{max-width:560px;justify-content:flex-start;padding-top:12px}body:is([data-ekran=iki],[data-ekran=soz],[data-ekran=baslik],[data-ekran=gorunum],[data-ekran=parca]) #yrd{display:none}
+#a2{max-width:none;gap:16px}#a2 p{text-align:left;margin:0}#a2 .ana{min-height:132px;font-size:21px;flex-direction:column;gap:12px;border-radius:16px}#a2 #sec::before{content:"";width:34px;height:34px;background:linear-gradient(currentColor 0 0) center/100% 4px no-repeat,linear-gradient(currentColor 0 0) center/4px 100% no-repeat}
+#a2 #a2N{order:3}#a2 #atla{order:4}#bicimS{order:5;margin-top:12px;justify-content:flex-start}#bicimS legend{text-align:left}
+#bildir{top:calc(60px + env(safe-area-inset-top));left:16px;right:16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+body:is([data-ekran=bir],[data-ekran=iki]) #bildir{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}body[data-ekran=soz] #bildir{top:calc(4px + env(safe-area-inset-top))}
+@media(max-width:819px){body[data-ekran=gorunum] #on{container-type:size;justify-content:center}body[data-ekran=gorunum] #t{flex:none;width:min(100cqw,calc(100cqh*var(--o)));height:auto;border-radius:12px}}
+@media(max-width:899px){body[data-ekran=uc] #on{container-type:size;justify-content:center}body[data-ekran=uc] #t{flex:none;width:min(100cqw,calc((100cqh - 68px)*var(--o)));height:auto;border-radius:12px}body[data-ekran=uc] #on:has(#sahneS:not([hidden])) #t{width:min(100cqw,calc((100cqh - 136px)*var(--o)))}}
+@media(min-width:720px){body[data-ekran=bir] main{max-width:900px;justify-content:center;padding-top:0}body[data-ekran=iki] main{justify-content:center;padding-top:0}#kartlar{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.kart{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:148px;padding:20px;font-size:18px;gap:16px}.kart::after{display:none}.kart svg{width:56px;height:56px;margin-left:-4px}#a1 h2{font-size:28px;margin-bottom:12px}}
+body[data-ekran=ince] #tamam{background:var(--k);border-color:transparent;color:var(--y);font-weight:600}
+@media(min-width:900px){body[data-ekran] #bildir{top:auto;bottom:16px;left:16px;right:auto;margin:0;min-height:48px;padding:6px 16px;max-width:400px}
+body[data-ekran=uc] main{grid-template-rows:auto auto auto minmax(0,1fr)}body[data-ekran=uc] #yrd{grid-column:2;grid-row:4;align-self:start;margin-top:20px}#yrdK{flex-wrap:wrap;overflow:visible}}
+@media(hover:hover){.kart:hover{background:#2a221b}.kart:hover svg{filter:none}}
+@media(max-width:899px) and (max-height:760px){body[data-ekran=uc] #yrdK:not(.yanit){display:none}body[data-ekran=uc] #yrd{margin:8px 0 6px}body[data-ekran=uc] #yrd label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body[data-ekran=uc] #kurgula{min-height:50px}body[data-ekran=uc] #zaman{margin-top:4px}#bildir{min-height:44px;padding:4px 12px}}
