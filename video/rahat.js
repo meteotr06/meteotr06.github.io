@@ -1,6 +1,8 @@
 import { anla, yolBul, yardimIste } from './yardimci.js';
 import { muzikSor, tonYaz, onerAkor } from './muzik.js';
 import { isle } from './ses-is.js';
+import { videoSor, bakis, BAK } from './video.js';
+import { sade } from './yardimci.js';
 // Rahat yol: tek seferde tek soru. Bütün asıl işi uyg.js yapar; burası ekranlar arasında gezdirir.
 const A = window.ATOLYE, D = A.D, $ = (i) => document.getElementById(i), hepsi = (q) => [...document.querySelectorAll(q)];
 // Her türün iyi başlangıcı. Süre hepsinde "kendiliğinden": görüntü ne kadarsa video o kadar.
@@ -85,13 +87,22 @@ async function ornek(t) { if (!A.DENEME || mesgul) return; mesgul = true; $('oda
 let yrdYedek = null; const YRD = ['sure', 'bicim', 'kalite', 'ritim', 'gecis', 'renk', 'baslik', 'soz', 'muzDuz', 'klipSes', 'duzelt'];
 const yrdSoyle = (m) => { $('yrdN').textContent = m; $('yrdN').hidden = !m; $('yrdG').hidden = !yrdYedek; };
 const yrdIlk = [...hepsi('#yrdK button')].map((b) => b.textContent);
-function yrdDugme(L) { $('yrdK').classList.toggle('yanit', L.join() !== yrdIlk.join()); $('yrdK').replaceChildren(...L.map((ad) => { const b = document.createElement('button'); b.type = 'button'; const ac = ad[0] === '›'; b.textContent = ac ? ad.slice(1) : ad; b.onclick = () => { if (!ac) return yardim(ad); if (ad === '›Müzik ekle') return $('muzEkle').click(); [...document.querySelectorAll('#yrd ~ * button')].find((x) => x.textContent.trim() === ad.slice(1))?.click(); }; return b; })); $('yrdK').scrollLeft = 0; }
+const yrdAc = (ad) => [...document.querySelectorAll('#yrd ~ * button')].find((x) => x.offsetParent && x.textContent.trim() === ad.slice(1));
+function yrdDugme(L) { $('yrdK').classList.toggle('yanit', L.join() !== yrdIlk.join()); $('yrdK').replaceChildren(...L.map((ad) => { const b = document.createElement('button'); b.type = 'button'; const ac = ad[0] === '›'; b.textContent = ac ? ad.slice(1) : ad; b.onclick = () => { if (ad === 'Benim için kurgula') return $('kurgula').click(); if (!ac) return yardim(ad); if (ad === '›Müzik ekle') return $('muzEkle').click(); [...document.querySelectorAll('#yrd ~ * button')].find((x) => x.textContent.trim() === ad.slice(1))?.click(); }; return b; })); $('yrdK').scrollLeft = 0; }
 // Kaydın tonu ve temposu cihazda ölçülür; emin olunmayan sonuç öyle söylenir.
 async function kaydiDinle() { const m = D.med.find((x) => x.ses), ses = D.muz?.ses || m?.ses; if (!ses) return 'Bu çekimde ses yok; tonunu bulamam.'; yrdSoyle('Dinliyorum…'); await new Promise((r) => setTimeout(r, 30)); const n = ses.length, a = new Float32Array(n); const kan = ses.numberOfChannels; for (let c = 0; c < kan; c++) { const k = ses.getChannelData(c); for (let i = 0; i < n; i++) a[i] += k[i] / kan; }
   const t = (await isle('ton', [a])).sonuc, bpm = (D.muz ? null : m?.an?.ses?.tempo?.bpm) || null, uzun = n / ses.sampleRate >= 45, emin = t && uzun && t.guven > .7 && t.fark > .12, L = []; if (!t || t.guven < .45) L.push('Belirgin bir ton duyamadım.'); else { L.push(emin ? `Kaydın büyük olasılıkla ${tonYaz(t)} tonunda.` : `${uzun ? '' : 'Kayıt kısa. '}Emin değilim; en yakını ${tonYaz(t)}, ikincisi ${tonYaz(t.ikinci)}.`); L.push(`${tonYaz(t)} için uyan akorlar: ${onerAkor(t.n, t.minor)}.`); if (Math.abs(t.kay) > .15) L.push(`Çalgın standart akorttan yaklaşık ${Math.round(Math.abs(t.kay) * 100)} sent ${t.kay > 0 ? 'tiz' : 'pes'}; akordunu bir yokla.`); }
   L.push(bpm ? bpm > 140 ? `Tempo yaklaşık ${Math.round(bpm / 2)} BPM; çift sayarsan ${Math.round(bpm)}.` : `Tempo yaklaşık ${Math.round(bpm)} BPM.` : 'Düzenli bir tempo ölçemedim.'); return L.join(' '); }
+// Yüklenen çekim ölçülür: önce iyi olan, sonra en çok işe yarayacak iki düzeltme.
+async function cekimeBak() { const m = D.med.find((x) => x.tur === 'video') || D.med[0]; if (!m) { yrdSoyle('Önce bir video ekle, bakıp ne yapabileceğimizi söyleyeyim.'); yrdDugme(['Nasıl video çekeyim?', 'Işık nasıl olmalı?', 'Ne çekeyim?']); return; }
+  mesgul = true; $('yrdB').disabled = true; try { yrdSoyle('Videona bakıyorum…'); yrdDugme([]); if (!m.yuz) await A.yuzAra(m); const K = await A.bakKare(m); if (!K.length) { yrdSoyle('Bu videonun görüntüsünü okuyamadım.'); yrdDugme(yrdIlk); return; }
+    const foto = m.tur === 'foto', { iyi, duzelt } = bakis({ kareler: K, yuz: m.yuz || [], ses: foto ? null : m.ses, gw: foto ? m.res.width : m.el.videoWidth, gh: foto ? m.res.height : m.el.videoHeight, sure: foto ? 1 : m.sure, tur: D.tur }), L = foto ? duzelt.filter((x) => !/ses|Ses/.test(x[0])) : duzelt, c = L.slice(0, 2);
+    yrdSoyle([iyi.length ? `${iyi.join(', ').replace(/, ([^,]*)$/, ' ve $1').replace(/^./, (h) => h.toLocaleUpperCase('tr'))}.` : '', ...c.map((x) => x[0]), c.length ? L.length > 2 ? 'Küçük birkaç şey daha var, önce bunlar.' : '' : 'Düzeltilecek belirgin bir şey görmedim, kurguya geçebiliriz.'].filter(Boolean).join(' '));
+    yrdDugme([...new Set([...c.map((x) => x[1]), D.kurgu ? 'Farklı yap' : 'Benim için kurgula'])].filter((ad) => ad !== 'Benim için kurgula' || !D.kurgu)); } finally { mesgul = false; $('yrdB').disabled = false; } }
 async function yardim(metin) { if (mesgul || !metin.trim()) return;
-  if (yardimIste(metin)) { yrdSoyle('Videonun havasını, hızını, süresini, biçimini, rengini, yazısını ve sesini değiştirebilirim. Müzik de sorabilirsin: “La minör akoru”, “Bu kayıt hangi tonda?”'); yrdDugme(['Hüzünlü olsun', 'Neşeli olsun', 'Farklı yap', 'Bu kayıt hangi tonda?']); $('yrdM').value = ''; return; }
+  if (yardimIste(metin)) { yrdSoyle('Videonun havasını, hızını, süresini, biçimini, rengini, yazısını ve sesini değiştirebilirim. Çekim, ışık, ses, paylaşım ve müzik de sorabilirsin.'); yrdDugme(['Nasıl video çekeyim?', 'Işık nasıl olmalı?', 'Ne çekeyim?', 'Bu kayıt hangi tonda?', 'Neşeli olsun']); $('yrdM').value = ''; return; }
+  if (BAK.test(sade(metin))) { $('yrdM').value = ''; return cekimeBak(); }
+  const vs = videoSor(metin); if (vs) { yrdSoyle(vs.m); yrdDugme(vs.k.filter((ad) => ad[0] !== '›' || ad === '›Müzik ekle' && D.med.length || yrdAc(ad))); $('yrdM').value = ''; return; }
   const mz = muzikSor(metin); if (mz) { yrdSoyle(mz.m || (D.med.length ? await kaydiDinle() : 'Önce bir kayıt ekle, dinleyip söyleyeyim.')); yrdDugme(['Bu kayıt hangi tonda?', 'Gitar akordu nasıl?', 'La minörde hangi akorlar var?', ...yrdIlk.slice(0, 2)]); $('yrdM').value = ''; return; }
   if (!D.med.length) { yrdSoyle('Önce bir video ya da fotoğraf ekle.'); return; } const { is, anlasilmayan } = anla(metin), yol = anlasilmayan.length ? (/\(süre/.test(anlasilmayan[0]) ? [null, 'Süre 5 ile 180 saniye arası olabilir.', ['20 saniye olsun', '60 saniye olsun']] : yolBul(anlasilmayan[0])) : null, bilmem = yol ? yol[1] : ''; yrdDugme(yol ? yol[2] : yrdIlk);
   if (!is.length) { yrdSoyle(bilmem); $('yrdM').value = ''; return; }
