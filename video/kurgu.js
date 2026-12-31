@@ -95,6 +95,15 @@ export function golge(kare) { const { w, h, d } = kare; let r = 0, g = 0, b = 0,
 // karart: şeridin parlak yerleri, sarı ya da açık yazıyla 4,5:1 karşıtlık verene kadar koyulaştırılır.
 // Çalgının ve çalan ellerin durduğu şerit (yalnız çalıp söyleyenlerde): çenenin biraz altından başlar, boyu yüzün 3 katı kadardır.
 export function calgi(yb) { if (!yb) return []; const f = yb[1] - yb[0], a = yb[1] + .5 * f, b = Math.min(1, yb[1] + 3.4 * f); return b - a > .02 ? [[a, b]] : []; }
+// Koyuluk: şeridin parlak yerleri, sarı ya da açık yazıyla 4,5:1 karşıtlık verene kadar. KOY: her planın koyuluğunun (ka) ve yer puanının (kc) saklandığı yükseklikler.
+export const KOY = [...Array.from({ length: 17 }, (_, i) => Math.round((.205 + i * .03) * 1000) / 1000), .725]; const enYakin = (y) => KOY.reduce((e, v, i) => Math.abs(v - y) < Math.abs(KOY[e] - y) ? i : e, 0);
+function koyuluk(kareler, u, h, BOY = .13) { const P = []; for (const k of kareler) { const Y = parlak(k.d); for (let y = Math.max(0, Math.floor(u * h)); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) for (let x = Math.floor(k.w * .12); x < k.w * .88; x++) P.push(Y[y * k.w + x]); } return Math.round(sinir(1 - 92 / (dilim(P, .9) * 1.08 || 1), .25, .72) * 100) / 100; }
+// Satır ekrandayken yeri değişmesin: göründüğü bütün planlara birden bakılır, tek yer ve tek koyuluk seçilir.
+// L: [{ yy, yk, ka, yb, sure }]. Yüze değmek en ağır cezadır (plan ne kadar kısa olursa olsun); çalgı görünen süreyle tartılır.
+export function satirYeri(L, enUst = .205) { const T = L.reduce((t, p) => t + p.sure, 0) || 1, A = new Set(L.map((p) => p.yy)); if (A.size > 1) for (const y of KOY) if (y >= enUst) A.add(y);
+  let iyi = null; for (const y of A) { let c = 0; for (const p of L) { if (p.yb) { const o = Math.max(0, Math.min(y + .077, p.yb[1]) - Math.max(y - .077, p.yb[0])) / .13; if (o > 0) c += 1e4 + 1e5 * o; } c += (p.kc ? p.kc[enYakin(y)] : 1000 * Math.abs(y - p.yy)) * p.sure / T; } if (!iyi || c < iyi.c) iyi = { c, y }; }
+  return { y: iyi.y, karart: karartYeri(L, iyi.y) }; }
+export const karartYeri = (L, y) => Math.max(...L.map((p) => { if (Math.abs(p.yy - y) < .004) return p.yk; if (!p.ka) return Math.max(p.yk, .6); const i = enYakin(y); return Math.max(p.ka[i], p.ka[Math.max(0, Math.min(KOY.length - 1, i + (y > KOY[i] ? 1 : -1)))]); }));
 export function yer(kareler, tavan = .14, tercih, yasak = [], hafif = []) { const BOY = .13, h = kareler[0]?.h; if (!h) return { y: .56, ayrinti: 0, karart: .5 };
   // Yasak şeritler [üst, alt]: yazının kapladığı yer bunlara değmesin. Hafif şeritlerden (çalgı) boş yer varsa kaçılır.
   const deger = (u, L = yasak) => L.reduce((t, [a, b]) => t + Math.max(0, Math.min(u + BOY + .012, b) - Math.max(u - .012, a)) / BOY, 0);
@@ -103,13 +112,32 @@ export function yer(kareler, tavan = .14, tercih, yasak = [], hafif = []) { cons
   const basUstu = (u) => kareler.reduce((t, k) => t + (k.bas === undefined ? 0 : Math.max(0, Math.min(u + BOY, k.bas + (k.boy || .2)) - Math.max(u, k.bas)) / BOY), 0) / kareler.length;
   // Yazı alt üçte birde durur ve alttaki %18’lik paya (telefon uygulamalarının düğmeleri) inmez. Orası yüze değiyorsa başka yere bakılır.
   const asil = (u) => u > .654 && u < .671, adaylar = [.655, .66, .665, .67]; for (let u = tavan; u <= Math.max(tavan, .2) + .001; u += .01) adaylar.push(u); for (let u = .2; u < .61; u += .01) adaylar.push(u);
-  let iyi = null; for (const u of adaylar) { let a = 0, t = 0, q = 0, n = 0; for (let y = Math.floor(u * h); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) { a += sat[y]; t += yuz[y]; q += kip[y]; n++; } const orta = u + BOY / 2, c = a / n + 260 * t / n + .6 * q / n + 60 * basUstu(u) + 10 * Math.abs(orta - .6) + 2000 * deger(u) + 1100 * deger(u, hafif) + (asil(u) ? 0 : 500) - (tercih && Math.abs(orta - tercih) < .03 ? 5 : 0); if (!iyi || c < iyi.c) iyi = { c, u, y: orta, ayrinti: a / n }; }
-  const P = []; for (const k of kareler) { const Y = parlak(k.d); for (let y = Math.floor(iyi.u * h); y < Math.min(h, Math.ceil((iyi.u + BOY) * h)); y++) for (let x = Math.floor(k.w * .12); x < k.w * .88; x++) P.push(Y[y * k.w + x]); }
-  return { y: Math.round(iyi.y * 1000) / 1000, ayrinti: Math.round(iyi.ayrinti * 10) / 10, karart: Math.round(sinir(1 - 92 / (dilim(P, .9) * 1.08 || 1), .25, .72) * 100) / 100 }; }
+  const maliyet = (u) => { let a = 0, t = 0, q = 0, n = 0; for (let y = Math.floor(u * h); y < Math.min(h, Math.ceil((u + BOY) * h)); y++) { a += sat[y]; t += yuz[y]; q += kip[y]; n++; } const orta = u + BOY / 2, c = a / n + 260 * t / n + .6 * q / n + 60 * basUstu(u) + 10 * Math.abs(orta - .6) + 2000 * deger(u) + 1100 * deger(u, hafif) + (asil(u) ? 0 : 500) - (tercih && Math.abs(orta - tercih) < .03 ? 5 : 0); return [c, a / n]; }; let iyi = null; for (const u of adaylar) { const [c, a] = maliyet(u); if (!iyi || c < iyi.c) iyi = { c, u, y: u + BOY / 2, ayrinti: a }; }
+  return { y: Math.round(iyi.y * 1000) / 1000, ayrinti: Math.round(iyi.ayrinti * 10) / 10, karart: koyuluk(kareler, iyi.u, h, BOY), kc: KOY.map((y) => Math.round(maliyet(y - .065)[0])), ka: KOY.map((y) => koyuluk(kareler, y - .065, h, BOY)) }; }
 
 // İki kurgu ne kadar farklı (0–1): yeri değişen kesimlerin oranı ile kadrajı değişen sürenin oranından büyüğü.
 export function fark(eski, yeni) { const kes = (P) => { let t = 0; return P.slice(0, -1).map((p) => (t += p.son - p.ic)); }, A = kes(eski), B = kes(yeni); const kesim = B.length ? B.filter((t) => !A.some((a) => Math.abs(a - t) < .25)).length / B.length : 0;
   const z = (P, t) => { let b = 0; for (const p of P) { b += p.son - p.ic; if (t < b) return p.z; } return P[P.length - 1]?.z; }, T = yeni.reduce((t, p) => t + p.son - p.ic, 0); let n = 0, d = 0; for (let t = .1; t < T; t += .25) { n++; if (Math.abs(z(eski, t) - z(yeni, t)) > .1) d++; } return Math.max(kesim, n ? d / n : 0); }
+
+// ---- iyi parça ----
+// Çekimin başındaki ve sonundaki işe yaramaz yer: yüz yok ya da merceğe yapışık ve görüntü bulanık. Ortadaki yer kesilmez.
+// Yüz araması yarım kaldıysa yuz verilmez: bakılmamış yer yüzsüz sayılmaz, yalnız netliğe bakılır.
+// Dış parça ancak karelerinin en az %40'ı açıkça kötüyse atılır; emin olunamayan yer (yüz yok ama görüntü net) kalır. Sonuç yoksa null.
+export function iyiAralik({ a, b, notlar = [], yuz }) { const N = notlar.filter((o) => o.t >= a && o.t <= b); if (N.length < 6 || b - a < 6) return null;
+  const E = (yuz || []).map((q) => q[3]).sort((x, y) => x - y), en = E[E.length >> 1], yakin = (t) => (yuz || []).filter((q) => Math.abs(q[0] - t) <= .35).map((q) => q[3]), yuzlu = N.filter((o) => yakin(o.t).length), K = yuzlu.length >= 4 ? yuzlu : N, olcu = dilim(K.map((o) => o.net), .75) || 1;
+  const durum = N.map((o) => { const Q = yakin(o.t), n = o.net / olcu; if (n < .3 || Q.length && Q.every((e) => e > 2.5 * en)) return -1; return n >= .7 && (K === N || Q.length && Q.every((e) => e <= 1.5 * en)) ? 1 : 0; });
+  const i = durum.indexOf(1), j = durum.lastIndexOf(1); if (i < 0) return null; const kotu = (D) => D.length && D.filter((v) => v < 0).length / D.length >= .4;
+  const bas = i && kotu(durum.slice(0, i)) ? N[i].t : a, son = j < N.length - 1 && kotu(durum.slice(j + 1)) ? Math.min(b, N[j].t + .25) : b;
+  return (bas > a + .3 || son < b - .3) && son - bas >= Math.max(5, .2 * (b - a)) ? { a: bas, b: son } : null; }
+
+// Uzun çekimin en iyi 30-45 saniyesi: yüz olağan yerinde ve boyunda, görüntü net ve sakin, ses dolu. Baş ve son, sesin sustuğu yere denk getirilir.
+export function enIyiBolum({ a, b, notlar = [], yuz, ses }) { const N = notlar.filter((o) => o.t >= a && o.t <= b); if (N.length < 12 || b - a <= 60) return null; const orta = (L, p = .5) => dilim(L, p), F = (yuz || []).filter((q) => q[0] >= a && q[0] <= b), yuzVar = F.length > (b - a) * .8, mx = orta(F.map((q) => q[1] + q[3] / 2)), my = orta(F.map((q) => q[2])), en = orta(F.map((q) => q[3])), net = orta(N.map((o) => o.net), .75) || 1, sars = orta(N.map((o) => o.sars), .5) || 1;
+  // Yarım saniyelik izler: 1 yüz olağan yerinde, 0 değil.
+  const U = []; if (yuzVar) for (let t = a; t < b; t += .5) U.push([t, F.some((q) => Math.abs(q[0] - t) <= .3 && Math.abs(q[1] + q[3] / 2 - mx) < 1.1 * en && Math.abs(q[2] - my) < 1.1 * en && q[3] < 1.35 * en && q[3] > .65 * en) ? 1 : 0]);
+  const E = ses?.enerji || [], Eo = orta([...E], .8) || 1, S = ses?.sessiz || [], bas = [...S.map((q) => q[1] - .15), ...(ses?.an || []).filter((c) => c.g > .25).map((c) => c.t - .05)], son = S.map((q) => q[0] + .3); for (let t = a; t < b - 30; t += 1) bas.push(t);
+  let iyi = null; for (const x of bas) { if (x < a || x + 30 > b) continue; const Y = [...son.filter((v) => v >= x + 30 && v <= Math.min(b, x + 45)), Math.min(b, x + 40)]; for (const y of Y) { const P = N.filter((o) => o.t >= x && o.t <= y), Q = U.filter((o) => o[0] >= x && o[0] <= y); if (P.length < 4) continue; const o = (L, f) => L.reduce((t, v) => t + f(v), 0) / (L.length || 1), e = E.slice(Math.floor(x * 10), Math.ceil(y * 10));
+      const v = o(P, (n) => .5 * Math.min(1, n.net / net) - (n.net < .3 * net ? 2 : 0) - .3 * Math.min(2, n.sars / sars / 2)) + (yuzVar ? 1.5 * o(Q, (n) => n[1]) - (Q.slice(0, 3).some((n) => !n[1]) ? .5 : 0) - (Q.slice(-3).some((n) => !n[1]) ? .5 : 0) : 0) + .3 * o(e, (n) => Math.min(1, n / Eo)) + (S.some((q) => Math.abs(q[1] - .15 - x) < .01) ? .12 : 0) + (son.includes(y) ? .12 : 0); if (!iyi || v > iyi.v) iyi = { v, a: x, b: y }; } }
+  return iyi && { a: iyi.a, b: iyi.b }; }
 
 // ---- kesim listesi ----
 // medya: [{ k, tur: 'video'|'foto', a, b (kullanılacak aralık), gw, gh, kareler, notlar (puan çıktısı), ses (guclu çıktısı ya da null), yuz (varsa) }]

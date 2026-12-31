@@ -97,6 +97,7 @@ body.deneme :is(h1,#inceAc){display:none}body.deneme header{flex-wrap:wrap;justi
 main>section,#isler,#yapS{animation:gel .17s ease-out}@keyframes gel{from{opacity:0}}
 @media(min-width:820px){.resimli{flex-wrap:wrap}.pano .resimli button,#stiller.resimli button{flex-grow:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@font-face{font-family:"Atolye Serif";src:url(yazi/atolye-serif.ttf) format("truetype");font-weight:600 700;font-display:swap}
 @font-face{font-family:Jakarta;src:url(yazi/plus-jakarta-sans-latin-ext.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:Jakarta;src:url(yazi/plus-jakarta-sans-latin.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
 /* boşluklar: başlıkla içeriği 8, bölümler 20; oynat düğmesi küçük karelere değmez */
