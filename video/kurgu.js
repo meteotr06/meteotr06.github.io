@@ -149,6 +149,13 @@ export function enIyiBolum({ a, b, notlar = [], yuz, ses }) { const N = notlar.f
 // ---- kesim listesi ----
 // medya: [{ k, tur: 'video'|'foto', a, b (kullanılacak aralık), gw, gh, kareler, notlar (puan çıktısı), ses (guclu çıktısı ya da null), yuz (varsa) }]
 // ses: dışarıdan eklenen müziğin guclu çıktısı, zamanlar videonun başına göre; yoksa null.
+// Aynı çekimden çıkan kurguları karşılaştırır. Yüksek: net ve sakin yerler yakın planda, kesim bir nefese ya da vuruşa denk, plan boyları dengeli.
+export function puanla({ plan, anlar }, medya) {
+  const M = new Map(medya.map((m) => [m.k, m])), boy = plan.map((p) => p.son - p.ic), T = boy.reduce((t, b) => t + b, 0) || 1; let iyi = 0, kusur = 0;
+  plan.forEach((p, i) => { const L = (M.get(p.k)?.notlar || []).filter((n) => n.t >= p.ic - .25 && n.t <= p.son + .25), q = L.length ? L.reduce((t, n) => t + n.not, 0) / L.length : .5; iyi += boy[i] * q * (p.z > 1.1 ? 1.25 : 1); if (boy[i] < 1.4) kusur += 1.4 - boy[i]; if (boy[i] > 7 && plan.length > 1) kusur += Math.min(.6, (boy[i] - 7) * .1);
+    const o = plan[i - 1]; if (!o || o.k !== p.k) return; const ayni = Math.max(o.z, p.z) / Math.min(o.z, p.z) < 1.15, surer = Math.abs(o.son - p.ic) < .05; if (ayni) kusur += surer ? .3 : .6; if (surer && !anlar.some((c) => Math.abs(c - p.ic) < .06)) kusur += .5; });
+  if (plan.length > 2) { const o = T / plan.length, s = Math.sqrt(boy.reduce((t, b) => t + (b - o) ** 2, 0) / plan.length) / o; if (s < .08) kusur += .4; if (boy[boy.length - 1] < 1.8) kusur += .3; }
+  return iyi / T - kusur / Math.max(2, plan.length); }
 // kadraj: 'genis' (hep geniş), 'yakin' (hep yakın), 'tek' (hiç kesilmez). sus: her türde uzun susmalar atılır.
 // surekli: tek çekim ve sesi kendi içinde (zaman atlanmaz). sabit: yazılar müziğe bağlanmış, baştan kırpılmaz.
 export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis = { g: 720, y: 1280 }, ritim = 1, surekli = medya.length === 1 && medya[0].tur === 'video' && !ses, sabit = false, kadraj = '', sus = false }) {
@@ -180,6 +187,7 @@ export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis
     for (const m of L) { const G = m.ses; let P = [[m.a, m.b]];
       if (G && !sabit) { const es = G.sessiz.filter(([x, y]) => y > m.a && x < m.b); let a = m.a, b = m.b; for (const [x, y] of es) { if (x <= m.a + .05 && y - m.a > .5) a = Math.max(a, y - .2); if (y >= m.b - .05 && m.b - x > .8) b = Math.min(b, x + .4); } if (b - a > 1) P = [[a, b]];
         if ((konusmaTuru || sus) && kadraj !== 'tek') { P = []; let t = a; for (const [x, y] of es) if (y - x > .7 && x > t + .3 && y < b - .3) { P.push([t, x + .2]); t = y - .2; } P.push([t, b]); } }
+      for (const [x, y] of m.at || []) P = P.flatMap(([p, q]) => y <= p || x >= q ? [[p, q]] : [[p, x], [y, q]].filter(([c, e]) => e - c > .2)); // çıkarılması istenen yerler
       const boy = P.reduce((t, [x, y]) => t + y - x, 0);
       // İstenen süre kısaysa en güçlü pencere seçilir (yazılar bağlıysa baştan).
       if (medya.length === 1 && boy > hedef && !sabit) { let iyi = null; for (const x of [P[0][0], ...(G?.an || []).filter((c) => c.g > .25 && c.t > P[0][0]).map((c) => c.t - .03)]) { if (x + hedef > m.b) continue; const v = eOrt(G, x, x + 3) * .5 + eOrt(G, x, x + hedef) + notOrt(m, x, x + 3) + notOrt(m, x, x + hedef) + R() * .15; if (!iyi || v > iyi.v) iyi = { x, v }; } if (iyi) P = P.filter(([, y]) => y > iyi.x).map(([x, y]) => [Math.max(x, iyi.x), y]); }
@@ -193,7 +201,7 @@ export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis
     const malzeme = medya.reduce((t, m) => t + (m.tur === 'foto' ? 3 : m.b - m.a), 0);
     const T = Math.min(180, ses ? Math.min(ses.sure, sure || sinir(malzeme * 1.2, 12, 45)) : sure || Math.min(60, malzeme));
     const N = bol(0, T, duzen(ses, false), []), kullanilan = medya.map(() => []);
-    const pencere = (i, boy) => { const m = medya[i]; if (m.tur === 'foto') return { x: 0, v: notOrt(m, 0, 1) + R() * .2 }; let iyi = null; const son = Math.max(m.a, m.b - boy); for (let x = m.a; x <= son + .001; x += .25) { const cak = kullanilan[i].reduce((t, [p, q]) => t + Math.max(0, Math.min(q, x + boy) - Math.max(p, x)), 0), v = notOrt(m, x, x + boy) + eOrt(m.ses, x, x + boy) * .3 - cak * .6 - degisimler(m).filter((d) => d > x + .1 && d < x + boy - .1).length + R() * .25; if (!iyi || v > iyi.v) iyi = { x, v }; } return iyi; };
+    const pencere = (i, boy) => { const m = medya[i]; if (m.tur === 'foto') return { x: 0, v: notOrt(m, 0, 1) + R() * .2 }; let iyi = null; const son = Math.max(m.a, m.b - boy); for (let x = m.a; x <= son + .001; x += .25) { const cak = kullanilan[i].reduce((t, [p, q]) => t + Math.max(0, Math.min(q, x + boy) - Math.max(p, x)), 0), v = notOrt(m, x, x + boy) + eOrt(m.ses, x, x + boy) * .3 - cak * .6 - (m.at || []).reduce((t, [p, q]) => t + Math.max(0, Math.min(q, x + boy) - Math.max(p, x)), 0) * 5 - degisimler(m).filter((d) => d > x + .1 && d < x + boy - .1).length + R() * .25; if (!iyi || v > iyi.v) iyi = { x, v }; } return iyi; };
     // İlk plan en güçlü an; sonrakiler çekimleri sırayla dolaşır.
     let i = 0, iv = -1e9; medya.forEach((m, j) => { const v = pencere(j, N[1] - N[0]).v; if (v > iv) { iv = v; i = j; } });
     for (let s = 0; s + 1 < N.length; s++) { const boy = N[s + 1] - N[s]; let dene = 0; while (medya[i].tur === 'video' && medya[i].b - medya[i].a < boy - .05 && dene++ < medya.length) i = (i + 1) % medya.length; const m = medya[i];
