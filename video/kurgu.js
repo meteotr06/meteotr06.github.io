@@ -179,18 +179,25 @@ export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis
         // Kesim yarım kare önden: anın düştüğü kare yeni planın ilk karesi olur.
         if (c !== undefined) { s = c - 1 / 60; anlar.push(c); } else s = Math.min(t + (az + cok) / 2, b - .9); }
       if (s <= t + .2) break; N.push(s); t = s; } if (b - t > 6 * Math.max(1, ritim)) N.push((t + b) / 2); N.push(b); return N; };
-  if (surekli || !ses && medya.every((m) => m.tur === 'video' && m.ses)) {
+  // Müziksiz video ve fotoğraf karışımı: çekimler verilen sırayla bir kez girer, videonun sesi bölünmez, fotoğraf bir kez durur.
+  const Vd = medya.filter((m) => m.tur === 'video'), Ft = medya.filter((m) => m.tur === 'foto'), vTop = Vd.reduce((t, m) => t + m.b - m.a, 0), enCok = Math.max(60, medya.length * 2.4);
+  const karisik = !ses && Vd.length > 0 && Ft.length > 0 && (konusmaTuru || Vd.every((m) => m.ses) || Ft.some((m) => m.sn) || vTop + Ft.length * 3 * ritim <= enCok); let fotoPay = 0, videoPay = 1e9;
+  if (karisik) { const butce = sure || (konusmaTuru ? 1e9 : enCok), sb = Ft.reduce((t, m) => t + (m.sn || 0), 0), np = Ft.filter((m) => !m.sn).length;
+    if (np) { fotoPay = sinir((butce - sb - Vd.length * 2) / np, 1, 3 * ritim); if (sure) fotoPay = Math.max(fotoPay, Math.min(10, (sure - sb - vTop) / np)); }
+    // Süre yetmiyorsa kısa videolar tam girer, kalan pay uzunlara eşit bölünür.
+    let kalan = butce - sb - np * fotoPay; const B = Vd.map((m) => m.b - m.a).sort((x, y) => x - y); if (vTop > kalan) for (let i = 0; i < B.length; i++) { videoPay = Math.max(1, kalan / (B.length - i)); if (B[i] >= videoPay) break; kalan -= B[i]; } }
+  if (surekli || karisik || !ses && medya.every((m) => m.tur === 'video' && m.ses)) {
     // Her çekimin sesi kendi içinde akar; yalnız baş, son ve (konuşmada) uzun susmalar atılır.
     let L = [...medya];
-    if (L.length > 1 && !konusmaTuru) { const g = L.map((m) => eOrt(m.ses, m.a, m.b) + notOrt(m, m.a, m.b) + R() * .1), i = g.indexOf(Math.max(...g)); L.unshift(...L.splice(i, 1)); }
-    const hedef = sure || 1e9; let toplam = 0;
-    for (const m of L) { const G = m.ses; let P = [[m.a, m.b]];
+    if (L.length > 1 && !konusmaTuru && !karisik) { const g = L.map((m) => eOrt(m.ses, m.a, m.b) + notOrt(m, m.a, m.b) + R() * .1), i = g.indexOf(Math.max(...g)); L.unshift(...L.splice(i, 1)); }
+    let hedef = sure || 1e9, toplam = 0; const alinan = {};
+    for (const m of L) { if (karisik && m.tur === 'foto') { const boy = m.sn || fotoPay; ekle(m, 0, boy, [1, 1.12][plan.length % 2]); toplam += boy; continue; } if (karisik) { hedef = videoPay; toplam = 0; } const G = m.ses; let P = [[m.a, m.b]];
       if (G && !sabit) { const es = G.sessiz.filter(([x, y]) => y > m.a && x < m.b); let a = m.a, b = m.b; for (const [x, y] of es) { if (x <= m.a + .05 && y - m.a > .5) a = Math.max(a, y - .2); if (y >= m.b - .05 && m.b - x > .8) b = Math.min(b, x + .4); } if (b - a > 1) P = [[a, b]];
         if ((konusmaTuru || sus) && kadraj !== 'tek') { P = []; let t = a; for (const [x, y] of es) if (y - x > .7 && x > t + .3 && y < b - .3) { P.push([t, x + .2]); t = y - .2; } P.push([t, b]); } }
       for (const [x, y] of m.at || []) P = P.flatMap(([p, q]) => y <= p || x >= q ? [[p, q]] : [[p, x], [y, q]].filter(([c, e]) => e - c > .2)); // çıkarılması istenen yerler
       const boy = P.reduce((t, [x, y]) => t + y - x, 0);
       // İstenen süre kısaysa en güçlü pencere seçilir (yazılar bağlıysa baştan).
-      if (medya.length === 1 && boy > hedef && !sabit) { let iyi = null; for (const x of [P[0][0], ...(G?.an || []).filter((c) => c.g > .25 && c.t > P[0][0]).map((c) => c.t - .03)]) { if (x + hedef > m.b) continue; const v = eOrt(G, x, x + 3) * .5 + eOrt(G, x, x + hedef) + notOrt(m, x, x + 3) + notOrt(m, x, x + hedef) + R() * .15; if (!iyi || v > iyi.v) iyi = { x, v }; } if (iyi) P = P.filter(([, y]) => y > iyi.x).map(([x, y]) => [Math.max(x, iyi.x), y]); }
+      if ((medya.length === 1 || karisik) && boy > hedef && !sabit) { let iyi = null; for (const x of [P[0][0], ...(alinan[m.es || m.k] || []).flatMap(([p, q]) => [q, p - hedef]).filter((x) => x > P[0][0]), ...(G?.an || []).filter((c) => c.g > .25 && c.t > P[0][0]).map((c) => c.t - .03)]) { if (x + hedef > m.b) continue; const v = eOrt(G, x, x + 3) * .5 + eOrt(G, x, x + hedef) + notOrt(m, x, x + 3) + notOrt(m, x, x + hedef) + R() * .15 - (alinan[m.es || m.k] || []).reduce((t, [p, q]) => t + Math.max(0, Math.min(q, x + hedef) - Math.max(p, x)), 0) / hedef * 3; if (!iyi || v > iyi.v) iyi = { x, v }; } if (iyi) (alinan[m.es || m.k] ||= []).push([iyi.x, iyi.x + hedef]); if (iyi) P = P.filter(([, y]) => y > iyi.x).map(([x, y]) => [Math.max(x, iyi.x), y]); }
       const D = duzen(G, konusmaTuru || tur !== 'calip' && !G?.tempo), tekKadraj = kad(m).length < 2;
       for (let [a, b] of P) { if (toplam >= hedef - .3) break; b = Math.min(b, a + hedef - toplam); if (b - a < .2) continue;
         // Yakınlaşılamıyorsa (çözünürlük yetmiyor) kesmenin anlamı yok: geniş kalır.
