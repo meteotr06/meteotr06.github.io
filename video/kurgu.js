@@ -199,15 +199,18 @@ export function planla({ medya, ses = null, tur = '', sure = 0, tohum = 1, cikis
   } else {
     // Müzik ya da fotoğraflarla derleme: kesim müziğin güçlü anına, görüntü her çekimin en iyi yerine.
     const malzeme = medya.reduce((t, m) => t + (m.tur === 'foto' ? 3 : m.b - m.a), 0);
-    const T = Math.min(180, ses ? Math.min(ses.sure, sure || sinir(malzeme * 1.2, 12, 45)) : sure || Math.min(60, malzeme));
-    const N = bol(0, T, duzen(ses, false), []), kullanilan = medya.map(() => []);
+    const T = Math.min(180, ses ? Math.min(ses.sure, sure || sinir(malzeme * 1.2, 12, 45)) : sure || Math.min(Math.max(60, medya.length * 2.4), malzeme));
+    const D0 = duzen(ses, false), N = bol(0, T, D0, []), kullanilan = medya.map(() => []);
     const pencere = (i, boy) => { const m = medya[i]; if (m.tur === 'foto') return { x: 0, v: notOrt(m, 0, 1) + R() * .2 }; let iyi = null; const son = Math.max(m.a, m.b - boy); for (let x = m.a; x <= son + .001; x += .25) { const cak = kullanilan[i].reduce((t, [p, q]) => t + Math.max(0, Math.min(q, x + boy) - Math.max(p, x)), 0), v = notOrt(m, x, x + boy) + eOrt(m.ses, x, x + boy) * .3 - cak * .6 - (m.at || []).reduce((t, [p, q]) => t + Math.max(0, Math.min(q, x + boy) - Math.max(p, x)), 0) * 5 - degisimler(m).filter((d) => d > x + .1 && d < x + boy - .1).length + R() * .25; if (!iyi || v > iyi.v) iyi = { x, v }; } return iyi; };
-    // İlk plan en güçlü an; sonrakiler çekimleri sırayla dolaşır.
+    // Verilen her çekim videoya girer: plan sayısı yetmiyorsa en uzun plan bölünür (müzik varsa vuruşa en yakın yerden). Bir plan 1 saniyeden kısa olmaz.
+    while (N.length - 1 < medya.length) { let u = 0; for (let k = 1; k + 1 < N.length; k++) if (N[k + 1] - N[k] > N[u + 1] - N[u] + .01) u = k; const a = N[u], b = N[u + 1]; if (b - a < 1.9) break; const o = (a + b) / 2, y = (D0.aday || []).map((x) => x?.t ?? x).filter((t) => t > a + 1 && t < b - 1).sort((p, q) => Math.abs(p - o) - Math.abs(q - o))[0]; N.splice(u + 1, 0, y !== undefined && Math.abs(y - o) < (b - a) * .3 ? y : o); }
+    // İlk plan en güçlü an olabilir (yalnız videoda ve yer varsa); sonra çekimler kullanıcının verdiği sırayla dolaşılır.
     let i = 0, iv = -1e9; medya.forEach((m, j) => { const v = pencere(j, N[1] - N[0]).v; if (v > iv) { iv = v; i = j; } });
+    if (medya[i].tur !== 'video' || N.length - 1 <= medya.length) i = 0; const ilk = i;
     for (let s = 0; s + 1 < N.length; s++) { const boy = N[s + 1] - N[s]; let dene = 0; while (medya[i].tur === 'video' && medya[i].b - medya[i].a < boy - .05 && dene++ < medya.length) i = (i + 1) % medya.length; const m = medya[i];
       if (m.tur === 'video') { const u = Math.min(boy, m.b - m.a), p = pencere(i, u); kullanilan[i].push([p.x, p.x + u]); ekle(m, p.x, p.x + u, kademeSec(m, !s)); if (u < boy - .05) N.splice(s + 1, 0, N[s] + u); }
       else ekle(m, 0, boy, [1, 1.12][s % 2]);
-      i = (i + 1) % medya.length; }
+      i = !s && ilk ? 0 : (i + 1) % medya.length; }
   }
   return { v: 1, tohum, plan, anlar };
 }
