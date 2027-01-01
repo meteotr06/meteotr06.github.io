@@ -11,7 +11,7 @@ export function srtYap(L, T) { const S = L.filter((x) => x.m?.trim() && x.bas < 
 
 // ---- böl ve çoğalt ----
 // Çizginin durduğu parça ve o anın çekimdeki yeri.
-const burasi = () => { const an = A.zaman(), L = A.sahneler(), s = L.find((s) => an >= s.bas - .001 && an < s.son) || L[L.length - 1]; return s && { s, m: s.m, t: (s.ic ?? A.kb(s.m)) + an - s.bas, an }; };
+const burasi = () => { const an = A.zaman(), L = A.sahneler(), s = L.find((s) => an >= s.bas - .001 && an < s.son) || L[L.length - 1]; return s && { s, m: s.m, t: A.kay(s, an), an }; };
 let mesgul = false;
 async function tekrar(m) { const y = await A.cogalt(m); D.med.splice(D.med.indexOf(y), 1); D.med.splice(D.med.indexOf(m) + 1, 0, y); return y; }
 async function bol() { const b = burasi(); if (!b || mesgul) return; if (b.m.tur !== 'video') return A.bildir('Bölmek için çizgiyi bir videonun üstüne getir.'); const k = bolSinir(b.m.kbas, b.m.kbit, b.m.sure, b.t); if (!k) return A.bildir('Çizgi parçanın ucuna çok yakın. Biraz ortaya getirip böl.');
@@ -23,8 +23,8 @@ async function cogalt() { const b = burasi(); if (!b || mesgul) return; mesgul =
 $('bolB').onclick = bol; $('cogaltB').onclick = cogalt;
 
 // ---- geri al / yinele: her kalıcı değişiklik bir adım; videolar kopyalanmaz, yalnız ayarları tutulur ----
-const AYAR = ['sab', 'kop', 'fsn', 'kad', 'kbas', 'kbit', 'at'], EN = 40; let G = [], yer = -1, koyuyor = false, sayac;
-const cek = () => { const { med, muz, ...o } = D; return { o: JSON.stringify(o), muz, med: med.map((m) => ({ m, d: m.d, ad: m.ad, a: JSON.stringify(A.parcaAyar(m)), b: JSON.stringify({ ...A.parcaAyar(m), yuz: 0 }) })) }; };
+const AYAR = ['hz', 'sab', 'kop', 'fsn', 'kad', 'kbas', 'kbit', 'at'], EN = 40; let G = [], yer = -1, koyuyor = false, sayac;
+const cek = () => { const { med, muz, ...o } = D; return { o: JSON.stringify(o), muz, med: med.map((m) => ({ m, d: m.d, ad: m.ad, a: JSON.stringify(A.parcaAyar(m)), b: JSON.stringify({ ...A.parcaAyar(m), yuz: undefined }) })) }; };
 const ayni = (a, b) => a && b && a.o === b.o && a.muz === b.muz && a.med.length === b.med.length && a.med.every((x, i) => x.d === b.med[i].d && x.b === b.med[i].b);
 const yaz = () => { $('geriAl').disabled = yer < 1; $('yinele').disabled = yer >= G.length - 1; };
 function al() { if (koyuyor) return; const s = cek(); if (ayni(s, G[yer])) { G[yer] = s; return; } // Boş projeye dönülmez: ilk çekim eklenince başlangıç orasıdır.
