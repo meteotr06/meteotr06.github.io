@@ -9,7 +9,7 @@ import { kutuKur, kutuCiz, buyukCiz, resimli } from './kutu.js';
 const A = window.ATOLYE, D = A.D, $ = (i) => document.getElementById(i), hepsi = (q) => [...document.querySelectorAll(q)];
 // Her türün iyi başlangıcı. Süre hepsinde "kendiliğinden": görüntü ne kadarsa video o kadar.
 const TUR = { gunluk: { stil: 'soz', vurgu: 'kapali', renk: 'kendi' }, konus: { stil: 'anlat', vurgu: 'kutu', renk: 'kendi' }, calip: { stil: 'soz', vurgu: 'renk', renk: 'sicak' }, ders: { stil: 'anlat', vurgu: 'kutu', renk: 'kendi' }, tanitim: { stil: 'soz', vurgu: 'renk', renk: 'kendi' }, soz: { stil: 'soz', vurgu: 'kapali', renk: 'kendi' } };
-const BASLIK = { bir: 'Video Atölyesi', iki: '', uc: '', soz: 'Yazı', baslik: 'Başlık', gorunum: 'Görünüm', parca: 'Kısalt', muzik: 'Müzik', sor: 'İste', ince: 'İnce ayar' }, SEKME = { soz: 'soz', baslik: 'soz', gorunum: 'gorunum', parca: 'goruntu', muzik: 'muzik' };
+const BASLIK = { bir: 'Video Atölyesi', iki: '', uc: '', soz: 'Yazı', baslik: 'Başlık', gorunum: 'Görünüm', parca: 'Kısalt', muzik: 'Ses', sor: 'İste', ince: 'İnce ayar' }, SEKME = { soz: 'soz', baslik: 'soz', gorunum: 'gorunum', parca: 'goruntu', muzik: 'muzik' };
 let kip = 'yeni', tur = 'calip', bicim = '916', sekme = 'goruntu', mesgul = false;
 const yeniProje = (t, b) => ({ med: [], muzBas: 0, sure: 0, vurus: true, klipSes: true, baslik: '', imza: '', soz: [], kalite: 720, duzelt: true, guvenli: true, bicim: b, tur: t, ...TUR[t] });
 const tab = (p) => document.querySelector(`#sekmeler [data-p=${p}]`).click();

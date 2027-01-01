@@ -24,8 +24,8 @@ $('bolB').onclick = bol; $('cogaltB').onclick = cogalt;
 
 // ---- geri al / yinele: her kalıcı değişiklik bir adım; videolar kopyalanmaz, yalnız ayarları tutulur ----
 const AYAR = ['hz', 'sab', 'kop', 'fsn', 'kad', 'kbas', 'kbit', 'at'], EN = 40; let G = [], yer = -1, koyuyor = false, sayac;
-const cek = () => { const { med, muz, ...o } = D; return { o: JSON.stringify(o), muz, med: med.map((m) => ({ m, d: m.d, ad: m.ad, a: JSON.stringify(A.parcaAyar(m)), b: JSON.stringify({ ...A.parcaAyar(m), yuz: undefined }) })) }; };
-const ayni = (a, b) => a && b && a.o === b.o && a.muz === b.muz && a.med.length === b.med.length && a.med.every((x, i) => x.d === b.med[i].d && x.b === b.med[i].b);
+const cek = () => { const { med, muz, anl, ...o } = D; return { o: JSON.stringify(o), muz, anl, med: med.map((m) => ({ m, d: m.d, ad: m.ad, a: JSON.stringify(A.parcaAyar(m)), b: JSON.stringify({ ...A.parcaAyar(m), yuz: undefined }) })) }; };
+const ayni = (a, b) => a && b && a.o === b.o && a.muz === b.muz && (a.anl || []).length === (b.anl || []).length && (a.anl || []).every((x, i) => x === b.anl[i]) && a.med.length === b.med.length && a.med.every((x, i) => x.d === b.med[i].d && x.b === b.med[i].b);
 const yaz = () => { $('geriAl').disabled = yer < 1; $('yinele').disabled = yer >= G.length - 1; };
 function al() { if (koyuyor) return; const s = cek(); if (ayni(s, G[yer])) { G[yer] = s; return; } // Boş projeye dönülmez: ilk çekim eklenince başlangıç orasıdır.
   if (!G[yer]?.med.length && s.med.length) { G = [s]; yer = 0; yaz(); return; } G.length = yer + 1; G.push(s); if (G.length > EN) G.shift(); yer = G.length - 1; yaz(); }
@@ -34,7 +34,7 @@ document.addEventListener('kalici', () => { clearTimeout(sayac); sayac = setTime
 document.addEventListener('yuklendi', () => { clearTimeout(sayac); G = [cek()]; yer = 0; yaz(); });
 async function koy(s) { koyuyor = true; try { const M = []; for (const x of s.med) { let m = D.med.includes(x.m) ? x.m : null; if (!m) { m = await A.medyaAc(x.d, x.ad); if (x.m.an) m.an = { ...x.m.an }; for (const g of G) for (const y of g.med) if (y.m === x.m && y !== x) y.m = m; x.m = m; }
       const a = JSON.parse(x.a); if ((m.don || 0) !== (a.don || 0)) A.cevir(m, a.don || 0); for (const k of AYAR) delete m[k]; A.parcaKoy(m, a); M.push(m); }
-    for (const m of D.med) if (!M.includes(m)) A.birak(m); D.med.splice(0, D.med.length, ...M); const o = JSON.parse(s.o); for (const k of Object.keys(D)) if (k !== 'med' && k !== 'muz' && !(k in o)) delete D[k]; Object.assign(D, o); D.muz = s.muz; A.formYaz(); } finally { koyuyor = false; } }
+    for (const m of D.med) if (!M.includes(m)) A.birak(m); D.med.splice(0, D.med.length, ...M); const o = JSON.parse(s.o); for (const k of Object.keys(D)) if (k !== 'med' && k !== 'muz' && k !== 'anl' && !(k in o)) delete D[k]; Object.assign(D, o); D.muz = s.muz; D.anl = s.anl || []; A.formYaz(); } finally { koyuyor = false; } }
 async function git(n) { clearTimeout(sayac); if (mesgul || koyuyor) return; al(); if (!G[yer + n]) return; mesgul = true; try { const an = A.zaman(); yer += n; await koy(G[yer]); G[yer] = { ...cek() }; A.zaman(Math.min(an, Math.max(0, A.toplam() - .05))); } catch (h) { console.error(h); A.bildir('O adıma dönülemedi.'); } finally { mesgul = false; yaz(); } }
 $('geriAl').onclick = () => git(-1); $('yinele').onclick = () => git(1);
 addEventListener('keydown', (e) => { if (!(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' || document.querySelector('.kat:not([hidden])')) return; const k = e.key.toLowerCase(); if (k === 'z') { e.preventDefault(); git(e.shiftKey ? 1 : -1); } else if (k === 'y') { e.preventDefault(); git(1); } });
